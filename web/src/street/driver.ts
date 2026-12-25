@@ -615,9 +615,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       sway = Math.sin(since * 8.6) * 0.004;
     } else if (state === "annoyed") {
       // the hand throws your price over his shoulder, again and again
-      const beat = since % 1.7;
-      flick = (beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0) * life;
-      addYaw = (since < 1.6 ? Math.sin(since * 9) * 0.11 * Math.exp(-since * 1.2) : 0) * life;
+      const beat = since % 1.35;
+      flick = (beat < 0.6 ? Math.sin((beat / 0.6) * Math.PI) : 0) * life;
+      addYaw = (Math.sin(since * 9) * (0.16 * Math.exp(-since * 0.8) + 0.055)) * life; // no, no, no
+      addPitch = -flick * 0.09;
+      addRoll = flick * 0.07;
+      sway = Math.abs(Math.sin(t * 7.6)) * 0.009; // his knees cannot keep still
       goal[at.look] = !calm && Math.sin(t * 0.55) > 0.45 ? 0.35 : 0.95; // looks away, comes back
       goal[at.awayYaw] = -0.4;
     } else if (state === "confused") {

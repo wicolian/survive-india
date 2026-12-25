@@ -357,7 +357,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     nodSpeed += (push * 0.012 - nod) * 90 * dt - nodSpeed * 7 * dt;
     nod += nodSpeed * dt;
     const hum = calm ? 0 : trip === "going" ? 0.0022 : 0.0008;
-    roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
+    if (!calm) roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
     ride.body.rotation.set(-nod, 0, -roll);
     ride.body.position.y = ride.walks ? Math.abs(speed) * 0.002 * Math.sin(z * 21) : Math.sin(t * 47) * hum;
     if (ride.walks && aboard === 1) driver.root.position.y = ride.seat.y + Math.abs(Math.sin(z * 2.6)) * 0.035 * Math.min(1, Math.abs(speed));
@@ -471,8 +471,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     time += dt;
     judge(real);
     shared.time.value = calm ? 0 : time;
-    zoom += (zoomTo - zoom) * (1 - Math.exp(-dt * 2.4));
-    guest += ((shown ? 1 : 0) - guest) * (1 - Math.exp(-dt * 4));
+    zoom += (zoomTo - zoom) * (calm ? 1 : 1 - Math.exp(-dt * 2.4)); // with reduced motion the camera cuts
+    guest += ((shown ? 1 : 0) - guest) * (calm ? 1 : 1 - Math.exp(-dt * 4));
     let swing = 0;
     if (winAge >= 0) {
       winAge += dt;
