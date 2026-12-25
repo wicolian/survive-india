@@ -14,8 +14,8 @@
   .docs-find:hover { background: var(--well-pressed); }
 }
 .docs-contents { display: none; }
-.docs-pages > summary::before, .try summary::before { content: ""; width: 0.5rem; height: 0.5rem; margin-right: 0.75rem; border: solid currentcolor; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate 160ms var(--settle); }
-.docs-pages[open] > summary::before, .try details[open] summary::before { rotate: 45deg; }
+.docs-pages > summary::before, :is(.try, .saved-report) summary::before { content: ""; width: 0.5rem; height: 0.5rem; margin-right: 0.75rem; border: solid currentcolor; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate 160ms var(--settle); }
+.docs-pages[open] > summary::before, :is(.try details, .saved-report)[open] summary::before { rotate: 45deg; }
 
 @media (max-width: 63.99rem) {
   .docs-menu { display: grid; gap: 0.5rem; padding-top: 1rem; }
@@ -92,6 +92,12 @@
   .ear-ways { grid-template-columns: 2fr 3fr; gap: 1.5rem; padding: 1.5rem; }
 }
 
+.ear-example { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.5rem; font-weight: 600; }
+.ear-ways + h2 { margin-top: 2rem; }
+.saved-report { margin-top: 0.5rem; }
+.saved-report .code { margin-top: 0; }
+.saved-report pre { max-height: 24rem; }
+
 /* Try it */
 .try { margin-top: 2rem; padding: 1.25rem; border-radius: var(--r-card); background: var(--well); line-height: 1.4; }
 .try h2 { margin: 0; font-size: 1.5rem; }
@@ -104,7 +110,7 @@
 .try-out:empty { display: none; }
 .try-out .hear-tip { margin-top: 0.875rem; }
 .try details { margin-top: 0.75rem; }
-.try summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
+:is(.try, .saved-report) summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; cursor: pointer; }
 .try .code { margin-top: 0; }
 .try .code pre { max-height: 22rem; }
 @media (min-width: 40rem) { .try-pick { grid-template-columns: 11rem 1fr; } }

@@ -6,21 +6,16 @@
 |---|---|
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
-| **Key** | Not needed: the endpoint uses its own Sarvam key. With a developer's key, `Authorization: Bearer si_ear_...`, the call also counts against the limits of that key, and you can see what it cost |
-| **Address** | `https://survive.kelashik.in/v1/ear`. It is a hackathon project with a small daily budget for everybody together. When the money of the day is used, the answer is `budget`, until midnight in India |
+| **Key** | Guests need no key. To track usage and set a cap, send your [Survive India key](https://survive.kelashik.in/developers/#keys) as `Authorization: Bearer $SURVIVE_INDIA_KEY` |
+| **Address** | `https://survive.kelashik.in/v1/ear`. We pay Sarvam. Guests and keys share the site and address budgets. Daily limits reset at midnight in India. Keys also have daily limits per key, per account and across all keys |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
 
-The source of this page is [`web/src/contract.ts`](../../web/src/contract.ts), version 10.
+The source of this page is [`web/src/contract.ts`](../../web/src/contract.ts).
 
 ## Request
 
-```bash
-curl -s $EAR_ENDPOINT \
-  -F audio=@clip.wav \
-  -F lang=kn-IN \
-  -F text="ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
-```
+[Run the guest request](index.md#repeat-the-request) with a Kannada clip. It uses no key.
 
 | Field | Needed | What it is |
 |---|---|---|
@@ -36,56 +31,14 @@ Write a number in `text` the way it is said, in words.
 
 ## Response
 
-```json
-{
-  "lang": "kn-IN",
-  "meant": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ",
-  "heard": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
-  "plain": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
-  "plainRoman": "namma haLLi tumbaa duura ide.",
-  "score": 90,
-  "words": [
-    {
-      "meant": "ಹಳ್ಳಿ",
-      "meantRoman": "haLLi",
-      "heard": "ಹಲ್ಲಿ",
-      "heardRoman": "halli",
-      "plain": "ಹಳ್ಳಿ",
-      "plainRoman": "haLLi",
-      "verdict": "slip",
-      "start": 0.38,
-      "end": 0.78,
-      "slip": {
-        "kind": "retroflex",
-        "at": [1],
-        "tip": "Curl the tip of your tongue back and touch the roof of your mouth."
-      },
-      "aksharas": [
-        { "text": "ಹ", "roman": "ha", "ok": true },
-        { "text": "ಳ್ಳಿ", "roman": "LLi", "ok": false }
-      ]
-    }
-  ],
-  "reading": {
-    "correct": 4,
-    "inDoubt": [],
-    "skipped": [],
-    "changed": [1],
-    "added": [],
-    "seconds": 1.64,
-    "correctPerMinute": 146
-  },
-  "ms": 500
-}
-```
-
-This example shows one word of five. The numbers in it are examples.
+[Saved answer](index.md#saved-answer) shows the full JSON from that clip and when to ask again.
 
 ### EarReport
 
 | Field | What it is |
 |---|---|
 | `lang`, `meant` | What you sent |
+| `state` | `strict` or `gentle`. For a slip in a gentle language, ask for that word again before marking it wrong |
 | `heard` | The whole line as speech-to-text wrote it. It hides slips, as in the example. Read `words` for the truth |
 | `plain`, `plainRoman` | What a normal ear wrote for the whole clip: plain Saaras, in one listen. An older endpoint may not send it |
 | `score` | 0 to 100: the share of written syllables that were heard as meant. Words in doubt do not count |

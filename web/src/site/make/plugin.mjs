@@ -5,7 +5,7 @@
 //   <!--site:head title="..." description="..." path="/docs/"-->   title, description, share picture, icons, style
 //   <!--site:top now="docs"-->   <!--site:foot-->
 //   <!--site:doc api.md-->       one page of docs/ear, with its menu and its contents
-//   <!--site:start-->            the four "Start in 60 seconds" blocks of docs/ear/index.md
+//   <!--site:start-->            the four examples of docs/ear/index.md
 //   <!--site:clips-->            one tile for each clip of the first test
 //   <!--site:n forgiven-->       a number of numbers.json
 //   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
@@ -127,7 +127,7 @@ const WAYS = `<p>Send a recording and the intended line. Get a verdict for each 
 </div>`;
 
 /** The API page can send a real clip. It stays hidden without JavaScript. */
-const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice says one word wrong on purpose. The request goes to the real ear.</p>
+const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice changes one word. We pay Sarvam for this hosted check. No key needed.</p>
 <div class="try-pick"><label>Language<select></select></label><label>The line that was meant<select></select></label></div>
 <div class="try-go"><button type="button" class="btn main" data-send>Send it to the ear</button><button type="button" class="btn" data-play>Play the clip</button></div>
 <div class="try-out" aria-live="polite"></div></section>
@@ -136,7 +136,12 @@ const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 i
 function docPage(file) {
   const doc = docOf(file);
   let body = doc.html;
-  if (file === "index.md") body = body.replace("</h1>", `</h1>${WAYS}`);
+  if (file === "index.md") {
+    const { report } = JSON.parse(read(path.join(WEB, "public/samples/kn-IN.json"))).lines.find((line) => line.audio === "1.mp3");
+    const json = codeBlock("json", JSON.stringify(report, null, 2));
+    body = body.replace("</h1>", `</h1>${WAYS}`).replace("<!--saved-report-->", () =>
+      `<details class="saved-report"><summary>View full JSON</summary>${json}</details>`);
+  }
   if (file === "api.md") body = body.replace("<h2", `${TRY}<h2`);
   const order = MENU.flatMap((g) => g.pages);
   const next = order[order.indexOf(file) + 1];
@@ -172,7 +177,7 @@ function startTabs() {
   const ways = [
     { id: "javascript", name: "JavaScript", fences: [of("javascript")[1]] },
     { id: "python", name: "Python", fences: [of("python")[1]] },
-    { id: "curl", name: "curl", fences: of("curl") },
+    { id: "curl", name: "curl", fences: of("repeat-the-request") },
     { id: "an-ai-agent-mcp", name: "AI agent (MCP)", fences: of("an-ai-agent-mcp") },
   ];
   for (const w of ways) if (!w.fences[0]) say(`docs/ear/index.md has no code under "${w.id}"`);

@@ -1,5 +1,30 @@
 # Strict ear
 
+## Saved answer
+
+**ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ** means “Our village is very far” in Kannada.
+
+A computer voice said **ಹಲ್ಲಿ** (halli, lizard) for **ಹಳ್ಳಿ** (haLLi, village). The transcript says village. `words[1]` says lizard.
+
+**Ask again** for just *haLLi*. This older answer lacks `state` and `proof`. Only mark a slip wrong on the first listen when `state` is `strict` and `proof` is `together`. In a gentle language, ask first.
+
+[Our script](../../web/scripts/samples.py) sent [this clip](https://survive.kelashik.in/samples/kn-IN/1.mp3) to `POST /v1/ear` with no key and [saved the response](../../web/public/samples/kn-IN.json).
+
+<!--saved-report-->
+
+### Repeat the request
+
+Run in an empty folder with curl and FFmpeg. This sends a new request to the hosted API. We pay Sarvam. The answer can change.
+
+```bash
+curl -fsS https://survive.kelashik.in/samples/kn-IN/1.mp3 -o halli.mp3 &&
+ffmpeg -n -loglevel error -i halli.mp3 -ac 1 -ar 16000 -c:a pcm_s16le line.wav &&
+curl -sS https://survive.kelashik.in/v1/ear \
+  -F "audio=@line.wav;type=audio/wav" \
+  -F lang=kn-IN -F ui=en-IN \
+  -F text="ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
+```
+
 ## Local SDK
 
 Set `SARVAM_API_KEY` to [your Sarvam key](https://dashboard.sarvam.ai). Start in an empty folder. Each example installs from GitHub and sends a computer voice to Sarvam.
@@ -63,34 +88,7 @@ cd survive-india/packages/strict-ear-mcp && npm install
 npm run demo
 ```
 
-Then give it to your agent, for example `claude mcp add strict-ear -e SARVAM_API_KEY=$SARVAM_API_KEY -- node "$PWD/dist/index.js"`.
-
-### curl
-
-One request to an ear endpoint. No key, no package. `EAR_ENDPOINT` is the URL of an ear, for example your own from the [Cloudflare Worker example](../../packages/strict-ear/examples/cloudflare-worker).
-
-```bash
-curl -s $EAR_ENDPOINT -F audio=@lizard.wav -F lang=kn-IN -F text="ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
-```
-
-### What you get
-
-The clip is a computer voice that says the wrong word on purpose. JavaScript and Python print this:
-
-```text
-ok      ನಮ್ಮ (namma)
-slip    ಹಳ್ಳಿ (haLLi)  heard ಹಲ್ಲಿ (halli)  retroflex. Curl the tip of your tongue back and touch the roof of your mouth.
-ok      ತುಂಬಾ (tumbaa)
-ok      ದೂರ (duura)
-ok      ಇದೆ (ide)
-
-transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
-score 90 of 100   0.8 s, 7 listens, about 0.11 rupees
-```
-
-The [browser example](../../packages/strict-ear/examples/browser) shows the same report on a page, with a microphone button:
-
-![The browser example. Speech-to-text wrote the right line. Under it, the second word is red: you said halli, not haLLi.](browser.png)
+To connect your agent, start `node dist/index.js` in that folder with your Sarvam key in `SARVAM_API_KEY`.
 
 ### If it stops with an error
 
@@ -107,7 +105,7 @@ The [browser example](../../packages/strict-ear/examples/browser) shows the same
 | Verdict | Meaning | What your app does |
 |---|---|---|
 | `ok` | The word was heard as meant | Nothing |
-| `slip` | A near word was heard, and the listens agree. The word also says its `proof`: `together` or `alone` | `together`: show the tip, and ask for this word again. `alone`: the word passed in the sentence and only sounded like the near word when it was cut out. A right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. See [two kinds of proof](how-it-works.md#two-kinds-of-proof) |
+| `slip` | Several listens found a near word | Ask for the word again. Only show a mistake for a strict language with [proof together](how-it-works.md#two-kinds-of-proof) |
 | `missing` | The word was not heard | Ask for this word again |
 | `unsure` | The listens do not agree, or they failed | Treat it as right. Never show it as a mistake |
 
