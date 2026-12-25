@@ -1,0 +1,27 @@
+{
+  "name": "strict-ear-mcp",
+  "version": "0.1.0",
+  "description": "An MCP server that tells an AI agent what a person really said, word by word, in 10 Indian languages.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/wicolian/survive-india.git", "directory": "packages/strict-ear-mcp" },
+  "keywords": ["mcp", "sarvam", "speech-to-text", "pronunciation", "voice-agent", "indic"],
+  "type": "module",
+  "bin": { "strict-ear-mcp": "dist/index.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/index.js --log-level=warning",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.ts",
+    "demo": "node test/demo.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "strict-ear": "file:../strict-ear",
+    "typescript": "^7.1.2",
+    "zod": "^4.6.7"
+  }
+}

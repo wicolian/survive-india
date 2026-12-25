@@ -1,0 +1,110 @@
+# strict-ear-mcp
+
+An MCP server that answers one question for an AI agent: **what did they really say?**
+
+A voice agent reads a transcript, and a transcript hides mispronounced words. With this server the agent can check a recording against the line it expected, word by word, in 10 Indian languages.
+
+| Tool | Question | Cost |
+|---|---|---|
+| `ear_check` | Which words of this line were said wrong, and how? | About one Sarvam speech-to-text call for each word |
+| `ear_rivals` | What may a learner say in place of this word? | None |
+| `ear_plan` | Which words of this line are easy to get wrong? | None |
+
+## Start
+
+You need Node 22 and a Sarvam key. The package is not on npm yet, so make it from this repo:
+
+```bash
+git clone https://github.com/wicolian/survive-india && cd survive-india/packages/strict-ear
+npm install && npm run build
+cd ../strict-ear-mcp
+npm install && npm run build
+```
+
+The server is now one file, `dist/index.js`, with nothing else to install. For Claude Code:
+
+```bash
+claude mcp add strict-ear -e SARVAM_API_KEY=your-key -- node "$PWD/dist/index.js"
+```
+
+For any other client:
+
+```json
+{
+  "mcpServers": {
+    "strict-ear": {
+      "command": "node",
+      "args": ["/path/to/strict-ear-mcp/dist/index.js"],
+      "env": { "SARVAM_API_KEY": "your-key" }
+    }
+  }
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `SARVAM_API_KEY` | Your Sarvam key. The ear runs on this machine. |
+| `EAR_ENDPOINT` | In place of the key: the URL of an ear endpoint (`/v1/ear`). |
+
+## A real exchange
+
+`npm run demo` starts the server, connects the official MCP client, and calls all three tools with the real Sarvam API. This is its output on 25 Dec 2026. `lizard.wav` is a computer voice that says `halli` (lizard) in place of `haLLi` (village).
+
+```text
+tools: ear_check, ear_rivals, ear_plan
+
+> ear_plan {"meant":"ನಮ್ಮ ಹಳ್ಳಿ ದೂರ","lang":"kn-IN"}
+ನಮ್ಮ (namma): Namma (retroflex), nama (double), naamma (length)
+ಹಳ್ಳಿ (haLLi): halli (retroflex), haLi (double), haaLLi (length)
+ದೂರ (duura): Duura (retroflex), dura (length), duuraa (length)
+A check takes 4 listens.
+
+> ear_rivals {"word":"ಹಳ್ಳಿ","lang":"kn-IN","most":4}
+ಹಳ್ಳಿ (haLLi)
+ಹಲ್ಲಿ (halli): retroflex, at ಳ್ಳಿ
+ಹಳಿ (haLi): double, at ಳ್ಳಿ
+ಹಾಳ್ಳಿ (haaLLi): length, at ಹ
+ಹಳ್ಳೀ (haLLii): length, at ಳ್ಳಿ
+
+> ear_check {"meant":"ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ","lang":"kn-IN","audio_path":"lizard.wav"}
+Score 90 of 100.
+ಹಳ್ಳಿ (haLLi) was said as ಹಲ್ಲಿ (halli): retroflex. Curl the tip of your tongue back and touch the roof of your mouth.
+
+structuredContent:
+{
+  "meant": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ",
+  "heard": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
+  "score": 90,
+  "sayAgain": [
+    "ಹಳ್ಳಿ"
+  ],
+  "words": [
+    {
+      "meant": "ಹಳ್ಳಿ",
+      "meantRoman": "haLLi",
+      "heard": "ಹಲ್ಲಿ",
+      "heardRoman": "halli",
+      "verdict": "slip",
+      "start": 0.399,
+      "end": 0.817,
+      "slip": {
+        "kind": "retroflex",
+        "syllables": [
+          "ಳ್ಳಿ"
+        ],
+        "tip": "Curl the tip of your tongue back and touch the roof of your mouth."
+      }
+    }
+  ]
+}
+```
+
+`heard` is the transcript of the whole line. It says "village". The ear says "lizard".
+
+## Audio
+
+`ear_check` takes a WAV file as `audio_path` (a path on the machine of the server) or as `audio_base64`. For raw 16-bit mono PCM, as from a phone line, add `pcm_rate`. A clip is 0.2 to 30 seconds.
+
+## Work on it
+
+`npm test` starts the built server as a program and talks to it with the official client. Only Sarvam is a stand-in.
