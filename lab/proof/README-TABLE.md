@@ -23,7 +23,7 @@ The planted slips are computer voices and spliced clips, not learners. The 24 co
 | Gujarati | **gentle** | [Google crowdsourced Gujarati, OpenSLR 78](https://www.openslr.org/78/), CC BY-SA 4.0 | 35 | 251 | **8** (3.2%, 0.8% to 5.9%) | **0** (0.0%, 0.0% to 1.5%) | not measured yet |  |  |  |
 | Bengali | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0 | 40 | 228 | **2** (0.9%, 0.0% to 2.2%) | **1** (0.4%, 0.0% to 1.3%) | 20 | **10** (50%) | 0 (0%) | 7 (35%) |
 | Hindi | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0 | 30 | 220 | **5** (2.3%, 0.5% to 4.5%) | **2** (0.9%, 0.0% to 2.4%) | 22 | **6** (27%) | 2 (9%) | 15 (68%) |
-| Punjabi | **gentle** | not measured yet |  |  |  |  | not measured yet |  |  |  |
+| Punjabi | **gentle** | [FLEURS](https://huggingface.co/datasets/google/fleurs), CC BY 4.0, [Mozilla Common Voice 22.0](https://commonvoice.mozilla.org/), CC0 1.0 | 27 and 10 lines with no name | 265 | **12** (4.5%, 2.3% to 6.8%) | **2** (0.8%, 0.0% to 1.9%) | not measured yet |  |  |  |
 | Odia | **gentle** | not measured yet |  |  |  |  | not measured yet |  |  |  |
 
 **Strict** means: at least 500 right words from at least 20 people, and 2.0% or less of them blamed at once. There the game may name a slip at the first hearing.
