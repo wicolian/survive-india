@@ -17,6 +17,8 @@ export interface StreetOptions {
   reducedMotion?: boolean;
   /** "webgl" skips WebGPU. For tests and for phones with a bad WebGPU driver. */
   backend?: "auto" | "webgl";
+  /** For measuring only: puts the stage on `canvas.lab`, and sets edge smoothing by hand. */
+  lab?: { smooth?: boolean };
 }
 
 export interface StreetHandle {

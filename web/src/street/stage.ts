@@ -5,6 +5,7 @@ import { makeAuto } from "./auto";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
+import { makeFacades } from "./mirror";
 import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials";
 import { makeProps } from "./props";
 import { makeSound, PROP_SOUND } from "./sound";
@@ -34,9 +35,12 @@ const AZ = 0.72; // the camera stands on the pavement, a little in front of the 
 const FOV = 38;
 
 export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, fail: (why: unknown) => void): Promise<Stage> {
+  const t0 = performance.now(), marks: string[] = [];
+  const mark = (what: string) => { if (opts.lab) marks.push(`${what} ${Math.round(performance.now() - t0)}`); };
   const calm = opts.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: opts.backend === "webgl", powerPreference: "high-performance" });
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: opts.lab?.smooth ?? true, forceWebGL: opts.backend === "webgl", powerPreference: "high-performance" });
   await Promise.all([renderer.init(), loadSignFont()]);
+  mark("device");
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -48,7 +52,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   scene.fogNode = mats.fogNode;
 
   const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 20), mats.sky);
-  sky.renderOrder = -10;
+  sky.renderOrder = 3; // after everything solid: hidden sky costs nothing
   scene.add(sky);
 
   // the street lamp over the player's shoulder: it lights the auto and fades before it reaches the shops
@@ -68,18 +72,22 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   scene.add(key, key.target, hemi);
 
   const auto = makeAuto(mats);
+  mark("auto");
   scene.add(auto.root);
   auto.body.add(bulb);
   const driver = makeDriver(mats, noise, calm);
+  mark("driver");
   driver.root.position.set(0.33, 0.655, 0.0);
   auto.body.add(driver.root);
 
+  const facades = makeFacades();
   const ground = makeGround(noise, mats, [
     { x: 1.4, z: 1.6, c: 0xffa24a, power: 1.1, size: 3.2 },
     ...LAMPS.map((l) => ({ x: lampHead(l)[0], z: l.z, c: 0xff9a3c, power: 1.5, size: 3.4 })),
     { x: STALL[0] + 1.2, z: STALL[2], c: 0xffb765, power: 1.3, size: 1.9 },
-  ]);
+  ], facades);
   const corner = makeCorner(mats);
+  mark("corner");
   scene.add(corner.group);
   const traffic = makeTraffic(mats, corner.halos);
   scene.add(traffic.group);
@@ -92,6 +100,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const petals = makePetals(80);
   scene.add(rain, petals.mesh);
   const sound = makeSound();
+  mark("traffic, props");
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   let env: THREE.RenderTarget | null = null;
@@ -121,6 +130,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     env = pmrem.fromScene(box, 0.02, 0.1, 200);
     scene.environment = env.texture;
     scene.environmentIntensity = v.env;
+    facades.shoot(renderer, scene, [corner.group]);
   };
 
   // ---- camera
@@ -134,11 +144,11 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const freeW = w * (1 - right), freeH = 1 - bottom;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
-    const wide = 2.12 - zoom * 0.42, high = (tall ? 2.5 : 3.1) - zoom * 0.42;
+    const wide = 2.5 - zoom * 0.66, high = (tall ? 2.9 : 3.1) - zoom * 0.55;
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
-    const mid = 1.36 + zoom * 0.05;
+    const mid = (tall ? 1.42 : 1.36) - zoom * 0.02;
     const drift = calm ? 0 : 1;
-    const az = AZ + Math.sin(t * 0.13) * 0.028 * drift - swing * 0.3;
+    const az = AZ + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
     const lat = 0.13 + zoom * 0.12;
     aim.set(Math.cos(AZ) * lat, mid, -Math.sin(AZ) * lat);
     const up = 1.55 - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift;
@@ -164,7 +174,6 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     renderer.setSize(w, h, false);
   };
   const applyLevel = () => {
-    ground.setMirror(level < 1);
     traffic.level(level < 2 ? 1 : 0);
     key.castShadow = level < 4;
     resize();
@@ -271,6 +280,19 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   });
   const aim2 = new THREE.Vector3();
 
+  // WebGPU: colours are finished inside each material, so there is no second full-screen pass
+  const direct = opts.backend === "webgl" || !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? null : new THREE.DirectRenderPipeline(renderer);
+  /** Build the shaders in the background, in the same form that `paint` will ask for. */
+  const warm = async () => {
+    const d = direct as unknown as { _update(): void; _contextNode: typeof renderer.contextNode } | null;
+    if (!d) return void (await renderer.compileAsync(scene, camera));
+    d._update();
+    const { contextNode, toneMapping, outputColorSpace } = renderer;
+    Object.assign(renderer, { contextNode: d._contextNode, toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.LinearSRGBColorSpace });
+    try { await renderer.compileAsync(scene, camera); } finally { Object.assign(renderer, { contextNode, toneMapping, outputColorSpace }); }
+  };
+  const paint = () => { if (direct) direct.render(scene, camera); else renderer.render(scene, camera); };
+
   let time = 0, last = 0, painted: () => void;
   const firstFrame = new Promise<void>((r) => { painted = r; });
   let frames = 0;
@@ -301,8 +323,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     auto.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
     auto.charm.rotation.x = nod * 4;
     sound.update(dt);
-    renderer.render(scene, camera);
-    if (++frames === 2) painted();
+    paint();
+    if (++frames < 3) mark(`frame ${frames}`);
+    if (frames === 2) painted();
     if (frames === 40) idle();
   };
   const idle = () => {
@@ -312,7 +335,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     later(step);
   };
   setLook("dusk");
-  try { await renderer.compileAsync(scene, camera); } catch { /* the first frame compiles instead */ }
+  mark("light, facades");
+  try { await warm(); } catch { /* the first frame compiles instead */ }
+  mark("shaders");
 
   let paused = false, alive = true, running = false;
   const run = () => {
@@ -359,9 +384,30 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
         for (const m of [o.material].flat()) m.dispose();
       });
       env?.dispose();
+      facades.dispose();
+      direct?.dispose();
       noise.dispose();
       renderer.dispose();
     },
   };
+  if (opts.lab) {
+    /** Milliseconds for one frame, waiting for the graphics chip each time. */
+    const bench = async (n = 30) => {
+      paused = true;
+      run();
+      const device = (renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device;
+      const wait = async () => { if (device) await device.queue.onSubmittedWorkDone(); };
+      const one = (i: number) => tick(last + 16 + (i & 1));
+      for (let i = 0; i < 4; i++) { one(i); await wait(); }
+      let script = 0, draws = 0, triangles = 0;
+      const t0 = performance.now();
+      for (let i = 0; i < n; i++) { const a = performance.now(); one(i); script += performance.now() - a; draws = renderer.info.render.drawCalls; triangles = renderer.info.render.triangles; await wait(); }
+      const all = (performance.now() - t0) / n;
+      paused = false;
+      run();
+      return { ms: +all.toFixed(1), script: +(script / n).toFixed(1), draws, triangles, size: `${canvas.width}x${canvas.height}` };
+    };
+    Object.assign(canvas, { lab: { marks, renderer, scene, camera, ground, traffic, corner, auto, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
+  }
   return stage;
 }

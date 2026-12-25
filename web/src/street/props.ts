@@ -279,6 +279,8 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
   const base = new THREE.Mesh(crates(), mats.kit);
   base.castShadow = base.receiveShadow = true;
   group.add(base);
+  base.visible = false;
+  let stand = 0, standSpeed = 0; // the crates land first, then the thing
   const table = 0.505;
   const holder = new THREE.Group();
   holder.position.y = table;
@@ -313,6 +315,7 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
     kind = k;
     size = 0.02;
     speed = calm ? 0 : 7;
+    if (stand < 0.5) speed = calm ? 0 : 3;
     age = 0;
     burstAge = calm ? 9 : 0;
     leaving = false;
@@ -328,6 +331,15 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
       return k;
     },
     update(t, dt) {
+      const wanted = now || next ? 1 : 0;
+      if (stand !== wanted || standSpeed) {
+        if (calm) { stand = wanted; standSpeed = 0; }
+        else if (wanted) { const h = Math.min(dt, 0.04) / 2; for (let i = 0; i < 2; i++) { standSpeed += ((1 - stand) * 420 - standSpeed * 24) * h; stand += standSpeed * h; } if (Math.abs(1 - stand) < 0.002 && Math.abs(standSpeed) < 0.02) { stand = 1; standSpeed = 0; } }
+        else { standSpeed = 0; stand = Math.max(0, stand - dt / 0.16); }
+        base.visible = stand > 0.02;
+        base.scale.set(0.7 + 0.3 * stand, Math.max(0.01, stand), 0.7 + 0.3 * stand);
+        holder.position.y = table * stand;
+      }
       if (!now) return;
       age += dt;
       if (leaving) {

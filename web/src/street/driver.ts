@@ -14,7 +14,7 @@ import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
 import { ball, block, carve, egg, limb, meet, melt, sculpt } from "./sculpt";
 
-const SKIN = 0xa8683f;
+const SKIN = 0xb57549;
 const SKIN_DARK = 0x7d4629;
 const KHAKI = 0xc2a05c;
 const HAIR = 0x15100d;
@@ -91,7 +91,7 @@ function legsShape(x: number, y: number, z: number): number {
   let d = limb(ax, y, z, [0.075, 0.0, 0.0], [0.105, 0.005, 0.33], 0.095, 0.074);
   d = melt(d, limb(ax, y, z, [0.105, 0.005, 0.33], [0.1, -0.27, 0.32], 0.074, 0.06), 0.03);
   d = meet(d, -0.262 - y, 0.016);
-  return d + 0.003 * Math.sin(y * 70 + z * 60) * (z > 0.2 ? 1 : 0.2);
+  return d + 0.0016 * Math.sin(y * 46 + z * 40 + x * 14) * (z > 0.2 ? 1 : 0.2);
 }
 
 /** Left hand. Fingers +Y, palm +Z, thumb -X. */

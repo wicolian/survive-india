@@ -14,7 +14,7 @@ const NEAR_FRONT = 4.6;
 
 export interface LampPost { x: number; z: number; arm: number }
 export const LAMPS: LampPost[] = [
-  { x: FAR_KERB - 0.35, z: 2.5, arm: 1 }, { x: FAR_KERB - 0.35, z: -9.6, arm: 1 }, { x: FAR_KERB - 0.35, z: -24, arm: 1 }, { x: FAR_KERB - 0.35, z: -37, arm: 1 },
+  { x: FAR_KERB - 0.35, z: 2.5, arm: 1 }, { x: FAR_KERB - 0.35, z: -14.6, arm: 1 }, { x: FAR_KERB - 0.35, z: -24, arm: 1 }, { x: FAR_KERB - 0.35, z: -37, arm: 1 },
   { x: KERB + 0.4, z: -6.5, arm: -1 }, { x: KERB + 0.4, z: -18, arm: -1 }, { x: KERB + 0.4, z: -31, arm: -1 },
 ];
 export const LAMP_H = 4.9;
@@ -31,9 +31,7 @@ const FAR: Shop[] = [
   { z: 5.4, w: 4.6, floors: 1, wall: 0xd9a066, trim: 0x7a4a2a, sign: "ಕಿರಾಣಿ ಅಂಗಡಿ", bg: "#f2c230", ink: "#a5161a", lit: 0.5, light: WARM, goods: [0xe04a2f, 0xf0c030, 0x3a8f4a, 0xf2ead8], awning: 0x2c6e9b },
   { z: 0.8, w: 4.3, floors: 2, wall: 0x7fb0a8, trim: 0xf0e6cf, sign: "ಟೈಲರ್", bg: "#f5efe0", ink: "#1d3d8f", lit: 0.35, light: TUBE, goods: [0x8c2f5b, 0x2f5b8c, 0xd0a030, 0xe8e0d0] },
   { z: -3.5, w: 4.0, floors: 1, wall: 0xe58f7b, trim: 0xfff0d8, sign: "ಬೆಂಗಳೂರು ಬೇಕರಿ", bg: ["#d8245c", "#8e1038"], ink: "#fff3cf", shade: "#5a0722", lit: 1, light: WARM, goods: [0xf0b860, 0xc87830, 0xfff0d0, 0xe85a70], awning: 0xc8324a },
-  { z: -7.5, w: 4.5, floors: 1, wall: 0xf0d79a, trim: 0x2f6f5a, sign: "ಹೂವಿನ ಅಂಗಡಿ", bg: ["#1f7a4a", "#0d4a2b"], ink: "#ffd84a", shade: "#06301a", lit: 0.9, light: WARM, goods: [0xff8a00, 0xffc400, 0xe0245e, 0xfff6e0] },
-  { z: -12.0, w: 3.7, floors: 1, wall: 0x8fa7d6, trim: 0xf7efe0, sign: "ಪುಸ್ತಕ ಮಳಿಗೆ", bg: "#123a7a", ink: "#ffffff", shade: "#061c42", lit: 0.8, light: TUBE, goods: [0xb03030, 0x306fb0, 0xd8b040, 0x3f8a50], awning: 0xe0a020 },
-  { z: -19.2, w: 5.2, floors: 2, wall: 0xf3b04a, trim: 0x8a2a1c, sign: "ಉಪಾಹಾರ ದರ್ಶಿನಿ", bg: ["#ffd23f", "#f59a12"], ink: "#8e1212", lit: 1.1, light: TUBE, goods: [0xf4f4f0, 0xd0d4d8, 0xe8a040, 0xf4f4f0] },
+  { z: -19.2, w: 5.2, floors: 1, wall: 0x5f9a9a, trim: 0xf0e2c4, sign: "ಉಪಾಹಾರ ದರ್ಶಿನಿ", bg: ["#ffd23f", "#f59a12"], ink: "#8e1212", lit: 1.1, light: TUBE, goods: [0xf4f4f0, 0xd0d4d8, 0xe8a040, 0xf4f4f0] },
   { z: -24.4, w: 4.2, floors: 1, wall: 0x9b7fb8, trim: 0xf0e6cf, sign: "ಮೊಬೈಲ್ ರಿಪೇರಿ", bg: "#0a0f24", ink: "#5ff0ff", lit: 1.1, light: TUBE, goods: [0x40c0ff, 0xff50a0, 0xf0f0f0, 0x30d080] },
   { z: -28.6, w: 7.4, floors: 3, wall: 0xc9bfae, trim: 0x6a7f94, sign: "ಸೀರೆ ಅಂಗಡಿ", bg: ["#6a1b7a", "#3a0b48"], ink: "#ffd98a", lit: 1, light: WARM, goods: [0xd02060, 0xf0a020, 0x2080a0, 0x8020a0] },
   { z: -36.0, w: 8.0, floors: 2, wall: 0xb98a6a, trim: 0xe8dcc4, sign: "ಸೈಕಲ್ ಶಾಪ್", bg: "#c22a1a", ink: "#ffffff", lit: 0.6, light: TUBE, goods: [0x404040, 0xc04030, 0x3060a0, 0xd0d0d0] },
@@ -178,9 +176,30 @@ export function makeCorner(mats: Materials): Corner {
   row(FAR, FAR_FRONT, 1);
   row(NEAR, NEAR_FRONT, -1);
 
+  // ---- the garden wall between the shops: a quiet place behind the driver, with sky over it
+  {
+    const from = -7.5, to = -19.2, len = from - to, zc = (from + to) / 2, x = FAR_FRONT - 0.1;
+    k.box([0.24, 1.9, len], [x, PAVE + 0.95, zc], { c: 0xe9d3a6, r: 0.95 }, undefined, 14);
+    k.box([0.26, 0.42, len], [x, PAVE + 0.21, zc], { c: 0x8a4a32, r: 0.95 }, undefined, 14);
+    k.box([0.4, 0.09, len], [x, PAVE + 1.94, zc], { c: 0xa7583a, r: 0.9 }, undefined, 8);
+    for (let i = 0; i <= 4; i++) {
+      const z = from - 0.2 - (i / 4) * (len - 0.4);
+      k.soft([0.42, 2.2, 0.42], [x, PAVE + 1.1, z], { c: 0xdfc493, r: 0.95 }, undefined, 0.03);
+      k.soft([0.52, 0.1, 0.52], [x, PAVE + 2.22, z], { c: 0xa7583a, r: 0.9 }, undefined, 0.03);
+      k.ball(0.15, [x, PAVE + 2.4, z], { c: 0xe9d3a6, r: 0.9 }, 1, 12);
+    }
+    // bougainvillea falls over it
+    for (const [z, wide] of [[-8.6, 1.3], [-13.7, 1.7], [-17.2, 1.1]] as const)
+      for (let i = 0; i < 260 * wide; i++) {
+        const u = (rnd() + rnd() + rnd()) / 1.5 - 1, drop = rnd() ** 1.6;
+        const p: V3 = [x + 0.12 + rnd() * 0.34 * (1 - drop * 0.4), PAVE + 2.25 + (0.35 - Math.abs(u) * 0.3) * rnd() - drop * (1.25 - Math.abs(u)), z + u * wide];
+        blade(leaf, p, 0.17, rnd, rnd() < 0.62 ? 0xd8246e : 0x3f7a34);
+      }
+  }
+
   // ---- blocks of flats behind, only light in windows
   const flats: [number, number, number, number, number][] = [
-    [-19, 9, 9, 8, 0x8a6f7d], [-20, -1.5, 7, 6.2, 0x7d7394], [-19, -45, 8, 9.6, 0x7a6788], [-21, -38, 10, 12, 0x6a5f82], [-17, -52, 14, 9, 0x6a5876],
+    [-19, 9, 9, 8, 0x8a6f7d], [-20, -1.5, 7, 6.2, 0x7d7394], [-19, -47, 8, 6.2, 0x7a6788], [-17, -52, 14, 9, 0x6a5876],
     [16, -14, 10, 9, 0x7a6f8a], [17, -30, 14, 12, 0x6e6484], [14, -50, 16, 8, 0x6a5876], [-4, -88, 18, 7.5, 0x74566e], [6, -84, 12, 10, 0x6b5270],
   ];
   for (const [x, z, w, h, c] of flats) {
@@ -242,7 +261,6 @@ export function makeCorner(mats: Materials): Corner {
         letter(c, "MAJESTIC", w * 0.5, h * 0.865, w * 0.7, h * 0.21, "#0d2a5c");
       },
     });
-    halo.push({ p: [x + 0.6, 3.6, z + 0.3], size: 1.5, c: 0x9cc4ff, power: 0.18 });
     // shelter and bench
     const sx = FAR_KERB - 1.6;
     for (const e of [-1.3, 1.3]) k.cyl(0.04, 0.04, 2.3, [sx - 0.5, 1.2, z + 1.9 + e], { c: 0x8a9098, r: 0.35, m: 0.7 }, undefined, 8);
@@ -261,11 +279,11 @@ export function makeCorner(mats: Materials): Corner {
   }
 
   // ---- trees
-  tree(k, leaf, [-8.0, PAVE, -17.4], 5.4, 2.6, rnd);
+  tree(k, leaf, [-8.0, PAVE, -20.6], 5.4, 2.4, rnd);
   tree(k, leaf, [3.4, PAVE, -15.5], 5.6, 2.8, rnd);
   tree(k, leaf, [-8.0, PAVE, 6.6], 5.2, 2.4, rnd);
-  palm(k, leaf, [-14.5, 0, -13.6], 7.4, 0.5, rnd);
-  palm(k, leaf, [-15.6, 0, -16.4], 8.8, -0.4, rnd);
+  palm(k, leaf, [-12.6, 0, -9.2], 5.6, -0.4, rnd);
+  palm(k, leaf, [-13.4, 0, -14.4], 6.8, 0.5, rnd);
   palm(k, leaf, [-14, 0, -4.8], 7.0, 0.3, rnd);
   palm(k, leaf, [8.5, 0, -2], 8.2, -0.5, rnd);
 
@@ -276,15 +294,15 @@ export function makeCorner(mats: Materials): Corner {
     k.box([1.3, 0.08, 0.08], [x, 5.8, z], { c: 0x5a4a3c, r: 0.9 });
     for (const e of [-0.5, 0, 0.5]) k.cyl(0.03, 0.045, 0.13, [x + e, 5.9, z], { c: 0xe8e2d4, r: 0.3 }, undefined, 6);
   };
-  const poles = [8, -2.4, -15.4, -25.4, -36];
+  const poles = [8, -2.4, -18.6, -27.4, -38];
   for (const z of poles) pole(FAR_KERB - 0.9, z);
-  k.soft([0.5, 0.75, 0.4], [FAR_KERB - 0.9, 4.6, -15.4], { c: 0x7c8488, r: 0.5 }, undefined, 0.05);
+  k.soft([0.5, 0.75, 0.4], [FAR_KERB - 0.9, 4.6, -18.6], { c: 0x7c8488, r: 0.5 }, undefined, 0.05);
   for (let i = 0; i < poles.length - 1; i++)
     for (const e of [-0.5, 0, 0.5]) {
       const a = poles[i]!, b = poles[i + 1]!, x = FAR_KERB - 0.9 + e, sag = 0.35 + rnd() * 0.3;
       k.pipe([[x, 5.95, a], [x, 5.95 - sag * 0.75, a + (b - a) * 0.25], [x, 5.95 - sag, (a + b) / 2], [x, 5.95 - sag * 0.75, a + (b - a) * 0.75], [x, 5.95, b]], 0.014, wire, 4, 12);
     }
-  for (const [z1, z2] of [[-2.4, -6.6], [-15.4, -10.4], [-15.4, -19.4], [-25.4, -29]] as const)
+  for (const [z1, z2] of [[-2.4, -6.6], [-18.6, -21.4], [-27.4, -31]] as const)
     k.pipe([[FAR_KERB - 0.9, 5.8, z1], [-2.5, 4.9, (z1 + z2) / 2], [NEAR_FRONT, 5.4, z2]], 0.013, wire, 4, 18);
 
   // ---- a string of bulbs over the road
@@ -341,7 +359,7 @@ function tea(k: Kit, signs: Sign[], lamps: BakedLamp[], halo: { p: V3; size: num
     w: 2.62, h: 0.62, at: [x + 0.62, y0 + 3.0, z], rot: [0, Math.PI / 2 - 0.35, 0], glow: 0.75,
     draw: (c, w, h) => { board(c, w, h, ["#fff3cf", "#ffdf94"], "#c2260f", 0.6); letter(c, "ಶ್ರೀ ಮಂಜುನಾಥ ಟೀ ಸ್ಟಾಲ್", w / 2, h * 0.55, w * 0.88, h * 0.56, "#c2260f", { shade: "#f0b060" }); },
   });
-  for (const e of [-0.9, 0.9]) k.bar([x + 0.45, y0 + 2.4, z + e], [x + 0.55, y0 + 3.0, z + e], 0.02, WOOD, 5);
+  for (const e of [-0.9, 0.9]) k.bar([x + 0.45, y0 + 2.4, z + e], [x + 0.5, y0 + 2.75, z + e], 0.02, WOOD, 5);
   // stove, kettle, glasses, jars, bananas
   k.soft([0.4, 0.12, 0.8], [x + 0.05, y0 + 1.09, z + 0.55], { c: 0x2a2a2c, r: 0.5 }, undefined, 0.02);
   k.lathe([[0.0, 0], [0.2, 0], [0.23, 0.08], [0.2, 0.26], [0.21, 0.28]], [x + 0.05, y0 + 1.16, z + 0.72], STEEL, 18);
@@ -430,7 +448,7 @@ function palm(k: Kit, leaf: Kit, p: V3, h: number, bend: number, rnd: () => numb
       const wide = 0.62 * Math.sin(Math.PI * (0.12 + t * 0.84));
       for (const s of [-1, 1]) {
         const col = new THREE.Color(0x3c6b2a).multiplyScalar(0.7 + rnd() * 0.5).getHex();
-        leaf.put(new THREE.PlaneGeometry(wide, 0.06), { c: col, r: 0.7 }, [q[0] - dz * s * wide * 0.42, q[1] - wide * 0.2, q[2] + dx * s * wide * 0.42], [0, -a + Math.PI / 2 + s * 0.35, s * -0.45], 1);
+        leaf.put(new THREE.PlaneGeometry(wide, 0.13), { c: col, r: 0.7 }, [q[0] - dz * s * wide * 0.42, q[1] - wide * 0.2, q[2] + dx * s * wide * 0.42], [0, -a + Math.PI / 2 + s * 0.35, s * -0.45], 1);
       }
     }
   }
@@ -464,7 +482,7 @@ function makeHalos(still: { p: V3; size: number; c: number; power: number }[], f
   m.vertexNode = cameraProjectionMatrix.mul(vec4(view.xy.add(positionGeometry.xy.mul(pl.w)), view.z.add(0.25), 1));
   const d: N = uv().sub(vec2(0.5, 0.5)).length().mul(2);
   const fall: N = saturate(float(1).sub(d));
-  m.colorNode = ti.rgb.mul(fall.mul(fall).mul(0.55).add(smoothstep(0.75, 1, fall).mul(0.6))).mul(ti.a).mul(shared.glow);
+  m.colorNode = ti.rgb.mul(fall.pow(3.4).mul(0.3).add(smoothstep(0.7, 1, fall).mul(0.35))).mul(ti.a).mul(shared.glow);
   const mesh = new THREE.Mesh(geo, m);
   mesh.frustumCulled = false;
   mesh.renderOrder = 5;

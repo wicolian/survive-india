@@ -23,8 +23,8 @@ interface MoodValues {
 
 export const MOODS: Record<Mood, MoodValues> = {
   dusk: {
-    top: 0x14204f, mid: 0x6b4a86, low: 0xf0683a, sun: 0xff9f4f, cloud: 0xff7d5c, sunPower: 1,
-    key: 0xffc48a, keyPower: 2.5, rimPower: 2.6, hemiSky: 0x7078d0, hemiGround: 0x4a3038, hemiPower: 0.95,
+    top: 0x10224f, mid: 0x46508f, low: 0xff8246, sun: 0xffa860, cloud: 0xff8a68, sunPower: 1,
+    key: 0xffd0a0, keyPower: 3.1, rimPower: 1.9, hemiSky: 0x6f8ce0, hemiGround: 0x3a3040, hemiPower: 1.25,
     lamps: 1, glow: 1, env: 0.75, fog: 0.013, stars: 0.35, exposure: 1.05, wet: 1,
   },
   day: {
@@ -134,14 +134,14 @@ export function makeMaterials(noise: THREE.Texture) {
   };
   const skyColor = (dir: N): N => {
     const h: N = saturate(dir.y);
-    const base: N = mix(horizon(dir), U.mid as N, smoothstep(0.02, 0.2, h));
-    const up: N = mix(base, U.top as N, smoothstep(0.08, 0.5, h));
+    const base: N = mix(horizon(dir), U.mid as N, smoothstep(0.03, 0.3, h));
+    const up: N = mix(base, U.top as N, smoothstep(0.16, 0.62, h));
     const s: N = saturate(dot(dir, sunDir));
     const halo: N = (U.sun as N).mul(pow(s, float(24)).mul(0.4).add(pow(s, float(260)).mul(0.9))).mul(U.sunPower);
     return up.add(halo);
   };
 
-  const sky = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false });
+  const sky = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, transparent: false });
   {
     const d: N = normalize(positionLocal);
     const p: N = vec2(d.x, d.z).div(d.y.max(0).add(0.22));
@@ -159,7 +159,7 @@ export function makeMaterials(noise: THREE.Texture) {
     const v: N = positionWorld.sub(cameraPosition);
     const dist: N = length(v);
     const amount: N = float(1).sub(exp(dist.sub(7).max(0).mul(U.fog).negate()));
-    return fog(horizon(v.div(dist)).mul(0.86), saturate(amount));
+    return fog(mix(horizon(v.div(dist)), U.mid as N, float(0.35)).mul(0.8), saturate(amount));
   })();
 
   const rimFrom = vec3(-0.52, 0.34, -0.78).normalize();

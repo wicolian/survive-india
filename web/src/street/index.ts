@@ -23,7 +23,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     if (gone) return s.dispose();
     stage = s;
     s.frame(cover);
-    s.look(look);
+    if (look !== "dusk") s.look(look);
     if (scene) s.setScene(scene);
     s.npc(npc, true);
     s.fare(fare);

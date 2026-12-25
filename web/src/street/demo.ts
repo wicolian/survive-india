@@ -15,6 +15,7 @@ const opts: StreetOptions = {
   quality: (query.get("quality") as StreetOptions["quality"]) ?? "auto",
   backend: query.get("backend") === "webgl" ? "webgl" : "auto",
 };
+if (query.has("lab")) opts.lab = query.has("aa") ? { smooth: query.get("aa") === "1" } : {};
 if (query.has("calm")) opts.reducedMotion = query.get("calm") === "1";
 const street = createStreet(canvas, opts);
 window.street = street;
