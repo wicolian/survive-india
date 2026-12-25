@@ -81,6 +81,13 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
     if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior });
   };
 
+  // A slow phone can pause on the way. The rail still ends at the city that was asked for, unless a finger takes over.
+  const wanted = useRef<number | null>(null);
+  const send = (i: number) => {
+    wanted.current = i;
+    go(i);
+  };
+
   // Come back to the city of last time.
   const first = useRef(at);
   useEffect(() => go(first.current, "instant"), []);
@@ -95,21 +102,29 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
       timer = window.setTimeout(() => {
         const middle = box.scrollLeft + box.clientWidth / 2;
         const far = [...box.children].map((c) => Math.abs((c as HTMLElement).offsetLeft + c.clientWidth / 2 - middle));
-        const hit = scenes[far.indexOf(Math.min(...far))];
+        const i = far.indexOf(Math.min(...far));
+        if (wanted.current !== null && wanted.current !== i) return go(wanted.current, "instant");
+        wanted.current = null;
+        const hit = scenes[i];
         if (hit && hit.id !== now?.id) onPick(hit);
       }, 90);
     };
+    const hand = () => (wanted.current = null);
+    box.addEventListener("wheel", hand, { passive: true });
+    box.addEventListener("touchstart", hand, { passive: true });
     box.addEventListener("scroll", rest, { passive: true });
     return () => {
       clearTimeout(timer);
       box.removeEventListener("scroll", rest);
+      box.removeEventListener("wheel", hand);
+      box.removeEventListener("touchstart", hand);
     };
   }, [scenes, now, onPick]);
 
   const step = (by: number) => {
     const i = Math.min(scenes.length - 1, Math.max(0, at + by));
     onPick(scenes[i]!);
-    go(i);
+    send(i);
     (rail.current?.children[i] as HTMLElement | undefined)?.focus({ preventScroll: true });
   };
 
@@ -136,7 +151,7 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
           tabIndex={i === at ? 0 : -1}
           onClick={() => {
             onPick(s);
-            go(i);
+            send(i);
           }}
         >
           <Board city={s.city} lang={s.lang} />

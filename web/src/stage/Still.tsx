@@ -109,33 +109,71 @@ export function Still({ city = "bengaluru" }: { city?: string | undefined }) {
       </g>
 
       <g className="still-auto">
-      <g transform="translate(430 318)">
-        <ellipse cx="176" cy="254" rx="190" ry="15" fill="#0b070d" opacity="0.7" />
-        <path d="M66 126 104 40h204l12 90-16 60H92Z" fill="#170f18" />
-        {/* the driver, one hand on the bar */}
-        <path d="M121 98a17 17 0 1 1 34 0 17 17 0 0 1-34 0Zm-9 72c0-34 10-50 30-50 22 0 32 18 32 56Z" fill="#6b4a38" />
-        <path d="M112 172c0-34 10-51 30-51 22 0 32 18 32 58Z" fill="#a9713a" />
-        <path d="m122 134-44 18 4 9 48-12Z" fill="#6b4a38" />
-        <path d="M121 94c2-16 32-18 34-1l-4-3c-9 3-19 3-26 0Z" fill="#1a1114" />
-        <path d="M206 120h88v64h-88z" fill="#7a2f2a" />
-
-        <path d="M96 36C104 16 118 8 142 8h136c30 0 44 14 46 46l4 74h-24l-6-62c-1-10-6-14-16-14H190l-4 76h-9l1-76h-64L80 128l-12-2Z" fill="url(#hood)" />
-        <path d="M100 32h222" stroke="#a66d08" strokeWidth="3" opacity="0.55" />
-        <path d="M66 124c-20 10-32 34-34 62 0 14 8 20 20 20l20 4h34c-2-22 4-34 18-34h54c16 0 20-10 20-26v-22h130l4 62c0 10-6 16-16 16h-24a30 30 0 0 0-60 0H104l-38-6Z" fill="url(#tub)" />
-        <path d="M36 170c34 6 62 8 88 6M200 150h126" stroke="#f7c51e" strokeWidth="5" fill="none" />
-        <circle cx="42" cy="156" r="9" fill="#fff3cf" />
-        <circle cx="42" cy="156" r="56" fill="url(#glow)" opacity="0.75" />
-        <g fill="#0d090d">
-          <circle cx="66" cy="224" r="28" />
-          <circle cx="262" cy="224" r="28" />
-        </g>
-        <g fill="#8f8478">
-          <circle cx="66" cy="224" r="11" />
-          <circle cx="262" cy="224" r="11" />
-        </g>
-        <path d="M34 208c4-22 18-32 36-32 16 0 28 10 32 28l-12 2c-4-12-12-18-22-18-12 0-20 8-22 22Z" fill="#14563a" />
-      </g>
+        {city === "kolkata" ? <Taxi /> : <Auto />}
       </g>
     </svg>
+  );
+}
+
+function Auto() {
+  return (
+    <g transform="translate(430 318)">
+      <ellipse cx="176" cy="254" rx="190" ry="15" fill="#0b070d" opacity="0.7" />
+      <path d="M66 126 104 40h204l12 90-16 60H92Z" fill="#170f18" />
+      {/* the driver, one hand on the bar */}
+      <path d="M121 98a17 17 0 1 1 34 0 17 17 0 0 1-34 0Zm-9 72c0-34 10-50 30-50 22 0 32 18 32 56Z" fill="#6b4a38" />
+      <path d="M112 172c0-34 10-51 30-51 22 0 32 18 32 58Z" fill="#a9713a" />
+      <path d="m122 134-44 18 4 9 48-12Z" fill="#6b4a38" />
+      <path d="M121 94c2-16 32-18 34-1l-4-3c-9 3-19 3-26 0Z" fill="#1a1114" />
+      <path d="M206 120h88v64h-88z" fill="#7a2f2a" />
+
+      <path d="M96 36C104 16 118 8 142 8h136c30 0 44 14 46 46l4 74h-24l-6-62c-1-10-6-14-16-14H190l-4 76h-9l1-76h-64L80 128l-12-2Z" fill="url(#hood)" />
+      <path d="M100 32h222" stroke="#a66d08" strokeWidth="3" opacity="0.55" />
+      <path d="M66 124c-20 10-32 34-34 62 0 14 8 20 20 20l20 4h34c-2-22 4-34 18-34h54c16 0 20-10 20-26v-22h130l4 62c0 10-6 16-16 16h-24a30 30 0 0 0-60 0H104l-38-6Z" fill="url(#tub)" />
+      <path d="M36 170c34 6 62 8 88 6M200 150h126" stroke="#f7c51e" strokeWidth="5" fill="none" />
+      <circle cx="42" cy="156" r="9" fill="#fff3cf" />
+      <circle cx="42" cy="156" r="56" fill="url(#glow)" opacity="0.75" />
+      <g fill="#0d090d">
+        <circle cx="66" cy="224" r="28" />
+        <circle cx="262" cy="224" r="28" />
+      </g>
+      <g fill="#8f8478">
+        <circle cx="66" cy="224" r="11" />
+        <circle cx="262" cy="224" r="11" />
+      </g>
+      <path d="M34 208c4-22 18-32 36-32 16 0 28 10 32 28l-12 2c-4-12-12-18-22-18-12 0-20 8-22 22Z" fill="#14563a" />
+    </g>
+  );
+}
+
+/** The round yellow taxi of Kolkata. */
+function Taxi() {
+  return (
+    <g transform="translate(396 318)">
+      <ellipse cx="204" cy="254" rx="230" ry="15" fill="#0b070d" opacity="0.7" />
+      <path d="M128 132 160 70c6-10 14-14 26-14h92c14 0 22 4 30 14l38 60Z" fill="#170f18" />
+      {/* the driver, one hand on the wheel */}
+      <path d="M176 100a15 15 0 1 1 30 0 15 15 0 0 1-30 0Z" fill="#6b4a38" />
+      <path d="M166 150c0-24 8-34 26-34 20 0 30 12 30 34Z" fill="#a9713a" />
+      <path d="m174 128-26 12 4 8 30-8Z" fill="#6b4a38" />
+      <path d="M176 97c2-16 28-18 30-1l-4-3c-8 3-16 3-22 0Z" fill="#1a1114" />
+
+      <path d="M16 216c-8-2-10-10-9-22 1-22 8-38 26-46 22-10 54-16 86-18l30-60c8-16 20-24 40-24h92c20 0 34 8 44 22l42 58c30 4 48 14 54 34 5 16 6 34 4 48 0 6-4 8-10 8h-36a34 34 0 0 0-68 0H122a34 34 0 0 0-68 0Zm118-86h98V62h-42c-14 0-22 4-28 14Zm110 0h96l-36-52c-8-12-16-16-30-16h-30Z" fill="url(#hood)" fillRule="evenodd" />
+      <path d="M10 184c60-8 330-10 424 0M238 134v76M134 134c-8 24-8 50-4 76" fill="none" stroke="#a66d08" strokeWidth="3" opacity="0.6" />
+      <path d="M252 152h18M144 152h16" stroke="#8a5a06" strokeWidth="5" strokeLinecap="round" />
+      <path d="M196 46v-12c0-4 2-6 6-6h52c4 0 6 2 6 6v12Z" fill="#fff0cb" />
+      <path d="M2 206c0-5 4-8 9-8h34v14H11c-5 0-9-1-9-6ZM400 198h34c5 0 8 3 8 8s-3 6-8 6h-34Z" fill="#c9bfae" />
+      <circle cx="26" cy="168" r="11" fill="#fff3cf" />
+      <circle cx="26" cy="168" r="56" fill="url(#glow)" opacity="0.75" />
+      <path d="M430 160h8v18h-8z" fill="#b8322a" />
+      <g fill="#0d090d">
+        <circle cx="88" cy="222" r="30" />
+        <circle cx="352" cy="222" r="30" />
+      </g>
+      <g fill="#c9bfae">
+        <circle cx="88" cy="222" r="14" />
+        <circle cx="352" cy="222" r="14" />
+      </g>
+    </g>
   );
 }

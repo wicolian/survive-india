@@ -18,11 +18,16 @@ export function Stage() {
     const timer = idle ? idle(open, { timeout: 2500 }) : window.setTimeout(open, 600);
     const seen = () => (document.hidden ? street.pause() : street.resume());
     document.addEventListener("visibilitychange", seen);
+    // A phone that cannot keep up gives the 3D street back, and the still picture returns.
+    const el = canvas.current;
+    const given = () => street.off() && setLive(false);
+    el?.addEventListener("street:quality", given);
     return () => {
       gone = true;
       if (idle) window.cancelIdleCallback(timer);
       else clearTimeout(timer);
       document.removeEventListener("visibilitychange", seen);
+      el?.removeEventListener("street:quality", given);
       closeStreet();
     };
   }, []);
@@ -49,9 +54,13 @@ export function Stage() {
     return () => watch.disconnect();
   }, [state.screen]);
 
+  const city = state.scene?.city;
+  const shown = live && street.has(city);
+  useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
+
   return (
-    <div className="stage" data-live={live} aria-hidden="true">
-      <Still city={state.scene?.city} />
+    <div className="stage" data-live={shown} aria-hidden="true">
+      <Still city={city} />
       <canvas ref={canvas} />
     </div>
   );

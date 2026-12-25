@@ -1,5 +1,5 @@
 import type { EarReport } from "../contract";
-import { readingOf } from "../ear/reading";
+import { readingOf, readRight } from "../ear/reading";
 import { htmlLang, t } from "../i18n";
 
 /** A passage, read aloud: one number, and the text with the words that changed. */
@@ -22,12 +22,12 @@ export function ReadBack({ report, open, onOpen }: { report: EarReport; open: nu
       </div>
       <p className="read-back" lang={htmlLang(report.lang)}>
         {report.words.map((w, i) =>
-          w.verdict === "ok" ? (
+          readRight(w) ? (
             <span key={i}>{w.meant} </span>
           ) : (
             <span key={i}>
               <button type="button" data-verdict={w.verdict} aria-pressed={open === i} onClick={() => onOpen(i)}>
-                {w.verdict === "slip" ? (
+                {(w.verdict === "slip" || w.verdict === "unsure") && w.heard ? (
                   <ruby>
                     {w.meant}
                     <rt>{w.heard}</rt>

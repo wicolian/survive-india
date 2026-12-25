@@ -4,6 +4,8 @@ import type { CreateStreet, NpcState, StreetHandle } from "../street/api";
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
 
 let handle: StreetHandle | null = null;
+/** The cities that the 3D street has. The street module can export CITIES. The others keep their still picture. */
+let cities: readonly string[] = ["bengaluru"];
 const now = { scene: "", npc: "idle" as NpcState, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
 /** Remembers what the app asked for, so a street that loads late starts in the right state. */
@@ -38,6 +40,8 @@ export const street = {
     now.cover = cover;
     handle?.frame(cover);
   },
+  off: () => handle?.quality === "off",
+  has: (city: string | undefined) => !!city && cities.includes(city),
   pause: () => handle?.pause(),
   resume: () => handle?.resume(),
 };
@@ -62,6 +66,7 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
   try {
     const mod = await load();
     const create = (mod.createStreet ?? mod.default) as CreateStreet;
+    if (Array.isArray(mod.CITIES)) cities = mod.CITIES as string[];
     const made = create(canvas, {
       quality: "auto",
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
