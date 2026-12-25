@@ -1,6 +1,7 @@
 //! The method: which listens to run, and what their answers mean together.
 
 use crate::compare::{compare, compare_seams, Comparison};
+use crate::known::known;
 use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
@@ -20,6 +21,8 @@ const TWO_WORDS: u32 = 1;
 /// Round 2, only for a word in doubt: the word alone, written in two ways.
 const ALONE: u32 = 101;
 const ALONE_PLAIN: u32 = 201;
+/// Round 2, for a word with a known near word: alone once more, cut without padding.
+const ALONE_TIGHT: u32 = 301;
 /// Two words with a longer silence between them are not cut together.
 const LONGEST_GAP: f32 = 0.8;
 /// Listens that must tell the same story before a word is called a slip.
@@ -46,6 +49,20 @@ pub fn plan(meant: &str, lang: Lang) -> Plan {
 /// A listen that failed counts as heard with an empty text. Give it back that
 /// way, or the ear asks for it again.
 pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
+    listens(plan, heard, false)
+}
+
+/// The same as [`next`], and each word with a known near word (village and
+/// lizard) is also heard alone, from the start.
+///
+/// A neighbour can hide a slip: "namma halli", our lizard, comes back as "namma
+/// haLLi", our village, because people say the second one. This takes one more
+/// listen for each such word. Use it when a missed slip is worse than a listen.
+pub fn next_careful(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
+    listens(plan, heard, true)
+}
+
+fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     if plan.words.is_empty() {
         return vec![];
     }
@@ -55,7 +72,7 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
     let found = locate(plan, whole).words;
     let probe = |id: u32, (start, end): (f32, f32), mode: Mode| Probe {
         id,
-        span: Some(((start - PADDING).max(0.0), end + PADDING)),
+        span: Some(if id >= ALONE_TIGHT { (start, end) } else { ((start - PADDING).max(0.0), end + PADDING) }),
         mode,
         keyterms: vec![],
         times: false,
@@ -63,16 +80,24 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
     let asked = |round: u32| heard.iter().any(|r| (round..round + 100).contains(&r.id));
     if !asked(TWO_WORDS) {
         let two = windows(plan, &found);
-        return (TWO_WORDS..).zip(two).filter_map(|(id, span)| Some(probe(id, span?, Mode::Verbatim))).collect();
+        let alone = (0..).zip(plan.words.iter().zip(&found)).filter_map(|(i, (word, f))| {
+            let already = two[i as usize] == f.span;
+            (careful && !already && !known(&word.meant, plan.lang).is_empty()).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
+        });
+        let alone: Vec<Probe> = alone.collect();
+        return (TWO_WORDS..).zip(two).filter_map(|(id, span)| Some(probe(id, span?, Mode::Verbatim))).chain(alone).collect();
     }
-    if asked(ALONE) {
+    if asked(ALONE_PLAIN) {
         return vec![];
     }
     (0..)
         .zip(plan.words.iter().zip(&found))
         .filter(|(i, (word, f))| in_doubt(f, &cuts_of(plan, *i, word, heard)))
         .filter_map(|(i, (_, f))| Some((i, f.span?)))
-        .flat_map(|(i, span)| [probe(ALONE + i, span, Mode::Verbatim), probe(ALONE_PLAIN + i, span, Mode::Transcribe)])
+        .flat_map(|(i, span)| {
+            let second = if heard.iter().any(|r| r.id == ALONE + i) { ALONE_TIGHT } else { ALONE };
+            [probe(second + i, span, Mode::Verbatim), probe(ALONE_PLAIN + i, span, Mode::Transcribe)]
+        })
         .collect()
 }
 
@@ -106,12 +131,33 @@ fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
 
 /// Does this listen hold word `i`? Not the first one, which holds all words.
 fn about(i: u32, id: u32) -> bool {
-    [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i].contains(&id) || i > 0 && id == TWO_WORDS + i - 1
+    [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i, ALONE_TIGHT + i].contains(&id) || i > 0 && id == TWO_WORDS + i - 1
 }
 
 /// What all listens but the first gave for word `i`.
 fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<WordHeard> {
     heard.iter().filter(|r| about(i, r.id)).filter_map(|r| hear_word(&word.meant, &r.text, plan.lang)).collect()
+}
+
+/// The word that the speaker said in place of `word`, when it is a known near word.
+///
+/// Three listens must write it, as for each slip. But here only a listen to the word
+/// alone can take the side of the speaker. The others hold a neighbour, and speech to
+/// text repairs a known word to the one that makes sense next to it.
+fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult]) -> Option<WordHeard> {
+    let listens = |alone: bool| {
+        let of_word = heard.iter().filter(move |r| about(i, r.id) && (r.id >= ALONE) == alone);
+        of_word.filter_map(|r| hear_word(&word.meant, &r.text, plan.lang))
+    };
+    if listens(true).any(|l| l.with.same()) {
+        return None;
+    }
+    known(&word.meant, plan.lang).into_iter().find_map(|near| {
+        let wrote = |l: &WordHeard| l.with.near() && compare(near, &l.text, plan.lang).same();
+        let alone: Vec<WordHeard> = listens(true).filter(|l| wrote(l)).collect();
+        let others = listens(false).chain(found.listen.clone()).filter(|l| wrote(l)).count();
+        (alone.len() >= 2 && alone.len() + others >= AGREE).then(|| alone[0].clone())
+    })
 }
 
 fn in_doubt(found: &Found, cuts: &[WordHeard]) -> bool {
@@ -138,7 +184,8 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         let cuts = cuts_of(plan, i, word, heard);
         let asked = heard.iter().any(|r| about(i, r.id));
         let lost = cuts.is_empty() && lost.iter().any(|id| about(i, *id));
-        reports.push(judge(word, f, &cuts, asked, lost, plan.lang));
+        let known = said_known(plan, i, word, f, heard);
+        reports.push(judge(word, f, &cuts, asked, lost, known.as_ref(), plan.lang));
     }
     Report {
         lang: plan.lang,
@@ -171,7 +218,7 @@ pub struct WordHeard {
     pub with: Comparison,
 }
 
-fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: bool, lang: Lang) -> WordReport {
+fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: bool, known: Option<&WordHeard>, lang: Lang) -> WordReport {
     let whole = found.listen.as_ref();
     let same = |l: &&WordHeard| l.with.same();
     let near = |l: &&WordHeard| l.with.near();
@@ -188,6 +235,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: 
     });
     let (verdict, by) = match (whole, story) {
         _ if lost => (Verdict::Unsure, whole),
+        _ if known.is_some() => (Verdict::Slip, known),
         (None, _) if cuts.is_empty() => (Verdict::Missing, None),
         (Some(w), _) if cuts.is_empty() && w.with.same() => (Verdict::Ok, Some(w)),
         // The caller stopped after the first listen. Then the line is all there is.

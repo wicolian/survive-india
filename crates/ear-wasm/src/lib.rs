@@ -32,7 +32,7 @@ pub fn plan(meant: &str, code: &str) -> Result<String, String> {
 /// The listens to run now. Takes a `Plan` and a list of `ProbeResult`, gives a list of `Probe`. Empty means done.
 #[cfg_attr(feature = "js", wasm_bindgen)]
 pub fn next(plan: &str, heard: &str) -> Result<String, String> {
-    write(&strict_ear::next(&read::<Plan>("plan", plan)?, &read::<Vec<ProbeResult>>("heard", heard)?))
+    write(&strict_ear::next_careful(&read::<Plan>("plan", plan)?, &read::<Vec<ProbeResult>>("heard", heard)?))
 }
 
 /// Meant against heard. Takes a `Plan` and a list of `ProbeResult`, gives a `Report`.

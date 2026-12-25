@@ -20,8 +20,9 @@ CAP = float(os.environ.get("BENCH_CAP_RUPEES", "260"))
 
 _lock = threading.Lock()
 _spent = None
-# Calls a minute. The account allows 150 of each kind. 90 leaves room for the product and the other workers.
-_PER_MIN = {"stt": float(os.environ.get("BENCH_STT_PER_MIN", "90")), "tts": float(os.environ.get("BENCH_TTS_PER_MIN", "90"))}
+# Calls a minute. The account allows 150 of each kind. The whole lab may use 60 of speech to text, 30 here and 30
+# in lab/human: the product needs the rest, and a check that loses its listens gives a worse answer.
+_PER_MIN = {"stt": float(os.environ.get("BENCH_STT_PER_MIN", "30")), "tts": float(os.environ.get("BENCH_TTS_PER_MIN", "90"))}
 
 
 class OutOfMoney(Exception):
@@ -49,9 +50,9 @@ def _pay(kind, units, rupees):
 
 
 def _turn(kind):
-    """Waits for a free slot. The next slot is kept in a file, so all lab processes share one limit."""
+    """Waits for a free slot. The next slot is kept in a file, so all processes of the bench share one limit."""
     os.makedirs(CACHE, exist_ok=True)
-    with _lock, open(os.path.join(CACHE, f"slot-{kind}"), "a+") as f:
+    with _lock, open(os.path.join(CACHE, f"slot-bench-{kind}"), "a+") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         f.seek(0)
         now = time.time()

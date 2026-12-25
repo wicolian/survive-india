@@ -223,3 +223,33 @@ fn the_plain_words_are_what_the_whole_line_wrote_in_each_place() {
     assert_eq!(plain, [Some("ಹಳ್ಳಿ".into()), Some("ದೂರ".into()), Some("ಹಲ್ಲಿ".into()), None]);
     assert_eq!(plain_words(&plan, &[]), [None, None, None, None]);
 }
+
+/// "ನಮ್ಮ ಹಲ್ಲಿ" is our lizard. Speech-to-text writes "our village" each time it hears the word next to a neighbour, and
+/// "lizard" only when it hears the word alone. This is a real clip (lab/bench/narrow.py has more like it).
+#[test]
+fn a_slip_that_every_neighbour_hides_is_found_in_the_word_alone() {
+    let said = |alone: &str| {
+        let plan = plan(LINE, Lang::Kn);
+        let mut heard = vec![timed(LINE)];
+        for _round in 0..3 {
+            let probes = next_careful(&plan, &heard);
+            heard.extend(probes.into_iter().map(|p| {
+                let (a, b) = p.span.unwrap();
+                let inside: Vec<usize> = (0..5).filter(|i| (a..b).contains(&(*i as f32 * 0.5 + 0.2))).collect();
+                let text = if inside == [1] { alone.to_string() } else { inside.iter().map(|i| nth(LINE, *i)).collect::<Vec<_>>().join(" ") };
+                ProbeResult { id: p.id, text, words: vec![] }
+            }));
+        }
+        assert!(next_careful(&plan, &heard).is_empty());
+        (report(&plan, &heard), heard.len())
+    };
+    let (r, _) = said("ಹಲ್ಲಿ");
+    assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Slip, "ಹಲ್ಲಿ"));
+    assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.verdict == Verdict::Ok));
+    // Said right: one listen more than the smallest plan, and no slip.
+    let (r, listens) = said("ಹಳ್ಳಿ");
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok));
+    assert_eq!(listens, 5);
+    // A rough cut of the word alone is no known word: the neighbours still speak for the speaker.
+    assert_ne!(said("ಹಣ್ಣಿ").0.words[1].verdict, Verdict::Slip);
+}

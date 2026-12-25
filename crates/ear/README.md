@@ -42,7 +42,7 @@ use strict_ear::*;
 let plan = plan("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", Lang::Kn);
 let mut heard = vec![];
 loop {
-    let probes = next(&plan, &heard);       // one round. Run all of these at the same time
+    let probes = next_careful(&plan, &heard);   // one round. Run all of these at the same time
     if probes.is_empty() { break }
     for p in probes {
         // p.span: the part of the clip to send, in seconds. None is the whole clip.
@@ -56,6 +56,11 @@ let report = report(&plan, &heard);
 How many listens a line needs: the whole line, one for every two words, and two for each word in doubt. A 5-word line said
 right needs 4. On recordings of real people a 5-word line needed 4.9 on average, because some right words are in doubt at
 first. There are at most 3 rounds, and the listens of one round run at the same time.
+
+`next` and `next_careful` differ in one thing. A neighbour can hide a slip: "namma halli" (our lizard) comes back as "namma
+haLLi" (our village), because people say the second one. So `next_careful` also hears each word that has a **known near
+word** alone, from the start. That is one more listen for each such word. The known pairs are in
+[src/known.txt](src/known.txt). `next` is the smallest plan. The packages and the product use `next_careful`.
 
 Three rules for the caller:
 

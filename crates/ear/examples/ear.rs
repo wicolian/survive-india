@@ -127,7 +127,7 @@ fn main() -> Res<()> {
     let plan = plan(line, lang);
     let (mut heard, mut listens, mut rounds) = (vec![], 0, 0);
     loop {
-        let probes = next(&plan, &heard);
+        let probes = next_careful(&plan, &heard);
         if probes.is_empty() {
             break;
         }

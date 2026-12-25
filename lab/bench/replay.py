@@ -1,15 +1,17 @@
 """Tries the crate on stored answers of real people (lab/human) and of planted slips (this bench). No calls, no money.
 
     python3 replay.py                 both numbers, side by side
+    python3 replay.py --fill          first ask for the listens that a new plan needs and the store lacks (this costs money)
     python3 replay.py --wrong         also print the false alarms of the half that rules are tuned on
 
 Rules are tuned on one set of real people only: Kannada OpenSLR 79 (lab/human/answers/kn-IN.jsonl). The other sets of
 lab/human are clean tests, so this program does not open them. The split in two halves by speaker is a check against
 rules that fit one voice. It is not a clean test: the totals of both halves were seen while the rules were made.
 """
-import argparse, hashlib, json, os
+import argparse, concurrent.futures as cf, hashlib, json, os, sys
 os.environ["BENCH_OFFLINE"] = "1"
 import ear, measure, sarvam
+from explore import cut
 
 TUNED_ON = ["kn-IN"]
 HUMAN = os.path.join(ear.REPO, "lab", "human")
@@ -19,18 +21,34 @@ def held_out(name):
     return hashlib.sha256(name.encode()).digest()[0] % 2 == 1
 
 
+def sound(clip):
+    """The recording. lab/human knows where it is and how to fetch it."""
+    if HUMAN not in sys.path:
+        sys.path.append(HUMAN)
+    import client, corpora
+    return client.read_wav(corpora.path_of(clip))
+
+
+def listen_again(clip, by, lang):
+    """Only the listens that the ear asks for today. The store can hold more, from an older plan. A listen that the
+    store lacks comes from the cache of the bench."""
+    plan, heard = ear.plan(clip["text"], lang), []
+    while probes := ear.ask(op="next", plan=plan, heard=heard):
+        for p in probes:
+            if p["id"] not in by:
+                by[p["id"]] = ear.heard(p["id"], sarvam.listen(cut(sound(clip), *p["span"]), lang, p["mode"], p["keyterms"], p["times"]))
+        heard += [by[p["id"]] for p in probes]
+    return heard, ear.ask(op="report", plan=plan, heard=heard)["words"]
+
+
 def people(lang):
     clips = {c["id"]: c for c in json.load(open(os.path.join(HUMAN, "clips", f"{lang}.json")))["clips"]}
-    for line in open(os.path.join(HUMAN, "answers", f"{lang}.jsonl")):
-        a = json.loads(line)
-        c = clips[a["id"]]
-        # Only the listens that the ear asks for today. The store can hold more, from an older plan.
-        plan, by, heard = ear.plan(c["text"], lang), {h["id"]: h for h in a["heard"]}, []
-        while probes := ear.ask(op="next", plan=plan, heard=heard):
-            if any(p["id"] not in by for p in probes):
-                raise SystemExit(f"{c['id']}: the store does not have a listen that the ear asks for")
-            heard += [by[p["id"]] for p in probes]
-        yield held_out(c.get("speaker") or c["id"]), c, heard, ear.ask(op="report", plan=plan, heard=heard)["words"]
+    stored = [json.loads(line) for line in open(os.path.join(HUMAN, "answers", f"{lang}.jsonl"))]
+    with cf.ThreadPoolExecutor(12) as ex:
+        done = ex.map(lambda a: listen_again(clips[a["id"]], {h["id"]: h for h in a["heard"]}, lang), stored)
+        for a, (heard, words) in zip(stored, done):
+            c = clips[a["id"]]
+            yield held_out(c.get("speaker") or c["id"]), c, heard, words
 
 
 def count(name, rows):
@@ -45,9 +63,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wrong", action="store_true")
     ap.add_argument("--misses", action="store_true")
+    ap.add_argument("--fill", action="store_true")
     o = ap.parse_args()
     for lang in TUNED_ON:
+        if o.fill:
+            del os.environ["BENCH_OFFLINE"]
         rows = list(people(lang))
+        os.environ["BENCH_OFFLINE"] = "1"
         print(lang, "real people, correct speech")
         count("tune", [r for r in rows if not r[0]])
         count("other half", [r for r in rows if r[0]])
@@ -55,7 +77,7 @@ def main():
             for out, c, heard, r in rows:
                 for i, w in enumerate(r):
                     if w["verdict"] == "slip" and not out:
-                        own = [h["text"] for h in heard if h["id"] in (i, i + 1, 101 + i, 201 + i) and h["id"]]
+                        own = [h["text"] for h in heard if h["id"] in (i, i + 1, 101 + i, 201 + i, 301 + i) and h["id"]]
                         print("   ", w["meant"], "->", w["heard"], w["slip"]["kind"], "| rival" if w["slip"]["rival"] else "|", " / ".join(own), "| line:", heard[0]["text"])
     # Planted slips of the bench whose listens are all in the cache.
     print("planted slips in computer voices, from the cache")

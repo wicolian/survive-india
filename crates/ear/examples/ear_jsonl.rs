@@ -4,7 +4,8 @@
 //! `{"op":"plan","meant":"...","lang":"kn-IN"}`, and the same way `next`,
 //! `report` (with `plan` and `heard`), `compare` and `hear_word` (with
 //! `heard`), `rivals`,
-//! `roman`, `aksharas` and `rupees`.
+//! `roman`, `aksharas` and `rupees`. `next` is `next_careful`, as the product
+//! uses it; `next_small` is the smallest plan.
 
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
@@ -18,7 +19,8 @@ fn answer(line: &str) -> Result<Value, Box<dyn std::error::Error>> {
     let heard = || serde_json::from_value::<Vec<ProbeResult>>(v["heard"].clone());
     Ok(match v["op"].as_str().unwrap_or("") {
         "plan" => json!(plan(&text("meant"), lang()?)),
-        "next" => json!(next(&plan_of()?, &heard()?)),
+        "next" => json!(next_careful(&plan_of()?, &heard()?)),
+        "next_small" => json!(next(&plan_of()?, &heard()?)),
         "report" => json!(report(&plan_of()?, &heard()?)),
         "compare" => {
             let c = compare(&text("meant"), &text("heard"), lang()?);
