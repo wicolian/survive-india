@@ -19,7 +19,7 @@ export const languages = () =>
     found
       .map(({ default: { lang, name, script, direction, font, phrases } }) => ({
         lang, name, script, direction, font, measured: measured(lang),
-        phrases: phrases.map(({ id, text, meaning }) => ({ id, text, meaning })),
+        phrases: phrases.map(({ id, text, roman, meaning }) => ({ id, text, meaning, ...(roman && { roman }) })),
       }))
       .sort((a, b) => a.name.localeCompare(b.name)),
   ));

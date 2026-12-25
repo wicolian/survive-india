@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { EarReport, EarWord } from "../contract";
-import { inDoubt, canMishear } from "../ear/doubt";
+import { inDoubt } from "../ear/doubt";
 import { plainFor } from "../ear/plain";
 import { htmlLang, rich, t } from "../i18n";
 
@@ -15,9 +15,6 @@ interface Props {
   /** One more try told nothing either. The word does not count. */
   dropped?: boolean;
 }
-
-/** Whose ear it was. Where it is not proven, the program has the name and the blame, and not the street or the player. */
-const heardBy = (report: EarReport, asks: boolean) => t(canMishear(report) ? "try.heard" : asks ? "proof.alone" : "proof.street");
 
 /** The proof for one slip, in three short lines: what was meant, what a normal ear wrote, what the street heard. A normal
  *  ear repairs the word, so nobody tells the learner. The line is not there when the answer does not hold it. */
@@ -38,7 +35,7 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
     <dl className="proof">
       {row(t("proof.meant"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
       {plain && row(t("proof.plain"), plain.roman, plain.text, plain.repaired && !asks ? t("proof.repaired") : undefined, "plain")}
-      {row(heardBy(report, asks), word.heardRoman, word.heard, word.slip?.heardMeaning, asks ? "unsure" : "wrong")}
+      {row(t(asks ? "proof.alone" : "proof.street"), word.heardRoman, word.heard, word.slip?.heardMeaning, asks ? "unsure" : "wrong")}
     </dl>
   );
 }

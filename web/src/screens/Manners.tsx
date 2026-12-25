@@ -28,7 +28,7 @@ export function Manners() {
         <div key={`${m.said?.text}${m.say.text}`}>
           {!m.said && <p>{t("manners.rude")}</p>}
           <dl>
-            {m.said && row(t(canMishear(scene) ? "try.heard" : "ear.playYours"), m.said, "wrong")}
+            {m.said && row(t(canMishear(scene) ? "proof.street" : "ear.playYours"), m.said, "wrong")}
             {row(t("manners.say", { who: scene.npc.name }), m.say, "right")}
           </dl>
         </div>
