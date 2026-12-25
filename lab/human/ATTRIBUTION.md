@@ -13,6 +13,7 @@ Sentences from the OpenSLR sets are under CC BY-SA 4.0: share them under the sam
 | Hindi, Marathi, Bengali | Mozilla Common Voice 17.0, read through the mirror `fixie-ai/common_voice_17_0` | CC0 1.0 (Mozilla's terms: do not try to find out who a speaker is) | https://commonvoice.mozilla.org/ |
 | Punjabi, Odia | Mozilla Common Voice 22.0, read through the mirror `fsicoli/common_voice_22_0` | CC0 1.0 (the same terms) | https://commonvoice.mozilla.org/ |
 | Punjabi, Odia | FLEURS, `google/fleurs` | CC BY 4.0 | https://huggingface.co/datasets/google/fleurs |
+| Hindi, Marathi (children, single words) | ReadNet, `PrathamOrgAI/ReadNet` | CC BY-NC 4.0. Only for a measurement: no sound, no clip id and no text of the set is in this repository | https://huggingface.co/datasets/PrathamOrgAI/ReadNet |
 
 What we changed: we chose some clips, converted them to 16 kHz mono, and cut and joined some of them (`splice.py`).
 The makers of these sets did not check or approve this work.
@@ -32,3 +33,5 @@ other mirror states no licence, so there we rely on the licence that Mozilla giv
   Massively-Multilingual Speech Corpus. LREC 2020. https://arxiv.org/abs/1912.06670
 - A. Conneau, M. Ma, S. Khanuja, Y. Zhang, V. Axelrod, S. Dalmia, J. Riesa, C. Rivera, A. Bapna. FLEURS: Few-shot Learning Evaluation of
   Universal Representations of Speech. SLT 2022. https://arxiv.org/abs/2205.12446
+- ReadNet, Pratham Education Foundation and the ASER Centre, funded by Schmidt Futures and the Sarva Mangal Family trust.
+  https://huggingface.co/datasets/PrathamOrgAI/ReadNet

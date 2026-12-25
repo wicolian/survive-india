@@ -92,7 +92,7 @@ def main():
         found, _ = plan_splices.meetings(lang, o.meetings)
         corpora.fetch([m[k] for m in found for k in ("one", "two")])
         rows, lost = [], []
-        with cf.ThreadPoolExecutor(6) as ex:
+        with cf.ThreadPoolExecutor(12) as ex:
             for job in [ex.submit(one, m, turned, lang) for m in found for turned in (False, True)]:
                 try:
                     rows.append(job.result())

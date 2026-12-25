@@ -23,7 +23,7 @@ of one speaker belong together. FLEURS gives no speaker names, so there each cli
 What kind of slip the false alarms claim, and what each step does. "Whole line only" is the ear before it listens closer. "Plain text" is the
 share of words that a simple text match calls wrong.
 
-| Language | length | vowel | double | other | aspiration | retroflex | sibilant | nasal | Whole line only | Plain text |
+| Language | length | vowel | double | other | aspiration | retroflex | nasal | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kannada | 23 | 12 | 8 | 8 | 2 | 1 | 1 | 1 | 5.0% | 15.1% |
 
@@ -75,9 +75,10 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-1032 calls, 2220 seconds of sound, about **22 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+1196 calls, 2606 seconds of sound, about **26 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 1032 | 2219.5 | 22.39 |
+| Kannada | 1151 | 2515.3 | 25.21 |
+| Hindi | 45 | 91.2 | 0.99 |

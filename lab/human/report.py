@@ -195,6 +195,7 @@ speech-to-text. Read it as an upper limit.
                     kk[k][i] += v[f]
         lines += ["\nBy kind of slip, all languages together (spliced clips, not learners):\n",
                   table(["Kind", "Splices", "Caught", "Forgiven by the plain transcript"], [[k, n, pc(c / n, 0), pc(f / n, 0)] for k, (n, c, f) in sorted(kk.items(), key=lambda x: -x[1][0])])]
+    lines += readnet_text()
     with open(os.path.join(HERE, "method.md")) as f:
         lines.append("\n" + f.read().strip())
     m = money["all"]
@@ -206,6 +207,27 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 """,
               table(["Language", "Calls", "Seconds", "Rupees"], [[corpora.NAMES[l], *(money[c][k] for k in ("calls", "seconds", "rupees"))] for l, c in corpora.CODES.items() if c in money])]
     client.write(os.path.join(HERE, "REPORT.md"), ("\n".join(x for x in lines if x) + "\n").encode())
+
+
+def readnet_text():
+    path = os.path.join(HERE, "readnet.json")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        v = json.load(f)
+    row = lambda l, name, r: [corpora.NAMES[l], name, r["clips"], f"**{pc(r['earSlip']['rate'], 0)}**", span(r["earSlip"]["ci95"], 0), r["ear"].get("unsure", 0), r["ear"].get("ok", 0),
+                              pc(r["plainWroteTheCardWord"]["rate"], 0), span(r["plainWroteTheCardWord"]["ci95"], 0)]
+    rows = [row(l, name, r[k]) for l, r in v["languages"].items() for k, name in (("nearSlips", "Real slip, a near word"), ("farSlips", "Real slip, a far or cut-off word"), ("right", "Read right")) if r[k]["clips"]]
+    return [f"""
+## Real slips by real people (ear `{v['ear']}`)
+
+These are not spliced. Children who learn to read Hindi or Marathi read one word from a card, and a person at the Pratham foundation wrote what each child said (ReadNet).
+A slip is a word that the person wrote down as another word. Each slip has a partner: the same card, read right by another child. One clip for each child.
+They are children who read their school language, not adults who learn a new one, and one word has no sentence that could help speech-to-text to guess.
+""", table(["Language", "What the person wrote", "Clips", "The ear calls it a slip", "95% interval", "Not sure", "Passed as right", "The plain transcript wrote the word on the card", "95% interval"], rows),
+            """
+In the "Read right" rows, "The ear calls it a slip" is a false alarm. The set is CC BY-NC 4.0 and holds children's voices, so this repository has only the counts
+(`readnet.json`). `./run.sh readnet.py` measures them again from the source."""]
 
 
 def findings(wrong, cuts, ear):

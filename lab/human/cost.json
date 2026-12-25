@@ -1,12 +1,17 @@
 {
  "all": {
-  "calls": 1032,
-  "seconds": 2219.5,
-  "rupees": 22.39
+  "calls": 1196,
+  "seconds": 2606.5,
+  "rupees": 26.2
+ },
+ "hi-IN": {
+  "calls": 45,
+  "seconds": 91.2,
+  "rupees": 0.99
  },
  "kn-IN": {
-  "calls": 1032,
-  "seconds": 2219.5,
-  "rupees": 22.39
+  "calls": 1151,
+  "seconds": 2515.3,
+  "rupees": 25.21
  }
 }
