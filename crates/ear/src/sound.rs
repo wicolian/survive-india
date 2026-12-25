@@ -297,6 +297,12 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
         out.push(Phone { sound: cons(place, Manner::Nasal, true, false), at });
         return;
     }
+    // Nepali and Maithili write संसार and सन्सार, संविधान and सम्विधान. The sign stands for
+    // no place of its own here: compare.rs takes it for any nasal.
+    if matches!(lang, Lang::Ne | Lang::Mai) && matches!(next, Some(Sound::C { .. })) {
+        out.push(Phone { sound: cons(Place::Velar, Manner::Nasal, true, false), at });
+        return;
+    }
     let nasal_place = match lang {
         _ if is_dravidian(lang) => Some(Place::Labial),
         Lang::Sa if mark == ANUSVARA => Some(Place::Labial),

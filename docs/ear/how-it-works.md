@@ -127,7 +127,9 @@ What each language does differently from Hindi:
 | Sindhi, in Devanagari | ॻ and ग, ॼ and ज, ॾ and ड, ॿ and ब. श and ष. A double letter and a single one | a short a, i or u at the end of a word |
 | Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ, ড় and ড. Two letters or one after ৰ | short and long i, u, and a nasal sign at the end of a word |
 
-In Nepali, Maithili, Bodo and Assamese the nasal before a consonant can be written in many ways (घण्टा, घंटा). They count as one.
+A nasal before another consonant can be written in many ways. In Nepali and Maithili the sign (ं, ँ) and the letters count as one before every
+consonant: घण्टा and घंटा, सन्सार and संसार, सम्विधान and संविधान. In Bodo and Assamese they count as one before a stop, and before a letter
+that is said as s or z.
 
 **Do the rules know how speech-to-text spells? On text only, 10 to 20 clips a language.** [lab/languages](../../lab/languages) kept what Saaras v4 wrote
 for clips of real people, next to the text of the clip. Where one word differs, we asked the ear about the two spellings, with no sound:
@@ -143,6 +145,8 @@ for clips of real people, next to the text of the clip. Where one word differs, 
 | Assamese | 257 | 39 | 22 | 5 | 12 |
 | Sindhi | 205 | 23 | 2 | 8 | 13 |
 
+Of the 22 Assamese words, 16 differ in no letter that a person can see: they hold the letter য় in one Unicode code or in two.
+
 "Still two words" holds real mistakes of speech-to-text, readers who said another word, and spellings that no rule knows. We did not sort
 them. Some rules above were chosen on these same words, so this is no test. It says nothing about how often the ear blames a right word.
 
@@ -150,10 +154,13 @@ Open questions. We do not know these, and only a person who speaks the language 
 
 - **Dogri:** is ढ़ a tone, as we treat it? Is शहर said like शैर?
 - **Assamese:** is ক্ষ said kh? Is স still "s" in a cluster such as স্কুল? Do ৱ and ব mix? Is "xotz" a good Roman text for সত্য?
+- **Konkani:** the nasal sign at the end of a word is not judged, and that very likely hides real slips: ते and तें (they, it), करता and करतां
+  (he does, I do), केले and केलें. This is the grammar knowledge of a reviewer, no speaker checked it. We leave the sign out because Saaras
+  itself writes and drops it.
 - **Sanskrit:** is रामः said "raamaha"? How is ः said inside दुःख, and the dot before s or h?
 - **Maithili:** is ष said kh, and य said j?
 - **Bodo:** how is the last vowel of बर' said, and the letter च?
-- **Konkani and Sindhi:** can a nasal vowel alone change a word? In Sindhi, do short and long i and u change a word?
+- **Sindhi:** can a nasal vowel alone change a word? Do short and long i and u change a word?
 
 The ten measured languages did not change. The old and the new program gave the same answers to 41,599 requests: all that the
 bench had kept, and every word pair of the game, also with the four Sindhi letters put into Hindi, Marathi and English text

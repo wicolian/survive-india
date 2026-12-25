@@ -213,6 +213,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Sibilant => add(0.3, SlipKind::Sibilant),
                     // These four write the nasal before a consonant in many ways, and say one: "ghanTaa".
                     Nasal if matches!(lang, Lang::Ne | Lang::Mai | Lang::Brx | Lang::As) && hard_follows(a, i) && hard_follows(b, j) => {}
+                    // The sign for a nasal before s, h, v, y, r and l is any nasal: सन्सार, सम्विधान.
+                    Nasal if matches!(lang, Lang::Ne | Lang::Mai) && (p == Velar || q == Velar) && consonant_follows(a, i) && consonant_follows(b, j) => {}
                     // The flapped D and r are one sound there.
                     Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
@@ -300,6 +302,10 @@ fn stop_follows(ps: &[Phone], i: usize) -> bool {
 /// A stop, or one of the letters that Bodo and Assamese say as s or z.
 fn hard_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop | Manner::Sibilant, .. }))
+}
+
+fn consonant_follows(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { .. }))
 }
 
 /// The cost of a sound that only the heard word has.
