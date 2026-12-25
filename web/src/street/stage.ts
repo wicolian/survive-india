@@ -5,8 +5,10 @@ import { makeAuto } from "./auto";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
-import { applyMood, makeMaterials, makeNoise, shared } from "./materials";
+import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials";
 import { makeProps } from "./props";
+import { makeSound, PROP_SOUND } from "./sound";
+import { makePetals, makeRain } from "./weather";
 import { makeTraffic } from "./traffic";
 import { PAVE } from "./layout";
 import { loadSignFont } from "./signs";
@@ -15,7 +17,7 @@ export interface Stage {
   quality: "high" | "low";
   firstFrame: Promise<void>;
   setScene(id: string): void;
-  npc(s: NpcState): void;
+  npc(s: NpcState, atOnce?: boolean): void;
   mouth(l: number): void;
   prop(kind: string | null): void;
   fare(n: number | null): void;
@@ -82,15 +84,22 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const traffic = makeTraffic(mats, corner.halos);
   scene.add(traffic.group);
   scene.add(ground.mesh);
-  ground.setMirror(opts.quality !== "low");
 
   const props = makeProps(mats, [1.13, PAVE, 0.3], 0.66, calm);
   scene.add(props.group);
 
+  const rain = makeRain(320);
+  const petals = makePetals(80);
+  scene.add(rain, petals.mesh);
+  const sound = makeSound();
+
   const pmrem = new THREE.PMREMGenerator(renderer);
   let env: THREE.RenderTarget | null = null;
+  let mood = MOODS.dusk;
   const setLook = (name: StreetLook) => {
-    const v = applyMood(name);
+    const v = (mood = applyMood(name));
+    rain.visible = name === "night";
+    sound.look(name);
     renderer.toneMappingExposure = v.exposure;
     key.color.set(v.key);
     key.intensity = v.keyPower * 9;
@@ -118,7 +127,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   let cover: { bottom?: number; right?: number } | null = null;
   let zoom = 0, zoomTo = 0;
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
-  const place = (t: number) => {
+  const place = (t: number, swing: number) => {
     const w = canvas.width / canvas.height;
     const tall = w < 0.9;
     const bottom = cover?.bottom ?? (tall ? 0.4 : 0), right = cover?.right ?? 0;
@@ -126,13 +135,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
     const wide = 2.12 - zoom * 0.42, high = (tall ? 2.5 : 3.1) - zoom * 0.42;
-    const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH));
+    const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
     const mid = 1.36 + zoom * 0.05;
     const drift = calm ? 0 : 1;
-    const az = AZ + Math.sin(t * 0.13) * 0.028 * drift;
+    const az = AZ + Math.sin(t * 0.13) * 0.028 * drift - swing * 0.3;
     const lat = 0.13 + zoom * 0.12;
     aim.set(Math.cos(AZ) * lat, mid, -Math.sin(AZ) * lat);
-    const up = 1.55 + Math.sin(t * 0.17 + 1) * 0.035 * drift;
+    const up = 1.55 - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift;
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
     camera.position.copy(eye);
     camera.up.set(0, 1, 0);
@@ -143,52 +152,216 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     camera.updateProjectionMatrix();
   };
 
+  // ---- quality. Drop the costly things one by one until the phone keeps up.
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const weak = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
+  let level = opts.quality === "low" ? 3 : opts.quality === "high" ? 0 : weak ? 1 : 0;
+  const RATIO = [2, 2, 2, 1.35, 1, 0.8];
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const budget = (touch ? 1.5e6 : 2.6e6) / (level > 2 ? 2 : 1);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, RATIO[level]!, Math.max(0.75, Math.sqrt(budget / (w * h)))));
     renderer.setSize(w, h, false);
+  };
+  const applyLevel = () => {
+    ground.setMirror(level < 1);
+    traffic.level(level < 2 ? 1 : 0);
+    key.castShadow = level < 4;
+    resize();
   };
   const watcher = new ResizeObserver(resize);
   watcher.observe(canvas);
-  resize();
+  applyLevel();
+  let watched = 0, spent = 0, slow = 0;
+  const judge = (ms: number) => {
+    if (opts.quality === "high" || opts.quality === "low" || time < 2.5 || ms > 400) return;
+    spent += ms;
+    if (++watched < 50) return;
+    const mean = spent / watched;
+    watched = spent = 0;
+    slow = mean > 20.5 ? slow + 1 : 0; // under about 49 frames a second, twice in a row
+    if (slow < 2 || level >= RATIO.length - 1) return;
+    slow = 0;
+    const before = stage.quality;
+    level++;
+    applyLevel();
+    if (stage.quality !== before) canvas.dispatchEvent(new CustomEvent("street:quality", { detail: stage.quality }));
+  };
+
+  // ---- the auto comes and goes
+  let trip: "here" | "going" | "away" | "coming" = "here", tripAge = 0, speed = 0, roll = 0, wheel = 0;
+  let state: NpcState = "idle";
+  let nod = 0, nodSpeed = 0; // the body on its springs
+  const START = -24, COME = 2.6;
+  const drive = (dt: number, t: number) => {
+    tripAge += dt;
+    const r = auto.root;
+    let z = r.position.z, push = 0;
+    if (trip === "going") {
+      if (tripAge > 0.75) { const a = 2.6 * Math.min(1, (tripAge - 0.75) * 2); speed = Math.min(8, speed + a * dt); push = -a; }
+      z += speed * dt;
+      if (z > 13) { trip = "away"; r.visible = false; }
+    } else if (trip === "coming") {
+      const u = Math.min(1, tripAge / COME), k = 1 - (1 - u) ** 2.6, to = START * (1 - k);
+      speed = (to - z) / Math.max(dt, 0.001);
+      push = 2.4 * u;
+      z = to;
+      if (u === 1) { trip = "here"; speed = 0; z = 0; nodSpeed += 0.5; driver.setState(state); }
+    }
+    const merge = Math.max(0, Math.min(1, z / 7));
+    r.position.set(-0.75 * merge * merge, 0, z);
+    r.rotation.y = -0.12 * Math.sin(Math.min(1, z / 9) * Math.PI) * (z > 0 ? 1 : 0);
+    shared.auto.value.set(r.position.x, trip === "away" ? 90 : z, r.rotation.y);
+    wheel += (speed * dt) / 0.225;
+    if (trip !== "here") auto.spin(wheel, -r.rotation.y * 1.4);
+    nodSpeed += (push * 0.012 - nod) * 90 * dt - nodSpeed * 7 * dt;
+    nod += nodSpeed * dt;
+    const hum = calm ? 0 : trip === "going" ? 0.0022 : 0.0008;
+    roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
+    auto.body.rotation.set(-nod, 0, -roll);
+    auto.body.position.y = Math.sin(t * 47) * hum;
+    sound.engine(trip === "away" ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < 0.75 ? 0.25 : 0));
+  };
+  const npc = (s: NpcState, atOnce = false) => {
+    if (s === state && !atOnce) return;
+    state = s;
+    zoomTo = s === "listening" || s === "confused" ? 1 : s === "talking" || s === "annoyed" || s === "happy" ? 0.6 : 0;
+    sound.duck(s === "listening" || s === "talking");
+    if (s === "leaving") {
+      driver.setState(s);
+      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; sound.play("rev"); }
+      return;
+    }
+    if (trip === "going" && auto.root.position.z < 0.05) { trip = "here"; speed = 0; } // he changed his mind before he moved
+    if (trip === "going" || trip === "away") {
+      trip = "coming";
+      tripAge = 0;
+      auto.root.visible = true;
+      auto.root.position.z = START;
+      driver.setState("leaving"); // hands on the bar until he stops
+      sound.play("arrive");
+    } else if (trip === "here") driver.setState(s);
+  };
+
+  // ---- meter: the number runs to its new value and ticks
+  let fareNow: number | null = null, fareTo: number | null = null, fareWait = 0, jump = 0, jumpSpeed = 0;
+  const count = (dt: number) => {
+    jumpSpeed += -jump * 420 * dt - jumpSpeed * 16 * dt;
+    jump += jumpSpeed * dt;
+    auto.meter.group.scale.setScalar(1 + (calm ? 0 : jump));
+    if (fareNow === fareTo || (fareWait -= dt) > 0) return;
+    if (fareNow === null || fareTo === null || calm) fareNow = fareTo;
+    else { const d = fareTo - fareNow; fareNow += Math.sign(d) * Math.max(1, Math.min(Math.abs(d), Math.ceil(Math.abs(d) * 0.3))); }
+    fareWait = 0.06;
+    jumpSpeed = 1.1;
+    auto.meter.set(fareNow);
+    if (fareNow !== null) sound.play("tick", 0, -0.2);
+  };
+
+  // ---- the good deal
+  let winAge = -1, won: (() => void) | null = null;
+  const win = () => new Promise<void>((done) => {
+    won?.();
+    won = done;
+    winAge = 0;
+    npc("happy");
+    driver.headAt(aim2);
+    petals.throwAt(aim2.x + 0.25, 1.35, aim2.z + 0.35);
+    sound.play("win");
+  });
+  const aim2 = new THREE.Vector3();
 
   let time = 0, last = 0, painted: () => void;
   const firstFrame = new Promise<void>((r) => { painted = r; });
   let frames = 0;
   const tick = (ms: number) => {
-    const dt = Math.min(0.1, last ? (ms - last) / 1000 : 1 / 60);
+    const real = last ? ms - last : 16;
+    const dt = Math.min(0.1, real / 1000);
     last = ms;
     time += dt;
+    judge(real);
     shared.time.value = time;
     zoom += (zoomTo - zoom) * (1 - Math.exp(-dt * 2.4));
-    place(time);
-    driver.update(time, dt, camera.position, auto.gripLeft, auto.gripRight);
+    let swing = 0;
+    if (winAge >= 0) {
+      winAge += dt;
+      const u = Math.min(1, winAge / 3);
+      swing = calm ? 0 : Math.sin(Math.PI * u) ** 2;
+      shared.glow.value = mood.glow * (1 + 0.5 * Math.sin(Math.PI * u) * (calm ? 0.4 : 1));
+      if (u === 1) { winAge = -1; won?.(); won = null; }
+    }
+    place(time, swing);
+    drive(dt, time);
+    count(dt);
+    if (auto.root.visible) driver.update(time, dt, camera.position, auto.gripLeft, auto.gripRight);
     props.update(time, dt);
+    petals.update(dt);
     traffic.update(time, dt);
-    corner.halos.place(0, auto.root.position.x, 0.74, auto.root.position.z + 1.16, 0.55, 0.7);
+    corner.halos.place(0, auto.root.position.x, 0.74, auto.root.position.z + 1.16, 0.55, auto.root.visible ? 0.7 : 0);
     auto.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
+    auto.charm.rotation.x = nod * 4;
+    sound.update(dt);
     renderer.render(scene, camera);
     if (++frames === 2) painted();
+    if (frames === 40) idle();
+  };
+  const idle = () => {
+    // build the other props while nobody waits for them
+    const later = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
+    const step = () => { if (alive && props.prepare()) later(step); };
+    later(step);
   };
   setLook("dusk");
   try { await renderer.compileAsync(scene, camera); } catch { /* the first frame compiles instead */ }
-  renderer.setAnimationLoop(tick);
 
-  void fail;
-  return {
-    quality: opts.quality === "low" ? "low" : "high",
+  let paused = false, alive = true, running = false;
+  const run = () => {
+    const should = alive && !paused && !document.hidden;
+    sound.hold(!should);
+    if (should === running) return;
+    running = should;
+    last = 0;
+    void renderer.setAnimationLoop(should ? tick : null);
+  };
+  document.addEventListener("visibilitychange", run);
+  run();
+  if (document.hidden) painted!(); // a tab in the background paints later; do not hold the app
+  renderer.onDeviceLost = (info) => { if (alive) { alive = false; run(); fail(info); } };
+
+  const stage: Stage = {
+    get quality() { return level < 2 ? "high" as const : "low" as const; },
     firstFrame,
     setScene() {},
-    npc(s) { driver.setState(s); zoomTo = s === "listening" || s === "confused" ? 1 : s === "talking" || s === "annoyed" || s === "happy" ? 0.6 : 0; },
+    npc,
     mouth: driver.mouth,
-    prop(kind) { driver.attend(props.show(kind) ? props.spot : null); },
-    fare: auto.meter.set,
-    sound() {},
+    prop(kind) {
+      const k = props.show(kind);
+      driver.attend(k ? props.spot : null);
+      if (k) { sound.play("pop", 0, 0.3); sound.play(PROP_SOUND[k], 0.16, 0.3); } else sound.play("away", 0, 0.3);
+    },
+    fare(n) { fareTo = n === null || !Number.isFinite(n) ? null : Math.max(0, Math.round(n)); fareWait = 0; },
+    sound: sound.on,
     look: setLook,
-    win: () => Promise.resolve(),
+    win,
     frame(c) { cover = c; },
-    pause() { void renderer.setAnimationLoop(null); },
-    resume() { last = 0; void renderer.setAnimationLoop(tick); },
-    dispose() { void renderer.setAnimationLoop(null); watcher.disconnect(); renderer.dispose(); },
+    pause() { paused = true; run(); },
+    resume() { paused = false; run(); },
+    dispose() {
+      alive = false;
+      run();
+      won?.();
+      watcher.disconnect();
+      document.removeEventListener("visibilitychange", run);
+      sound.dispose();
+      scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        for (const m of [o.material].flat()) m.dispose();
+      });
+      env?.dispose();
+      noise.dispose();
+      renderer.dispose();
+    },
   };
+  return stage;
 }

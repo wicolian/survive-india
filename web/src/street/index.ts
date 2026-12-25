@@ -14,6 +14,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
   const fail = (why: unknown) => {
     off = true;
     console.warn("street: no 3D on this device.", why);
+    canvas.dispatchEvent(new CustomEvent("street:quality", { detail: "off" }));
     try { stage?.dispose(); } catch { /* the graphics device is already gone */ }
     stage = null;
   };
@@ -24,7 +25,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     s.frame(cover);
     s.look(look);
     if (scene) s.setScene(scene);
-    s.npc(npc);
+    s.npc(npc, true);
     s.fare(fare);
     if (prop) s.prop(prop);
     if (sound) s.sound(true);

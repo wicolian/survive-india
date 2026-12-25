@@ -193,8 +193,8 @@ function charmKit(): THREE.BufferGeometry {
 
 function decals(): Sign[] {
   const side = (x: number, rotY: number): Sign => ({
-    w: 0.44, h: 0.17, at: [x, 0.8, -0.82], rot: [0, rotY, 0], glow: 0.04,
-    draw: (c, w, h) => letter(c, "ಕನ್ನಡ ಕಲಿಯಿರಿ", w / 2, h * 0.55, w * 0.94, h * 0.62, "#b3261e", { edge: "#fff4d6" }),
+    w: 0.44, h: 0.18, at: [x, 0.835, -0.84], rot: [0, rotY, 0], glow: 0.04,
+    draw: (c, w, h) => letter(c, "ಕನ್ನಡ ಕಲಿಯಿರಿ", w / 2, h * 0.48, w * 0.94, h * 0.56, "#b3261e", { edge: "#fff4d6" }),
   });
   return [
     {
@@ -205,8 +205,8 @@ function decals(): Sign[] {
       w: 0.32, h: 0.085, at: [0, 0.49, 1.19], rot: [-0.06, 0, 0], glow: 0.08,
       draw: (c, w, h) => { board(c, w, h, "#f7c600", "#111", 0.3); letter(c, "KA 00 AA 2026", w / 2, h * 0.55, w * 0.86, h * 0.56, "#141414"); },
     },
-    side(0.625, Math.PI / 2),
-    side(-0.625, -Math.PI / 2),
+    side(0.652, Math.PI / 2),
+    side(-0.652, -Math.PI / 2),
   ];
 }
 

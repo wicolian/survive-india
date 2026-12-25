@@ -5,6 +5,7 @@
 // Every call is safe at any time, also before `ready` and when `quality` is "off".
 //
 // Changes (additive only):
+// 25 Dec: the canvas sends a DOM event "street:quality" when `quality` changes while it runs.
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
 
 export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "leaving";
