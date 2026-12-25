@@ -23,5 +23,8 @@
   "hardBlamed": { "value": "2", "commit": "d50e362", "report": "lab/proof/README-TABLE.md" },
   "hardAsked": { "value": "2", "commit": "d50e362", "report": "lab/proof/README-TABLE.md" },
   "hardKannada": { "value": "57", "commit": "d50e362", "report": "lab/proof/README-TABLE.md" },
+  "hindiCaught": { "value": "8", "commit": "6742e37", "report": "lab/human/REPORT.md" },
+  "hindiSlips": { "value": "22", "commit": "6742e37", "report": "lab/human/REPORT.md" },
+  "hindiHid": { "value": "15", "commit": "6742e37", "report": "lab/human/REPORT.md" },
   "example": { "value": "", "commit": "18d2bdd", "report": "lab/proof/one-slip.json" }
 }
