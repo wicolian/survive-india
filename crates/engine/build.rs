@@ -8,7 +8,7 @@ fn main() {
     let own = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../content");
     let content = env::var("SURVIVE_CONTENT").map_or(own, Into::into);
     let mut out = String::new();
-    for kind in ["scenes", "numbers", "tips", "pairs", "tone"] {
+    for kind in ["scenes", "numbers", "tips", "pairs", "tone", "gentle"] {
         let dir = content.join(kind);
         println!("cargo:rerun-if-changed={}", dir.display());
         let mut files: Vec<_> = fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
@@ -22,12 +22,14 @@ fn main() {
         }
         out.push_str("];\n");
     }
-    // How good the ear is in each language, from the tests with real people.
-    let proof = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../lab/human/languages.json");
-    println!("cargo:rerun-if-changed={}", proof.display());
-    match proof.canonicalize() {
-        Ok(p) => out.push_str(&format!("pub static PROOF: Option<&str> = Some(include_str!({p:?}));\n")),
-        Err(_) => out.push_str("pub static PROOF: Option<&str> = None;\n"),
+    // How good the ear is in each language, and how good Saaras is in the 12 that have no voice, from tests with real people.
+    for (name, file) in [("PROOF", "../../lab/human/languages.json"), ("REPORT", "../../lab/languages/report.json")] {
+        let proof = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join(file);
+        println!("cargo:rerun-if-changed={}", proof.display());
+        match proof.canonicalize() {
+            Ok(p) => out.push_str(&format!("pub static {name}: Option<&str> = Some(include_str!({p:?}));\n")),
+            Err(_) => out.push_str(&format!("pub static {name}: Option<&str> = None;\n")),
+        }
     }
     println!("cargo:rerun-if-changed={}", content.display());
     println!("cargo:rerun-if-changed=build.rs");

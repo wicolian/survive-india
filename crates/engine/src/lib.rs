@@ -6,6 +6,7 @@
 //! 3. [`voice::check`] decides if the model's wording of that move may be spoken. If not, the scene has fixed lines.
 
 mod game;
+mod heard;
 mod library;
 mod numbers;
 mod scene;
@@ -14,6 +15,7 @@ mod understand;
 pub mod voice;
 
 pub use game::*;
+pub use heard::{compare as compare_plain, HeardLanguage, HeardPhrase, HeardWord, Measured, NotCompared, State};
 pub use library::*;
 pub use numbers::Numbers;
 pub use scene::*;
