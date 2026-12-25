@@ -1,0 +1,83 @@
+{
+ "kn": {
+  "ear": "7819df9",
+  "words": 60,
+  "speakers": 11,
+  "all": {
+   "ok": 55,
+   "unsure": 2,
+   "slip, together": 3
+  },
+  "wordsOfOurPairs": {
+   "ok": 48,
+   "unsure": 1,
+   "slip, together": 2
+  },
+  "shownHalf": {
+   "ok": 27,
+   "unsure": 2,
+   "slip, together": 1
+  },
+  "hiddenHalf": {
+   "ok": 28,
+   "slip, together": 2
+  },
+  "notOk": {
+   "count": 5,
+   "ci95": [
+    0.0,
+    0.25
+   ]
+  },
+  "slip": {
+   "count": 3,
+   "ci95": [
+    0.0,
+    0.14286
+   ]
+  },
+  "listens": 132
+ },
+ "ta": {
+  "ear": "7819df9",
+  "words": 60,
+  "speakers": 2,
+  "all": {
+   "slip, together": 14,
+   "ok": 41,
+   "unsure": 3,
+   "slip, alone": 2
+  },
+  "wordsOfOurPairs": {
+   "slip, together": 14,
+   "ok": 41,
+   "unsure": 3,
+   "slip, alone": 2
+  },
+  "shownHalf": {
+   "slip, together": 6,
+   "ok": 19,
+   "unsure": 3,
+   "slip, alone": 2
+  },
+  "hiddenHalf": {
+   "ok": 22,
+   "slip, together": 8
+  },
+  "notOk": {
+   "count": 19,
+   "ci95": [
+    0.21306,
+    0.44234
+   ]
+  },
+  "slip": {
+   "count": 16,
+   "ci95": [
+    0.17132,
+    0.39009
+   ]
+  },
+  "listens": 158
+ }
+}

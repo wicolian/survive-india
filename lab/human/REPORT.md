@@ -130,7 +130,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Malayalam | 40 | 38 | 20 / 20 / 0 | 224 | **2.7%** (6) | 0.5 to 5.3 | 6 | 0 | 5.4% | 2.3 to 8.9 | 12.5% (5) | 2.6 to 23.7 | 5.5 | 0.11 |
 | Marathi | 40 | 35 | 20 / 20 / 0 | 244 | **4.5%** (11) | 1.3 to 8.6 | 11 | 0 | 6.1% | 2.6 to 11.0 | 17.5% (7) | 7.1 to 30.0 | 6.0 | 0.12 |
 | Gujarati | 40 | 35 | 20 / 20 / 0 | 251 | **3.2%** (8) | 0.8 to 5.9 | 8 | 0 | 4.0% | 1.8 to 6.7 | 15.0% (6) | 4.9 to 27.0 | 5.8 | 0.12 |
-| Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.11 |
+| Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.12 |
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 | Punjabi | 40 | 27 and 10 lines with no name | 14 / 13 / 13 | 265 | **5.3%** (14) | 3.1 to 7.6 | 12 | 2 | 9.1% | 5.3 to 13.1 | 32.5% (13) | 18.9 to 45.2 | 7.2 | 0.13 |
 | Odia | 40 | 26 and 11 lines with no name | 14 / 13 / 13 | 234 | **2.1%** (5) | 0.4 to 4.0 | 5 | 0 | 11.1% | 7.3 to 15.2 | 12.5% (5) | 2.6 to 23.1 | 6.5 | 0.13 |
@@ -238,6 +238,27 @@ By kind of slip, all languages together (spliced clips, not learners):
 | other | 4 | 0% | 25% |
 | sibilant | 2 | 0% | 50% |
 
+## One word alone, said right (ear `7819df9`)
+
+Kannada 60 words by **11 speakers**, Tamil 60 words by **2 speakers** (few people). People recorded single words of their own language for [Lingua Libre](https://lingualibre.org) on Wikimedia Commons. This is the closest free test that we found for the one-word try of the game.
+It is the same path as in the game: a line of one word through the whole loop of the ear. The game takes the word as right only when the verdict is "ok".
+
+| Language | Which words | Words | Ok | Not sure | Slip, proof alone | Slip, proof together | Not heard |
+|---|---|---|---|---|---|---|---|
+| Kannada | All | 60 | 55 | 2 | 0 | 3 | 0 |
+| Kannada | Only words of our own pairs | 51 | 48 | 1 | 0 | 2 | 0 |
+| Kannada | Shown half | 30 | 27 | 2 | 0 | 1 | 0 |
+| Kannada | Hidden half | 30 | 28 | 0 | 0 | 2 | 0 |
+| Tamil (few people) | All | 60 | 41 | 3 | 2 | 14 | 0 |
+| Tamil (few people) | Only words of our own pairs | 60 | 41 | 3 | 2 | 14 | 0 |
+| Tamil (few people) | Shown half | 30 | 19 | 3 | 2 | 6 | 0 |
+| Tamil (few people) | Hidden half | 30 | 22 | 0 | 0 | 8 | 0 |
+
+Kannada: 5 of 60 right words did not pass = **8.3%** (0.0 to 25.0). Tamil: 19 of 60 right words did not pass = **31.7%** (21.3 to 44.2).
+The word in the file name is taken as the truth, and nobody of us checked it. These people speak slowly and clearly into a good microphone, and they know the language. No learner is in it.
+Files, speakers, licences and addresses: `alone-files.json`. The rules for the choice stand in `alone.py` and were fixed before the first listen. No sound is in this repository.
+
+
 ## Method
 
 1. **Recordings.** Open sets that need no login: OpenSLR 126, 127, 79, 65, 66, 63, 64, 78 and 37, Common Voice, FLEURS, ReadNet. `ATTRIBUTION.md` has each licence and citation.
@@ -320,18 +341,18 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7958 calls, 16239 seconds of sound, about **166 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+8126 calls, 16476 seconds of sound, about **168 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2955 | 6254.6 | 62.94 |
-| Tamil | 1705 | 3532.8 | 35.87 |
+| Kannada | 2973 | 6279.8 | 63.24 |
+| Tamil | 1844 | 3687.3 | 37.91 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 368 | 755.8 | 7.65 |
 | Gujarati | 301 | 632.9 | 6.47 |
-| Bengali | 358 | 727.0 | 7.39 |
+| Bengali | 369 | 784.1 | 7.9 |
 | Hindi | 1032 | 1901.2 | 19.92 |
 | Punjabi | 286 | 472.5 | 5.11 |
 | Odia | 257 | 491.0 | 5.14 |
