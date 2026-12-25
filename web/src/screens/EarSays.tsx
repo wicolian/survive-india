@@ -2,7 +2,7 @@ import type { EarReport } from "../contract";
 import type { useEar } from "../ear/useEar";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
-import { WordLines } from "../parts/WordLines";
+import { Why, WordLines } from "../parts/WordLines";
 
 /** A word that was not heard well is never called right, and never a slip. */
 export function notHeard({ words }: EarReport): string | null {
@@ -31,6 +31,7 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
           {t("lab.said")}
         </button>
       )}
+      {ear.asks && <Why />}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
 import { WatchContext } from "../watch/context";
 import { WatchDock } from "../watch/WatchParts";
-import { SlipCard } from "./SlipCard";
+import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
 
 /** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
@@ -31,7 +31,7 @@ export function End() {
 
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { game, state } = useGame();
-  const { slips } = state;
+  const { slips, cleared } = state;
   const watching = use(WatchContext) !== null;
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
@@ -77,9 +77,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
-            {!slips.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {!slips.length && !cleared.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
+          <OnceCard />
           <RideMade />
         </div>
         {watching ? (
@@ -122,6 +123,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <h1 className="small">{t("lost.title", { who: scene.npc.name })}</h1>
         <p className="lead">{t("lost.body")}</p>
         <SlipCard />
+        <OnceCard />
         <RideMade />
       </div>
       <div className="dock stack">

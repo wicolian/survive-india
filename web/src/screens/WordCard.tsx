@@ -3,7 +3,7 @@ import { inDoubt } from "../ear/doubt";
 import type { Ear, Heard } from "../game/store";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
-import { WordLines } from "../parts/WordLines";
+import { Why, WordLines } from "../parts/WordLines";
 
 /** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. */
 export function WordCard({ ear, who }: { ear: Ear; who: string }) {
@@ -49,6 +49,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
           </button>
         ))}
       </div>
+      {inDoubt(word) && <Why />}
       {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && !inDoubt(word) && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
           {t("ear.lend")}

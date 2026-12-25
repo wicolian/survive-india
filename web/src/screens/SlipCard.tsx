@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { RideSlip } from "../game/store";
+import { pieceName, type RideSlip } from "../game/store";
 import { useGame } from "../game/live";
 import { t } from "../i18n";
 import { FilePick } from "../parts/FilePick";
@@ -58,9 +58,30 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
   );
 }
 
+/** A word that only sounded wrong alone, and was right when it was said once more. It was never a slip, and it is not on the
+ *  bill. But the player learned it on this ride, so the end shows it. */
+export function OnceCard() {
+  const { state } = useGame();
+  const once = state.cleared.at(-1);
+  if (!once) return null;
+  return (
+    <div className="slip-card">
+      <div>
+        <h2>{t("once.title")}</h2>
+        <p>{t("once.right")}</p>
+      </div>
+      <Proof word={once.word} report={once.report} />
+      <div className="ab">
+        <Play slip={once} what="before" label={t("ear.playBefore")} tone="unsure" />
+        <Play slip={once} what="now" label={t("ear.playNow")} tone="right" />
+      </div>
+    </div>
+  );
+}
+
 function Play({ slip, what, label, tone }: { slip: RideSlip; what: "before" | "now" | "right"; label: string; tone: string }) {
   const { game, state } = useGame();
-  const on = state.playing === what;
+  const on = state.playing === pieceName(slip, what);
   return (
     <button
       type="button"

@@ -40,6 +40,14 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
   );
 }
 
+/** Why a word is asked for once more. It stands last, under the sounds. */
+export const Why = () => (
+  <details className="why">
+    <summary>{t("ask.why")}</summary>
+    <p>{t("ask.because")}</p>
+  </details>
+);
+
 /** One word and what to do about it. A word in doubt gets no blame. */
 export function WordLines({ word, report, fixed = false, tries = 0, dropped = false }: Props) {
   const { lang } = report;
@@ -50,15 +58,11 @@ export function WordLines({ word, report, fixed = false, tries = 0, dropped = fa
   );
   const meant = say(word.meantRoman, word.meant, word.verdict === "unsure" ? "unsure" : "right");
   if (inDoubt(word)) {
-    const heard = { heard: word.heardRoman, meaning: word.slip?.heardMeaning ?? "", meant: word.meantRoman };
     return (
       <>
-        <p className="ask">{t(heard.meaning ? "ask.line" : "ask.bare", heard)}</p>
+        <p className="ask">{t("ask.line", { meant: word.meantRoman })}</p>
+        {word.slip?.tip && <p className="tip">{word.slip.tip}</p>}
         <Proof word={word} report={report} />
-        <details className="why">
-          <summary>{t("ask.why")}</summary>
-          <p>{t("ask.because")}</p>
-        </details>
       </>
     );
   }

@@ -59,6 +59,8 @@ export interface RideSlip {
   now?: Piece;
   fixed: boolean;
 }
+/** The name of a sound at the end of the ride: two words can be on that card. */
+export const pieceName = (slip: RideSlip, what: "before" | "now" | "right") => `${what} ${slip.word.meant}`;
 type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
 export interface FixedSound {
@@ -104,6 +106,8 @@ export interface State {
   sounds: FixedSound[];
   /** The slips of this ride, in order. */
   slips: RideSlip[];
+  /** Words that only sounded wrong alone, and were right when they were said once more. Not slips: the end shows them on their own. */
+  cleared: RideSlip[];
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
   byFile: boolean;
   /** The last file was not a sound. */
@@ -173,6 +177,7 @@ export function createGame(d: Deps, ui: Lang) {
     again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
     slips: [],
+    cleared: [],
     byFile: false,
     badFile: false,
   };
@@ -289,6 +294,7 @@ export function createGame(d: Deps, ui: Lang) {
       trouble: null,
       mic: "off",
       slips: [],
+      cleared: [],
     });
     try {
       const turn = await patient(id, arrive(scene), SLOW_MS);
@@ -470,7 +476,12 @@ export function createGame(d: Deps, ui: Lang) {
     } else {
       set({ prop: null });
       d.onStreet(end === "right" ? "happy" : "idle");
-      if (end === "right") d.buzz("good");
+      if (end === "right" && clip) {
+        d.buzz("good");
+        // The first take, as the street heard it, and the try that was right.
+        const once = { word: ear.report.words[at]!, report: ear.report, lang: report.lang, before: { clip: ear.clip, span: ear.spans[at] }, now: { clip }, fixed: true };
+        set({ cleared: [...state.cleared.filter((s) => s.word.meant !== word.meant), once] });
+      }
     }
     if (!turn) return charge(money, local);
     await d.wait(DECIDED_MS);
@@ -692,15 +703,16 @@ export function createGame(d: Deps, ui: Lang) {
   /** A slip at the end of the ride: as it was said, and as it is now. */
   async function playSlip(slip: RideSlip, what: "before" | "now" | "right"): Promise<void> {
     if (state.mic !== "off") return;
-    if (state.playing === what) return d.speaker.stop();
+    const name = pieceName(slip, what);
+    if (state.playing === name) return d.speaker.stop();
     if (what === "right") {
-      if (slip.word.audio) await sound(flow, what, slip.word.audio);
+      if (slip.word.audio) await sound(flow, name, slip.word.audio);
       return;
     }
     const piece = slip[what];
     if (!piece) return;
     const cut = piece.span && { from: Math.max(0, piece.span[0] - PAD), to: piece.span[1] + PAD };
-    await sound(flow, what, piece.clip.wav, cut);
+    await sound(flow, name, piece.clip.wav, cut);
   }
 
   async function loadScenes(): Promise<void> {

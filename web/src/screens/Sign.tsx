@@ -10,7 +10,7 @@ import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
 import { TalkButton } from "../parts/TalkButton";
-import { WordLines } from "../parts/WordLines";
+import { Why, WordLines } from "../parts/WordLines";
 import { PageTop } from "./EarPage";
 
 const FIRST = 5;
@@ -278,6 +278,7 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
                       <Icon name="play" size={20} />
                       {t("lab.said")}
                     </button>
+                    {ear.asks && <Why />}
                   </div>
                 )}
               </div>

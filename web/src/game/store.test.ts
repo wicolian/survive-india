@@ -190,6 +190,20 @@ describe("a word that only sounded wrong alone", () => {
     game.talk();
     expect((await until((s) => s.screen === "receipt")).slips).toEqual([]);
   });
+
+  it("is on the end card when the second try was right, with both sounds, and not when nobody could tell", async () => {
+    for (const [drill, words] of [["ok", ["haLLi"]], ["unsure", []]] as const) {
+      const { game, until } = await asked({ query: `drill=${drill}` });
+      game.talk();
+      await until((s) => s.mode === "yours");
+      game.talk();
+      const end = await until((s) => s.screen === "receipt");
+      expect(end.cleared.map((s) => s.word.meantRoman)).toEqual(words);
+      expect(end.cleared.every((s) => s.word.heardRoman === "halli" && !!s.now)).toBe(true);
+      game.board();
+      expect(game.get().cleared).toEqual([]);
+    }
+  });
 });
 
 describe("a computer with no microphone", () => {

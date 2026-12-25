@@ -349,6 +349,10 @@
 .word[data-verdict="slip"] .word-front .tile[data-off], .word-back .tile { background: var(--kumkum); color: var(--jasmine); }
 .word[data-verdict="slip"] .word-mark { color: var(--wrong); }
 /* A word is open: the ticks of the others make room for its card. A long line has three rows of tiles. */
+/* Three rows of tiles, the word, the tip, the proof and both sounds fit a phone together. */
+.sheet[data-review] .strip { row-gap: 0.25rem; }
+.sheet[data-review] .word-button { padding-block: 0.125rem; }
+.sheet[data-review] .word-card { gap: 0.625rem; margin-top: 0.625rem; }
 .sheet[data-review] .word:is([data-verdict="ok"]:not([data-fixed]), [data-verdict="ask"]) .word-mark { display: none; }
 .word[data-verdict="slip"] .word-turn { transform: rotateX(180deg); animation: turn-over 620ms var(--flip-at) var(--turn) backwards; }
 .word[data-verdict="unsure"] .tile { background: var(--well); color: var(--ink-2); animation: settle 420ms var(--d) var(--settle) backwards; }
@@ -373,15 +377,18 @@
 .proof { display: grid; font-size: 1.0625rem; text-align: left; }
 .proof div { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); align-items: baseline; column-gap: 0.75rem; padding: 0.4375rem 0; }
 .proof div + div { border-top: 1px solid var(--seam); }
+.proof:has([data-tone="unsure"]) div { grid-template-columns: 10rem minmax(0, 1fr); }
 .proof dt { font-size: 0.9375rem; color: var(--ink-2); text-wrap: balance; }
 .proof dd { overflow-wrap: anywhere; }
 .proof b { font-weight: 700; }
-.proof i { display: block; font-size: 0.9375rem; font-style: normal; color: var(--ink-2); }
+/* The meaning stays on the line of its word when there is room, so the card fits a phone. */
+.proof i { display: inline-block; margin-left: 0.25rem; font-size: 0.9375rem; font-style: normal; color: var(--ink-2); }
 .proof [data-tone="right"] :is(b, span) { color: var(--right); }
 .proof [data-tone="wrong"] :is(b, span) { color: var(--wrong); }
 .proof [data-tone="unsure"] :is(b, span) { color: var(--unsure); }
-.ask { font-weight: 600; margin-bottom: 0.5rem; }
-.why { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-2); }
+.ask { font-weight: 700; font-size: 1.1875rem; }
+.ask + .tip { margin: 0.125rem 0 0.375rem; font-size: 1rem; line-height: 1.35; }
+.why { font-size: 1rem; text-align: center; color: var(--ink-2); text-wrap: balance; }
 .why summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; color: var(--link, var(--ink-2)); text-decoration: underline; text-underline-offset: 0.2em; list-style: none; }
 .why summary::-webkit-details-marker { display: none; }
 .word-lines .proof + .tip { margin-top: 0.5rem; }
