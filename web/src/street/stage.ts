@@ -444,13 +444,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   try { await warm(); } catch { /* the first frame compiles instead */ }
   mark("shaders");
 
-  /** Time two pictures before anybody sees one, and choose the sharpness that this graphics chip can hold. */
+  /** Time a few pictures before anybody sees one, and choose the sharpness that this graphics chip can hold. */
   const probe = async () => {
     const back = renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } }; gl?: WebGL2RenderingContext };
     const pixel = new Uint8Array(4);
     let ms = 1e9;
     place(0, 0);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 6 && ms > 17; i++) { // the first pictures are slow on every chip, so a slow one gets more tries
       const a = performance.now();
       paint();
       if (back.device) await back.device.queue.onSubmittedWorkDone();
