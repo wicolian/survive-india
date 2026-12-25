@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Devanagari",
   "otherScripts": [],
-  "notes": ["Short and long i, and short and long u, sound the same to many speakers. No pair uses them."],
+  "notes": ["Short and long i, and short and long u, sound the same to many speakers. No pair uses them.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. The short last a is said in chha and in chaahindaina, and it is left out in nouns. ँ is written n."],
   "pairs": [
     {"a": "के", "b": "को", "aMeaning": "what", "bMeaning": "who", "kind": "vowel", "aCarrier": "यो के हो", "bCarrier": "त्यो को हो", "checked": "model", "sources": ["wiktionary"]},
     {"a": "किन", "b": "कुन", "aMeaning": "why", "bMeaning": "which", "kind": "vowel", "aCarrier": "किन जाने", "bCarrier": "कुन बस हो", "checked": "model", "sources": ["wiktionary"]},
@@ -22,16 +22,16 @@
     {"a": "भाउ", "b": "बाउ", "aMeaning": "price", "bMeaning": "father", "kind": "aspiration", "aCarrier": "यसको भाउ कति हो", "bCarrier": "मेरो बाउ घरमा छ", "checked": "model", "sources": ["indowordnet", "wiktionary"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "यो कति हो?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["tatoeba#9489444"]},
-    {"id": "too_much", "text": "यो धेरै महँगो छ।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#12194516", "wiktionary"]},
-    {"id": "stop_here", "text": "यहाँ रोक्नुहोस्।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot"]},
-    {"id": "where_is", "text": "शौचालय कहाँ छ?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["tatoeba#12056154", "omniglot"]},
-    {"id": "thanks", "text": "धन्यवाद!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#7306306"]},
-    {"id": "sorry", "text": "माफ गर्नुहोस्।", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "not_want", "text": "मलाई चाहिँदैन।", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["tatoeba#11823323"]},
-    {"id": "water", "text": "पानी दिनुहोस्।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#11763565", "wiktionary"]},
-    {"id": "help", "text": "गुहार!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#7306300", "omniglot"]},
-    {"id": "not_understand", "text": "मैले बुझिनँ।", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["omniglot"]}
+    {"id": "how_much", "text": "यो कति हो?", "roman": "yo kati ho?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["tatoeba#9489444", "wiktionary"]},
+    {"id": "too_much", "text": "यो धेरै महँगो छ।", "roman": "yo dherai mahango chha.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#12194516", "wiktionary"]},
+    {"id": "stop_here", "text": "यहाँ रोक्नुहोस्।", "roman": "yahaan roknuhos.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "wiktionary"]},
+    {"id": "where_is", "text": "शौचालय कहाँ छ?", "roman": "sauchaalay kahaan chha?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["tatoeba#12056154", "omniglot", "wiktionary"]},
+    {"id": "thanks", "text": "धन्यवाद!", "roman": "dhanyabaad!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#7306306", "wikivoyage", "wiktionary"]},
+    {"id": "sorry", "text": "माफ गर्नुहोस्।", "roman": "maaf garnuhos.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "not_want", "text": "मलाई चाहिँदैन।", "roman": "malaai chaahindaina.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["tatoeba#11823323", "wiktionary"]},
+    {"id": "water", "text": "पानी दिनुहोस्।", "roman": "paani dinuhos.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#11763565", "wiktionary"]},
+    {"id": "help", "text": "गुहार!", "roman": "guhaar!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#7306300", "omniglot"]},
+    {"id": "not_understand", "text": "मैले बुझिनँ।", "roman": "maile bujhinan.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["omniglot", "wiktionary"]}
   ],
   "sources": {
     "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},

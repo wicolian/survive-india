@@ -5,7 +5,7 @@ import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
 
-type Outcome = "ok" | "slip" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
+type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
 interface Trap {
   word: number;
@@ -137,8 +137,9 @@ function listen(id: string, outcome: Outcome): EarReport {
       audio: hum(aksharas.length + 1),
     };
     const same = { ...base, heard: base.meant, heardRoman: base.meantRoman, aksharas };
-    if (i !== trap.word) return { ...same, verdict: "ok" };
-    if (outcome === "slip" || outcome === "ask") {
+    // "both": a slip, and another word that the ear could not tell.
+    if (i !== trap.word) return { ...same, verdict: outcome === "both" && i === (trap.word ? 0 : 1) ? "unsure" : "ok" };
+    if (outcome === "slip" || outcome === "both" || outcome === "ask") {
       const heard = syllables(trap.heard);
       return {
         ...base,
@@ -275,6 +276,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   const tries = (query.get("drill") ?? "ok").split(",");
   let turn = 0;
   let calls = 0;
+  let phraseTries = 0;
   let local = 40;
   /** What the fixed words took off the price. */
   let off = 0;
@@ -353,7 +355,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const ear = listen(id, outcome);
       last = ear;
       turn++;
-      local = Math.min(100, Math.max(0, local + (outcome === "slip" ? -10 : outcome === "ask" ? 0 : 15)));
+      local = Math.min(100, Math.max(0, local + (outcome === "slip" || outcome === "both" ? -10 : outcome === "ask" ? 0 : 15)));
       if (outcome === "win")
         return out(WON, {
           ear,
@@ -364,7 +366,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         });
       if (outcome === "lose") return out(LOST, { ear, mood: "leaving", stage: "lost" });
       waits = null;
-      if (outcome === "slip" || outcome === "ask") {
+      if (outcome === "slip" || outcome === "both" || outcome === "ask") {
         const { trap } = SAY[id]!;
         const misheard: Misheard | undefined = trap.prop
           ? { word: script(syllables(trap.heard)), meaning: trap.meaning, prop: trap.prop }
@@ -457,6 +459,19 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (again) return { ...last!, words: listen("from-1", outcome).words.filter((w) => w.meant === text) };
       last = listen("from-1", outcome === "win" ? "ok" : outcome);
       return { ...listen("from-1", outcome === "win" ? "ok" : outcome), meant: text, lang };
+    },
+    async phrases() {
+      await wait(ms / 2);
+      fail(query.get("phrases") as Outcome);
+      return (await import("./mock-gentle")).languages();
+    },
+    async phrase({ lang, phrase }, signal) {
+      await wait(ms * 1.4, signal);
+      const { hear } = await import("./mock-gentle");
+      const what = (query.get("heard") ?? "same,else,same,none,added,same,latin,same,same,else").split(",");
+      const now = what[phraseTries++ % what.length]!;
+      fail(now as Outcome);
+      return hear(lang, phrase, now);
     },
   };
 }

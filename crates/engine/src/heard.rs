@@ -24,6 +24,8 @@ pub struct HeardLanguage {
 pub struct HeardPhrase {
     pub id: String,
     pub text: String,
+    /// How to say it, in the letters a to z, word for word: most people cannot read Ol Chiki or Meetei Mayek.
+    pub roman: String,
     pub meaning: String,
 }
 
@@ -223,6 +225,12 @@ fn distance(a: &str, b: &str) -> u32 {
     row[b.len()]
 }
 
+/// Speech-to-text writes a letter with a dot below now as one sign and now as two: य़, ড়, ଢ଼, ਫ਼. Two forms of one word must
+/// never look like two words. NFC always gives the letter and its dot for these, and all our own files are written so.
+pub fn one_form(text: &str) -> String {
+    text.nfc().collect()
+}
+
 /// Marks without a sound: joiners and other invisible ones, and the apostrophe and the avagraha inside a word.
 fn silent(c: char) -> bool {
     matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}' | '\'' | '\u{2019}' | '\u{02bc}' | '\u{093d}')
@@ -230,7 +238,7 @@ fn silent(c: char) -> bool {
 
 /// Every mark that is no letter, no sign of a letter and no digit ends a word: the marks of all scripts.
 fn tokens(text: &str) -> Vec<Token> {
-    let text: String = text.nfc().collect();
+    let text = one_form(text);
     let part = |c: char| silent(c) || c.is_alphanumeric() || is_combining_mark(c);
     let all = text.split(|c| !part(c)).map(|w| Token { shown: w.into(), plain: plain(w) });
     all.filter(|t| !t.plain.is_empty()).collect()

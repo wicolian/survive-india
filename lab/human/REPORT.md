@@ -14,8 +14,8 @@ The recordings are of real people. No native speaker has checked a recording, a 
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
 - **8 other languages, also not tuned on:** 58 of 1861 words = **3.1%**, and 50 of 320 lines = 15.6%.
-- **Planted slips in a real voice:** 145 splices in 7 languages. The ear caught 72: **50%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 56, so it hid **39%** of the slips. These are spliced clips, not learners.
-  26 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 119 it caught 72: **61%**.
+- **Planted slips in a real voice:** 157 splices in 8 languages. The ear caught 81: **52%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 60, so it hid **38%** of the slips. These are spliced clips, not learners.
+  26 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 131 it caught 81: **62%**.
 
 ## Caught and false alarms together (ear `7819df9`)
 
@@ -26,10 +26,11 @@ The recordings are of real people. No native speaker has checked a recording, a 
 | Telugu | **60%** (12 of 20) | 12 of 18 | 15% (3) | **2.1%** (4 of 195) | 0.5 to 4.2 | 10.0% (4 of 40) | 7.7% | yes |
 | Malayalam | **57%** (12 of 21) | 12 of 21 | 33% (7) | **2.7%** (6 of 224) | 0.5 to 5.3 | 12.5% (5 of 40) | 5.4% | yes |
 | Marathi | **53%** (9 of 17) | 9 of 16 | 29% (5) | **4.5%** (11 of 244) | 1.3 to 8.6 | 17.5% (7 of 40) | 6.1% | yes |
+| Gujarati | **75%** (9 of 12) | 9 of 12 | 33% (4) | **3.2%** (8 of 251) | 0.8 to 5.9 | 15.0% (6 of 40) | 4.0% | yes |
 | Bengali | **50%** (10 of 20) | 10 of 20 | 35% (7) | **1.3%** (3 of 228) | 0.0 to 2.8 | 7.5% (3 of 40) | 9.2% | yes |
 | Hindi | **36%** (8 of 22) | 8 of 19 | 68% (15) | **3.2%** (7 of 220) | 1.2 to 5.7 | 17.5% (7 of 40) | 9.1% | yes |
 
-**The limit:** 7 languages, 3283 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
+**The limit:** 8 languages, 3534 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
 can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
 
 
@@ -129,7 +130,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Malayalam | 40 | 38 | 20 / 20 / 0 | 224 | **2.7%** (6) | 0.5 to 5.3 | 6 | 0 | 5.4% | 2.3 to 8.9 | 12.5% (5) | 2.6 to 23.7 | 5.5 | 0.11 |
 | Marathi | 40 | 35 | 20 / 20 / 0 | 244 | **4.5%** (11) | 1.3 to 8.6 | 11 | 0 | 6.1% | 2.6 to 11.0 | 17.5% (7) | 7.1 to 30.0 | 6.0 | 0.12 |
 | Gujarati | 40 | 35 | 20 / 20 / 0 | 251 | **3.2%** (8) | 0.8 to 5.9 | 8 | 0 | 4.0% | 1.8 to 6.7 | 15.0% (6) | 4.9 to 27.0 | 5.8 | 0.12 |
-| Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.11 |
+| Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.12 |
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 | Punjabi | 40 | 27 and 10 lines with no name | 14 / 13 / 13 | 265 | **5.3%** (14) | 3.1 to 7.6 | 12 | 2 | 9.1% | 5.3 to 13.1 | 32.5% (13) | 18.9 to 45.2 | 7.2 | 0.13 |
 | Odia | 40 | 26 and 11 lines with no name | 14 / 13 / 13 | 234 | **2.1%** (5) | 0.4 to 4.0 | 5 | 0 | 11.1% | 7.3 to 15.2 | 12.5% (5) | 2.6 to 23.1 | 6.5 | 0.13 |
@@ -162,20 +163,20 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | retroflex | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 1 | 0 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 9 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Kannada (clean) | 6 | 7 | 1 | 0 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
 | Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Gujarati | 2 | 0 | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Marathi | 4 | 1 | 1 | 0 | 3 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Hindi | 3 | 0 | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 3.2% | 6.4% |
 | Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Odia | 0 | 1 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 7.7% | 17.9% |
-| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Odia | 0 | 1 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 7.7% | 17.9% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -190,6 +191,7 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Telugu | 20 | 9 | **60%** (12) | 35 to 84 | 0 | 4 | 4 | 15% (3) | 5 to 30 | 16 |
 | Malayalam | 21 | 7 | **57%** (12) | 43 to 76 | 0 | 6 | 3 | 33% (7) | 18 to 48 | 14 |
 | Marathi | 17 | 6 | **53%** (9) | 18 to 74 | 0 | 5 | 3 | 29% (5) | 10 to 67 | 11 |
+| Gujarati | 12 | 4 | **75%** (9) | 47 to 91 | 0 | 1 | 2 | 33% (4) | 14 to 61 | 8 |
 | Bengali | 20 | 5 | **50%** (10) | 30 to 70 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
 | Hindi | 22 | 5 | **36%** (8) | 19 to 53 | 2 | 7 | 7 | 68% (15) | 41 to 87 | 6 |
 
@@ -203,6 +205,7 @@ short vowel for both, so blame there would be unfair. These slips stay in the ta
 | Telugu | 18 | **67%** (12) | 39 to 89 | 11% (2) | 2 | 0 | 1 |
 | Malayalam | 21 | **57%** (12) | 43 to 76 | 33% (7) | 0 | 0 | 0 |
 | Marathi | 16 | **56%** (9) | 22 to 75 | 25% (4) | 1 | 0 | 1 |
+| Gujarati | 12 | **75%** (9) | 47 to 91 | 33% (4) | 0 | 0 | 0 |
 | Bengali | 20 | **50%** (10) | 30 to 70 | 35% (7) | 0 | 0 | 0 |
 | Hindi | 19 | **42%** (8) | 23 to 64 | 68% (13) | 3 | 0 | 2 |
 
@@ -217,6 +220,7 @@ speech-to-text. Read it as an upper limit.
 | Telugu | 24 | 2 | 2 | 18 | 1 | 1 | 61% (11 of 18) |
 | Malayalam | 24 | 2 | 1 | 16 | 2 | 3 | 75% (12 of 16) |
 | Marathi | 20 | 0 | 3 | 9 | 3 | 5 | 89% (8 of 9) |
+| Gujarati | 14 | 2 | 0 | 11 | 0 | 1 | 82% (9 of 11) |
 | Bengali | 20 | 0 | 0 | 18 | 0 | 2 | 56% (10 of 18) |
 | Hindi | 24 | 0 | 2 | 17 | 2 | 3 | 41% (7 of 17) |
 
@@ -224,15 +228,36 @@ By kind of slip, all languages together (spliced clips, not learners):
 
 | Kind | Splices | Caught | The plain transcript wrote the right word |
 |---|---|---|---|
-| length | 48 | 25% | 58% |
+| length | 50 | 26% | 58% |
 | nasal | 44 | 73% | 25% |
-| voicing | 13 | 69% | 8% |
-| retroflex | 11 | 73% | 27% |
+| retroflex | 19 | 79% | 26% |
+| voicing | 15 | 67% | 13% |
 | vowel | 10 | 20% | 40% |
 | double | 7 | 86% | 43% |
 | aspiration | 6 | 50% | 67% |
 | other | 4 | 0% | 25% |
 | sibilant | 2 | 0% | 50% |
+
+## One word alone, said right (ear `7819df9`)
+
+Kannada 60 words by **11 speakers**, Tamil 60 words by **2 speakers** (few people). People recorded single words of their own language for [Lingua Libre](https://lingualibre.org) on Wikimedia Commons. This is the closest free test that we found for the one-word try of the game.
+It is the same path as in the game: a line of one word through the whole loop of the ear. The game takes the word as right only when the verdict is "ok".
+
+| Language | Which words | Words | Ok | Not sure | Slip, proof alone | Slip, proof together | Not heard |
+|---|---|---|---|---|---|---|---|
+| Kannada | All | 60 | 55 | 2 | 0 | 3 | 0 |
+| Kannada | Only words of our own pairs | 51 | 48 | 1 | 0 | 2 | 0 |
+| Kannada | Shown half | 30 | 27 | 2 | 0 | 1 | 0 |
+| Kannada | Hidden half | 30 | 28 | 0 | 0 | 2 | 0 |
+| Tamil (few people) | All | 60 | 41 | 3 | 2 | 14 | 0 |
+| Tamil (few people) | Only words of our own pairs | 60 | 41 | 3 | 2 | 14 | 0 |
+| Tamil (few people) | Shown half | 30 | 19 | 3 | 2 | 6 | 0 |
+| Tamil (few people) | Hidden half | 30 | 22 | 0 | 0 | 8 | 0 |
+
+Kannada: 5 of 60 right words did not pass = **8.3%** (0.0 to 25.0). Tamil: 19 of 60 right words did not pass = **31.7%** (21.3 to 44.2).
+The word in the file name is taken as the truth, and nobody of us checked it. These people speak slowly and clearly into a good microphone, and they know the language. No learner is in it.
+Files, speakers, licences and addresses: `alone-files.json`. The rules for the choice stand in `alone.py` and were fixed before the first listen. No sound is in this repository.
+
 
 ## Method
 
@@ -269,7 +294,10 @@ counts for each language for each branch. The builder gets counts, and no word a
 | 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
 | 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
 | 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1 | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
-| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 128 planted slips, 23 end "not sure", 13 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 157 planted slips, 29 end "not sure", 16 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | branch `ear-game-pairs`, trial file sha256 `fb0d8685d7009956`, count 1. The base of the branch, `cd80b630aa47b5bf`, was run again beside it, only to tell the old Hindi changes apart | Cost and harm of 552 known word pairs in place of 377 (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | No right word changes in any language. 3 of 20 planted Telugu slips go from "not sure" to caught. The new pairs touch 64 of these right words. No new listen is needed: the ear asks for the extra listen only when the two words are one small sound apart |
+| 26 Dec 2026 | `7819df9`, no new build | How much harm comes from letters that Unicode can store in two ways (`forms.py`) | All 10 | Bengali only: 5 of the 21 "not sure" words. With one form everywhere, 4 become right and 1 needs a new listen. Blamed words do not change |
+| 26 Dec 2026 | branch `ear-bengali`, trial file sha256 `ecefa988ee04eebf`, count 1 | Cost and harm of reading a Bengali letter the same in its two stored forms (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | Bengali only: 4 of 228 right words go from "not sure" to right, and 6 are open (4 were right, 2 were "not sure") and need 7 new listens. Blamed stays 2, asked stays 1, no change on 20 planted slips |
 
 ## Limits
 
@@ -313,18 +341,18 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7784 calls, 15968 seconds of sound, about **163 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+8126 calls, 16476 seconds of sound, about **168 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2847 | 6139.4 | 61.47 |
-| Tamil | 1705 | 3532.8 | 35.87 |
+| Kannada | 2973 | 6279.8 | 63.24 |
+| Tamil | 1844 | 3687.3 | 37.91 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 368 | 755.8 | 7.65 |
-| Gujarati | 235 | 477.3 | 4.93 |
-| Bengali | 358 | 727.0 | 7.39 |
+| Gujarati | 301 | 632.9 | 6.47 |
+| Bengali | 369 | 784.1 | 7.9 |
 | Hindi | 1032 | 1901.2 | 19.92 |
 | Punjabi | 286 | 472.5 | 5.11 |
 | Odia | 257 | 491.0 | 5.14 |

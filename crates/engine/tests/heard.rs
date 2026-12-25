@@ -18,6 +18,7 @@ fn another_mark_or_another_shape_of_a_letter_is_the_same_word_and_another_letter
         ("the marks of Manipuri, Hindi and Urdu", "ꯋꯥꯠ꯫ आपका_नाम। شکریہ۔ ہاں،", "ꯋꯥꯠ, आपका नाम شکریہ ہاں", vec![SAME; 5]),
         ("a joiner that nobody sees", "क्\u{200d}या \u{feff}है", "क्या है", vec![SAME; 2]),
         ("one letter, or a letter and a dot below it", "\u{958}लम", "क\u{93c}लम", vec![SAME]),
+        ("the same for the dot letters of Assamese, both ways", "স\u{9ae}\u{9df} বা\u{9a1}\u{9bc}ি আষা\u{9dd}", "স\u{9ae}\u{9af}\u{9bc} বা\u{9dc}ি আষা\u{9a2}\u{9bc}", vec![SAME; 3]),
         ("the apostrophe inside a word of Assamese and Bodo", "ক'ত ल'", "কত ल", vec![SAME; 2]),
         ("the vowel marks of Kashmiri", "اَسہِ چھُ", "اسہ چھ", vec![SAME; 2]),
         ("two shapes of yeh, kaf and heh", "يہ كتنے كا هے", "یہ کتنے کا ہے", vec![SAME; 4]),
@@ -65,4 +66,16 @@ fn every_language_comes_with_its_phrases_and_an_honest_number() {
     let doubt = r#"{"sets": [{"lang": "xx-IN", "title": "", "url": "", "licence": "", "speech": "", "clips": 3, "reference_words": 9, "word_error": null}]}"#;
     let lib = Library::default().with_heard(&[("xx-IN", file)], Some(doubt));
     assert!(lib.heard.is_empty() && lib.problems.iter().any(|p| p.contains("nobody measured it")), "{:?}", lib.problems);
+}
+
+/// Few people can read Ol Chiki or Meetei Mayek. This is the answer of GET /v1/phrases, as the app gets it.
+#[test]
+fn a_person_who_cannot_read_the_letters_gets_each_phrase_word_for_word_in_plain_ones() {
+    let answer = serde_json::to_value(&Library::built_in().heard).unwrap();
+    let phrases: Vec<_> = answer.as_array().unwrap().iter().flat_map(|l| l["phrases"].as_array().unwrap()).collect();
+    assert_eq!(phrases.len(), 120);
+    for p in phrases {
+        let words = |key: &str| p[key].as_str().unwrap_or("").split_whitespace().count();
+        assert!(words("roman") > 0 && words("roman") == words("text"), "{p}");
+    }
 }

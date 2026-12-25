@@ -8,11 +8,11 @@ Survive India is a voice game with a strict ear. You talk to an auto driver, a s
 
 | | |
 |---|---|
-| **Play now** (no sign-in, no key, phone or laptop) | https://survive-india-next.kelashik.workers.dev |
-| **Watch a ride** (about 70 seconds, recorded, no microphone) | https://survive-india-next.kelashik.workers.dev/play/?watch=1 |
+| **Play now** (no sign-in, no key, phone or laptop) | https://survive.kelashik.in |
+| **Watch a ride** (60 seconds, recorded, no microphone) | https://survive.kelashik.in/play/?watch=1 |
 | **Use the ear in your own app** | [`docs/ear`](docs/ear/index.md), `POST /v1/ear`, packages for [JS](packages/strict-ear), [Python](packages/strict-ear-py) and [MCP](packages/strict-ear-mcp) |
 
-Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill. The address above is the staging site; the final address comes here when it is cut over.
+Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill. Live since 26 Dec, 01:02 IST.
 
 ## The problem
 
@@ -74,9 +74,10 @@ What the table says plainly: the ear is careful first. It still misses many plan
 | What the list of near words costs | On right Tamil words that have a known near word, the ear with the list blamed 4 of 81 and the ear before it 2 of 81. With the two kinds of proof: 2 blamed at once, and 2 asked once more. Half of these clips stayed hidden from the builder of the ear, and the hidden half gave the same counts as the shown half. In Kannada: 0 of 57 | Tamil: 75 people (IISc-MILE). Kannada: 30 people (IISc-MILE) and 21 lines of [FLEURS](https://huggingface.co/datasets/google/fleurs), which names no speakers. Nobody tuned the ear on them. Small sets |
 | One step back | The clean Kannada number went from 17 to 18 blamed words (1.4% to 1.5%) with a rule for the book form of spoken Kannada words. One word can be chance. We show the higher number. The builder of the ear was not shown the word, so the set stays clean | Ear `84f7cf2` against `ba11efc` |
 | Tamil, a clean test | **Worse than Kannada.** 27 of 972 right words blamed: 2.8% (1.7% to 4.0%). A wrong blame in 15.3% of 150 lines. Some of the 27 look like typing mistakes in the text of the set, but no native speaker has checked, so the number stays | 150 new people ([IISc-MILE Tamil, OpenSLR 127](https://www.openslr.org/127/), CC BY 2.0), ear `7819df9`. Planted Tamil slips, spliced into real voices (7 people, and the ear was tuned on some of them): **9 of 17** caught at once (53%, range 26% to 78%), 2 not sure, 6 missed. Plain Saaras wrote the right word for 7 of the 17 |
+| One word alone, said right | **Kannada: 55 of 60 words pass. Tamil: only 41 of 60**, and for 16 of the other 19 the ear wrote the near word. A single word gives speech-to-text nothing to lean on. So one word alone is good for a question, and it is not a verdict | Kannada: 11 people. Tamil: 2 people, and one of them said 52 of the 60 words, so this is nearly one voice. Clips of [Lingua Libre](https://lingualibre.org), ear `7819df9`. Nobody of us checked the clips by ear. Report: [`lab/human/REPORT.md`](lab/human/REPORT.md) |
 | Hindi and Telugu, real people | **Hindi is weak.** The ear caught 8 of 22 spliced Hindi slips (2 of the 8 by asking once more); plain Saaras wrote the right word for 15 of the 22. It called 7 of 220 right Hindi words a slip (3.2%, interval 1.2% to 5.7%): 5 blamed at once and 2 asked once more. Telugu: 12 of 20 slips caught, and 4 of 195 right words blamed (2.1%, interval 0.5% to 4.2%). Our own bench with computer voices says 23 of 27 for Hindi. That number does not carry over to real people, so we do not quote it | Hindi: 30 people of [Common Voice 17.0](https://commonvoice.mozilla.org/) (CC0), who recorded at home on their own phone or laptop, so part of the gap can be the sound. Telugu: 40 people of [OpenSLR 66](https://www.openslr.org/66/) (CC BY-SA 4.0). Nobody tuned the ear on them. About 40 lines and 20 slips for each, and the slips come from 5 and 9 speakers. Ear `7819df9` |
 | One check of a 5-word line | With one known word: 5 listens when it is said right, 7 with the slip, about 0.11 rupees, 0.47 s. On real voices a line takes 4.5 to 5.5 listens | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate from an older plan: about 0.47 rupees |
-| The deployed site, end to end | **54 of 54 checks pass at `4a2cf24` (26 Dec, 00:44 IST)**, the build on the staging site now. Four of them check how a line is said: a rude "you" in Kannada and in Hindi makes the driver angry, a plain request stays plain, and a Hindi price that ends almost like a rude word stays plain. One check makes a NEW computer-voice clip of the lizard slip in each run, so it can fail: it failed in the two runs before this one (`c9d9d76`, `94f1da7`) and passed in this one. **Of 17 new clips of that line so far (7 runs of this check and a count of 10) the ear caught 14.** For the 10 counted clips plain Saaras wrote the right word 10 times. A missed clip is missed each time it is sent, by an older build of the server too, so it is the clip and not the minute. Nobody has listened to the missed clips yet, so we do not know if the computer voice said the slip in them. The same slip as a fixed clip is caught in every run: heard in the word alone, the driver asks for that one word, and a wrong second try makes the slip count. A second script runs one fixed ride in each of the 10 languages (a right line, and a line with a near word that must become a question): 10 of 10 at `94f1da7`. Its clips were picked because the ear catches them, so it tests the path and not how good the ear is; to find them, 24 near-word clips were tried and in Gujarati 0 of 5 were caught | Staging Worker with real Sarvam. `crates/edge/eval/check.py` costs about 2.3 to 2.8 rupees a run, `languages.py` about 2.4. Ear `7819df9` |
+| The deployed site, end to end | **54 of 54 checks pass at `7dfd033` (26 Dec, 00:59 IST)**, on the staging site, minutes before that build went live. Four of them check how a line is said: a rude "you" in Kannada and in Hindi makes the driver angry, a plain request stays plain, and a Hindi price that ends almost like a rude word stays plain. One check makes a NEW computer-voice clip of the lizard slip in each run, so it can fail: it failed at `c9d9d76` and `94f1da7` and passed in the two runs after them. **Of 18 new clips of that line so far (8 runs of this check and a count of 10) the ear caught 15.** For the 10 counted clips plain Saaras wrote the right word 10 times. A missed clip is missed each time it is sent, by an older build of the server too, so it is the clip and not the minute. Nobody has listened to the missed clips yet, so we do not know if the computer voice said the slip in them. The same slip as a fixed clip is caught in every run: heard in the word alone, the driver asks for that one word, and a wrong second try makes the slip count. A second script runs one fixed ride in each of the 10 languages (a right line, and a line with a near word that must become a question): 10 of 10 at `94f1da7`, and the Kannada ride again on the live site after the cut-over. Its clips were picked because the ear catches them, so it tests the path and not how good the ear is; to find them, 24 near-word clips were tried and in Gujarati 0 of 5 were caught | Real Sarvam. `crates/edge/eval/check.py` costs about 2.3 to 2.8 rupees a run, `languages.py` about 2.4. Ear `7819df9` |
 
 ## Sarvam at the heart
 
@@ -119,31 +120,31 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 ## What is live today
 
-"Staging site" is https://survive-india-next.kelashik.workers.dev, with real Sarvam.
+The live site is https://survive.kelashik.in (it opens https://survive-india.kelashik.workers.dev), with real Sarvam. One small wallet pays for it: 60 rupees a day for everybody, about 65 rides, and 20 rupees for one address. When the money of the day is used, the site says so and opens again at midnight in India. New builds go to a staging site first.
 
 | Part | State on 26 Dec |
 |---|---|
-| The game, 12 scenes in 10 languages, the 3D street | On the staging site. Every scene moves in every state, in 3D and on the drawn street for phones without WebGL 2 |
-| How you say it: a rude "you" makes the driver get out and tell you off, "sorry" calms him, a kind word gets a better first price, and the end card teaches the polite word | On the staging site. The word lists are in [`content/tone`](content/tone): two named sources for each word, mild words only, no native speaker has checked them |
-| Strict only where proven: Kannada is strict, the other nine ask for the word once more first | On the staging site |
-| "Try the ear" and `POST /v1/ear` | On the staging site |
-| The 12 languages that Sarvam hears and does not speak: `GET` and `POST /v1/phrases` | The server part is on the staging site: one clip of a real person in each of the 12 got an answer (26 Dec, `96c8c62`). The screen is in work |
-| The recorded ride, plain Saaras next to the strict ear | On the staging site |
-| Passkey sign-in, saved progress, developer keys | The server part is on the staging site. The pages are in work. Not tried on real phones |
-| Landlord call, "Read the street" in parts, "How do I say this" | The routes answer on the staging site with real Sarvam |
+| The game, 12 scenes in 10 languages, the 3D street | Live. Every scene moves in every state, in 3D and on the drawn street for phones without WebGL 2 |
+| How you say it: a rude "you" makes the driver get out and tell you off, "sorry" calms him, a kind word gets a better first price, and the end card teaches the polite word | Live. The word lists are in [`content/tone`](content/tone): two named sources for each word, mild words only, no native speaker has checked them |
+| Strict only where proven: Kannada is strict, the other nine ask for the word once more first | Live |
+| "Try the ear" and `POST /v1/ear` | Live |
+| The 12 languages that Sarvam hears and does not speak: `GET` and `POST /v1/phrases` | Live, with a screen: ten phrases for each language, and what Sarvam wrote under each word. One clip of a real person in each of the 12 got an answer (26 Dec, `5ff4462`, on staging). No native speaker has checked the phrases |
+| The recorded ride, plain Saaras next to the strict ear | Live |
+| Passkey sign-in, saved progress, developer keys | The server part is live. Not tried on real phones |
+| Landlord call, "Read the street" in parts, "How do I say this" | Live |
 
 ## Languages: what works where
 
 Sarvam can hear 22 Indian languages (Saaras v4). It has a voice and a chat model for 10 of them. So there are two groups, and we say which is which.
 
-| Group | Languages | State on 25 Dec |
+| Group | Languages | State on 26 Dec |
 |---|---|---|
 | The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. All ten have a first test on real people (table below) |
-| The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | The ear only, phrase by phrase, and **nobody is blamed**: you see what Sarvam heard, word by word, next to how well Sarvam hears that language. The server part is on the staging site; the screen is in work. No driver and no voice. We do not put another company's voice in the product, and a Hindi voice that reads Nepali would teach the wrong sounds |
+| The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | The ear only, phrase by phrase, and **nobody is blamed**: you see what Sarvam heard, word by word, next to how well Sarvam hears that language. No driver and no voice. We do not put another company's voice in the product, and a Hindi voice that reads Nepali would teach the wrong sounds |
 
-**What Saaras v4 does with the 12, measured.** We sent 205 short clips of real people to Saaras v4. Every clip got text, and the middle call took 0.25 seconds. The word error on 10 clips for each language runs from 3% (Urdu) to 53% (Dogri): under 20% for Urdu, Assamese and Konkani; 21% to 26% for Nepali, Sanskrit, Sindhi, Santali and Bodo; 37% to 53% for Kashmiri, Maithili, Manipuri and Dogri. These clips are from a set that Sarvam made, which can make the numbers look better; where a second set from other makers exists, the error is higher (Urdu 11%, Assamese 17%, Nepali 34%, Sanskrit 36%, Maithili 46%). The docs do not say which script comes back, so we measured it: Sindhi comes in Devanagari, Manipuri in Meetei Mayek, Santali in Ol Chiki, Urdu and Kashmiri in Arabic script. Ten clips do not show that a language works. Report, sets and licences: [`lab/languages/REPORT.md`](lab/languages/REPORT.md).
+**What Saaras v4 does with the 12, measured.** We sent 205 short clips of real people to Saaras v4. Every clip got text, and the middle call took 0.25 seconds. The word error on 10 clips for each language runs from 3% (Urdu) to 53% (Dogri): under 20% for Urdu, Assamese and Konkani; 21% to 26% for Nepali, Sanskrit, Sindhi, Santali and Bodo; 37% to 53% for Kashmiri, Maithili, Manipuri and Dogri. These clips are from a set that Sarvam made, which can make the numbers look better; where a second set from other makers exists, the error is higher (Urdu 11%, Assamese 17%, Nepali 34%, Sanskrit 36%, Maithili 45%). The docs do not say which script comes back, so we measured it: Sindhi comes in Devanagari, Manipuri in Meetei Mayek, Santali in Ol Chiki, Urdu and Kashmiri in Arabic script. Ten clips do not show that a language works. Report, sets and licences: [`lab/languages/REPORT.md`](lab/languages/REPORT.md).
 
-**Strict only where proven.** A language is "strict" (a slip counts at once) only when the ear blamed 2.0% or less of at least 500 right words from at least 20 real people. Today that is Kannada. In every other language the street asks for the word once more before a slip counts, at most twice in a ride, so a wrong hearing costs the player one more try and never money. One file made from the reports, [`lab/human/languages.json`](lab/human/languages.json), decides this for the server. The rule is on the staging site since `94f1da7` (26 Dec).
+**Strict only where proven.** A language is "strict" (a slip counts at once) only when the ear blamed 2.0% or less of at least 500 right words from at least 20 real people. Today that is Kannada. In every other language the street asks for the word once more before a slip counts, at most twice in a ride, so a wrong hearing costs the player one more try and never money. One file made from the reports, [`lab/human/languages.json`](lab/human/languages.json), decides this for the server.
 
 Real people who said the line right, ear `7819df9`. Sets, licences and limits: [`lab/proof/README-TABLE.md`](lab/proof/README-TABLE.md).
 
@@ -156,11 +157,11 @@ Real people who said the line right, ear `7819df9`. Sets, licences and limits: [
 | Hindi | gentle | 5 of 220 = 2.3% (0.5 to 4.5) | 2 | 30, 220 | 8 of 22 |
 | Malayalam | gentle | 6 of 224 = 2.7% (0.5 to 5.3) | 0 | 38, 224 | 12 of 21 |
 | Tamil | gentle | 27 of 972 = 2.8% (1.7 to 4.0) | 0 | 150, 972 | 9 of 17 |
-| Gujarati | gentle | 8 of 251 = 3.2% (0.8 to 5.9) | 0 | 35, 251 | not planted yet |
+| Gujarati | gentle | 8 of 251 = 3.2% (0.8 to 5.9) | 0 | 35, 251 | 9 of 12 |
 | Marathi | gentle | 11 of 244 = 4.5% (1.3 to 8.6) | 0 | 35, 244 | 9 of 17 |
 | Punjabi | gentle | 12 of 265 = 4.5% (2.3 to 6.8) | 2 | 27 and 10 lines with no name, 265 | not planted yet |
 
-Only Kannada and Tamil have 500 right words or more. For the other eight the ranges are wide and they overlap, so this table is not a ranking. The planted slips are spliced clips, not learners, and each count is small (17 to 28 clips). For Kannada and Tamil the ear was tuned on some of the same people, so those two counts are not a clean test.
+Only Kannada and Tamil have 500 right words or more. For the other eight the ranges are wide and they overlap, so this table is not a ranking. The planted slips are spliced clips, not learners, and each count is small (12 to 28 clips from 4 to 11 people). Gujarati has the highest share and also the fewest clips, so its real rate can be anywhere from 47% to 91%. For Kannada and Tamil the ear was tuned on some of the same people, so those two counts are not a clean test.
 
 ## Limits
 
@@ -177,7 +178,7 @@ Only Kannada and Tamil have 500 right words or more. For the other eight the ran
 
 | Criterion | Where to look |
 |---|---|
-| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 50 checks against a deployed site |
+| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 54 checks against a deployed site |
 | Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
 | Usefulness | The problem above: the slips that speech-to-text hides, and the hard first talks in a new city |
 | Originality | A game with a bargain is not new. An ear that reports "meant against heard" for each word, and a slip you can see on the street, is |
@@ -194,4 +195,4 @@ Only Kannada and Tamil have 500 right words or more. For the other eight the ran
 
 Before the hackathon I built a private practice prototype of a street voice game. The rule here is that projects start from scratch, so nothing from it is in this repo: no code, no content, no assets. This repo started empty on 25 Dec 2026.
 
-MIT licence.
+MIT licence. Voices, photos, sounds and fonts of other people keep their own: [`CREDITS.md`](CREDITS.md).

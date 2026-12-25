@@ -7,7 +7,12 @@
   "people": 20,
   "blamedAtOnce": 0.02
  },
- "note": "Real people who read lines aloud. Nobody tuned the ear on them. The planted slips are spliced clips, not learners. No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range. The rule looks at the rate only, not at the range.",
+ "oneWordRule": {
+  "rightWords": 50,
+  "people": 10,
+  "passed": 0.9
+ },
+ "note": "Real people who read lines aloud. Nobody tuned the ear on them. The planted slips are spliced clips, not learners. No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range. The rule looks at the rate only, not at the range. oneWord: one word said alone and said right, from Lingua Libre. A word passes when the verdict is ok. state is measured on lines and says nothing on one word alone. The rule for oneWord was set after the count was seen.",
  "languages": {
   "kn-IN": {
    "name": "Kannada",
@@ -75,6 +80,25 @@
     "missed": 16,
     "plainSaarasWroteTheRightWord": 12,
     "earWasTunedOnThesePeople": true
+   },
+   "oneWord": {
+    "measured": true,
+    "proven": true,
+    "ear": "7819df9",
+    "words": 60,
+    "people": 11,
+    "passRate": {
+     "rate": 0.91667,
+     "ci95": [
+      0.75,
+      1.0
+     ]
+    },
+    "blamed": 3,
+    "asked": 0,
+    "notSure": 2,
+    "notHeard": 0,
+    "pass": 55
    }
   },
   "ta-IN": {
@@ -143,6 +167,25 @@
     "missed": 6,
     "plainSaarasWroteTheRightWord": 7,
     "earWasTunedOnThesePeople": true
+   },
+   "oneWord": {
+    "measured": true,
+    "proven": false,
+    "ear": "7819df9",
+    "words": 60,
+    "people": 2,
+    "passRate": {
+     "rate": 0.68333,
+     "ci95": [
+      0.55766,
+      0.78694
+     ]
+    },
+    "blamed": 14,
+    "asked": 2,
+    "notSure": 3,
+    "notHeard": 0,
+    "pass": 41
    }
   },
   "te-IN": {
@@ -211,6 +254,10 @@
     "missed": 4,
     "plainSaarasWroteTheRightWord": 3,
     "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
    }
   },
   "ml-IN": {
@@ -279,6 +326,10 @@
     "missed": 3,
     "plainSaarasWroteTheRightWord": 7,
     "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
    }
   },
   "mr-IN": {
@@ -354,6 +405,10 @@
     "missed": 3,
     "plainSaarasWroteTheRightWord": 5,
     "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
    }
   },
   "gu-IN": {
@@ -404,7 +459,29 @@
      ]
     }
    },
-   "slips": null
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 12,
+    "people": 4,
+    "caughtAtOnce": 9,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 9,
+     "rate": 0.75,
+     "ci95": [
+      0.46769,
+      0.91106
+     ]
+    },
+    "notSure": 1,
+    "missed": 2,
+    "plainSaarasWroteTheRightWord": 4,
+    "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
+   }
   },
   "bn-IN": {
    "name": "Bengali",
@@ -472,6 +549,10 @@
     "missed": 5,
     "plainSaarasWroteTheRightWord": 7,
     "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
    }
   },
   "hi-IN": {
@@ -540,6 +621,10 @@
     "missed": 8,
     "plainSaarasWroteTheRightWord": 15,
     "earWasTunedOnThesePeople": false
+   },
+   "oneWord": {
+    "measured": false,
+    "proven": false
    }
   },
   "pa-IN": {
@@ -597,7 +682,11 @@
      ]
     }
    },
-   "slips": null
+   "slips": null,
+   "oneWord": {
+    "measured": false,
+    "proven": false
+   }
   },
   "od-IN": {
    "name": "Odia",
@@ -654,7 +743,11 @@
      ]
     }
    },
-   "slips": null
+   "slips": null,
+   "oneWord": {
+    "measured": false,
+    "proven": false
+   }
   }
  }
 }

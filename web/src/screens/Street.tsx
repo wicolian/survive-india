@@ -58,7 +58,9 @@ export function Street() {
             onOpen={game.openWord}
             ready={reviewing}
           />
-          {reviewing ? <WordCard ear={ear} who={who} /> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
+          {reviewing && <WordCard ear={ear} who={who} />}
+          {/* First the red words. When they are done, the word that nobody could tell. */}
+          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>
       );
     if (line && mode !== "over")

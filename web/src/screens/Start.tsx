@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
+import { EAR_ONLY, EAR_ONLY_LANGS, isEarOnly } from "../gentle/languages";
 import { htmlLang, languageName, t, UI_LANGS, uiLangs } from "../i18n";
 import { openPage } from "../pages";
 import { Board, byRoute, LETTERS } from "../parts/Board";
@@ -27,12 +28,20 @@ export function Start() {
         <label className="chip picker">
           <Icon name="globe" size={18} />
           <span className="sr">{t("start.language")}</span>
-          <select value={ui} onChange={(e) => void game.setUi(e.target.value as Lang)}>
+          <select value={ui} onChange={({ target: { value } }) => (isEarOnly(value) ? openPage("gentle", value) : void game.setUi(value as Lang))}>
             {uiLangs.map((l) => (
               <option key={l} value={l}>
                 {UI_LANGS[l]}
               </option>
             ))}
+            {/* These open their own page. The app stays in the language of the reader. */}
+            <optgroup label={t("gentle.group")}>
+              {EAR_ONLY_LANGS.map((l) => (
+                <option key={l} value={l}>
+                  {EAR_ONLY[l].own}
+                </option>
+              ))}
+            </optgroup>
           </select>
           <Icon name="down" size={16} />
         </label>
@@ -74,7 +83,7 @@ export function Start() {
 /** Everything beside the ride, behind one word. */
 function More({ sounds }: { sounds: number }) {
   const sheet = useRef<HTMLDialogElement>(null);
-  const row = (page: "call" | "sign" | "ear" | "sounds", icon: IconName, name: string, about?: string) => (
+  const row = (page: "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string) => (
     <button type="button" onClick={() => (sheet.current?.close(), openPage(page))}>
       <Icon name={icon} />
       <span>
@@ -94,6 +103,7 @@ function More({ sounds }: { sounds: number }) {
           {row("call", "phone", t("more.call"), t("more.callHow"))}
           {row("sign", "camera", t("start.sign"), t("more.sign"))}
           {row("ear", "ear", t("start.how"), t("more.ear"))}
+          {row("gentle", "globe", t("more.gentle"), t("more.gentleHow"))}
           {sounds > 0 && row("sounds", "check", t("more.sounds"), t("start.sounds", { n: sounds }))}
           <button type="button" className="btn wide" onClick={() => sheet.current?.close()}>
             {t("street.cancel")}

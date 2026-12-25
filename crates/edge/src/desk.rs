@@ -2,7 +2,7 @@
 
 use crate::contract::{Fail, Failure, PhraseHeard, SarvamReceipt};
 use engine::voice::{check, check_meaning, names_a_price, with_price, Refused};
-use engine::{HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Tone};
+use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Tone};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
 use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Transport, TALK};
@@ -291,7 +291,11 @@ impl<'a, T: Transport> Desk<'a, T> {
         let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang, mode, keyterms: terms, times };
         self.listens.set(self.listens.get() + 1);
         let answer = self.sarvam.listen(ask, limit).await;
-        self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)
+        let mut heard = self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)?;
+        for text in std::iter::once(&mut heard.text).chain(heard.words.iter_mut().map(|w| &mut w.text)) {
+            *text = one_form(text);
+        }
+        Ok(heard)
     }
 
     /// What a line without a known text says.
@@ -330,7 +334,8 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     /// The whole line first. The caller can work with its text while [`Desk::closer`] goes on.
     pub async fn first(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<(strict_ear::Plan, Vec<ProbeResult>), Failure> {
-        let plan = plan(meant, lang);
+        // The text can be a developer's, in the other form of what a listen gives.
+        let plan = plan(&one_form(meant), lang);
         let probes = next_careful(&plan, &[]);
         if probes.is_empty() {
             return Err(Failure::with(Fail::Input, "the text has no words"));
@@ -692,6 +697,15 @@ fn clipped(text: &str, most: usize) -> String {
 /// "kn-IN" to the language. Anything else is `None`.
 pub fn lang(code: &str) -> Option<Lang> {
     serde_json::from_value(code.into()).ok()
+}
+
+/// The language of a request to /v1/ear. The languages of /v1/phrases are refused by name, also when the ear knows them: nobody
+/// measured with real people how often it would blame a right word there.
+pub fn judged(code: &str) -> Result<Lang, Failure> {
+    if reach::ear_only(code) {
+        return Err(Failure::with(Fail::Input, "the strict ear does not know this language: POST /v1/phrases shows what Sarvam hears"));
+    }
+    lang(code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))
 }
 
 pub const NO_VOICE: &str = "This language is for the ear only: Sarvam has no voice for it yet. So it has no street, no price and no sound, only phrases to say";

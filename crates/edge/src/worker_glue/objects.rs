@@ -5,7 +5,7 @@ use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, first_listens, fits, lang, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::desk::{clip, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
@@ -612,7 +612,7 @@ impl Ears {
             }
         }
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
-        let lang = lang(&ask.lang).ok_or(Fail::Input)?;
+        let lang = judged(&ask.lang)?;
         let shop = shop(&self.env)?;
         let words = ask.text.split_whitespace().count();
         fits(words, clip.seconds())?;
