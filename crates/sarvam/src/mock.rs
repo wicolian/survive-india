@@ -1,0 +1,288 @@
+//! A stand-in for Sarvam. It answers in the shapes of the docs and it can hear: [`speech`] writes text into sound, and
+//! the mock's speech-to-text reads it back, also from a piece that was cut out.
+//!
+//! Like the real one, it is forgiving. In a clip of more than one word it writes the word that was meant (see
+//! [`Mock::forgive`]). A word on its own is written as it was said.
+
+use crate::wav::Wav;
+use crate::{NetError, Request, Response, Transport};
+use serde_json::{json, Value};
+use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, VecDeque};
+use std::future::Future;
+
+const RATE: u32 = 16_000;
+/// 40 ms for each character.
+const CHAR: usize = 640;
+/// 160 ms of silence between words.
+const GAP: usize = CHAR * 4;
+/// Lifts the code points, so that Latin letters are not as quiet as silence.
+const LIFT: i32 = 4_096;
+
+/// A clip that the mock can hear.
+pub fn speech(text: &str) -> Wav {
+    let mut samples = vec![0i16; GAP];
+    for word in text.split_whitespace() {
+        for c in word.chars() {
+            let level = c as i32 + LIFT;
+            samples.extend(std::iter::repeat_n(i16::try_from(level).unwrap_or(0), CHAR));
+        }
+        samples.extend(std::iter::repeat_n(0, GAP));
+    }
+    Wav { rate: RATE, samples }
+}
+
+/// The words in a clip with their times. A character that was cut to less than half is lost.
+pub fn hear(clip: &Wav) -> Vec<(String, f32, f32)> {
+    let mut words: Vec<(String, f32, f32)> = Vec::new();
+    let mut at = 0;
+    let mut open = false;
+    for run in clip.samples.chunk_by(|a, b| a == b) {
+        let (start, end) = (at, at + run.len());
+        at = end;
+        let c = char::from_u32((run[0] as i32 - LIFT).max(0) as u32).filter(|c| run[0] != 0 && !c.is_control());
+        let Some(c) = c else {
+            open = false;
+            continue;
+        };
+        let times = (run.len() + CHAR / 2) / CHAR;
+        if times == 0 {
+            continue;
+        }
+        let sec = |n: usize| n as f32 / clip.rate as f32;
+        if !open {
+            words.push((String::new(), sec(start), 0.0));
+            open = true;
+        }
+        let word = words.last_mut().expect("a word is open");
+        word.0.extend(std::iter::repeat_n(c, times));
+        word.2 = sec(end);
+    }
+    words
+}
+
+/// A fault to give in place of the next answer on a path.
+#[derive(Clone, Debug)]
+pub enum Fault {
+    Status(u16),
+    RetryAfter(f32),
+    Network,
+    /// Answers with this body and status 200.
+    Body(&'static str),
+    /// Answers right, but this many milliseconds late.
+    Slow(u32),
+}
+
+type ChatFn = Box<dyn Fn(&Value) -> String>;
+
+pub struct Mock {
+    /// Heard word to the word that a forgiving listener writes.
+    forgive: RefCell<HashMap<String, String>>,
+    faults: RefCell<HashMap<String, VecDeque<Fault>>>,
+    /// Every request on this path is this slow.
+    slow: RefCell<HashMap<String, u32>>,
+    translations: RefCell<HashMap<String, String>>,
+    chat: RefCell<ChatFn>,
+    log: RefCell<Vec<Request>>,
+    /// The mock's own clock. Waiting costs no real time.
+    clock: std::rc::Rc<Cell<u64>>,
+}
+
+impl Default for Mock {
+    fn default() -> Mock {
+        Mock {
+            forgive: RefCell::default(),
+            faults: RefCell::default(),
+            slow: RefCell::default(),
+            translations: RefCell::default(),
+            chat: RefCell::new(Box::new(|_| "ok".into())),
+            log: RefCell::default(),
+            clock: std::rc::Rc::new(Cell::new(1_000_000)),
+        }
+    }
+}
+
+impl Mock {
+    pub fn forgive(self, said: &str, written: &str) -> Self {
+        self.forgive.borrow_mut().insert(said.into(), written.into());
+        self
+    }
+
+    pub fn translation(self, text: &str, meaning: &str) -> Self {
+        self.translations.borrow_mut().insert(text.into(), meaning.into());
+        self
+    }
+
+    pub fn chat(self, answer: impl Fn(&Value) -> String + 'static) -> Self {
+        *self.chat.borrow_mut() = Box::new(answer);
+        self
+    }
+
+    pub fn fault(&self, path: &str, fault: Fault) {
+        self.faults.borrow_mut().entry(path.into()).or_default().push_back(fault);
+    }
+
+    pub fn slow(&self, path: &str, ms: u32) {
+        self.slow.borrow_mut().insert(path.into(), ms);
+    }
+
+    /// Moves the clock.
+    pub fn pass(&self, ms: u64) {
+        self.clock.set(self.clock.get() + ms);
+    }
+
+    pub fn calls(&self, path: &str) -> Vec<Request> {
+        self.log.borrow().iter().filter(|r| r.url.ends_with(path)).cloned().collect()
+    }
+
+    /// The right answer to a request, in Sarvam's shape.
+    pub fn answer(&self, r: &Request) -> (u16, Vec<u8>) {
+        let refuse = |status: u16, why: &str| {
+            let v = json!({"error": {"request_id": "mock", "message": why, "code": "invalid_request_error"}});
+            (status, v.to_string().into_bytes())
+        };
+        let ok = |v: Value| (200, v.to_string().into_bytes());
+        if r.header("api-subscription-key").unwrap_or("").is_empty() {
+            return refuse(403, "no key");
+        }
+        let path = r.url.splitn(4, '/').nth(3).unwrap_or("");
+        let body: Value = serde_json::from_slice(&r.body).unwrap_or_default();
+        match path {
+            "speech-to-text" => {
+                let form = fields(r);
+                let Some(clip) = form.get("file").and_then(|b| Wav::read(b).ok()) else {
+                    return refuse(400, "the audio cannot be read");
+                };
+                let text = |k: &str| form.get(k).map(|v| String::from_utf8_lossy(v).into_owned()).unwrap_or_default();
+                if text("model") != "saaras:v4" {
+                    return refuse(400, "unknown model");
+                }
+                let mut words = hear(&clip);
+                if words.len() > 1 {
+                    let table = self.forgive.borrow();
+                    for w in &mut words {
+                        if let Some(fixed) = table.get(&w.0) {
+                            w.0.clone_from(fixed);
+                        }
+                    }
+                }
+                let line = words.iter().map(|w| w.0.as_str()).collect::<Vec<_>>().join(" ");
+                let mut v = json!({"request_id": "mock", "transcript": line, "language_code": text("language_code")});
+                if text("timestamp_granularity") == "word" {
+                    v["words"] = words.iter().map(|w| json!({"text": w.0, "start": w.1, "end": w.2})).collect();
+                }
+                ok(v)
+            }
+            "text-to-speech/stream" => match (body["text"].as_str(), body["output_audio_codec"].as_str()) {
+                (None | Some(""), _) => refuse(400, "no text"),
+                (Some(t), Some("wav")) => (200, speech(t).write()),
+                (Some(t), _) => (200, mp3(t)),
+            },
+            "voices/clone/stream" => {
+                let form = fields(r);
+                match (form.get("text"), form.get("ref_audio").and_then(|b| Wav::read(b).ok())) {
+                    (Some(t), Some(_)) => (200, mp3(&String::from_utf8_lossy(t))),
+                    _ => refuse(400, "exactly one of ref_audio or voice_id must be provided"),
+                }
+            }
+            "translate" => {
+                let input = body["input"].as_str().unwrap_or("");
+                let known = self.translations.borrow().get(input).cloned();
+                let text = known.unwrap_or_else(|| format!("({input})"));
+                ok(json!({"request_id": "mock", "translated_text": text, "source_language_code": body["source_language_code"]}))
+            }
+            "v2/chat/completions" => {
+                let text = self.chat.borrow()(&body);
+                ok(json!({
+                    "id": "mock", "object": "chat.completion", "model": body["model"],
+                    "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": text}}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
+                }))
+            }
+            _ => refuse(404, "no such path"),
+        }
+    }
+}
+
+/// Not real sound, but it starts like an MP3 and holds the text, so a test can see what was said.
+fn mp3(text: &str) -> Vec<u8> {
+    let mut b = b"ID3\x04\0\0\0\0\0\0".to_vec();
+    b.extend_from_slice(text.as_bytes());
+    b.resize(b.len().max(400), 0);
+    b
+}
+
+/// The parts of a form by name.
+pub fn fields(r: &Request) -> HashMap<String, Vec<u8>> {
+    let kind = r.header("content-type").unwrap_or("");
+    let Some(boundary) = kind.split("boundary=").nth(1).map(|b| format!("--{}", b.trim_matches('"'))) else {
+        return HashMap::new();
+    };
+    let find = |from: usize, what: &[u8]| {
+        r.body[from..].windows(what.len()).position(|w| w == what).map(|i| i + from)
+    };
+    let mut out = HashMap::new();
+    let mut at = find(0, boundary.as_bytes());
+    while let Some(start) = at {
+        let next = find(start + boundary.len(), boundary.as_bytes());
+        if let (Some(end), Some(head)) = (next, find(start, b"\r\n\r\n")) {
+            let names = String::from_utf8_lossy(&r.body[start..head]).into_owned();
+            if let Some(name) = names.split("name=\"").nth(1).and_then(|n| n.split('"').next()) {
+                if head + 4 <= end - 2 {
+                    out.insert(name.to_string(), r.body[head + 4..end - 2].to_vec());
+                }
+            }
+        }
+        at = next;
+    }
+    out
+}
+
+impl Transport for Mock {
+    async fn send(&self, request: Request) -> Result<Response, NetError> {
+        let path = request.url.splitn(4, '/').nth(3).map(|p| format!("/{p}")).unwrap_or_default();
+        self.log.borrow_mut().push(request.clone());
+        let fault = self.faults.borrow_mut().get_mut(&path).and_then(VecDeque::pop_front);
+        let mut wait = self.slow.borrow().get(&path).copied().unwrap_or(0);
+        let answer = match fault {
+            Some(Fault::Network) => return Err(NetError("the line is cut".into())),
+            Some(Fault::Status(s)) => Response::whole(s, r#"{"error":{"request_id":null,"message":"mock fault","code":"x"}}"#),
+            Some(Fault::RetryAfter(s)) => Response { retry_after: Some(s), ..Response::whole(429, "{}") },
+            Some(Fault::Body(b)) => Response::whole(200, b),
+            other => {
+                if let Some(Fault::Slow(ms)) = other {
+                    wait = ms;
+                }
+                let (status, body) = self.answer(&request);
+                Response::whole(status, body)
+            }
+        };
+        if wait > 0 {
+            self.sleep(wait).await;
+        }
+        Ok(answer)
+    }
+
+    /// Time moves only when everything waits: the sleeper that ends first moves the clock.
+    fn sleep(&self, ms: u32) -> impl Future<Output = ()> + 'static {
+        let clock = self.clock.clone();
+        let until = clock.get() + ms as u64;
+        let mut idle = 0;
+        std::future::poll_fn(move |cx| {
+            if clock.get() >= until {
+                return std::task::Poll::Ready(());
+            }
+            // Give the others a few turns first, then let a millisecond pass.
+            idle += 1;
+            if idle > 3 {
+                clock.set(clock.get() + 1);
+            }
+            cx.waker().wake_by_ref();
+            std::task::Poll::Pending
+        })
+    }
+
+    fn now_ms(&self) -> u64 {
+        self.clock.get()
+    }
+}

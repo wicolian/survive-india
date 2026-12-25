@@ -1,0 +1,33 @@
+[package]
+name = "sarvam"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "A small typed client for the Sarvam speech, translation and chat APIs. Runs on Cloudflare Workers and on a laptop."
+
+[features]
+# A reqwest transport and an answer cache on disk, for the lab and the command line tools.
+native = ["dep:reqwest", "dep:tokio", "dep:sha2"]
+# A stand-in for the Sarvam servers, for tests and for local work without a key.
+mock = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+reqwest = { version = "0.13", optional = true, features = ["stream"] }
+tokio = { version = "1", optional = true, features = ["time", "rt", "macros", "net", "io-util"] }
+sha2 = { version = "0.10", optional = true }
+
+[dev-dependencies]
+sarvam = { path = ".", features = ["mock"] }
+tokio = { version = "1", features = ["time", "rt", "macros"] }
+
+[[bin]]
+name = "sarvam-mock"
+required-features = ["native", "mock"]
+
+[[bin]]
+name = "sarvam-call"
+required-features = ["native"]
