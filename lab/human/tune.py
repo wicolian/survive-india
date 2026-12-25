@@ -19,9 +19,6 @@ TUNE = os.path.join(HERE, "tune")
 WANT, MEETINGS, FIRST = 100, 12, 40
 WHOLE_LIST = ("hi", "bn")  # enough people are left when all 150 chosen test clips are kept away. Else: the people of the first 40, which are the ones measured
 ORDER = "hi ta ml te od pa mr gu bn kn".split()
-# Lines about sex or rape stay out: these lists are public, and the lines say nothing about the ear.
-SKIP = ("मैथुन सेक्स बलात्कार दुष्कर्म यौन लैंगिक रेप गे பாலியல் கற்பழி செக்ஸ் అత్యాచార లైంగిక సెక్స్ ലൈംഗിക ബലാത്സംഗ സെക്സ് ধর্ষণ যৌন সেক্স "
-        "ਬਲਾਤਕਾਰ ਜਿਨਸੀ ਸੈਕਸ ବଳାତ୍କାର ଯୌନ ଦୁଷ୍କର୍ମ બળાત્કાર જાતીય સેક્સ").split()
 h = lambda *x: hashlib.sha256("|".join(x).encode()).hexdigest()
 
 
@@ -54,7 +51,7 @@ def pool(lang):
     more = lambda r: dict(most=12, longest=10) if r["source"] == "fleurs" else {}
     rows = [r for r in [*corpora.lines(lang), *corpora.tune_lines(lang)] if sample.fits(r, lang, votes=one(r), **more(r))]
     rows = [r for r in rows if r["speaker"] not in people and r["text"] not in texts]
-    rows = [r for r in rows if not any(w.startswith(bad) if len(bad) > 2 else w == bad for w in r["text"].split() for bad in SKIP)]
+    rows = [r for r in rows if not sample.rude(r["text"])]
     # A test with FLEURS lines has people with no name in it. So no FLEURS line of that language comes here.
     return [r for r in rows if not (r["source"] == "fleurs" and lang in corpora.FLEURS)]
 

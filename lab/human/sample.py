@@ -21,6 +21,14 @@ MOST_WORDS = dict(kn=12)
 SCRIPT = dict(kn="\u0c80-\u0cff", ta="\u0b80-\u0bff", te="\u0c00-\u0c7f", ml="\u0d00-\u0d7f", mr="\u0900-\u097f", hi="\u0900-\u097f",
               gu="\u0a80-\u0aff", bn="\u0980-\u09ff", pa="\u0a00-\u0a7f", od="\u0b00-\u0b7f")
 
+# Lines about sex or rape: tune.py leaves them out. In the test they stay, because the choice was fixed, but the public list has no text for them.
+SKIP = ("मैथुन गैंगरेप सेक्स बलात्कार दुष्कर्म यौन लैंगिक रेप गे பாலியல் கற்பழி செக்ஸ் అత్యాచార లైంగిక సెక్స్ ലൈംഗിക ബലാത്സംഗ സെക്സ് ধর্ষণ যৌন সেক্স "
+        "ਬਲਾਤਕਾਰ ਜਿਨਸੀ ਸੈਕਸ ବଳାତ୍କାର ଯୌନ ଦୁଷ୍କର୍ମ બળાત્કાર જાતીય સેક્સ").split()
+
+
+def rude(text):
+    return any(w.strip(".,!?।").startswith(bad) if len(bad) > 2 else w == bad for w in text.split() for bad in SKIP)
+
 
 def fits(r, lang, most=None, longest=6.5, votes=2):
     # Letters of the script, the danda, joiners, spaces and plain punctuation.
@@ -93,18 +101,27 @@ def path_of(lang):
     return os.path.join(client.CLEAN if lang in corpora.SETS else HERE, "clips", f"{corpora.file_of(lang)}.json")
 
 
-def load(lang):
+def load(lang, texts=True):
     with open(path_of(lang)) as f:
-        return json.load(f)["clips"]
+        clips = json.load(f)["clips"]
+    if texts and any(c["text"] is None for c in clips):  # left out of the public list: the text comes from the set itself, by id
+        full = {r["id"]: r["text"] for r in corpora.lines(lang)}
+        clips = [dict({k: v for k, v in c.items() if k != "note"}, text=c["text"] or full[c["id"]]) for c in clips]
+    return clips
+
+
+def save(lang, clips):
+    public = [dict(r, text=None, note="Not a line to print here. sample.load gets the text from the set by the id.") if rude(r["text"]) else r for r in clips]
+    rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in public)
+    with open(os.path.join(HERE, "clips", f"{corpora.CODES[lang]}.json"), "w") as f:
+        f.write(f'{{"lang": "{corpora.CODES[lang]}", "clips": [\n{rows}\n]}}\n')
 
 
 def main():
     os.makedirs(os.path.join(HERE, "clips"), exist_ok=True)
     for lang in sys.argv[1:] or corpora.CODES:
         got, fit = choose(lang)
-        with open(os.path.join(HERE, "clips", f"{corpora.CODES[lang]}.json"), "w") as f:
-            rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in got)
-            f.write(f'{{"lang": "{corpora.CODES[lang]}", "clips": [\n{rows}\n]}}\n')
+        save(lang, got)
         n = [len(strict.words(r["text"], corpora.CODES[lang])) for r in got]
         print(lang, len(got), "of", fit, "that fit;", len({r["speaker"] for r in got}), "speakers;", dict(collections.Counter(r["sex"] for r in got)),
               sum(n), "words;", sum(r["pair"] for r in got), "with a pair word;", round(sum(r.get("seconds", 0) for r in got)), "s")

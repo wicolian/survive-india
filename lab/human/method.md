@@ -19,7 +19,8 @@
    The builder of the ear may read all of `tune/`. The word-by-word answers of the tests stay in a private folder, and the builder gets the totals only.
    The line lists of the tests are public in `clips/`, so this part is a promise and not a lock. Tamil, Telugu and Malayalam are tuned on Common Voice and
    tested on OpenSLR: the ids cannot be compared. The Gujarati tuning set is FLEURS, which gives no names.
-7. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
+7. **Two lines with no text.** Two Hindi lines of the test are about sex and rape. The public list keeps their ids and leaves the text out; `sample.py` gets it from the set.
+8. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
 ## Limits
 

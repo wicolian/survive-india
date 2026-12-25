@@ -137,12 +137,12 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | retroflex | nasal | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | retroflex | nasal | aspiration | vowel | other | voicing | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 0 | 1 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 9 | 5 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
-| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
-| Malayalam | 1 | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
+| Kannada (clean) | 6 | 7 | 0 | 1 | 2 | 0 | 0 | 1 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 9 | 5 | 0 | 2 | 2 | 1 | 0 | 5.9% | 21.2% |
+| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 3.1% | 24.1% |
+| Malayalam | 1 | 3 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 4.9% | 23.7% |
 | Bengali | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
 | Hindi | 3 | 0 | 0 | 1 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
 | Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
@@ -220,7 +220,8 @@ By kind of slip, all languages together (spliced clips, not learners):
    The builder of the ear may read all of `tune/`. The word-by-word answers of the tests stay in a private folder, and the builder gets the totals only.
    The line lists of the tests are public in `clips/`, so this part is a promise and not a lock. Tamil, Telugu and Malayalam are tuned on Common Voice and
    tested on OpenSLR: the ids cannot be compared. The Gujarati tuning set is FLEURS, which gives no names.
-7. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
+7. **Two lines with no text.** Two Hindi lines of the test are about sex and rape. The public list keeps their ids and leaves the text out; `sample.py` gets it from the set.
+8. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
 ## Limits
 
@@ -262,7 +263,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-6205 calls, 12910 seconds of sound, about **131 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+6273 calls, 13051 seconds of sound, about **132 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -271,6 +272,6 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Tamil | 1596 | 3248.2 | 33.12 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
-| Marathi | 30 | 81.5 | 0.8 |
+| Marathi | 95 | 217.3 | 2.15 |
 | Bengali | 358 | 727.0 | 7.39 |
-| Hindi | 678 | 1243.1 | 13.2 |
+| Hindi | 681 | 1248.5 | 13.25 |

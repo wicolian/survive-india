@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 6205,
-  "seconds": 12910.2,
-  "rupees": 131.07
+  "calls": 6273,
+  "seconds": 13051.4,
+  "rupees": 132.47
  },
  "bn-IN": {
   "calls": 358,
@@ -25,14 +25,14 @@
   "rupees": 2.59
  },
  "hi-IN": {
-  "calls": 678,
-  "seconds": 1243.1,
-  "rupees": 13.2
+  "calls": 681,
+  "seconds": 1248.5,
+  "rupees": 13.25
  },
  "hi-IN check": {
-  "calls": 25,
-  "seconds": 21.5,
-  "rupees": 0.22
+  "calls": 26,
+  "seconds": 22.2,
+  "rupees": 0.23
  },
  "hi-IN readnet": {
   "calls": 261,
@@ -45,9 +45,9 @@
   "rupees": 4.38
  },
  "hi-IN splice": {
-  "calls": 134,
-  "seconds": 269.8,
-  "rupees": 2.72
+  "calls": 136,
+  "seconds": 274.5,
+  "rupees": 2.77
  },
  "hi-IN tune": {
   "calls": 18,
@@ -115,14 +115,14 @@
   "rupees": 2.77
  },
  "mr-IN": {
-  "calls": 30,
-  "seconds": 81.5,
-  "rupees": 0.8
+  "calls": 95,
+  "seconds": 217.3,
+  "rupees": 2.15
  },
  "mr-IN right": {
-  "calls": 30,
-  "seconds": 81.5,
-  "rupees": 0.8
+  "calls": 95,
+  "seconds": 217.3,
+  "rupees": 2.15
  },
  "ta-IN": {
   "calls": 1596,
