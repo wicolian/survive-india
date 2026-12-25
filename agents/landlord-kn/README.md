@@ -3,7 +3,7 @@
 You saw a "To let" board, and Uma picks up the phone. No face, no gestures: only Kannada. Ask for the rent, talk the deposit down, arrange a visit.
 
 - `agent.json`: the agent as code. Voice, greeting, facts, the money, and a line for each move.
-- `calls/first-call.json`: what a test caller says. `calls/first-call.transcript.json` and `.mp3`: that call, made on 25 Dec 2026 with real Sarvam answers and voices.
+- `calls/first-call.json`: what a test caller says. `calls/first-call.transcript.json`: that call, made on 25 Dec 2026 with real Sarvam answers and voices. For the sound, set `REACH_SOUND=call.wav` on the command below.
 - `prompt.md`: the same character for Sarvam Voice Agents.
 
 ## What works now

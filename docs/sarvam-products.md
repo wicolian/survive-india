@@ -6,21 +6,24 @@ A product is marked **used** only when a real call from our code did a real job.
 
 ## Summary
 
-| Product | The job here | Our key | Status |
+| Product | The job here | Status | Cost |
 |---|---|---|---|
-| Document AI | Read a sign, menu or bus board from a photo | Works | **Used** in Read the street |
-| Sarvam Prism | Say what a photo shows; drop a line that makes no sense there. Next: judge a turn | Works | **Used** in Read the street |
-| Mayura / Sarvam Translate | Meaning of a sign; street wording of a line | Works | **Mayura used** in Read the street |
-| Sarvam 105B | Choose the lines to say out loud; play the characters | Works | **Used** in the game and in Read the street |
-| Token Factory | Serves 105B and Prism | Works | **Used**: every chat goes to it |
-| Saaras | The ear. Also: which language did you speak? | Works | In `crates/sarvam`. Build now for language |
-| Bulbul | Says each line | Works | In `crates/sarvam` |
-| Dictate | "How do I say this?" You speak your language, you get one clean line in theirs | Works | Tested. Build now |
-| Voice Agents | The phone rings: the landlord | **Refused** | Needs the owner: a separate key |
-| Content Studio (dubbing) | The demo clip in 5 languages | Not called yet | Waits for the clip |
-| Cowork | None found yet | No API | Not used. App only |
-| Managed Agents | None yet | **Refused** | Needs the owner: a key with that access |
-| Mulyankan | None that is honest | Works (read only call) | Not used |
+| Document AI | Read a sign, menu or bus board from a photo | **Used**: Read the street | 1.50 rupees a photo |
+| Sarvam Prism | Choose what a photo shows, drop a senseless line, say what a caller wants, judge a talk | **Used**: street, phone, review | About 0.005 rupees a question set |
+| Mayura | Meaning of a sign, and of the line that Dictate made | **Used**: street, How do I say this | 2 rupees for 1,000 characters |
+| Sarvam 105B | The characters, the lines to say, the landlord's words | **Used**: game, street, phone | 10 in, 25 out, for a million tokens |
+| Token Factory | Serves 105B and Prism | **Used**: every chat goes to it | In the lines above |
+| Saaras | The ear. Also: which language did you speak? | **Used**: game, language habit, phone | 0.49 rupees a minute |
+| Bulbul | Says each line; the landlord's voice | **Used**: game, phone | 2 rupees for 1,000 characters |
+| Dictate | How do I say this? | **Used** in `crates/reach`. Not in the app yet | 0.11 to 0.18 rupees a line |
+| Voice Agents | The landlord, hosted by Sarvam | **Not used**: our key is refused. The call works on the products above | 3.50 rupees a minute |
+| Content Studio | The demo clip in 5 languages | **Not used**: waits for the clip and a yes | About 100 rupees for 30 s |
+| Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
+| Cowork | None found | **Not used**: app only, no API | |
+| Managed Agents | None | **Not used**: our key is refused | |
+| Mulyankan | None that is honest | **Not used** | |
+
+"Used" means that our Rust code made the call and did the job. The app shows a feature only when the edge has its route: see the end of this file.
 
 ## Document AI
 
@@ -37,17 +40,41 @@ A product is marked **used** only when a real call from our code did a real job.
 - In run 3 the menu came back from its English column. The crate sees that and asks for another photo. It does not teach a wrong word.
 - Extract gives a confidence for each line. Lines with 0.9 or more: 93% of the words were right (150 of 162, all runs). The other lines: 73% (138 of 190). The app gets this as `sure`, so it can show a line as a guess.
 - The truth was written down from the photos by the AI agent that built this, before it scored the readings. **No native speaker has checked it.** Repeat the count, at no cost: `cargo run -p reach --example accuracy`.
-- **What did not work.** Parse often describes a street photo in words of its own. A schema that asks only for the Kannada lines gave the menu back in Telugu letters. On the same photos two open vision models in Token Factory (`gemma4`, `glm5.3-flash`) invented many Kannada words.
-- **Time and cost.** A sign: 6 to 9 s, about 1.30 rupees. The menu: about 25 s, about 2.10 rupees. Extract is 1 rupee of that, Mayura nearly all the rest.
+- **What did not work.** Parse often describes a street photo in words of its own, so it cannot give the lines. A schema that asks only for the Kannada lines gave the menu back in Telugu letters. On the same photos two open vision models in Token Factory (`gemma4`, `glm5.3-flash`) invented many Kannada words.
+- **Something to see after 1.5 s.** `Reach::read_street_live` sends Parse and Extract together and tells the app each part when it is ready. Two real signs, 25 Dec:
+
+  | What the player gets | Seconds |
+  |---|---|
+  | First words and how they sound (Parse) | 1.5 |
+  | The checked lines (Extract) | 3.4 and 4.2 |
+  | Their meanings (Mayura) | 5.1 |
+  | What to say there | 6.2 and 6.3 |
+
+  The first look is a glance, not the lesson: over the kept answers 179 of the 227 words that it showed (79%) are on the sign. The checked lines take its place. A mixed-up menu table shows no first look.
+- **Cost.** A sign: 1.30 to 1.37 rupees, or about 1.87 with the first look. The menu: about 25 s and 2.10 rupees, or 2.60.
+- **When it cannot read.** Each error has a `reason` (`file`, `no_words`, `other_language`, `two_columns`, `silent`, `try_again`) and one line of `advice`, such as "Hold the phone closer to the Kannada column."
 - **Proof.** `cargo run -p reach --example street --features native -- hi-IN en-IN crates/reach/fixtures/photos/toilet-hi.jpg` read "पुरुष" on a wall and gave "पुरुष शौचालय कहाँ है?", "Where is the restroom for men?". Tests on kept real answers: `cargo test -p reach`.
 
 ## Sarvam Prism
 
 - **What it is.** A decision model on Sarvam 105B. You send text and typed questions. It gives a probability for each option and writes no text. It does not take images, so it cannot read a sign.
 - **API.** `POST /v2/systemone`, model `sarvam-prism`. 4 rupees for a million tokens in, 0 out.
-- **Our key.** Works. 104 ms. Asked which language the player used in "भैया मैजेस्टिक जाना है": Hindi, probability 0.96.
-- **Status: used in "Read the street", two jobs.** First it says what the photo shows (menu, shop, transport, road, work, toilet, place, saying, notice): 10 of 10 photos right in our eyes. Then it rates each line that 105B wrote: "could a visitor really need to say this here?". We drop a line below 0.3. In a trial with 19 lines that we had judged first, a limit of 0.5 kept 9 of 10 good lines and dropped 8 of 9 bad ones, such as "Bring the man's food" at a toilet.
-- **Next.** The same kind of question about a turn: did the player answer the question, were they rude. Below the limit we say nothing.
+- **Status: used, five jobs.**
+  1. **What does the photo show?** 10 of 10 photos right in our eyes.
+  2. **Could a visitor need to say this here?** We drop a line below 0.3. In a trial with 19 lines that we judged first, a limit of 0.5 kept 9 of 10 good lines and dropped 8 of 9 bad ones, such as "Bring the man's food" at a toilet.
+  3. **What does the caller want?** Price, lower, an offer, yes, or something else. Rust then decides about the money.
+  4. **How did the talk go?** `Reach::review`: does each line belong in the talk, and does it insult the other person. Rust counts and picks one tip. About 0.005 rupees for 12 turns.
+  5. **Do two lines mean the same?** It checks the line of "How do I say this?".
+- **The words of the question matter.** "Is this an answer to the question?" called a fair question of the player wrong. "Is it polite?" marked a plain short Hindi line down. The questions that we kept:
+
+  | Question | Good lines | Bad lines | Limit |
+  |---|---|---|---|
+  | Does the line belong in this talk? | 0.80 and more | 0.07 and less | 0.35 |
+  | Does it insult the other person? | 0.10 and less | 0.95 and more | 0.5 |
+  | Do the two lines mean the same? | 0.43 and more | 0.06 and less | 0.3 |
+
+  These are 10 lines or pairs for each question, with our own labels. It is a small trial.
+- **Proof.** `cargo test -p reach --test talk`, on kept real answers.
 
 ## Mayura and Sarvam Translate
 
@@ -55,54 +82,67 @@ A product is marked **used** only when a real call from our code did a real job.
 - **API.** `POST /translate`. 2 rupees for 1,000 characters.
 - **Our key.** Works, about 0.6 s. Mayura, sign to English: "ವಾಹನ ನಿಲುಗಡೆ ನಿಷೇಧಿಸಲಾಗಿದೆ" gives "Parking vehicles banned". Mayura, `modern-colloquial`, "Please stop near the temple. How much?" gives "ದಯವಿಟ್ಟು temple ಹತ್ರ stop ಮಾಡಿ. ಎಷ್ಟು?", which mixes in English words.
 - **Status: Mayura is used** for each meaning in "Read the street". On the menu it kept 34 of 34 lines apart. `sarvam-translate:v1` added a title, a greeting and bullets to the same text. Mayura joins sentences that end in a question mark, so each line to say gets a call of its own. Rust checks that each price is still on its own line.
+- **Where it goes wrong.** In the phone call Mayura made "eighteen thousand" of "ಎಂಬತ್ತು ಸಾವಿರ" (eighty thousand), and "water fountain nearby" of "water comes every day". Sarvam 105B got such lines right in about 0.2 s, for about 0.006 rupees. So the meanings in the call come from 105B, and Rust shows no meaning when its sums differ from the line.
 
 ## Sarvam 105B and Token Factory
 
 - **What it is.** Token Factory is Sarvam's model service: Sarvam 105B, Prism and open models, on the `/v2` endpoints.
 - **API.** `POST /v2/chat/completions`. 105B: 10 rupees in, 25 out, for a million tokens.
 - **Our key.** Works. `crates/sarvam` sends each chat to `/v2/chat/completions`, so the game's chat **is** served by Token Factory. No extra work is needed to say so.
-- **Status: used** in the game, and in "Read the street": `sarvam-105b-conversations` words the lines to say. Rust throws away a line with digits, with letters of another script, with more than 8 words, or with no word from the sign.
-- **A trap for all of our calls.** With `minItems` 4 and only 3 ideas, the model wrote spaces until it ran out of tokens, and the JSON was broken. Give a range, not an exact count.
+- **Status: used** in the game, in "Read the street" and in the phone call. `sarvam-105b-conversations` finds the words. Rust throws away a line with digits, with letters of another script, that is too long, or that names a sum which Rust did not choose.
+- **A trap for all of our calls: blanks.** With a JSON schema the model sometimes writes spaces until it has no tokens left. We saw it with `minItems` 4 and only 3 ideas, and in 3 of 6 answers with a schema of two plain strings. The same request as plain text: 6 of 6 good. Ask for plain text when you need one line. Treat a cut-off answer as a failure, not as data.
 
 ## Saaras (speech-to-text)
 
 - **What it is.** 22 languages and English, with word times, key terms and five output modes.
-- **API.** `POST /speech-to-text` (up to 30 s), a batch job with speaker separation (diarization, 0.59 rupees a minute), and a live socket `/speech-to-text-realtime/ws`. 0.49 rupees a minute.
-- **Language identification, tested.** When we ask for Kannada and the player speaks Hindi or English, Saaras writes the foreign words in Kannada letters and gives no warning: "Brother, how much to go to Majestic?" came back as "ಬ್ರದರ್, ಹೌ ಮಚ್ ಟು ಗೋ ಟು ಮಜೆಸ್ಟಿಕ್?". The same clip with `language_code=unknown` came back as `en-IN`, probability 1, in 262 ms. Three synthetic clips (Hindi, English, Kannada), 3 of 3 right.
-- **Live socket.** A faster turn. It needs a socket through the Worker, so it is a change in the edge and the app.
-- **Diarization.** Two people in one recording. Our turns have one speaker, and the character's voice is made by us. No job.
-- **Verdict: language identification now; the live socket after that.**
+- **API.** `POST /speech-to-text` (up to 30 s), a batch job with speaker separation (0.59 rupees a minute), and a live socket `/speech-to-text-realtime/ws`. 0.49 rupees a minute.
+- **Status: used** as the ear of the game, and for the language habit.
+- **Language habit.** A newcomer slips into Hindi or English. When we ask for Kannada, Saaras writes the foreign words in Kannada letters and gives no warning: "Brother, how much to go to Majestic?" came back as "ಬ್ರದರ್, ಹೌ ಮಚ್ ಟು ಗೋ ಟು ಮಜೆಸ್ಟಿಕ್?". So `Reach::which_language` listens with `language_code=unknown`. The character then notices it, kindly, in the language of the street.
+- **Result.** 4 of 4 clips right (Kannada, Hindi, English, and Kannada with English words, which is no switch), in 163 to 320 ms, about 0.02 rupees each. The clips are Bulbul voices, not people. We say "you switched" only at 0.9 or more and with 3 words or more.
+- **Proof.** `cargo run -p reach --example say --features native -- which kn-IN en-IN clip.wav`, `cargo test -p reach --test talk`.
+- **Live socket: not used.** The words would appear while the player speaks. It needs a socket through the Worker and a change in the app, and nobody has built or measured it. The strict ear still needs the whole clip.
+- **Speaker separation: not used.** Our turns have one speaker, and we make the character's voice.
 
 ## Bulbul (text-to-speech)
 
 - **What it is.** 11 languages, 2 rupees for 1,000 characters (`bulbul:v4-flash`).
-- **Pronunciation dictionary.** `POST /text-to-speech/pronunciation-dictionary`, at most 10 for one user. It can fix how a voice says a place name.
-- **Our key.** Works. The list of dictionaries is empty.
-- **Verdict: used by the game's client. Dictionary: only if we hear a wrong place name.**
+- **Status: used** in the game and as the landlord's voice.
+- **Does the strict ear agree with this voice?** 18 lines from "Read the street", 77 words (Kannada, Hindi, Tamil): 71 passed, 1 unsure, **5 called a slip (6%)**: ವಡದ, फास्ट, कहाँ, சாலை, நேரம். The ear would blame a player who copies the teacher on these words. We do not know if the voice or the ear is wrong. No native speaker has listened.
+- **Proof.** `cargo run -p reach --example voice --features native -- kn-IN chetan_kn_conversation < lines.txt`. 2.32 rupees for all 18 lines, with the ear.
+- **Pronunciation dictionary: not used.** `POST /text-to-speech/pronunciation-dictionary`, at most 10 for one user. Make one only when we hear a wrong place name.
 
 ## Dictate
 
 - **What it is.** Speech in, finished text out: no "um", the corrected version of what you said, in the form that you ask for.
-- **API.** `POST /v2/dictate` (multipart, up to 30 s). 0.50 rupees a minute. Also jobs and a live socket.
-- **Our key.** Works, 0.5 to 0.9 s. A Kannada clip that says "um, one hundred and fifty, no, one hundred and twenty rupees" came back as "120 ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ" with the wrong number dropped. The same call can give English and a JSON object.
-- **Verdict: build now.** "How do I say this?" The player talks in their own language, with all the "um". Dictate gives one short line in the language of the street. Bulbul says it. The strict ear checks the player.
+- **API.** `POST /v2/dictate` (multipart, up to 30 s). 0.50 rupees a minute. The field `style` takes your rules.
+- **Status: used** in `Reach::how_do_i_say`. The player talks in their own language, with all the "um". They get one short line in the language of the street, how it sounds, and what it means. Mayura translates the line back and Prism compares it with the player's own words. When they differ, `sure` is false.
+- **Result.** 4 real answers, 1.1 to 1.5 s, 0.11 to 0.18 rupees each. "भैया, मैजेस्टिक जाना है, कितना लोगे?" gave "ಅಣ್ಣಾ, ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗಬೇಕು, ಎಷ್ಟು ಆಗುತ್ತೆ?". The clips are Bulbul voices.
+- **Proof.** `cargo run -p reach --example say --features native -- how kn-IN en-IN clip.wav`, `cargo test -p reach --test talk`.
 - **Not for the ear.** Dictate repairs what you said. That is the opposite of what a strict ear needs.
 
 ## Voice Agents
 
-- **What it is.** Calling agents that listen, think and talk, on a phone number or on a web page. 11 languages.
-- **Price.** 3.50 rupees a minute, each call rounded up to a whole minute.
-- **On a web page without a phone number: yes.** The docs give a web SDK (`@sarvam/voice-agents-sdk`) and a widget, "no phone number needed". Only a rented phone number needs KYC.
-- **Our key: refused.** `GET https://apps.sarvam.ai/api/app-authoring/v1/orgs/.../deployments` with our key in `X-API-Key` answers `401 Invalid API key format`. Voice Agents has its own keys.
-- **Making an agent by code.** The public API reference has deployments, campaigns, tests and analytics, but no "create agent" endpoint. The docs say that the recipe is in the dashboard, under Deploy with code. The MCP server `https://mcp.sarvam.ai/voice-agents` can make one, after a sign-in in a browser.
-- **Verdict: needs the owner.** No KYC and no phone number. Needed: a Voice Agents key (Settings, API Key), the org id and the workspace id. We build the agent files first (M2).
+- **What it is.** Calling agents that listen, think and talk, on a phone number or on a web page. 11 languages. 3.50 rupees a minute, each call rounded up to a whole minute.
+- **Status: not used.** `GET https://apps.sarvam.ai/api/app-authoring/v1/orgs/.../deployments` with our key answers `401 Invalid API key format`. Voice Agents has its own keys, and the public API has no "create agent" endpoint. Somebody must sign in once. The 7 steps are in `agents/landlord-kn/README.md`. A call from a web page needs no phone number and no KYC.
+- **What we built instead: the phone rings.** The same landlord on our own key, `Reach::answer_call`. Saaras hears the caller and the language, Prism says what they want, **Rust decides the deposit**, 105B finds the words, Bulbul speaks.
+- **Result.** One call of 6 turns in Kannada. The deposit went from one lakh to 80,000 to 60,000. One turn was in Hindi: the landlord noticed and asked for Kannada. Each answer took 0.87 to 1.16 s, without the voice. Cost: 0.19 rupees, or 1.47 with all voices, the caller's too. The caller is a Bulbul voice, not a person, and no native speaker has checked the lines.
+- **Proof.** `cargo run -p reach --example phone --features native -- agents/landlord-kn first-call`. The transcript is in `agents/landlord-kn/calls`.
 
 ## Content Studio (dubbing)
 
-- **What it is.** Dubs a video or audio clip into 12 languages and can keep the speaker's voice.
-- **API.** `POST /jobs`, `PUT` the file, `POST /jobs/{id}/start`, then poll. 40 rupees for each minute of the source, for each language.
-- **Our key.** Not called yet: a job costs money and there is no demo clip. A 30 second clip in 5 languages costs about 100 rupees, which is this worker's whole budget.
-- **Verdict: a decision for the lead.** The code can wait ready. The run needs the clip and a yes to the price.
+- **What it is.** Dubs a video or audio clip into 12 languages.
+- **Status: not used.** There is no demo clip yet, and the lead decides about the price. No call was made.
+- **Cost.** 40 rupees for each minute of the source, for each language: 30 s in 5 languages is 100 rupees. `editor_flow` doubles it, so we leave it off.
+- **One command, when the clip exists.** Without `--yes` it shows the price and sends nothing.
+
+  ```
+  export SARVAM_API_KEY="$(sed -n 's/^SARVAM_API_KEY=//p' ~/.config/sarvam.env | tr -d "\"'\r")"
+  python3 agents/dub.py demo.mp4 hi-IN,ta-IN,te-IN,mr-IN,bn-IN --yes
+  ```
+
+  It gives one MP4 and one SRT file for each language, next to the clip. If it stops, add `--job ID`: it goes on and does not pay again.
+- **Tested** only against a stand-in server that answers in the shapes of the docs: a full run, a part failure and a failed job.
+- **Two things to know first.** Dubbing translates **all** speech, so a Kannada line that the player should learn would turn into Hindi. Give it a clip with only the English narrator, and mix the game's sound in after. The script uses a preset voice and copies nobody's voice.
 
 ## Cowork
 
@@ -139,38 +179,78 @@ A product is marked **used** only when a real call from our code did a real job.
 - **Text analytics.** Removed by Sarvam. The docs list `/text-analytics` as removed.
 - **Call analytics.** Not an endpoint. A recipe in the docs: batch speech-to-text, then 105B. We can do the same job for "how your talk went" with Prism, on the turns that we already have.
 
-## Order of work
-
-1. Read the street: Extract, then Mayura or Sarvam Translate, then 105B, then `strict_ear::roman` and Bulbul.
-2. The landlord call: agent files, script, and the steps for the owner.
-3. Language habit (Saaras), "How do I say this?" (Dictate), turn judge (Prism).
-4. Live speech-to-text. Dubbing if the lead says yes to the price.
-
 ## Routes the edge should add
 
-### `POST /v1/street`
+Each route is one call to `reach`. `Shop::reach` in the Worker gives the `Reach`. All of them give `Reply { value, cost, ms }`: close the guard with `cost.micros`. Clips are WAV, 30 s at most, as in the game.
 
-Reads one photo. Body: the JPEG or PNG file itself, 4 MB at most (shrink it to 1,600 pixels in the browser first). Query: `lang` (the street, `kn-IN`), `player` (the meanings, `en-IN`).
+| Route | Call | Take from the guard first |
+|---|---|---|
+| `POST /v1/street` (there now, change it to parts) | `read_street_live` | 3 rupees |
+| `POST /v1/say` | `how_do_i_say` | 0.60 rupees |
+| `POST /v1/call` | `answer_call` | 0.60 rupees |
+| `POST /v1/review` | `review` | 0.05 rupees |
+| In a turn, no new route | `which_language`, `notice` | 0.25 rupees |
+
+The amounts in the last column are our estimates for the longest clip, with room to spare.
+
+Errors of `reach` have `reason()` and `advice(lang)`. Send both: `{"error": "two_columns", "advice": "Hold the phone closer to the Kannada column."}`. Show the advice. Never say that the photo or the voice is bad.
+
+### `POST /v1/street`, in parts
+
+Body: the JPEG or PNG file, 4 MB at most, 1,600 pixels wide. Query: `lang` (the street), `player` (the meanings). Answer: `application/x-ndjson`, one JSON object on each line, sent when it is ready.
 
 ```json
-{
-  "lesson": {
-    "lang": "hi-IN",
-    "place": "toilet",
-    "items": [{"text": "← पुरुष", "roman": "← purush", "meaning": "← Male", "sure": true}],
-    "say": [{"text": "पुरुष शौचालय कहाँ है?", "roman": "purush shauchaalay kahaan hai?", "meaning": "Where is the restroom for men?", "about": 0}]
-  },
-  "ms": 6400,
-  "cost": {"micros": 1300000, "calls": 8, "chars": 150, "seconds": 0, "tokens": 900}
-}
+{"glance": [{"text": "पुरुष", "roman": "purush"}]}
+{"items": [{"text": "← पुरुष", "roman": "← purush", "meaning": "", "sure": true}]}
+{"items": [{"text": "← पुरुष", "roman": "← purush", "meaning": "← Male", "sure": true}]}
+{"lesson": {"lang": "hi-IN", "place": "toilet", "items": [], "say": [{"text": "पुरुष शौचालय कहाँ है?", "roman": "purush shauchaalay kahaan hai?", "meaning": "Where is the restroom for men?", "about": 0}]}, "ms": 6200}
 ```
 
+- `read_street_live(&photo, lang, player, |part| ...)`: write each `Part` to the stream, then the lesson. The last line can be an error in place of the lesson.
+- `glance` can be missing. Show it as "first look", then let the first `items` take its place. The second `items` has the meanings.
+- `sure: false`: show the line as a guess. `about`: the index in `items` that the phrase is about.
 - `place`: `menu`, `shop`, `transport`, `road`, `work`, `toilet`, `place`, `saying` or `notice`.
-- `sure: false`: show the line as a guess.
-- `about`: the index in `items` of the line that the phrase is about.
 - Each `say.text` goes to `/v1/ear` as the line that was meant.
-- In the Worker: `Reach::new(net, key).read_street(&bytes, lang, player).await` gives `Reply { value, cost, ms }`. The net needs one more trait, `reach::Get`: the same fetch as `Transport`, with the method GET.
-- Take 3 rupees (3,000,000 micros) from the guard first. A sign costs about 1.30, a full menu about 2.10.
-- About 10 to 20 calls outside for each photo, most of them the question "is it ready?". It can take 30 s for a menu, so show that work goes on.
-- Errors: `File` 400, `NoWords { seen }` 422 (`seen` is the script that is on the photo: offer that language), `Unclear` 422 ("try a closer photo", never "your photo is bad"), `Sarvam` as in the other routes.
-- The photo goes to Sarvam. Say so next to the button. Do not keep it.
+- A menu can take 30 s. The photo goes to Sarvam: say so next to the button, and do not keep it.
+
+### `POST /v1/say`: how do I say this?
+
+Body: the clip. Query: `lang` (the street), `player`.
+
+```json
+{"heard": "भैया, मैजेस्टिक जाना है, कितना लोगे?", "spoken": "hi-IN", "text": "ಅಣ್ಣಾ, ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗಬೇಕು, ಎಷ್ಟು ಆಗುತ್ತೆ?", "roman": "aNNaa, mejesTik hoogabeeku, eShTu aagutte?", "meaning": "Brother, I want to go to Majestic, how much will it cost?", "sure": true}
+```
+
+- `sure: false`: show it with "We are not sure of this one" and a button to try again.
+- Add the sound links as in `street_out`. Then the player says it, and `/v1/ear` checks it.
+
+### `POST /v1/call`: the phone rings
+
+First answer, with no body and no cost: `Agent::read(include_str!(".../agents/landlord-kn/agent.json"))`, then `agent.pick_up()` gives the `Call`, and `agent.greeting` is the first line to say. After that each turn sends the clip and the last `Call`:
+
+```json
+{"answer": {"heard": {"text": "ಡೆಪಾಸಿಟ್ ಎಷ್ಟು?", "lang": "kn-IN", "sure": 1.0}, "switched": null, "did": "name", "text": "...", "roman": "...", "meaning": "..."},
+ "call": {"deposit": 100000, "agreed": false, "switched": 0, "away": false, "talk": [{"caller": true, "text": "..."}]}}
+```
+
+- **Sign the `Call`, or keep it in the session object.** It holds the deposit. Unsigned, a player could write their own price, or put their own words into the landlord's mouth.
+- Stop the call after 12 turns, or when `agreed` is true. The crate sets no limit.
+- `answer.text` goes to Bulbul with `agent.voice`. Link it as you do for a character. `did`: `name`, `lower`, `hold`, `agree`, `switched`, `again` or `talk`.
+- `meaning` can be empty. Then show nothing there.
+- A screen for it: a phone, a name, a timer, the deposit on the table. No face.
+
+### Language habit, inside a turn
+
+- Call `which_language` only when most words of the expected line were not there, or on a free line. A player who says the line well costs nothing more.
+- `spoken.switched(street)` gives the language, or nothing when we are not sure. Put `notice(to, street)` into the character's prompt. Keep it on the turn for the review.
+
+### `POST /v1/review`: how your talk went
+
+Body: `{"place": "an auto stand, the driver asks for a fare", "lang": "kn-IN", "turns": [{"before": "...", "text": "...", "switched": null}]}`. `place` is in English and comes from the scene, not from the player. The last 12 turns count.
+
+```json
+{"turns": [{"fits": true, "polite": true, "switched": null}], "stayed": 5, "fits": 6, "polite": 6, "best": 2, "tip": "stay"}
+```
+
+- `tip`: `stay` (keep to the language of the street), `subject`, `polite` or `none`. The app has the words for each, in each language.
+- It says nothing about the sound of the words. The strict ear does that.
