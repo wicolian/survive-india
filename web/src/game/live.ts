@@ -63,11 +63,16 @@ export function openGame(net: Transport, ui: Lang): Game {
     ui,
   );
   // The street follows the game.
+  let celebrated = false;
   game.watch(() => {
     const s = game.get();
     if (s.scene) street.setScene(s.scene.id);
     street.prop(s.prop);
     street.fare(s.turn?.money.asked || null);
+    street.sound((s.screen === "street" || s.screen === "receipt") && s.mic === "off" && !document.hidden);
+    const won = s.screen === "receipt" && s.turn?.stage === "won";
+    if (won && !celebrated) street.win();
+    celebrated = won;
   });
   // A locked phone or another tab: let go of the microphone.
   document.addEventListener("visibilitychange", () => {

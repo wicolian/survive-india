@@ -16,6 +16,14 @@
 
 .stage::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(to top, var(--night), transparent); }
 
+/* The still picture: another city slides up against the sky, and an auto can leave */
+.still-air { transition: fill 600ms; }
+.still-landmark { animation: horizon 700ms var(--settle); }
+@keyframes horizon { from { translate: 0 90px; opacity: 0; } }
+.still-auto { animation: pull-in 1100ms var(--settle); }
+.stage[data-npc="leaving"] .still-auto { translate: -1100px; transition: translate 1500ms cubic-bezier(0.5, 0, 0.9, 0.5); animation: none; }
+@keyframes pull-in { from { translate: 900px; } }
+
 /* Top of the street */
 .top {
   grid-row: 1;
@@ -134,25 +142,31 @@
 .stack { display: grid; gap: 0.25rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
 
-.play h1 { font-size: 1.875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
+.play h1 { white-space: pre-line; font-size: 1.875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
 .play h1.small { font-size: 1.5rem; letter-spacing: -0.015em; }
 .lead { margin-top: 0.5rem; color: var(--ink-2); text-wrap: pretty; }
 .note { font-size: 0.9375rem; color: var(--ink-2); text-align: center; text-wrap: balance; }
 
-/* Start: the city boards */
+/* Start: the city boards. The one in the middle is where you get off. */
 .cities {
+  position: relative;
   display: flex;
   gap: 0.75rem;
-  margin: 1.125rem -1.25rem 0;
-  padding: 0.25rem 1.25rem;
+  margin: 0.75rem -1.25rem 0;
+  padding: 0.5rem 11%;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding: 1.25rem;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+.cities[data-one] { padding-inline: 1.25rem; }
 .cities::-webkit-scrollbar { display: none; }
-.cities button { flex: none; scroll-snap-align: start; border-radius: 0.875rem; transition: scale 120ms var(--settle); }
-.cities button:active { scale: 0.97; }
+.cities button { flex: 0 0 100%; display: grid; gap: 0.5rem; scroll-snap-align: center; border-radius: 0.875rem; text-align: center; transition: scale 240ms var(--settle), opacity 240ms; }
+.cities [aria-checked="false"] { opacity: 0.6; scale: 0.94; }
+.cities button:focus-visible { outline: none; }
+.cities button:focus-visible .board { outline: 3px solid var(--ring); outline-offset: 2px; }
+.cities .board { min-height: 6.25rem; }
+.cities .board b { font-size: 2.375rem; line-height: 1.2; }
+.city-place { font-size: 0.9375rem; line-height: 1.35; color: var(--ink-2); }
 .board {
   display: grid;
   justify-items: center;
@@ -168,9 +182,7 @@
   font-weight: 600;
 }
 .board b { font-size: 1.625rem; line-height: 1.25; font-weight: 750; text-shadow: 0.045em 0.045em 0 var(--kumkum), 0.09em 0.09em 0 var(--kumkum); }
-.cities [aria-checked="false"] .board { opacity: 0.62; }
-.cities [aria-checked="true"] { outline: 3px solid var(--auto-yellow); outline-offset: 2px; }
-.board.ghost { flex: none; background: var(--well); box-shadow: none; animation: breathe 1.4s ease-in-out infinite alternate; }
+.board.ghost { margin-top: 1.25rem; min-height: 9rem; background: var(--well); box-shadow: none; animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { to { opacity: 0.45; } }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; margin-top: 0.75rem; color: var(--ink-2); }
 .picker { position: relative; display: inline-flex; align-items: center; color: var(--ink); }
@@ -183,6 +195,9 @@
   font-weight: 600;
   background: var(--well);
 }
+.chip.picker { padding: 0; color: var(--jasmine); }
+.chip.picker select { min-height: 2.75rem; padding: 0 2rem 0 2.375rem; border-radius: 1.375rem; background: none; font-size: 0.9375rem; }
+.chip.picker svg:first-child { right: auto; left: 0.75rem; }
 .picker option { color: #22180f; background: #fff; }
 .picker svg { position: absolute; right: 0.75rem; pointer-events: none; }
 
@@ -348,7 +363,7 @@ button.word-button[aria-pressed="true"] { background: var(--well-pressed); }
   .sheet { grid-row: 2; grid-column: 2; align-self: end; max-height: 100%; border-radius: var(--r-sheet); box-shadow: inset 0 1px 0 var(--sheet-edge), 0 12px 48px rgb(10 6 12 / 0.4); }
   .sheet-body { padding: 1.75rem 1.75rem 0.5rem; }
   .dock { padding: 0.75rem 1.75rem 1.5rem; }
-  .cities { margin-inline: -1.75rem; padding-inline: 1.75rem; scroll-padding: 1.75rem; }
+  .cities { margin-inline: -1.75rem; }
 }
 
 /* A phone on its side, or a very short window */
@@ -365,7 +380,7 @@ button.word-button[aria-pressed="true"] { background: var(--well-pressed); }
   .play h1 { font-size: 1.5rem; }
   .sheet-body { padding-top: 1.125rem; }
   .cities { margin-top: 0.75rem; }
-  .board { min-height: 4rem; }
+  .cities .board { min-height: 4.5rem; }
 }
 
 /* Large text (the em follows the text size of the reader) or a zoomed page: one page that scrolls, with the talk

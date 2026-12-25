@@ -1,6 +1,46 @@
+/** What stands against the last light in each city, and the colour of its air. Drawn for this page. */
+const PLACES: Record<string, { air: string; landmark: string }> = {
+  // Vidhana Soudha: a long front, a dome in the middle, two small ones
+  bengaluru: {
+    air: "rgb(120 40 120 / 0)",
+    landmark:
+      "M560 470V330h28v-14h22v14h70v-34h34v-16c0-34 22-52 46-56v-20h4v20c24 4 46 22 46 56v16h34v34h70v-14h22v14h28v140ZM596 316c0-12 6-18 10-20v-8h2v8c4 2 10 8 10 20ZM908 316c0-12 6-18 10-20v-8h2v8c4 2 10 8 10 20Z",
+  },
+  // A temple tower, step on step, and the lighthouse of the Marina
+  chennai: {
+    air: "rgb(20 110 130 / 0.3)",
+    landmark:
+      "M600 470V400h12v-38h12v-34h12v-32h12v-30h12v-28h10c0-14 8-20 12-22v-12h4v12c4 2 12 8 12 22h10v28h12v30h12v32h12v34h12v38h12v70ZM946 470l10-210h-8v-12h8v-26l18-14 18 14v26h8v12h-8l10 210Z",
+  },
+  // Charminar: four towers and an arch between them
+  hyderabad: {
+    air: "rgb(190 110 30 / 0.26)",
+    landmark:
+      "M590 470V250h-6v-12h8c0-18 6-26 12-30v-12h4v12c6 4 12 12 12 30h8v12h-6v56h38c4-30 26-46 46-52 20 6 42 22 46 52h38v-56h-6v-12h8c0-18 6-26 12-30v-12h4v12c6 4 12 12 12 30h8v12h-6v220ZM672 470h68v-62c0-22-14-40-34-52-20 12-34 30-34 52Z",
+  },
+  // The Gateway, and the sea behind it
+  mumbai: {
+    air: "rgb(30 60 140 / 0.3)",
+    landmark:
+      "M560 470V320h16v-22h20v-12h20v12h22v-14h10c2-26 20-40 38-44v-12h4v12c18 4 36 18 38 44h10v14h22v-12h20v12h20v22h16v150ZM650 470h72V384c0-24-18-38-36-46-18 8-36 22-36 46ZM590 470h32v-68c0-10-8-16-16-20-8 4-16 10-16 20ZM750 470h32v-68c0-10-8-16-16-20-8 4-16 10-16 20Z",
+  },
+  // India Gate
+  delhi: {
+    air: "rgb(170 90 40 / 0.3)",
+    landmark: "M610 470V262h-8v-14h12v-20h30v-16h92v16h30v20h12v14h-8v208ZM652 470h76V340c0-24-18-40-38-46-20 6-38 22-38 46Z",
+  },
+  // Howrah bridge
+  kolkata: {
+    air: "rgb(150 80 20 / 0.3)",
+    landmark:
+      "M430 402l170-128 14-34h12l6 40 100 56 100-56 6-40h12l14 34 170 128v14H430ZM470 402h120v-90ZM612 402h112v-52l-112-62ZM740 402h112V288l-112 62ZM874 402h120l-120-90Z",
+  },
+};
+
 /** The street as a still picture, drawn by hand: an auto at the kerb, a sodium lamp, the last light.
  *  Shown first on every phone, and kept on phones that cannot run the 3D street. */
-export function Still() {
+export function Still({ city = "bengaluru" }: { city?: string | undefined }) {
+  const place = PLACES[city] ?? PLACES.bengaluru!;
   return (
     <svg className="still" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
@@ -35,6 +75,11 @@ export function Still() {
       </defs>
 
       <rect width="1200" height="560" fill="url(#sky)" />
+      <rect className="still-air" width="1200" height="560" fill={place.air} />
+      {/* left of the lamp, where a narrow phone still shows it */}
+      <g transform="translate(-372 -92) scale(1.06)">
+        <path key={city} className="still-landmark" d={place.landmark} fill="#32193a" fillRule="evenodd" />
+      </g>
 
       <g fill="#3a1d3c">
         <path d="M0 330h120v-46h70v80h60v-120h96v150h64v-58h84v84h110v-40h60v-90h92v110h70v-62h88v40h66v-108h104v130h56v-52h60v210H0Z" />
@@ -63,6 +108,7 @@ export function Still() {
         <ellipse cx="704" cy="146" rx="17" ry="7" fill="#fff0cb" />
       </g>
 
+      <g className="still-auto">
       <g transform="translate(430 318)">
         <ellipse cx="176" cy="254" rx="190" ry="15" fill="#0b070d" opacity="0.7" />
         <path d="M66 126 104 40h204l12 90-16 60H92Z" fill="#170f18" />
@@ -88,6 +134,7 @@ export function Still() {
           <circle cx="262" cy="224" r="11" />
         </g>
         <path d="M34 208c4-22 18-32 36-32 16 0 28 10 32 28l-12 2c-4-12-12-18-22-18-12 0-20 8-22 22Z" fill="#14563a" />
+      </g>
       </g>
     </svg>
   );

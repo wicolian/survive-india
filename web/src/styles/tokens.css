@@ -21,6 +21,7 @@
   --sheet-solid: #fdf9f0;
   --sheet-edge: rgb(255 255 255 / 0.7);
   --well: rgb(84 58 24 / 0.07);
+  --raised: #ffffff;
   --well-pressed: rgb(84 58 24 / 0.14);
   --seam: rgb(84 58 24 / 0.14);
   --ink: #22180f;
@@ -55,6 +56,7 @@
     --sheet-solid: #211a1e;
     --sheet-edge: rgb(255 226 180 / 0.12);
     --well: rgb(255 232 200 / 0.09);
+    --raised: #4b4045;
     --well-pressed: rgb(255 232 200 / 0.17);
     --seam: rgb(255 232 200 / 0.14);
     --ink: #fdf8ec;

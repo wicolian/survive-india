@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useGame } from "../game/live";
 import { closeStreet, openStreet, street } from "./street";
 import { Still } from "./Still";
 
 export function Stage() {
+  const { state } = useGame();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
 
@@ -25,9 +27,31 @@ export function Stage() {
     };
   }, []);
 
+  // The camera keeps the driver in the part that the sheet leaves free.
+  useEffect(() => {
+    const sheet = document.querySelector(".sheet");
+    if (!sheet) return;
+    let last = "";
+    const look = () => {
+      const pic = canvas.current?.getBoundingClientRect();
+      const s = sheet.getBoundingClientRect();
+      if (!pic?.height || !s.height) return;
+      const beside = s.width < pic.width * 0.7;
+      const cover = beside
+        ? { bottom: 0, right: Math.max(0, (pic.right - s.left) / pic.width) }
+        : { bottom: Math.max(0, (pic.bottom - s.top) / pic.height), right: 0 };
+      const key = `${cover.bottom.toFixed(1)} ${cover.right.toFixed(1)}`;
+      if (key !== last) street.frame(cover);
+      last = key;
+    };
+    const watch = new ResizeObserver(look);
+    watch.observe(sheet);
+    return () => watch.disconnect();
+  }, [state.screen]);
+
   return (
     <div className="stage" data-live={live} aria-hidden="true">
-      <Still />
+      <Still city={state.scene?.city} />
       <canvas ref={canvas} />
     </div>
   );

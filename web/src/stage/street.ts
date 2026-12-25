@@ -4,7 +4,7 @@ import type { CreateStreet, NpcState, StreetHandle } from "../street/api";
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
 
 let handle: StreetHandle | null = null;
-const now = { scene: "", npc: "idle" as NpcState, prop: null as string | null, fare: null as number | null };
+const now = { scene: "", npc: "idle" as NpcState, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
 /** Remembers what the app asked for, so a street that loads late starts in the right state. */
 export const street = {
@@ -14,6 +14,8 @@ export const street = {
   },
   npc(state: NpcState) {
     if (state !== now.npc) handle?.npc(state);
+    // The still picture has one move: he drives off, and the next one comes.
+    document.querySelector(".stage")?.setAttribute("data-npc", state);
     now.npc = state;
   },
   mouth: (level: number) => handle?.mouth(level),
@@ -24,6 +26,17 @@ export const street = {
   fare(amount: number | null) {
     if (amount !== now.fare) handle?.fare(amount);
     now.fare = amount;
+  },
+  /** Street noise. Off while the microphone is open: the ear must hear the player, not our own traffic. */
+  sound(on: boolean) {
+    if (on !== now.sound) handle?.sound(on);
+    now.sound = on;
+  },
+  win: () => void handle?.win(),
+  /** The part of the picture that the sheet covers, as fractions. */
+  frame(cover: { bottom?: number; right?: number }) {
+    now.cover = cover;
+    handle?.frame(cover);
   },
   pause: () => handle?.pause(),
   resume: () => handle?.resume(),
@@ -62,6 +75,8 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     made.npc(now.npc);
     made.prop(now.prop);
     made.fare(now.fare);
+    if (now.cover) made.frame(now.cover);
+    if (now.sound) made.sound(true);
     handle = made;
     await made.ready;
     return true;
