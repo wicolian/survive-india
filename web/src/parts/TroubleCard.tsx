@@ -4,6 +4,7 @@ import type { Trouble } from "../game/store";
 import { t, type Key } from "../i18n";
 import { openPage } from "../pages";
 import { Icon } from "./Icon";
+import { Rest } from "./Rest";
 
 /** The microphone is not there. The ride goes on without it, so no person is stuck here. */
 const NO_MIC = new Set<string>(["denied", "nomic", "micbusy", "unsupported"]);
@@ -35,9 +36,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
       ? isApple
         ? "trouble.denied.apple"
         : "trouble.denied.other"
-      : code === "budget" && trouble.full === "you"
-        ? "trouble.budget.you"
-        : code === "offline" && state.turn
+      : code === "offline" && state.turn
         ? "trouble.offline.kept"
         : `trouble.${code}.body`;
 
@@ -54,18 +53,29 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
     </button>
   );
 
+  const leave = state.screen !== "start" && !noMic && (
+    <button type="button" className="link" onClick={() => history.back()}>
+      {t("trouble.leave")}
+    </button>
+  );
+
+  if (code === "budget")
+    return (
+      <Rest full={trouble.full} retryAfter={trouble.retryAfter}>
+        <button type="button" className="link" onClick={() => openPage("ear")}>
+          {t("trouble.seeEar")}
+        </button>
+        {leave}
+      </Rest>
+    );
+
   return (
     <div className="trouble" role="alert">
       <h2>{t(`trouble.${code}.title`)}</h2>
       <p>{t(body, { n: left })}</p>
       {noMic && code !== "nomic" && <p>{t("trouble.goOnHow")}</p>}
       <div className="stack">
-        {code === "budget" ? (
-          <a className="btn main wide" href="?watch=1">
-            <Icon name="play" size={20} />
-            {t("trouble.watch")}
-          </a>
-        ) : code === "unsupported" ? (
+        {code === "unsupported" ? (
           <button
             type="button"
             className="btn main wide"
@@ -100,16 +110,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
           </div>
         )}
         {code === "busy" && watch}
-        {code === "budget" && (
-          <button type="button" className="link" onClick={() => openPage("ear")}>
-            {t("trouble.seeEar")}
-          </button>
-        )}
-        {state.screen !== "start" && !noMic && (
-          <button type="button" className="link" onClick={() => history.back()}>
-            {t("trouble.leave")}
-          </button>
-        )}
+        {leave}
       </div>
     </div>
   );

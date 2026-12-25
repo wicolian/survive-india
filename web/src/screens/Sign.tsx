@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Lang, StreetReading } from "../contract";
 import { LINE, WORD } from "../audio/endpoint";
 import { readingOf, SIGNS, smaller, type SignSample } from "../ear/signs";
+import { useRest } from "../ear/rest";
 import { useEar } from "../ear/useEar";
 import { useGame } from "../game/live";
 import { htmlLang, languageName, t } from "../i18n";
@@ -9,6 +10,7 @@ import { NetError, type Failure } from "../net/transport";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
+import { Rest } from "../parts/Rest";
 import { TalkButton } from "../parts/TalkButton";
 import { Why, WordLines } from "../parts/WordLines";
 import { PageTop } from "./EarPage";
@@ -30,6 +32,8 @@ export function Sign() {
   /** The words that are read already, while the rest comes. */
   const [words, setWords] = useState<StreetReading["items"] | null>(null);
   const [wrong, setWrong] = useState<{ code: Failure; seen?: Lang; wait?: number; advice?: string } | null>(null);
+  /** No photo can be read now. The sample signs are read already, so they stay. */
+  const [rest, setRest] = useRest();
   const stop = useRef<AbortController | null>(null);
 
   const start = (next: Shot | null) => {
@@ -55,6 +59,10 @@ export function Sign() {
       if (!signal.aborted) setReading(found);
     } catch (e) {
       if (signal.aborted) return;
+      if (e instanceof NetError && e.failure === "budget") {
+        start(null);
+        return setRest({ full: e.full, retryAfter: e.retryAfter });
+      }
       setWrong(e instanceof NetError ? { code: e.failure, seen: e.seen, wait: e.retryAfter, advice: e.advice } : { code: "server" });
     }
   };
@@ -125,7 +133,7 @@ export function Sign() {
           ) : (
             <>
               <p className="lead">{wrong.advice ?? t(`trouble.${wrong.code}.body`)}</p>
-              {shot && wrong.code !== "words" && wrong.code !== "unclear" && wrong.code !== "budget" && (
+              {shot && wrong.code !== "words" && wrong.code !== "unclear" && (
                 <Again after={wrong.wait ?? 0} onTap={() => void read(shot, lang)} />
               )}
             </>
@@ -163,6 +171,8 @@ export function Sign() {
               <Icon name="camera" size={20} />
               {t("sign.other")}
             </button>
+          ) : rest ? (
+            <Rest {...rest} />
           ) : (
             <>
               {picker(true)}
@@ -295,25 +305,29 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
               </p>
             )}
           </div>
-          <div className="controls">
-            <span>
-              {(line.slow ?? line.audio) && (
-                <button type="button" className="side" disabled={ear.mic !== "off"} onClick={() => void game.speaker.play((line.slow ?? line.audio)!)}>
-                  <Icon name="sound" />
-                  {t("street.hearIt")}
-                </button>
-              )}
-            </span>
-            <TalkButton mic={ear.mic} onTap={() => void ear.tap(line.text, lang)} max={ear.asks ? WORD.maxMs : LINE.maxMs} label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : t(ear.answer ? "lab.again" : "lab.tap")} />
-            <span>
-              {say.length > 1 && (
-                <button type="button" className="side" disabled={ear.mic !== "off"} onClick={() => (ear.clear(), setAt((at + 1) % say.length))}>
-                  <Icon name="next" />
-                  {t("street.another")}
-                </button>
-              )}
-            </span>
-          </div>
+          {ear.rest ? (
+            <Rest {...ear.rest} />
+          ) : (
+            <div className="controls">
+              <span>
+                {(line.slow ?? line.audio) && (
+                  <button type="button" className="side" disabled={ear.mic !== "off"} onClick={() => void game.speaker.play((line.slow ?? line.audio)!)}>
+                    <Icon name="sound" />
+                    {t("street.hearIt")}
+                  </button>
+                )}
+              </span>
+              <TalkButton mic={ear.mic} onTap={() => void ear.tap(line.text, lang)} max={ear.asks ? WORD.maxMs : LINE.maxMs} label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : t(ear.answer ? "lab.again" : "lab.tap")} />
+              <span>
+                {say.length > 1 && (
+                  <button type="button" className="side" disabled={ear.mic !== "off"} onClick={() => (ear.clear(), setAt((at + 1) % say.length))}>
+                    <Icon name="next" />
+                    {t("street.another")}
+                  </button>
+                )}
+              </span>
+            </div>
+          )}
         </section>
       )}
     </div>

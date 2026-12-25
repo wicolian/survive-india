@@ -30,6 +30,8 @@
 //             (PhraseHeard). They show what was heard. They never say that a person was wrong.
 // v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
 // v18 26 Dec  EarReport.measured: false for English. HeardWord "same" also holds two spellings of one sound, in eight languages.
+// v20 26 Dec  Limits over all days: `full` can be "ever", and `reason` says "closed" (back at midnight in India) or "used_up" (not
+//             coming back, and no retryAfter) on every "budget" error and on GET /v1/open.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -300,9 +302,11 @@ export interface StreetError extends Omit<ApiError, "error"> {
  */
 export interface StreetOpen {
   open: boolean;
-  /** Whose limit is reached. Missing when the reason is another one. */
-  full?: "street" | "you";
-  /** Seconds until the limits are new: midnight in India. */
+  /** closed: live voice comes back after `retryAfter`. used_up: the money for all days is spent, and it does not come back. */
+  reason?: "closed" | "used_up";
+  /** Whose limit is reached. ever: the money for all days together. Missing when the reason is another one. */
+  full?: "street" | "you" | "ever";
+  /** Seconds until the limits are new: midnight in India. Missing for "used_up". */
   retryAfter?: number;
 }
 
@@ -317,11 +321,11 @@ export type StreetPart =
   | { lesson: StreetReading; rupees: number };
 
 /** The errors of /v1/street, /v1/say, /v1/call, /v1/review and /v1/habit have two more fields. */
-export interface AdviceError extends StreetError {
+export interface AdviceError extends Omit<StreetError, "reason"> {
   /** For the choice of the button. */
   reason:
     | "file" | "no_words" | "other_language" | "two_columns" | "one_photo" | "silent" | "clip" | "try_again" | "closed"
-    | "hung_up" | "app";
+    | "used_up" | "hung_up" | "app";
   /** One line in the player's language. Show it. */
   advice: string;
 }
@@ -552,10 +556,15 @@ export interface ApiError {
   error: "busy" | "budget" | "audio" | "input" | "gone" | "server";
   /** In the player's language, safe to show. */
   message: string;
-  /** Seconds. For "budget": until midnight in India. */
+  /** Seconds. For "budget": until midnight in India. Missing for "used_up". */
   retryAfter?: number;
-  /** For "budget". street: the money of the day is spent, for everybody. you: this address has used its share. */
-  full?: "street" | "you";
+  /** For "budget". closed: live voice comes back after `retryAfter`. used_up: the money for all days is spent. */
+  reason?: "closed" | "used_up";
+  /**
+   * For "budget". street: the money of the day is spent, for everybody. you: this address has used its share. ever: the money
+   * for all days together is spent.
+   */
+  full?: "street" | "you" | "ever";
   /** For a developer, in English: what was wrong with the request. Do not show it to a player. */
   detail?: string;
 }

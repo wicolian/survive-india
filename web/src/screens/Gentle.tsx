@@ -12,6 +12,7 @@ import { openPage, swapPage, toGame, usePart } from "../pages";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Garland, type Bud } from "../parts/Garland";
+import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { PageTop } from "./EarPage";
@@ -83,7 +84,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
   const [heard, setHeard] = useState<PhraseHeard | null>(null);
   /** The best try of each phrase. A phrase that was skipped has none. */
   const [tries, setTries] = useState<Record<string, boolean>>({});
-  const { mic, wrong, noMic, clear, tap, file } = useTalk();
+  const { mic, wrong, noMic, rest, clear, tap, file } = useTalk();
   const phrase = phrases[at];
 
   const buds = useMemo(() => phrases.map((p, i): Bud => (p.id in tries ? "open" : i === at ? "now" : "bud")), [phrases, tries, at]);
@@ -96,7 +97,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
     setTries((now) => ({ ...now, [phrase.id]: now[phrase.id] || wholePhrase(answer) }));
   };
   const onFile = (f: File) => (setHeard(null), file(f, listen));
-  useDrop(phrase && mic === "off" ? onFile : null);
+  useDrop(phrase && mic === "off" && !rest ? onFile : null);
 
   if (!phrase) return <Done all={all} language={language} tries={tries} buds={buds} onAgain={onAgain} />;
 
@@ -137,6 +138,12 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
             {t("lab.again")}
           </button>
         </div>
+      ) : rest ? (
+        <Rest {...rest}>
+          <button type="button" className="link" onClick={next}>
+            {t("gentle.skip")}
+          </button>
+        </Rest>
       ) : (
         <div className="controls">
           <span />

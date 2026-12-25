@@ -314,8 +314,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
 
   return {
     async open() {
-      const full = query.get("full") as "street" | "you" | null;
-      return full ? { open: false, full, retryAfter: 9000 } : { open: true };
+      const full = query.get("full") as "street" | "you" | "ever" | null;
+      if (!full) return { open: true };
+      return full === "ever" ? { open: false, full, reason: "used_up" } : { open: false, full, reason: "closed", retryAfter: 9000 };
     },
     async scenes() {
       await wait(ms / 2);

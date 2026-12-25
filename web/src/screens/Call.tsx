@@ -8,6 +8,7 @@ import { NetError } from "../net/transport";
 import { closePage } from "../pages";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
+import { Rest } from "../parts/Rest";
 import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { Flat } from "../stage/Flat";
@@ -34,7 +35,7 @@ export function Call() {
   const [talking, setTalking] = useState(false);
   const [cut, setCut] = useState(false);
   const talk = useTalk();
-  const { mic, wrong, noMic } = talk;
+  const { mic, wrong, noMic, rest } = talk;
   const face = useRef<HTMLDivElement>(null);
   const language = languageName(WHO.lang, state.ui);
 
@@ -105,7 +106,7 @@ export function Call() {
     else setStage("board");
   };
   const onFile = (f: File) => talk.file(f, got);
-  useDrop(stage === "talk" && noMic && mic === "off" ? onFile : null);
+  useDrop(stage === "talk" && noMic && !rest && mic === "off" ? onFile : null);
 
   const back = (
     <button type="button" className="round" aria-label={t("back")} onClick={closePage}>
@@ -137,6 +138,8 @@ export function Call() {
           <div className="dock">
             {stage === "ringing" ? (
               <span className="progress" role="status" aria-label={t("call.ringing", { who: WHO.name })} />
+            ) : rest ? (
+              <Rest {...rest} />
             ) : (
               <button type="button" className="btn main wide" onClick={() => void ring()}>
                 <Icon name="phone" />
@@ -212,7 +215,13 @@ export function Call() {
               {wrong}
             </p>
           )}
-          {cut ? (
+          {rest ? (
+            <Rest {...rest}>
+              <button type="button" className="link" onClick={hangUp}>
+                {t("call.end")}
+              </button>
+            </Rest>
+          ) : cut ? (
             <button type="button" className="btn main wide" onClick={() => void ring()}>
               <Icon name="phone" />
               {t("call.again")}

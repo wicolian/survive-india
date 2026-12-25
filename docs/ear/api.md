@@ -144,7 +144,8 @@ An answer that is not 2xx has this body:
 |---|---|---|---|
 | `audio` | 400 | The clip is silent, too short, too long, too big or not a WAV file | Record again |
 | `input` | 400 | A field is missing or wrong | Fix the request. A second try does not help |
-| `budget` | 429 | The money for today is used up. `full` says whose: `street` (everybody together) or `you` (your address or your key) | Try again after `retryAfter` seconds |
+| `budget` | 429 | With the `reason` `closed`: the money for today is used up. `full` says whose: `street` (everybody together) or `you` (your address or your key) | Try again after `retryAfter` seconds |
+| `budget` | 429 | With the `reason` `used_up`: the money for all days together is spent. `full` is `ever`, and there is no `retryAfter` | Do not try again. Use [your own Sarvam key](cost-and-speed.md) |
 | `key` | 401 | The developer's key is wrong or revoked | Fix the key, or send none |
 | `busy` | 503 | Too many people at the same time | Wait for `retryAfter` seconds, then try again |
 | `server` | 500 | Our fault | Try again once |
@@ -162,7 +163,7 @@ Saaras also hears Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, 
 | Length of a clip | 0.2 to 30 seconds, the most that one Sarvam call takes |
 | Size of a clip | 1 MB |
 | Length of a line | 60 words and 600 characters |
-| Requests | The endpoint has a daily budget in rupees, for each address and for all callers together |
+| Requests | The endpoint has a daily budget in rupees, for each address and for all callers together, and a budget for all days |
 | Speech-to-text calls, with your own key | 150 a minute on a new Sarvam account. See [cost and speed](cost-and-speed.md#the-rate-limit) |
 
 The endpoint does not keep the recording or the report. With `fixed=yes` it keeps the report, for a week.

@@ -47,7 +47,7 @@ impl Error {
             Error::NoWords { seen: Some(_) } => "other_language",
             Error::Unclear => "two_columns",
             Error::Silent => "silent",
-            Error::Sarvam(sarvam::Error::NoCredit) => "closed",
+            Error::Sarvam(sarvam::Error::NoCredit) => "used_up",
             Error::Sarvam(_) => "try_again",
         }
     }
