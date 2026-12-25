@@ -6,7 +6,7 @@ export type Script = "knda" | "taml" | "telu" | "deva" | "beng" | "mlym" | "gujr
 export type Landmark = "metro" | "central" | "charminar" | "gate" | "bridge" | "gateway" | "nets" | "threegates" | "goldentemple" | "deula";
 
 export interface Livery {
-  kind: "auto" | "taxi";
+  kind: "auto" | "taxi" | "fruit" | "flowers";
   /** Body below the line, body above it, the line, the thin line under it. */
   low: number; high: number; line: number; line2: number;
   hood: number; seam: number; seat: number;
@@ -25,6 +25,8 @@ export interface Person {
   /** Colour of a turban. He then wears a full beard too. */
   turban?: number;
   trousers?: number;
+  /** Colours of her sari and of its border. She then has no moustache, and jasmine in her hair. */
+  sari?: [number, number];
 }
 
 export interface City {
@@ -195,5 +197,23 @@ export const CITIES: Record<string, City> = {
   },
 };
 
-/** "chennai-auto" and "chennai" both give Chennai. A city that is not here yet gives Bengaluru. */
-export const cityOf = (scene: string): City => CITIES[scene.split("-")[0]!.toLowerCase()] ?? CITIES.bengaluru!;
+/** Two market scenes stand on the same corner as the auto of Bengaluru. Another seller, other goods, other words. */
+const MARKETS: Record<string, City> = {
+  "bengaluru-fruit": {
+    ...CITIES.bengaluru!, heard: ["boat", "cat", "smile", "stone", "tooth", "wheat"], to: ["ಗಾಂಧಿ ಬಜಾರ್", "GANDHI BAZAAR"], side: "ತಾಜಾ ಬಾಳೆಹಣ್ಣು", board: "ಹಣ್ಣಿನ ಗಾಡಿ",
+    vehicle: { ...GREEN_YELLOW, kind: "fruit", board: ["#157a5a", "#0b4a38", "#ffe08a"] },
+    driver: { skin: 0xa8683f, shirt: 0xb5203c, hair: BLACK, tache: 0x120d0a, mark: true, sari: [0x1f8f7a, 0xf2b63a] },
+  },
+  "bengaluru-flowers": {
+    ...CITIES.bengaluru!, heard: ["lock", "mud", "nail", "root", "snake", "thread"], to: ["ಸಿಟಿ ಮಾರ್ಕೆಟ್", "CITY MARKET"], side: "ಮಲ್ಲಿಗೆ ಹಾರ", board: "ಹೂವಿನ ಅಂಗಡಿ",
+    vehicle: { ...GREEN_YELLOW, kind: "flowers", board: ["#8a1f5c", "#54103a", "#ffe08a"] },
+    driver: { skin: 0x9c6238, shirt: 0x2f7fb0, hair: BLACK, tache: 0x120d0a, tacheSize: 0.72, towel: [0xfff3dc, 0xe07a1e], trousers: 0x3a4152 },
+  },
+};
+
+/** "bengaluru-fruit" has its own table. "chennai-auto" and "chennai" both give Chennai. A city that is not here yet gives Bengaluru. */
+export const cityOf = (scene: string): City => {
+  const id = scene.trim().toLowerCase();
+  return MARKETS[id] ?? CITIES[id.split("-")[0]!] ?? CITIES.bengaluru!;
+};
+export const SCENES = [...Object.keys(CITIES), ...Object.keys(MARKETS)];

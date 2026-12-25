@@ -24,6 +24,10 @@ export interface Ride {
   /** Where he waits when he does not wait on his seat, and where his hand leans then. */
   stand: THREE.Vector3 | null;
   lean: THREE.Vector3 | null;
+  /** A cart: the seller walks behind it at this speed (metres in a second). There is no engine. */
+  walks?: number;
+  /** Its own lamp near the face: x, y, z, power. */
+  bulb?: [number, number, number, number];
   lamps: V3[];
   /** The dark ground under it: middle x and z, half width, half length. */
   shade: [number, number, number, number];

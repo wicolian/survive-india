@@ -53,7 +53,7 @@ const group = <T extends string>(title: string, items: readonly T[], first: T | 
 };
 
 const states: NpcState[] = ["idle", "listening", "talking", "happy", "annoyed", "confused", "leaving"];
-const cities = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
+const cities = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar", "bengaluru-fruit", "bengaluru-flowers"];
 const first = query.get("city") ?? "bengaluru";
 street.setScene(first);
 group("City", cities, first, (c) => street.setScene(c));

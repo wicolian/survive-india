@@ -13,7 +13,8 @@ import type { Person } from "./cities";
 import { Kit, dice, recolour, type V3 } from "./kit";
 import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
-import { ball, block, carve, egg, limb, meet, melt, sculpt, sculpting, slowly } from "./sculpt";
+import { makeSari, type Sari } from "./sari";
+import { ball, block, carve, egg, limb, meet, melt, now as atOnce, sculpt, sculpting, slowly } from "./sculpt";
 
 const SKIN = 0xb57549;
 const KHAKI = 0xc2a05c, COLLAR = 0xb8964f, TROUSERS = 0x4d4436, LID = 0x94583a, BROW = 0x130d0a;
@@ -204,8 +205,8 @@ export interface Driver {
   headAt(out: THREE.Vector3): THREE.Vector3;
   /** Another man, same bones. */
   dress(p: Person): void;
-  /** Build his standing legs before they are needed. */
-  prepare(breath: () => Promise<void>): Promise<void>;
+  /** Build standing legs, and the clothes of this person, before they are needed. */
+  prepare(breath: () => Promise<void>, p: Person): Promise<void>;
   /** On his feet, or on a seat. */
   stand(v: boolean): void;
 }
@@ -227,7 +228,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   // ---- face
   const uOpen = uniform(0), uSmile = uniform(0.2), uRound = uniform(0), uBlush = uniform(0);
   const uSkin = uniform(new THREE.Color(SKIN)), uDark = uniform(new THREE.Color()), uShirt = uniform(new THREE.Color(KHAKI)), uSeam = uniform(new THREE.Color());
-  const uMark = uniform(0), uCloth = uniform(new THREE.Color()), uCheck = uniform(new THREE.Color());
+  const uMark = uniform(0), uHer = uniform(0), uCloth = uniform(new THREE.Color()), uCheck = uniform(new THREE.Color());
   let seated!: THREE.Mesh, last: (readonly [number, number])[] | null = null;
   const painted: THREE.BufferGeometry[] = []; // meshes that change colour with the man
   const face = new THREE.MeshStandardNodeMaterial();
@@ -245,7 +246,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     c = mix(c, dark, smoothstep(-0.13, -0.22, p.y).mul(0.55)); // under the chin
     // a day of stubble
     const beard: N = smoothstep(-0.07, -0.12, p.y.sub(ax.mul(0.35)).add(0.03)).mul(smoothstep(-0.02, 0.05, p.z)).mul(smoothstep(-0.215, -0.18, p.y));
-    c = mix(c, color(0x5b4034), beard.mul(pores.mul(0.35).add(0.24)));
+    c = mix(c, color(0x5b4034), beard.mul(pores.mul(0.35).add(0.24)).mul(float(1).sub(uHer)));
     // a red mark between the brows
     c = mix(c, color(0xb3121d), smoothstep(0.0105, 0.0085, vec2(p.x, p.y.sub(0.078).mul(0.72)).length()).mul(frontal).mul(uMark));
 
@@ -260,7 +261,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const inside: N = smoothstep(top.add(e), top.sub(e), p.y).mul(smoothstep(low.sub(e), low.add(e), p.y)).mul(across).mul(frontal).mul(smoothstep(0.03, 0.12, uOpen));
     const lipTop: N = top.add(s.mul(0.0075)).add(0.001), lipLow: N = low.sub(pow(s, float(0.7)).mul(0.0125)).sub(0.001);
     const lips: N = smoothstep(lipTop.add(0.002), lipTop.sub(0.001), p.y).mul(smoothstep(lipLow.sub(0.002), lipLow.add(0.001), p.y)).mul(across).mul(frontal);
-    c = mix(c, color(0x8a4238), lips.mul(0.85));
+    c = mix(c, mix(color(0x8a4238), color(0xb02a3a), uHer), lips.mul(0.85));
     c = mix(c, color(0x3a1a14), smoothstep(0.0026, 0.0009, abs(p.y.sub(yl))).mul(across).mul(frontal).mul(0.9)); // the line of a closed mouth
     const teeth: N = smoothstep(top.sub(0.0125), top.sub(0.0105), p.y).mul(smoothstep(1, 0.86, abs(q)));
     const tongue: N = smoothstep(low.add(h.mul(0.46)), low.add(h.mul(0.3)), p.y.add(q.mul(q).mul(0.006)));
@@ -282,7 +283,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   const part = (k: Kit, parent: THREE.Object3D) => { const g = k.build(); painted.push(g); return show(new THREE.Mesh(g, mats.flesh), parent); };
   const hair = part(new Kit().put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0142), { c: HAIR, r: 0.38 }), head);
   const LIP = -0.084; // the moustache grows from here
-  const tache = part(new Kit().put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006).translate(0, -LIP, -0.17), { c: TACHE, r: 0.55 }), head);
+  const tache: THREE.Mesh = part(new Kit().put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006).translate(0, -LIP, -0.17), { c: TACHE, r: 0.55 }), head);
   tache.position.set(0, LIP, 0.17);
   // made on the day that somebody needs them
   let turban: THREE.Mesh | null = null, beard: THREE.Mesh | null = null, glasses: THREE.Mesh | null = null;
@@ -299,6 +300,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     k.pipe([[-0.019, 0.012, 0.192], [0, 0.019, 0.198], [0.019, 0.012, 0.192]], 0.0042, F, 6);
     glasses = show(new THREE.Mesh(k.build(), mats.kit), head);
     glasses.castShadow = false;
+  };
+
+  let sari: THREE.Mesh[] | null = null;
+  const wearSari = (s: Sari) => {
+    sari = ([[s.head, head], [s.chest, chest], [s.legs, root], [s.wrist, handL], [s.wrist, handR]] as const).map(([g, parent]) => show(new THREE.Mesh(g, mats.flesh), parent));
+    for (const m of sari) m.visible = false;
   };
 
   // ---- eyes, lids, brows: three draw calls for eight parts
@@ -335,7 +342,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const weave: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(3)).b;
     const soft: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(1.1)).r;
     const front: N = smoothstep(0.02, 0.05, p.z);
-    let c: N = (uShirt as N).mul(weave.mul(0.2).add(0.86)).mul(soft.mul(0.25).add(0.86));
+    const cloth: N = (uShirt as N).mul(weave.mul(0.2).add(0.86)).mul(soft.mul(0.25).add(0.86));
+    let c: N = cloth;
     const stitch = (d: N, w = 0.0022): N => smoothstep(w, w * 0.4, abs(d)).mul(front);
     c = mix(c, uSeam as N, max(stitch(p.x.sub(0.017)), stitch(p.x.add(0.017))).mul(0.8)); // button strip
     const by: N = p.y.sub(0.02).div(0.082);
@@ -349,12 +357,17 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const v: N = p.y.sub(0.385).mul(0.62).sub(abs(p.x));
     c = mix(c, color(0xe9e4d8), smoothstep(-0.001, 0.001, v).mul(front));
     c = mix(c, uSkin as N, smoothstep(-0.001, 0.001, p.y.sub(0.425).sub(p.x.mul(p.x).mul(9))).mul(smoothstep(-0.001, 0.001, v)).mul(front));
+    // a blouse: no buttons, a round neck with a gold line, a bare waist above the sari
+    const neckline: N = p.y.sub(0.392).sub(p.x.mul(p.x).mul(5.5));
+    let blouse: N = mix(cloth, color(0xe8ac38), smoothstep(0.011, 0.008, abs(neckline.add(0.004))).mul(step(-0.03, p.z)));
+    blouse = mix(blouse, uSkin as N, max(smoothstep(-0.001, 0.001, neckline).mul(step(-0.03, p.z)), smoothstep(0.176, 0.174, p.y)));
+    c = mix(c, blouse, uHer);
     shirt.colorNode = c;
     shirt.roughnessNode = float(0.86);
     mats.soften(shirt, c);
   }
   const torso = show(new THREE.Mesh(sculpt(torsoShape, [-0.27, -0.1, -0.18], [0.27, 0.57, 0.22], 0.02), shirt), chest);
-  part(new Kit().put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0098), { c: COLLAR, r: 0.85 }), chest);
+  const collar = part(new Kit().put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0098), { c: COLLAR, r: 0.85 }), chest);
   const towel = show(new THREE.Mesh(towelShape(), towelMaterial(noise, mats, uCloth, uCheck)), chest);
   {
     const k = new Kit();
@@ -434,7 +447,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   let interest: THREE.Vector3 | null = null, interestFrom = 0, clock = 0;
 
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), pole = new THREE.Vector3();
-  const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
+  const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), browSize = new THREE.Vector3(1, 1, 1);
   const headM = new THREE.Matrix4(), chestM = new THREE.Matrix4(), inv = new THREE.Matrix4();
   const bx = new THREE.Vector3(), by = new THREE.Vector3(), bz = new THREE.Vector3();
 
@@ -581,7 +594,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       const up = now[i === 0 ? at.browL : at.browR]!;
       v3.set(s * (0.067 - Math.max(0, -now[at.browTilt]!) * 0.008), 0.077 + up * 0.017 - Math.max(0, now[at.squint]!) * 0.003 + voice * 0.004, 0.156 - Math.max(0, up) * 0.006);
       q1.setFromEuler(e1.set(-0.1, s * 0.34, s * (-0.1 - now[at.browTilt]! * 0.3)));
-      brows.setMatrixAt(i, m1.compose(v3, q1, one));
+      brows.setMatrixAt(i, m1.compose(v3, q1, browSize));
     }
     eyes.instanceMatrix.needsUpdate = lids.instanceMatrix.needsUpdate = brows.instanceMatrix.needsUpdate = true;
 
@@ -631,10 +644,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     mouth(l) { level = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; },
     attend(p) { interest = p; interestFrom = clock; },
     headAt(out) { return head.getWorldPosition(out); },
-    async prepare(breath) {
-      if (standing) return;
-      const legs = await slowly(sculpting(...LEGS), breath);
-      if (!standing) { makeStanding(legs); standing!.visible = false; }
+    async prepare(breath, p) {
+      if (!standing) {
+        const legs = await slowly(sculpting(...LEGS), breath);
+        if (!standing) { makeStanding(legs); standing!.visible = false; }
+      }
+      if (p.sari && !sari) { const s = await slowly(makeSari(torsoShape, ...p.sari), breath); if (!sari) wearSari(s); }
     },
     stand(v) {
       if (v && !standing) makeStanding();
@@ -652,7 +667,13 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       if (p.towel) { uCloth.value.set(p.towel[0]); uCheck.value.set(p.towel[1]); }
       if (p.turban !== undefined && !turban) wearTurban();
       if (p.glasses && !glasses) wearGlasses();
-      hair.visible = p.turban === undefined;
+      const her = p.sari !== undefined;
+      if (her && !sari) wearSari(atOnce(makeSari(torsoShape, ...p.sari!)));
+      if (sari) for (const m of sari) m.visible = her;
+      uHer.value = her ? 1 : 0;
+      browSize.set(her ? 0.9 : 1, her ? 0.62 : 1, 1);
+      tache.visible = collar.visible = !her;
+      hair.visible = p.turban === undefined && !her;
       if (turban && beard) turban.visible = beard.visible = p.turban !== undefined;
       if (glasses) glasses.visible = p.glasses === true;
       tache.scale.setScalar(p.tacheSize ?? 1);

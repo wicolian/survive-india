@@ -2,6 +2,7 @@
 import * as THREE from "three/webgpu";
 import type { NpcState, StreetLook, StreetOptions } from "./api";
 import { makeAuto, makeMeter, type Ride } from "./auto";
+import { makeCart } from "./cart";
 import { cityOf, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
@@ -83,7 +84,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const boards = makeSigns(1024, 512, (s) => (s.w > 0.8 ? 900 : 1000)); // the lettering on whatever stands here
   boards.mesh.renderOrder = 1;
   const rides: Partial<Record<City["vehicle"]["kind"], Ride>> = {};
-  const rideFor = (c: City) => (rides[c.vehicle.kind] ??= c.vehicle.kind === "taxi" ? makeTaxi(mats, meter, boards) : makeAuto(mats, meter, boards));
+  const rideFor = (c: City): Ride => {
+    const kind = c.vehicle.kind;
+    return (rides[kind] ??= kind === "taxi" ? makeTaxi(mats, meter, boards) : kind === "auto" ? makeAuto(mats, meter, boards) : makeCart(kind, mats, meter, boards));
+  };
   let ride = rideFor(city);
   mark("auto");
   await breath();
@@ -116,14 +120,16 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       const u = aboard, e = u * u * (3 - 2 * u);
       if (driver.root.parent !== scene) scene.add(driver.root);
       driver.root.position.lerpVectors(ride.stand!, ride.seat, e);
-      driver.root.position.y += Math.sin(Math.PI * u) * 0.22;
-      driver.root.scale.setScalar(1 - Math.sin(Math.PI * u) * 0.24);
+      const hop = Math.sin(Math.PI * u);
+      driver.root.position.y += hop * (ride.walks ? 0.03 : 0.22);
+      driver.root.position.x -= hop * (ride.walks ? 0.2 : 0); // around the corner of the cart
+      driver.root.scale.setScalar(1 - hop * (ride.walks ? 0 : 0.24));
     } else {
       if (driver.root.parent !== ride.body) ride.body.add(driver.root);
       driver.root.position.copy(ride.seat);
       driver.root.scale.setScalar(1);
     }
-    driver.stand(Boolean(ride.stand) && aboard < 0.5);
+    driver.stand(Boolean(ride.walks) || (Boolean(ride.stand) && aboard < 0.5));
   };
   /** The change, in steps: a bus hides the street while they run, one in each frame. */
   const dress = (c: City, showCorner: () => void): (() => void)[] => [() => {
@@ -139,6 +145,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     ride = next;
     scene.add(ride.root);
     ride.body.add(bulb);
+    const [bx, by, bz, power] = ride.bulb ?? [1.15, 1.6, 0.95, 1.5];
+    bulb.position.set(bx, by, bz);
+    bulb.intensity = power;
     ride.dress(c);
     shared.shade.value.set(...ride.shade);
     aboard = 1;
@@ -202,9 +211,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const freeW = w * (1 - right), freeH = 1 - bottom;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
-    const wide = 2.5 - zoom * 0.66, high = (tall ? 2.9 : 3.1) - zoom * 0.55;
+    const wide = 2.5 - zoom * 0.66, high = (tall ? 2.9 : ride.stand ? 3.35 : 3.1) - zoom * 0.55;
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
-    const mid = (tall ? 1.42 : 1.36) - zoom * 0.02;
+    const mid = (tall ? 1.42 : ride.stand ? 1.3 : 1.36) - zoom * 0.02;
     const drift = calm ? 0 : 1;
     const az = AZ + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
     const lat = 0.13 + zoom * 0.12;
@@ -259,7 +268,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   let tripAge = 0, speed = 0, roll = 0, wheel = 0;
   let state: NpcState = "idle";
   let nod = 0, nodSpeed = 0; // the body on its springs
-  const START = -24, COME = 2.6;
+  const START = -24, COME = 2.6, WALK_IN = -10;
   const drive = (dt: number, t: number) => {
     tripAge += dt;
     const r = ride.root;
@@ -267,11 +276,11 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const wait = ride.stand ? 1.05 : 0.75; // time to start the engine
     let z = r.position.z, push = 0;
     if (trip === "going") {
-      if (tripAge > wait) { const a = 2.6 * Math.min(1, (tripAge - wait) * 2); speed = Math.min(8, speed + a * dt); push = -a; }
+      if (tripAge > wait) { const a = 2.6 * Math.min(1, (tripAge - wait) * 2); speed = Math.min(ride.walks ?? 8, speed + a * dt); push = -a; }
       z += speed * dt;
       if (z > 13) { trip = "away"; r.visible = false; }
     } else if (trip === "coming") {
-      const u = Math.min(1, tripAge / COME), k = 1 - (1 - u) ** 2.6, to = START * (1 - k);
+      const u = Math.min(1, tripAge / COME), k = 1 - (1 - u) ** 2.6, to = (ride.walks ? WALK_IN : START) * (1 - k);
       speed = (to - z) / Math.max(dt, 0.001);
       push = 2.4 * u;
       z = to;
@@ -288,8 +297,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const hum = calm ? 0 : trip === "going" ? 0.0022 : 0.0008;
     roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
     ride.body.rotation.set(-nod, 0, -roll);
-    ride.body.position.y = Math.sin(t * 47) * hum;
-    sound.engine(trip === "away" ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < wait ? 0.25 : 0));
+    ride.body.position.y = ride.walks ? Math.abs(speed) * 0.002 * Math.sin(z * 21) : Math.sin(t * 47) * hum;
+    if (ride.walks && aboard === 1) driver.root.position.y = ride.seat.y + Math.abs(Math.sin(z * 2.6)) * 0.035 * Math.min(1, Math.abs(speed));
+    sound.engine(trip === "away" || ride.walks ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < wait ? 0.25 : 0));
   };
   const npc = (s: NpcState, atOnce = false) => {
     if (s === state && !atOnce) return;
@@ -298,7 +308,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     sound.duck(s === "listening" || s === "talking");
     if (s === "leaving") {
       driver.setState(s);
-      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; aboardTo = 1; sound.play(ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
+      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; aboardTo = 1; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
       return;
     }
     if (trip === "going" && ride.root.position.z < 0.05) { trip = "here"; speed = 0; aboardTo = ride.stand ? 0 : 1; } // he changed his mind before he moved
@@ -306,10 +316,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       trip = "coming";
       tripAge = 0;
       ride.root.visible = true;
-      ride.root.position.z = START;
+      ride.root.position.z = ride.walks ? WALK_IN : START;
       seat(1);
       driver.setState("leaving"); // hands on the bar until he stops
-      sound.play(ride.stand ? "cararrive" : "arrive");
+      sound.play(ride.walks ? "cart" : ride.stand ? "cararrive" : "arrive");
     } else if (trip === "here") driver.setState(s);
   };
 
@@ -322,10 +332,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     void Promise.all([corner.dress(next, breath), loadSignFont(next.script)]).then(async ([showCorner]) => {
       if (mine !== turn || !alive) return;
       await breath();
-      if (next.vehicle.kind === "taxi") {
-        await prepareTaxi(breath);
-        await driver.prepare(breath);
-      }
+      if (next.vehicle.kind === "taxi") await prepareTaxi(breath);
+      if (next.vehicle.kind !== "auto") await driver.prepare(breath, next.driver);
       rideFor(next);
       await breath();
       if (mine !== turn || !alive) return;
@@ -408,7 +416,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     traffic.update(time, dt);
     for (let i = 0; i < 2; i++) {
       const l = ride.lamps[i];
-      corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), 0.55, l && ride.root.visible ? 0.7 : 0);
+      corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), ride.walks ? 0.36 : 0.55, l && ride.root.visible ? 0.7 : 0);
     }
     ride.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
     ride.charm.rotation.x = nod * 4;

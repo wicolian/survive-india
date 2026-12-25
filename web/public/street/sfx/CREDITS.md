@@ -23,6 +23,7 @@ Nothing loads until the player turns the sound on.
 | `arrive.mp3` | 3 |  | Auto rickshaw drives up from the distance and stops close, small engine, soft brake squeak at the end |
 | `carrev.mp3` | 4 |  | Old petrol car starts to move and drives away slowly, soft low engine, fades out |
 | `cararrive.mp3` | 3 |  | Old petrol car drives up slowly and stops close, soft low engine, a small brake squeak |
+| `cart.mp3` | 3 |  | A wooden push cart with four bicycle wheels rolls away on a street, light rattle and creak, one small bicycle bell ring, no voices |
 | `win.mp3` | 2.4 |  | Short happy celebration sting, small Indian hand drums and a bright bell, warm, joyful, ends clean |
 | `lizard.mp3` | 1.2 |  | House gecko chirp, tchk tchk tchk, close, cute, cartoon |
 | `tooth.mp3` | 0.9 |  | One tiny bright sparkle ding, a clean shiny tooth in a cartoon |
