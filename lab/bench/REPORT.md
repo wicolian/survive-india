@@ -1,0 +1,94 @@
+# Does the strict ear hear what speech-to-text hides?
+
+Speech-to-text writes what a speaker meant. The strict ear is a way to use the same speech-to-text so that it writes what
+the speaker said. This report says how often that works, how often it is unfair, and what we tried on the way.
+
+Two numbers always belong together:
+
+- **Caught**: of the slips that were really spoken, how many does the ear report as a slip?
+- **False alarms**: of the words that were said right, how many does the ear call a slip?
+
+An ear that blames everybody catches all slips. So one number without the other says nothing.
+
+**Read this first.** All voices on this page are computer voices (Bulbul). They are clear, and they plant a slip on purpose
+in a known place. For real people, see [lab/human](../human/REPORT.md). No native speaker has checked the word pairs yet.
+
+## The numbers
+
+<!-- numbers: made by measure.py -->
+<!-- end of numbers -->
+
+How to read the table:
+
+- **Dropped**: the voice did not say the planted word, as far as five separate listens can tell. These clips do not count.
+- **Whole line shows it**: a tutor that only reads the transcript of the line sees this many slips.
+- **Not sure**: the ear says `unsure`. An app must not blame the speaker then.
+- The check of "really spoken" uses the same speech-to-text as the ear. So "caught" means: of the slips that this
+  speech-to-text can hear at all.
+
+## How we found the recipe
+
+### 1. Which way to listen to one word?
+
+20 clips with the word said right and 20 with a slip in it (Kannada, two voices). Each clip was heard in 17 ways. "Clean"
+is the share of right words that came back as the same sound.
+
+| Way to listen | Slip caught | Clean |
+|---|---|---|
+| The whole line | 70% | 100% |
+| The whole line, `verbatim` | 70% | 100% |
+| The word cut out, 0.25 s of silence around it | 90% | 90% to 100% |
+| The word cut out, no silence around it | 90% | 80% |
+| The word cut out, `transcribe` | 95% | 85% |
+| The word cut out, slowed to 80% | 90% | 100% |
+| The word cut out, the meant word as a key term | 45% | 100% |
+| The word cut out, the near words as key terms | 80% | 85% |
+| The word cut out, meant and near words as key terms | 65% | 95% |
+| The word cut out, no language given | 75% | 95% |
+| **The word with its neighbour** | **95%** | **100%** |
+
+What we learned:
+
+- **Sense hides the slip.** Take the sentence away, and the same model writes what it hears.
+- **Key terms make it worse.** Speech-to-text then hears the word that you hope for. We do not use them.
+- **Silence at the edges matters.** Without it, right words come back wrong.
+- **Two words are better than one.** One word alone is short, and its edges are rough. A whole line has too much sense.
+
+### 2. How many listens must agree?
+
+One close listen catches much, and blames too much. So listens vote. The first rule needed two that agree. On recordings of
+real people that was not fair, so now three must agree, and the change must be one that learners make. This cost about 6
+in 100 catches, and we think that is a good trade: a teacher who corrects a right word is worse than one who misses a wrong
+word.
+
+### 3. How few listens are enough?
+
+Each listen costs money, and an account may only send so many in a minute. `fewer.py` tries smaller plans on stored answers:
+
+| Plan | Slips caught | False alarms, real people (words) | Calls for a 5-word line |
+|---|---|---|---|
+| Each word with both neighbours, then two more for a word in doubt | 52 of 59 | 9 of 753 | 6.1 |
+| **Each word with one neighbour, then two more for a word in doubt** | **51 of 59** | **9 of 753** | **4.9** |
+| Each word with both neighbours, then one more | 47 of 59 | 7 of 753 | 5.5 |
+| Each word with one neighbour, then one more | 43 of 59 | 7 of 753 | 4.4 |
+
+We ship the second. The 753 words of real people here (Kannada, 57 speakers) are the ones that we tuned on, so they are not a
+test. They only compare plans.
+
+## What we tried and left out
+
+| Idea | Why not |
+|---|---|
+| Key terms with the near words | It guesses. See the table above |
+| A phone recogniser on our own computer, as an outside judge | On 8 clips, it liked the planted word better in 2 of the 4 that were said right |
+| Call "another word" a slip when it is a bit far from the meant word | About 10 more false alarms on real people. Now the word must be very different, and three listens must agree |
+| No listen may take the side of the speaker, also in short words | In Tamil it removes 2 false alarms of 198 words and loses 4 catches of 28. In Kannada it only loses |
+| Judge the last short vowel in the southern languages | Native speakers vary there, and so does speech-to-text |
+
+## Limits
+
+- **Tamil l sounds.** Most errors in Tamil are between ல, ள and ழ, both misses and false alarms. In a line like "there is a
+  பல்லி on the wall", all close listens write பள்ளி. We do not know if the voice or the speech-to-text mixes them.
+- Computer voices are clear and say each word with care. Do not take these numbers as numbers for a noisy street.
+- The word pairs come from a language model. A native speaker must check them.
+- A slip that the speech-to-text never writes cannot be caught by any vote.
