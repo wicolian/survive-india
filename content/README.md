@@ -12,7 +12,7 @@ What the street says, and the near words that the ear listens for.
 | `tips/<ui>.json` | How to make each sound, and the error texts, in one player language |
 | `tools/draft/scenes/`, `tools/draft/ui/` | The scenes as short text files, and the meanings in each player language. `node content/tools/build.mjs` makes `scenes/` and `numbers/` from them |
 | `tools/ask-ear.mjs`, `tools/ear.json` | Asks the ear which near words it can call a slip, and its answers for the scenes |
-| `review/<lang>.md` | One page for a native speaker |
+| `review/<lang>.md`, `tools/review.mjs` | One page for a native speaker: 20 lines, each with its meaning and an empty "ok / fix" column. The tool does not write over a sheet that somebody has filled in |
 | `validate.mjs` | Shape, script, placeholders, trap words, slips that the ear can catch, and number words for each price a scene can speak. `node content/validate.mjs` |
 
 ## No native speaker has checked these files yet
