@@ -1,0 +1,180 @@
+# account
+
+Sign-in with a passkey, saved progress, "my slip words", and keys for developers. One Rust crate for the Worker in
+[`crates/edge`](../edge), with its data in Cloudflare D1.
+
+A person plays at once, as a guest. "Save my progress" makes a passkey, and the same player becomes an account: nothing
+is copied and nothing is lost. There is no password, no email address and no outside sign-in company.
+
+The browser side is a typed client in [`web/src/account/api`](../../web/src/account/api). Build screens on that, not on
+raw calls.
+
+## Routes
+
+JSON in, JSON out. The session is a cookie that page scripts cannot read. Every call that is not a GET must come from our
+own page: the `Origin` header is checked. There is no CORS on these routes, on purpose.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /v1/account` | | `Me` |
+| `POST /v1/account/guest` | | `Me`. With a session already, it gives back that player. |
+| `PATCH /v1/account` | `{ name }` | `Me`. `name` is 1 to 40 characters, or `null` to remove it. |
+| `POST /v1/account/passkeys/begin` | | `{ publicKey }`: creation options in the JSON form of the WebAuthn standard |
+| `POST /v1/account/passkeys/finish` | `RegistrationResponseJSON` | `Me`. A guest is an account from here on. |
+| `DELETE /v1/account/passkeys/:id` | | `Me`. The last passkey stays. Needs a fresh sign-in. |
+| `POST /v1/account/signin/begin` | `{ again?: boolean }` | `{ publicKey }`: request options. `again` asks the person who is signed in to prove it once more. |
+| `POST /v1/account/signin/finish` | `AuthenticationResponseJSON` | `Me`. A guest's plays and slip words move into the account (`merged: true`). |
+| `POST /v1/account/signout` | `{ everywhere?: boolean }` | `Me` with `who: "nobody"`. A guest who signs out is deleted: ask first. |
+| `GET /v1/account/progress` | | `Progress` |
+| `POST /v1/account/plays` | `Play` | `Progress`. The same `id` twice counts once, so a retry is safe. |
+| `GET /v1/account/slips?lang=kn-IN&limit=20` | | `{ v: 1, slips: SlipWord[] }`, the words to practise first come first |
+| `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 40 of each at most. |
+| `POST /v1/account/slips/forget` | `{ lang, meant, heard }` | the same list, without this word |
+| `GET /v1/account/export` | | everything we hold about this player, as a JSON file |
+| `DELETE /v1/account` | | `Me` with `who: "nobody"`. All rows are gone and all keys stop. An account needs a fresh sign-in. |
+| `GET /v1/keys` | | `{ keys: Key[] }` |
+| `POST /v1/keys` | `{ name, capRupees? }` | `{ key: Key, secret }`. The secret is shown this one time. Accounts only, fresh sign-in. |
+| `DELETE /v1/keys/:id` | | `{ keys: Key[] }`. The key stops at once. |
+| `GET /v1/usage?days=30` | | `Usage` |
+
+"Fresh sign-in" means: the passkey was used in the last 10 minutes. If not, the answer is `fresh` (403). Call
+`signin/begin` with `again: true`, then send the first request again.
+
+### Shapes
+
+```ts
+interface Me {
+  v: 1;
+  who: "nobody" | "guest" | "account";
+  name?: string;
+  /** Times are milliseconds since 1970. */
+  since?: number;
+  passkeys?: { id: string; addedAt: number; usedAt: number; synced: boolean }[];
+  /** Until this time the sign-in counts as fresh. */
+  freshUntil?: number;
+  /** Only after a sign-in: a guest's plays were added to this account. */
+  merged?: boolean;
+}
+
+interface Play {
+  id: string;          // made by the app, 8 to 64 of A-Z a-z 0-9 _ -
+  city: string; scene: string;
+  won: boolean;
+  paid?: number; fair?: number; outsider?: number;   // whole rupees in the game
+  local?: number;      // 0 to 100: how local the player sounded
+}
+
+interface Progress {
+  v: 1;
+  last: { city: string; scene: string } | null;
+  plays: number; wins: number;
+  /** Days in India (IST) in a row with at least one play. `today`: today counts already. */
+  streak: { days: number; best: number; today: boolean; lastDay: string | null };
+  scenes: { city: string; scene: string; plays: number; wins: number; bestPaid: number | null; bestLocal: number | null; lastAt: number }[];
+}
+
+interface Slip {
+  lang: string; meant: string; heard: string;        // native script
+  kind?: string;                                     // a SlipKind
+  meantRoman?: string; heardRoman?: string;
+  meantMeaning?: string; heardMeaning?: string;
+}
+interface SlipWord extends Slip { count: number; right: number; lastAt: number }  // right: times said right since the last slip
+
+interface Key { id: string; name: string; hint: string; capRupees: number; madeAt: number; usedAt: number | null; revokedAt: number | null }
+
+interface Usage {
+  today: string;                                     // the day in India, 2026-12-25
+  spentRupees: number; accountCapRupees: number;     // today, all keys of this account
+  days: { day: string; key: string; calls: number; seconds: number; rupees: number }[];
+}
+
+interface Refusal { error: Reason; message: string; retryAfter?: number; detail?: string }
+```
+
+| `error` | Status | What to do |
+|---|---|---|
+| `input` | 400 | A field is wrong. `detail` says which one. |
+| `session` | 401 | Nobody is here: call `guest`, or sign in. |
+| `passkey_needed` | 403 | A guest asked for something that needs an account. Offer "Save my progress". |
+| `fresh` | 403 | Ask for the passkey again, then repeat the call. |
+| `origin` | 403 | The call did not come from our page. |
+| `challenge` | 400 | This passkey request was used already, or belongs to another browser. Start again. |
+| `expired` | 400 | More than 5 minutes passed. Start again. |
+| `passkey` | 400 | The answer of the passkey is not valid. `detail` names the check. |
+| `unknown_passkey` | 404 | We do not know this passkey: its account was deleted. |
+| `cloned` | 403 | The counter of the passkey went back. It can be a copy. |
+| `limit` | 429 | Too many tries from this address. `retryAfter` is in seconds. |
+| `full` | 409 | A list is at its limit (10 passkeys, 5 keys). |
+| `not_found` | 404 | No such key, passkey or path. |
+| `server` | 500 | Our fault. |
+
+`POST /v1/ear` with a key can also give: `key` (401, no such key or revoked) and `budget` (429, a daily limit is reached).
+
+## A developer key
+
+`si_ear_` and 56 hex characters. The last 8 are a checksum, so a typing mistake is refused without a look in the
+database. Send it as `Authorization: Bearer si_ear_...`. We keep a SHA-256 of it and the first 6 characters, never the key.
+
+Three daily limits hold for a key, and each one is checked in the same database step that takes the money:
+the limit of the key (`capRupees`), of the account (`ACCOUNT_DAILY_RUPEES`), and of all keys together
+(`KEYS_DAILY_RUPEES`). To revoke a key and make a new one does not reset a limit, and neither does a new account.
+The worst case is taken before the call to Sarvam. What was not used is given back after it.
+
+## Tables
+
+In [`migrations/`](../../migrations). Every table with a `player` column loses its rows when the player is deleted.
+
+| Table | Holds | Goes away |
+|---|---|---|
+| `players` | random id, name, when saved | a guest: 30 days after the last visit |
+| `passkeys` | credential id, public key, counter, synced or not | with the player |
+| `sessions` | SHA-256 of the cookie, player, last use, last proof | on sign-out, or after 30 days without a visit |
+| `challenges` | SHA-256 of an open passkey request and of the browser that asked | after one use, or 5 minutes |
+| `plays` | one row for each finished scene | with the player |
+| `slips` | word meant, word heard, counts | with the player, or when it is forgotten |
+| `api_keys` | SHA-256 of the key, name, limit | with the player |
+| `key_days` | for each key and day: calls, seconds, rupees | with the player |
+| `key_totals` | rupees of deleted accounts for one day, with no name or id | after 2 days |
+| `limits` | counts for each address (a keyed hash, not the address) | after the hour or day |
+
+No sound is stored. No IP address is stored.
+
+### Why the session is a row and not a signed token
+
+A signed token stays good until it runs out, also after sign-out or "delete my account". A row can end at once. It costs
+one read for each account call, and the game itself does not need one. The cookie is 32 random bytes, and only its hash
+is in the table, so a copy of the table opens nobody's session.
+
+## Threats
+
+| | An attacker tries | What stops it |
+|---|---|---|
+| 1 | A fake site asks for our passkey (phishing) | The browser binds a passkey to our address. We check `origin`, `rpIdHash` and `crossOrigin` again. |
+| 2 | Send a caught sign-in answer again | A challenge works once: one SQL step deletes it and reads it. |
+| 3 | Use a challenge from another browser, or an old one | It is tied to a cookie of the browser that asked, and ends after 5 minutes. |
+| 4 | Change the signed data, or send a key of a weaker kind | The signature covers all of it. Only ES256 on P-256 and RS256 with 2048 to 4096 bits. |
+| 5 | Use a copied passkey | A counter that goes back is refused. (Synced passkeys always say 0, so this helps only for device keys.) |
+| 6 | Register a passkey id that belongs to somebody else | The id is unique in the table, and a sign-in checks that the user handle owns it. |
+| 7 | Another site sends a request with our cookie (CSRF), a sister site on `kelashik.workers.dev` too | Exact `Origin` check on each change, `SameSite=Lax`, a `__Host-` cookie, no CORS. |
+| 8 | Steal a session and keep the account | HttpOnly cookie. A new passkey, a new key, or a delete needs the passkey again. "Sign out everywhere" ends the rest. |
+| 9 | Plant a known cookie before sign-in (fixation) | `__Host-` cookies cannot be set by another host, and each sign-in makes a new session. |
+| 10 | Fill the tables | Limits for each address and for the whole site, a limit on every list and text, old rows are removed. |
+| 11 | Spend our Sarvam money with keys: many calls at once, new keys, new accounts | Money is taken before the call in one SQL step against three limits. A delete keeps the day's total. |
+| 12 | Read a stolen copy of the database | Cookies, keys and challenges are hashes of long random values. Addresses are keyed hashes. |
+
+Not covered: a player can send made-up plays. Progress is for the player alone, so never give a prize or a ranking for it.
+
+## Set up
+
+| Name | Kind | Value |
+|---|---|---|
+| `ACCOUNT_DB` | D1 binding | the database |
+| `RP_ID` | var | `survive-india.kelashik.workers.dev` (staging: `survive-india-next.kelashik.workers.dev`) |
+| `ORIGIN` | var | `https://` and the same name |
+| `ACCOUNT_DAILY_RUPEES` | var | `20` when it is missing |
+| `KEYS_DAILY_RUPEES` | var | `40` when it is missing |
+| `ACCOUNT_SECRET` | secret | 32 random bytes. It hashes addresses. A new one only starts the address counts again: nobody is signed out. |
+
+A passkey belongs to one `RP_ID`. A passkey from staging does not work on the live site, and the other way round. If
+the site gets its own domain later, people must register again, so choose the domain before you invite many people.
