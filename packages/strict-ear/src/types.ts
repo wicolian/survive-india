@@ -31,6 +31,14 @@ export type SlipKind =
  */
 export type Verdict = "ok" | "slip" | "unsure" | "missing";
 
+/**
+ * What kind of proof a slip has.
+ * - `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. The strong kind.
+ * - `alone`: only listens to the word cut out alone wrote it. In the sentence it passes. A right word said fast can look
+ *   the same: ask for the word once more, alone, and blame nobody until then.
+ */
+export type Proof = "together" | "alone";
+
 /** A near word that a learner can say in place of the meant word. A form, not always a word with a meaning. */
 export interface Rival {
   text: string;
@@ -103,6 +111,8 @@ export interface WordReport {
   start: number;
   end: number;
   slip: Slip | null;
+  /** How strong the proof is. `null` when the verdict is not `slip`. */
+  proof: Proof | null;
   aksharas: AksharaReport[];
 }
 

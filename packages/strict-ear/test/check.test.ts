@@ -123,3 +123,10 @@ test("a report shows what a normal ear wrote, next to what was said", async () =
   const unforgiving = await check({ meant, lang, audio, apiKey: "k", fetch: sarvam().fetch });
   assert.equal(unforgiving.words[1]!.plain, "ಹಲ್ಲಿ", "the transcript shows the slip too");
 });
+
+test("a slip says if only the word alone showed it, so an app can ask once more before it blames", async () => {
+  const hear = (from: number) => check({ meant, lang, audio, apiKey: "k", fetch: sarvam({ forgive, from }).fetch });
+  const [together, alone] = [await hear(3), await hear(2)];
+  assert.deepEqual([together, alone].map((r) => [verdicts(r), r.words[1]!.proof]), [["ok slip ok ok ok", "together"], ["ok slip ok ok ok", "alone"]]);
+  assert.ok(!("proof" in alone.words[0]!), "a word said right has no proof of a slip");
+});

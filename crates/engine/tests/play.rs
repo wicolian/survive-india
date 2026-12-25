@@ -24,7 +24,7 @@ fn ear(words: &[(&str, &str, Verdict)]) -> Report {
     let words = words.iter().map(|(meant, heard, verdict)| WordReport {
         meant: meant.to_string(), heard: heard.to_string(), verdict: *verdict, start: 0.0, end: 0.0,
         slip: (*verdict == Verdict::Slip).then(|| Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true }),
-        aksharas: vec![],
+        aksharas: vec![], proof: None,
     });
     // As JSON, so that a new field in the ear's report does not touch these tests.
     let words: Vec<WordReport> = words.collect();

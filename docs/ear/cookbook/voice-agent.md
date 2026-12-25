@@ -30,7 +30,8 @@ export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
     for (let i = 0; i < tries && !good; i++) {
       await say(word);
       const again = await check({ meant: word.meant, lang, audio: await hear(), ...ear });
-      good = again.words.every((w) => w.verdict === "ok" || w.verdict === "unsure");
+      // "alone" again: the ear cannot tell a slip from a word said fast. The caller gets the benefit.
+      good = again.words.every((w) => w.verdict === "ok" || w.verdict === "unsure" || w.proof === "alone");
     }
     if (!good) open.push(word);
   }

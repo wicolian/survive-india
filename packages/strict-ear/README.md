@@ -79,7 +79,8 @@ Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what
 | Verdict | Meaning | What to do |
 |---|---|---|
 | `ok` | Heard as meant | Nothing |
-| `slip` | Heard as a near word, and the listens agree | Show `slip.tip`, ask for the word again |
+| `slip`, `word.proof` is `together` | Heard as a near word, and the listens agree | Show `slip.tip`, ask for the word again |
+| `slip`, `word.proof` is `alone` | Only the word cut out alone sounded like the near word. A right word said fast can do that too | Ask for the word once more, alone. Blame nobody until then. [Why](../../docs/ear/how-it-works.md#two-kinds-of-proof) |
 | `unsure` | The listens do not agree, or one failed (`usage.lost` counts those) | Do not blame the speaker |
 | `missing` | Not heard at all | Ask for the word again |
 

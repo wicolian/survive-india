@@ -58,6 +58,7 @@ server.registerTool(
           start: z.number().describe("Seconds in the clip"),
           end: z.number(),
           slip: z.object({ kind, syllables: near.shape.syllables, tip: z.string() }).optional(),
+          proof: z.enum(["together", "alone"]).optional().describe("How strong the proof of a slip is. alone: only the word cut out alone sounded like the near word, and a right word said fast can do that too. Ask for the word once more, alone, and do not blame the speaker until then"),
         }),
       ),
     }),
@@ -67,12 +68,13 @@ server.registerTool(
     if (!audio_path === !audio_base64) throw new Error("give audio_path or audio_base64, one of the two");
     const audio = await readClip(audio_path, audio_base64, pcm_rate);
     const r = await check({ meant, lang, audio, signal: ctx.mcpReq.signal, ...where() } as CheckOptions);
-    const words = r.words.map(({ aksharas, slip, meant, meantRoman, heard, heardRoman, verdict, start, end, plain }) => ({
+    const words = r.words.map(({ aksharas, slip, proof, meant, meantRoman, heard, heardRoman, verdict, start, end, plain }) => ({
       meant, meantRoman, heard, heardRoman, verdict, ...(plain && { plain }), start, end,
       ...(slip && { slip: { kind: slip.kind, syllables: slip.at.flatMap((i) => aksharas[i]?.text ?? []), tip: slip.tip } }),
+      ...(proof && { proof }),
     }));
     const lines = words.flatMap((w) => {
-      if (w.verdict === "slip") return `${w.meant} (${w.meantRoman}) was said as ${w.heard} (${w.heardRoman}): ${w.slip?.kind}. ${w.slip?.tip}`;
+      if (w.verdict === "slip") return `${w.meant} (${w.meantRoman}) was said as ${w.heard} (${w.heardRoman}): ${w.slip?.kind}. ${w.slip?.tip}${w.proof === "alone" ? " Only the word alone sounded like this: ask for it once more, alone, before you call it wrong." : ""}`;
       if (w.verdict === "missing") return `${w.meant} (${w.meantRoman}) was not heard.`;
       if (w.verdict === "unsure") return `${w.meant} (${w.meantRoman}): not sure what was said.`;
       return [];

@@ -75,6 +75,10 @@ class Word:
     #: when nothing in the transcript is close to the word.
     plain: Optional[str] = None
     plain_roman: Optional[str] = None
+    #: How strong the proof of a slip is. ``together``: the whole line, or a listen that holds a neighbour too, also wrote
+    #: the near word. ``alone``: only the word cut out alone sounded like it, and a right word said fast can do that too.
+    #: Ask for the word once more, alone, and blame nobody until then. None: no slip, or an older endpoint.
+    proof: Optional[str] = None
 
 
 @dataclass
@@ -259,7 +263,7 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
             w["meant"], w["meantRoman"], w["heard"], w["heardRoman"], w["verdict"], w["start"], w["end"],
             Slip(s["kind"], s["at"], s["tip"], s.get("meantMeaning"), s.get("heardMeaning")) if s else None,
             [Akshara(a["text"], a["roman"], a["ok"]) for a in w["aksharas"]],
-            w.get("plain"), w.get("plainRoman"),
+            w.get("plain"), w.get("plainRoman"), w.get("proof"),
         ))
     m = r.get("reading")
     reading = Reading(

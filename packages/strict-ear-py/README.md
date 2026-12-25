@@ -63,6 +63,10 @@ for word in report.words:
 A word has one of four verdicts. `ok`: heard as meant. `slip`: a near word was heard. `missing`: not heard. `unsure`: the
 listens do not agree, or one of them failed. Do not blame the speaker for an `unsure` word. `report.usage.lost` counts the listens that failed.
 
+A `slip` has a `proof`. `together`: the strong kind. `alone`: only the word cut out alone sounded like the near word, and a right
+word said fast can do that too. Then ask for the word once more, alone, and blame nobody until then.
+[Why](../../docs/ear/how-it-works.md#two-kinds-of-proof)
+
 Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what the speaker meant, what a normal ear
 wrote, and what was said.
 

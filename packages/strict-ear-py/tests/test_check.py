@@ -105,14 +105,14 @@ class Server:
         self.http.server_close()
 
 
-def sarvam(trouble=lambda said, count: None):
+def sarvam(trouble=lambda said, count: None, hides_from=3):
     def answer(form, audio, count):
         words = hear(audio)
         bad = trouble(" ".join(w["text"] for w in words), count)
         if bad:
             return bad
         # Like the real one, it is forgiving: in a whole line it writes the word that was meant.
-        if len(words) > 2:
+        if len(words) >= hides_from:
             for w in words:
                 w["text"] = w["text"].replace("ಹಲ್ಲಿ", "ಹಳ್ಳಿ")
         found = {"transcript": " ".join(w["text"] for w in words)}
@@ -150,6 +150,12 @@ class Check(unittest.TestCase):
             with Server(lambda *_: (200, body, {})) as s:
                 r = check(wav(speech(SAID)), "ಹಳ್ಳಿ", "kn-IN", endpoint=s.url)
             self.assertEqual((r.plain, r.words[0].plain), (plain, plain))
+
+    def test_a_slip_says_if_only_the_word_alone_showed_it(self):
+        for hides_from, proof in (3, "together"), (2, "alone"):
+            with sarvam(hides_from=hides_from) as s:
+                r = check(wav(speech(SAID)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url)
+            self.assertEqual([(w.verdict, w.proof) for w in r.words[:2]], [("ok", None), ("slip", proof)])
 
     def test_a_word_whose_listen_fails_is_in_doubt(self):
         with sarvam(lambda said, _: (400, {"error": {"message": "bad"}}, {}) if said != SAID and "ಹಲ್ಲಿ" in said else None) as s:

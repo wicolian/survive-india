@@ -91,6 +91,8 @@ def the_ear(jobs, show):
     n = lambda xs, v: sum(w["verdict"] == v for _, w in xs)
     print(f"the ear: {n(planted, 'slip')} of {len(planted)} planted slips caught, {n(planted, 'unsure')} unsure, {n(planted, 'ok')} missed | "
           f"{n(right, 'slip')} of {len(right)} right words called a slip, {n(right, 'unsure')} unsure")
+    kinds = lambda xs: ", ".join(f"{sum(w['verdict'] == 'slip' and w.get('proof') == k for _, w in xs)} {k}" for k in ("together", "alone"))
+    print(f"   proof of the slips caught: {kinds(planted)} | proof against right words: {kinds(right)}")
     for v in sorted({c["voice"] for c, _ in planted}):
         own = [x for x in planted if x[0]["voice"] == v]
         print(f"   {v:26} {n(own, 'slip')} of {len(own)}")

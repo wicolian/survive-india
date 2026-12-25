@@ -3,7 +3,7 @@ import { next, plainWords, plan, report, romans } from "./core.js";
 import { EarError, type EarErrorCode } from "./errors.js";
 import { SARVAM, listen, send, type Limit, type Line, type Sarvam, type Usage } from "./sarvam.js";
 import { tip } from "./tips.js";
-import type { AddedWord, Answer, Lang, Report, SlipKind, Verdict } from "./types.js";
+import type { AddedWord, Answer, Lang, Proof, Report, SlipKind, Verdict } from "./types.js";
 
 export type { Usage };
 
@@ -75,6 +75,12 @@ export interface CheckWord {
   end: number;
   /** Present only when the verdict is `slip`. */
   slip?: CheckSlip;
+  /**
+   * How strong the proof of a slip is. `alone`: only the word cut out alone sounded like the near word, and a right word
+   * said fast can do that too. Ask for the word once more, alone, and blame nobody until then. An older endpoint does not
+   * send it.
+   */
+  proof?: Proof;
   aksharas: CheckAkshara[];
   /**
    * What a normal ear wrote for this word: plain Saaras, the whole clip in one listen. For a slip, show `meant`, `plain`
@@ -228,11 +234,12 @@ async function forPeople(r: Report, plain: (string | null)[]): Promise<Omit<Chec
     ...r,
     ...(r.heard && { plain: r.heard, plainRoman: plainRoman[0]! }),
     reading: { ...marks, inDoubt, correctPerMinute },
-    words: r.words.map(({ meant, heard, verdict, start, end, slip, aksharas }, i) => {
+    words: r.words.map(({ meant, heard, verdict, start, end, slip, proof, aksharas }, i) => {
       const [meantRoman, heardRoman] = [roman[at++]!, roman[at++]!];
       return {
         meant, meantRoman, heard, heardRoman, verdict, start, end,
         ...(slip && { slip: { kind: slip.kind, at: slip.at, tip: tip(slip.kind, meantRoman) } }),
+        ...(proof && { proof }),
         aksharas: aksharas.map((a) => ({ text: a.text, roman: roman[at++]!, ok: a.ok, start: a.start, end: a.end })),
         ...(plain[i] && { plain: plain[i], plainRoman: plainRoman[i + 1]! }),
       };

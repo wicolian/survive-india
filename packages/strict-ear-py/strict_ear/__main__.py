@@ -47,6 +47,8 @@ def main():
         verdict = f"\x1b[{COLORS[w.verdict]}m{w.verdict:7}\x1b[0m" if paint else f"{w.verdict:7}"
         heard = f"  heard {w.heard} ({w.heard_roman})" if w.verdict in ("slip", "unsure") else ""
         print(f"{verdict} {w.meant} ({w.meant_roman}){heard}" + (f"  {w.slip.kind}. {w.slip.tip}" if w.slip else ""))
+        if w.proof == "alone":
+            print("        only the word alone sounded like this. Say it once more, alone, to be sure.")
     print(f"\ntranscript of the whole line: {report.heard}")
     u = report.usage
     print(f"score {report.score} of 100   {report.ms / 1000:.1f} s" + (f", {u.calls} listens, about {u.rupees:.2f} rupees" if u else ""))

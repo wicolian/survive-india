@@ -29,6 +29,7 @@ fn samples() -> String {
     let modes = all!(Mode: Transcribe, Verbatim, Translit, Codemix);
     let kinds = all!(SlipKind: Retroflex, Length, Double, Aspiration, Voicing, Vowel, Nasal, Sibilant, Other);
     let verdicts = all!(Verdict: Ok, Slip, Unsure, Missing);
+    let proofs = all!(Proof: Alone, Together);
 
     // No `..` here: a new field must stop this file from compiling.
     let rival = Rival { text: "ಹಲ್ಲಿ".into(), kind: SlipKind::Retroflex, at: vec![1] };
@@ -36,30 +37,32 @@ fn samples() -> String {
     let whole = Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true };
     let cut = Probe { id: 1, span: Some((0.5, 1.25)), mode: Mode::Verbatim, keyterms: vec!["ಹಳ್ಳಿ".into()], times: false };
     let heard = ProbeResult { id: 0, text: "ಹಳ್ಳಿ".into(), words: vec![HeardWord { text: "ಹಳ್ಳಿ".into(), start: 0.5, end: 1.25 }] };
-    let word = |slip: Option<Slip>| WordReport {
+    let word = |slip: Option<Slip>, proof: Option<Proof>| WordReport {
         meant: "ಹಳ್ಳಿ".into(),
         heard: "ಹಲ್ಲಿ".into(),
         verdict: Verdict::Slip,
         start: 0.5,
         end: 1.25,
         slip,
+        proof,
         aksharas: vec![AksharaReport { text: "ಹ".into(), ok: true, start: 0.5, end: 0.75 }],
     };
     let slip = Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true };
     let added = vec![AddedWord { text: "ಮತ್ತೆ".into(), at: 1, start: 1.25, end: 1.5 }];
     let reading = Reading { correct: 1, in_doubt: vec![1], skipped: vec![2], changed: vec![0], added, seconds: 1.0, correct_per_minute: 60 };
-    let report = Report { lang: Lang::Kn, meant: "ಹಳ್ಳಿ".into(), heard: "ಹಳ್ಳಿ".into(), score: 50, words: vec![word(Some(slip)), word(None)], reading };
+    let report = Report { lang: Lang::Kn, meant: "ಹಳ್ಳಿ".into(), heard: "ಹಳ್ಳಿ".into(), score: 50, words: vec![word(Some(slip), Some(Proof::Alone)), word(None, None)], reading };
 
     let json = |v: serde_json::Value| serde_json::to_string_pretty(&v).unwrap();
     [
         "// Written by crates/ear-wasm/tests/types.rs from the Rust types. Do not edit.".to_string(),
-        "import type { Lang, Mode, Plan, Probe, ProbeResult, Report, SlipKind, Verdict } from \"../src/types.js\";".into(),
+        "import type { Lang, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from \"../src/types.js\";".into(),
         "\n/** Every field must be here: an optional field in types.ts that Rust does not send is a fault too. */".into(),
         "type Full<T> = T extends readonly (infer U)[] ? (number extends T[\"length\"] ? Full<U>[] : T) : T extends object ? { [K in keyof T]-?: Full<T[K]> } : T;\n".into(),
         format!("export const langs: Record<Lang, true> = {};", names(&langs)),
         format!("export const modes: Record<Mode, true> = {};", names(&modes)),
         format!("export const kinds: Record<SlipKind, true> = {};", names(&kinds)),
         format!("export const verdicts: Record<Verdict, true> = {};", names(&verdicts)),
+        format!("export const proofs: Record<Proof, true> = {};", names(&proofs)),
         format!("export const plan: Full<Plan> = {};", json(serde_json::to_value(&plan).unwrap())),
         format!("export const probes: Full<Probe>[] = {};", json(serde_json::to_value([&whole, &cut]).unwrap())),
         format!("export const heard: Full<ProbeResult> = {};", json(serde_json::to_value(&heard).unwrap())),

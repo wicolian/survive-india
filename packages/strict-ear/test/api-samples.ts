@@ -1,5 +1,5 @@
 // Written by crates/ear-wasm/tests/types.rs from the Rust types. Do not edit.
-import type { Lang, Mode, Plan, Probe, ProbeResult, Report, SlipKind, Verdict } from "../src/types.js";
+import type { Lang, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from "../src/types.js";
 
 /** Every field must be here: an optional field in types.ts that Rust does not send is a fault too. */
 type Full<T> = T extends readonly (infer U)[] ? (number extends T["length"] ? Full<U>[] : T) : T extends object ? { [K in keyof T]-?: Full<T[K]> } : T;
@@ -8,6 +8,7 @@ export const langs: Record<Lang, true> = { "kn-IN": true, "hi-IN": true, "ta-IN"
 export const modes: Record<Mode, true> = { "transcribe": true, "verbatim": true, "translit": true, "codemix": true };
 export const kinds: Record<SlipKind, true> = { "retroflex": true, "length": true, "double": true, "aspiration": true, "voicing": true, "vowel": true, "nasal": true, "sibilant": true, "other": true };
 export const verdicts: Record<Verdict, true> = { "ok": true, "slip": true, "unsure": true, "missing": true };
+export const proofs: Record<Proof, true> = { "alone": true, "together": true };
 export const plan: Full<Plan> = {
   "lang": "kn-IN",
   "meant": "ಹಳ್ಳಿ",
@@ -98,6 +99,7 @@ export const report: Full<Report> = {
       "end": 1.25,
       "heard": "ಹಲ್ಲಿ",
       "meant": "ಹಳ್ಳಿ",
+      "proof": "alone",
       "slip": {
         "at": [
           1
@@ -120,6 +122,7 @@ export const report: Full<Report> = {
       "end": 1.25,
       "heard": "ಹಲ್ಲಿ",
       "meant": "ಹಳ್ಳಿ",
+      "proof": null,
       "slip": null,
       "start": 0.5,
       "verdict": "slip"

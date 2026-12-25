@@ -75,6 +75,7 @@ Three rules for the caller:
 |---|---|
 | `words[].verdict` | `ok`, `slip`, `unsure`, `missing` |
 | `words[].slip` | The kind (`retroflex`, `length`, `double`, `aspiration`, `voicing`, `vowel`, `nasal`, `sibilant`, `other`) and the syllables |
+| `words[].proof` | For a slip: `together` or `alone`. `alone`: only the word cut out alone sounded like the near word, and a right word said fast can do that too. Ask for the word once more, alone, before you blame |
 | `words[].aksharas` | Each syllable with its time, for a highlight that follows the voice |
 | `score` | 0 to 100: the share of syllables heard as meant. Words in doubt do not count |
 | `reading` | For a passage read aloud: words correct per minute, and which words were skipped, changed or added |

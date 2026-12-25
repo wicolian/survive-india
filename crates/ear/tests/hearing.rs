@@ -253,3 +253,65 @@ fn a_slip_that_every_neighbour_hides_is_found_in_the_word_alone() {
     // A rough cut of the word alone is no known word: the neighbours still speak for the speaker.
     assert_ne!(said("ಹಣ್ಣಿ").0.words[1].verdict, Verdict::Slip);
 }
+
+/// The whole line, the listens that hold a neighbour, and the word alone: each with its own answer for word 1 of LINE.
+fn village(line: &str, beside: &str, alone: &str) -> Report {
+    let plan = plan(LINE, Lang::Kn);
+    let with = |word: &str| (0..5).map(|i| if i == 1 { word.to_string() } else { nth(LINE, i) }).collect::<Vec<_>>();
+    let mut heard = vec![timed(&with(line).join(" "))];
+    for _round in 0..2 {
+        heard.extend(next_careful(&plan, &heard).into_iter().map(|p| {
+            let (a, b) = p.span.unwrap();
+            let inside: Vec<usize> = (0..5).filter(|i| (a..b).contains(&(*i as f32 * 0.5 + 0.2))).collect();
+            let said = with(if inside == [1] { alone } else { beside });
+            ProbeResult { id: p.id, text: inside.iter().map(|i| said[*i].clone()).collect::<Vec<_>>().join(" "), words: vec![] }
+        }));
+    }
+    report(&plan, &heard)
+}
+
+/// "Our lizard" passes in the sentence, and so can a right word that was said fast. The report must not hide that.
+#[test]
+fn a_slip_says_if_only_the_word_alone_showed_it() {
+    let proof = |line, beside, alone| {
+        let r = village(line, beside, alone);
+        assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.proof.is_none()));
+        (r.words[1].verdict, r.words[1].proof)
+    };
+    let (right, near) = ("ಹಳ್ಳಿ", "ಹಲ್ಲಿ");
+    assert_eq!(proof(right, right, near), (Verdict::Slip, Some(Proof::Alone)));
+    assert_eq!(proof(right, near, near), (Verdict::Slip, Some(Proof::Together)));
+    assert_eq!(proof(near, right, near), (Verdict::Slip, Some(Proof::Together)));
+    assert_eq!(proof(right, right, right), (Verdict::Ok, None));
+    // In doubt: there is no slip, so there is no proof of one.
+    assert_eq!(proof(right, right, "ಹಣ್ಣಿ"), (Verdict::Unsure, None));
+}
+
+/// A word with a pause on both sides is cut alone in every round. Three such listens are still one kind of proof.
+#[test]
+fn a_word_between_pauses_has_no_neighbour_to_show_the_slip() {
+    let plan = plan("ಹಳ್ಳಿ ದೂರ", Lang::Kn);
+    let at = |text: &str, start: f32| HeardWord { text: text.into(), start, end: start + 0.4 };
+    let mut heard = vec![ProbeResult { id: 0, text: "ಹಳ್ಳಿ ದೂರ".into(), words: vec![at("ಹಳ್ಳಿ", 0.0), at("ದೂರ", 2.0)] }];
+    for _round in 0..2 {
+        heard.extend(next_careful(&plan, &heard).into_iter().map(|p| {
+            let text = if p.span.unwrap().0 < 1.0 { "ಹಲ್ಲಿ" } else { "ದೂರ" };
+            ProbeResult { id: p.id, text: text.into(), words: vec![] }
+        }));
+    }
+    let w = &report(&plan, &heard).words[0];
+    assert_eq!((w.verdict, w.proof), (Verdict::Slip, Some(Proof::Alone)));
+}
+
+/// Real answers for a real person who said the line right. The m of the word before is in the cut of "eeri" (lake), so
+/// each listen to the word alone wrote "meeri". That is one mistake heard three times, and "meeri" is no known near word.
+#[test]
+fn a_sound_from_the_word_before_is_not_three_opinions() {
+    let line = "வண்டலூர் அருகேயுள்ள நல்லம்பாக்கம் ஏரி உடைந்தது";
+    let plan = plan(line, Lang::Ta);
+    let mut heard = vec![timed("வண்டலூர் அருகேயுள்ள நலம்பாக்கம் ஏரி உடைந்தது.")];
+    for (id, text) in [(1, "வண்டலூர் அருகேயுள்ள"), (3, "நலம்பாக்கம் ஏரி"), (4, "மீறி உடைந்தது"), (104, "மேரி"), (304, "மேரி"), (204, "மேரி.")] {
+        heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+    }
+    assert_eq!(report(&plan, &heard).words[3].verdict, Verdict::Unsure);
+}

@@ -50,8 +50,8 @@ export interface Call {
   said: string;
 }
 
-/** `forgive`: what a whole line hides. `trouble`: an answer to give in place of the right one. */
-export function sarvam({ forgive = {}, trouble = () => undefined }: { forgive?: Record<string, string>; trouble?: (call: Call, count: number) => Response | undefined } = {}) {
+/** `forgive`: what a listen of `from` words or more hides. `trouble`: an answer to give in place of the right one. */
+export function sarvam({ forgive = {}, from = 3, trouble = () => undefined }: { forgive?: Record<string, string>; from?: number; trouble?: (call: Call, count: number) => Response | undefined } = {}) {
   const calls: Call[] = [];
   const mock = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
     if (!String(url).endsWith("/speech-to-text")) return new Response("no such page", { status: 404 });
@@ -62,7 +62,7 @@ export function sarvam({ forgive = {}, trouble = () => undefined }: { forgive?: 
     calls.push(call);
     const bad = trouble(call, calls.length);
     if (bad) return bad;
-    if (words.length > 2) for (const w of words) w.text = forgive[w.text] ?? w.text;
+    if (words.length >= from) for (const w of words) w.text = forgive[w.text] ?? w.text;
     const answer = { request_id: "mock", transcript: words.map((w) => w.text).join(" "), language_code: form.language_code };
     return Response.json(form.timestamp_granularity === "word" ? { ...answer, words } : answer);
   };

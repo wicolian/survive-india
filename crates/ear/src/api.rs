@@ -112,6 +112,18 @@ pub enum Verdict {
     Missing,
 }
 
+/// What kind of proof a slip has.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Proof {
+    /// Only listens to the word cut out alone wrote the near word. In the sentence it
+    /// passes. A right word said fast can look the same: ask for the word once more,
+    /// alone, and blame nobody until then.
+    Alone,
+    /// The whole line, or a listen that holds a neighbour too, also wrote the near word.
+    Together,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Slip {
     pub kind: SlipKind,
@@ -141,6 +153,9 @@ pub struct WordReport {
     pub start: f32,
     pub end: f32,
     pub slip: Option<Slip>,
+    /// How strong the proof is. `Some` for each slip, `None` for every other verdict.
+    #[serde(default)]
+    pub proof: Option<Proof>,
     pub aksharas: Vec<AksharaReport>,
 }
 

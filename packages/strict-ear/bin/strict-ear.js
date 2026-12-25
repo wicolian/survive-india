@@ -49,6 +49,7 @@ async function main() {
   for (const w of report.words) {
     const heard = w.verdict === "slip" || w.verdict === "unsure" ? `  heard ${w.heard} (${w.heardRoman})` : "";
     console.log(`${MARK[w.verdict]} ${w.meant} (${w.meantRoman})${heard}${w.slip ? `  ${w.slip.kind}. ${w.slip.tip}` : ""}`);
+    if (w.proof === "alone") console.log("        only the word alone sounded like this. Say it once more, alone, to be sure.");
   }
   console.log(`\ntranscript of the whole line: ${report.heard}`);
   const { usage } = report;

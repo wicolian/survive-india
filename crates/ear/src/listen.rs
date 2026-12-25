@@ -134,9 +134,9 @@ fn about(i: u32, id: u32) -> bool {
     [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i, ALONE_TIGHT + i].contains(&id) || i > 0 && id == TWO_WORDS + i - 1
 }
 
-/// What all listens but the first gave for word `i`.
-fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<WordHeard> {
-    heard.iter().filter(|r| about(i, r.id)).filter_map(|r| hear_word(&word.meant, &r.text, plan.lang)).collect()
+/// What all listens but the first gave for word `i`, with their ids.
+fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(u32, WordHeard)> {
+    heard.iter().filter(|r| about(i, r.id)).filter_map(|r| Some((r.id, hear_word(&word.meant, &r.text, plan.lang)?))).collect()
 }
 
 /// The word that the speaker said in place of `word`, when it is a known near word.
@@ -160,8 +160,8 @@ fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[Prob
     })
 }
 
-fn in_doubt(found: &Found, cuts: &[WordHeard]) -> bool {
-    cuts.is_empty() || !cuts.iter().all(|c| c.with.same()) || found.listen.as_ref().is_some_and(|w| w.with.near())
+fn in_doubt(found: &Found, cuts: &[(u32, WordHeard)]) -> bool {
+    cuts.is_empty() || !cuts.iter().all(|(_, c)| c.with.same()) || found.listen.as_ref().is_some_and(|w| w.with.near())
 }
 
 /// Joins all answers into "meant against heard".
@@ -178,6 +178,9 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
     let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
     let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
     let Located { words: found, added } = locate(plan, whole);
+    let two = windows(plan, &found);
+    // A listen of round 1 can hold one word only, when there is a pause around it.
+    let beside = |id: u32| id < ALONE && id.checked_sub(TWO_WORDS).is_some_and(|w| two[w as usize] != found[w as usize].span);
     let mut reports = vec![];
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let i = i as u32;
@@ -185,7 +188,13 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         let asked = heard.iter().any(|r| about(i, r.id));
         let lost = cuts.is_empty() && lost.iter().any(|id| about(i, *id));
         let known = said_known(plan, i, word, f, heard);
-        reports.push(judge(word, f, &cuts, asked, lost, known.as_ref(), plan.lang));
+        let mut done = judge(word, f, &cuts, asked, lost, known.as_ref(), plan.lang);
+        if done.verdict == Verdict::Slip {
+            let others = cuts.iter().filter(|(id, _)| beside(*id)).map(|(_, l)| l).chain(&f.listen);
+            let shown = others.into_iter().any(|l| compare(&done.heard, &l.text, plan.lang).same());
+            done.proof = Some(if shown { Proof::Together } else { Proof::Alone });
+        }
+        reports.push(done);
     }
     Report {
         lang: plan.lang,
@@ -218,20 +227,24 @@ pub struct WordHeard {
     pub with: Comparison,
 }
 
-fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: bool, known: Option<&WordHeard>, lang: Lang) -> WordReport {
+fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool, lost: bool, known: Option<&WordHeard>, lang: Lang) -> WordReport {
     let whole = found.listen.as_ref();
     let same = |l: &&WordHeard| l.with.same();
     let near = |l: &&WordHeard| l.with.near();
-    let right = cuts.iter().filter(same).count();
+    let right = cuts.iter().map(|(_, l)| l).filter(same).count();
+    // The tight cut is the same sound as the first cut of the word alone. A sound that
+    // came in from the word before is in both. So it is no third opinion against the
+    // speaker. It counts only for a known near word, in `said_known`.
+    let votes = || cuts.iter().filter(|(id, _)| *id < ALONE_TIGHT).map(|(_, l)| l);
     // The near word that most listens wrote. The whole line has a vote here: it
     // hides slips, but it does not make them up.
-    let stories: Vec<&WordHeard> = cuts.iter().chain(whole).filter(near).collect();
+    let stories: Vec<&WordHeard> = votes().chain(whole).filter(near).collect();
     let agree = |a: &WordHeard| stories.iter().filter(|b| compare(&a.text, &b.text, lang).same()).count();
     let story = stories.iter().map(|s| (agree(s), *s)).reduce(|a, b| if b.0 > a.0 { b } else { a });
     let against = if group(&word.meant).len() <= SHORT { 1 } else { 0 };
     // Another word altogether: the whole line wrote it, and so did the listens.
     let other = whole.filter(|w| {
-        w.with.distance >= 0.5 && right == 0 && cuts.iter().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= 2
+        w.with.distance >= 0.5 && right == 0 && votes().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= 2
     });
     let (verdict, by) = match (whole, story) {
         _ if lost => (Verdict::Unsure, whole),
@@ -245,7 +258,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: 
         (_, None) if right > 0 => (Verdict::Ok, None),
         _ if right >= ENOUGH_RIGHT => (Verdict::Ok, None),
         (_, Some((_, s))) => (Verdict::Unsure, Some(s)),
-        _ => (Verdict::Unsure, cuts.first().or(whole)),
+        _ => (Verdict::Unsure, cuts.first().map(|(_, l)| l).or(whole)),
     };
     let slip = match (verdict, by) {
         (Verdict::Slip, Some(l)) => l.with.slip().map(|(kind, at)| Slip {
@@ -290,6 +303,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: 
         start,
         end,
         slip,
+        proof: None,
         aksharas,
     }
 }

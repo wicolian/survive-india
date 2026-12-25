@@ -4,8 +4,9 @@
     python3 replay.py --fill          first ask for the listens that a new plan needs and the store lacks (this costs money)
     python3 replay.py --wrong         also print the false alarms of the half that rules are tuned on
 
-Rules are tuned on one set of real people only: Kannada OpenSLR 79 (lab/human/answers/kn-IN.jsonl). The other sets of
-lab/human are clean tests, so this program does not open them. The split in two halves by speaker is a check against
+Rules are tuned on one set of real people only: Kannada OpenSLR 79 (lab/human/answers/kn-IN.jsonl). Tamil OpenSLR 65 was
+looked at too before that was the rule, so it is no clean test either: `--tamil` counts it. The other sets of lab/human are
+clean tests, so this program does not open them. The split in two halves by speaker is a check against
 rules that fit one voice. It is not a clean test: the totals of both halves were seen while the rules were made.
 """
 import argparse, concurrent.futures as cf, hashlib, json, os, sys
@@ -55,7 +56,8 @@ def count(name, rows):
     ws = [w for _, _, _, r in rows for w in r]
     lines = sum(any(w["verdict"] == "slip" for w in r) for _, _, _, r in rows)
     n = lambda v: sum(w["verdict"] == v for w in ws)
-    print(f"  {name:10} {len(rows):4} lines {len(ws):5} words | false alarms {n('slip'):3} = {100 * n('slip') / max(1, len(ws)):4.1f}% of words, "
+    kind = lambda k: sum(w["verdict"] == "slip" and w.get("proof") == k for w in ws)
+    print(f"  {name:10} {len(rows):4} lines {len(ws):5} words | false alarms {n('slip'):3} = {100 * n('slip') / max(1, len(ws)):4.1f}% of words ({kind('together')} together, {kind('alone')} alone), "
           f"{100 * lines / max(1, len(rows)):4.1f}% of lines | {sum(len(h) for _, _, h, _ in rows) / max(1, len(rows)):.1f} listens a line | unsure {100 * n('unsure') / max(1, len(ws)):4.1f}%  missing {100 * n('missing') / max(1, len(ws)):4.1f}%")
 
 
@@ -64,8 +66,9 @@ def main():
     ap.add_argument("--wrong", action="store_true")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--fill", action="store_true")
+    ap.add_argument("--tamil", action="store_true")
     o = ap.parse_args()
-    for lang in TUNED_ON:
+    for lang in TUNED_ON + ["ta-IN"] * o.tamil:
         if o.fill:
             del os.environ["BENCH_OFFLINE"]
         rows = list(people(lang))
@@ -78,7 +81,7 @@ def main():
                 for i, w in enumerate(r):
                     if w["verdict"] == "slip" and not out:
                         own = [h["text"] for h in heard if h["id"] in (i, i + 1, 101 + i, 201 + i, 301 + i) and h["id"]]
-                        print("   ", w["meant"], "->", w["heard"], w["slip"]["kind"], "| rival" if w["slip"]["rival"] else "|", " / ".join(own), "| line:", heard[0]["text"])
+                        print("   ", w["meant"], "->", w["heard"], w["slip"]["kind"], w.get("proof"), "| rival" if w["slip"]["rival"] else "|", " / ".join(own), "| line:", heard[0]["text"])
     # Planted slips of the bench whose listens are all in the cache.
     print("planted slips in computer voices, from the cache")
     for lang in measure.NAMES:
