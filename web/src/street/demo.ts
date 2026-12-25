@@ -52,6 +52,10 @@ const group = <T extends string>(title: string, items: readonly T[], first: T | 
 };
 
 const states: NpcState[] = ["idle", "listening", "talking", "happy", "annoyed", "confused", "leaving"];
+const cities = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
+const first = query.get("city") ?? "bengaluru";
+street.setScene(first);
+group("City", cities, first, (c) => street.setScene(c));
 group("Driver", states, "idle", (s) => { street.npc(s); talking = s === "talking"; });
 group("Heard", ["nothing", "lizard", "tooth", "rat", "banana", "stool", "milk", "spaceship"], "nothing", (k) => street.prop(k === "nothing" ? null : k));
 group("Meter", ["none", "250", "180", "120", "90"], "none", (n) => street.fare(n === "none" ? null : Number(n)));

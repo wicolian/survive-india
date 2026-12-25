@@ -19,12 +19,12 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     stage = null;
   };
 
-  const ready = openStage(canvas, opts, fail).then(async (s) => {
+  const ready = openStage(canvas, opts, fail, () => scene).then(async (s) => {
     if (gone) return s.dispose();
     stage = s;
     s.frame(cover);
     if (look !== "dusk") s.look(look);
-    if (scene) s.setScene(scene);
+    if (scene) s.setScene(scene); // it may have changed while the first one was built
     s.npc(npc, true);
     s.fare(fare);
     if (prop) s.prop(prop);

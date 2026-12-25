@@ -9,15 +9,15 @@ import {
   color, float, mix, normalWorld, normalGeometry, positionGeometry, positionLocal, saturate, smoothstep, step, texture, uniform, vec2, vec3,
   abs, dot, normalize, max, pow, uv,
 } from "three/tsl";
-import { Kit, dice, type V3 } from "./kit";
+import type { Person } from "./cities";
+import { Kit, dice, recolour, type V3 } from "./kit";
 import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
 import { ball, block, carve, egg, limb, meet, melt, sculpt } from "./sculpt";
 
 const SKIN = 0xb57549;
-const SKIN_DARK = 0x7d4629;
-const KHAKI = 0xc2a05c;
-const HAIR = 0x15100d;
+const KHAKI = 0xc2a05c, COLLAR = 0xb8964f, TROUSERS = 0x4d4436, LID = 0x94583a, BROW = 0x130d0a;
+const HAIR = 0x15100d, TACHE = 0x120d0a, TURBAN = 0xe07a1e;
 
 const SHOULDER_X = 0.172, SHOULDER_Y = 0.405;
 const UPPER = 0.235, FORE = 0.215;
@@ -63,6 +63,25 @@ function moustacheShape(x: number, y: number, z: number): number {
   let d = limb(ax, y, z, [0.008, -0.079, 0.186], [0.05, -0.091, 0.17], 0.0165, 0.0165);
   d = melt(d, limb(ax, y, z, [0.05, -0.091, 0.17], [0.086, -0.074, 0.142], 0.0155, 0.0055), 0.012);
   return d + 0.0014 * Math.sin(ax * 420 + y * 160);
+}
+
+/** A turban: long cloth, wound so that the folds meet over the brow. */
+function turbanShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x), front = Math.max(0, Math.min(1, z / 0.12));
+  let d = melt(egg(x, y - 0.115, z + 0.02, 0.2, 0.142, 0.212), egg(x, y - 0.2, z + 0.045, 0.135, 0.085, 0.15), 0.05);
+  d += 0.0046 * Math.sin((y + ax * 0.62 * (0.35 + 0.65 * front) - z * 0.12) * 92);
+  return Math.max(d, 0.052 + 0.3 * z + Math.max(0, 0.05 - ax * 0.7) * front - y);
+}
+
+function beardShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = egg(x, y + 0.095, z - 0.028, 0.133, 0.142, 0.138);
+  d = melt(d, egg(x, y + 0.2, z - 0.085, 0.07, 0.06, 0.06), 0.05);
+  d += 0.0022 * Math.sin(ax * 260 + y * 90 + z * 60);
+  const line = -0.1 + 0.16 * Math.max(0, Math.min(1, (0.135 - z) / 0.1)); // high at the ears, low under the lips
+  d = meet(d, y - line, 0.012);
+  d = Math.max(d, -0.012 - z);
+  return carve(d, egg(x, y + 0.112, z - 0.19, 0.074, 0.032, 0.1), 0.012); // the mouth stays free
 }
 
 function torsoShape(x: number, y: number, z: number): number {
@@ -174,6 +193,8 @@ export interface Driver {
   attend(p: THREE.Vector3 | null): void;
   update(t: number, dt: number, camera: THREE.Vector3, gripL: THREE.Vector3, gripR: THREE.Vector3): void;
   headAt(out: THREE.Vector3): THREE.Vector3;
+  /** Another man, same bones. */
+  dress(p: Person): void;
 }
 
 export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean): Driver {
@@ -192,12 +213,15 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
 
   // ---- face
   const uOpen = uniform(0), uSmile = uniform(0.2), uRound = uniform(0), uBlush = uniform(0);
+  const uSkin = uniform(new THREE.Color(SKIN)), uDark = uniform(new THREE.Color()), uShirt = uniform(new THREE.Color(KHAKI)), uSeam = uniform(new THREE.Color());
+  const uCloth = uniform(new THREE.Color()), uCheck = uniform(new THREE.Color());
+  const painted: THREE.BufferGeometry[] = []; // meshes that change colour with the man
   const face = new THREE.MeshStandardNodeMaterial();
   {
     const p: N = positionGeometry;
     const frontal: N = smoothstep(0.03, 0.08, p.z);
     const ax: N = abs(p.x);
-    const skin: N = color(SKIN), dark: N = color(SKIN_DARK);
+    const skin: N = uSkin, dark: N = uDark;
     const pores: N = texture(noise, vec2(p.x.add(p.z.mul(0.6)), p.y).mul(5)).b;
     let c: N = skin.mul(pores.mul(0.1).add(0.95));
     const blob = (x: number, y: number, r: number): N => smoothstep(r, r * 0.25, vec2(ax.sub(x), p.y.sub(y)).length()).mul(frontal);
@@ -241,12 +265,27 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   show(new THREE.Mesh(sculpt(headShape, [-0.23, -0.31, -0.21], [0.23, 0.23, 0.25], 0.0128), face), head);
 
   // ---- hair and moustache
-  {
-    const k = new Kit();
-    k.put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0142), { c: HAIR, r: 0.38 });
-    k.put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006), { c: 0x120d0a, r: 0.55 });
-    show(new THREE.Mesh(k.build(), mats.flesh), head);
-  }
+  const part = (k: Kit, parent: THREE.Object3D) => { const g = k.build(); painted.push(g); return show(new THREE.Mesh(g, mats.flesh), parent); };
+  const hair = part(new Kit().put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0142), { c: HAIR, r: 0.38 }), head);
+  const LIP = -0.084; // the moustache grows from here
+  const tache = part(new Kit().put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006).translate(0, -LIP, -0.17), { c: TACHE, r: 0.55 }), head);
+  tache.position.set(0, LIP, 0.17);
+  // made on the day that somebody needs them
+  let turban: THREE.Mesh | null = null, beard: THREE.Mesh | null = null, glasses: THREE.Mesh | null = null;
+  const wearTurban = () => {
+    turban = part(new Kit().put(sculpt(turbanShape, [-0.23, -0.05, -0.27], [0.23, 0.31, 0.23], 0.0135), { c: TURBAN, r: 0.82 }), head);
+    beard = part(new Kit().put(sculpt(beardShape, [-0.16, -0.29, -0.04], [0.16, 0.08, 0.2], 0.0115), { c: TACHE, r: 0.6 }), head);
+  };
+  const wearGlasses = () => {
+    const k = new Kit(), F = { c: 0x1d1511, r: 0.25 };
+    for (const s of [-1, 1]) {
+      k.put(new THREE.TorusGeometry(0.049, 0.0048, 8, 28), F, [s * 0.066, 0.006, 0.182], [0, s * 0.22, 0], [1.05, 0.92, 1]);
+      k.pipe([[s * 0.116, 0.014, 0.17], [s * 0.158, 0.02, 0.1], [s * 0.176, 0.024, 0.0]], 0.0038, F, 6);
+    }
+    k.pipe([[-0.019, 0.012, 0.192], [0, 0.019, 0.198], [0.019, 0.012, 0.192]], 0.0042, F, 6);
+    glasses = show(new THREE.Mesh(k.build(), mats.kit), head);
+    glasses.castShadow = false;
+  };
 
   // ---- eyes, lids, brows: three draw calls for eight parts
   const eyeMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.08 });
@@ -265,12 +304,13 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   }
   const EYE_R = 0.0405;
   const eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(EYE_R, 24, 18), eyeMat, 2);
-  const lidGeo = new Kit().put(new THREE.SphereGeometry(EYE_R + 0.0035, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), { c: 0x94583a, r: 0.55 })
+  const lidGeo = new Kit().put(new THREE.SphereGeometry(EYE_R + 0.0035, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), { c: LID, r: 0.55 })
     .put(new THREE.TorusGeometry(EYE_R + 0.0028, 0.0032, 6, 28), { c: 0x2a150d, r: 0.7 }, [0, 0, 0], [Math.PI / 2, 0, 0]).build();
   const lids = new THREE.InstancedMesh(lidGeo, mats.flesh, 4);
   const browGeo = new Kit().put(sculpt(
     (x, y, z) => limb(x, y + x * x * 5.5, z + x * x * 5, [-0.044, 0, 0], [0.044, 0, 0], 0.0105, 0.0105) + Math.max(0, Math.abs(x) - 0.03) * 0.25 + 0.001 * Math.sin(x * 500 + y * 200),
-    [-0.065, -0.035, -0.035], [0.065, 0.025, 0.02], 0.006), { c: 0x130d0a, r: 0.75 }).build();
+    [-0.065, -0.035, -0.035], [0.065, 0.025, 0.02], 0.006), { c: BROW, r: 0.75 }).build();
+  painted.push(lidGeo, browGeo);
   const brows = new THREE.InstancedMesh(browGeo, mats.flesh, 2);
   for (const o of [eyes, lids, brows]) show(o, head).castShadow = false;
 
@@ -281,34 +321,30 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const weave: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(3)).b;
     const soft: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(1.1)).r;
     const front: N = smoothstep(0.02, 0.05, p.z);
-    let c: N = color(KHAKI).mul(weave.mul(0.2).add(0.86)).mul(soft.mul(0.25).add(0.86));
+    let c: N = (uShirt as N).mul(weave.mul(0.2).add(0.86)).mul(soft.mul(0.25).add(0.86));
     const stitch = (d: N, w = 0.0022): N => smoothstep(w, w * 0.4, abs(d)).mul(front);
-    c = mix(c, color(0x7c6434), max(stitch(p.x.sub(0.017)), stitch(p.x.add(0.017))).mul(0.8)); // button strip
+    c = mix(c, uSeam as N, max(stitch(p.x.sub(0.017)), stitch(p.x.add(0.017))).mul(0.8)); // button strip
     const by: N = p.y.sub(0.02).div(0.082);
     const button: N = smoothstep(0.0068, 0.0052, vec2(p.x, by.fract().sub(0.5).mul(0.082)).length()).mul(front).mul(step(p.y, 0.37));
-    c = mix(c, color(0x5a4320), button);
+    c = mix(c, (uSeam as N).mul(0.6), button);
     // pocket with a pen in it
     const px: N = abs(p.x.sub(0.088)).sub(0.037), py: N = abs(p.y.sub(0.305)).sub(0.04);
-    c = mix(c, color(0x7c6434), stitch(max(px, py), 0.0026).mul(0.9));
+    c = mix(c, uSeam as N, stitch(max(px, py), 0.0026).mul(0.9));
     c = mix(c, color(0x1c3f9a), smoothstep(0.0055, 0.004, abs(p.x.sub(0.108))).mul(step(abs(p.y.sub(0.347)), 0.022)).mul(front));
     // open neck: vest, then skin
     const v: N = p.y.sub(0.385).mul(0.62).sub(abs(p.x));
     c = mix(c, color(0xe9e4d8), smoothstep(-0.001, 0.001, v).mul(front));
-    c = mix(c, color(SKIN), smoothstep(-0.001, 0.001, p.y.sub(0.425).sub(p.x.mul(p.x).mul(9))).mul(smoothstep(-0.001, 0.001, v)).mul(front));
+    c = mix(c, uSkin as N, smoothstep(-0.001, 0.001, p.y.sub(0.425).sub(p.x.mul(p.x).mul(9))).mul(smoothstep(-0.001, 0.001, v)).mul(front));
     shirt.colorNode = c;
     shirt.roughnessNode = float(0.86);
     mats.soften(shirt, c);
   }
   const torso = show(new THREE.Mesh(sculpt(torsoShape, [-0.27, -0.1, -0.18], [0.27, 0.57, 0.22], 0.02), shirt), chest);
+  part(new Kit().put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0098), { c: COLLAR, r: 0.85 }), chest);
+  const towel = show(new THREE.Mesh(towelShape(), towelMaterial(noise, mats, uCloth, uCheck)), chest);
   {
     const k = new Kit();
-    k.put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0098), { c: 0xb8964f, r: 0.85 });
-    show(new THREE.Mesh(k.build(), mats.flesh), chest);
-    show(new THREE.Mesh(towelShape(), towelMaterial(noise, mats)), chest);
-  }
-  {
-    const k = new Kit();
-    k.put(sculpt(legsShape, [-0.21, -0.28, -0.12], [0.21, 0.12, 0.42], 0.021), { c: 0x4d4436, r: 0.9 });
+    k.put(sculpt(legsShape, [-0.21, -0.28, -0.12], [0.21, 0.12, 0.42], 0.021), { c: TROUSERS, r: 0.9 });
     for (const s of [-1, 1]) {
       k.bar([s * 0.1, -0.24, 0.32], [s * 0.1, -0.315, 0.315], 0.032, { c: SKIN, r: 0.6 }, 10);
       k.put(new THREE.CapsuleGeometry(0.036, 0.09, 4, 12), { c: SKIN, r: 0.6 }, [s * 0.105, -0.325, 0.365], [Math.PI / 2, 0, 0], [1.1, 1, 0.75]);
@@ -316,7 +352,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       k.put(new THREE.CapsuleGeometry(0.046, 0.115, 3, 14), { c: 0x2b1a10, r: 0.7 }, [s * 0.105, -0.357, 0.36], [Math.PI / 2, 0, 0], [1.05, 1.1, 0.32]);
       k.ring(0.042, 0.007, [s * 0.105, -0.338, 0.39], { c: 0x3b2413, r: 0.5 }, [0, 0, 0], 14);
     }
-    show(new THREE.Mesh(k.build(), mats.flesh), root);
+    part(k, root);
   }
 
   // ---- arms
@@ -341,8 +377,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   mirrorX(mirrored);
   const rightKit = new Kit().put(mirrored, { c: SKIN, r: 0.58 });
   for (const y of [-0.03, -0.036, -0.042]) rightKit.ring(0.0285, 0.0032, [0, y, 0], { c: y === -0.036 ? 0xf2c230 : 0xc21f1f, r: 0.8 }, [Math.PI / 2, 0, 0], 16);
-  const handL = show(new THREE.Mesh(leftKit.build(), mats.flesh), root);
-  const handR = show(new THREE.Mesh(rightKit.build(), mats.flesh), root);
+  const handL = part(leftKit, root), handR = part(rightKit, root);
+  painted.push(upperGeo, foreGeo);
 
   // ---------------------------------------------------------------- life
   const n = KEYS.length;
@@ -526,6 +562,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     uRound.value = Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55;
     uSmile.value = now[at.smile]! * (1 - voice * 0.45);
     uBlush.value = Math.max(0, now[at.smile]!);
+    if (beard) beard.position.y = -0.018 * uOpen.value;
 
     // ---- arms
     headM.compose(head.position, q1.identity(), one).premultiply(neck.matrix).premultiply(chestM);
@@ -564,6 +601,23 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     mouth(l) { level = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; },
     attend(p) { interest = p; interestFrom = clock; },
     headAt(out) { return head.getWorldPosition(out); },
+    dress(p) {
+      const shade = (c: number, by: number) => new THREE.Color(c).multiplyScalar(by).getHex();
+      uSkin.value.set(p.skin);
+      uDark.value.set(p.skin).multiply(new THREE.Color().setRGB(0.42, 0.32, 0.27));
+      uShirt.value.set(p.shirt);
+      uSeam.value.set(shade(p.shirt, 0.4));
+      towel.visible = p.towel !== undefined;
+      if (p.towel) { uCloth.value.set(p.towel[0]); uCheck.value.set(p.towel[1]); }
+      if (p.turban !== undefined && !turban) wearTurban();
+      if (p.glasses && !glasses) wearGlasses();
+      hair.visible = p.turban === undefined;
+      if (turban && beard) turban.visible = beard.visible = p.turban !== undefined;
+      if (glasses) glasses.visible = p.glasses === true;
+      tache.scale.setScalar(p.tacheSize ?? 1);
+      const pairs = [[SKIN, p.skin], [KHAKI, p.shirt], [COLLAR, shade(p.shirt, 0.88)], [TROUSERS, p.trousers ?? TROUSERS], [LID, shade(p.skin, 0.66)], [BROW, p.hair === HAIR ? BROW : p.tache], [HAIR, p.hair], [TACHE, p.tache], [TURBAN, p.turban ?? TURBAN]] as const;
+      for (const g of painted) recolour(g, pairs);
+    },
   };
 }
 
@@ -618,14 +672,14 @@ function towelShape(): THREE.BufferGeometry {
   return g;
 }
 
-function towelMaterial(noise: THREE.Texture, mats: Materials): THREE.Material {
+function towelMaterial(noise: THREE.Texture, mats: Materials, cloth: N, check: N): THREE.Material {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.95 });
   const uvN: N = uv();
   const line = (a: N, s: number): N => smoothstep(0.36, 0.42, abs(a.mul(s).fract().sub(0.5)));
   const checks: N = line(uvN.x, 48).add(line(uvN.y, 48)).mul(0.5);
   const weave: N = texture(noise, uvN.mul(9)).b;
-  let c: N = mix(color(0xf0e6d6), color(0xb41f24), checks);
-  c = mix(c, color(0x9a1519), step(0.043, abs(uvN.x)));
+  let c: N = mix(cloth, check, checks);
+  c = mix(c, check.mul(0.7), step(0.043, abs(uvN.x)));
   c = c.mul(weave.mul(0.3).add(0.82));
   m.colorNode = c;
   mats.soften(m, c);

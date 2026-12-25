@@ -7,6 +7,8 @@ type Loop = keyof typeof LOOPS;
 const SHOTS = {
   pop: 0.55, away: 0.35, tick: 0.3, horn1: 0.13, horn2: 0.1, bell: 0.14, metro: 0.2, bus: 0.18, rev: 0.4, arrive: 0.36, win: 0.5,
   lizard: 0.5, tooth: 0.45, rat: 0.45, banana: 0.45, stool: 0.5, milk: 0.5, what: 0.45,
+  tram: 0.16, carrev: 0.4, cararrive: 0.36,
+  cat: 0.45, tiger: 0.45, cow: 0.45, peacock: 0.38, ghost: 0.42, car: 0.35, splash: 0.45, leaf: 0.45, radio: 0.4, crack: 0.45, clink: 0.42, paper: 0.45,
 } as const;
 export type Shot = keyof typeof SHOTS;
 export const PROP_SOUND: Record<PropKind, Shot> = { lizard: "lizard", tooth: "tooth", rat: "rat", banana: "banana", stool: "stool", milk: "milk", "?": "what" };
@@ -15,6 +17,8 @@ export interface Sound {
   on(v: boolean): void;
   play(name: Shot, delay?: number, pan?: number, rate?: number): void;
   look(l: StreetLook): void;
+  /** Some cities have their own sound in the distance: the tram bell of Kolkata. */
+  city(id: string): void;
   /** 0 when the auto is away, 1 when it stands here, more when he opens the throttle. */
   engine(level: number, pitch: number): void;
   /** The street goes quieter while he listens or talks. */
@@ -24,10 +28,26 @@ export interface Sound {
   dispose(): void;
 }
 
+/** A clip that runs in a circle: its last part fades into its first part, so the ear finds no seam. */
+function ring(ctx: AudioContext, b: AudioBuffer): AudioBuffer {
+  const edge = Math.round(0.06 * b.sampleRate), fade = Math.round(Math.min(0.35, b.duration * 0.15) * b.sampleRate); // `edge`: the silence that mp3 adds
+  const n = b.length - 2 * edge - fade;
+  const out = ctx.createBuffer(b.numberOfChannels, n, b.sampleRate);
+  for (let ch = 0; ch < b.numberOfChannels; ch++) {
+    const from = b.getChannelData(ch), to = out.getChannelData(ch);
+    to.set(from.subarray(edge, edge + n));
+    for (let i = 0; i < fade; i++) {
+      const u = (i / fade) * (Math.PI / 2);
+      to[i] = to[i]! * Math.sin(u) + from[edge + n + i]! * Math.cos(u);
+    }
+  }
+  return out;
+}
+
 export function makeSound(): Sound {
   const base = `${import.meta.env.BASE_URL}street/sfx/`;
   let ctx: AudioContext | null = null, master: GainNode, bed: GainNode;
-  let wanted = false, held = false, rain = 0, ducked = false;
+  let wanted = false, held = false, rain = 0, ducked = false, tram = false;
   const buffers = new Map<string, Promise<AudioBuffer | null>>();
   const loops = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
   let nextLife = 5;
@@ -47,11 +67,8 @@ export function makeSound(): Sound {
     const b = await load(name);
     if (!b || !ctx || loops.has(name)) return;
     const src = ctx.createBufferSource(), gain = ctx.createGain();
-    src.buffer = b;
+    src.buffer = ring(ctx, b);
     src.loop = true;
-    // skip the soft edges that mp3 adds, so the loop has no gap
-    src.loopStart = 0.06;
-    src.loopEnd = Math.max(0.5, b.duration - 0.06);
     gain.gain.value = 0;
     src.connect(gain).connect(bed);
     src.start();
@@ -98,6 +115,7 @@ export function makeSound(): Sound {
     on(v) { wanted = v; if (v) open(); apply(); },
     play,
     look(l) { rain = l === "night" ? 0.3 : 0; const r = loops.get("rain"); if (r) glide(r.gain.gain, rain, 1.5); else if (rain && ctx) void startLoop("rain"); },
+    city(id) { tram = id === "kolkata"; },
     engine(level, pitch) {
       const l = loops.get("auto");
       if (!l || !ctx) return;
@@ -111,7 +129,7 @@ export function makeSound(): Sound {
       if (rain && !loops.has("rain")) void startLoop("rain");
       if ((nextLife -= dt) > 0) return;
       nextLife = 5 + Math.random() * 9;
-      const pick = (["horn1", "horn2", "bell", "bus", "horn2"] as const)[Math.floor(Math.random() * 5)]!;
+      const pick = (["horn1", "horn2", "bell", "bus", tram ? "tram" : "horn2"] as const)[Math.floor(Math.random() * 5)]!;
       if (!ducked) play(pick, 0, Math.random() * 1.6 - 0.8, 0.94 + Math.random() * 0.12);
     },
     dispose() { wanted = false; for (const l of loops.values()) l.src.stop(); void ctx?.close(); ctx = null; },

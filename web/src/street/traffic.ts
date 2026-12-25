@@ -1,13 +1,16 @@
 // What moves behind the driver: a bus, cars, scooters, other autos, the metro, people on foot.
 // Each kind is one instanced mesh. Nothing is allocated while it runs.
 import * as THREE from "three/webgpu";
-import { Kit, dice, type Look, type V3 } from "./kit";
+import type { City } from "./cities";
+import { Kit, dice, recolour, type Look, type V3 } from "./kit";
 import { figure, type Halos } from "./corner";
 import { FAR_KERB, KERB, PAVE } from "./layout";
 import type { Materials } from "./materials";
-import { letter, paintSigns } from "./signs";
+import { letter, makeSigns } from "./signs";
 
 const TYRE: Look = { c: 0x121110, r: 0.9 };
+// stand-ins: `dress` paints them in the colours of the city
+const AUTO_LOW = 0x0b5d34, AUTO_HIGH = 0xf0b010, BUS_LOW = 0x1f62c4, BUS_HIGH = 0xf2f4f6;
 const GLASS: Look = { c: 0x1c2836, r: 0.1, m: 0.2 };
 const HEAD: Look = { c: 0xfff0cc, r: 0.3, g: 3.5 };
 const TAIL: Look = { c: 0xff2010, r: 0.3, g: 2.6 };
@@ -65,7 +68,7 @@ function rider(): THREE.BufferGeometry {
 }
 
 function autoFar(): THREE.BufferGeometry {
-  const k = new Kit(), Y: Look = { c: 0xf0b010, r: 0.5 }, G: Look = { c: 0x0b5d34, r: 0.35 };
+  const k = new Kit(), Y: Look = { c: AUTO_HIGH, r: 0.5 }, G: Look = { c: AUTO_LOW, r: 0.35 };
   k.soft([1.2, 0.42, 1.0], [0, 0.48, -0.75], G, undefined, 0.1, 3);
   k.soft([1.2, 0.22, 1.0], [0, 0.8, -0.75], Y, undefined, 0.08, 3);
   k.soft([1.14, 0.5, 0.36], [0, 0.5, 0.72], G, undefined, 0.14, 3);
@@ -88,7 +91,7 @@ function autoFar(): THREE.BufferGeometry {
 }
 
 function bus(): THREE.BufferGeometry {
-  const k = new Kit(), W: Look = { c: 0xf2f4f6, r: 0.35 }, B: Look = { c: 0x1f62c4, r: 0.35 };
+  const k = new Kit(), W: Look = { c: BUS_HIGH, r: 0.35 }, B: Look = { c: BUS_LOW, r: 0.35 };
   k.soft([2.3, 1.1, 9], [0, 0.98, 0], B, undefined, 0.16, 3);
   k.soft([2.3, 1.5, 9], [0, 2.1, 0], W, undefined, 0.18, 3);
   k.soft([2.32, 0.1, 9.02], [0, 1.5, 0], { c: 0xffffff, r: 0.4 }, undefined, 0.03);
@@ -128,6 +131,9 @@ export interface Traffic {
   group: THREE.Group;
   /** 1: everything. 0: an empty road, people stay. */
   level(v: number): void;
+  dress(city: City): void;
+  /** Called when a train starts to pass. */
+  onTrain: (() => void) | null;
   update(t: number, dt: number): void;
 }
 
@@ -147,10 +153,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
   const riders = inst(rider(), 5);
   const autos = inst(autoFar(), 2);
   const coach = inst(bus(), 1);
-  const led = paintSigns([0, Math.PI].map((r) => ({
-    w: 1.6, h: 0.26, at: [0, 2.63, r ? -4.56 : 4.56] as V3, rot: [0, r, 0] as V3, glow: 1,
-    draw: (c: CanvasRenderingContext2D, w: number, h: number) => { c.fillStyle = "#120a04"; c.fillRect(0, 0, w, h); letter(c, "ಮೆಜೆಸ್ಟಿಕ್  MAJESTIC", w / 2, h * 0.56, w * 0.92, h * 0.72, "#ffa21f"); },
-  })), () => 220);
+  const led = makeSigns(512, 128, () => 220);
   group.add(led.mesh);
 
   const mk = (mesh: THREE.InstancedMesh, i: number, lane: 0 | 1, at: number, lights: number, wide: number, h: number, long: number, dx = 0): Mover => ({ mesh, i, lane, at, dx, lights, wide, h, long, phase: rnd() * 6 });
@@ -175,7 +178,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YXZ"), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), gone = new THREE.Vector3(0, 0, 0);
   const front = new THREE.Color(0xfff0d0), back = new THREE.Color(0xff2a14);
-  let amount = 1, dist0 = 24, dist1 = 30, flow0 = 1, flow1 = 1;
+  let rails = true, amount = 1, dist0 = 24, dist1 = 30, flow0 = 1, flow1 = 1;
   const all = [cars, scooters, riders, autos, coach];
 
   const update = (t: number, dt: number) => {
@@ -207,7 +210,9 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
 
     const mz = ((t * 15 + 60) % 420) - 130;
     metro.position.set(-26, 5.68, -mz);
-    metro.visible = mz > -110 && mz < 130;
+    const seen = rails && mz > -110 && mz < 130;
+    if (seen && !metro.visible) traffic.onTrain?.();
+    metro.visible = seen;
 
     for (const w of walkers) {
       w.z += w.v * dt;
@@ -220,9 +225,22 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
     }
     men.instanceMatrix.needsUpdate = women.instanceMatrix.needsUpdate = true;
   };
-  return {
+  const traffic: Traffic = {
     group,
+    onTrain: null,
+    dress(city) {
+      city.cars.forEach((c, i) => cars.setColorAt(i, new THREE.Color(c)));
+      cars.instanceColor!.needsUpdate = true;
+      recolour(autos.geometry, [[AUTO_LOW, city.autos[0]], [AUTO_HIGH, city.autos[1]]]);
+      recolour(coach.geometry, [[BUS_LOW, city.bus[0]], [BUS_HIGH, city.bus[1]]]);
+      led.paint([0, Math.PI].map((r) => ({
+        w: 1.6, h: 0.26, at: [0, 2.63, r ? -4.56 : 4.56] as V3, rot: [0, r, 0] as V3, glow: 1,
+        draw: (c: CanvasRenderingContext2D, w: number, h: number) => { c.fillStyle = "#120a04"; c.fillRect(0, 0, w, h); letter(c, city.to.join("  "), w / 2, h * 0.56, w * 0.92, h * 0.72, "#ffa21f"); },
+      })));
+      rails = city.landmark === "metro";
+    },
     level(v) { amount = v; for (const a of all) a.visible = v > 0.5; led.mesh.visible = v > 0.5; },
     update,
   };
+  return traffic;
 }

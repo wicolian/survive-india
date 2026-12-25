@@ -252,6 +252,20 @@ function round(size: V3, r: number, seg: number): Raw {
   return { p, n, i };
 }
 
+/** Change some colours of a built mesh. The pairs are [colour it was built with, new colour]. */
+export function recolour(g: THREE.BufferGeometry, pairs: readonly (readonly [number, number])[]): void {
+  const a = g.getAttribute("color") as THREE.BufferAttribute, now = a.array as Float32Array;
+  const first = (g.userData.first ??= now.slice()) as Float32Array;
+  const c = new THREE.Color();
+  for (const [from, to] of pairs) {
+    c.set(from);
+    const r = Math.fround(c.r), gr = Math.fround(c.g), b = Math.fround(c.b);
+    c.set(to);
+    for (let i = 0; i < first.length; i += 3) if (first[i] === r && first[i + 1] === gr && first[i + 2] === b) { now[i] = c.r; now[i + 1] = c.g; now[i + 2] = c.b; }
+  }
+  a.needsUpdate = true;
+}
+
 /** A small, repeatable random source. The street looks the same on every visit. */
 export function dice(seed: number): () => number {
   let a = seed >>> 0;

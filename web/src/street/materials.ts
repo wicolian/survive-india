@@ -6,6 +6,7 @@ import {
   screenUV,
 } from "three/tsl";
 import { dice } from "./kit";
+import type { Livery } from "./cities";
 import { SUN } from "./layout";
 
 // TSL nodes are chained freely here. Their generic types add noise and no safety.
@@ -14,7 +15,7 @@ export type N = any;
 
 export type Mood = "dusk" | "day" | "night";
 
-interface MoodValues {
+export interface MoodValues {
   top: number; mid: number; low: number; sun: number; cloud: number;
   sunPower: number; key: number; keyPower: number; rimPower: number;
   hemiSky: number; hemiGround: number; hemiPower: number;
@@ -56,11 +57,27 @@ const U = {
   rim: uniform(new THREE.Color()),
   /** Where the auto is on the road: x, z and heading. The ground darkens under it. */
   auto: uniform(new THREE.Vector3()),
+  /** Paint of the auto or the taxi. */
+  paintLow: uniform(new THREE.Color()),
+  paintHigh: uniform(new THREE.Color()),
+  paintLine: uniform(new THREE.Color()),
+  paintLine2: uniform(new THREE.Color()),
+  hood: uniform(new THREE.Color()),
+  seam: uniform(new THREE.Color()),
 };
 export const shared = U;
 
-export function applyMood(m: Mood): MoodValues {
-  const v = MOODS[m];
+export function applyLivery(l: Livery): void {
+  U.paintLow.value.set(l.low);
+  U.paintHigh.value.set(l.high);
+  U.paintLine.value.set(l.line);
+  U.paintLine2.value.set(l.line2);
+  U.hood.value.set(l.hood);
+  U.seam.value.set(l.seam);
+}
+
+export function applyMood(m: Mood, own?: Partial<MoodValues>): MoodValues {
+  const v = m === "dusk" ? { ...MOODS.dusk, ...own } : MOODS[m];
   U.lamps.value = v.lamps;
   U.glow.value = v.glow;
   U.fog.value = v.fog;
@@ -196,13 +213,13 @@ export function makeMaterials(noise: THREE.Texture) {
   const flesh = kitLike({ soft: true });
   soften(flesh, col, col.mul(surf.z).mul(U.glow));
 
-  // ---- auto paint: green below, yellow above, a cream line between. The line is drawn per pixel, so it stays sharp.
+  // ---- auto paint: one colour below, one above, a line between. The line is drawn per pixel, so it stays sharp.
   const paint = new THREE.MeshStandardNodeMaterial();
   {
     const y: N = positionLocal.y;
     const wave: N = positionLocal.z.mul(0.06);
     const line: N = y.add(wave);
-    const green: N = color(0x0b5d34), yellow: N = color(0xf5b400), cream: N = color(0xfff1cf), red: N = color(0xb3261e);
+    const green: N = U.paintLow, yellow: N = U.paintHigh, cream: N = U.paintLine, red: N = U.paintLine2;
     const n: N = texture(noise, vec2(positionLocal.x.add(positionLocal.z), y).mul(0.8));
     let c: N = mix(green, yellow, smoothstep(0.738, 0.742, line));
     c = mix(c, cream, smoothstep(0.698, 0.702, line).mul(float(1).sub(smoothstep(0.738, 0.742, line))));
@@ -224,7 +241,7 @@ export function makeMaterials(noise: THREE.Texture) {
     const n: N = texture(noise, vec2(positionLocal.x, positionLocal.z.add(positionLocal.y)).mul(0.9));
     const seam: N = abs(fract(positionLocal.z.mul(2.1).add(0.13)).sub(0.5));
     const stitch: N = smoothstep(0.012, 0.03, seam);
-    const outside: N = mix(color(0xb87d00), color(0xf7bd12), stitch).mul(mix(float(0.86), float(1.06), n.g));
+    const outside: N = mix(U.seam as N, U.hood as N, stitch).mul(mix(float(0.86), float(1.06), n.g));
     const inside: N = color(0x2b2622);
     const out: N = smoothstep(-0.1, 0.1, faceDirection);
     hood.colorNode = mix(inside, outside, out);

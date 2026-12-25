@@ -1,10 +1,12 @@
 // The auto rickshaw. It points to +Z. The driver's side door is open towards +X, where the player stands.
 import * as THREE from "three/webgpu";
-import { Kit, dice, type V3 } from "./kit";
-import type { Materials } from "./materials";
+import type { City } from "./cities";
+import { Kit, dice, recolour, type V3 } from "./kit";
+import { applyLivery, type Materials } from "./materials";
 import { block, carve, egg, meet, melt, sculpt } from "./sculpt";
-import { board, letter, paintSigns, type Sign } from "./signs";
+import { board, letter, makeSigns, type Sign } from "./signs";
 
+const SEAT = 0x7d1f1b, PIPING = 0x3c0d0b;
 const BLACK = { c: 0x14110f, r: 0.55 };
 const RUBBER = { c: 0x15130f, r: 0.9 };
 const CHROME = { c: 0xd8dadd, r: 0.16, m: 1 };
@@ -22,6 +24,8 @@ export interface Auto {
   gripRight: THREE.Vector3;
   gripLeft: THREE.Vector3;
   spin(angle: number, steer: number): void;
+  /** Paint, boards and seat of this city. */
+  dress(city: City): void;
 }
 
 export interface Meter {
@@ -109,9 +113,9 @@ function bodyKit(): THREE.BufferGeometry {
   for (const s of [-1, 1]) k.soft([0.035, 0.035, 0.86], [s * 0.6, 0.29, 0.1], CHROME, undefined, 0.015);
   k.box([0.9, 0.12, 1.5], [0, 0.22, -0.1], { c: 0x0b0a09, r: 0.95 });
   // passenger seat
-  k.soft([1.06, 0.13, 0.42], [0, 0.66, -0.42], { c: 0x7d1f1b, r: 0.42 }, undefined, 0.05, 4);
-  k.soft([1.06, 0.5, 0.12], [0, 0.95, -0.62], { c: 0x7d1f1b, r: 0.42 }, [-0.14, 0, 0], 0.05, 4);
-  for (let i = -2; i <= 2; i++) k.soft([0.012, 0.44, 0.02], [i * 0.2, 0.96, -0.553], { c: 0x3c0d0b, r: 0.6 }, [-0.14, 0, 0], 0.005);
+  k.soft([1.06, 0.13, 0.42], [0, 0.66, -0.42], { c: SEAT, r: 0.42 }, undefined, 0.05, 4);
+  k.soft([1.06, 0.5, 0.12], [0, 0.95, -0.62], { c: SEAT, r: 0.42 }, [-0.14, 0, 0], 0.05, 4);
+  for (let i = -2; i <= 2; i++) k.soft([0.012, 0.44, 0.02], [i * 0.2, 0.96, -0.553], { c: PIPING, r: 0.6 }, [-0.14, 0, 0], 0.005);
   // driver's seat
   k.soft([0.62, 0.1, 0.36], [0.16, 0.585, 0.06], { c: 0x1c1917, r: 0.45 }, undefined, 0.04, 4);
   k.pipe([[-0.14, 0.6, 0.235], [0.16, 0.61, 0.245], [0.46, 0.6, 0.235]], 0.009, { c: 0xc4342a, r: 0.4 });
@@ -191,19 +195,21 @@ function charmKit(): THREE.BufferGeometry {
   return k.build();
 }
 
-function decals(): Sign[] {
+function decals(city: City): Sign[] {
+  const [top, low, ink] = city.vehicle.board;
+  const dark = new THREE.Color(city.vehicle.high).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
   const side = (x: number, rotY: number): Sign => ({
     w: 0.46, h: 0.2, at: [x, 0.84, -0.84], rot: [0, rotY, 0], glow: 0.04,
-    draw: (c, w, h) => letter(c, "ಕನ್ನಡ ಕಲಿಯಿರಿ", w / 2, h * 0.42, w * 0.94, h * 0.5, "#b3261e", { edge: "#fff4d6" }),
+    draw: (c, w, h) => letter(c, city.side, w / 2, h * 0.42, w * 0.94, h * 0.5, dark ? "#ffd23f" : "#b3261e", { edge: dark ? "#15110d" : "#fff4d6" }),
   });
   return [
     {
       w: 0.92, h: 0.15, at: [0, 1.905, 0.523], rot: [-0.1, 0, 0], glow: 0.3,
-      draw: (c, w, h) => { board(c, w, h, ["#0d5a35", "#063a22"], "#f5b400", 0.4); letter(c, "ನಮ್ಮ ಬೆಂಗಳೂರು", w / 2, h * 0.56, w * 0.8, h * 0.66, "#ffd23f"); },
+      draw: (c, w, h) => { board(c, w, h, [top, low], ink, 0.4); letter(c, city.board, w / 2, h * 0.56, w * 0.8, h * 0.66, ink); },
     },
     {
       w: 0.32, h: 0.085, at: [0, 0.49, 1.19], rot: [-0.06, 0, 0], glow: 0.08,
-      draw: (c, w, h) => { board(c, w, h, "#f7c600", "#111", 0.3); letter(c, "KA 00 AA 2026", w / 2, h * 0.55, w * 0.86, h * 0.56, "#141414"); },
+      draw: (c, w, h) => { board(c, w, h, "#f7c600", "#111", 0.3); letter(c, city.plate, w / 2, h * 0.55, w * 0.86, h * 0.56, "#141414"); },
     },
     side(0.668, Math.PI / 2),
     side(-0.668, -Math.PI / 2),
@@ -293,7 +299,8 @@ export function makeAuto(mats: Materials): Auto {
   const tub = sculpt(tubShape, [-0.74, 0.1, -1.22], [0.74, 1.0, -0.14], 0.041);
   body.add(cast(new THREE.Mesh(join(nose, tub), mats.paint)));
   body.add(cast(new THREE.Mesh(hoodShape(), mats.hood)));
-  body.add(cast(new THREE.Mesh(bodyKit(), mats.kit)));
+  const fittings = cast(new THREE.Mesh(bodyKit(), mats.kit));
+  body.add(fittings);
 
   const wheels = new THREE.InstancedMesh(wheelShape(), mats.kit, 3);
   cast(wheels);
@@ -313,7 +320,7 @@ export function makeAuto(mats: Materials): Auto {
   glass.renderOrder = 4;
   body.add(glass);
 
-  const signs = paintSigns(decals(), (s) => (s.w > 0.8 ? 900 : 1000));
+  const signs = makeSigns(1024, 512, (s) => (s.w > 0.8 ? 900 : 1000));
   signs.mesh.renderOrder = 1;
   body.add(signs.mesh);
 
@@ -342,6 +349,12 @@ export function makeAuto(mats: Materials): Auto {
 
   return {
     root, body, wheels, front, charm, meter, spin,
+    dress(city) {
+      applyLivery(city.vehicle);
+      signs.paint(decals(city));
+      const seat = new THREE.Color(city.vehicle.seat);
+      recolour(fittings.geometry, [[SEAT, city.vehicle.seat], [PIPING, seat.multiplyScalar(0.4).getHex()]]);
+    },
     gripRight: new THREE.Vector3(-0.31, 1.0, 0.38),
     gripLeft: new THREE.Vector3(0.31, 1.0, 0.38),
   };

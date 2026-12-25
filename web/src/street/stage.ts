@@ -2,6 +2,7 @@
 import * as THREE from "three/webgpu";
 import type { NpcState, StreetLook, StreetOptions } from "./api";
 import { makeAuto } from "./auto";
+import { cityOf, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
@@ -34,12 +35,13 @@ export interface Stage {
 const AZ = 0.72; // the camera stands on the pavement, a little in front of the auto
 const FOV = 38;
 
-export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, fail: (why: unknown) => void): Promise<Stage> {
+export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, fail: (why: unknown) => void, wanted: () => string): Promise<Stage> {
   const t0 = performance.now(), marks: string[] = [];
   const mark = (what: string) => { if (opts.lab) marks.push(`${what} ${Math.round(performance.now() - t0)}`); };
   const calm = opts.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: opts.lab?.smooth ?? true, forceWebGL: opts.backend === "webgl", powerPreference: "high-performance" });
-  await Promise.all([renderer.init(), loadSignFont()]);
+  await Promise.all([renderer.init(), loadSignFont(cityOf(wanted()).script)]);
+  let city = cityOf(wanted());
   mark("device");
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -93,11 +95,23 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     { x: STALL[0] + 1.2, z: STALL[2], c: 0xffb765, power: 1.3, size: 1.9 },
   ], facades);
   const corner = makeCorner(mats);
-  mark("corner");
   scene.add(corner.group);
+  const [show] = await Promise.all([corner.dress(city, breath), loadSignFont(city.script)]);
+  mark("corner");
   await breath();
   const traffic = makeTraffic(mats, corner.halos);
+  const sound = makeSound();
+  traffic.onTrain = () => sound.play("metro", 0, -0.35);
   scene.add(traffic.group);
+  const dress = (c: City, showCorner: () => void) => {
+    city = c;
+    showCorner();
+    auto.dress(c);
+    traffic.dress(c);
+    driver.dress(c.driver);
+    sound.city(c.id);
+  };
+  dress(city, show);
   scene.add(ground.mesh);
 
   const props = makeProps(mats, [1.13, PAVE, 0.3], 0.66, calm);
@@ -106,18 +120,18 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const rain = makeRain(320);
   const petals = makePetals(80);
   scene.add(rain, petals.mesh);
-  const sound = makeSound();
   mark("traffic, props");
 
   await breath();
   const pmrem = new THREE.PMREMGenerator(renderer);
   let env: THREE.RenderTarget | null = null, frames = 0;
-  let mood = MOODS.dusk;
+  let mood = MOODS.dusk, lookNow: StreetLook = "dusk", light = 1, lightTo = 1, atDark: (() => void) | null = null;
   const setLook = (name: StreetLook) => {
-    const v = (mood = applyMood(name));
+    lookNow = name;
+    const v = (mood = applyMood(name, city.dusk));
     rain.visible = name === "night";
     sound.look(name);
-    renderer.toneMappingExposure = v.exposure;
+    renderer.toneMappingExposure = v.exposure * light;
     key.color.set(v.key);
     key.intensity = v.keyPower * 9;
     hemi.color.set(v.hemiSky);
@@ -260,6 +274,24 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     } else if (trip === "here") driver.setState(s);
   };
 
+  // ---- another city: built in the background, then the light goes down for a moment and it is there
+  let turn = 0;
+  const setScene = (id: string) => {
+    const next = cityOf(id), mine = ++turn;
+    if (next === city) { atDark = null; lightTo = 1; return; }
+    void Promise.all([corner.dress(next, breath), loadSignFont(next.script)]).then(([showCorner]) => {
+      if (mine !== turn || !alive) return;
+      const change = () => { dress(next, showCorner); setLook(lookNow); };
+      if (running) { atDark = change; lightTo = 0; } else change();
+    }).catch((why) => console.warn("street: the city stays as it is.", why));
+  };
+  const fade = (dt: number) => {
+    if (light === lightTo && !atDark) return;
+    light = lightTo ? Math.min(1, light + dt / 0.45) : Math.max(0, light - dt / 0.2);
+    if (light === 0 && atDark) { atDark(); atDark = null; lightTo = 1; }
+    renderer.toneMappingExposure = mood.exposure * light * light;
+  };
+
   // ---- meter: the number runs to its new value and ticks
   let fareNow: number | null = null, fareTo: number | null = null, fareWait = 0, jump = 0, jumpSpeed = 0;
   const count = (dt: number) => {
@@ -319,6 +351,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       shared.glow.value = mood.glow * (1 + 0.5 * Math.sin(Math.PI * u) * (calm ? 0.4 : 1));
       if (u === 1) { winAge = -1; won?.(); won = null; }
     }
+    fade(dt);
     place(time, swing);
     drive(dt, time);
     count(dt);
@@ -343,12 +376,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const step = () => { if (alive && props.prepare()) later(step); };
     later(step);
   };
+  let paused = false, alive = true, running = false;
   setLook("dusk");
   mark("light, facades");
   try { await warm(); } catch { /* the first frame compiles instead */ }
   mark("shaders");
 
-  let paused = false, alive = true, running = false;
   const run = () => {
     const should = alive && !paused && !document.hidden;
     sound.hold(!should);
@@ -365,7 +398,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const stage: Stage = {
     get quality() { return level < 2 ? "high" as const : "low" as const; },
     firstFrame,
-    setScene() {},
+    setScene,
     npc,
     mouth: driver.mouth,
     prop(kind) {

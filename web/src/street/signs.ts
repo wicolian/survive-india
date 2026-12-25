@@ -1,21 +1,26 @@
 // Hand-painted signs. Every sign is drawn on one shared canvas, so all of them cost one draw call.
 import * as THREE from "three/webgpu";
 import { attribute, texture, float, mix } from "three/tsl";
+import type { Script } from "./cities";
 import type { V3 } from "./kit";
 import { shared, type N } from "./materials";
 
-const FAMILY = "Street Baloo";
-export const signFont = (px: number, weight = 700) => `${weight} ${px}px "${FAMILY}", "Noto Sans Kannada", "Kannada Sangam MN", sans-serif`;
+let family = "Street knda";
+export const signFont = (px: number) => `800 ${px}px "${family}", sans-serif`;
 
-/** The sign painter's letters: a small cut of Baloo Tamma 2 (open licence), only the letters the signs need. */
-export async function loadSignFont(): Promise<void> {
-  try {
-    const face = new FontFace(FAMILY, `url(${import.meta.env.BASE_URL}street/fonts/street-baloo.woff2)`, { weight: "400 800" });
-    document.fonts.add(await face.load());
-  } catch {
-    // The phone's own Kannada font is used instead.
+const loaded = new Map<Script, Promise<void>>();
+/** The sign painter's letters: one small cut of the Baloo family (open licence) for each script, only the letters the signs need. */
+export function loadSignFont(script: Script): Promise<void> {
+  let p = loaded.get(script);
+  if (!p) {
+    p = new FontFace(`Street ${script}`, `url(${import.meta.env.BASE_URL}street/fonts/${script}.woff2)`, { weight: "800" }).load()
+      .then((face) => { document.fonts.add(face); }).catch(() => { /* the phone's own font is used instead */ });
+    loaded.set(script, p);
   }
+  return p;
 }
+/** From now on signs are painted in this script. */
+export const useScript = (script: Script) => { family = `Street ${script}`; };
 
 export interface Sign {
   /** Size in metres. */
@@ -29,10 +34,10 @@ export interface Sign {
 }
 
 /** Draw text that always fits its box. */
-export function letter(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, px: number, fill: string, o: { shade?: string; edge?: string; weight?: number } = {}): void {
-  c.font = signFont(px, o.weight ?? 800);
+export function letter(c: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, px: number, fill: string, o: { shade?: string; edge?: string } = {}): void {
+  c.font = signFont(px);
   const wide = c.measureText(text).width;
-  if (wide > maxW) c.font = signFont((px * maxW) / wide, o.weight ?? 800);
+  if (wide > maxW) c.font = signFont((px * maxW) / wide);
   c.textAlign = "center";
   c.textBaseline = "middle";
   const d = px * 0.055;
@@ -73,14 +78,41 @@ export function board(c: CanvasRenderingContext2D, w: number, h: number, bg: str
   }
 }
 
-const SIZE_W = 2048;
-const SIZE_H = 1024;
+export interface Signs {
+  mesh: THREE.Mesh;
+  /** Paint a new set over the old one. The material stays, so nothing is compiled again. */
+  paint(signs: Sign[]): void;
+}
 
-export function paintSigns(signs: Sign[], pxPerMetre: (s: Sign) => number): { mesh: THREE.Mesh; texture: THREE.CanvasTexture } {
+/** A canvas of `SIZE_W` by `SIZE_H` for a group of signs that move together. */
+export function makeSigns(SIZE_W: number, SIZE_H: number, pxPerMetre: (s: Sign) => number): Signs {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE_W;
   canvas.height = SIZE_H;
   const c = canvas.getContext("2d")!;
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.55, transparent: true, alphaTest: 0.4 });
+  const t: N = texture(map);
+  const gl: N = attribute("glow", "float");
+  mat.colorNode = t.rgb.mul(mix(float(1), float(0.5), gl));
+  mat.opacityNode = t.a;
+  mat.emissiveNode = t.rgb.mul(gl).mul(shared.glow).mul(1.5);
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+  mesh.frustumCulled = false;
+  return {
+    mesh,
+    paint(signs) {
+      c.clearRect(0, 0, SIZE_W, SIZE_H);
+      mesh.geometry.dispose();
+      mesh.geometry = lay(signs, c, SIZE_W, SIZE_H, pxPerMetre);
+      map.needsUpdate = true;
+    },
+  };
+}
+
+function lay(signs: Sign[], c: CanvasRenderingContext2D, SIZE_W: number, SIZE_H: number, pxPerMetre: (s: Sign) => number): THREE.BufferGeometry {
   const order = signs.map((s) => {
     const k = pxPerMetre(s);
     return { s, w: Math.round(s.w * k), h: Math.round(s.h * k) };
@@ -119,15 +151,5 @@ export function paintSigns(signs: Sign[], pxPerMetre: (s: Sign) => number): { me
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute("glow", new THREE.Float32BufferAttribute(glow, 1));
   g.setIndex(index);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.55, transparent: true, alphaTest: 0.4 });
-  const t: N = texture(map);
-  const gl: N = attribute("glow", "float");
-  mat.colorNode = t.rgb.mul(mix(float(1), float(0.5), gl));
-  mat.opacityNode = t.a;
-  mat.emissiveNode = t.rgb.mul(gl).mul(shared.glow).mul(1.5);
-  const mesh = new THREE.Mesh(g, mat);
-  return { mesh, texture: map };
+  return g;
 }
