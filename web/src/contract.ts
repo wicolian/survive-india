@@ -14,6 +14,7 @@
 // v6  25 Dec  /v1/say, /v1/call, /v1/review and /v1/habit. /v1/street in parts. `reason` and `advice` on the errors of these five.
 // v7  25 Dec  /api/drill gives `money` and `local` too: a fixed word lowers the price on the table at once.
 // v8  25 Dec  `sarvam` on EarReport, TurnOut and the drill: what the answer used at Sarvam. GET /api/receipt: the whole ride.
+// v9  25 Dec  EarReport.lost: listens that got no answer, for example at Sarvam's limit. Their words are "unsure", never "ok".
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -82,6 +83,11 @@ export interface EarReport {
   plainRoman?: string;
   ms: number;
   sarvam?: SarvamReceipt;
+  /**
+   * Listens to single words that got no answer, also after a second try. 0: every word was heard as closely as it should be.
+   * More than 0: the words of these listens are "unsure", and it is good to say "listen again" and not "you were unclear".
+   */
+  lost?: number;
 }
 
 /** The numbers in the lists are indexes of `words`. */

@@ -106,7 +106,10 @@ developer's key counts against the key, its account, all keys together, and the 
 
 An account at Sarvam has a number of listens for each minute (`LISTENS_PER_MINUTE`, 150). A line takes about 10, so the guard
 spreads them. When the minute is full, a turn of the game goes on with one listen: its words are then "not sure", and nobody
-waits. `/v1/ear` waits up to 8 s, and then it says `busy` with `retryAfter`.
+waits. `/v1/ear` waits up to 8 s, and then it says `busy` with `retryAfter`. A close listen that Sarvam refuses gets a second try. When it
+stays lost, its words are `unsure` and `lost` counts it: "ok" always means that every listen to the word came back and agreed.
+`check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
+of our account go at once, and then about 3 more each second.
 
 ### Who decides what
 

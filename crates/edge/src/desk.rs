@@ -8,7 +8,7 @@ use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Tra
 use serde::Deserialize;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
-use strict_ear::{next, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report};
+use strict_ear::{next, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
 
 pub const RATE: u32 = 16_000;
 /// One line in the game.
@@ -37,6 +37,15 @@ const WORDING: Limit = Limit::new(1_500, 1);
 const CHAT_TAKES_MS: u32 = 400;
 /// In a talk nobody waits longer than this for the close listens. What is not heard by then is "not sure".
 pub const IN_A_TALK_MS: u32 = 2_000;
+/// The same for /v1/ear and a drill: no second try starts after this.
+const IN_A_CHECK_MS: u32 = 8_000;
+/// The second try of a lost listen. Sarvam lets about 70 listens of an account go at once and then about 3 each second
+/// (measured on 25 Dec 2026), so after this wait there is room for a line.
+const AGAIN: Limit = Limit::new(4_000, 4);
+const PAUSE: u32 = 1_200;
+const PAUSE_IN_A_TALK: u32 = 300;
+/// A second try needs at least this much time.
+const LISTEN_TAKES_MS: u32 = 400;
 const MEANING: Limit = Limit::new(1_200, 1);
 
 pub struct Desk<'a, T> {
@@ -44,6 +53,7 @@ pub struct Desk<'a, T> {
     pub library: &'a Library,
     bill: RefCell<Bill>,
     listens: Cell<u32>,
+    lost: Cell<u32>,
     marks: RefCell<Vec<(&'static str, u32)>>,
     notes: RefCell<Vec<String>>,
     talk_ms: u32,
@@ -105,7 +115,7 @@ pub fn worst_case(seconds: f32, words: usize) -> u64 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
+        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
     }
 
     pub fn spent(&self) -> Cost {
@@ -213,43 +223,65 @@ impl<'a, T: Transport> Desk<'a, T> {
         Ok((plan, heard))
     }
 
-    /// The narrow listens, round by round. A listen that fails or comes late makes its word "not sure", never a slip.
-    /// `most_ms` is for all rounds together.
+    /// The narrow listens, round by round. A listen that fails or comes late gets one more try after a short wait. When
+    /// that fails too, its words are "not sure": never a slip, and never right. `most_ms` is for all rounds together.
     pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>, most_ms: Option<u32>) -> Report {
         let start = self.now();
-        let mut lost = Vec::new();
+        let (most, pause) = most_ms.map_or((IN_A_CHECK_MS, PAUSE), |ms| (ms, PAUSE_IN_A_TALK));
+        let left = || most.saturating_sub(self.now().saturating_sub(start) as u32);
+        let mut lost: Vec<Probe> = Vec::new();
+        self.lost.set(0);
         // The ear stops by itself after 3 rounds. The limit here is only a belt for the braces.
         for _ in 0..4 {
-            let probes = next(plan, &heard);
+            // A word that lost a listen stays "not sure", so more listens to it would only make the crowd worse.
+            let (given_up, probes): (Vec<Probe>, Vec<Probe>) = next(plan, &heard).into_iter().partition(|p| touches(&lost, p.span));
+            let nothing = |p: &Probe| ProbeResult { id: p.id, text: String::new(), words: vec![] };
+            // The ear must know that it asked, or it asks again.
+            heard.extend(given_up.iter().map(nothing));
             if probes.is_empty() {
-                break;
-            }
-            if most_ms == Some(0) {
-                lost.extend(probes.iter().map(|p| p.id));
-                break;
+                if given_up.is_empty() { break } else { continue }
             }
             let mut limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
-            if let Some(most) = most_ms {
-                limit.ms = limit.ms.min(most.saturating_sub(self.now().saturating_sub(start) as u32));
+            if most_ms.is_some() {
+                limit.ms = limit.ms.min(left());
             }
-            let mut crowded = false;
-            for (probe, answer) in self.round(clip, plan.lang, probes, limit).await {
-                match answer {
-                    Ok(h) => heard.push(result(probe.id, h)),
-                    Err(e) => {
-                        crowded |= matches!(e, Error::Busy { .. } | Error::Timeout);
-                        lost.push(probe.id);
-                        // The ear must know that it asked, or it asks again.
-                        heard.push(ProbeResult { id: probe.id, text: String::new(), words: vec![] });
+            let mut open = probes;
+            let mut came = false;
+            for again in [false, true] {
+                if again {
+                    if open.is_empty() || left() < pause + LISTEN_TAKES_MS {
+                        break;
+                    }
+                    self.sarvam.net.sleep(pause).await;
+                    limit = Limit::new(left().min(AGAIN.ms), AGAIN.tries);
+                }
+                if limit.ms == 0 {
+                    break;
+                }
+                for (probe, answer) in self.round(clip, plan.lang, std::mem::take(&mut open), limit).await {
+                    match answer {
+                        Ok(h) => {
+                            came = true;
+                            heard.push(result(probe.id, h));
+                        }
+                        Err(_) => open.push(probe),
                     }
                 }
             }
-            // The ear would ask twice more for each word that it lost, and make the crowd worse.
-            if crowded {
+            heard.extend(open.iter().map(nothing));
+            self.lost.set(self.lost.get() + open.len() as u32);
+            lost.append(&mut open);
+            if !came {
                 break;
             }
         }
-        strict_ear::report_with_lost(plan, &heard, &lost)
+        let ids: Vec<u32> = lost.iter().map(|p| p.id).collect();
+        in_doubt(strict_ear::report_with_lost(plan, &heard, &ids), &lost)
+    }
+
+    /// How many close listens of the last report got no answer, also after the second try.
+    pub fn lost(&self) -> u32 {
+        self.lost.get()
     }
 
     pub async fn hear(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<Ear, Failure> {
@@ -448,6 +480,28 @@ impl<'a, T: Transport> Desk<'a, T> {
         // Two spellings of one word are not a funny mistake.
         (good(&raw.a) && good(&raw.b) && !same).then(|| (raw.a.meaning.trim().into(), raw.b.meaning.trim().into()))
     }
+}
+
+/// Does one of these listens hold the middle of this part of the clip?
+fn touches(listens: &[Probe], part: Option<(f32, f32)>) -> bool {
+    let holds = |span: Option<(f32, f32)>, at: f32| span.is_none_or(|(from, to)| (from..=to).contains(&at));
+    part.is_some_and(|(from, to)| listens.iter().any(|l| holds(l.span, (from + to) / 2.0)))
+}
+
+/// "Right" means that all listens to a word came back and agree. A word that lost one is "not sure", and like every such
+/// word it does not count in the score.
+fn in_doubt(mut report: Report, lost: &[Probe]) -> Report {
+    let mut changed = false;
+    for w in report.words.iter_mut().filter(|w| w.verdict == Verdict::Ok && touches(lost, Some((w.start, w.end)))) {
+        w.verdict = Verdict::Unsure;
+        changed = true;
+    }
+    if changed {
+        report.reading.in_doubt = (0..).zip(&report.words).filter(|(_, w)| w.verdict == Verdict::Unsure).map(|(i, _)| i).collect();
+        let sure = || report.words.iter().filter(|w| w.verdict != Verdict::Unsure).flat_map(|w| &w.aksharas);
+        report.score = (sure().filter(|a| a.ok).count() * 100).checked_div(sure().count()).unwrap_or(50) as u8;
+    }
+    report
 }
 
 fn result(id: u32, heard: Heard) -> ProbeResult {

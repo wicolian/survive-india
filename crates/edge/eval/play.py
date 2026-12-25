@@ -69,7 +69,7 @@ def whole(data):
     return data[:4] + (at + len(pcm)).to_bytes(4, "little") + data[8:at + 4] + size + pcm
 
 
-def call(url, fields=None, files=None, body=None, key=None, ride=None):
+def call(url, fields=None, files=None, body=None, key=None, ride=None, sarvam=None):
     """Gives (status, bytes, ms to the first byte, ms to the last). The price of the answer is added to `call.rupees`."""
     headers = {}
     if body is not None:
@@ -85,6 +85,8 @@ def call(url, fields=None, files=None, body=None, key=None, ride=None):
         data = None
     if key:
         headers["authorization"] = f"Bearer {key}"
+    if sarvam:
+        headers["api-subscription-key"] = sarvam
     if ride:
         headers["x-ride"] = ride
     start = time.monotonic()

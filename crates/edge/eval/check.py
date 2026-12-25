@@ -3,10 +3,11 @@
     python3 crates/edge/eval/check.py --edge https://survive-india-next.example.workers.dev
     python3 crates/edge/eval/check.py --voices http://127.0.0.1:8821      # local, with the mock
 
-Against the real Sarvam one pass costs about 1 rupee.
+Against the real Sarvam one pass costs about 1 rupee. With --full it does another check, and it disturbs everybody who
+uses the same Sarvam key for a minute.
 """
-import argparse, sys, wave, io, urllib.request
-from play import NAME, Voices, call, patient, read
+import argparse, collections, concurrent.futures, io, os, sys, threading, time, urllib.request, wave
+from play import NAME, Voices, call, patient, read, whole
 
 LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
 SLIP = LINE.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")
@@ -29,10 +30,40 @@ def wav(samples, rate=16000):
     return b.getvalue()
 
 
+def full(edge, slip):
+    """Uses up the listens of the Sarvam account, and then sends a line with a slip that the ear hears when it is quiet."""
+    fields = {"model": "saaras:v4", "language_code": "kn-IN", "mode": "transcribe"}
+    second = whole(slip[:32000])
+    seen, stop = collections.Counter(), threading.Event()
+
+    def listen():
+        while not stop.is_set() and seen[200] < 160:
+            s, _, _, _ = call("https://api.sarvam.ai/speech-to-text", fields, {"file": second}, sarvam=os.environ["SARVAM_API_KEY"])
+            seen[s] += 1
+
+    answers = []
+    with concurrent.futures.ThreadPoolExecutor(24) as pool:
+        for _ in range(24):
+            pool.submit(listen)
+        for _ in range(60):
+            if seen[429] > 20:
+                break
+            time.sleep(0.25)
+        for _ in range(6):
+            s, body, _, _ = call(edge + "/v1/ear", {"text": LINE, "lang": "kn-IN", "ui": "en-IN"}, {"audio": slip})
+            answers.append((s, read(s, body)))
+        stop.set()
+    said = [(r.get("error"), r.get("lost"), [w["verdict"] for w in r.get("words", [])]) for _, r in answers]
+    check("the limit was full", seen[429] > 20 and any(e == "busy" or lost for e, lost, _ in said), dict(seen))
+    good = lambda e, lost, words: e == "busy" or words[1] == "slip" or (words[1] == "unsure" and lost > 0)
+    check("a full limit: busy, or unsure with `lost`, and never ok", all(good(*x) for x in said), said)
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--edge", default="http://127.0.0.1:8820")
     a.add_argument("--voices", default="https://api.sarvam.ai")
+    a.add_argument("--full", action="store_true", help="only this: what the ear says while the minute of the Sarvam account is full (about 1.5 rupees)")
     a = a.parse_args()
     mock = a.voices.startswith("http://127.")
     say = lambda text, pace=1.0: Voices(a.voices).say(text, "kn-IN", "chaitra_kn_conversation", pace)[0]
@@ -44,6 +75,10 @@ def main():
     def refused(name, status, kind, answer):
         s, body, _ = answer
         check(name, s == status and body.get("error") == kind and body.get("message"), f"{s} {body}" if s != status else "")
+
+    if a.full:
+        full(a.edge, say(SLIP))
+        return bad
 
     s, body, _, _ = call(a.edge + "/api/scenes?ui=en-IN")
     scenes = read(s, body)

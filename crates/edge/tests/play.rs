@@ -291,6 +291,24 @@ async fn one_lost_listen_does_not_put_a_word_in_doubt() {
     assert_eq!((none.reading.changed.len(), none.reading.in_doubt.len(), none.reading.correct), (0, 5, 5));
 }
 
+/// "ok" is a promise: all listens to the word came back and agree. Under a full limit a slip can hide behind a lost one.
+#[tokio::test]
+async fn a_listen_gets_a_second_try_and_a_word_that_still_lost_one_is_never_right() {
+    let p = Player::new(mock());
+    let desk = Desk::new(&p.sarvam, &p.library);
+    let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    // The line, then three listens to two words each. All three fail, two come back at the second try, and the one for the
+    // last two words does not. The listen before it holds the fourth word too.
+    let (fine, bad) = (|| Fault::Slow(10), || Fault::Status(400));
+    for fault in [fine(), bad(), bad(), bad(), fine(), fine(), bad()] {
+        p.sarvam.net.fault(STT, fault);
+    }
+    let report = desk.hear(&speech(text), text, strict_ear::Lang::Kn).await.unwrap().report;
+    let verdicts: Vec<Verdict> = report.words.iter().map(|w| w.verdict).collect();
+    assert_eq!(verdicts, [Verdict::Ok, Verdict::Ok, Verdict::Ok, Verdict::Unsure, Verdict::Unsure]);
+    assert_eq!((desk.lost(), report.reading.in_doubt), (1, vec![3, 4]));
+}
+
 /// The bench of the ear measures with this silence, and speech-to-text loses sounds at a hard edge.
 #[tokio::test]
 async fn each_cut_is_sent_with_silence_around_it() {

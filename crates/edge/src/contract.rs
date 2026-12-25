@@ -68,6 +68,8 @@ pub struct EarReport {
     pub plain: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plain_roman: Option<String>,
+    /// Close listens that got no answer, also after a second try. Their words are "unsure".
+    pub lost: u32,
     pub ms: u32,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
