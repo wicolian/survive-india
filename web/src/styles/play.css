@@ -54,6 +54,7 @@
 .stage[data-live="true"] ~ * .wordmark { padding: 0.625rem 1rem; border-radius: 1.375rem; background: rgb(21 16 26 / 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-shadow: none; }
 .round {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
@@ -266,7 +267,7 @@
 .dock.centre { display: grid; justify-items: center; }
 .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
 .controls > span { display: grid; justify-items: center; padding-top: 18px; }
-.side { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; font-size: 0.875rem; color: var(--ink-2); }
+.side { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 0.875rem; color: var(--ink-2); }
 .side svg { box-sizing: content-box; padding: 14px; border-radius: 50%; color: var(--ink); background: var(--well); transition: background 120ms, scale 120ms var(--settle); }
 .side:active svg { scale: 0.94; background: var(--well-pressed); }
 .side:disabled { opacity: 0.4; }

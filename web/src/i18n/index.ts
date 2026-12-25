@@ -45,7 +45,8 @@ export function guessUi(): Lang {
 
 type Values = Record<string, string | number>;
 
-const raw = (key: Key): string => strings[key] ?? en[key];
+/** "recording-ஐ": the ending belongs to the word, so a line must not break after that hyphen. */
+const raw = (key: Key): string => (strings[key] ?? en[key]).replace(/([A-Za-z}]-)(?=[^\x00-\x7F])/g, "$1\u2060");
 
 export const t = (key: Key, values: Values = {}): string =>
   raw(key).replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
