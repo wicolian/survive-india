@@ -1,40 +1,58 @@
 # Strict ear
 
-Speech-to-text tells you what a person meant. The strict ear tells you what they said.
+## Saved answer
 
-A learner of Kannada says "namma **halli** tumbaa duura ide". They wanted to say that their village (`haLLi`) is far. They said that their lizard (`halli`) is far. Speech-to-text writes "village", because that is the word that makes sense. The strict ear answers: word 2 was said wrong, the tongue did not curl back, and here is how to fix it.
+**ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ** means “Our village is very far” in Kannada.
 
-You give it a recording and the line that the person wanted to say. It gives you a verdict for each word. It works on top of Sarvam speech-to-text (Saaras v4) in 10 Indian languages, and it needs no new model.
+A computer voice said **ಹಲ್ಲಿ** (halli, lizard) for **ಹಳ್ಳಿ** (haLLi, village). The transcript says village. `words[1]` says lizard.
 
-Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades what was really said.
+**So ask again** for just *haLLi*. Kannada is `strict`, but `proof` is `alone`: only the word on its own sounded like lizard. A slip is wrong on the first listen only when `state` is `strict` and `proof` is `together`. In a `gentle` language, always ask first.
 
-## Start in 60 seconds
+We ran the request below on 26 December 2026 with [this clip](https://survive.kelashik.in/samples/kn-IN/1.mp3) and [saved the response](saved-answer.json). It took 7 calls to Saaras and 0.12 rupees.
 
-You need a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). Paste one block in an empty folder. Nothing is on npm or PyPI yet, so each block takes the package from this repository.
+<!--saved-report-->
 
-We timed the three blocks on 25 December 2026, each in an empty folder with empty package caches: JavaScript 3 seconds, Python 9 seconds, MCP 6 seconds, from the paste to the report. That was on a server with a fast network, with a key at hand. On a slow network the downloads take longer.
+### Repeat the request
+
+This makes a new hosted check. We pay Sarvam. The answer can change.
+
+```bash guest
+# Run once in an empty folder with curl and FFmpeg.
+curl -fsS https://survive.kelashik.in/samples/kn-IN/1.mp3 -o halli.mp3 &&
+ffmpeg -n -loglevel error -i halli.mp3 \
+  -ac 1 -ar 16000 -c:a pcm_s16le line.wav &&
+curl -sS https://survive.kelashik.in/v1/ear \
+  -F "audio=@line.wav;type=audio/wav" \
+  -F lang=kn-IN -F ui=en-IN \
+  -F text="ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
+```
+
+## Local SDK
+
+Set `SARVAM_API_KEY` to [your Sarvam key](https://dashboard.sarvam.ai). Start in an empty folder. Each example installs from GitHub and sends a computer voice to Sarvam.
 
 ### JavaScript
 
 Node 22 or newer.
 
-```bash
-export SARVAM_API_KEY=your-key
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
+unset EAR_ENDPOINT
 git clone --depth 1 https://github.com/wicolian/survive-india
 cd survive-india/packages/strict-ear && npm install
 node bin/strict-ear.js check examples/clips/lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
-In your own project, run `npm install /path/to/survive-india/packages/strict-ear`. Then:
+Or save this as `check.mjs` in `packages/strict-ear` and run `node check.mjs` there.
 
-```js
+```js sarvam
 import { check } from "strict-ear";
 import { readFile } from "node:fs/promises";
 
 const report = await check({
   meant: "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ",
   lang: "kn-IN",
-  audio: await readFile("lizard.wav"),
+  audio: await readFile("examples/clips/lizard.wav"),
   apiKey: process.env.SARVAM_API_KEY,
 });
 console.log(report.words[1].verdict, report.words[1].slip);
@@ -44,17 +62,18 @@ console.log(report.words[1].verdict, report.words[1].slip);
 
 Python 3.10 or newer.
 
-```bash
-export SARVAM_API_KEY=your-key
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
+unset EAR_ENDPOINT
 python3 -m venv ear && . ear/bin/activate
 pip install "strict-ear[local] @ git+https://github.com/wicolian/survive-india#subdirectory=packages/strict-ear-py"
-curl -sLO https://raw.githubusercontent.com/wicolian/survive-india/main/packages/strict-ear/examples/clips/lizard.wav
+curl -fsSLO https://raw.githubusercontent.com/wicolian/survive-india/main/packages/strict-ear/examples/clips/lizard.wav
 python -m strict_ear check lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
-In your own code:
+In the same Python environment and folder:
 
-```python
+```python sarvam
 from strict_ear import check
 
 report = check("lizard.wav", "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", "kn-IN")
@@ -65,70 +84,33 @@ print(report.words[1].verdict, report.words[1].slip)
 
 Node 22 or newer. The last line starts the server and asks it, as an agent would, what the clip says.
 
-```bash
-export SARVAM_API_KEY=your-key
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
+unset EAR_ENDPOINT
 git clone --depth 1 https://github.com/wicolian/survive-india
 (cd survive-india/packages/strict-ear && npm install)
 cd survive-india/packages/strict-ear-mcp && npm install
 npm run demo
 ```
 
-Then give it to your agent, for example `claude mcp add strict-ear -e SARVAM_API_KEY=$SARVAM_API_KEY -- node "$PWD/dist/index.js"`.
-
-### curl
-
-One request to an ear endpoint. No key, no package. `EAR_ENDPOINT` is the URL of an ear, for example your own from the [Cloudflare Worker example](../../packages/strict-ear/examples/cloudflare-worker).
-
-```bash
-curl -s $EAR_ENDPOINT -F audio=@lizard.wav -F lang=kn-IN -F text="ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
-```
-
-### What you get
-
-The clip is a computer voice that says the wrong word on purpose. JavaScript and Python print this:
-
-```text
-ok      ನಮ್ಮ (namma)
-slip    ಹಳ್ಳಿ (haLLi)  heard ಹಲ್ಲಿ (halli)  retroflex. Curl the tip of your tongue back and touch the roof of your mouth.
-ok      ತುಂಬಾ (tumbaa)
-ok      ದೂರ (duura)
-ok      ಇದೆ (ide)
-
-transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
-score 90 of 100   0.8 s, 7 listens, about 0.11 rupees
-```
-
-The [browser example](../../packages/strict-ear/examples/browser) shows the same report on a page, with a microphone button:
-
-![The browser example. Speech-to-text wrote the right line. Under it, the second word is red: you said halli, not haLLi.](browser.png)
+To connect your agent, start `node dist/index.js` in that folder with your Sarvam key in `SARVAM_API_KEY`.
 
 ### If it stops with an error
 
 | It says | Do this |
 |---|---|
-| `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
+| `no key` | Set `SARVAM_API_KEY` to your Sarvam key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
 | `Sarvam refused this key` | Copy the key again |
 | `ensurepip is not available` (Python on Ubuntu) | `sudo apt install python3-venv`, then paste the block again |
 | `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |
 | `over its rate limit` | It already tried 9 times. Wait some seconds, then run it again. [Why](cost-and-speed.md#the-rate-limit) |
-
-## Pick your way in
-
-| You build | Use | Where the key is |
-|---|---|---|
-| A server or a script | [`strict-ear`](../../packages/strict-ear) for Node, [`strict_ear`](../../packages/strict-ear-py) for Python | On your server |
-| A web page | [`strict-ear`](../../packages/strict-ear) with `endpoint` | On the server of the endpoint |
-| A Cloudflare Worker | [The Worker example](../../packages/strict-ear/examples/cloudflare-worker) | In a Worker secret |
-| A tool for an AI agent | [`strict-ear-mcp`](../../packages/strict-ear-mcp) | On your machine |
-| Anything else | [`POST /v1/ear`](api.md), described in [openapi.yaml](openapi.yaml) | On the server of the endpoint |
-| Your own speech-to-text calls, in Rust | [`crates/ear`](../../crates/ear) | You decide |
 
 ## The four verdicts
 
 | Verdict | Meaning | What your app does |
 |---|---|---|
 | `ok` | The word was heard as meant | Nothing |
-| `slip` | A near word was heard, and the listens agree. The word also says its `proof`: `together` or `alone` | `together`: show the tip, and ask for this word again. `alone`: the word passed in the sentence and only sounded like the near word when it was cut out. A right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. See [two kinds of proof](how-it-works.md#two-kinds-of-proof) |
+| `slip` | Several listens found a near word | Ask for the word again. Only show a mistake for a strict language with [proof together](how-it-works.md#two-kinds-of-proof) |
 | `missing` | The word was not heard | Ask for this word again |
 | `unsure` | The listens do not agree, or they failed | Treat it as right. Never show it as a mistake |
 

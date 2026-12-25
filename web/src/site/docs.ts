@@ -82,23 +82,24 @@ function tryIt(root: HTMLElement) {
       const report = await ask({ lang: langs.value, text: clip.text }, await wavOf(`/samples/${langs.value}/${clip.audio}`), AbortSignal.timeout(20_000));
       if (mine === request) out.replaceChildren(...answer(report));
     } catch {
-      if (mine === request) out.replaceChildren(note("The ear did not answer. This is the report that it gave when the clip was made, on 25 December 2026."), ...answer(clip.report));
+      if (mine === request) out.replaceChildren(note("Saved answer from 25 December 2026. The live check did not return a report."), ...answer(clip.report));
     }
     send.disabled = false;
   };
 }
 
 function answer(report: EarReport): Node[] {
-  const slip = report.words.find((w) => w.verdict === "slip")?.slip;
+  const slip = report.words.find((w) => w.verdict === "slip");
+  const retry = slip && (report.state !== "strict" || slip.proof !== "together");
   const more = document.createElement("details");
   const label = Object.assign(document.createElement("summary"), { textContent: "The JSON answer" });
   const block = document.createElement("figure");
   block.className = "code";
-  block.innerHTML = `<figcaption><span>JSON, ${report.ms} ms</span><button type="button" class="copy" hidden>Copy</button></figcaption><pre tabindex="0"><code>${colour("json", JSON.stringify(report, null, 2))}</code></pre>`;
+  block.innerHTML = `<figcaption><span>JSON, no key, ${report.ms} ms</span><button type="button" class="copy" hidden>Copy</button></figcaption><pre tabindex="0"><code>${colour("json", JSON.stringify(report, null, 2))}</code></pre>`;
   more.append(label, block);
   code(more);
-  const doubt = !slip && "The ear did not catch the wrong word this time. That can happen when many people use the site at once. Send it again.";
-  return [line(report, true), ...[slip?.tip, doubt, report.sarvam && used(report.sarvam)].filter((t) => !!t).map((t) => note(t as string)), more];
+  const tip = !slip ? "The ear found no slip this time." : retry ? `Ask again for just “${slip.meantRoman}”. Leave it unmarked for now.` : slip.slip?.tip;
+  return [line(report, !retry), ...[tip, report.sarvam && used(report.sarvam)].filter((t) => !!t).map((t) => note(t as string)), more];
 }
 
 /** What the answer took: "Used at Sarvam: Saaras, 6 calls, 12 seconds of sound. About 0.10 rupees." */

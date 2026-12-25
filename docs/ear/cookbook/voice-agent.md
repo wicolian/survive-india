@@ -18,7 +18,7 @@ Use it for a turn where the bot knows the line in advance. For a free answer ("w
 
 This is [`strict-turn.mjs`](../../../packages/strict-ear/examples/voice-agent/strict-turn.mjs). It does not know how your bot records or speaks: you give it `hear` and `say`.
 
-```js
+```js sarvam
 import { check } from "strict-ear";
 
 export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
@@ -41,7 +41,7 @@ export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
 
 `say` gets the word with everything that the ear knows about it: `word.meant` to speak, `word.slip.tip` to explain, `word.heardRoman` for a log. Speak it with Bulbul:
 
-```js
+```js sarvam fragment
 async function say(word) {
   const text = `ಈ ಪದ ಮಾತ್ರ ಮತ್ತೆ ಹೇಳಿ: ${word.meant}`; // "Say only this word again: ..."
   const answer = await fetch("https://api.sarvam.ai/text-to-speech", {
@@ -55,12 +55,12 @@ async function say(word) {
 
 ## Run it
 
-The example runs a call with two clips in place of a caller. The first clip has a slip. The second one is the word alone, said right.
+Set `SARVAM_API_KEY` to your Sarvam key. From the repository root, run a call with two clips in place of a caller. The first clip has a slip. The second one is the word alone, said right.
 
-```bash
+```bash sarvam
 cd packages/strict-ear && npm install
 cd examples/voice-agent && npm install
-SARVAM_API_KEY=your-key node call.mjs
+node call.mjs
 ```
 
 ```text
@@ -75,11 +75,11 @@ The transcript alone says that the caller was right the first time.
 
 ## With Sarvam Voice Agents
 
-A tool of a Sarvam voice agent gets text, and the strict ear needs sound. So run the strict turn in your app, next to the agent. The [Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) can mute the microphone of the agent without ending the call:
+A tool of a Sarvam voice agent gets text, and the strict ear needs sound. So run the strict turn in your app, next to the agent. The hosted ear needs no key. The agent itself needs your Sarvam key. The [Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) can mute the microphone of the agent without ending the call:
 
-```js
+```js guest fragment
 agent.mute();                                   // the agent hears silence
-const { open } = await strictTurn({ meant, lang, ear: { endpoint: EAR_ENDPOINT }, hear, say });
+const { open } = await strictTurn({ meant, lang, ear: { endpoint: "https://survive.kelashik.in/v1/ear" }, hear, say });
 agent.unmute();
 ```
 
