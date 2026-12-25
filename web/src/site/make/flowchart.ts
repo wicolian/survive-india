@@ -1,5 +1,5 @@
 // A mermaid "flowchart TD" as an SVG, made at build time. The mermaid package is bigger than the whole site.
-// It draws boxes, arrows and the words on arrows: what the docs use. Anything else in the chart is an error at build time.
+// It draws boxes, arrows and the words on arrows: what the docs use. A chart with anything else gives null, and the page shows its source as code.
 
 interface Box { id: string; text: string; ask: boolean; level: number; x: number; y: number; w: number; h: number }
 interface Arrow { from: string; to: string; says: string }
@@ -20,7 +20,7 @@ function wrap(text: string, most: number): string[] {
   return lines;
 }
 
-export function flowchart(source: string): string {
+export function flowchart(source: string): string | null {
   const boxes = new Map<string, Box>();
   const arrows: Arrow[] = [];
   const NODE = String.raw`(\w+)(?:\["([^"]*)"\]|\{"([^"]*)"\}|\("([^"]*)"\))?`;
@@ -35,7 +35,7 @@ export function flowchart(source: string): string {
     const line = raw.trim();
     if (!line) continue;
     const m = line.match(EDGE);
-    if (!m) throw new Error(`docs: this line of the chart cannot be drawn: ${line}`);
+    if (!m) return null;
     seen(m[1]!, m[2], m[3], m[4]);
     seen(m[6]!, m[7], m[8], m[9]);
     arrows.push({ from: m[1]!, to: m[6]!, says: m[5] ?? "" });

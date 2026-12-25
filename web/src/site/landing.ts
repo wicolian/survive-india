@@ -70,7 +70,10 @@ function show(n: number, { report, live }: Answer, played: boolean) {
   const known = learner.report.words[kept]!.slip;
   const meant = { own: w.meant, roman: w.meantRoman, means: w.slip?.meantMeaning ?? known?.meantMeaning };
   const heard = heardWrong ? { own: w.heard, roman: w.heardRoman, means: w.slip?.heardMeaning } : meant;
-  const repaired = report.heard.includes(w.meant);
+  // What plain Saaras wrote for this word. An answer without it (a kept one) still has the whole line.
+  const wrote = w.plain
+    ? { own: w.plain, roman: w.plainRoman ?? "", means: w.plain === w.meant ? meant.means : w.plain === heard.own ? heard.means : undefined }
+    : report.heard.includes(w.meant) || !heardWrong ? meant : heard;
 
   // The thing in the picture is what the street heard. No slip, or no picture of it: the driver just waits.
   const thing = heardWrong && heard.means === known?.heardMeaning ? learner.picture : null;
@@ -86,7 +89,7 @@ function show(n: number, { report, live }: Answer, played: boolean) {
   const last = tile("The street heard", heard, report.lang);
   last.dataset.heard = "";
   last.toggleAttribute("data-same", !heardWrong);
-  three.append(tile("You meant", meant, report.lang), tile("Saaras wrote", repaired || !heardWrong ? meant : heard, report.lang), last);
+  three.append(tile("You meant", meant, report.lang), tile("Saaras wrote", wrote, report.lang), last);
 
   const more = el("div", "slip-more");
   more.append(link("Hear it again", () => hear(n)), link("Another slip", () => hear((n + 1) % learners.length)));

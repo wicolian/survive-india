@@ -7,3 +7,7 @@ declare module "virtual:site-learners" {
   const learners: { lang: string; picture: "lizard" | "stool" | null; text: string; audio: string; report: import("../contract").EarReport }[];
   export default learners;
 }
+declare module "virtual:site-scenes" {
+  const scenes: Record<string, { title: string; fair: number }>;
+  export default scenes;
+}

@@ -97,7 +97,7 @@ export function markdown(source: string, link: (href: string) => string): Doc {
       const text = code.join("\n");
       doc.fences.push({ lang, code: text, under: doc.sections.at(-1)?.heading.id ?? "" });
       if (lang !== "mermaid") words(text);
-      out.push(lang === "mermaid" ? flowchart(text) : codeBlock(lang, text));
+      out.push((lang === "mermaid" && flowchart(text)) || codeBlock(lang, text));
     } else if (/^\s*\|/.test(line) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1] ?? "")) {
       const heads = row(line);
       const rows: string[][] = [];

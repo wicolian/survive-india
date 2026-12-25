@@ -1,0 +1,100 @@
+/* My progress and Developers. The tiles, the station board and the fare meter are the ones of the game. */
+.mine .lead, .dev > h1 + p { font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
+.mine .lead { margin-top: 1rem; }
+.mine .acts, .mine .keep-acts { margin-top: 1.25rem; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.mine-news { margin-bottom: 1.5rem; padding: 0.875rem 1.125rem; border-radius: var(--r-card); background: var(--right-wash); color: var(--right); font-weight: 600; line-height: 1.4; }
+.mine-news:empty { display: none; }
+
+.mine-part { margin-top: 3.5rem; }
+.mine-part h2, .mine-save h2, .dev-box h2 { font-size: 1.75rem; }
+.mine-part > p { margin-top: 0.75rem; color: var(--ink-2); max-width: 36rem; }
+.mine-part .keep-door { margin-top: 0; }
+.mine-part .keep-note:not(:empty) { margin-top: 0.875rem; }
+.mine-save { display: grid; gap: 0.75rem; margin-top: 2rem; padding: 1.5rem; border-radius: var(--r-card); background: var(--well); }
+.mine-save p { color: var(--ink-2); }
+.mine-save .keep-acts { margin-top: 0.5rem; }
+
+/* Words: the pair of tiles that the player saw in the street. */
+.mine-words { display: grid; margin-top: 1rem; }
+.mine-words li { display: grid; gap: 0.75rem 1.5rem; align-items: center; padding: 1.125rem 0; border-bottom: 1px solid var(--seam); }
+.mine-words li > p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
+.mine-words li[data-done] .mine-pair { opacity: 0.6; }
+.mine-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.mine-tile > span { font-size: 0.875rem; color: var(--ink-2); }
+.mine-tile > div { display: grid; justify-items: center; align-content: start; min-height: 5.25rem; margin-top: 0.25rem; padding: 0.625rem 0.5rem 0.5625rem; border-radius: var(--r-tile); background: var(--right-wash); color: var(--right); text-align: center; }
+.mine-tile[data-heard] > div { background: var(--kumkum); color: var(--jasmine); }
+.mine-tile b { font-size: 1.5rem; line-height: 1.4; font-weight: 600; }
+.mine-tile i, .mine-tile em { font-style: normal; font-size: 0.9375rem; line-height: 1.3; }
+.mine-tile em { font: 650 1rem/1.3 var(--board-type); }
+.mine-do { display: flex; align-items: center; gap: 0.25rem; }
+.mine-words + .keep-note + .btn, .mine-words + .btn { margin-top: 1.25rem; }
+@media (min-width: 44rem) {
+  .mine-words li { grid-template-columns: 19rem 1fr auto; }
+}
+
+/* Rides: each city has its station board. */
+.mine-rides { display: grid; margin-top: 1rem; }
+.mine-rides li { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--seam); }
+.mine-rides p { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
+.mine h3, .dev h3 { font-size: 1.1875rem; }
+.mine-board { display: grid; justify-items: center; padding: 0.4375rem 0.375rem 0.375rem; border-radius: 0.375rem; background: var(--board-green); color: var(--board-cream); box-shadow: inset 0 0 0 2px var(--board-green), inset 0 0 0 3px rgb(246 231 189 / 0.7); }
+.mine-board b { font: 650 1.0625rem/1.35 var(--script); }
+.mine-board i { font-style: normal; font-size: 0.8125rem; line-height: 1.3; }
+.mine-price { display: grid; justify-items: end; }
+.mine-price b { padding: 0.125rem 0.625rem; border-radius: 0.375rem; background: var(--meter-black); color: var(--meter-digit); font: 650 1.25rem/1.4 var(--board-type); font-variant-numeric: tabular-nums; }
+.mine-price[data-fair] b { background: var(--auto-green); color: var(--jasmine); }
+.mine-price span { font-size: 0.8125rem; }
+@media (max-width: 30rem) { .mine-rides li { grid-template-columns: 6.5rem 1fr; } .mine-price { grid-column: 2; display: flex; align-items: center; gap: 0.5rem; } }
+
+.mine-list { display: grid; margin-top: 1rem; }
+.mine-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--seam); }
+.mine-list p { margin-top: 0.125rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; }
+.mine-list code { font: 0.875rem var(--mono); }
+.mine-delete { margin: 0.75rem 0 0 -0.75rem; color: var(--wrong); }
+
+.blank { display: block; height: 4.5rem; margin-top: 1rem; border-radius: var(--r-card); background: var(--well); animation: blank 1.4s ease-in-out infinite alternate; }
+@keyframes blank { to { opacity: 0.45; } }
+.mine-wait { animation: late 200ms 250ms backwards; }
+@keyframes late { from { opacity: 0; } }
+
+/* Developers. */
+.page.dev { max-width: 68rem; }
+.dev > h1 + p { max-width: 38rem; }
+.dev-first { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.dev-first > * { min-width: 0; }
+.dev-box { display: grid; align-content: start; gap: 0.75rem; padding: 1.5rem; border-radius: var(--r-card); background: var(--well); }
+.dev-box h2:focus { outline: none; }
+.dev-box p { color: var(--ink-2); line-height: 1.45; }
+.dev-box .keep-small { font-size: 0.9375rem; color: var(--ink-2); }
+.dev-box form { display: grid; gap: 1rem; }
+.dev-box label { display: grid; gap: 0.375rem; font-weight: 600; }
+.dev-box input { width: 100%; min-height: 3.25rem; padding: 0 1rem; border: 1px solid var(--ink-3); border-radius: 0.875rem; background: var(--sheet-solid); font-weight: 400; }
+.dev-box input::placeholder { color: var(--ink-3); opacity: 1; }
+.dev-key { display: block; padding: 0.875rem 1rem; border-radius: 0.875rem; background: var(--meter-black); color: var(--meter-digit); font: 1rem/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.code.dev-call { margin: 0; align-self: start; }
+@media (min-width: 60rem) { .dev-first { grid-template-columns: 25rem 1fr; } }
+
+.dev-today { display: grid; gap: 0.625rem; max-width: 25rem; margin: 1rem 0 2rem; }
+.dev-today p { color: var(--ink-2); }
+.dev-today b { color: var(--ink); font: 700 1.5rem/1 var(--board-type); font-variant-numeric: tabular-nums; }
+.dev-today meter { appearance: none; display: block; width: 100%; height: 0.625rem; border: 0; border-radius: 0.3125rem; background: var(--well-pressed); overflow: hidden; }
+.dev-today meter::-webkit-meter-bar { height: 0.625rem; border: 0; border-radius: 0.3125rem; background: transparent; }
+.dev-today meter::-webkit-meter-optimum-value { background: var(--bar); }
+.dev-today meter::-moz-meter-bar { background: var(--bar); }
+
+/* One bar for each day. */
+.dev { --bar: #17693f; }
+@media (prefers-color-scheme: dark) { .dev { --bar: #35a868; } }
+.use figcaption { color: var(--ink-2); }
+.use figcaption b { color: var(--ink); font-weight: 600; }
+.use-plot { position: relative; height: 11rem; margin: 1.75rem 0 0 2.25rem; }
+.use-line { position: absolute; left: -2.25rem; right: 0; border-bottom: 1px solid var(--seam); color: var(--ink-3); font-size: 0.8125rem; line-height: 0; font-variant-numeric: tabular-nums; }
+.use-bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(30, 1fr); }
+.use-bars span { display: flex; align-items: flex-end; justify-content: center; }
+.use-bars i { width: calc(100% - 2px); max-width: 1.5rem; border-radius: 4px 4px 0 0; background: var(--bar); }
+.use-bars span[data-on] { background: var(--well); }
+.use-tip { position: absolute; bottom: calc(100% + 0.25rem); translate: -50% 0; z-index: 1; display: grid; width: max-content; padding: 0.5rem 0.75rem; border-radius: 0.625rem; background: var(--ink); color: var(--sheet-solid); font-size: 0.875rem; line-height: 1.4; pointer-events: none; }
+.use-ends { display: flex; justify-content: space-between; margin: 0.375rem 0 0 2.25rem; color: var(--ink-3); font-size: 0.8125rem; }
+.use-table { margin-top: 0.75rem; }
+.use-table summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--unsure-line); text-underline-offset: 0.2em; }

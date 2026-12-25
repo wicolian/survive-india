@@ -1,0 +1,42 @@
+/* The save sheet, the questions of the account pages, and the two ways in. It also runs inside the game, so every name starts with "keep". */
+.keep {
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 3rem);
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  background: var(--sheet-solid);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: keep-up 320ms var(--settle);
+}
+.keep::backdrop { background: rgb(21 16 26 / 0.6); animation: keep-dim 200ms; }
+@keyframes keep-up { from { translate: 0 100%; } }
+@keyframes keep-in { from { translate: 0 1rem; opacity: 0; } }
+@keyframes keep-dim { from { opacity: 0; } }
+.keep-in { display: grid; gap: 0.875rem; padding: 1.75rem max(1.25rem, env(safe-area-inset-right)) calc(1.25rem + var(--safe-b)) max(1.25rem, env(safe-area-inset-left)); }
+.keep h2 { margin: 0; font: 700 1.625rem/1.1 var(--board-type, inherit); letter-spacing: -0.01em; text-wrap: balance; }
+.keep h2:focus { outline: none; }
+.keep p { color: var(--ink-2); line-height: 1.45; text-wrap: pretty; }
+.keep .keep-small { color: var(--ink-3); font-size: 0.9375rem; }
+@media (min-width: 40rem) {
+  .keep { width: min(29rem, calc(100% - 3rem)); margin: auto; border-radius: var(--r-sheet); animation-name: keep-in; }
+  .keep-in { padding: 2rem; }
+}
+
+.keep-acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.keep-acts.wide { display: grid; margin-top: 0.5rem; }
+@media (min-width: 40rem) { .keep-acts.wide { grid-auto-flow: column; justify-content: start; } }
+.keep-acts [aria-disabled="true"] { opacity: 0.55; cursor: progress; }
+.keep-other { justify-self: center; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--ink-3); }
+@media (min-width: 40rem) { .keep-other { justify-self: start; margin-left: -0.75rem; } }
+
+.keep .keep-note, .keep-note { color: var(--ink-2); line-height: 1.4; }
+.keep-note:empty { display: none; }
+.keep .keep-note[data-tone="bad"], .keep-note[data-tone="bad"] { color: var(--wrong); }
+.keep-door { display: grid; gap: 0.875rem; }
+.btn.danger { background: var(--kumkum); color: var(--jasmine); }
+@media (hover: hover) and (pointer: fine) { .btn.danger:hover { background: #9f2216; } }

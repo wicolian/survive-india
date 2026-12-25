@@ -19,9 +19,10 @@ const ROOT = path.dirname(WEB);
 const DOCS = path.join(ROOT, "docs/ear");
 const REPO = "https://github.com/wicolian/survive-india";
 const SEARCH = "virtual:site-search";
+const SCENES = "virtual:site-scenes";
 const LEARNERS = "virtual:site-learners";
 
-/** The order of the menu. A page of docs/ear that is not here stops the build, so no page is lost. */
+/** The order of the menu. A page of docs/ear that is not here gives a warning, so no page is lost. */
 const MENU = [
   { title: "Strict ear", pages: ["index.md", "how-it-works.md", "cost-and-speed.md"] },
   { title: "Reference", pages: ["api.md"] },
@@ -37,6 +38,39 @@ const urlOf = (file) => `/docs/${file === "index.md" ? "" : `${file.replace(/\.m
 const read = (file) => readFileSync(file, "utf8");
 const numbers = () => JSON.parse(read(path.join(WEB, "src/site/numbers.json")));
 
+/** Other people change docs/ear and lab/ many times a day. That must never stop a build, so here it is only a warning. `make/check.mjs` fails on it. */
+const said = new Set();
+const say = (text) => {
+  if (!said.has(text)) console.warn(`[site] ${text}`);
+  said.add(text);
+};
+
+/** What is out of step between the site and the files that it shows. */
+export function gaps() {
+  const pages = readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith(".md"));
+  const list = pages
+    .filter((f) => !MENU.some((g) => g.pages.includes(f)))
+    .map((f) => `docs/ear/${f} is not on the site. Add it to MENU in web/src/site/make/plugin.mjs and make web/docs/<page>/index.html.`);
+  const kept = (file) => (existsSync(path.join(ROOT, file)) ? JSON.parse(read(path.join(ROOT, file))) : {});
+  const human = kept("lab/human/report.json");
+  const line = kept("docs/ear/measured.json").rows?.["a line of 5 words"];
+  const share = (n) => n === undefined ? n : `${(n * 100).toFixed(1)}%`;
+  const measured = {
+    newRecipe: share(human.falseAlarms?.kn?.falseAlarm),
+    cuts: human.plantedSlips?.kn?.all?.splices,
+    cutsCaught: human.plantedSlips?.kn?.all?.caught,
+    cutsOneWord: human.plantedSlips?.kn?.oneWord?.splices,
+    cutsTold: human.plantedSlips?.kn?.told?.splices,
+    checkSeconds: line && (line.ms.median / 1000).toFixed(2),
+    checkRupees: line?.rupees.toFixed(2),
+  };
+  const facts = numbers();
+  for (const [key, now] of Object.entries(measured)) {
+    if (now !== undefined && String(now) !== facts[key]?.value) list.push(`"${key}" is ${now} in its report, and ${facts[key]?.value} in web/src/site/numbers.json.`);
+  }
+  return list;
+}
+
 /** A link of a docs file, as an address on the site. What the site does not hold opens on GitHub. */
 const linkFrom = (file) => (href) => {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
@@ -45,7 +79,7 @@ const linkFrom = (file) => (href) => {
   const inDocs = path.relative(DOCS, full);
   const tail = hash ? `#${hash}` : "";
   if (!inDocs.startsWith("..")) return (inDocs.endsWith(".md") ? urlOf(inDocs) : `/docs/files/${inDocs}`) + tail;
-  if (!existsSync(full)) throw new Error(`docs/ear/${file} links to ${href}, and that file does not exist`);
+  if (!existsSync(full)) say(`docs/ear/${file} links to ${href}, and that file does not exist`);
   return `${REPO}/tree/main/${path.relative(ROOT, full)}${tail}`;
 };
 
@@ -98,7 +132,7 @@ function startTabs() {
     { id: "curl", name: "curl", fences: of("curl") },
     { id: "an-ai-agent-mcp", name: "AI agent (MCP)", fences: of("an-ai-agent-mcp") },
   ];
-  for (const w of ways) if (!w.fences.length || !w.fences[0]) throw new Error(`docs/ear/index.md has no code under "${w.id}"`);
+  for (const w of ways) if (!w.fences[0]) say(`docs/ear/index.md has no code under "${w.id}"`);
   return `<div class="tabs" data-tabs>${ways
     .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map((f) => codeBlock(f.lang, f.code)).join("")}</section>`)
     .join("")}</div>`;
@@ -128,6 +162,17 @@ function learners() {
     const line = JSON.parse(read(path.join(WEB, `public/samples/${lang}.json`))).lines[n];
     return { lang, picture, text: line.text, audio: `/samples/${lang}/${line.audio}`, report: line.report };
   });
+}
+
+/** Scene id to its title and city, for "My progress". */
+function scenes() {
+  const dir = path.join(ROOT, "content/scenes");
+  return Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => JSON.parse(read(path.join(dir, f))))
+      .map((s) => [s.id, { title: s.strings["en-IN"].title, fair: s.money.fair }]),
+  );
 }
 
 const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
@@ -160,18 +205,12 @@ export function site() {
     name: "survive-india-site",
     config: (_, { command }) =>
       command === "build" ? { build: { rolldownOptions: { input: [path.join(WEB, "src/site/404.html")] } } } : undefined,
-    buildStart() {
-      const all = readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith(".md"));
-      const lost = all.filter((f) => !MENU.some((g) => g.pages.includes(f)));
-      if (lost.length) this.error(`docs/ear has pages that the site does not show: ${lost.join(", ")}. Add them to MENU in web/src/site/make/plugin.mjs and make web/docs/<page>/index.html.`);
-      const report = path.join(ROOT, "lab/human/report.json");
-      const now = existsSync(report) && JSON.parse(read(report)).falseAlarms?.kn?.falseAlarm;
-      if (now && `${(now * 100).toFixed(1)}%` !== numbers().falseAlarm.value) this.warn(`lab/human/report.json now says ${(now * 100).toFixed(1)}% false alarms. The site says ${numbers().falseAlarm.value} (numbers.json).`);
-    },
-    resolveId: (id) => (id === SEARCH || id === LEARNERS ? `\0${id}` : undefined),
+    buildStart: () => gaps().forEach(say),
+    resolveId: (id) => ([SEARCH, LEARNERS, SCENES].includes(id) ? `\0${id}` : undefined),
     load(id) {
       if (id === `\0${SEARCH}`) return `export default ${JSON.stringify(searchRows())}`;
       if (id === `\0${LEARNERS}`) return `export default ${JSON.stringify(learners())}`;
+      if (id === `\0${SCENES}`) return `export default ${JSON.stringify(scenes())}`;
     },
     transformIndexHtml: { order: "pre", handler: fill },
     generateBundle() {

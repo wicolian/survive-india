@@ -36,6 +36,7 @@
 .slip .line { margin-bottom: 1rem; }
 .slip .said { padding: 0.3125rem 0.5rem; min-width: 2.5rem; }
 .slip .said b { font-size: 1.125rem; }
+.free { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--ink-2); }
 .slip .small-print { margin-top: 0.75rem; font-size: 0.875rem; }
 .slip-tip { margin-top: 0.875rem; }
 .slip-more { display: flex; flex-wrap: wrap; margin: 0.25rem -0.75rem -0.5rem; }
@@ -81,6 +82,15 @@
 .proof h3 + p, .proof p + p { margin-top: 0.75rem; }
 .proof h3:not(:first-child) { margin-top: 2rem; }
 @media (min-width: 60rem) { .proof { grid-template-columns: 1fr 1fr; } }
+
+.steps { display: grid; gap: 1.25rem; margin: 1.25rem 0 1.75rem; counter-reset: step; }
+.steps li { position: relative; padding-left: 2.75rem; color: var(--ink-2); counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; font: 700 1.75rem/1 var(--board-type); color: var(--ink); }
+.steps strong { color: var(--ink); }
+
+.results tbody th { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+.limits { margin-top: 2.5rem; }
+.limits-list { display: grid; gap: 0.625rem; max-width: 44rem; margin-top: 0.875rem; padding-left: 1.125rem; list-style: disc; color: var(--ink-2); }
 
 .dev { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); }
 .dev > * { min-width: 0; }
