@@ -2,8 +2,8 @@
 
 What was really said, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
 
-Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit and Assamese work too, but nobody has measured them on speech or checked
-them as a speaker. Ask again before you call a slip in these seven.
+Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari).
+Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
 
 Speech-to-text writes the word that you meant. That is good for a caption, and bad for a learner. The strict ear listens
 again to short pieces of the line and compares the sounds, so it can tell `haLLi` (village) from `halli` (lizard).

@@ -27,6 +27,7 @@ fn code(lang: Lang) -> &'static str {
         Lang::Brx => "brx-IN",
         Lang::Sa => "sa-IN",
         Lang::As => "as-IN",
+        Lang::Sd => "sd-IN",
     }
 }
 

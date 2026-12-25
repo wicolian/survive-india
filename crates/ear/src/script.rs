@@ -21,7 +21,7 @@ const MALAYALAM: u32 = 0x0D00;
 /// The block that a language is written in. English has none.
 pub(crate) fn block_of(lang: Lang) -> Option<u32> {
     Some(match lang {
-        Lang::Hi | Lang::Mr | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa => 0x0900,
+        Lang::Hi | Lang::Mr | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::Sd => 0x0900,
         Lang::Bn | Lang::As => BENGALI,
         Lang::Pa => GURMUKHI,
         Lang::Gu => 0x0A80,
@@ -103,6 +103,8 @@ pub(crate) fn read(ch: char) -> Letter {
             0x70 | 0x71 if block == BENGALI => Class::Consonant,
             0x71 if block == ODIA => Class::Consonant,
             0x72 if block == 0x0900 => Class::Vowel,
+            // Four letters that only Sindhi has.
+            0x7B | 0x7C | 0x7E | 0x7F if block == 0x0900 => Class::Consonant,
             0x72 | 0x73 if block == GURMUKHI => Class::Vowel,
             0x7A..=0x7F if block == MALAYALAM => Class::Final,
             _ => Class::Silent,

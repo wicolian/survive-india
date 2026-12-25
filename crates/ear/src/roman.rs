@@ -56,9 +56,10 @@ fn roman_word(word: &str, lang: Lang) -> String {
 }
 
 /// The languages of the north write some vowels that nobody says: the last one of
-/// a word, and one between two spoken syllables. Bodo and Assamese drop only the last.
+/// a word, and one between two spoken syllables. Bodo and Assamese drop only the last,
+/// and Sindhi says it.
 fn drop_silent_vowels(ps: &mut Vec<Phone>, lang: Lang) {
-    if lang == Lang::En || !has_silent_a(lang) {
+    if matches!(lang, Lang::En | Lang::Sd) || !has_silent_a(lang) {
         return;
     }
     let is_v = |p: &Phone| matches!(p.sound, Sound::V { .. });

@@ -230,7 +230,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                 add(0.3, SlipKind::Aspiration);
             }
             // No word starts with a double sound, and a double r is only a way to spell.
-            if l != o && i > 0 && !matches!(m, Tap | Trill) {
+            // Sindhi has no double sounds: one is only longer after a short vowel.
+            if l != o && i > 0 && !matches!(m, Tap | Trill) && lang != Lang::Sd {
                 add(0.35, SlipKind::Double);
             }
             (cost, kind.map(|(_, k)| k))
@@ -300,6 +301,8 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         Sound::V { inherent: true, .. } if has_silent_a(lang) => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
         Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
+        // Sindhi ends most words in a short vowel. It is weak, and not always written.
+        Sound::V { long: false, .. } if last && i > 0 && lang == Lang::Sd => (0.2, None),
         // Tamil writes the first sound of the next word at the end of this one:
         // "paLLip paaTam". It is not heard as a sound of its own.
         Sound::C { manner: Manner::Stop, voiced: false, .. } if last && i > 0 && lang == Lang::Ta => (0.1, None),

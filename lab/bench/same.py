@@ -3,6 +3,8 @@
     EAR_LOG=/tmp/asked.jsonl BENCH_OFFLINE=1 EAR_BIN=old python3 measure.py kn-IN --pairs 15     keeps each request
     python3 same.py /tmp/asked.jsonl old new
 
+The result for the eight languages that came later is in SAME.md.
+
 It sends every request to both builds and compares the whole answers, letter for letter. It adds one request for each
 word and each line of the game's content: the near words, the Roman spelling and the plan. It costs nothing.
 """

@@ -2,8 +2,8 @@
 
 It tells a speaker what they really said, word by word, in 10 Indian languages.
 
-Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit and Assamese work too, but nobody has measured them on speech or checked
-them as a speaker. Ask again before you call a slip in these seven.
+Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari).
+Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
 
 Speech-to-text is built to understand people. When a learner says "ಹಲ್ಲಿ" (halli, lizard) in a sentence about a
 village, it writes "ಹಳ್ಳಿ" (haLLi, village), because that is what the speaker meant. That is good for a chat, and bad

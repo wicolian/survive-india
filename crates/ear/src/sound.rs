@@ -56,6 +56,12 @@ fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
         // One n. The three s letters are one s.
         (Lang::Ne | Lang::Mai | Lang::Brx, 0x23) => table(0x28),
         (Lang::Ne | Lang::Mai | Lang::Brx, 0x36 | 0x37) => table(0x38),
+        // Sindhi draws air in for g, j, D and b, and has letters for that. Nobody has
+        // shown yet that speech-to-text hears the difference, so the ear does not judge it.
+        (Lang::Sd, 0x7B) => table(0x17),
+        (Lang::Sd, 0x7C) => table(0x1C),
+        (Lang::Sd, 0x7E) => table(0x21),
+        (Lang::Sd, 0x7F) => table(0x2C),
         // The flapped D is said r.
         (Lang::Mai | Lang::Brx | Lang::As, 0x21 | 0x22) if nukta => table(0x30),
         // Bodo and Assamese have one row where Hindi has a curled and a dental one.
@@ -227,7 +233,7 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                     }
                     if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
                         push_consonant(&mut out, consonant(0x30, false, lang), at, false);
-                        let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn | Lang::Ne | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As) { Quality::I } else { Quality::U };
+                        let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn | Lang::Ne | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd) { Quality::I } else { Quality::U };
                         out.push(Phone { sound: Sound::V { q, long: false, nasal: false, inherent: false }, at });
                     } else {
                         let (q, long) = vowel(off, lang);

@@ -25,7 +25,7 @@ fn names<T: Serialize>(all: &[T]) -> String {
 }
 
 fn samples() -> String {
-    let langs = all!(Lang: Kn, Hi, Ta, Te, Ml, Mr, Bn, Gu, Pa, Od, En, Ne, Kok, Mai, Doi, Brx, Sa, As);
+    let langs = all!(Lang: Kn, Hi, Ta, Te, Ml, Mr, Bn, Gu, Pa, Od, En, Ne, Kok, Mai, Doi, Brx, Sa, As, Sd);
     let modes = all!(Mode: Transcribe, Verbatim, Translit, Codemix);
     let kinds = all!(SlipKind: Retroflex, Length, Double, Aspiration, Voicing, Vowel, Nasal, Sibilant, Other);
     let verdicts = all!(Verdict: Ok, Slip, Unsure, Missing);

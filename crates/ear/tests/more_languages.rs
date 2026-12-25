@@ -1,4 +1,4 @@
-//! Seven languages whose sound rules come from reference pages. The first table
+//! Eight languages whose sound rules come from reference pages. The first table
 //! is the one that protects a speaker: two spellings of one sound are no slip.
 
 use strict_ear::*;
@@ -28,6 +28,10 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Brx, "थांखि", "तांकि", "no pair of words by the puff alone"),
     (Lang::Brx, "फंबाय", "फङबाय", "the dot is ng before b too"),
     (Lang::Sa, "वनं", "वनम्", "the dot at the end is m"),
+    (Lang::Sd, "ॿार", "बार", "a letter that only Sindhi has, not judged yet"),
+    (Lang::Sd, "पट", "पट्ट", "no double sounds"),
+    (Lang::Sd, "घरु", "घर", "the last short vowel is weak"),
+    (Lang::Sd, "शहर", "षहर", "one sh"),
 ];
 
 /// A slip that the ear must name, so that the rules above did not make it deaf.
@@ -43,6 +47,8 @@ const TWO_SOUNDS: &[(Lang, &str, &str, SlipKind)] = &[
     (Lang::Brx, "दै", "थै", SlipKind::Voicing),
     (Lang::Sa, "दिनम्", "दीनम्", SlipKind::Length),
     (Lang::Sa, "धनम्", "दनम्", SlipKind::Aspiration),
+    (Lang::Sd, "ॾाढो", "दाढो", SlipKind::Retroflex),
+    (Lang::Sd, "खाइ", "काइ", SlipKind::Aspiration),
 ];
 
 #[test]
@@ -89,7 +95,7 @@ fn roman_text_follows_the_speech() {
 /// A price said in digits is read in every language, also without number words.
 #[test]
 fn digits_are_a_price() {
-    for lang in [Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As] {
+    for lang in [Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd] {
         assert_eq!(rupees("150", lang), Some(150), "{lang:?}");
     }
 }
