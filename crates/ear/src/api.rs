@@ -124,6 +124,12 @@ pub struct Slip {
 pub struct AksharaReport {
     pub text: String,
     pub ok: bool,
+    /// Seconds in the clip, for a highlight that moves with the voice. An
+    /// estimate from the times of the word. Both 0 when the word was not found.
+    #[serde(default)]
+    pub start: f32,
+    #[serde(default)]
+    pub end: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

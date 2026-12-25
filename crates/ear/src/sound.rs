@@ -256,3 +256,29 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
         }
     }
 }
+
+/// How long each akshara of a word lasts, as shares that add up to 1.
+///
+/// Rough lengths of sounds in slow, clear speech: a long vowel lasts about twice
+/// as long as a short one, and so does a doubled consonant.
+pub(crate) fn shares(word: &str, lang: Lang) -> Vec<f32> {
+    let mut lengths = vec![0f32; group(word).len()];
+    for p in phones(word, lang) {
+        let length = match p.sound {
+            Sound::V { q: Quality::Ai | Quality::Au, .. } => 1.8,
+            Sound::V { long: true, .. } => 1.9,
+            Sound::V { inherent: true, .. } => 0.9,
+            Sound::V { .. } => 1.0,
+            Sound::C { long: true, .. } => 1.5,
+            Sound::C { manner: Manner::Tap | Manner::Glide, .. } => 0.5,
+            Sound::C { .. } => 0.8,
+        };
+        if let Some(l) = lengths.get_mut(p.at as usize) {
+            *l += length;
+        }
+    }
+    // Digits and Latin letters have no known sounds: they count as one syllable.
+    lengths.iter_mut().filter(|l| **l == 0.0).for_each(|l| *l = 1.5);
+    let all: f32 = lengths.iter().sum();
+    lengths.iter().map(|l| l / all.max(f32::MIN_POSITIVE)).collect()
+}

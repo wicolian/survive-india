@@ -87,3 +87,15 @@ fn an_english_word_written_in_latin_letters_is_ok() {
     let r = hear(line, "Majestic ಎಷ್ಟು", |i| if i == 0 { "Majestic".into() } else { "ಎಷ್ಟು".into() });
     assert_eq!(r.words[0].verdict, Verdict::Ok);
 }
+
+#[test]
+fn the_highlight_moves_through_the_word_and_rests_on_long_sounds() {
+    let r = hear(LINE, LINE, |i| nth(LINE, i));
+    for w in &r.words {
+        assert!((w.aksharas[0].start - w.start).abs() < 1e-3 && (w.aksharas.last().unwrap().end - w.end).abs() < 1e-3, "{w:?}");
+        assert!(w.aksharas.windows(2).all(|p| p[0].end == p[1].start && p[0].end > p[0].start), "{w:?}");
+    }
+    // ದೂ has a long vowel, ರ a short one.
+    let long = &r.words[3].aksharas;
+    assert!(long[0].end - long[0].start > long[1].end - long[1].start);
+}

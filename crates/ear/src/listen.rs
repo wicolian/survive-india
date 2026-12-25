@@ -3,6 +3,7 @@
 use crate::compare::{compare, Comparison};
 use crate::rivals::rivals;
 use crate::script::{group, words};
+use crate::sound::shares;
 use crate::*;
 
 /// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
@@ -113,18 +114,30 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> Word
         }),
         _ => None,
     };
+    let (start, end) = found.span.unwrap_or((0.0, 0.0));
+    let mut done = 0.0;
+    let mut until = |share: f32| {
+        done += share;
+        start + (end - start) * done.min(1.0)
+    };
+    let mut from = start;
     let aksharas = group(&word.meant)
         .into_iter()
+        .zip(shares(&word.meant, lang))
         .enumerate()
-        .map(|(i, a)| AksharaReport {
+        .map(|(i, (a, share))| AksharaReport {
             text: a.text,
+            start: from,
+            end: {
+                from = until(share);
+                from
+            },
             ok: match (&slip, verdict) {
                 (Some(s), _) => !s.at.contains(&(i as u32)),
                 (None, v) => v != Verdict::Missing,
             },
         })
         .collect();
-    let (start, end) = found.span.unwrap_or((0.0, 0.0));
     WordReport {
         meant: word.meant.clone(),
         heard: match (verdict, by) {
