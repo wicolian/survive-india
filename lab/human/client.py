@@ -14,7 +14,7 @@ LEDGER = os.path.join(CACHE, "ledger.jsonl")
 SLOTS = os.path.join(os.path.dirname(HERE), "bench", "cache", "slot-stt")
 RATE = 16000
 PER_SECOND = 0.49 / 60  # rupees, pay as you go, 25 Dec 2026. Billed by the second.
-CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "200"))
+CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "150"))
 PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "90"))
 
 _lock = threading.Lock()
