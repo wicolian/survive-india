@@ -92,6 +92,8 @@ export interface State {
   prop: string | null;
   /** What the last line did to the price. Below zero is good. */
   saved: number;
+  /** First positive price the character quoted, before the deal. */
+  firstQuote: number;
   trouble: Trouble | null;
   /** Nothing was heard. A note, not an error. */
   quiet: boolean;
@@ -187,6 +189,7 @@ export function createGame(d: Deps, ui: Lang) {
     ear: null,
     prop: null,
     saved: 0,
+    firstQuote: 0,
     trouble: null,
     quiet: false,
     slow: false,
@@ -307,7 +310,7 @@ export function createGame(d: Deps, ui: Lang) {
     return (await ready) ?? call(scene);
   }
 
-  async function board(): Promise<void> {
+  async function board(replay?: { turn: TurnOut; clip: Clip }): Promise<void> {
     const scene = state.scene;
     if (!scene) return;
     const id = begin();
@@ -319,6 +322,8 @@ export function createGame(d: Deps, ui: Lang) {
       ear: null,
       prop: null,
       saved: 0,
+      firstQuote: 0,
+      playing: null,
       trouble: null,
       mic: "off",
       slips: [],
@@ -327,9 +332,10 @@ export function createGame(d: Deps, ui: Lang) {
     });
     voice = 0;
     try {
+      if (replay) return await answer(id, replay.turn, replay.turn, replay.clip);
       const turn = await patient(id, arrive(scene), SLOW_MS);
       if (id !== flow) return;
-      set({ turn, mode: "npc" });
+      set({ turn, mode: "npc", firstQuote: turn.money.asked });
       await speak(id, turn.npc);
       if (id === flow) yourTurn();
     } catch (e) {
@@ -402,7 +408,11 @@ export function createGame(d: Deps, ui: Lang) {
 
   /** The character answers. Then the ride ends, or a word is open, or the player talks again. */
   async function reply(id: number, before: TurnOut, turn: TurnOut, review: boolean): Promise<void> {
-    set({ turn, mode: "npc", saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0 });
+    set({
+      turn, mode: "npc",
+      firstQuote: state.firstQuote || (turn.stage === "talk" ? turn.money.asked : 0),
+      saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0,
+    });
     const as = isAngry(turn) ? "angry" : "talking";
     const calmed = turn.tone === "sorry" && owesSorry(before);
     if (calmed || turn.tone === "polite") {
@@ -918,6 +928,7 @@ export function createGame(d: Deps, ui: Lang) {
     /** The player takes the yes back, or never gave it. */
     forgetVoice: () => set({ voice: "no", sample: null }),
     board: () => void board(),
+    replay: (turn: TurnOut, clip: Clip) => void board({ turn, clip }),
     nextHint() {
       const n = state.turn?.say.length ?? 0;
       if (n > 1 && state.mic === "off") {

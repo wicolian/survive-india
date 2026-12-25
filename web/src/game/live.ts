@@ -83,7 +83,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
     celebrated = won;
   });
   // A locked phone or another tab: let go of the microphone.
-  document.addEventListener("visibilitychange", () => {
+  if (!other.recorder) document.addEventListener("visibilitychange", () => {
     if (document.hidden && (game.get().mic === "listening" || game.get().mic === "opening")) game.cancelTalk();
   });
   return game;

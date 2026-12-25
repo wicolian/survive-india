@@ -24,14 +24,16 @@ export interface Deck {
   recorder: Recorder;
   /** The line that comes next. */
   next(): Step | undefined;
+  correction(): Promise<{ turn: TurnOut; clip: Clip } | null>;
   /** An explicit check never changes what happens on the tape. */
   check(): Promise<EarReport>;
   live(): number | null;
 }
 
 /** The tape provides every answer during playback. */
-export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answerMs = 650): Deck {
+export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answerMs = 650, delay = wait): Deck {
   let at = 0;
+  let run = 0;
   const slip = tape.steps.findIndex((s) => s.kind === "turn" && s.out.ear?.words.some((w) => w.verdict === "slip"));
   let clips: Promise<Clip | null>[] = [];
   let live: number | null = null;
@@ -55,17 +57,27 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
   const none = () => Promise.reject(new Error("not on the tape"));
   return {
     next: () => tape.steps[at],
+    async correction() {
+      const step = tape.steps[slip];
+      const clip = await clips[slip];
+      if (!clip || step?.kind !== "turn") return null;
+      run++;
+      at = slip + 1;
+      return { turn: step.out, clip };
+    },
     check,
     live: () => live,
     recorder: {
       async record(o = {}): Promise<Clip> {
         const step = tape.steps[at];
+        const id = run;
         const wav = (await clips[at])?.wav ?? new Blob();
+        if (id !== run) throw new DOMException("cancelled", "AbortError");
         const began = performance.now();
         o.onOpen?.();
         const how = await speaker.play(wav, { onLevel: (l) => o.onLevel?.(l, performance.now() - began) });
         if (how === "stopped") throw new DOMException("cancelled", "AbortError");
-        if (how !== "played") await wait((step?.seconds ?? 1) * 1000);
+        if (how !== "played") await delay((step?.seconds ?? 1) * 1000);
         return { wav, seconds: step?.seconds ?? 1, spoke: true };
       },
       finish: () => {},
@@ -80,23 +92,28 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
       open: async () => ({ open: true }),
       scenes: async () => [tape.start.scene],
       async start() {
+        run++;
         at = 0;
         live = null;
         fetchAll();
-        await wait(answerMs);
+        await delay(answerMs);
         return tape.start;
       },
       async turn() {
         const step = tape.steps[at];
         if (step?.kind !== "turn") return none();
-        await wait(answerMs);
+        const id = run;
+        await delay(answerMs);
+        if (id !== run) return none();
         at++;
         return step.out;
       },
       async drill() {
         const step = tape.steps[at];
         if (step?.kind !== "drill") return none();
-        await wait(answerMs);
+        const id = run;
+        await delay(answerMs);
+        if (id !== run) return none();
         at++;
         return step.out;
       },

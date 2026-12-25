@@ -1,24 +1,71 @@
-import { createSpeaker } from "../audio/speaker";
+import { createSpeaker, type PlayOptions, type Speaker } from "../audio/speaker";
 import { openGame } from "../game/live";
 import type { Game } from "../game/store";
 import type { Transport } from "../net/transport";
+import { street } from "../stage/street";
 import type { Watch } from "./context";
 import { play } from "./hands";
 import { createDeck, type Tape } from "./tape";
 import ride from "./ride.json";
 
-/** `/play/?watch=1`: the real screens and the real game, with a recorded learner in the place of the player. */
-export function openWatch(real: Transport): { game: Game; watch: Watch } {
-  const tape = ride as unknown as Tape;
-  const speaker = createSpeaker();
-  const deck = createDeck(tape, real, speaker);
-  // What the learner fixes here is not the viewer's, so nothing is saved.
-  const game = openGame(deck.net, tape.ui, { recorder: deck.recorder, speaker, save: () => {}, load: () => null });
+// Cut from the first quote to the final counteroffer. Keep both sides of that exchange.
+const full = ride as unknown as Tape;
+const [hello, village, fix, , counter, deal] = full.steps;
+function shortRide(): Tape {
+  if (!hello || !village || fix?.kind !== "drill" || !fix.out.turn || counter?.kind !== "turn" || !deal)
+    return full;
+  const turn = { ...fix.out.turn, say: counter.out.say };
+  return { ...full, steps: [hello, village, { ...fix, out: { ...fix.out, turn } }, deal] };
+}
 
-  // No question about a voice: there is nobody to ask.
+/** The screens follow the recorded learner. The viewer has a separate speaker to study a line while paused. */
+export function openWatch(real: Transport, audio = new Audio(), voice = createSpeaker(undefined, audio)): { game: Game; watch: Watch } {
+  const tape = shortRide();
+  const study = createSpeaker();
+  let last: { src: string | Blob; options?: PlayOptions } | undefined;
+  let resume: (() => void) | undefined;
+  let gate: Promise<void> | undefined;
+  let active = false;
+  const wait = async (ms: number) => {
+    await new Promise((r) => setTimeout(r, ms));
+    while (gate) await gate;
+  };
+  function pause(value: boolean) {
+    if (value && !gate) {
+      gate = new Promise((r) => (resume = r));
+      audio.pause();
+      street.sound(false);
+    } else if (!value && gate) {
+      study.stop();
+      gate = undefined;
+      resume?.();
+      if (active && audio.paused && !audio.ended) void audio.play().catch(() => {});
+      street.sound(game.get().screen === "street" && game.get().mic === "off");
+    }
+  }
+  audio.addEventListener("playing", () => { if (gate) audio.pause(); });
+  const speaker: Speaker = {
+    ...voice,
+    async play(src, options = {}) {
+      last = { src, options };
+      active = true;
+      const result = await voice.play(src, options);
+      active = false;
+      if (gate) await gate;
+      return result;
+    },
+  };
+  const deck = createDeck(tape, real, speaker, 320, wait);
+  const game = openGame(deck.net, tape.ui, { recorder: deck.recorder, speaker, wait, save: () => {}, load: () => null });
   game.forgetVoice();
-
-  play(game, deck.next, (ms) => new Promise((r) => setTimeout(r, ms)));
+  play(game, deck.next, wait);
+  game.watch(() => {
+    if (gate) street.sound(false);
+    if (game.get().screen === "start") {
+      study.stop();
+      pause(false);
+    }
+  });
 
   return {
     game,
@@ -28,6 +75,29 @@ export function openWatch(real: Transport): { game: Game; watch: Watch } {
       play() {
         speaker.unlock();
         game.board();
+      },
+      pause,
+      again() {
+        const { mode, ear } = game.get();
+        if (mode === "review" && ear) void study.play(ear.clip.wav);
+        else if (last) void study.play(last.src, { from: last.options?.from, to: last.options?.to });
+      },
+      caption() {
+        const audio = game.get().saying?.audio;
+        if (audio) void study.play(audio);
+      },
+      compare(right) {
+        const ear = game.get().ear;
+        const word = ear?.report.words[ear.open];
+        if (!ear || !word) return;
+        if (right && word.audio) void study.play(word.audio);
+        else void study.play(ear.clip.wav, { from: Math.max(0, word.start - 0.04), to: word.end + 0.04 });
+      },
+      async correction() {
+        const marker = await deck.correction();
+        if (!marker || game.get().screen !== "street") return;
+        game.replay(marker.turn, marker.clip);
+        pause(false);
       },
     },
   };

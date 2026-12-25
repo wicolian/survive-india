@@ -1,8 +1,36 @@
-import { use, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { useGame } from "../game/live";
 import { t } from "../i18n";
+import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
-import { WatchContext } from "./context";
+import { StartWatch, WatchContext } from "./context";
+
+export function WatchButton({ className }: { className: string }) {
+  const start = use(StartWatch);
+  const [loading, setLoading] = useState(false);
+  return (
+    <button type="button" className={className} disabled={loading} onClick={() => {
+      setLoading(true);
+      void start().catch(() => location.assign("/play/?watch=1&go=1"));
+    }}>
+      <Icon name="play" size={18} />{loading ? "Loading ride..." : t("trouble.watch")}
+    </button>
+  );
+}
+
+export function Playback({ paused, onPause }: { paused: boolean; onPause: (paused: boolean) => void }) {
+  const watch = use(WatchContext)!;
+  return (
+    <div className="dock playback">
+      <p className="note">Recorded learner</p>
+      <div>
+        <button className="btn main" type="button" onClick={() => onPause(!paused)}>{paused ? "Resume" : "Pause"}</button>
+        <button className="btn" type="button" onClick={() => { onPause(true); watch.again(); }}>Replay line</button>
+        <button className="btn" type="button" onClick={() => { watch.correction(); onPause(false); }}>Jump to fix</button>
+      </div>
+    </div>
+  );
+}
 
 /** The first screen of the ride that plays by itself. */
 export function WatchStart() {
@@ -43,40 +71,52 @@ export function CheckClip() {
   const watch = use(WatchContext)!;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+  const status = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result) status.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
   async function check() {
     setBusy(true);
+    setResult("");
     try {
       const report = await watch.check();
       const word = report.words.find((w) => w.meantRoman === "haLLi");
-      const heard = word && (word.verdict === "ok" || word.verdict === "slip") ? word.heardRoman : null;
+      const heard = word?.verdict === "ok" ? "The word passed."
+        : word?.verdict === "slip" && word.heardRoman
+          ? word.proof === "alone" ? `Alone it sounded like ${word.heardRoman}. Ask again.` : `It sounded like ${word.heardRoman}.`
+          : "It could not tell.";
       const seconds = watch.live();
       const source = seconds === null ? "Saved answer." : t("watch.live", { s: seconds.toFixed(1) });
-      setResult(source + (heard ? ` It heard ${heard}.` : " It could not tell."));
+      setResult(`${source} ${heard}`);
     } catch {
-      setResult("The live check failed. The ride still shows the saved answer.");
+      setResult("Live check failed. Saved answer shown.");
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="stack">
-      <button type="button" className="btn wide" disabled={busy} onClick={check} aria-describedby="check-cost">
+    <div className="check-clip">
+      <button type="button" className="link" disabled={busy} onClick={check} aria-describedby="check-cost">
         {busy ? "Checking the village line..." : "Check this clip live"}
       </button>
-      <p className="note" id="check-cost">Uses the live voice budget for the recorded village line.</p>
-      <p role="status" className="note">{result}</p>
+      <p className="note" id="check-cost">Uses the live voice budget.</p>
+      <p ref={status} role="status" className="note">{result}</p>
     </div>
   );
 }
 
 export function WatchDock() {
+  const { game } = useGame();
   const watch = use(WatchContext)!;
   return (
     <div className="dock stack">
-      <YourTurn className="btn main wide" />
-      <button type="button" className="link" onClick={watch.play}>
-        {t("watch.again")}
-      </button>
+      <Village onOpen={game.speaker.stop} />
+      <div className="pair">
+        <YourTurn className="link" />
+        <button type="button" className="link" onClick={watch.play}>
+          {t("watch.again")}
+        </button>
+      </div>
     </div>
   );
 }

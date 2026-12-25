@@ -3,7 +3,7 @@ import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
 import { t, type Key } from "../i18n";
 import { openPage } from "../pages";
-import { Icon } from "./Icon";
+import { WatchButton } from "../watch/WatchParts";
 
 /** The microphone is not there. The ride goes on without it, so no person is stuck here. */
 const NO_MIC = new Set<string>(["denied", "nomic", "micbusy", "unsupported"]);
@@ -42,12 +42,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
         : `trouble.${code}.body`;
 
   const noMic = NO_MIC.has(code);
-  const watch = (
-    <a className="link" href="?watch=1">
-      <Icon name="play" size={20} />
-      {t("trouble.watch")}
-    </a>
-  );
+  const watch = <WatchButton className="link" />;
   const goOn = (className: string) => (
     <button type="button" className={className} onClick={game.withoutMic}>
       {t("trouble.goOn")}
@@ -61,10 +56,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
       {noMic && code !== "nomic" && <p>{t("trouble.goOnHow")}</p>}
       <div className="stack">
         {code === "budget" ? (
-          <a className="btn main wide" href="?watch=1">
-            <Icon name="play" size={20} />
-            {t("trouble.watch")}
-          </a>
+          <WatchButton className="btn main wide" />
         ) : code === "unsupported" ? (
           <button
             type="button"
@@ -99,7 +91,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
             )}
           </div>
         )}
-        {code === "busy" && watch}
+        {(code === "busy" || code === "offline" || (state.screen === "start" && code !== "budget" && !noMic)) && watch}
         {code === "budget" && (
           <button type="button" className="link" onClick={() => openPage("ear")}>
             {t("trouble.seeEar")}
