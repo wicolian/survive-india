@@ -77,7 +77,8 @@ export function Street() {
     return null;
   };
 
-  const talking = mode === "yours" || (mode === "npc" && !ear);
+  // The last line of a ride wants no answer.
+  const talking = mode === "yours" || (mode === "npc" && !ear && turn?.stage === "talk");
 
   return (
     <>
