@@ -1,0 +1,12 @@
+{
+  "name": "account-example",
+  "main": "build/index.js",
+  "compatibility_date": "2026-12-20",
+  "build": { "command": "worker-build --release", "watch_dir": "src" },
+  "assets": { "directory": "page", "binding": "ASSETS", "run_worker_first": ["/v1/*"] },
+  "d1_databases": [
+    { "binding": "ACCOUNT_DB", "database_name": "account-example", "database_id": "local", "migrations_dir": "../../../migrations" }
+  ],
+  // ACCOUNT_SECRET comes from dev.sh, which makes a new one for each start.
+  "vars": { "RP_ID": "localhost", "ORIGIN": "http://localhost:8895", "ACCOUNT_DAILY_RUPEES": "2", "KEYS_DAILY_RUPEES": "5" }
+}

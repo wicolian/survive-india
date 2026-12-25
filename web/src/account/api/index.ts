@@ -1,0 +1,117 @@
+// The account API for our pages. The routes are in crates/account/README.md.
+//
+//   const me = await account.me();                    // who is here? No prompt.
+//   await account.addPlay({ id: newPlayId(), ... });  // works for a guest too, and makes one when nobody is here
+//   await account.save();                             // "Save my progress": the passkey prompt, then an account
+//   await account.signIn();                           // on another device
+//
+// Call save(), signIn() and proved() from a tap or a key press: browsers want one before they show the prompt.
+
+import { AccountError } from "./error";
+import { create, forgetPasskey, get, type CreateOptions, type GetOptions } from "./passkey";
+import type { ApiKey, Me, Play, Progress, Reason, Slip, SlipWord, Usage } from "./types";
+
+export { AccountError } from "./error";
+export { passkeysWork } from "./passkey";
+export type * from "./types";
+
+type Account = Extract<Me, { who: "account" }>;
+type SlipList = { v: 1; slips: SlipWord[] };
+
+async function call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+  let answer: Response;
+  try {
+    answer = await fetch(`/v1/${path}`, {
+      method,
+      credentials: "same-origin",
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new AccountError("offline", "We cannot reach the server. Check your connection.");
+  }
+  const json = await answer.json().catch(() => null);
+  if (answer.ok && json) return json as T;
+  const refusal = json as { error?: Reason; message?: string; retryAfter?: number; detail?: string } | null;
+  throw new AccountError(refusal?.error ?? "server", refusal?.message ?? "Something broke on our side. Try again.", refusal ?? {});
+}
+
+/** Runs a call that needs a player, and makes a guest first when nobody is here. */
+async function asPlayer<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (e) {
+    if (!(e instanceof AccountError) || e.reason !== "session") throw e;
+    await account.guest();
+    return work();
+  }
+}
+
+export function newPlayId(): string {
+  return crypto.randomUUID();
+}
+
+export const account = {
+  me: () => call<Me>("GET", "account"),
+  guest: () => call<Me>("POST", "account/guest"),
+  rename: (name: string | null) => call<Me>("PATCH", "account", { name }),
+
+  /** Makes a passkey on this device. A guest becomes an account with everything they did. An account gets one more passkey. */
+  async save(): Promise<Account> {
+    const { publicKey } = await asPlayer(() => call<{ publicKey: CreateOptions }>("POST", "account/passkeys/begin"));
+    return call<Account>("POST", "account/passkeys/finish", await create(publicKey));
+  },
+
+  /** `again`: the person who is signed in proves it once more. No other account can answer. */
+  async signIn(o: { again?: boolean; signal?: AbortSignal } = {}): Promise<Account> {
+    const { publicKey } = await call<{ publicKey: GetOptions }>("POST", "account/signin/begin", { again: o.again ?? false });
+    const answer = await get(publicKey, o.signal);
+    try {
+      return await call<Account>("POST", "account/signin/finish", answer);
+    } catch (e) {
+      if (e instanceof AccountError && e.reason === "unknown_passkey") await forgetPasskey(publicKey.rpId, answer.id);
+      throw e;
+    }
+  },
+
+  /** For save(), remove(), removePasskey() and makeKey(): when the server wants a fresh sign-in, asks for it and tries again. */
+  async proved<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work();
+    } catch (e) {
+      if (!(e instanceof AccountError) || e.reason !== "fresh") throw e;
+      await account.signIn({ again: true });
+      return work();
+    }
+  },
+
+  /** A guest who signs out is deleted, because nobody could open it again. Say so before. */
+  signOut: (o: { everywhere?: boolean } = {}) => call<Me>("POST", "account/signout", { everywhere: o.everywhere ?? false }),
+  removePasskey: (id: string) => call<Me>("DELETE", `account/passkeys/${encodeURIComponent(id)}`),
+  /** Deletes the player, everything they did, and all keys. */
+  remove: () => call<Me>("DELETE", "account"),
+  /** Use it as the link of a plain <a>: the browser saves the file. */
+  exportLink: "/v1/account/export",
+
+  progress: () => call<Progress>("GET", "account/progress"),
+  addPlay: (play: Play) => asPlayer(() => call<Progress>("POST", "account/plays", play)),
+
+  /** The words to practise first come first. */
+  slips: async (o: { lang?: string; limit?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (o.lang) query.set("lang", o.lang);
+    if (o.limit) query.set("limit", String(o.limit));
+    return (await call<SlipList>("GET", `account/slips?${query}`)).slips;
+  },
+  /** At most 20 of each. Send only slips that the ear is sure of. `right`: words that the player said right just now. */
+  addSlips: async (o: { slips?: Slip[]; right?: Pick<Slip, "lang" | "meant">[] }) =>
+    (await asPlayer(() => call<SlipList>("POST", "account/slips", o))).slips,
+  forgetSlip: async ({ lang, meant, heard }: Pick<Slip, "lang" | "meant" | "heard">) =>
+    (await call<SlipList>("POST", "account/slips/forget", { lang, meant, heard })).slips,
+
+  keys: async () => (await call<{ keys: ApiKey[] }>("GET", "keys")).keys,
+  /** `secret` is the key itself. It comes this one time. */
+  makeKey: (name: string, capRupees?: number) => call<{ key: ApiKey; secret: string }>("POST", "keys", { name, capRupees }),
+  revokeKey: async (id: string) => (await call<{ keys: ApiKey[] }>("DELETE", `keys/${encodeURIComponent(id)}`)).keys,
+  usage: (days = 30) => call<Usage>("GET", `usage?days=${days}`),
+};

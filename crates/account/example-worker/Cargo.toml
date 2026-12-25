@@ -1,0 +1,21 @@
+# A small Worker that has only the account routes, to try them with a local D1. It is not deployed.
+[package]
+name = "account-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+account = { path = "..", features = ["worker"] }
+worker = "0.9"
+
+# Not a part of the workspace of the repo, so nobody else builds it.
+[workspace]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Account example</title>
+<p>This page puts the account client on <code>window</code>, for the browser check in <code>browser-check.mjs</code>.</p>
+<script type="module">
+  import * as api from "./client.js";
+  Object.assign(window, api, { ready: true });
+</script>

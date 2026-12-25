@@ -418,6 +418,7 @@ dependencies = [
 name = "edge"
 version = "0.1.0"
 dependencies = [
+ "account",
  "base64 0.22.1",
  "engine",
  "futures-util",
@@ -1330,12 +1331,14 @@ dependencies = [
 name = "reach"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "futures-util",
+ "hmac",
  "reqwest",
  "sarvam",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "strict-ear",
  "tokio",
 ]

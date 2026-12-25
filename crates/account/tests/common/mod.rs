@@ -2,6 +2,8 @@
 //! Each public field is something that a test can set wrong.
 #![allow(dead_code)]
 
+pub mod street;
+
 use account::passkey::b64;
 use ciborium::cbor;
 use p256::ecdsa::signature::Signer;

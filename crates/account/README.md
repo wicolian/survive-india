@@ -28,7 +28,7 @@ own page: the `Origin` header is checked. There is no CORS on these routes, on p
 | `GET /v1/account/progress` | | `Progress` |
 | `POST /v1/account/plays` | `Play` | `Progress`. The same `id` twice counts once, so a retry is safe. |
 | `GET /v1/account/slips?lang=kn-IN&limit=20` | | `{ v: 1, slips: SlipWord[] }`, the words to practise first come first |
-| `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 40 of each at most. |
+| `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 20 of each at most. |
 | `POST /v1/account/slips/forget` | `{ lang, meant, heard }` | the same list, without this word |
 | `GET /v1/account/export` | | everything we hold about this player, as a JSON file |
 | `DELETE /v1/account` | | `Me` with `who: "nobody"`. All rows are gone and all keys stop. An account needs a fresh sign-in. |
