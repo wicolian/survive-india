@@ -4,7 +4,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const at = (path) => new URL(path, import.meta.url).pathname;
 const client = new Client({ name: "demo", version: "1.0.0" });
-await client.connect(new StdioClientTransport({ command: "node", args: [at("../dist/index.js")], env: { SARVAM_API_KEY: process.env.SARVAM_API_KEY } }));
+await client.connect(new StdioClientTransport({ command: "node", args: [at("../dist/index.js")], env: { SARVAM_API_KEY: process.env.SARVAM_API_KEY ?? "" } }));
 console.log("tools:", (await client.listTools()).tools.map((t) => t.name).join(", "));
 
 const calls = [
@@ -15,6 +15,7 @@ const calls = [
 for (const [name, args] of calls) {
   const r = await client.callTool({ name, arguments: args });
   console.log(`\n> ${name} ${JSON.stringify({ ...args, ...(args.audio_path && { audio_path: "lizard.wav" }) })}\n${r.content[0].text}`);
-  if (name === "ear_check") console.log(`\nstructuredContent:\n${JSON.stringify({ ...r.structuredContent, words: r.structuredContent.words.filter((w) => w.slip) }, null, 2)}`);
+  if (r.isError) process.exitCode = 1;
+  else if (name === "ear_check") console.log(`\nstructuredContent:\n${JSON.stringify({ ...r.structuredContent, words: r.structuredContent.words.filter((w) => w.slip) }, null, 2)}`);
 }
 await client.close();
