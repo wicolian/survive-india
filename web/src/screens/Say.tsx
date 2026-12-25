@@ -83,7 +83,7 @@ export function Say() {
               </div>
             )}
           </>
-        ) : (
+        ) : !rest && (
           <>
             <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
             <EarRule lang={lang} />

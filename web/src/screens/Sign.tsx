@@ -116,10 +116,12 @@ export function Sign() {
         <>
           <h1>{t("sign.title")}</h1>
           <p className="lead">{t("sign.lead")}</p>
-          <section>
-            <h2>{t("sign.script")}</h2>
-            <Letters lang={lang} label={t("sign.script")} onPick={setLang} />
-          </section>
+          {!rest && (
+            <section>
+              <h2>{t("sign.script")}</h2>
+              <Letters lang={lang} label={t("sign.script")} onPick={setLang} />
+            </section>
+          )}
         </>
       )}
 

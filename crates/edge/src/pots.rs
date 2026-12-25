@@ -26,6 +26,10 @@ pub struct Shares {
 pub struct Pot {
     /// Spent over all days, with what is held for calls that still run.
     pub ever: u64,
+    /// The part of `ever` that calls hold now. Most of it comes back in some seconds. Not stored: after a restart it counts as
+    /// spent until it is given back.
+    #[serde(skip)]
+    held: u64,
     pub today: Book,
 }
 
@@ -33,7 +37,7 @@ impl Pot {
     pub fn full(&mut self, caller: &str, micros: u64, share: Share, now_ms: u64) -> Option<Full> {
         // The book turns its page here, also when the pot is empty.
         let today = self.today.full(caller, micros, share.day, now_ms);
-        if self.ever.saturating_add(micros) > share.ever { Some(Full::Ever) } else { today }
+        if (self.ever - self.held).saturating_add(micros) > share.ever { Some(Full::Ever) } else { today }
     }
 
     /// Asks for money before it is spent, for a photo or for anything else.
@@ -41,17 +45,23 @@ impl Pot {
         if self.full(caller, micros, share, now_ms) == Some(Full::Ever) {
             return Answer::Spent;
         }
+        // "Used up" is for ever, so nobody hears it only because others hold money now.
+        if self.ever.saturating_add(micros) > share.ever {
+            return Answer::Slow;
+        }
         let take = if photo { Book::take_photo } else { Book::take };
         let answer = take(&mut self.today, caller, micros, share.day, now_ms);
         if answer == Answer::Yes {
             self.ever += micros;
+            self.held += micros;
         }
         answer
     }
 
     /// See [`Book::settle`]. Here work that ran past midnight counts too.
     pub fn settle(&mut self, caller: &str, taken: u64, spent: u64, day: u64) {
-        self.ever = (self.ever + spent).saturating_sub(taken);
+        self.held = self.held.saturating_sub(taken);
+        self.ever = (self.ever + spent).saturating_sub(taken).max(self.held);
         self.today.settle(caller, taken, spent, day);
     }
 }
@@ -66,7 +76,7 @@ pub struct Pots {
 impl Pots {
     /// From the book of the version that knew only days. What it holds for today was spent by the public.
     pub fn from_a_book(today: Book) -> Pots {
-        Pots { public: Pot { ever: today.total, today }, ..Pots::default() }
+        Pots { public: Pot { ever: today.total, today, ..Pot::default() }, ..Pots::default() }
     }
 
     /// The pot that pays for this caller, what it may give, and the name of the caller in it.
@@ -90,9 +100,14 @@ mod tests {
         judges: Share { ever: 90, day: Limits { day: 90, address: 20, ..DAILY } },
     };
 
+    /// Takes the money and spends all of it.
     fn take(pots: &mut Pots, caller: &str, micros: u64, now: u64) -> Answer {
         let (pot, share, name) = pots.of(caller, &SHARES);
-        pot.take(name, micros, false, share, now)
+        let answer = pot.take(name, micros, false, share, now);
+        if answer == Answer::Yes {
+            pot.settle(name, micros, micros, pot.today.day);
+        }
+        answer
     }
 
     fn full(pots: &mut Pots, caller: &str, micros: u64, now: u64) -> Option<Full> {
@@ -142,11 +157,24 @@ mod tests {
     #[test]
     fn a_call_that_ends_after_midnight_still_counts_in_the_total() {
         let mut pots = Pots::default();
-        take(&mut pots, "a", 50, NOON);
+        pots.public.take("a", 50, false, SHARES.public, NOON);
         let day = pots.public.today.day;
         take(&mut pots, "b", 10, NOON + DAY);
         pots.public.settle("a", 50, 5, day);
         assert_eq!((pots.public.ever, pots.public.today.total), (15, 10));
+    }
+
+    /// A crowd holds the last money for some seconds. The others must wait a little, and not hear that it is used up for ever.
+    #[test]
+    fn money_that_others_only_hold_is_busy_and_not_used_up() {
+        let mut pot = Pot::default();
+        let share = Share { ever: 50, ..SHARES.public };
+        assert_eq!(pot.take("a", 40, false, share, NOON), Answer::Yes);
+        assert_eq!((pot.take("b", 40, false, share, NOON), pot.full("b", 40, share, NOON)), (Answer::Slow, None));
+        pot.settle("a", 40, 5, pot.today.day);
+        assert_eq!(pot.take("b", 40, false, share, NOON), Answer::Yes, "it came back");
+        pot.settle("b", 40, 40, pot.today.day);
+        assert_eq!((pot.take("c", 40, false, share, NOON), pot.full("c", 40, share, NOON)), (Answer::Spent, Some(Full::Ever)));
     }
 
     /// A deploy in the middle of a day must not give the day's money out a second time.

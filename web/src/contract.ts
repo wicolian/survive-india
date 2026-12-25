@@ -30,7 +30,7 @@
 //             (PhraseHeard). They show what was heard. They never say that a person was wrong.
 // v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
 // v18 26 Dec  EarReport.measured: false for English. HeardWord "same" also holds two spellings of one sound, in eight languages.
-// v20 26 Dec  Limits over all days: `full` can be "ever", and `reason` says "closed" (back at midnight in India) or "used_up" (not
+// v19 26 Dec  Limits over all days: `full` can be "ever", and `reason` says "closed" (back at midnight in India) or "used_up" (not
 //             coming back, and no retryAfter) on every "budget" error and on GET /v1/open.
 
 export type Lang =

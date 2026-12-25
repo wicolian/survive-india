@@ -105,6 +105,7 @@ export function Playground() {
 
   return (
     <div className="lab">
+      {rest && <Rest {...rest} />}
       <div className="seg" role="tablist" aria-label={t("page.ear")}>
         {(["line", "read"] as const).map((k) => (
           <button
@@ -217,9 +218,7 @@ export function Playground() {
           )}
         </span>
       </div>
-      {rest ? (
-        <Rest {...rest} />
-      ) : (
+      {!rest && (
         <FilePick className="link lab-file" disabled={busy} onFile={onFile}>
           <Icon name="file" size={20} />
           {t("lab.file")}

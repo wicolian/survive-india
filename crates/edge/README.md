@@ -144,6 +144,9 @@ hint. A new code ends the old cookies. A front door must pass on `/judge/*` and 
 **The count.** `crates/edge/count.py` prints the rupees of each pot on the live street, and `count.py next` on staging. It
 proves with the Sarvam key on your computer that it may ask, and it does not send the key. The rupees are our own estimates.
 
+`eval/pots.py` sends crowds of 120 calls at a small limit, on the mock, and checks that no pot gives more than it has.
+When the last money of a pot is only held by calls that still run, the others hear `busy`, and not `used_up`.
+
 ### The minute of Sarvam
 
 An account at Sarvam has a number of listens for each minute (`LISTENS_PER_MINUTE`, 150). A line takes about 10, so the guard
