@@ -111,8 +111,8 @@ def sarvam(trouble=lambda said, count: None):
         bad = trouble(" ".join(w["text"] for w in words), count)
         if bad:
             return bad
-        # Like the real one, it is forgiving: in a line of words it writes the word that was meant.
-        if len(words) > 1:
+        # Like the real one, it is forgiving: in a whole line it writes the word that was meant.
+        if len(words) > 2:
             for w in words:
                 w["text"] = w["text"].replace("ಹಲ್ಲಿ", "ಹಳ್ಳಿ")
         found = {"transcript": " ".join(w["text"] for w in words)}
@@ -135,15 +135,17 @@ class Check(unittest.TestCase):
         self.assertEqual((word.meant_roman, word.heard, word.heard_roman), ("haLLi", "ಹಲ್ಲಿ", "halli"))
         self.assertEqual((word.slip.kind, word.slip.at, [a.ok for a in word.aksharas]), ("retroflex", [1], [True, False]))
         self.assertLess(r.score, 100)
-        self.assertEqual(r.usage.calls, 6)
+        self.assertEqual(r.usage.calls, len(s.calls))
         self.assertEqual({(c["key"], c["form"]["model"], c["form"]["language_code"]) for c in s.calls}, {("k", "saaras:v4", "kn-IN")})
 
     def test_a_word_whose_listen_fails_is_in_doubt(self):
-        with sarvam(lambda said, _: (400, {"error": {"message": "bad"}}, {}) if said == "ಹಲ್ಲಿ" else None) as s:
+        with sarvam(lambda said, _: (400, {"error": {"message": "bad"}}, {}) if said != SAID and "ಹಲ್ಲಿ" in said else None) as s:
             r = check(wav(speech(SAID)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url)
         self.assertEqual([w.verdict for w in r.words], ["ok", "unsure", "ok", "ok", "ok"])
         self.assertEqual((r.words[1].slip, r.score), (None, 100))
         self.assertEqual((r.reading.in_doubt, r.reading.changed, r.reading.correct), ([1], [], 5))
+        self.assertGreater(r.usage.lost, 0)
+        self.assertEqual(r.usage.calls + r.usage.lost, len(s.calls))
 
     def test_busy_is_tried_again_and_a_wrong_key_is_not(self):
         with sarvam(lambda _, count: (429, {}, {"retry-after": "0"}) if count == 1 else None) as s:

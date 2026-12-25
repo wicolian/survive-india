@@ -3,7 +3,7 @@
 What was really said, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
 
 Speech-to-text writes the word that you meant. That is good for a caption, and bad for a learner. The strict ear listens
-to each word alone and compares it with its near words, so it can tell `haLLi` (village) from `halli` (lizard).
+again to short pieces of the line and compares the sounds, so it can tell `haLLi` (village) from `halli` (lizard).
 
 It is not on PyPI yet. Install it from the repository:
 
@@ -22,7 +22,7 @@ ok      ತುಂಬಾ (tumbaa)
 ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
-score 90 of 100   0.7 s, 6 listens, about 0.07 rupees
+score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
 ```
 
 ## In code
@@ -48,7 +48,7 @@ for word in report.words:
 | `ui` | With an endpoint: the language of the tips. |
 
 A word has one of four verdicts. `ok`: heard as meant. `slip`: a near word was heard. `missing`: not heard. `unsure`: the
-listens do not agree, or one of them failed. Do not blame the speaker for an `unsure` word.
+listens do not agree, or one of them failed. Do not blame the speaker for an `unsure` word. `report.usage.lost` counts the listens that failed.
 
 `report.reading` counts the same answers the way a teacher marks a passage read aloud: `correct_per_minute`, `skipped`,
 `changed`, `added` and `in_doubt`. An endpoint may not send it.

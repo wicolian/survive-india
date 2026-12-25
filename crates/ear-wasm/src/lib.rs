@@ -37,16 +37,16 @@ pub fn next(plan: &str, heard: &str) -> Result<String, String> {
 
 /// Meant against heard. Takes a `Plan` and a list of `ProbeResult`, gives a `Report`.
 ///
-/// A listen that failed comes back with an empty text and `"failed": true`. Its word is then in doubt.
+/// A listen that failed comes back with an empty text and `"failed": true`. A word that lost all of its close listens
+/// is then in doubt.
 #[cfg_attr(feature = "js", wasm_bindgen)]
 pub fn report(plan: &str, heard: &str) -> Result<String, String> {
     let (plan, answers) = (read::<Plan>("plan", plan)?, read::<Vec<ProbeResult>>("heard", heard)?);
     let mut report = strict_ear::report(&plan, &answers);
     let failed: Vec<u32> = read::<Vec<Failed>>("heard", heard)?.iter().filter(|a| a.failed).map(|a| a.id).collect();
     if !failed.is_empty() {
-        let whole: Vec<ProbeResult> = answers.into_iter().filter(|a| a.id == 0).collect();
-        let lost: Vec<(f32, f32)> = strict_ear::next(&plan, &whole).iter().filter(|p| failed.contains(&p.id)).filter_map(|p| p.span).collect();
-        doubt(&mut report, &lost);
+        let (lost, close) = spans(&plan, &answers).into_iter().partition(|(id, _)| failed.contains(id));
+        doubt(&mut report, lost, close);
     }
     write(&report)
 }
@@ -58,11 +58,31 @@ struct Failed {
     failed: bool,
 }
 
-/// A word whose listen failed is in doubt. It is never a slip, and never right only because nobody listened.
-fn doubt(report: &mut Report, lost: &[(f32, f32)]) {
+type Spans = Vec<(u32, (f32, f32))>;
+
+/// The part of the clip of each close listen. It runs the rounds of the caller again, with the answers at hand.
+fn spans(plan: &Plan, answers: &[ProbeResult]) -> Spans {
+    let mut known: Vec<ProbeResult> = answers.iter().filter(|a| a.id == 0).cloned().collect();
+    let mut all = vec![];
+    loop {
+        let before = known.len();
+        for probe in strict_ear::next(plan, &known.clone()) {
+            known.extend(answers.iter().find(|a| a.id == probe.id).cloned());
+            all.extend(probe.span.map(|s| (probe.id, s)));
+        }
+        if known.len() == before {
+            return all;
+        }
+    }
+}
+
+/// A word with no close listen, because each one was lost, is in doubt: the whole line alone hides slips, and it must
+/// not blame either.
+fn doubt(report: &mut Report, lost: Spans, close: Spans) {
     for w in &mut report.words {
         let middle = (w.start + w.end) / 2.0;
-        if w.end > 0.0 && lost.iter().any(|(from, to)| (*from..=*to).contains(&middle)) {
+        let over = |spans: &Spans| spans.iter().any(|(_, (from, to))| (*from..=*to).contains(&middle));
+        if w.end > 0.0 && over(&lost) && !over(&close) {
             w.verdict = Verdict::Unsure;
             w.slip = None;
             w.aksharas.iter_mut().for_each(|a| a.ok = true);

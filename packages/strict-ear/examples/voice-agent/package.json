@@ -1,0 +1,1 @@
+{ "name": "strict-ear-voice-agent-example", "private": true, "type": "module", "dependencies": { "strict-ear": "file:../.." } }

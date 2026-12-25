@@ -17,6 +17,10 @@ RUPEES_PER_SECOND = 0.49 / 60
 QUIET = 0.25
 #: Below this the clip is a room with nobody in it.
 SILENT = 0.004
+#: Seconds and tries for the first listen. Without it there is no report, so the caller must hear soon that it failed.
+WHOLE = 20, 4
+#: The same for one word. A word that is lost is "unsure". The room under a rate limit comes back slowly, so be patient.
+WORD = 12, 9
 
 TIPS = {
     "retroflex": "Curl the tip of your tongue back and touch the roof of your mouth.",
@@ -101,6 +105,8 @@ class Usage:
     calls: int
     seconds: int
     rupees: float
+    #: Word listens that got no answer after every try. Their words are "unsure". More than 0: you are over your rate limit.
+    lost: int = 0
 
 
 @dataclass
@@ -169,7 +175,7 @@ def check(
             return _typed(found, found["ms"], found.get("usage"))
         except (KeyError, TypeError):
             raise EarError("server", "the endpoint did not answer with a report. Is the URL right?") from None
-    usage = {"calls": 0, "seconds": 0, "rupees": 0.0}
+    usage = {"calls": 0, "seconds": 0, "rupees": 0.0, "lost": 0}
     found = _hear(clip, meant, lang, api_key, sarvam_url.rstrip("/"), parallel, usage)
     return _typed(found, round((time.monotonic() - started) * 1000), usage)
 
@@ -198,7 +204,7 @@ def _hear(clip, meant, lang, key, url, parallel, usage):
             fields["keyterms"] = json.dumps(probe["keyterms"], ensure_ascii=False)
         wav = _audio.write_wav(part, _audio.RATE)
         try:
-            answer = post(f"{url}/speech-to-text", fields, ("file", wav), {"api-subscription-key": key}, 10 if probe["span"] else 20, 4, _sarvam_error)
+            answer = post(f"{url}/speech-to-text", fields, ("file", wav), {"api-subscription-key": key}, *(WORD if probe["span"] else WHOLE), _sarvam_error)
             if not isinstance(answer, dict) or not isinstance(answer.get("transcript"), str):
                 raise EarError("server", "speech-to-text answered in an unknown shape")
         except EarError as e:
@@ -216,6 +222,7 @@ def _hear(clip, meant, lang, key, url, parallel, usage):
             for result, seconds in pool.map(run, probes):
                 heard.append(result)
                 usage["calls"] += seconds > 0
+                usage["lost"] += result.get("failed", False)
                 usage["seconds"] += seconds
     usage["rupees"] = usage["seconds"] * RUPEES_PER_SECOND
     report = _core.report(plan, heard)
@@ -244,7 +251,7 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
         m["correct"], m["inDoubt"], m["skipped"], m["changed"],
         [Added(a["text"], a["at"], a["start"], a["end"]) for a in m["added"]], m["seconds"], m["correctPerMinute"],
     ) if m else None
-    used = Usage(usage["calls"], usage["seconds"], usage["rupees"]) if usage else None
+    used = Usage(usage["calls"], usage["seconds"], usage["rupees"], usage.get("lost", 0)) if usage else None
     return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used)
 
 

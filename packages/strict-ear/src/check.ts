@@ -120,9 +120,10 @@ const MOST_LETTERS = 600;
 const SILENT = 0.004;
 /** Speech-to-text needs some quiet around a single word. The lab measured the ear with this much, in seconds. */
 const QUIET = 0.25;
-/** The first listen is all there is of what was said, so it may take long. A word that is late is "unsure". */
+/** Without the first listen there is no report, so the caller must hear soon that it failed. */
 const WHOLE: Limit = { ms: 20_000, tries: 4 };
-const WORD: Limit = { ms: 10_000, tries: 4 };
+/** A word that is lost is "unsure". A new account gets 150 requests a minute, and the room for more comes back slowly. */
+const WORD: Limit = { ms: 12_000, tries: 9 };
 
 /**
  * Listens to a recording and tells, word by word, what was really said.
@@ -153,7 +154,7 @@ export async function check(options: CheckOptions): Promise<CheckReport> {
     ...line,
     apiKey: options.apiKey!,
     url: (options.sarvamUrl ?? SARVAM).replace(/\/+$/, ""),
-    usage: { calls: 0, seconds: 0, rupees: 0 },
+    usage: { calls: 0, seconds: 0, rupees: 0, lost: 0 },
   };
   const found = await hear(sarvam, meant, lang, clip, options.parallel ?? 16);
   return { ...(await forPeople(found)), ms: Date.now() - started, usage: sarvam.usage };
@@ -196,6 +197,7 @@ async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, paral
         // Without the whole line there is nothing to report. Without one word, that word is in doubt.
         const fatal = !(error instanceof EarError) || error.code === "key" || error.code === "credit";
         if (!probe.span || fatal) throw error;
+        sarvam.usage.lost += 1;
         return { ...nothing, failed: true };
       }
     })));

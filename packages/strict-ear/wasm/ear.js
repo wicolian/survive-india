@@ -129,7 +129,8 @@ export function plan(meant, code) {
 /**
  * Meant against heard. Takes a `Plan` and a list of `ProbeResult`, gives a `Report`.
  *
- * A listen that failed comes back with an empty text and `"failed": true`. Its word is then in doubt.
+ * A listen that failed comes back with an empty text and `"failed": true`. A word that lost all of its close listens
+ * is then in doubt.
  * @param {string} plan
  * @param {string} heard
  * @returns {string}

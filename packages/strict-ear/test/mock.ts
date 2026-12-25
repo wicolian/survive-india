@@ -1,6 +1,6 @@
 // A stand-in for Sarvam speech-to-text that can hear. `speech` writes text into sound: each letter is 40 ms at one
-// level. The mock reads it back, also from a piece that was cut out. Like the real one, it is forgiving: in a clip of
-// more than one word it writes the word that was meant.
+// level. The mock reads it back, also from a piece that was cut out. Like the real one, it is forgiving: in a whole
+// line it writes the word that was meant. In a cut of one or two words it writes what was said.
 
 const RATE = 16_000;
 const LETTER = 640;
@@ -62,7 +62,7 @@ export function sarvam({ forgive = {}, trouble = () => undefined }: { forgive?: 
     calls.push(call);
     const bad = trouble(call, calls.length);
     if (bad) return bad;
-    if (words.length > 1) for (const w of words) w.text = forgive[w.text] ?? w.text;
+    if (words.length > 2) for (const w of words) w.text = forgive[w.text] ?? w.text;
     const answer = { request_id: "mock", transcript: words.map((w) => w.text).join(" "), language_code: form.language_code };
     return Response.json(form.timestamp_granularity === "word" ? { ...answer, words } : answer);
   };

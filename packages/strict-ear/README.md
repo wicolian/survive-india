@@ -2,7 +2,7 @@
 
 **What was really said, word by word.** For 10 Indian languages, on top of Sarvam speech-to-text.
 
-Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens to each word again on its own, compares the sounds, and tells you which word was wrong and how.
+Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens again to short pieces of the line, compares the sounds, and tells you which word was wrong and how.
 
 Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades what was really said.
 
@@ -24,7 +24,7 @@ ok      ತುಂಬಾ (tumbaa)
 ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
-score 90 of 100   0.5 s, 6 listens, about 0.07 rupees
+score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
 ```
 
 That is the real output for a clip in this repo. For the same clip, the transcript of the whole line says "village".
@@ -68,7 +68,7 @@ It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node
 |---|---|---|
 | `ok` | Heard as meant | Nothing |
 | `slip` | Heard as a near word, and the listens agree | Show `slip.tip`, ask for the word again |
-| `unsure` | The listens do not agree, or one failed | Do not blame the speaker |
+| `unsure` | The listens do not agree, or one failed (`usage.lost` counts those) | Do not blame the speaker |
 | `missing` | Not heard at all | Ask for the word again |
 
 ## Examples
@@ -77,6 +77,7 @@ It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node
 |---|---|
 | [`examples/node-cli`](examples/node-cli) | Check a WAV file in 12 lines |
 | [`examples/browser`](examples/browser) | One HTML page with a microphone button. Run `npx serve .` in this folder and open `/examples/browser/` |
+| [`examples/voice-agent`](examples/voice-agent) | A bot that asks the caller again only for the word that was wrong |
 | [`examples/cloudflare-worker`](examples/cloudflare-worker) | Your own `/v1/ear`, so that the key stays on the server |
 
 ## Everything else
@@ -91,7 +92,7 @@ Read more: [docs/ear](../../docs/ear/index.md).
 
 - A clip is 0.2 to 30 seconds. A line is up to 60 words and 600 characters.
 - Tested with computer voices. No native speaker has checked the results yet.
-- It does not catch every slip. The measured rates are in [How it works](../../docs/ear/how-it-works.md).
+- It does not catch every slip. What was measured is in [How it works](../../docs/ear/how-it-works.md).
 
 ## Work on it
 

@@ -5,7 +5,8 @@ import { samplesOf, sarvam, speech } from "./mock.ts";
 
 // "Our village is very far". The speaker says "halli" (lizard) in place of "haLLi" (village).
 const meant = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
-const audio = speech("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ");
+const said = "ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ";
+const audio = speech(said);
 const forgive = { ಹಲ್ಲಿ: "ಹಳ್ಳಿ" };
 const lang = "kn-IN";
 const verdicts = (r: CheckReport) => r.words.map((w) => w.verdict).join(" ");
@@ -21,18 +22,22 @@ test("own key: finds the slip that the whole-line transcript hides", async () =>
   assert.deepEqual([word.slip?.kind, word.slip?.at, word.aksharas.map((a) => a.ok)], ["retroflex", [1], [true, false]]);
   assert.match(word.slip!.tip, /tongue/);
   assert.ok(r.score < 100);
-  // One listen to the line and one to each word, each paid as a whole second or more.
-  assert.equal(r.usage?.calls, 6);
+  // Every listen is on the bill, and each one is paid as a whole second or more.
+  assert.equal(r.usage?.calls, mock.calls.length);
+  assert.ok(r.usage.calls > 5 && r.usage.seconds >= r.usage.calls);
   assert.ok(mock.calls.every((c) => c.key === "k" && c.form.model === "saaras:v4" && c.form.language_code === lang));
 });
 
 test("own key: a word whose listen fails is in doubt, never wrong and never right", async () => {
-  const trouble = (c: { said: string }) => (c.said === "ಹಲ್ಲಿ" ? Response.json({ error: { message: "bad" } }, { status: 400 }) : undefined);
-  const r = await check({ meant, lang, audio, apiKey: "k", fetch: sarvam({ forgive, trouble }).fetch });
+  const trouble = (c: { said: string }) => (c.said !== said && c.said.includes("ಹಲ್ಲಿ") ? Response.json({ error: { message: "bad" } }, { status: 400 }) : undefined);
+  const mock = sarvam({ forgive, trouble });
+  const r = await check({ meant, lang, audio, apiKey: "k", fetch: mock.fetch });
   assert.equal(verdicts(r), "ok unsure ok ok ok");
   assert.equal(r.words[1]!.slip, undefined);
   assert.equal(r.score, 100);
   assert.deepEqual([r.reading?.inDoubt, r.reading?.changed], [[1], []]);
+  assert.ok(r.usage!.lost > 0);
+  assert.equal(r.usage!.calls + r.usage!.lost, mock.calls.length);
 });
 
 test("own key: tries again when Sarvam is busy, and says so when it stays busy", async () => {

@@ -112,7 +112,7 @@ server.registerTool(
     const words = await Promise.all(line.words.map(async (w) => ({ meant: w.meant, roman: await roman(w.meant, lang), rivals: await withSounds(w.meant, w.rivals.slice(0, 3), lang) })));
     const listens = words.length ? words.length + 1 : 0;
     const text = words.map((w) => `${w.meant} (${w.roman}): ${w.rivals.map((r) => `${r.roman} (${r.kind})`).join(", ") || "no near words"}`);
-    return answer([...text, `A check takes ${listens} listens.`].join("\n"), { meant: line.meant, listens, words });
+    return answer([...text, `A check takes about ${listens} listens.`].join("\n"), { meant: line.meant, listens, words });
   },
 );
 

@@ -12,6 +12,8 @@ export interface Usage {
   calls: number;
   seconds: number;
   rupees: number;
+  /** Word listens that got no answer after every try. Their words are "unsure". More than 0: you are over your rate limit. */
+  lost: number;
 }
 
 export interface Line {
@@ -85,8 +87,8 @@ export async function send(line: Line, url: string, init: RequestInit, limit: Li
       if (over.aborted) throw new EarError("timeout", `no answer in ${limit.ms / 1000} seconds`, { cause });
       error = new EarError("network", "the request did not get through", { cause });
     }
-    // 200, 400, 800 ms, and a random part, so that parallel listens do not come back together.
-    const wait = Math.max((error.retryAfter ?? 0) * 1000, 200 * 2 ** (sent - 1) * (1 + Math.random() / 2));
+    // 200, 400, 800, 1600 ms and so on, and a random part, so that parallel listens do not come back together.
+    const wait = Math.max((error.retryAfter ?? 0) * 1000, Math.min(1600, 200 * 2 ** (sent - 1)) * (1 + Math.random() / 2));
     if (!["busy", "network", "server"].includes(error.code) || sent >= limit.tries || Date.now() + wait >= until) throw error;
     await new Promise((done) => setTimeout(done, wait));
     line.signal?.throwIfAborted();
