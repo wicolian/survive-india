@@ -1,10 +1,10 @@
 //! The JSON of `web/src/contract.ts`.
 
 use crate::budget::Full;
-use engine::Mood;
+use engine::{Asked, Mood};
 use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
-use strict_ear::{Lang, SlipKind, Verdict};
+use strict_ear::{Lang, Proof, SlipKind, Verdict};
 
 #[derive(Clone, Debug, Serialize)]
 pub struct EarAkshara {
@@ -37,6 +37,9 @@ pub struct EarWord {
     pub end: f32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slip: Option<EarSlip>,
+    /// Only for a slip. `Alone`: ask for the word once more, and blame nobody until then.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proof: Option<Proof>,
     pub aksharas: Vec<EarAkshara>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio: Option<String>,
@@ -50,9 +53,22 @@ pub struct EarWord {
     pub money: Option<Money>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub local: Option<i32>,
+    /// Only on the answer of a drill of the word in [`TurnOut::ask`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asked: Option<Asked>,
+    /// With `asked`, when the character waited for this word: what it says now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub turn: Option<Box<TurnOut>>,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
+}
+
+/// The one word to say once more, alone.
+#[derive(Clone, Debug, Serialize)]
+pub struct Ask {
+    pub word: String,
+    pub roman: String,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -223,6 +239,8 @@ pub struct TurnOut {
     pub ear: Option<EarReport>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub misheard: Option<Misheard>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ask: Option<Ask>,
     pub mood: Mood,
     pub turns_left: u32,
     pub stage: StageName,

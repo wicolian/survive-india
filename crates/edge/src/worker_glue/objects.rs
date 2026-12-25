@@ -6,6 +6,7 @@ use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, fits, lang, listens_for, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
 use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
@@ -239,14 +240,36 @@ impl Play {
             return priced(mp3(sound?, "no-store")?, spent);
         }
 
-        let clip = clip(&body, LONGEST_CLIP)?;
+        // These two hear nothing, so they cost nothing.
+        let asked = word.filter(|w| path == "/drill" && session.game.asking() == Some(w));
+        let clip = clip(&body, LONGEST_CLIP);
+        if path == "/carry-on" || (asked.is_some() && clip.as_ref().is_err_and(|f| f.kind == Fail::Audio)) {
+            let mut next = session;
+            let (answer, link) = match asked {
+                Some(word) => {
+                    let out = street.unheard(&mut next, word, now).await?;
+                    (Response::from_json(&out), out.turn.and_then(|t| t.npc.audio))
+                }
+                None => {
+                    let out = street.carry_on(&mut next, now)?;
+                    (Response::from_json(&out), out.npc.audio)
+                }
+            };
+            storage.put(SESSION, &next).await.map_err(broken)?;
+            if let Some(link) = link {
+                self.warm(&link, &f.address);
+            }
+            return answer.map_err(broken);
+        }
+        let clip = clip?;
         let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
         // The whole line, and about one listen for each word of it.
         let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
         let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
         let worst = worst_case(clip.seconds(), words);
         let since = street.desk.now();
-        let purse = if word.is_some() {
+        // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
+        let purse = if word.is_some() && asked.is_none() {
             Purse::open(&self.env, &f.address, worst, listens).await?
         } else {
             Purse::open_for_a_talk(&self.env, &f.address, worst, listens).await?
@@ -261,6 +284,9 @@ impl Play {
                 let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"))?;
                 let mut out = street.drill(&mut next, word, &clip, now).await?;
                 out.sarvam = Some(street.desk.receipt(since));
+                if let Some(link) = out.turn.as_ref().and_then(|t| t.npc.audio.as_ref()) {
+                    self.warm(link, &f.address);
+                }
                 Response::from_json(&out)
             } else {
                 let mut out = street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &f.address)).await?;
@@ -489,7 +515,8 @@ impl DurableObject for Guard {
     }
 }
 
-/// The work of POST /v1/ear. It keeps nothing. There are 16, so that callers do not wait for each other.
+/// The work of POST /v1/ear. There are 16, so that callers do not wait for each other. They keep nothing. Four more keep
+/// the answers for sample clips: see [`crate::kept`].
 #[durable_object]
 pub struct Ears {
     state: State,
@@ -502,8 +529,15 @@ fn any_ear(env: &Env) -> std::result::Result<Stub, Failure> {
     env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("ear-{}", pick[0] % 16))).map_err(broken)
 }
 
-pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>) -> Answer {
-    ask(any_ear(env)?, format!("https://ears/?{}", query(fields)), audio).await
+/// `sample`: the clip is a file of a page, so the answer may be a kept one.
+pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>, sample: bool) -> Answer {
+    if !sample {
+        return ask(any_ear(env)?, format!("https://ears/?{}", query(fields)), audio).await;
+    }
+    let field = |name: &str| fields.iter().find(|f| f.0 == name).map_or("", |f| f.1);
+    let key = kept::key(field("text"), field("lang"), field("ui"), &audio);
+    let ears = env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("kept-{}", key[0] % 4))).map_err(broken)?;
+    ask(ears, format!("https://ears/?{}&keep={}", query(fields), hex(&key)), audio).await
 }
 
 #[derive(Deserialize)]
@@ -513,6 +547,8 @@ struct EarAsk {
     lang: String,
     ui: String,
     address: String,
+    /// The name of a kept answer.
+    keep: Option<String>,
 }
 
 impl DurableObject for Ears {
@@ -528,6 +564,15 @@ impl DurableObject for Ears {
 
 impl Ears {
     async fn serve(&self, mut req: Request, ask: &EarAsk) -> Answer {
+        let version = self.env.get_binding::<WorkerVersionMetadata>("CF_VERSION_METADATA").map(|v| v.id()).unwrap_or_default();
+        if let Some(key) = &ask.keep {
+            let from = now_ms();
+            // A kept answer that cannot be read is no answer. The clip is heard again.
+            let kept: Option<Kept> = self.state.storage().get(key).await.ok().flatten();
+            if let Some(kept) = kept.filter(|k| k.holds(&version, from)) {
+                return Response::from_json(&kept.again(now_ms().saturating_sub(from))).map_err(broken);
+            }
+        }
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
         let lang = lang(&ask.lang).ok_or(Fail::Input)?;
         let shop = shop(&self.env)?;
@@ -546,12 +591,34 @@ impl Ears {
             Err(e) => Err(e),
         };
         self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));
+        if let (Some(key), Ok(out)) = (&ask.keep, &out) {
+            self.keep(key, out, &version).await;
+        }
         // A failure can cost money too, and a developer's key must pay for it.
         let out = match out {
             Ok(out) => Response::from_json(&out),
             Err(f) => refuse(&f, &ask.ui),
         };
         priced(out.map_err(broken)?, street.desk.spent().micros)
+    }
+
+    /// Without this the answer is still good. It is only paid for again next time.
+    async fn keep(&self, key: &str, out: &EarReport, version: &str) {
+        let now = Date::now();
+        let first = js_sys::Date::from(Date::now()).to_iso_string().into();
+        let Some(kept) = serde_json::to_value(out).ok().and_then(|r| Kept::new(r, version, now.as_millis(), first)) else { return };
+        let storage = self.state.storage();
+        let done = async {
+            // The answers of the version before this one are of no use any more.
+            if storage.get::<String>("version").await?.as_deref() != Some(version) {
+                storage.delete_all().await?;
+                storage.put("version", version).await?;
+            }
+            storage.put(key, &kept).await
+        };
+        if let Err(e) = done.await {
+            console_error!("an answer was not kept: {e}");
+        }
     }
 }
 

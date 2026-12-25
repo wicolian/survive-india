@@ -9,7 +9,7 @@ and a slip that nobody heard. Voices are kept on disk, so a second run pays only
 
 Only the standard library. SARVAM_API_KEY is needed for the player's voice, not for the edge.
 """
-import argparse, concurrent.futures, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
+import argparse, collections, concurrent.futures, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CACHE = os.path.join(ROOT, ".wrangler", "player-voices")
@@ -139,6 +139,7 @@ class Play:
         self.trap = scene["traps"][number // 2 % len(scene["traps"])] if number % 2 and scene["traps"] else None
         self.busy = 0
         self.turns, self.blamed, self.caught, self.slips, self.shown, self.unsure, self.words = [], [], 0, 0, 0, 0, 0
+        self.asked, self.asked_ms = [], []
 
     def swap(self, text):
         """The line with the near word of this play's trap, when the line holds it."""
@@ -193,12 +194,30 @@ class Play:
             self.log(f"  {self.scene['id']} {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
                      f" ear {[(w['meant'], w['heard'], w['verdict']) for w in ear['words'] if w['verdict'] != 'ok'] if ear else None}"
                      f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms {steps}")
+            if out.get("ask"):
+                out = self.again(out, slipped)
         s, body, _, _ = call(f"{self.edge}/api/receipt?session={out['session']}")
         receipt = read(s, body) if s == 200 else None
         self.log(f"  {self.scene['id']} {self.n} receipt {receipt}")
         return {"receipt": receipt, "n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
                 "blamed": self.blamed, "slips": self.slips, "caught": self.caught, "shown": self.shown, "unsure": self.unsure, "words": self.words,
-                "voice": self.speaker, "pace": self.pace, "busy": self.busy}
+                "voice": self.speaker, "pace": self.pace, "busy": self.busy, "asked": self.asked, "asked_ms": self.asked_ms}
+
+    def again(self, out, slipped):
+        """The word that the driver asks for once more. Who planted a slip makes it again."""
+        word = out["ask"]["word"]
+        wrong = bool(slipped) and bare(word) == slipped
+        wav, _ = self.voices.say(self.swap(word)[0] if wrong else word, self.scene["lang"], self.speaker, self.pace)
+        time.sleep(self.person * (2.5 + len(wav) / 32000))
+        s, body, _, ms = call(self.edge + "/api/drill", {"session": out["session"], "word": word}, {"audio": wav})
+        if s != 200:
+            self.asked.append(("wrong" if wrong else "right", str(s)))
+            return out
+        r = json.loads(body)
+        self.asked.append(("wrong" if wrong else "right", r["asked"]))
+        self.asked_ms.append(ms)
+        self.log(f"  {self.scene['id']} {self.n} asked for {word!r}: {r['verdict']} {r.get('proof')} -> {r['asked']}, npc {r.get('turn', {}).get('npc', {}).get('text')!r} {ms:.0f} ms")
+        return r.get("turn") or out
 
     def judge(self, text, slipped, ear, out):
         self.slips += bool(slipped)
@@ -209,7 +228,7 @@ class Play:
             if w["verdict"] == "slip" and planted:
                 self.caught += 1
             elif w["verdict"] == "slip":
-                self.blamed.append({"meant": w["meant"], "heard": w["heard"], "kind": w["slip"]["kind"], "at": [w["start"], w["end"]],
+                self.blamed.append({"meant": w["meant"], "heard": w["heard"], "kind": w["slip"]["kind"], "proof": w.get("proof"), "at": [w["start"], w["end"]],
                                     "line": text, "wav": self.wav, "voice": self.speaker, "pace": self.pace})
             elif w["verdict"] == "unsure" and not planted:
                 self.unsure += 1
@@ -249,8 +268,10 @@ def main():
         "won": sum(d["stage"] == "won" for d in good), "lost": sum(d["stage"] == "lost" for d in good),
         "paid": [d["paid"] for d in good if d["paid"]],
         "clean words": add("words"), "blamed by mistake": len(sum((d["blamed"] for d in good), [])), "not sure": add("unsure"),
-        "blamed": [f"{b['meant']} -> {b['heard']} ({b['kind']}, {b['voice'].split('_')[0]} {b['pace']})" for d in good for b in d["blamed"]],
+        "blamed": [f"{b['meant']} -> {b['heard']} ({b['kind']}, {b['proof']}, {b['voice'].split('_')[0]} {b['pace']})" for d in good for b in d["blamed"]],
         "planted slips": add("slips"), "slips heard": add("caught"), "shown in the street": add("shown"),
+        "asked for once more": {f"said {said}, {how}": n for (said, how), n in sorted(collections.Counter(x for d in good for x in d["asked"]).items())},
+        "ms, the answer to that": pct([ms for d in good for ms in d["asked_ms"]], 0.5),
         "turns": len(turns), "busy, then tried again": add("busy"), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
         "ms, turn answer": {"median": pct([t["turn"] for t in turns], 0.5), "p90": pct([t["turn"] for t in turns], 0.9)},
         "ms, voice first byte after that": {"median": pct([t["voice"] for t in turns], 0.5), "p90": pct([t["voice"] for t in turns], 0.9)},

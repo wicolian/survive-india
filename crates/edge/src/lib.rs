@@ -3,6 +3,7 @@
 pub mod budget;
 pub mod contract;
 pub mod desk;
+pub mod kept;
 pub mod play;
 pub mod sound;
 pub mod street;

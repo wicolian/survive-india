@@ -3,7 +3,7 @@
 use crate::contract::*;
 use crate::desk::{code, Desk, Feel, Worded};
 use crate::sound::{Signer, Sound};
-use engine::{from_hint, pick, understand, Fixed, Game, Move, Said, Scene, Stage, Turn, OFFER, PRICE};
+use engine::{from_hint, pick, understand, Asked, Fixed, Game, Mood, Move, Said, Scene, Stage, Turn, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -38,6 +38,9 @@ pub struct Session {
     /// The words of the last line that the player read. A drill or a voice copy must be about one of them.
     #[serde(default)]
     pub words: Vec<String>,
+    /// While a word is asked for once more: our own line that the player read. It is not what they said.
+    #[serde(default)]
+    pub held: String,
 }
 
 /// The transcript, what it means, the ear's report, and the character's words when they were found on the way. The inner
@@ -57,7 +60,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let salt = id.bytes().map(usize::from).sum();
         let npc = self.fixed_line(scene, &turn, ui, salt);
         let mut session = Session {
-            id, ui: ui.into(), started_ms: now_ms, game, npc, say: vec![], words: vec![],
+            id, ui: ui.into(), started_ms: now_ms, game, npc, say: vec![], words: vec![], held: String::new(),
         };
         session.say = self.offers(scene, &session);
         let out = self.out(scene, &session, &turn, None);
@@ -127,6 +130,7 @@ impl<'a, T: Transport> Street<'a, T> {
         .await;
         session.game = game;
         session.npc = npc;
+        session.held = line.filter(|_| session.game.asking().is_some()).map(|l| l.text).unwrap_or_default();
         session.words = report.map(|r| r.words.into_iter().map(|w| w.meant).collect()).unwrap_or_default();
         session.say = self.offers(scene, session);
         Ok(self.out(scene, session, &turn, ear))
@@ -218,24 +222,80 @@ impl<'a, T: Transport> Street<'a, T> {
         self.desk.library.numbers(scene.lang).ok_or(Fail::Server.into())
     }
 
-    /// One word, said again.
-    pub async fn drill(&self, session: &mut Session, word: &str, clip: &Wav, now_ms: u64) -> Result<EarWord, Failure> {
-        // A drill is allowed after the scene has ended, while the session lives.
+    /// The scene of a play that may be over already, while the session lives.
+    fn lived(&self, session: &Session, now_ms: u64) -> Result<&'a Scene, Failure> {
         if now_ms.saturating_sub(session.started_ms) > LIFE_MS {
             return Err(Fail::Gone.into());
         }
-        let scene = self.desk.library.scene(&session.game.scene).ok_or(Fail::Gone)?;
+        self.desk.library.scene(&session.game.scene).ok_or(Fail::Gone.into())
+    }
+
+    /// One word, said again. When the game asked for it, this try decides if the slip counts.
+    pub async fn drill(&self, session: &mut Session, word: &str, clip: &Wav, now_ms: u64) -> Result<EarWord, Failure> {
+        // A drill is allowed after the scene has ended.
+        let scene = self.lived(session, now_ms)?;
         if !session.words.iter().any(|w| w == word) {
             return Err(Failure::with(Fail::Input, "this word is not in the last line"));
         }
-        let ear = self.desk.hear(clip, word, scene.lang).await?;
+        let asked = session.game.asking() == Some(word);
+        // Most asked words were right. So the answer to the line that waits gets its words while the ear listens.
+        let ahead = async {
+            let mut game = session.game.clone();
+            let turn = game.settle(scene, None).filter(|_| asked)?.1?;
+            let key = (turn.mv, turn.mood, Feel::of(game.local));
+            Some((key, self.desk.word(scene, key.0, key.1, key.2, &session.held, &session.ui).await))
+        };
+        let longest = asked.then(|| self.desk.talk_ms());
+        let (ear, ahead) = join(self.desk.hear_within(clip, word, scene.lang, longest), ahead).await;
+        let ear = match ear {
+            Err(_) if asked => return self.unheard(session, word, now_ms).await,
+            ear => ear?,
+        };
         let right = ear.report.words.iter().all(|w| w.verdict == Verdict::Ok);
         if session.game.drilled(word, right) {
             session.game.come_down(scene);
         }
+        let settled = if asked { session.game.settle(scene, Some(&ear.report)) } else { None };
+        let turn = settled.as_ref().and_then(|s| s.1.as_ref()).map(|turn| {
+            let key = (turn.mv, turn.mood, Feel::of(session.game.local));
+            let words = ahead.filter(|a| a.0 == key).and_then(|a| a.1);
+            Box::new(self.resumed(scene, session, turn, words.as_ref()))
+        });
         let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
         let word = out.words.into_iter().next().ok_or(Fail::Server)?;
-        Ok(EarWord { money: Some(money(scene, &session.game)), local: Some(session.game.local), ..word })
+        let money = Some(money(scene, &session.game));
+        Ok(EarWord { money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
+    }
+
+    /// A try that nobody could hear: silence, or no answer from the ear. The player gets the benefit.
+    pub async fn unheard(&self, session: &mut Session, word: &str, now_ms: u64) -> Result<EarWord, Failure> {
+        let scene = self.lived(session, now_ms)?;
+        let turn = self.carry_on(session, now_ms)?;
+        let nothing = strict_ear::report(&strict_ear::plan(word, scene.lang), &[]);
+        let word = self.ear_out(&nothing, &session.ui, 0, Some(scene)).await.words.into_iter().next().ok_or(Fail::Server)?;
+        let money = Some(money(scene, &session.game));
+        Ok(EarWord {
+            verdict: Verdict::Unsure, money, local: Some(session.game.local), asked: Some(Asked::Cleared), turn: Some(Box::new(turn)), ..word
+        })
+    }
+
+    /// The player does not want to say the word again: it is forgotten, and the talk goes on. It costs nothing. When
+    /// nothing was asked, the answer is the play as it stands.
+    pub fn carry_on(&self, session: &mut Session, now_ms: u64) -> Result<TurnOut, Failure> {
+        let scene = self.lived(session, now_ms)?;
+        Ok(match session.game.settle(scene, None).and_then(|s| s.1) {
+            Some(turn) => self.resumed(scene, session, &turn, None),
+            None => self.out(scene, session, &Turn { mv: Move::Nudge, price: None, mood: Mood::Idle, trap: None }, None),
+        })
+    }
+
+    /// The turn that waited for a word.
+    fn resumed(&self, scene: &Scene, session: &mut Session, turn: &Turn, words: Option<&Worded>) -> TurnOut {
+        let salt = session.game.turn as usize + session.id.len() + session.started_ms as usize % 7;
+        session.npc = self.answer(scene, turn, words, &session.ui, salt);
+        session.say = self.offers(scene, session);
+        session.held.clear();
+        self.out(scene, session, turn, None)
     }
 
     /// Says a line of the play, or a word of it, in the player's own voice. The sample lives as long as this call.
@@ -324,6 +384,7 @@ impl<'a, T: Transport> Street<'a, T> {
             local: game.local,
             ear,
             misheard,
+            ask: game.asking().map(|w| Ask { word: w.into(), roman: roman(w, scene.lang) }),
             mood: turn.mood,
             turns_left: game.turns_left(),
             stage: match game.stage {
@@ -380,12 +441,15 @@ impl<'a, T: Transport> Street<'a, T> {
                         .and_then(|a| self.desk.library.letter_tip(lang, ui, &a.text, &w.heard).map(String::from))
                         .unwrap_or_else(|| self.desk.library.tip(s.kind, ui, &roman(&w.meant, lang))),
                 }),
+                proof: w.proof,
                 aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,
                 money: None,
                 local: None,
+                asked: None,
+                turn: None,
                 sarvam: None,
             }
         });

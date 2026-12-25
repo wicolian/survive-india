@@ -6,11 +6,12 @@
 |---|---|
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
-| **Key** | None. The endpoint uses its own Sarvam key |
+| **Key** | Not needed: the endpoint uses its own Sarvam key. With a developer's key, `Authorization: Bearer si_ear_...`, the call also counts against the limits of that key, and you can see what it cost |
+| **Address** | `https://survive-india-next.kelashik.workers.dev/v1/ear`. This is **staging**: it can change or stop at any time |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
 
-The source of this page is [`web/src/contract.ts`](../../web/src/contract.ts), version 3.
+The source of this page is [`web/src/contract.ts`](../../web/src/contract.ts), version 10.
 
 ## Request
 
@@ -27,6 +28,7 @@ curl -s $EAR_ENDPOINT \
 | `text` | Yes | The line that the speaker wanted to say, in the script of the language. Up to 60 words and 600 characters |
 | `lang` | Yes | `kn-IN`, `hi-IN`, `ta-IN`, `te-IN`, `ml-IN`, `mr-IN`, `bn-IN`, `gu-IN`, `pa-IN` or `od-IN` |
 | `ui` | No | The language of the tips, the meanings and the error messages, for example `en-IN` |
+| `fixed` | No | `yes` says: this clip is a sample file, and not a person who speaks now. The endpoint then keeps the answer for a week, or until its next version, with a hash of the clip and never the clip itself. The same clip and line again cost nothing. Without this field nothing is kept |
 
 Another kind of audio? Convert it first: `ffmpeg -i in.m4a -ac 1 -ar 16000 clip.wav`. The JavaScript and Python packages do this for WAV files of any rate. In a browser, the JavaScript package also takes a `MediaRecorder` recording.
 
@@ -89,7 +91,9 @@ This example shows one word of five. The numbers in it are examples.
 | `score` | 0 to 100: the share of written syllables that were heard as meant. Words in doubt do not count |
 | `words` | One entry for each word of `text`, in order |
 | `reading` | The same answers, counted the way a teacher marks a passage read aloud. An older endpoint may not send it |
-| `ms` | Milliseconds that the check took on the server |
+| `lost` | How many close listens got no answer, also after a second try. Their words are `unsure`, never `ok`. More than 0 means: a busy moment, so ask again |
+| `sarvam` | What this answer used at Sarvam: `used` (each product with its calls, and seconds, characters or tokens), `rupees` (our estimate by the price list) and `ms`. `cached: true` with `first`, the time of the first answer: a kept answer for a `fixed` clip, with no call and no cost |
+| `ms` | Milliseconds that the check took on the server. For a kept answer: what the first check took |
 
 ### EarWord
 
@@ -101,6 +105,7 @@ This example shows one word of five. The numbers in it are examples.
 | `verdict` | `ok`, `slip`, `unsure` or `missing`. See [the four verdicts](index.md#the-four-verdicts) |
 | `start`, `end` | Seconds in the clip. Both 0 when the word was not found |
 | `slip` | Only when the verdict is `slip` |
+| `proof` | Only for a slip. `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. `alone`: only the word cut out alone sounded like it, and a right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then |
 | `slip.kind` | `retroflex`, `length`, `double`, `aspiration`, `voicing`, `vowel`, `nasal`, `sibilant` or `other` |
 | `slip.at` | Which entries of `aksharas` differ, from 0 |
 | `slip.tip` | One short sentence: how to fix the sound |
@@ -139,7 +144,8 @@ An answer that is not 2xx has this body:
 |---|---|---|---|
 | `audio` | 400 | The clip is silent, too short, too long, too big or not a WAV file | Record again |
 | `input` | 400 | A field is missing or wrong | Fix the request. A second try does not help |
-| `budget` | 429 | The money of this endpoint for today is used up | Try tomorrow, or use your own key |
+| `budget` | 429 | The money for today is used up. `full` says whose: `street` (everybody together) or `you` (your address or your key) | Try again after `retryAfter` seconds |
+| `key` | 401 | The developer's key is wrong or revoked | Fix the key, or send none |
 | `busy` | 503 | Too many people at the same time | Wait for `retryAfter` seconds, then try again |
 | `server` | 500 | Our fault | Try again once |
 
@@ -155,4 +161,4 @@ The JavaScript and Python packages turn all of these into an `EarError` with the
 | Requests | The endpoint has a daily budget in rupees, for each address and for all callers together |
 | Speech-to-text calls, with your own key | 150 a minute on a new Sarvam account. See [cost and speed](cost-and-speed.md#the-rate-limit) |
 
-The endpoint does not keep the recording or the report.
+The endpoint does not keep the recording or the report. With `fixed=yes` it keeps the report, for a week.

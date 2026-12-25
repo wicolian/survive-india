@@ -147,6 +147,52 @@ fn a_trap_word_makes_the_character_react_once_and_costs_no_place_in_the_talk() {
     assert_ne!(g.step(s, &said(Act::Want), Some(&unsure)).mv, Move::Misheard);
 }
 
+/// A right word that is said fast can sound like its neighbour when it is cut out alone. Nobody pays for that.
+#[test]
+fn a_slip_that_only_the_word_alone_shows_counts_after_a_second_try_and_never_before() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let slip = |proof: Proof| {
+        let mut r = ear(&[("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", Verdict::Ok), ("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", Verdict::Slip)]);
+        r.words[1].proof = Some(proof);
+        r
+    };
+    let (alone, together) = (slip(Proof::Alone), slip(Proof::Together));
+    let right = ear(&[("ಹಳ್ಳಿ", "ಹಳ್ಳಿ", Verdict::Ok)]);
+    let rest = ear(&[("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", Verdict::Ok)]);
+    // A bid in the bargain, with a lizard in it. The driver is puzzled, and the bid waits.
+    let asked = |g: &mut Game| {
+        let (price, stage) = (g.asked, g.stage);
+        let turn = g.step(s, &said(Act::Less), Some(&alone));
+        assert_eq!((turn.mv, turn.mood, s.traps[turn.trap.unwrap()].prop.as_str()), (Move::Misheard, Mood::Confused, "lizard"));
+        assert_eq!((g.asking(), g.asked, g.stage), (Some("ಹಳ್ಳಿ"), price, stage));
+    };
+
+    // Right, the same doubt again, or no try at all: the driver answers the bid, and the word is forgotten.
+    for second in [Some(&right), Some(&alone), None] {
+        let mut g = to_the_price(s, &clean());
+        let mut same = g.clone();
+        asked(&mut g);
+        let (how, turn) = g.settle(s, second).unwrap();
+        assert_eq!((how, turn.unwrap()), (Asked::Cleared, same.step(s, &said(Act::Less), Some(&rest))), "{second:?}");
+        assert_eq!((g.asked, g.asking()), (same.asked, None));
+        assert!(!g.drilled("ಹಳ್ಳಿ", true), "nothing is saved, so nothing can be fixed");
+        assert_ne!(g.step(s, &said(Act::Less), Some(&alone)).mv, Move::Misheard, "never a second question");
+    }
+    // Who speaks on instead is not asked again either.
+    let mut g = to_the_price(s, &clean());
+    asked(&mut g);
+    assert_ne!(g.step(s, &said(Act::Less), Some(&alone)).mv, Move::Misheard);
+
+    // The slip is there again, and now not only in the word alone.
+    let mut g = to_the_price(s, &clean());
+    asked(&mut g);
+    let price = g.asked;
+    let (how, turn) = g.settle(s, Some(&together)).unwrap();
+    assert_eq!((how, turn.unwrap().mv, g.asked), (Asked::Confirmed, Move::Misheard, price));
+    assert!(g.drilled("ಹಳ್ಳಿ", true), "now it is a slip like any other");
+}
+
 #[test]
 fn a_word_that_was_fixed_is_on_the_receipt_once() {
     let lib = library();

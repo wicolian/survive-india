@@ -15,6 +15,10 @@
 // v7  25 Dec  /api/drill gives `money` and `local` too: a fixed word lowers the price on the table at once.
 // v8  25 Dec  `sarvam` on EarReport, TurnOut and the drill: what the answer used at Sarvam. GET /api/receipt: the whole ride.
 // v9  25 Dec  EarReport.lost: listens that got no answer, for example at Sarvam's limit. Their words are "unsure", never "ok".
+// v10 25 Dec  /v1/ear takes `fixed=yes` for a sample file of a page. The same clip again gives a kept answer that costs nothing:
+//             SarvamReceipt.cached and .first. Never send it with the voice of a person.
+//             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
+//             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -51,6 +55,12 @@ export interface EarWord {
   start: number;
   end: number;
   slip?: EarSlip;
+  /**
+   * Only for a slip. "together": the whole line, or a listen that holds a neighbour too, also wrote the near word. It can
+   * still be wrong. "alone": only the word cut out alone sounded like it, and a right word said fast can do that too. Ask
+   * for the word once more, alone, and blame nobody until then: see TurnOut.ask.
+   */
+  proof?: "together" | "alone";
   aksharas: EarAkshara[];
   /** URL: the meant word said slowly by the character. Only in the game, and only for a word worth a drill. */
   audio?: string;
@@ -64,10 +74,12 @@ export interface EarWord {
 }
 
 /**
- * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport
+ * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional), fixed ("yes", optional)  ->  EarReport
  * One line or a passage: up to 60 words, 600 characters, 30 s and 1 MB. Any site may call it (CORS is open).
- * No key is needed. With a developer's key (Authorization: Bearer si_ear_...) the limits of the key hold in the place of
- * the limit of the address, and GET /v1/usage shows what it cost. A key that is wrong gives 401 and { error: "key" }.
+ * `fixed=yes`: the clip is a sample file of the page and not a person. The answer is kept for a week, or until the next
+ * version of the Worker, with a hash of the clip. See SarvamReceipt.cached.
+ * No key is needed. With a developer's key (Authorization: Bearer si_ear_...) the limits of the key hold next to the limit
+ * of the address, and GET /v1/usage shows what it cost. A key that is wrong gives 401 and { error: "key" }.
  */
 export interface EarReport {
   lang: Lang;
@@ -174,6 +186,13 @@ export interface TurnOut {
   /** What the ear made of the player's last line. */
   ear?: EarReport;
   misheard?: Misheard;
+  /**
+   * Ask the player to say this one word once more, alone: POST /api/drill with it. A right word said fast can sound like its
+   * neighbour, so nothing counts yet: no price moved and nothing is saved. With `misheard`, the character is puzzled and
+   * waits. Without it, the talk went on, and you can ask next to it. To skip: POST /api/carry-on. The next line of the
+   * player skips it too.
+   */
+  ask?: { word: string; roman: string };
   mood?: Mood;
   /** The scene ends when this is 0. */
   turnsLeft?: number;
@@ -255,6 +274,10 @@ export interface SarvamReceipt {
   rupees: number;
   /** For one answer: its time inside our Worker. For a ride: the time of all its answers together. */
   ms: number;
+  /** A kept answer for a sample file (`fixed=yes`): no call and no cost now. Say so where you show the receipt. */
+  cached?: true;
+  /** When the kept answer was made, for example "2026-12-25T17:00:00.000Z". */
+  first?: string;
 }
 
 export interface SarvamUse {
@@ -273,8 +296,21 @@ export interface SarvamUse {
 export interface DrillOut extends EarWord {
   money?: Money;
   local?: number;
+  /**
+   * Only when this word was TurnOut.ask. "confirmed": the slip counts now. "cleared": it was right, or nobody could tell
+   * (not sure, silent, or a slip with proof "alone" again). A cleared word never counts, and it is never asked again.
+   */
+  asked?: "confirmed" | "cleared";
+  /**
+   * With `asked`, when the character waited for the word: the play as it stands now. Show it as the answer of a turn.
+   * Confirmed: puzzled as before, with `misheard`, and the price has not moved. Cleared: no `misheard`, and the character
+   * answers the line that the player had said before. The player does not say that line again.
+   */
+  turn?: TurnOut;
   sarvam?: SarvamReceipt;
 }
+
+/** POST /api/carry-on  json { session }  ->  TurnOut. The player does not say the word of `ask` again. It costs nothing. */
 
 /** POST /v1/say  multipart { audio, lang, ui }  ->  SayOut: "How do I say this?", in the player's own words. */
 export interface SayOut {

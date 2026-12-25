@@ -46,7 +46,7 @@ pub struct Reading {
 }
 
 /// What the engine works with.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Said {
     pub act: Act,
     pub place: Place,

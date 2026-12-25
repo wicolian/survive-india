@@ -305,9 +305,14 @@ impl<'a, T: Transport> Desk<'a, T> {
     }
 
     pub async fn hear(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<Ear, Failure> {
+        self.hear_within(clip, meant, lang, None).await
+    }
+
+    /// The same, but the close listens may take only this long, as in a turn of the game.
+    pub async fn hear_within(&self, clip: &Wav, meant: &str, lang: Lang, ms: Option<u32>) -> Result<Ear, Failure> {
         let start = self.sarvam.net.now_ms();
         let (plan, heard) = self.first(clip, meant, lang).await?;
-        let report = self.closer(clip, &plan, heard, None).await;
+        let report = self.closer(clip, &plan, heard, ms).await;
         Ok(Ear { report, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
     }
 

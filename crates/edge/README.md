@@ -9,6 +9,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
+| `POST /api/carry-on` | The player does not say the asked word again. No listen, no cost. |
 | `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
 | `/v1/account/*`, `/v1/keys`, `/v1/usage` | Sign-in with a passkey, saved progress and developer keys: [`crates/account`](../account). |
 | `GET /api/audio/:key`, `/api/scenes` | The spoken lines, and the list of scenes. |
@@ -118,6 +119,21 @@ One caller cannot close the lane for the others. An address (for IPv6 its /48) t
 open at the same time. When nobody else speaks, a loud caller still gets the whole pace, so a class or an office behind one
 address works. A text with far more words than the clip
 can hold is refused before the first listen. With three addresses or more, one person can still make the street slow.
+
+### When a slip counts
+
+The ear gives each slip its kind of proof. `together`: the whole line, or a listen with a neighbour too, wrote the near word.
+It counts at once, as before. `alone`: only the word cut out alone sounded like it. A right word said fast can do that too, so
+it is a question first: the character is puzzled, no price moves, nothing is saved, and the answer names the word in `ask`.
+The player says that one word once more. If the slip is there again, and not only in the tight cut, it counts. In every other
+case (right, not sure, silent, the same doubt again, or the player carries on) it is forgotten, and the character answers the
+line that waited. A word is asked for once in a ride. `together` is not certain either: the ear can be wrong there too.
+
+### Answers that are kept
+
+With `fixed=yes`, `/v1/ear` keeps the answer for a week, under a hash of the clip, the line and the languages (`src/kept.rs`).
+That is for sample files of our pages, which every visitor sends again. A deploy starts empty. An answer with a lost listen is
+not kept. Without the field nothing is kept, so the voice of a person is always heard live.
 
 ### Who decides what
 

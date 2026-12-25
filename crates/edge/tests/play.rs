@@ -4,7 +4,7 @@ use edge::contract::{Fail, Failure, StageName, TurnOut};
 use edge::desk::{clip, Desk, LONGEST_CLIP};
 use edge::play::{Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
-use engine::Library;
+use engine::{Asked, Library};
 use sarvam::mock::{speech, Fault, Mock};
 use sarvam::wav::Wav;
 use sarvam::{Sarvam, Transport};
@@ -129,6 +129,61 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
     let won = p.read("yes", None).await;
     let fixed: Vec<&str> = won.receipt.as_ref().unwrap().fixed.iter().map(|f| f.roman.as_str()).collect();
     assert_eq!(fixed, ["haLLi"]);
+}
+
+/// Each way out of the question "say this one word again", through the whole street.
+#[tokio::test]
+async fn a_word_that_only_sounds_wrong_alone_is_asked_for_once_and_blamed_only_when_it_is_wrong_again() {
+    enum Second {
+        Says(&'static str, bool),
+        Silence,
+        CarriesOn,
+    }
+    for (second, counts) in [
+        (Second::Says("ಹಳ್ಳಿ", true), false),
+        (Second::Says("ಹಲ್ಲಿ", true), false),
+        (Second::Silence, false),
+        (Second::CarriesOn, false),
+        (Second::Says("ಹಲ್ಲಿ", false), true),
+    ] {
+        let mut p = Player::new(mock().strict_only_alone());
+        p.read("greet", None).await;
+        let level3 = p.last.say.last().unwrap().id.clone();
+        let out = p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.clone();
+        let slip = out.ear.unwrap().words.into_iter().find(|w| w.verdict == Verdict::Slip).unwrap();
+        assert_eq!((slip.meant_roman.as_str(), slip.proof), ("haLLi", Some(strict_ear::Proof::Alone)));
+        assert_eq!((out.ask.unwrap().word.as_str(), out.misheard.unwrap().prop.as_str()), ("ಹಳ್ಳಿ", "lizard"));
+
+        let mut session = p.session.clone();
+        let (asked, turn) = match second {
+            Second::CarriesOn => (Asked::Cleared, p.street().carry_on(&mut session, NOW).unwrap()),
+            _ => {
+                let word = match second {
+                    Second::Says(sound, alone) => {
+                        // The ear hears the second try in the same way as the line, or in a clear way.
+                        p.sarvam = Sarvam::new(if alone { mock().strict_only_alone() } else { mock() }, "k");
+                        p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech(sound), NOW).await.unwrap()
+                    }
+                    _ => p.street().unheard(&mut session, "ಹಳ್ಳಿ", NOW).await.unwrap(),
+                };
+                (word.asked.unwrap(), *word.turn.unwrap())
+            }
+        };
+        assert_eq!(asked == Asked::Confirmed, counts);
+        assert!(turn.ask.is_none(), "never a third try");
+        // The driver answers the line that waited, with a price. Or it stays puzzled, and the price is not named yet.
+        assert_eq!((turn.misheard.is_some(), turn.money.asked == 0), (counts, counts));
+
+        // Then the player says the word well, and wins. Only a slip that counted is on the receipt.
+        p.sarvam = Sarvam::new(mock(), "k");
+        p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಳ್ಳಿ"), NOW).await.unwrap();
+        (p.session, p.last) = (session, turn);
+        if counts {
+            p.read("want", None).await;
+        }
+        let fixed = p.read("yes", None).await.receipt.as_ref().unwrap().fixed.len();
+        assert_eq!(fixed, counts as usize);
+    }
 }
 
 /// The receipt is on the screen and in the pitch: it must name the product that was really asked, as often as it was.

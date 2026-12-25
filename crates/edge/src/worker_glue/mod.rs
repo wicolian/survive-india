@@ -195,6 +195,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &address, ui).await,
         (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
         (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
+        (Method::Post, "/api/carry-on") => (ui, carry_on(req, env, &address).await),
         (Method::Post, "/api/voice") => (ui, turn(req, env, &address, "voice").await),
         _ => (ui, Err(Failure::with(Fail::Input, "no such path"))),
     }
@@ -232,6 +233,13 @@ struct Ride {
 async fn receipt(req: Request, env: &Env) -> Answer {
     let session = req.query::<Ride>().ok().map(|r| r.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
     objects::ask_session(env, &session, "receipt", &[], vec![]).await
+}
+
+/// POST /api/carry-on: the player does not say the asked word again. No money and no listen.
+async fn carry_on(mut req: Request, env: &Env, address: &str) -> Answer {
+    let ask = req.json::<Ride>().await.map_err(|_| Failure::with(Fail::Input, "send { session }"))?;
+    let session = Some(ask.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
+    objects::ask_session(env, &session, "carry-on", &[("address", address)], vec![]).await
 }
 
 #[derive(Deserialize)]
@@ -334,7 +342,10 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
             Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
         };
         let who = pass.as_ref().map_or_else(|| address.to_string(), |p| format!("{address} {}", p.who()));
-        let answer = objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", &who)], audio).await;
+        let ask = [("text", &*text), ("lang", &code), ("ui", &ui), ("address", &who)];
+        // Only our own pages know that a clip is a sample file. Without the word, nothing of a clip is kept.
+        let sample = fields.text("fixed").is_some_and(|f| f == "yes");
+        let answer = objects::ask_ear(env, &ask, audio, sample).await;
         if let Some(pass) = pass {
             let spent = match &answer {
                 // An answer with no price did cost nothing: it was refused before the first listen.

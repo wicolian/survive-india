@@ -2,7 +2,7 @@
 
 use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Trap};
 use serde::{Deserialize, Serialize};
-use strict_ear::{compare, Report, SlipKind, Verdict};
+use strict_ear::{compare, Proof, Report, SlipKind, Verdict, WordReport};
 
 pub const MOST_TURNS: u32 = 30;
 /// A new face. Not an outsider yet, not a local.
@@ -28,6 +28,25 @@ pub struct Fixed {
     pub kind: SlipKind,
 }
 
+/// A word that sounded like another one only when it was cut out alone. A right word said fast can do that too, so nothing
+/// counts yet: the player says this one word once more.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Asking {
+    pub word: String,
+    /// The trap that puzzles the character, and the line that waits for its answer. Without a trap the talk goes on.
+    held: Option<(usize, Said)>,
+}
+
+/// How a second try ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Asked {
+    /// The slip is there again, and not only in the word cut out alone. Now it counts.
+    Confirmed,
+    /// It was right, or nobody can tell. Nothing is saved, and this word is never asked for again in this play.
+    Cleared,
+}
+
 /// One scene in play. It holds no text of the character and no sound, so it is small and easy to store.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Game {
@@ -48,6 +67,16 @@ pub struct Game {
     sprung: Vec<String>,
     /// Words that slipped and are not fixed yet.
     slipped: Vec<Fixed>,
+    #[serde(default)]
+    asking: Option<Asking>,
+    /// Words that were asked for once more and did not count.
+    #[serde(default)]
+    cleared: Vec<String>,
+}
+
+/// A slip that counts at once. The other kind is asked for once more.
+fn counts(w: &WordReport) -> bool {
+    w.verdict == Verdict::Slip && w.proof != Some(Proof::Alone)
 }
 
 /// What the character does now.
@@ -67,7 +96,7 @@ impl Game {
         let game = Game {
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, sprung: vec![],
-            slipped: vec![],
+            slipped: vec![], asking: None, cleared: vec![],
         };
         (game, act(Move::Greet, None, Mood::Idle))
     }
@@ -83,19 +112,73 @@ impl Game {
     /// One line of the player. `ear` is what the strict ear made of it, when they read a line that we know.
     pub fn step(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
         self.turn += 1;
+        // Who speaks on instead of trying again is not asked a second time.
+        self.cleared.extend(self.asking.take().map(|a| a.word));
         if let Some(report) = ear {
             self.listen(report);
             if let Some(i) = self.spring(scene, report) {
                 // The character is busy with the lizard. The player says it again, and nothing else is lost.
-                return self.close_if_late(Turn { mv: Move::Misheard, price: None, mood: Mood::Confused, trap: Some(i) });
+                return self.close_if_late(misheard(i));
+            }
+            // In the last turn there is no time to ask.
+            if self.turn < MOST_TURNS {
+                self.asking = self.doubt(scene, said, report);
+            }
+            if let Some((i, _)) = self.asking.as_ref().and_then(|a| a.held.as_ref()) {
+                return misheard(*i);
             }
         }
+        self.answer(scene, said)
+    }
+
+    /// What the character makes of the words alone.
+    fn answer(&mut self, scene: &Scene, said: &Said) -> Turn {
         let act = match self.stage {
             Stage::Greet | Stage::Want => self.before_the_price(scene, said),
             Stage::Bargain => self.bargain(scene, said),
             Stage::Won | Stage::Lost => act(Move::Bye, None, Mood::Idle),
         };
-        self.close_if_late(act)
+        let turn = self.close_if_late(act);
+        if self.over() {
+            self.asking = None;
+        }
+        turn
+    }
+
+    /// The one word to ask for once more. A word that the street can show comes first. Never next to a slip that counts:
+    /// one thing at a time.
+    fn doubt(&self, scene: &Scene, said: &Said, report: &Report) -> Option<Asking> {
+        if report.words.iter().any(counts) {
+            return None;
+        }
+        let words = || report.words.iter().filter(|w| w.verdict == Verdict::Slip && !self.cleared.contains(&w.meant));
+        let trap = |w: &WordReport| scene.traps.iter().position(|t| !self.sprung.contains(&t.meant) && fell(t, w, scene));
+        let shown = words().find_map(|w| Some(Asking { word: w.meant.clone(), held: Some((trap(w)?, said.clone())) }));
+        shown.or_else(|| words().next().map(|w| Asking { word: w.meant.clone(), held: None }))
+    }
+
+    /// The word that the player should say once more, alone.
+    pub fn asking(&self) -> Option<&str> {
+        self.asking.as_ref().map(|a| a.word.as_str())
+    }
+
+    /// The second try decides. `heard` is `None` when there was none: the player carries on, or nothing could be heard.
+    /// The turn is there when the character waited: a slip that counts puzzles it as ever, and in the other case it
+    /// answers the line that it did not answer yet. `None` when nothing was asked.
+    pub fn settle(&mut self, scene: &Scene, heard: Option<&Report>) -> Option<(Asked, Option<Turn>)> {
+        let Asking { word, held } = self.asking.take()?;
+        let Some(slip) = heard.and_then(|r| r.words.iter().find(|w| counts(w))) else {
+            self.cleared.push(word);
+            return Some((Asked::Cleared, held.map(|(_, said)| self.answer(scene, &said))));
+        };
+        if let Some(s) = &slip.slip {
+            self.slip(&word, s.kind);
+        }
+        let turn = held.map(|(i, _)| {
+            self.sprung.push(scene.traps[i].meant.clone());
+            misheard(i)
+        });
+        Some((Asked::Confirmed, turn))
     }
 
     fn close_if_late(&mut self, now: Turn) -> Turn {
@@ -205,19 +288,23 @@ impl Game {
     fn listen(&mut self, report: &Report) {
         let of = |v| report.words.iter().filter(|w| w.verdict == v).count() as i32;
         let ok = of(Verdict::Ok);
-        let slips = Some(of(Verdict::Slip)).filter(|n| *n > 1).unwrap_or(0);
+        let slips = Some(report.words.iter().filter(|w| counts(w)).count() as i32).filter(|n| *n > 1).unwrap_or(0);
         if ok + slips > 0 {
             let gain = 14 * ok / (ok + slips) - (5 * slips).min(14);
             self.local = (self.local + gain).clamp(0, 100);
         }
         for w in &report.words {
             match (w.verdict, &w.slip) {
-                (Verdict::Slip, Some(s)) if !self.slipped.iter().any(|f| f.meant == w.meant) => {
-                    self.slipped.push(Fixed { meant: w.meant.clone(), kind: s.kind });
-                }
+                (Verdict::Slip, Some(s)) if counts(w) => self.slip(&w.meant, s.kind),
                 (Verdict::Ok, _) => self.fix(&w.meant),
                 _ => {}
             }
+        }
+    }
+
+    fn slip(&mut self, word: &str, kind: SlipKind) {
+        if !self.slipped.iter().any(|f| f.meant == word) {
+            self.slipped.push(Fixed { meant: word.into(), kind });
         }
     }
 
@@ -254,11 +341,7 @@ impl Game {
 
     /// The first trap that this line fell into. Each one works once.
     fn spring(&mut self, scene: &Scene, report: &Report) -> Option<usize> {
-        let fell = |t: &Trap| {
-            report.words.iter().any(|w| {
-                w.verdict == Verdict::Slip && w.meant == t.meant && compare(&t.heard, &w.heard, scene.lang).same()
-            })
-        };
+        let fell = |t: &Trap| report.words.iter().any(|w| counts(w) && fell(t, w, scene));
         let i = scene.traps.iter().position(|t| !self.sprung.contains(&t.meant) && fell(t))?;
         self.sprung.push(scene.traps[i].meant.clone());
         Some(i)
@@ -300,6 +383,15 @@ impl Game {
         };
         bid.min(self.asked.saturating_sub(10)).max(10)
     }
+}
+
+fn fell(t: &Trap, w: &WordReport, scene: &Scene) -> bool {
+    w.meant == t.meant && compare(&t.heard, &w.heard, scene.lang).same()
+}
+
+/// The character is puzzled, and never angry: it may be the ear that is wrong.
+fn misheard(trap: usize) -> Turn {
+    Turn { trap: Some(trap), ..act(Move::Misheard, None, Mood::Confused) }
 }
 
 fn act(mv: Move, price: Option<u32>, mood: Mood) -> Turn {

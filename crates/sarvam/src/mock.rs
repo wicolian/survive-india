@@ -78,6 +78,8 @@ type ChatFn = Box<dyn Fn(&Value) -> String>;
 pub struct Mock {
     /// Heard word to the word that a forgiving listener writes.
     forgive: RefCell<HashMap<String, String>>,
+    /// See [`Mock::strict_only_alone`].
+    only_alone: Cell<bool>,
     faults: RefCell<HashMap<String, VecDeque<Fault>>>,
     /// Every request on this path is this slow.
     slow: RefCell<HashMap<String, u32>>,
@@ -92,6 +94,7 @@ impl Default for Mock {
     fn default() -> Mock {
         Mock {
             forgive: RefCell::default(),
+            only_alone: Cell::default(),
             faults: RefCell::default(),
             slow: RefCell::default(),
             translations: RefCell::default(),
@@ -105,6 +108,12 @@ impl Default for Mock {
 impl Mock {
     pub fn forgive(self, said: &str, written: &str) -> Self {
         self.forgive.borrow_mut().insert(said.into(), written.into());
+        self
+    }
+
+    /// Forgives everywhere, but not in a close listen to one word. That is how a right word said fast can sound too.
+    pub fn strict_only_alone(self) -> Self {
+        self.only_alone.set(true);
         self
     }
 
@@ -165,7 +174,7 @@ impl Mock {
                     return refuse(400, "Keyterms must not contain duplicates.");
                 }
                 let mut words = hear(&clip);
-                if words.len() > 2 {
+                if words.len() > 2 || (self.only_alone.get() && (words.len() > 1 || text("timestamp_granularity") == "word")) {
                     let table = self.forgive.borrow();
                     for w in &mut words {
                         if let Some(fixed) = table.get(&w.0) {

@@ -97,10 +97,22 @@ def main():
           [(w["meantRoman"], w["heardRoman"], w["slip"].get("heardMeaning"), w["slip"]["tip"]) for w in slip] + [f"{ms} ms"])
     # Bulbul says a line a little differently each time, so a fresh clip passes or fails by luck. In this one, a listen of two
     # words writes the village, and only the word alone gives the lizard.
-    s, r, ms = ear(LINE, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lizard-chaitra.wav"), "rb").read())
+    clip = lambda name: open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name + ".wav"), "rb").read()
+    lizard = clip("lizard-chaitra")
+    s, r, ms = ear(LINE, lizard)
     slip = [w for w in r.get("words", []) if w["verdict"] == "slip"]
     check("the ear, a lizard that a pair listen repairs", s == 200 and [w["meant"] for w in slip] == ["ಹಳ್ಳಿ"],
           [(w["meantRoman"], w["heardRoman"]) for w in slip] + [f"{r.get('sarvam', {}).get('used', [{}])[0].get('calls')} calls, {ms} ms"])
+    check("this slip was in the word alone only", [w.get("proof") for w in slip] == ["alone"], [w.get("proof") for w in slip])
+    price = lambda r: r.get("sarvam", {}).get("rupees")
+    ear(LINE, lizard, fixed="yes")
+    s, kept, ms = ear(LINE, lizard, fixed="yes")
+    receipt = kept.get("sarvam", {})
+    check("a sample clip again is a kept answer and costs nothing", s == 200 and receipt.get("cached") is True and receipt["rupees"] == 0 and receipt["first"]
+          and [w["verdict"] for w in kept["words"]] == [w["verdict"] for w in r["words"]], f"{receipt}, {ms} ms")
+    s, live, _ = ear(LINE, lizard)
+    check("the same clip without the word \"fixed\" is heard again", s == 200 and "cached" not in live["sarvam"] and price(live) > 0, f"{price(live)} rupees")
+    time.sleep(0 if mock else 15)
     s, r, ms = ear(PASSAGE, say(PASSAGE))
     marks = [w["verdict"] for w in r.get("words", [])]
     check("the ear, a passage", s == 200 and len(marks) == len(PASSAGE.split()) and marks.count("ok") > len(marks) * 0.7,
@@ -134,6 +146,29 @@ def main():
     word = first["ear"]["words"][0]["meant"]
     s, r, ms = post("/api/drill", {"session": id, "word": word}, {"audio": say(word, 0.85)})
     check("a drill", s == 200 and r["meant"] == word, f"{r.get('meantRoman')}: {r.get('verdict')}, {ms} ms")
+    # A slip that only the word alone shows: the driver is puzzled, and the word is asked for once more.
+    # Without the pause of a person our own lane is full, and then nobody listens closely and nothing is asked.
+    for second in ["right", "wrong", "silence", "skip"]:
+        time.sleep(0 if mock else 10)
+        s, body, _, _ = call(a.edge + "/api/start", body={"city": "bengaluru", "ui": "en-IN"})
+        ride = read(s, body)
+        id2 = {"session": ride["session"]}
+        s, ride, _ = post("/api/turn", {**id2, "line": ride["say"][0]["id"]}, {"audio": say(ride["say"][0]["text"])})
+        far = next((l for l in ride["say"] if "ಹಳ್ಳಿ" in l["text"]), ride["say"][-1])
+        s, r, ms = post("/api/turn", {**id2, "line": far["id"]}, {"audio": clip("lizard-ride")})
+        check("a slip in the word alone is a question", s == 200 and r.get("ask", {}).get("word") == "ಹಳ್ಳಿ" and r["misheard"]["prop"] == "lizard" and r["money"] == ride["money"]
+              and [w["proof"] for w in r["ear"]["words"] if w["verdict"] == "slip"] == ["alone"], f"{r.get('ask')}, {r.get('npc', {}).get('meaning')}, {ms} ms")
+        if second == "skip":
+            s, body, _, ms = call(a.edge + "/api/carry-on", body=id2)
+            r, now, how = {}, read(s, body), "cleared"
+        else:
+            sound = {"right": lambda: say("ಹಳ್ಳಿ", 0.85), "wrong": lambda: say("ಹಲ್ಲಿ", 0.85), "silence": lambda: silent}[second]()
+            s, r, ms = post("/api/drill", {**id2, "word": "ಹಳ್ಳಿ"}, {"audio": sound})
+            now, how = r.get("turn", {}), r.get("asked")
+        puzzled = second == "wrong"
+        check(f"the second try, {second}: " + ("now it counts" if puzzled else "the driver answers the line that waited"),
+              s == 200 and how == ("confirmed" if puzzled else "cleared") and now.get("npc") and "ask" not in now and ("misheard" in now) == puzzled,
+              f"{r.get('verdict')} {r.get('proof', '')}, {now.get('npc', {}).get('meaning')}, {ms:.0f} ms")
     s, body, _, _ = call(f"{a.edge}/api/receipt?session={id}")
     r = read(s, body)
     names = [u["product"] for u in r.get("used", [])]
