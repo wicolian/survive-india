@@ -202,10 +202,14 @@ impl<'a, T: Transport> Street<'a, T> {
         self.filled(scene, "npc", &spoken.text, pick(&spoken.meaning, ui), PRICE, turn.price)
     }
 
-    /// Puts a number in its place: words in the spoken line, digits in the meaning.
+    /// Puts a number in its place: words in the spoken line, digits in the meaning. The voice never gets digits: it read
+    /// "150" in Kannada as 100. A scene with a price that has no words does not load.
     fn filled(&self, scene: &Scene, id: &str, text: &str, meaning: &str, slot: &str, amount: Option<u32>) -> Offered {
         let digits = amount.map(|a| a.to_string()).unwrap_or_default();
-        let words = amount.and_then(|a| self.desk.library.numbers(scene.lang)?.say(a)).unwrap_or(&digits);
+        let words = amount.map_or("", |a| {
+            let numbers = self.desk.library.numbers(scene.lang);
+            numbers.and_then(|n| n.say(a)).unwrap_or_else(|| panic!("{} has no words for {a}", scene.id))
+        });
         Offered { id: id.into(), text: text.replace(slot, words), meaning: meaning.replace(slot, &digits), offer: amount }
     }
 

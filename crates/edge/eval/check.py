@@ -78,7 +78,7 @@ def main():
     refused("a session that does not exist", 410, "gone", post("/api/turn", {"session": "0" * 32}, {"audio": say(LINE)}))
     s, body, _, _ = call(a.edge + "/api/start", body={"city": "atlantis"})
     check("a city that does not exist", s == 400)
-    s, body, _, _ = call(a.edge + "/api/start", body={"city": scenes[0]["city"], "ui": "en-IN"})
+    s, body, _, _ = call(a.edge + "/api/start", body={"city": "bengaluru", "ui": "en-IN"})
     out = json.loads(body)
     check("a start", s == 200 and out["say"], out["npc"]["text"])
     line, id = out["say"][-1], out["session"]

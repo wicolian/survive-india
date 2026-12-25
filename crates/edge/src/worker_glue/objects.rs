@@ -25,7 +25,10 @@ type Answer = std::result::Result<Response, Failure>;
 async fn patient<V, F: Future<Output = std::result::Result<V, Failure>>>(mut work: impl FnMut() -> F) -> std::result::Result<V, Failure> {
     for wait in [1_200, 2_500] {
         match work().await {
-            Err(f) if f.kind == Fail::Busy => Delay::from(Duration::from_millis(wait)).await,
+            Err(f) if f.kind == Fail::Busy => {
+                console_warn!("busy, the whole step waits {wait} ms");
+                Delay::from(Duration::from_millis(wait)).await
+            }
             done => return done,
         }
     }

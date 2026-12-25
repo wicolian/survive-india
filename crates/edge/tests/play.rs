@@ -189,6 +189,72 @@ async fn a_word_that_nobody_listened_to_in_time_is_not_sure_and_the_answer_comes
     assert_eq!(out.local, 30, "a doubt never moves the meter");
 }
 
+/// Each word is heard more than once. At a busy moment Sarvam refuses some of the listens, and the others still count.
+#[tokio::test]
+async fn one_lost_listen_does_not_put_a_word_in_doubt() {
+    let p = Player::new(mock());
+    let desk = Desk::new(&p.sarvam, &p.library);
+    let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    p.sarvam.net.fault(STT, Fault::Slow(10));
+    p.sarvam.net.fault(STT, Fault::Status(400));
+    let one = desk.hear(&speech(text), text, strict_ear::Lang::Kn).await.unwrap().report;
+    assert!(one.words.iter().all(|w| w.verdict == Verdict::Ok), "{:?}", one.words);
+
+    // With no close listen at all, the slip that the whole line shows is not a slip, in the marks for reading aloud too.
+    p.sarvam.net.fault(STT, Fault::Slow(10));
+    p.sarvam.net.slow(STT, 60_000);
+    let none = desk.hear(&speech(&text.replace("ದೂರ", "ದೂರು")), text, strict_ear::Lang::Kn).await.unwrap().report;
+    assert_eq!((none.reading.changed.len(), none.reading.in_doubt.len(), none.reading.correct), (0, 5, 5));
+}
+
+/// The bench of the ear measures with this silence, and speech-to-text loses sounds at a hard edge.
+#[tokio::test]
+async fn each_cut_is_sent_with_silence_around_it() {
+    let mut p = Player::new(mock());
+    p.read("greet", None).await;
+    let calls = p.sarvam.net.calls(STT);
+    assert!(calls.len() > 1);
+    for call in &calls[1..] {
+        // The form around the sound has the word "form-data", so look after the head of the WAV file.
+        let head = call.body.windows(4).position(|w| w == b"WAVE").unwrap();
+        let at = head + call.body[head..].windows(4).position(|w| w == b"data").unwrap();
+        let bytes = u32::from_le_bytes(call.body[at + 4..at + 8].try_into().unwrap()) as usize;
+        let sound = &call.body[at + 8..at + 8 + bytes];
+        let quarter = 16_000 / 4 * 2;
+        assert!(sound[..quarter].iter().chain(&sound[bytes - quarter..]).all(|b| *b == 0), "a hard edge");
+    }
+}
+
+/// Bulbul read "150" in Kannada as 100. This goes over every line and every price of the real content.
+#[test]
+fn the_voice_never_gets_a_number_in_digits() {
+    let library = Library::built_in();
+    let bad: Vec<_> = library.problems.iter().filter(|p| p.starts_with("scenes/") || p.starts_with("numbers/")).collect();
+    assert!(bad.is_empty(), "{bad:?}");
+    let (sarvam, signer) = (Sarvam::new(mock(), "k"), Signer::new("k"));
+    let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
+    let run = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    for scene in &library.scenes {
+        let number = library.numbers(scene.lang).unwrap();
+        let (mut session, mut out) = street.start(scene, "0".repeat(32), "en-IN", NOW);
+        let mut prices = std::collections::BTreeSet::new();
+        for id in ["", "", "offer", "no", "offer", "leave", "offer", "yes"] {
+            let mut links = vec![(out.npc.audio.clone(), out.money.asked)];
+            links.extend(out.say.iter().flat_map(|l| [(l.audio.clone(), 0), (l.slow.clone(), 0)]));
+            for (link, price) in links {
+                let sound = signer.open(link.unwrap().strip_prefix(PATH).unwrap()).unwrap();
+                assert!(!sound.text.chars().any(char::is_numeric), "{}: {}", scene.id, sound.text);
+                if price > 0 && sound.text.contains(number.say(price).unwrap()) {
+                    prices.insert(price);
+                }
+            }
+            let Some(line) = out.say.iter().find(|l| l.id.starts_with(id)).cloned() else { break };
+            out = run.block_on(street.turn(&mut session, &speech(&line.text), Some(&line.id), NOW)).unwrap();
+        }
+        assert!(!prices.is_empty(), "{}: no price was said", scene.id);
+    }
+}
+
 #[tokio::test]
 async fn each_error_has_its_name_and_leaves_the_play_as_it_was() {
     let mut p = Player::new(mock());

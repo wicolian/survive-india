@@ -28,6 +28,9 @@ const WORD: Limit = Limit::new(1_600, 2);
 /// A word of a passage. Many listens at once can meet the limit for each minute, so there is time to try again.
 const WORD_OF_MANY: Limit = Limit::new(8_000, 4);
 const MANY: usize = 14;
+/// Seconds of silence before and after each cut. Speech-to-text loses sounds at a hard edge, and the bench of the ear
+/// measures with the same silence.
+const ROOM: f32 = 0.25;
 const READING: Limit = Limit::new(1_500, 1);
 const WORDING: Limit = Limit::new(1_500, 1);
 const MEANING: Limit = Limit::new(1_200, 1);
@@ -70,7 +73,7 @@ pub fn clip(bytes: &[u8], longest: f32) -> Result<Wav, Failure> {
 /// The most that listening to a clip can cost: the whole line, each word twice with a neighbour and twice alone,
 /// the padding of these cuts, and the small chats.
 pub fn worst_case(seconds: f32, words: usize) -> u64 {
-    let listens = Cost::listen(seconds).micros * 5 + Cost::listen(1.0).micros * 3 * words as u64;
+    let listens = Cost::listen(seconds).micros * 5 + Cost::listen(2.0).micros * 3 * words as u64;
     listens + Cost::chat(3_000, 500).micros
 }
 
@@ -138,7 +141,7 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     /// The narrow listens, round by round. A listen that fails or comes late makes its word "not sure", never a slip.
     pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>) -> Report {
-        let mut lost: Vec<(f32, f32)> = Vec::new();
+        let (mut lost, mut close): (Vec<(f32, f32)>, Vec<(f32, f32)>) = Default::default();
         // The ear stops by itself after 3 rounds. The limit here is only a belt for the braces.
         for _ in 0..4 {
             let probes = next(plan, &heard);
@@ -148,7 +151,10 @@ impl<'a, T: Transport> Desk<'a, T> {
             let limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
             for (probe, answer) in self.round(clip, plan.lang, probes, limit).await {
                 match answer {
-                    Ok(h) => heard.push(result(probe.id, h)),
+                    Ok(h) => {
+                        close.extend(probe.span);
+                        heard.push(result(probe.id, h));
+                    }
                     Err(_) => {
                         lost.extend(probe.span);
                         // The ear must know that it asked, or it asks again.
@@ -158,7 +164,7 @@ impl<'a, T: Transport> Desk<'a, T> {
             }
         }
         let mut report = strict_ear::report(plan, &heard);
-        doubt(&mut report, &lost);
+        doubt(&mut report, &lost, &close);
         report
     }
 
@@ -174,7 +180,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         join_all(probes.into_iter().map(|p| async move {
             let cut = match p.span {
                 None => Some(clip.clone()),
-                Some((from, to)) => clip.cut(from, to, 0.0),
+                Some((from, to)) => clip.cut(from, to, 0.0).map(|c| c.with_silence(ROOM)),
             };
             let answer = match cut {
                 Some(cut) => self.listen(&cut, lang, p.mode, &p.keyterms, p.times, limit).await,
@@ -337,14 +343,16 @@ fn result(id: u32, heard: Heard) -> ProbeResult {
     ProbeResult { id, text: heard.text, words }
 }
 
-/// Words that we did not listen to closely are "not sure": the whole line alone hides slips, and it must not blame either.
-fn doubt(report: &mut Report, lost: &[(f32, f32)]) {
+/// A word with no close listen at all, because each one was lost, is "not sure": the whole line alone hides slips, and it
+/// must not blame either.
+fn doubt(report: &mut Report, lost: &[(f32, f32)], close: &[(f32, f32)]) {
     if lost.is_empty() {
         return;
     }
     for w in &mut report.words {
         let middle = (w.start + w.end) / 2.0;
-        if w.end > 0.0 && lost.iter().any(|(a, b)| (*a..=*b).contains(&middle)) {
+        let over = |spans: &[(f32, f32)]| spans.iter().any(|(a, b)| (*a..=*b).contains(&middle));
+        if w.end > 0.0 && over(lost) && !over(close) {
             w.verdict = Verdict::Unsure;
             w.slip = None;
             w.aksharas.iter_mut().for_each(|a| a.ok = true);
@@ -356,6 +364,15 @@ fn doubt(report: &mut Report, lost: &[(f32, f32)]) {
         0 => 50,
         n => (100 * aksharas.iter().filter(|ok| **ok).count() / n) as u8,
     };
+    // A word in doubt counts as right in the marks for reading aloud.
+    let with = |v: Verdict| (0..).zip(&report.words).filter(|(_, w)| w.verdict == v).map(|(i, _)| i).collect::<Vec<u32>>();
+    let (in_doubt, changed) = (with(Verdict::Unsure), with(Verdict::Slip));
+    let marks = &mut report.reading;
+    marks.correct += (marks.changed.len() - changed.len()) as u32;
+    (marks.in_doubt, marks.changed) = (in_doubt, changed);
+    if marks.seconds > 0.0 {
+        marks.correct_per_minute = (marks.correct as f32 * 60.0 / marks.seconds).round() as u32;
+    }
 }
 
 fn clipped(text: &str, most: usize) -> String {

@@ -81,6 +81,9 @@ impl Transport for Net {
 fn incoming(mut answer: Response) -> std::result::Result<In, NetError> {
     let retry_after = answer.headers().get("retry-after").ok().flatten().and_then(|v| v.parse().ok());
     let status = answer.status_code();
+    if status == 429 {
+        console_warn!("429 from Sarvam");
+    }
     let body = answer.stream().map_err(|e| NetError(e.to_string()))?.map(|b| b.map_err(|e| NetError(e.to_string())));
     Ok(In { status, retry_after, body: Box::pin(body) })
 }
