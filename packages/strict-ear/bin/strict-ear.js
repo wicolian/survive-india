@@ -52,6 +52,7 @@ async function main() {
     console.log(`${MARK[w.verdict]} ${w.meant} (${w.meantRoman})${heard}${w.slip ? `  ${w.slip.kind}. ${w.slip.tip}` : ""}`);
     if (w.proof === "alone") console.log("        only the word alone sounded like this. Say it once more, alone, to be sure.");
   }
+  if (report.measured === false) console.log("\nnot measured: nobody has scored the ear on this language. Take each slip as a question, not as a verdict.");
   console.log(`\ntranscript of the whole line: ${report.heard}`);
   const { usage } = report;
   const cost = usage ? `, ${usage.calls} listens, about ${usage.rupees.toFixed(2)} rupees` : "";

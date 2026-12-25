@@ -193,6 +193,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     (Curl, Lateral) | (Lateral, Curl) => add(0.35, SlipKind::Retroflex),
                     // A flapped D against D: the spelling is loose, the slip is not real.
                     (Tap, Stop) | (Stop, Tap) if p == Retroflex && q == Retroflex && v && w => {}
+                    // The same for Bodo and Assamese, where the D itself is said with the tongue at the teeth.
+                    (Tap, Stop) | (Stop, Tap) if matches!(lang, Lang::Brx | Lang::As) && matches!((p, q), (Retroflex, Dental) | (Dental, Retroflex)) && v && w => {}
                     (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Other),
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
@@ -209,6 +211,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                 let front = matches!((p, q), (Dental, _) | (_, Dental));
                 match m {
                     Sibilant => add(0.3, SlipKind::Sibilant),
+                    // These four write the nasal before a consonant in many ways, and say one: "ghanTaa".
+                    Nasal if matches!(lang, Lang::Ne | Lang::Mai | Lang::Brx | Lang::As) && hard_follows(a, i) && hard_follows(b, j) => {}
+                    // The flapped D and r are one sound there.
+                    Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
                     // Which nasal stands before a stop follows from the stop.
                     Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
@@ -232,7 +238,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             }
             // No word starts with a double sound, and a double r is only a way to spell.
             // Sindhi has no double sounds: one is only longer after a short vowel.
-            if l != o && i > 0 && !matches!(m, Tap | Trill) && lang != Lang::Sd {
+            // Assamese has an old spelling with a double letter after r, and a new one without.
+            let after_r = |ps: &[Phone], i: usize| i > 0 && matches!(ps[i - 1].sound, Sound::C { manner: Tap, .. });
+            let old_spelling = lang == Lang::As && after_r(a, i) && after_r(b, j);
+            if l != o && i > 0 && !matches!(m, Tap | Trill) && lang != Lang::Sd && !old_spelling {
                 add(0.35, SlipKind::Double);
             }
             (cost, kind.map(|(_, k)| k))
@@ -270,7 +279,11 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     kind = Some(SlipKind::Length);
                 }
             }
-            if nasal != nasal_b {
+            // Speech-to-text itself writes and drops this sign in these three: कें and के.
+            let loose = matches!(lang, Lang::Kok | Lang::As | Lang::Doi) && i + 1 == a.len() && j + 1 == b.len();
+            if nasal != nasal_b && loose {
+                cost += 0.1;
+            } else if nasal != nasal_b {
                 cost += 0.3;
                 kind = kind.or(Some(SlipKind::Nasal));
             }
@@ -282,6 +295,11 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
 
 fn stop_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+}
+
+/// A stop, or one of the letters that Bodo and Assamese say as s or z.
+fn hard_follows(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop | Manner::Sibilant, .. }))
 }
 
 /// The cost of a sound that only the heard word has.
@@ -303,7 +321,8 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
         Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
         // Sindhi ends most words in a short vowel. It is weak, and not always written.
-        Sound::V { long: false, .. } if last && i > 0 && lang == Lang::Sd => (0.2, None),
+        // Only a, i and u: the e and o of "jee" and "joo" are grammar.
+        Sound::V { q: Quality::A | Quality::I | Quality::U, long: false, .. } if last && i > 0 && lang == Lang::Sd => (0.2, None),
         // Tamil writes the first sound of the next word at the end of this one:
         // "paLLip paaTam". It is not heard as a sound of its own.
         Sound::C { manner: Manner::Stop, voiced: false, .. } if last && i > 0 && lang == Lang::Ta => (0.1, None),

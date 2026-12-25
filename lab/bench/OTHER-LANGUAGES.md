@@ -1,6 +1,6 @@
 # The 12 other languages: what stops the ear
 
-Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. **Since 26 Dec 2026 the ear hears eight of them: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. They are not measured** (see [how it works](../../docs/ear/how-it-works.md)). It does not know Urdu, Kashmiri, Santali and Manipuri yet. The rest of this page is the list from before that work, with the scripts filled in after a test. It comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
+Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. **Since 26 Dec 2026 the ear hears eight of them: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. Nobody has scored the ear on them** (see [how it works](../../docs/ear/how-it-works.md)). It does not know Urdu, Kashmiri, Santali and Manipuri yet. The rest of this page is the list from before that work, with the scripts filled in after a test. It comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
 
 ## What happens today
 

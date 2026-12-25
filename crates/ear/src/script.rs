@@ -114,6 +114,8 @@ pub(crate) fn read(ch: char, lang: Lang) -> Letter {
     match ch {
         '\u{200C}' => make(0, Class::Break),
         '\u{200D}' | '\u{FEFF}' | '\u{2060}' => make(0, Class::Silent),
+        // Dogri, Bodo, Maithili and Assamese write an apostrophe in a word, and this is its other code.
+        '\u{02BC}' if matches!(lang, Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd) => make(0, Class::Space),
         '₹' => make(0, Class::Foreign),
         c if c.is_alphanumeric() => make(0, Class::Foreign),
         _ => make(0, Class::Space),

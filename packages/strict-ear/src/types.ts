@@ -3,8 +3,8 @@
 /**
  * The languages the ear knows. The names are Sarvam language codes.
  *
- * The last eight are new: their sound rules come from reference pages. Nobody has measured
- * them on speech, and no speaker has checked them.
+ * The last eight are new: their sound rules come from reference pages. Nobody has scored the
+ * ear on them, and no speaker has checked them. The hosted endpoint does not take them.
  */
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN"

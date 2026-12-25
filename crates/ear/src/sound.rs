@@ -62,8 +62,8 @@ fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
         (Lang::Sd, 0x7C) => table(0x1C),
         (Lang::Sd, 0x7E) => table(0x21),
         (Lang::Sd, 0x7F) => table(0x2C),
-        // The flapped D is said r.
-        (Lang::Mai | Lang::Brx | Lang::As, 0x21 | 0x22) if nukta => table(0x30),
+        // The flapped D is said r. It keeps its place, so that compare.rs can also forgive a lost dot.
+        (Lang::Mai | Lang::Brx | Lang::As, 0x21 | 0x22) if nukta => Some(cons(Retroflex, Tap, true, false)),
         // Bodo and Assamese have one row where Hindi has a curled and a dental one.
         // Every voiceless stop of Bodo has the puff, however it is written, and no voiced one.
         (Lang::Brx, 0x15..=0x18) => Some(cons(Velar, Stop, off >= 0x17, off < 0x17)),

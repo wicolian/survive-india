@@ -3,7 +3,8 @@
 **What was really said, word by word.** For 10 Indian languages, on top of Sarvam speech-to-text.
 
 Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
-Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
+Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these eight.
+They work when you run the ear yourself. The hosted endpoint does not take them.
 `report.measured` is `false` for them, and is not there for the ten. English has no score either, so it has the same mark.
 
 Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens again to short pieces of the line, compares the sounds, and tells you which word was wrong and how.

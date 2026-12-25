@@ -172,7 +172,7 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Fricative, ..) => "h",
                 (Lateral, Retroflex, _) => "L",
                 (Lateral, ..) => "l",
-                (Tap, Retroflex, _) => "R",
+                (Tap, Retroflex, _) if !matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => "R",
                 (Tap | Trill, ..) => "r",
                 (Curl, ..) => "zh",
                 (Glide, Labial, _) => "v",

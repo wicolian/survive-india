@@ -23,6 +23,9 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Mai, "कोण", "कोन", "one n"),
     (Lang::Kok, "भाजी", "बाजी", "the puff is often left out"),
     (Lang::Kok, "दीस", "दिस", "no long i in speech"),
+    (Lang::Kok, "प्रकारचें", "प्रकारचे", "speech-to-text drops the nasal sign at the end"),
+    (Lang::As, "কৰোঁ", "কৰো", "speech-to-text drops the nasal sign at the end"),
+    (Lang::Doi, "कदें", "कदे", "speech-to-text drops the nasal sign at the end"),
     (Lang::Doi, "घर", "कर", "a tone, not a sound"),
     (Lang::Doi, "भाई", "बाई", "a tone, not a sound"),
     (Lang::Doi, "हत्थ", "अत्थ", "no h sound"),
@@ -34,6 +37,21 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Sd, "पट", "पट्ट", "no double sounds"),
     (Lang::Sd, "घरु", "घर", "the last short vowel is weak"),
     (Lang::Sd, "ॻोठु", "गोठु", "a letter that only Sindhi has, not judged yet"),
+    (Lang::Ne, "घण्टा", "घंटा", "two ways to write one n"),
+    (Lang::Ne, "काठमाण्डौ", "काठमांडौ", "two ways to write one n"),
+    (Lang::Mai, "इंटरनेशनल", "इण्टरनेशनल", "two ways to write one n, from a real answer"),
+    (Lang::Mai, "पण्डित", "पंडित", "two ways to write one n"),
+    (Lang::As, "সঞ্চয়", "সংচয়", "two ways to write one n"),
+    (Lang::Brx, "गन्ज", "गंज", "two ways to write one n"),
+    (Lang::Mai, "घोड़ा", "घोडा", "a lost dot"),
+    (Lang::Mai, "पढ़ब", "पढब", "a lost dot"),
+    (Lang::As, "বড়", "বড", "a lost dot"),
+    (Lang::Brx, "गोड़ा", "गोडा", "a lost dot"),
+    (Lang::As, "কাৰ্য্য", "কাৰ্য", "the old and the new spelling"),
+    (Lang::As, "পৰ্য্যটনৰ", "পৰ্যটনৰ", "the old and the new spelling, from a real answer"),
+    (Lang::Brx, "बर\u{2BC}", "बर'", "one apostrophe in two codes"),
+    (Lang::Doi, "ग\u{2BC}ल", "ग\u{2019}ल", "one apostrophe in two codes"),
+    (Lang::As, "ল\u{2BC}ৰা", "ল\u{2BC}ৰা", "a word is the same as itself"),
 ];
 
 /// A slip that the ear must name, so that the rules above did not make it deaf.
@@ -78,6 +96,14 @@ fn a_rule_for_one_sound_does_not_reach_the_next_one() {
         (Lang::As, "হঠাৎ", "হঠাৰ", "the last letter is t, not r"),
         (Lang::Ne, "भन", "वन", "v is said b, not bh"),
         (Lang::Mai, "भन", "वन", "v is said b, not bh"),
+        (Lang::Sd, "जो", "जे", "an o or e at the end is grammar"),
+        (Lang::Sd, "छोकरो", "छोकरे", "an o or e at the end is grammar"),
+        (Lang::Sd, "घर", "घरे", "an o or e at the end is grammar"),
+        (Lang::Ne, "बाण", "बाट", "an n is no stop"),
+        (Lang::As, "কাক্কা", "কাকা", "a double letter counts when no r stands before it"),
+        (Lang::Mai, "घोरा", "घोडा", "r is not D: only the flapped D is both"),
+        (Lang::Kok, "आंत", "आत", "the nasal inside a word counts, only the one at the end does not"),
+        (Lang::Ne, "हुँ", "हु", "the nasal sign at the end counts outside Konkani, Assamese and Dogri"),
     ] {
         assert!(!compare(meant, heard, lang).same(), "{lang:?} {meant} and {heard}: {why}");
     }

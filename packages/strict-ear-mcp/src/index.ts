@@ -11,7 +11,7 @@ const KINDS = ["retroflex", "length", "double", "aspiration", "voicing", "vowel"
 /** 30 seconds of 48 kHz stereo in 32 bits is 11.5 MB. Nothing longer can be checked. */
 const LARGEST = 12_000_000;
 
-const lang = z.enum(LANGS).describe("Language of the line, as a Sarvam code: kn-IN Kannada, hi-IN Hindi, ta-IN Tamil, te-IN Telugu, ml-IN Malayalam, mr-IN Marathi, bn-IN Bengali, gu-IN Gujarati, pa-IN Punjabi, od-IN Odia. New, not measured on speech yet: ne-IN Nepali, kok-IN Konkani, mai-IN Maithili, doi-IN Dogri, brx-IN Bodo, sa-IN Sanskrit, as-IN Assamese, sd-IN Sindhi in Devanagari");
+const lang = z.enum(LANGS).describe("Language of the line, as a Sarvam code: kn-IN Kannada, hi-IN Hindi, ta-IN Tamil, te-IN Telugu, ml-IN Malayalam, mr-IN Marathi, bn-IN Bengali, gu-IN Gujarati, pa-IN Punjabi, od-IN Odia. New, and nobody has scored the ear on them yet (only with your own key): ne-IN Nepali, kok-IN Konkani, mai-IN Maithili, doi-IN Dogri, brx-IN Bodo, sa-IN Sanskrit, as-IN Assamese, sd-IN Sindhi in Devanagari");
 const kind = z.enum(KINDS).describe(
   "The sound that differs. retroflex: tongue curled back or not. length: long or short vowel. double: doubled or single consonant. aspiration: puff of air or none. voicing: k or g, t or d. sibilant: s or sh",
 );
@@ -82,7 +82,7 @@ server.registerTool(
       return [];
     });
     const sayAgain = words.filter((w) => w.verdict === "slip" || w.verdict === "missing").map((w) => w.meant);
-    const unproven = r.measured === false ? ["The ear was never scored on real speech in this language: treat each slip as a question."] : [];
+    const unproven = r.measured === false ? ["Nobody has scored the ear on this language: treat each slip as a question."] : [];
     return answer([`Score ${r.score} of 100.`, ...unproven, ...(lines.length ? lines : ["Every word was heard as meant."])].join("\n"), { meant: r.meant, heard: r.heard, score: r.score, ...(r.measured === false && { measured: r.measured }), sayAgain, words });
   },
 );

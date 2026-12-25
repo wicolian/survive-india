@@ -108,8 +108,8 @@ There is no accuracy number on this page on purpose: the recipe still changes, a
 
 ## Eight more languages: heard, not measured
 
-The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. **We did not measure them on speech, and
-no speaker has checked them.** The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
+The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. **Nobody has scored the ear on
+them, and no speaker has checked them.** They work when you run the ear yourself. The hosted endpoint does not take them. The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
 on 25 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
 treat each slip in these languages as a question, not as a verdict, also when `proof` is `together`. The packages do not do
 that for you, but each report in these languages says `measured: false`. The measured languages are the ones in `lab/human/languages.json`.
@@ -119,13 +119,32 @@ What each language does differently from Hindi:
 | Language | Letters that count as one sound | Not judged |
 |---|---|---|
 | Nepali | ण and न. श, ष and स. व and ब | short and long i, u |
-| Konkani | a letter with the puff and one without it | short and long i, u |
-| Maithili | ण and न. श, ष and स. ड़ and र. व and ब | short and long i, u |
-| Dogri | घ with ग and क, and the same for झ, ढ, ध, भ. ढ़ and ड़ | tones, and ह |
-| Bodo | ट and त, and the same for the whole row. त and थ. श, ष and स. ड़ and र. ं is "ng" | tones, short and long i, u |
+| Konkani | a letter with the puff and one without it | short and long i, u, and a nasal sign at the end of a word |
+| Maithili | ण and न. श, ष and स. ड़ and र, ड़ and ड. व and ब | short and long i, u |
+| Dogri | घ with ग and क, and the same for झ, ढ, ध, भ. ढ़ and ड़ | tones, ह, and a nasal sign at the end of a word |
+| Bodo | ट and त, and the same for the whole row. त and थ. श, ष and स. ड़ and र, ड़ and ड. ं is "ng" | tones, short and long i, u |
 | Sanskrit | ं at the end and म्. श and ष as in Hindi | nothing more. The last vowel and ः are sounds |
-| Sindhi, in Devanagari | ॻ and ग, ॼ and ज, ॾ and ड, ॿ and ब. श and ष. A double letter and a single one | a short vowel at the end of a word |
-| Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ | short and long i, u |
+| Sindhi, in Devanagari | ॻ and ग, ॼ and ज, ॾ and ड, ॿ and ब. श and ष. A double letter and a single one | a short a, i or u at the end of a word |
+| Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ, ড় and ড. Two letters or one after ৰ | short and long i, u, and a nasal sign at the end of a word |
+
+In Nepali, Maithili, Bodo and Assamese the nasal before a consonant can be written in many ways (घण्टा, घंटा). They count as one.
+
+**Do the rules know how speech-to-text spells? On text only, 10 to 20 clips a language.** [lab/languages](../../lab/languages) kept what Saaras v4 wrote
+for clips of real people, next to the text of the clip. Where one word differs, we asked the ear about the two spellings, with no sound:
+
+| Language | Words | Written in another way | One sound for the ear, by a rule of this language | One sound, by a rule that Hindi or Bengali has too | Still two words |
+|---|---|---|---|---|---|
+| Nepali | 220 | 23 | 2 | 4 | 17 |
+| Konkani | 257 | 82 | 17 | 6 | 59 |
+| Maithili | 223 | 41 | 4 | 10 | 27 |
+| Dogri | 152 | 47 | 12 | 8 | 27 |
+| Bodo | 159 | 14 | 0 | 0 | 14 |
+| Sanskrit | 134 | 7 | 4 | 1 | 2 |
+| Assamese | 257 | 39 | 22 | 5 | 12 |
+| Sindhi | 205 | 23 | 2 | 8 | 13 |
+
+"Still two words" holds real mistakes of speech-to-text, readers who said another word, and spellings that no rule knows. We did not sort
+them. Some rules above were chosen on these same words, so this is no test. It says nothing about how often the ear blames a right word.
 
 Open questions. We do not know these, and only a person who speaks the language can answer:
 
