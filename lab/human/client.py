@@ -10,14 +10,15 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 LEDGER = os.path.join(CACHE, "ledger.jsonl")
-# All lab processes share one queue, because the account has one limit (150 calls a minute).
+# All lab processes share one queue, because the account has one limit (150 calls a minute)
+# and the product uses the same account. All lab jobs together stay at 60 a minute.
 SLOTS = os.path.join(os.path.dirname(HERE), "bench", "cache", "slot-stt")
 # Clean sets are kept apart, outside the repository, so that nobody tunes the ear on them by accident.
 CLEAN = os.path.expanduser(os.environ.get("HUMAN_CLEAN_DIR", "~/.cache/survive-india/proof-clean"))
 RATE = 16000
 PER_SECOND = 0.49 / 60  # rupees, pay as you go, 25 Dec 2026. Billed by the second.
 CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "180"))
-PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "90"))
+PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "60"))
 
 _lock = threading.Lock()
 _http = threading.local()
@@ -123,6 +124,8 @@ def _send(data, form):
             if r.status_code == 200:
                 return r.content
             last = str(r.status_code)
+            with _lock, open(os.path.join(CACHE, "refused.log"), "a") as f:
+                f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {last}\n")
             if r.status_code not in (429, 500, 502, 503, 504):
                 raise RuntimeError(f"speech-to-text gave {r.status_code}: {r.text[:200]}")
         time.sleep(wait)
