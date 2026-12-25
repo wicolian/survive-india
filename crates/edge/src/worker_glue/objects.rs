@@ -8,6 +8,7 @@ use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
+use crate::pots::{Pot, Pots, Share, Shares};
 use crate::sound::{Sound, PATH};
 use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
 use serde::{Deserialize, Serialize};
@@ -421,12 +422,12 @@ impl Sounds {
     }
 }
 
-/// The spend guard. There is one for the whole street.
+/// The spend guard. There is one for the whole street, because all share the listens of a minute. It has two pots of money.
 #[durable_object]
 pub struct Guard {
     state: State,
-    limits: Limits,
-    book: RefCell<Option<Book>>,
+    shares: Shares,
+    pots: RefCell<Option<Pots>>,
     /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
     door: RefCell<Door>,
     /// Not stored: after a restart the lane is empty, and Sarvam's own limit is behind it.
@@ -468,7 +469,13 @@ impl DurableObject for Guard {
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
         limits.per_minute = per_minute.unwrap_or(limits.per_minute);
         limits.listens = rupees("LISTENS_PER_MINUTE").map_or(limits.listens, |n| n as u32);
-        Guard { state, limits, book: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
+        let of = |name: &str, otherwise: f64| micros(rupees(name).unwrap_or(otherwise));
+        let judges = of("JUDGE_TOTAL_RUPEES", 90.0);
+        let shares = Shares {
+            public: Share { ever: of("TOTAL_RUPEES", 90.0), day: limits },
+            judges: Share { ever: judges, day: Limits { day: judges, address: of("JUDGE_DAILY_RUPEES_PER_ADDRESS", 20.0), ..limits } },
+        };
+        Guard { state, shares, pots: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -476,59 +483,81 @@ impl DurableObject for Guard {
             let (who, most): (String, u32) = req.json().await?;
             return Response::from_json(&self.door.borrow_mut().knock(&who, most, now_ms()));
         }
-        if self.book.borrow().is_none() {
+        if self.pots.borrow().is_none() {
             // An error here goes up to the caller, and the caller reads it as "no".
-            let stored: Option<Book> = self.state.storage().get("book").await?;
-            self.book.borrow_mut().get_or_insert(stored.unwrap_or_default());
+            let storage = self.state.storage();
+            let stored = match storage.get::<Pots>("pots").await? {
+                Some(pots) => pots,
+                // The version before this one had one book.
+                None => storage.get::<Book>("book").await?.map(Pots::from_a_book).unwrap_or_default(),
+            };
+            self.pots.borrow_mut().get_or_insert(stored);
         }
         let (path, body) = (req.path(), req.text().await?);
-        let (answer, book) = {
-            let mut book = self.book.borrow_mut();
-            let book = book.as_mut().ok_or("the book is not open")?;
-            let answer = if path == "/look" {
+        let per_minute = self.shares.public.day.listens;
+        let (answer, pots) = {
+            let mut pots = self.pots.borrow_mut();
+            let pots = pots.as_mut().ok_or("the pots are not open")?;
+            let answer = if path == "/count" {
+                pots.public.full("", 0, self.shares.public, now_ms());
+                pots.judges.full("", 0, self.shares.judges, now_ms());
+                serde_json::json!({"public": count(&pots.public, self.shares.public), "judges": count(&pots.judges, self.shares.judges)})
+            } else if path == "/look" {
                 let t: Take = serde_json::from_str(&body)?;
-                serde_json::json!(book.full(&t.address, t.micros, self.limits, now_ms()))
+                let (pot, share, who) = pots.of(&t.address, &self.shares);
+                serde_json::json!(pot.full(who, t.micros, share, now_ms()))
             } else if path == "/take" {
                 let t: Take = serde_json::from_str(&body)?;
-                let full = book.full(&t.address, t.micros, self.limits, now_ms());
+                let (pot, share, who) = pots.of(&t.address, &self.shares);
+                let full = pot.full(who, t.micros, share, now_ms());
                 let mut lanes = self.lanes.borrow_mut();
                 let (place, listens) = match t.first {
                     Some(first) => {
-                        let turn = lanes.enter_a_turn(&t.address, t.listens, first, self.limits.listens, now_ms());
+                        let turn = lanes.enter_a_turn(who, t.listens, first, per_minute, now_ms());
                         turn.map_or((Place::Full, 0), |(wait, some)| (Place::Go { wait, close: some == t.listens }, some))
                     }
-                    None => (lanes.enter(&t.address, t.listens, false, t.waited, self.limits.listens, now_ms()), t.listens),
+                    None => (lanes.enter(who, t.listens, false, t.waited, per_minute, now_ms()), t.listens),
                 };
                 match place {
-                    Place::Full => serde_json::json!([Money::Slow, book.day, 0, 0, None::<Full>]),
-                    Place::Later(ms) => serde_json::json!([Money::Later, book.day, ms, 0, None::<Full>]),
+                    Place::Full => serde_json::json!([Money::Slow, pot.today.day, 0, 0, None::<Full>]),
+                    Place::Later(ms) => serde_json::json!([Money::Later, pot.today.day, ms, 0, None::<Full>]),
                     Place::Go { wait, .. } => {
-                        let take = if t.photo { Book::take_photo } else { Book::take };
-                        let answer = take(book, &t.address, t.micros, self.limits, now_ms());
+                        let answer = pot.take(who, t.micros, t.photo, share, now_ms());
                         let yes = answer == Money::Yes;
                         if !yes {
                             // The place in the lane was not used.
-                            lanes.settle(&t.address, listens, 0, self.limits.listens);
+                            lanes.settle(who, listens, 0, per_minute);
                         }
-                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, listens, full])
+                        serde_json::json!([answer, pot.today.day, if yes { wait } else { 0 }, listens, full])
                     }
                 }
             } else {
                 let s: Settle = serde_json::from_str(&body)?;
-                book.settle(&s.address, s.taken, s.spent, s.day);
+                let (pot, _, who) = pots.of(&s.address, &self.shares);
+                pot.settle(who, s.taken, s.spent, s.day);
                 if s.photo {
-                    book.photo_done(&s.address, s.spent, now_ms());
+                    pot.today.photo_done(who, s.spent, now_ms());
                 }
-                self.lanes.borrow_mut().settle(&s.address, s.planned, s.listens, self.limits.listens);
+                self.lanes.borrow_mut().settle(who, s.planned, s.listens, per_minute);
                 serde_json::Value::Null
             };
-            (answer, book.clone())
+            (answer, pots.clone())
         };
-        if path != "/look" {
-            self.state.storage().put("book", &book).await?;
+        if path != "/look" && path != "/count" {
+            self.state.storage().put("pots", &pots).await?;
         }
         Response::from_json(&answer)
     }
+}
+
+/// What a pot has given and what it may give, in rupees.
+fn count(pot: &Pot, share: Share) -> serde_json::Value {
+    let rupees = |micros: u64| (micros as f64 / 1e4).round() / 100.0;
+    serde_json::json!({
+        "total": rupees(pot.ever), "totalLimit": rupees(share.ever),
+        "today": rupees(pot.today.total), "todayLimit": rupees(share.day.day), "addressLimit": rupees(share.day.address),
+        "addressesToday": pot.today.callers(),
+    })
 }
 
 /// The work of POST /v1/ear. There are 16, so that callers do not wait for each other. They keep nothing. Four more keep

@@ -324,11 +324,15 @@ components:
           description: In the language of `ui`. Safe to show.
         retryAfter:
           type: number
-          description: Seconds.
+          description: Seconds. Not there when `reason` is `used_up`.
+        reason:
+          type: string
+          enum: [closed, used_up]
+          description: For `budget`. `closed` opens again after `retryAfter`. `used_up` does not open again.
         full:
           type: string
-          enum: [street, you]
-          description: For `budget`. Whose limit is reached.
+          enum: [street, you, ever]
+          description: For `budget`. Whose limit is reached. `ever` is the money for all days together.
         detail:
           type: string
           description: For a developer, in English.

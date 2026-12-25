@@ -7,7 +7,9 @@ mod reach;
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
 use crate::desk::{judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::judge;
 use crate::play::scene_info;
+use crate::pots::JUDGE;
 use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
 use engine::{Library, EN};
@@ -97,6 +99,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
             let to = Headers::from_iter([("location", home.as_str()), ("cache-control", "no-store")]);
             return Ok(Response::empty()?.with_status(302).with_headers(to));
         }
+        if let Some(code) = path.strip_prefix(judge::PATH) {
+            return judge_link(code, &env);
+        }
         return env.assets("ASSETS")?.fetch_request(req).await;
     }
     // These answers carry a cookie. They must never get the header that opens them to every site.
@@ -140,6 +145,31 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     })
 }
 
+/// GET /judge/<code>. The answer is the home page for every code. Only the right one also gets the cookie.
+fn judge_link(code: &str, env: &Env) -> Result<Response> {
+    let ours = judge_code(env);
+    if ours.as_ref().is_some_and(|c| c.len() < judge::SHORTEST_CODE) {
+        console_error!("JUDGE_CODE is too short, so the judge link opens nothing");
+    }
+    let headers = Headers::from_iter([("location", "/"), ("cache-control", "no-store"), ("referrer-policy", "no-referrer")]);
+    if let Some(cookie) = judge::ticket(ours.as_deref(), code, Date::now().as_millis()) {
+        headers.set("set-cookie", &cookie)?;
+    }
+    Ok(Response::empty()?.with_status(303).with_headers(headers))
+}
+
+fn judge_code(env: &Env) -> Option<String> {
+    env.secret("JUDGE_CODE").ok().map(|s| s.to_string())
+}
+
+/// Who pays: the address, and before it the mark of the judges for a browser that opened their link.
+fn payer(req: &Request, env: &Env) -> String {
+    let address = address(req, env);
+    let cookies = req.headers().get("cookie").ok().flatten();
+    let is_judge = judge::is_judge(judge_code(env).as_deref(), cookies.as_deref(), Date::now().as_millis());
+    if is_judge { format!("{JUDGE}{address}") } else { address }
+}
+
 /// The address of this page at the home of the site, when it was opened somewhere else. A Worker without the secret of the front
 /// door cannot tell its requests from others. Then it moves nothing, because every page would go round for ever.
 fn home(req: &Request, env: &Env) -> Option<String> {
@@ -165,7 +195,8 @@ pub(crate) fn refuse(f: &Failure, ui: &str) -> Result<Response> {
     Ok(r)
 }
 
-/// Any site may call these routes: none of them reads a cookie. The routes of the account do, and they never come here.
+/// Any site may call these routes. The one cookie that they read is the mark of a judge, and a browser never sends that one from
+/// another site. The routes of the account read more, and they never come here.
 fn open_to_all(r: Response) -> Result<Response> {
     // The headers of an answer that came from a Durable Object are locked, so this is a new set.
     let h = Headers::new();
@@ -191,7 +222,7 @@ pub(crate) fn broken(e: Error) -> Failure {
 
 /// Gives back the language of the player too, because the form can hold a better one than the link.
 async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answer) {
-    let address = address(&req, env);
+    let address = payer(&req, env);
     match (req.method(), path) {
         (Method::Get, "/api/scenes") => {
             let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui, l)).collect());
@@ -203,6 +234,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         }
         (Method::Get, "/v1/open") => (ui, open(env, &address).await),
         (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),
+        (Method::Get, "/api/count") => (ui, count(req, env).await),
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
         (Method::Get, "/v1/phrases") => (ui, phrases()),
@@ -264,16 +296,29 @@ struct StartAsk {
     ui: Option<String>,
 }
 
+/// GET /api/count, for us only: the rupees of each pot. The caller shows a proof that it has the key of Sarvam, and not the key.
+/// See `crates/edge/count.py`.
+async fn count(req: Request, env: &Env) -> Answer {
+    let header = req.headers().get("authorization").ok().flatten().unwrap_or_default();
+    let proof = header.strip_prefix("Bearer ").unwrap_or_default();
+    let ours = ::reach::Seal::new(&shop(env)?.key, "count").open::<bool>(proof, Date::now().as_millis());
+    if ours != Some(true) {
+        return Err(Failure::with(Fail::Input, "no such path"));
+    }
+    Response::from_json(&net::count(env).await?).map_err(broken)
+}
+
 /// GET /v1/open: can the street listen now? The app asks before it asks for the microphone.
 async fn open(env: &Env, address: &str) -> Answer {
-    let (open, full) = match Purse::look(env, address, ROOM_FOR_A_RIDE).await {
-        Ok(()) => (true, None),
-        Err(f) => (false, f.full),
-    };
-    let mut out = serde_json::json!({ "open": open });
-    if let Some((whose, seconds)) = full {
-        out["full"] = serde_json::json!(whose);
-        out["retryAfter"] = seconds.into();
+    let mut out = serde_json::json!({ "open": true });
+    if let Err(f) = Purse::look(env, address, ROOM_FOR_A_RIDE).await {
+        let why = LIBRARY.with(|l| f.body(l, EN));
+        out = serde_json::json!({ "open": false });
+        for name in ["reason", "full", "retryAfter"] {
+            if let Some(v) = why.get(name) {
+                out[name] = v.clone();
+            }
+        }
     }
     let r = Response::from_json(&out).map_err(broken)?;
     r.headers().set("cache-control", "no-store").map_err(broken)?;

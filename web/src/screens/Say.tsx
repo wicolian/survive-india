@@ -10,6 +10,7 @@ import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
+import { Rest } from "../parts/Rest";
 import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { Friend } from "../stage/Friend";
@@ -26,6 +27,7 @@ export function Say() {
   const now = line ? ear : wish;
   const { mic, wrong } = now;
   const noMic = wish.noMic || ear.noMic;
+  const rest = wish.rest ?? ear.rest;
   const language = languageName(lang, state.ui);
 
   const friend = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function Say() {
   };
 
   const onFile = (f: File) => (line ? ear.file(f, line.text, lang) : wish.file(f, find));
-  useDrop(mic === "off" ? onFile : null);
+  useDrop(mic === "off" && !rest ? onFile : null);
   const label = t(line ? (ear.answer ? "lab.again" : "say.now") : "say.tap");
 
   return (
@@ -81,7 +83,7 @@ export function Say() {
               </div>
             )}
           </>
-        ) : (
+        ) : !rest && (
           <>
             <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
             <EarRule lang={lang} />
@@ -93,35 +95,39 @@ export function Say() {
             {wrong}
           </p>
         )}
-        <div className="controls">
-          <span />
-          {noMic ? (
-            <FileTalk mic={mic} onFile={onFile} />
-          ) : (
-            <TalkButton
-              key={line ? "line" : "wish"}
-              mic={mic}
-              max={ear.asks ? WORD.maxMs : LINE.maxMs}
-              label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : label}
-              onTap={() => (line ? ear.tap(line.text, lang) : wish.tap(find))}
-            />
-          )}
-          <span>
-            {mic === "listening" || mic === "opening" ? (
-              <button type="button" className="side" onClick={now.clear}>
-                <Icon name="close" />
-                {t("street.cancel")}
-              </button>
+        {rest ? (
+          <Rest {...rest} />
+        ) : (
+          <div className="controls">
+            <span />
+            {noMic ? (
+              <FileTalk mic={mic} onFile={onFile} />
             ) : (
-              line && (
-                <button type="button" className="side" disabled={mic !== "off"} onClick={fresh}>
-                  <Icon name="next" />
-                  {t("say.other")}
-                </button>
-              )
+              <TalkButton
+                key={line ? "line" : "wish"}
+                mic={mic}
+                max={ear.asks ? WORD.maxMs : LINE.maxMs}
+                label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : label}
+                onTap={() => (line ? ear.tap(line.text, lang) : wish.tap(find))}
+              />
             )}
-          </span>
-        </div>
+            <span>
+              {mic === "listening" || mic === "opening" ? (
+                <button type="button" className="side" onClick={now.clear}>
+                  <Icon name="close" />
+                  {t("street.cancel")}
+                </button>
+              ) : (
+                line && (
+                  <button type="button" className="side" disabled={mic !== "off"} onClick={fresh}>
+                    <Icon name="next" />
+                    {t("say.other")}
+                  </button>
+                )
+              )}
+            </span>
+          </div>
+        )}
       </div>
     </main>
   );

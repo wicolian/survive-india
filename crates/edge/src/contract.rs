@@ -1,6 +1,7 @@
 //! The JSON of `web/src/contract.ts`.
 
 use crate::budget::Full;
+use crate::desk::speaks;
 use engine::{Asked, HeardWord, Library, Measured, Mood, Tone};
 use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
@@ -360,7 +361,7 @@ pub struct Failure {
     pub detail: Option<String>,
     /// For [`Fail::Words`]: the language whose script is on the photo.
     pub seen: Option<&'static str>,
-    /// For [`Fail::Budget`]: whose limit it is, and the seconds until it opens again.
+    /// For [`Fail::Budget`]: whose limit it is, and the seconds until midnight in India.
     pub full: Option<(Full, u32)>,
 }
 
@@ -375,6 +376,11 @@ impl Failure {
         Failure { detail: Some(detail.into()), ..kind.into() }
     }
 
+    /// For [`Fail::Budget`]: does the live voice come back by itself? `closed`: yes, at midnight in India. `used_up`: no.
+    pub fn why_closed(&self) -> &'static str {
+        if matches!(self.full, Some((Full::Ever, _))) { "used_up" } else { "closed" }
+    }
+
     /// The body of ApiError.
     pub fn body(&self, library: &engine::Library, ui: &str) -> serde_json::Value {
         let mut v = serde_json::json!({"error": self.kind.name(), "message": library.error(self.kind.name(), ui)});
@@ -386,11 +392,20 @@ impl Failure {
         }
         if let Some((whose, seconds)) = self.full {
             v["full"] = serde_json::json!(whose);
-            v["retryAfter"] = seconds.into();
+            if whose != Full::Ever {
+                v["retryAfter"] = seconds.into();
+            }
         }
         match self.kind {
             Fail::Busy => v["retryAfter"] = 3.into(),
             Fail::Photo => v["retryAfter"] = 10.into(),
+            Fail::Budget => {
+                v["reason"] = self.why_closed().into();
+                if v["reason"] == "used_up" {
+                    // "Come back tomorrow" would not be true.
+                    v["message"] = reach::line("advice.used_up", speaks(ui).unwrap_or(Lang::En), Lang::En, None).into();
+                }
+            }
             _ => {}
         }
         v
@@ -402,8 +417,8 @@ impl From<sarvam::Error> for Failure {
         use sarvam::Error::*;
         match e {
             Busy { .. } | Timeout => Fail::Busy.into(),
-            // Our wallet, not theirs, but the street is closed all the same.
-            NoCredit => Fail::Budget.into(),
+            // Our wallet, not theirs. It is empty until somebody fills it, and that is not at midnight.
+            NoCredit => Failure { full: Some((Full::Ever, 0)), ..Fail::Budget.into() },
             // It names no key and holds nothing of the player: a status and Sarvam's own message.
             e => Failure::with(Fail::Server, format!("sarvam: {e}")),
         }

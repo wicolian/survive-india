@@ -25,7 +25,7 @@ export type Trouble = {
   code: Failure | MicProblem;
   said?: string | undefined;
   retryAfter?: number | undefined;
-  full?: "street" | "you" | undefined;
+  full?: "street" | "you" | "ever" | undefined;
   /** Runs the same step again. A recorded line is kept, so nobody has to say it twice. */
   again: () => void;
 };

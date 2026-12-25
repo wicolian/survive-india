@@ -123,9 +123,29 @@ The front door must set both headers itself, also when the visitor sent them, an
 `Guard` takes the worst case before a paid call and gives back what was not used. When the day's money is spent, or when
 the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES` and `DAILY_RUPEES_PER_ADDRESS` in
 `wrangler.jsonc`. A refusal is a `429` with `full`: `street` (the limit of the day, for everybody) or `you` (this address), and
-`retryAfter`, the seconds until midnight in India. No ride starts when there is no room to finish it. A call with a
+`retryAfter`, the seconds until midnight in India. Its `reason` is `closed`. No ride starts when there is no room to finish it. A call with a
 developer's key counts against the key, its account, the address that it comes from, all keys together, and the day. An IPv6
 network (/48) has three times the limit of one address. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
+
+**Two pots over all days.** Each paid call takes from one of two pots, and none pays for the other:
+
+| Pot | Who | All days together | One day | One address in a day |
+|---|---|---|---|---|
+| public | Everybody, also with a developer's key | `TOTAL_RUPEES` | `DAILY_RUPEES` | `DAILY_RUPEES_PER_ADDRESS` |
+| judges | Who came by the judge link | `JUDGE_TOTAL_RUPEES` | the same number | `JUDGE_DAILY_RUPEES_PER_ADDRESS` |
+
+A total does not start again at midnight or with a deploy. When it is spent, the refusal has `full: "ever"` and
+`reason: "used_up"`, and no `retryAfter`. The lanes of listens (see below) are for both pots together.
+
+**The judge link** is `/judge/<code>`. The code is the secret `JUDGE_CODE`, 16 characters or more. The right code sets a signed
+cookie for 60 days that a script cannot read. Each code, right or wrong, goes on to the home page, so a wrong one gives no
+hint. A new code ends the old cookies. A front door must pass on `/judge/*` and keep nothing of it.
+
+**The count.** `crates/edge/count.py` prints the rupees of each pot on the live street, and `count.py next` on staging. It
+proves with the Sarvam key on your computer that it may ask, and it does not send the key. The rupees are our own estimates.
+
+`eval/pots.py` sends crowds of 120 calls at a small limit, on the mock, and checks that no pot gives more than it has.
+When the last money of a pot is only held by calls that still run, the others hear `busy`, and not `used_up`.
 
 ### The minute of Sarvam
 
