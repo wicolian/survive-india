@@ -16,8 +16,8 @@ On day 1 we planted one slip in each of 24 Kannada clips. In a full sentence, Sa
 
 ## Status
 
-Day 1. The layout is in [`AGENTS.md`](AGENTS.md). Nothing here is playable yet.
+Day 1. The layout is in [`AGENTS.md`](AGENTS.md). Nothing here is playable yet. The game, the ear and the 3D street are in work.
 
 ## An honest note
 
-A private practice prototype of a street voice game existed before the hackathon. We read it for lessons. The code in this repo is written from 25 Dec.
+Before the hackathon I built a private practice prototype of a street voice game. The rule here is that projects start from scratch, so nothing from it is in this repo: no code, no content, no assets. This repo started empty on 25 Dec 2026.
