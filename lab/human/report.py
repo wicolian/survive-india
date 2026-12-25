@@ -185,32 +185,39 @@ can be chance. No learner, phone or street was tested, and no native speaker has
 
 
 def change_text(right, planted, ear):
-    """What the newest change of the ear gave and what it cost: the same recordings with the version before it and with this one."""
+    """What the last changes of the ear gave and what they cost: the same recordings with the versions before it and with this one."""
     try:
-        with open(os.path.join(HERE, "before", "34b6deb.json")) as f, open(os.path.join(HERE, "..", "compare", "report.json")) as g:
-            old, now = json.load(f), json.load(g)
+        old = []
+        for v in ("34b6deb", "ba11efc"):
+            with open(os.path.join(HERE, "before", v + ".json")) as f:
+                old.append(json.load(f))
+        with open(os.path.join(HERE, "..", "compare", "report.json")) as g:
+            now = json.load(g)
     except FileNotFoundError:
         return []
-    if ear == old["ear"] or now["ear"] != ear:
+    old = [v for v in old if v["ear"] != ear]
+    if now["ear"] != ear:
         return []
     share = lambda k, n, d=0: f"{k} of {n} (**{pc(k / n, d)}**)"
-    a, b = old["day1"]["ear"], now["total"]["day1"]["ear"]
-    x, y = old["plantedSlips"]["kn"], planted["kn"]
-    rows = [["Planted slips caught, computer voices", share(a["caught"], a["slips"]), share(b["caught"], b["slips"])],
-            ["Planted slips caught, Kannada, spliced into real voices", share(x["all"]["caught"], x["all"]["splices"]), share(y["all"]["caught"], y["all"]["splices"])],
-            ["The same without the pairs that the ear treats as one word", share(x["told"]["caught"], x["told"]["splices"]), share(y["told"]["caught"], y["told"]["splices"])]]
-    for l in old["falseAlarms"]:
+    vs = old + [dict(ear=ear, day1=now["total"]["day1"], plantedSlips=planted, falseAlarms=right)]
+    row = lambda name, f: [name] + [f(v) for v in vs]
+    slips = lambda k: lambda v: share(v["plantedSlips"]["kn"][k]["caught"], v["plantedSlips"]["kn"][k]["splices"])
+    rows = [row("Planted slips caught, computer voices", lambda v: share(v["day1"]["ear"]["caught"], v["day1"]["ear"]["slips"])),
+            row("Planted slips caught, Kannada, spliced into real voices", slips("all")), row("The same without the pairs that the ear treats as one word", slips("told"))]
+    for l in old[0]["falseAlarms"]:
         if l in right:
-            u, v = old["falseAlarms"][l], right[l]
-            rows += [[f"False alarms, {name_of(l)}, {'clean test' if l in corpora.SETS else 'voices the ear was tuned on'}, words", share(u["slip"], u["words"], 1), share(v["slip"], v["words"], 1)],
-                     ["The same, lines", share(u["clipsWithFalseAlarm"], u["clips"], 1), share(v["clipsWithFalseAlarm"], v["clips"], 1)],
-                     ["The same, not sure, words", share(u["unsure"], u["words"], 1), share(v["unsure"], v["words"], 1)],
-                     *([["The same, listens for the set", u["listens"], v["listens"]]] if l in corpora.SETS else [])]
-    out = [f"\n## Before and after the last change of the ear (`{old['ear']}` and `{ear}`)\n\nThe change: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. Same recordings, same day.\n",
-           table(["Test", f"Ear `{old['ear']}`", f"Ear `{ear}`"], rows),
+            of = lambda k, n: lambda v: share(v["falseAlarms"][l][k], v["falseAlarms"][l][n], 1)
+            rows += [row(f"False alarms, {name_of(l)}, {'clean test' if l in corpora.SETS else 'voices the ear was tuned on'}, words", of("slip", "words")),
+                     row("The same, lines", of("clipsWithFalseAlarm", "clips")), row("The same, not sure, words", of("unsure", "words"))]
+            if l in corpora.SETS:
+                rows.append(row("The same, listens for the set", lambda v: v["falseAlarms"][l]["listens"]))
+    names = ", ".join(f"`{v['ear']}`" for v in vs)
+    out = [f"\n## Before and after the last changes of the ear ({names})\n\nThe change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. "
+           "The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. Same recordings, same day.\n",
+           table(["Test"] + [f"Ear `{v['ear']}`" for v in vs], rows),
            """
-**Read this before you quote it.** The slips with computer voices are the first set of the project. Most of their word pairs stand in the list of known pairs of the new ear, so the higher number there is no
-clean proof. And in the clean Kannada set only 11 of 1200 words have a known near word (Tamil: 4 of 972). So these two sets show that nothing else broke. They cannot show what the change costs.
+**Read this before you quote it.** The slips with computer voices are the first set of the project. 5 of their 8 word pairs stand in the ear's own list of known pairs since `ba11efc`, so the higher number there is no
+clean proof. And in the clean Kannada set only 11 of 1200 words have a known near word (Tamil: 4 of 972). So these sets show that nothing else broke. They cannot show what the change costs.
 On the Tamil voices the ear was tuned on, 2 more right words were called a slip. In one of them a common word was cut out of fast speech, and its long vowel sounded short.
 """]
     path = os.path.join(HERE, "known.json")
@@ -219,7 +226,7 @@ On the Tamil voices the ear was tuned on, 2 more right words were called a slip.
             k = json.load(f)
         cell = lambda r: f"**{pc(r['rate'])}** ({r['count']}; {span(r['ci95'])})"
         rows = [[corpora.NAMES[l], f"`{e}`", r["clips"], r["speakers"], f"{r['words']} ({r['differentWords']} different)", cell(r["slip"]), cell(r["unsure"]), r["missing"], r["listens"]]
-                for l, v in k.items() for e, r in v.items() if e in (old["ear"], ear)]
+                for l, v in k.items() for e, r in v.items()]
         out += ["\n**The cost, on the words that the change is about.** For this we took new lines from the same clean archives. Each one holds a word from the list of known pairs, and a real person said it right. "
                 "The rule for the choice stands in `known.py` and was fixed before the first listen. Only these words are counted.\n",
                 table(["Language", "Ear", "Lines", "People", "Words with a known near word, said right", "False alarms (count; 95% interval)", "Not sure (count; 95% interval)", "Not heard", "Listens"], rows), ""]

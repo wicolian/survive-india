@@ -2,12 +2,14 @@
 is heard alone from the start, and that listen can outvote its neighbours. In the clean Kannada set only 11 of 1200 words are such words,
 so that set cannot show what the change costs. This one can.
 
-    ./run.sh known.py pick kn ta                             choose the recordings and fetch the sound (one pass of up to 6 GB, nothing big is kept)
+    ./run.sh known.py pick kn ta                             choose the recordings and fetch the sound (one pass of up to 3.7 GB, nothing big is kept)
     EAR_BIN=cache/bin/ear-34b6deb ./run.sh known.py run kn ta   listen with one version of the ear, count, write known.json
 
 Real people, IISc-MILE (OpenSLR 126 and 127), who read the right word. Nobody tuned the ear on them.
 Rule, fixed before any listen: go through the archive in its own order, take a clip when its text has 3 to 12 words, one of them is in
-known.txt, it lasts 1.5 to 6.5 seconds and it is not in the clean set. At most 2 clips for each speaker and 6 for each word. Stop at 80 clips or at the end of the archive.
+known.txt, it lasts 1.5 to 6.5 seconds and it is not in the clean set. At most 2 clips for each speaker and 6 for each word. Stop at 80 clips or after 3.7 GB,
+because the server gives a long download very slowly after that. Kannada had 35 clips then. So Kannada goes on with FLEURS (Google, CC BY 4.0), dev and then test, in the order
+of its lists: a line with such a word, up to 12 seconds, at most 2 recordings of one sentence and 6 for each word. FLEURS gives no speaker ids.
 Also fixed before any result: `cases` shows wrong answers only from the clips at an even place in the list. Whoever builds the ear may see those.
 The clips at an odd place are never shown, so they can test a new rule that was made after the cases were read.
 
@@ -18,7 +20,7 @@ import requests
 import client, corpora, measure, mile, sample, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WANT, FOR_WORD, FOR_SPEAKER, MOST = 80, 6, 2, 6e9
+WANT, FOR_WORD, FOR_SPEAKER, MOST = 80, 6, 2, 3.7e9
 OUT = os.path.join(HERE, "known.json")
 EAR = os.path.basename(strict.BIN).split("-")[-1]  # the commit of the ear in use
 
@@ -60,6 +62,18 @@ def pick(lang):
                     words.update({ws[i] for i in at})
             if len(clips) >= WANT or m.offset > MOST:
                 break
+    if lang == "kn":
+        corpora.FLEURS["kn"], lines = "kn_in", collections.Counter()
+        more = [c for part in ("dev", "test") for c in corpora.fleurs("kn") if c["part"].endswith(part) and c["seconds"] <= 12]
+        for c in more:
+            ws = strict.words(c["text"], code)
+            at = [i for i, w in enumerate(ws) if w in near and words[w] < FOR_WORD]
+            if at and len(clips) < WANT and lines[c["sentence"]] < 2:
+                clips.append(dict(c, speaker="fleurs_" + c["id"], words=at))
+                lines[c["sentence"]] += 1
+                people[c["id"]] += 1
+                words.update({ws[i] for i in at})
+        corpora.fetch(clips)
     client.write(path(lang, "clips"), json.dumps(clips, ensure_ascii=False).encode())
     print(lang, len(clips), "clips,", len(people), "speakers,", len(words), "different words,", f"{m.offset / 1e9:.2f} GB read", flush=True)
 
