@@ -10,7 +10,7 @@ The word in the file name is taken as the truth. Nobody of us checked it.
 Rules, fixed before any listen:
 1. A file counts when its name holds one single word of 2 letters or more in the script of the language, and its licence is CC0, CC BY or CC BY-SA. No clear licence: skipped.
 2. First every word of content/pairs that has a file, both sides of a pair, at most 2 speakers for one word.
-3. Then other words up to 100 files: the speakers take turns in the order of their names, each with the next file in file order, each word once.
+3. Then other words up to 60 files (the plan was 100; Wikimedia lets us fetch about 1 file a minute, so we made it 60, still before any listen): the speakers take turns in the order of their names, each with the next file in file order, each word once.
 4. Even places in the list are the shown half, odd places the hidden half. Wrong answers of the hidden half are never shown to the builder of the ear.
 5. Judged as /api/drill does it: a line of one word through the whole loop of the ear. The game takes the word as right only when the verdict is "ok".
 """
@@ -21,7 +21,7 @@ import client, corpora, measure, stats, strict
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://commons.wikimedia.org/w/api.php"
 SETS = {"kn": ("kan", r"[\u0c80-\u0cff\u200c\u200d]+"), "ta": ("tam", r"[\u0b80-\u0bff\u200c]+")}
-WANT = 100
+WANT = 60
 FILES, OUT = os.path.join(HERE, "alone-files.json"), os.path.join(HERE, "alone.json")
 EAR = os.path.basename(strict.BIN).split("-")[-1]
 _http = requests.Session()
@@ -97,7 +97,7 @@ def pick(lang):
     for n, c in enumerate(clips):
         c.update(id=re.sub(r"\W+", "_", c["title"][5:-4])[:40] + f"_{n}", source="lingua-libre", half="hidden" if n % 2 else "shown")
         if not os.path.exists(corpora.path_of(c)):
-            corpora._save(c, get(c["sound"], pause=30).content)
+            corpora._save(c, get(c["sound"], pause=60).content)
     with open(FILES) if os.path.exists(FILES) else open(os.devnull) as f:
         total = json.loads(f.read() or "{}")
     total[lang] = clips
