@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Lang } from "../contract";
 import { LINE, WORD, type EndpointOptions } from "../audio/endpoint";
 import { clipOf, FIRST_LINE, samplesOf, type Sample, type Samples } from "../ear/samples";
+import { target } from "../ear/targets";
 import { useEar, type Answer } from "../ear/useEar";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
@@ -46,6 +47,7 @@ export function Playground() {
 
   const sample: Sample | undefined = tab === "line" ? samples?.lines[pick % samples.lines.length] : samples?.passage;
   const text = own[tab] ?? sample?.text ?? FIRST_LINE[lang] ?? "";
+  const guide = tab === "line" && !own.line && state.ui === "en-IN" ? target(text, sample) : null;
   const busy = mic !== "off" || learner;
 
   const clear = () => {
@@ -161,6 +163,7 @@ export function Playground() {
         ) : (
           <button type="button" className="lab-text" disabled={busy} onClick={() => setWriting(true)}>
             <span lang={htmlLang(lang)}>{text}</span>
+            {guide && <><b>{guide[0]}</b><em>{guide[1]}</em></>}
             <small>
               <Icon name="pen" size={16} />
               {t("lab.own")}
@@ -174,6 +177,7 @@ export function Playground() {
         )}
       </div>
 
+      {sample && !answer && <p className="note">{t(sample.credit ? "lab.personNote" : "lab.sampleNote")}</p>}
       <div className="controls">
         <span>
           {sample && (
@@ -216,7 +220,6 @@ export function Playground() {
         <Icon name="file" size={20} />
         {t("lab.file")}
       </FilePick>
-      {sample && !answer && <p className="note">{t(sample.credit ? "lab.personNote" : "lab.sampleNote")}</p>}
       {sample?.credit && (
         <p className="note">
           <a href={sample.credit.url}>{sample.credit.text}</a>

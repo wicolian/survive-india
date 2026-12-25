@@ -59,6 +59,7 @@ export function Hello() {
               <p className="note" role="status">
                 {t(heard ? "hello.next" : asking ? "hello.allow" : hello === "quiet" && mic === "off" ? "hello.quiet" : "hello.why")}
               </p>
+              {!heard && <p className="note">During play, Sarvam gets your voice under its own policy. We save progress and missed words as text, never audio. <a href="/privacy/" target="_blank" rel="noreferrer">Privacy</a></p>}
             </div>
             <div className="dock centre">
               {heard ? (

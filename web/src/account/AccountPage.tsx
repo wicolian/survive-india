@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Village } from "../parts/Village";
 import scenes from "virtual:site-scenes";
 import { cityName, cityOwnName } from "../parts/Board";
 import { account, type Me, type PasskeyInfo, type Progress, type SlipWord } from "./api";
@@ -69,6 +70,7 @@ export function AccountPage() {
             Play now
           </a>
         </div>
+        <Listening />
         <section className="mine-part">
           <h2>I played on another device</h2>
           <p>Sign in with the same Face ID or screen lock, and your rides come here.</p>
@@ -106,9 +108,20 @@ export function AccountPage() {
       )}
       <Words slips={mine.slips} forget={forget} />
       <Rides progress={mine.progress} />
+      <Listening />
       {here.who === "account" && <WaysIn me={here} keys={keys} setMe={setMe} say={setNews} />}
       <MyData me={here} mine={mine} keys={keys} leave={leave} />
     </Shell>
+  );
+}
+
+function Listening() {
+  return (
+    <section className="mine-part">
+      <h2>Try a Kannada listening exercise</h2>
+      <p>Recorded rides never count as your rides. This free check stays on this device.</p>
+      <div className="acts"><Village /></div>
+    </section>
   );
 }
 

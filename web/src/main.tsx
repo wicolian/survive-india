@@ -1,9 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { WatchContext } from "./watch/context";
+import { createSpeaker } from "./audio/speaker";
+import { StartWatch, WatchContext, type Watch } from "./watch/context";
+import type { Game } from "./game/store";
 import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
+import { street } from "./stage/street";
 import { stayOnPage } from "./parts/FilePick";
 import "./styles/base.css";
 import "./styles/play.css";
@@ -21,18 +24,47 @@ if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/
 void game.loadScenes().then(() => {
   // Canned street only: `?ride` opens the ride at once, to look at one state.
   if (import.meta.env.VITE_TRANSPORT === "mock" && query.has("ride")) game.board();
-  // `&go=1`: it starts at once. Outside a frame it waits for a tap, because a browser gives no sound before one.
-  if (watch && query.get("go") === "1" && (window.parent !== window || navigator.userActivation?.hasBeenActive)) watch.play();
+  // The demo and links marked go=1 already have a start button.
+  if (watch && query.get("go") === "1") watch.play();
 });
 
 stayOnPage();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <GameContext value={game}>
-      <WatchContext value={watch}>
-        <App />
-      </WatchContext>
-    </GameContext>
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById("root")!);
+function show(game: Game, watch: Watch | null) {
+  root.render(
+    <StrictMode>
+      <GameContext value={game}>
+        <StartWatch value={startWatch}>
+          <WatchContext value={watch}>
+            <App />
+          </WatchContext>
+        </StartWatch>
+      </GameContext>
+    </StrictMode>,
+  );
+}
+
+// Unlock in the tap, before loading the tape. The live game's diary never sees these turns.
+async function startWatch() {
+  const audio = new Audio();
+  const voice = createSpeaker(undefined, audio);
+  voice.unlock();
+  const { openWatch } = await import("./watch");
+  const oldUi = game.get().ui;
+  game.home();
+  const recorded = openWatch(net, audio, voice);
+  await Promise.all([loadUi("en-IN"), recorded.game.loadScenes()]);
+  if (history.state?.ride) history.replaceState({ ride: true }, "", "?watch=1");
+  else history.pushState({ ride: true }, "", "?watch=1");
+  window.addEventListener("popstate", async () => {
+    recorded.game.home();
+    await loadUi(oldUi);
+    show(game, null);
+    const scene = game.get().scene;
+    if (scene) street.setScene(scene.id);
+  }, { once: true });
+  show(recorded.game, recorded.watch);
+  recorded.watch.play();
+}
+show(game, watch);

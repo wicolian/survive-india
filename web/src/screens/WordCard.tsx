@@ -6,7 +6,7 @@ import { Icon } from "../parts/Icon";
 import { Compare, Why, WordLines } from "../parts/WordLines";
 
 /** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. */
-export function WordCard({ ear, who }: { ear: Ear; who: string }) {
+export function WordCard({ ear, who, onCompare }: { ear: Ear; who: string; onCompare?: (right: boolean) => void }) {
   const { game, state } = useGame();
   const word = ear.report.words[ear.open];
   if (!word) return null;
@@ -23,7 +23,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
     : [
         {
           what: "yours",
-          label: t(soft ? "try.yours" : "ear.playYours"),
+          label: onCompare ? "Learner" : t(soft ? "try.yours" : "ear.playYours"),
           tone: inDoubt(word) ? "unsure" : word.verdict === "slip" || word.verdict === "missing" ? "wrong" : word.verdict === "ok" ? "right" : "unsure",
         },
         ...(word.audio || right === "own"
@@ -53,7 +53,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
             data-tone={tone}
             aria-pressed={state.playing === what}
             disabled={state.mic !== "off"}
-            onClick={() => void game.listenTo(what)}
+            onClick={() => onCompare ? onCompare(what === "right") : void game.listenTo(what)}
           >
             <Icon name={state.playing === what ? "stop" : "play"} size={20} />
             {label}

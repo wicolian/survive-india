@@ -6,10 +6,11 @@ import { notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
+import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
 import { WatchContext } from "../watch/context";
-import { WatchDock } from "../watch/WatchParts";
+import { CheckClip, WatchDock } from "../watch/WatchParts";
 import { Manners, Unsure } from "./Manners";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
@@ -38,7 +39,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const watching = use(WatchContext) !== null;
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
-  const kept = receipt.outsider - receipt.paid;
+  const { firstQuote } = state;
+  const kept = firstQuote - receipt.paid;
 
   // The win comes first. Then the question, once.
   const [saving, setSaving] = useState(false);
@@ -54,21 +56,24 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
 
   // Painted before the tap: iOS opens the share sheet only right after a touch.
   useEffect(() => {
-    void paintCard(receipt, scene).then(setCard, () => setCard(null));
-  }, [receipt, scene]);
+    if (watching) return;
+    void paintCard(receipt, scene, firstQuote).then(setCard, () => setCard(null));
+  }, [receipt, scene, firstQuote, watching]);
 
   return (
     <>
       <section className="sheet won">
         <div className="sheet-body">
-          <h1 className="small">{t(receipt.paid <= receipt.fair ? "won.local" : kept > 0 ? "won.better" : "won.there")}</h1>
+          <h1 className="small">{watching ? "Recorded ride to Majestic" : t(kept > 0 ? "won.better" : "won.there")}</h1>
           <div className="receipt">
-            <p className="receipt-place">{scene.title}</p>
+            {!watching && <p className="receipt-place">{scene.title}</p>}
             <dl>
-              <div>
-                <dt>{t("won.outsider")}</dt>
-                <dd className={kept > 0 ? "struck" : undefined}>₹{receipt.outsider}</dd>
-              </div>
+              {firstQuote > 0 && (
+                <div>
+                  <dt>{t("won.quote")}</dt>
+                  <dd>₹{firstQuote}</dd>
+                </div>
+              )}
               <div className="total">
                 <dt>{t("won.paid")}</dt>
                 <dd>₹{receipt.paid}</dd>
@@ -85,6 +90,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <SlipCard watching={watching} />
           <Manners />
           <OnceCard />
+          {watching && <CheckClip />}
           <Unsure />
           <RideMade />
         </div>
@@ -92,9 +98,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <WatchDock />
         ) : (
           <div className="dock stack">
+            {scene.lang === "kn-IN" && <Village onOpen={game.speaker.stop} />}
             <button
               type="button"
-              className="btn main wide"
+              className={scene.lang === "kn-IN" ? "link" : "btn main wide"}
               disabled={!card}
               onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
             >

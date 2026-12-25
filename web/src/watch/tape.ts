@@ -1,4 +1,4 @@
-import type { DrillOut, EarReport, EarWord, Lang, TurnOut } from "../contract";
+import type { DrillOut, EarReport, Lang, TurnOut } from "../contract";
 import type { Clip, Recorder } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
 import { clipFrom } from "../ear/samples";
@@ -19,24 +19,23 @@ export interface Tape {
 }
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const verdicts = (r: EarReport) => r.words.map((w) => w.verdict + (w.proof ?? "")).join();
-
 export interface Deck {
   net: Transport;
   recorder: Recorder;
   /** The line that comes next. */
   next(): Step | undefined;
-  /** Seconds the ear took when it checked the slip again, now. Null: the recorded answer was used. */
+  correction(): Promise<{ turn: TurnOut; clip: Clip } | null>;
+  /** An explicit check never changes what happens on the tape. */
+  check(): Promise<EarReport>;
   live(): number | null;
 }
 
-/** Plays a tape in the place of a microphone and a server. The ear hears the line with the slip again, live, and its answer
- *  is used when it comes in time and agrees with the tape. `answerMs`: about what the server takes for one line. Nothing here can fail: without a network the tape is enough. */
-export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answerMs = 650): Deck {
+/** The tape provides every answer during playback. */
+export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answerMs = 650, delay = wait): Deck {
   let at = 0;
+  let run = 0;
   const slip = tape.steps.findIndex((s) => s.kind === "turn" && s.out.ear?.words.some((w) => w.verdict === "slip"));
   let clips: Promise<Clip | null>[] = [];
-  let now: { report: EarReport; seconds: number | null } | null = null;
   let live: number | null = null;
 
   const fetchAll = () => {
@@ -45,66 +44,76 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
     for (const l of lines) if (l.audio) void fetch(l.audio).catch(() => {});
   };
 
-  async function hearAgain() {
+  async function check() {
     const line = tape.steps[slip];
     const audio = (await clips[slip])?.wav;
-    if (!audio || line?.kind !== "turn" || !line.out.ear) return;
+    if (!audio || line?.kind !== "turn" || !line.out.ear) throw new Error("Missing clip");
     const began = performance.now();
-    try {
-      const report = await real.ear({ audio, text: line.out.ear.meant, lang: line.out.ear.lang, ui: tape.ui, fixed: "yes" });
-      if (verdicts(report) !== verdicts(line.out.ear)) return;
-      const words = report.words.map((w, i) => ({ ...line.out.ear!.words[i], ...w }) as EarWord);
-      // A kept answer was not made now, so the page does not say it was.
-      const seconds = report.sarvam?.cached ? null : (performance.now() - began) / 1000;
-      now = { report: { ...report, words }, seconds };
-    } catch {
-      // No network, or a busy ear. The tape has the answer.
-    }
+    const report = await real.ear({ audio, text: line.out.ear.meant, lang: line.out.ear.lang, ui: tape.ui });
+    live = report.sarvam?.cached ? null : (performance.now() - began) / 1000;
+    return report;
   }
 
   const none = () => Promise.reject(new Error("not on the tape"));
   return {
     next: () => tape.steps[at],
+    async correction() {
+      const step = tape.steps[slip];
+      const clip = await clips[slip];
+      if (!clip || step?.kind !== "turn") return null;
+      run++;
+      at = slip + 1;
+      return { turn: step.out, clip };
+    },
+    check,
     live: () => live,
     recorder: {
       async record(o = {}): Promise<Clip> {
         const step = tape.steps[at];
+        const id = run;
         const wav = (await clips[at])?.wav ?? new Blob();
+        if (id !== run) throw new DOMException("cancelled", "AbortError");
         const began = performance.now();
         o.onOpen?.();
         const how = await speaker.play(wav, { onLevel: (l) => o.onLevel?.(l, performance.now() - began) });
         if (how === "stopped") throw new DOMException("cancelled", "AbortError");
-        if (how !== "played") await wait((step?.seconds ?? 1) * 1000);
+        if (how !== "played") await delay((step?.seconds ?? 1) * 1000);
         return { wav, seconds: step?.seconds ?? 1, spoke: true };
       },
       finish: () => {},
       cancel: () => {},
     },
     net: {
-      ...real,
+      voice: none,
+      street: none,
+      ear: none,
+      phrases: none,
+      phrase: none,
       open: async () => ({ open: true }),
       scenes: async () => [tape.start.scene],
       async start() {
+        run++;
         at = 0;
-        now = live = null;
+        live = null;
         fetchAll();
-        void hearAgain();
-        await wait(answerMs);
+        await delay(answerMs);
         return tape.start;
       },
       async turn() {
         const step = tape.steps[at];
         if (step?.kind !== "turn") return none();
-        await wait(answerMs);
-        const out = at === slip && now ? { ...step.out, ear: now.report } : step.out;
-        if (at === slip && now) live = now.seconds;
+        const id = run;
+        await delay(answerMs);
+        if (id !== run) return none();
         at++;
-        return out;
+        return step.out;
       },
       async drill() {
         const step = tape.steps[at];
         if (step?.kind !== "drill") return none();
-        await wait(answerMs);
+        const id = run;
+        await delay(answerMs);
+        if (id !== run) return none();
         at++;
         return step.out;
       },

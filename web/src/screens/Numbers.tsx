@@ -1,5 +1,6 @@
 import type { Lang } from "../contract";
-import { htmlLang, t, UI_LANGS } from "../i18n";
+import { useGame } from "../game/live";
+import { languageName, t } from "../i18n";
 
 /** What lab/bench/measure.py --write leaves behind. Shares are 0 to 1. */
 interface Tally {
@@ -23,11 +24,13 @@ const DAY_ONE = { slips: 24, forgiven: 17, alone: [11, 14] as const };
 const whole = (share: number | null) => Math.round((share ?? 0) * 100);
 
 export function Numbers() {
+  const { state } = useGame();
   if (!BENCH) {
     const { slips, forgiven, alone } = DAY_ONE;
     return (
       <section>
         <h2>{t("numbers.title")}</h2>
+        <p><a href="https://github.com/wicolian/survive-india/blob/main/lab/strict-ear/RESULTS.md">First Kannada test with computer voices</a></p>
         <dl className="bars">
           <Bar label={t("numbers.whole")} share={(slips - forgiven) / slips} says={t("numbers.of", { a: slips - forgiven, of: slips })} />
           <Bar
@@ -45,6 +48,7 @@ export function Numbers() {
   return (
     <section>
       <h2>{t("numbers.title")}</h2>
+      <p><a href="https://github.com/wicolian/survive-india/blob/main/lab/bench/REPORT.md">Computer voice test</a> ({made})</p>
       <p>{t("numbers.what", { n: all.spoken })}</p>
       <dl className="bars">
         <Bar label={t("numbers.plain")} share={all.caughtByLine ?? 0} says={`${whole(all.caughtByLine)}%`} quiet />
@@ -54,7 +58,7 @@ export function Numbers() {
       {languages.length > 1 && (
         <dl className="bars by-language">
           {languages.map((l) => (
-            <Bar key={l.lang} label={UI_LANGS[l.lang]} lang={htmlLang(l.lang)} share={l.caughtByEar ?? 0} says={`${whole(l.caughtByEar)}%`} />
+            <Bar key={l.lang} label={languageName(l.lang, state.ui)} share={l.caughtByEar ?? 0} says={`${whole(l.caughtByEar)}%`} />
           ))}
         </dl>
       )}

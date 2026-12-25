@@ -6,7 +6,7 @@ const W = 1080;
 const H = 1350;
 
 /** The card is painted here, on the phone. It holds the city, the prices and the sounds. No name, no voice, no id. */
-export async function paintCard(receipt: Receipt, scene: SceneInfo): Promise<Blob> {
+export async function paintCard(receipt: Receipt, scene: SceneInfo, firstQuote: number): Promise<Blob> {
   await document.fonts.load('700 100px "Street"', cityOwnName(scene.city) ?? "").catch(() => []);
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -58,8 +58,8 @@ export async function paintCard(receipt: Receipt, scene: SceneInfo): Promise<Blo
   c.fillText(t("share.paid"), W / 2, 545);
   type(800, 250);
   c.fillText(`₹${receipt.paid}`, W / 2, 775);
-  if (receipt.outsider > receipt.paid) {
-    const line = t("share.instead", { n: receipt.outsider });
+  if (firstQuote > receipt.paid) {
+    const line = `${t("won.quote")} ₹${firstQuote}`;
     fit(line, 500, 50, W - 160);
     c.fillText(line, W / 2, 865);
   }

@@ -28,12 +28,14 @@ export function play(game: Game, next: () => Step | undefined, pause: (ms: numbe
   }
 
   let last = "";
+  let moveId = 0;
   game.watch(() => {
     const { screen, mode, mic, turn, ear } = game.get();
     const key = [screen, mode, mic, turn?.turn, ear?.fixed.length, ear?.open, ear?.report.words[ear.open]?.verdict].join();
     if (key === last) return;
     last = key;
     // After this update has been drawn and the flow that caused it has ended.
-    setTimeout(() => void move(() => last === key), 0);
+    const id = ++moveId;
+    setTimeout(() => { if (id === moveId) void move(() => id === moveId); }, 0);
   });
 }
