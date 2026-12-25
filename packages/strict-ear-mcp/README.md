@@ -4,8 +4,8 @@ An MCP server that answers one question for an AI agent: **what did they really 
 
 A voice agent reads a transcript, and a transcript hides mispronounced words. With this server the agent can check a recording against the line it expected, word by word, in 10 Indian languages.
 
-Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
-Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these eight.
+Twelve more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi (in Devanagari), Santali (in Ol Chiki), Manipuri (in Meetei Mayek), Urdu and Kashmiri. **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
+Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these twelve.
 They work when you run the ear yourself. The hosted endpoint does not take them.
 The answer of `ear_check` has `measured: false` for them, and says so in its text. For the ten the field is not there. English has no score either, so it has the same mark.
 

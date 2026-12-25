@@ -4,7 +4,7 @@ import type { Lang, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Ver
 /** Every field must be here: an optional field in types.ts that Rust does not send is a fault too. */
 type Full<T> = T extends readonly (infer U)[] ? (number extends T["length"] ? Full<U>[] : T) : T extends object ? { [K in keyof T]-?: Full<T[K]> } : T;
 
-export const langs: Record<Lang, true> = { "kn-IN": true, "hi-IN": true, "ta-IN": true, "te-IN": true, "ml-IN": true, "mr-IN": true, "bn-IN": true, "gu-IN": true, "pa-IN": true, "od-IN": true, "en-IN": true, "ne-IN": true, "kok-IN": true, "mai-IN": true, "doi-IN": true, "brx-IN": true, "sa-IN": true, "as-IN": true, "sd-IN": true };
+export const langs: Record<Lang, true> = { "kn-IN": true, "hi-IN": true, "ta-IN": true, "te-IN": true, "ml-IN": true, "mr-IN": true, "bn-IN": true, "gu-IN": true, "pa-IN": true, "od-IN": true, "en-IN": true, "ne-IN": true, "kok-IN": true, "mai-IN": true, "doi-IN": true, "brx-IN": true, "sa-IN": true, "as-IN": true, "sd-IN": true, "sat-IN": true, "mni-IN": true, "ur-IN": true, "ks-IN": true };
 export const modes: Record<Mode, true> = { "transcribe": true, "verbatim": true, "translit": true, "codemix": true };
 export const kinds: Record<SlipKind, true> = { "retroflex": true, "length": true, "double": true, "aspiration": true, "voicing": true, "vowel": true, "nasal": true, "sibilant": true, "other": true };
 export const verdicts: Record<Verdict, true> = { "ok": true, "slip": true, "unsure": true, "missing": true };

@@ -136,7 +136,7 @@ The [browser example](../../packages/strict-ear/examples/browser) shows the same
 
 Kannada `kn-IN`, Hindi `hi-IN`, Tamil `ta-IN`, Telugu `te-IN`, Malayalam `ml-IN`, Marathi `mr-IN`, Bengali `bn-IN`, Gujarati `gu-IN`, Punjabi `pa-IN`, Odia `od-IN`.
 
-The packages also read eight more, [heard, not measured](how-it-works.md#eight-more-languages-heard-not-measured): Nepali `ne-IN`, Konkani `kok-IN`, Maithili `mai-IN`, Dogri `doi-IN`, Bodo `brx-IN`, Sanskrit `sa-IN`, Assamese `as-IN`, Sindhi `sd-IN` (in Devanagari). We have no test with real people for these, so each report says `measured: false`. Treat every slip there as a question. The hosted address refuses them.
+The packages also read twelve more, [heard, not measured](how-it-works.md#twelve-more-languages-heard-not-measured): Nepali `ne-IN`, Konkani `kok-IN`, Maithili `mai-IN`, Dogri `doi-IN`, Bodo `brx-IN`, Sanskrit `sa-IN`, Assamese `as-IN`, Sindhi `sd-IN` (in Devanagari), Santali `sat-IN` (in Ol Chiki), Manipuri `mni-IN` (in Meetei Mayek), Urdu `ur-IN`, Kashmiri `ks-IN`. We have no test with real people for these, so each report says `measured: false`. Treat every slip there as a question. The hosted address refuses them.
 
 ## What it does not do
 
