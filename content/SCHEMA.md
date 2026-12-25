@@ -7,7 +7,7 @@ Owner of this file: edge. Owner of the content: content. The engine (`crates/eng
 | `content/scenes/<city>-<scene>.json` | One scene: the character, the money, the lines |
 | `content/numbers/<lang>.json` | How each price is said in the language |
 | `content/tips/<ui>.json` | How to fix each kind of slip, and the error texts |
-| `content/pairs/<lang>.json` | Near words. The shape is in the team brief |
+| `content/pairs/<lang>.json` | Near words, for the meanings of a slip and for word cards |
 
 Rules for all files
 
@@ -16,6 +16,25 @@ Rules for all files
 - A "words map" is an object keyed by the language of the player: `{ "en-IN": "village", "hi-IN": "गाँव" }`. `en-IN` is required. The others are optional, and the game shows `en-IN` when one is missing.
 - Spoken lines are short: 90 characters at most. Write what people say on the street, not book language.
 - Do not write a price in a spoken line, in digits or in words. Use a placeholder. The engine owns every number.
+
+## Pairs file
+
+```text
+lang       string   "kn-IN"
+pairs      array
+  a, b                 string   two real words that differ by one sound, in the script of the language
+  aMeaning, bMeaning   string   in English
+  kind                 string   a kind of slip from crates/ear/README.md
+  aCarrier, bCarrier   string   a short line for each word
+  checked              string   who checked it: "model", or a native speaker
+  ear                  boolean  true: the ear can call this slip when speech-to-text writes the near word.
+                                false: speech-to-text never writes it, so it is for a joke or a word card only.
+```
+
+`ear` is a promise about what is possible, and never an answer. No screen and no line may say that a word was heard because of
+this file. The game shows a slip only when the ear gave it for this turn. `node content/tools/ask-ear.mjs` fills in the field.
+The ear's answers for the slips of a scene are in `content/tools/ear.json`, and `content/validate.mjs` holds the rules: a scene file has
+no field for them, and the engine refuses fields that it does not know.
 
 ## Scene file
 

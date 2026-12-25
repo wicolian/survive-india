@@ -351,10 +351,11 @@ impl<'a, T: Transport> Street<'a, T> {
         .await;
         // `Report::heard` is the first listen of the ear: the whole clip, and nothing that helps speech-to-text.
         let line = Some(&report.heard).filter(|l| !l.is_empty());
-        let words = report.words.iter().map(|w| {
+        let first = strict_ear::ProbeResult { id: 0, text: report.heard.clone(), words: vec![] };
+        let plain = strict_ear::plain_words(&strict_ear::plan(&report.meant, lang), &[first]);
+        let words = report.words.iter().zip(plain).map(|(w, plain)| {
             let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
             let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
-            let plain = strict_ear::hear_word(&w.meant, &report.heard, lang).filter(|h| h.with.same() || h.with.near()).map(|h| h.text);
             let drill = matches!(w.verdict, Verdict::Slip | Verdict::Unsure | Verdict::Missing);
             EarWord {
                 meant: w.meant.clone(),
