@@ -29,7 +29,8 @@ We tested that on day 1. We planted one slip in each of 24 Kannada clips. In a w
 1. **Plan.** For the line you were asked to say, plan many narrow listens: each word with a neighbour, so the model has little context to repair with.
 2. **Listen.** Run the listens on Saaras, at the same time.
 3. **Agree.** A word is a slip only when three listens agree, and only when the change is one a learner makes (a retroflex made flat, a long vowel made short, a lost breath). In all other cases the ear says "not sure", and the game asks for the word again. It never blames you on a doubt.
-4. **Show.** For each word you see three things: what you meant, what a normal ear wrote (plain Saaras), and what the street heard.
+4. **Say the kind of proof.** If the whole line, or a listen that holds a neighbour, also wrote the near word, the slip is said at once. If only the word cut out alone sounded like the near word, the ear says so (`proof: alone`), and the app asks for that one word once more. Nobody is blamed until then: a right word said fast can sound the same.
+5. **Show.** For each word you see three things: what you meant, what a normal ear wrote (plain Saaras), and what the street heard.
 
 ```text
 ok      ನಮ್ಮ (namma)
@@ -49,26 +50,32 @@ In the game the model only talks. Rust decides the price, the score and the mone
 
 Every number names what it was measured on. The weak numbers are here too.
 
-**On 1,200 words that 126 real people said right, the ear called 1.4% wrong. A letter-by-letter match of the plain transcript calls 14.4% of the same words wrong.** A tutor that blames one right word in seven is of no use. That gap is the reason for the method.
+**On 1,200 words that 126 real people said right, the ear blamed 1.5%. A letter-by-letter match of the plain transcript calls 14.4% of the same words wrong.** A tutor that blames one right word in seven is of no use. That gap is the reason for the method.
 
-| Kannada, 25 December 2026 | Plain Saaras, whole line | Strict ear, commit `ba11efc` |
-|---|---|---|
-| 24 planted slips, computer voices | wrote the **correct** word for 17 (71%): the learner never hears about the slip | caught **14** (58%) |
-| 28 planted slips, spliced into real voices | wrote the **correct** word for 12 (43%) | caught **12** (43%). In 16 of the 28 only the length of the last vowel is wrong, and the ear forgives that by rule. Of the other 12 it caught 12 |
-| 1,200 words that real people said right | 173 (14.4%) differ from the line, letter by letter | called 17 wrong: **1.4%** (95% interval 0.8% to 2.1%). Not sure: 5.4%, and then it blames nobody |
-| 150 lines that real people said right | | 16 lines with a false alarm: **10.7%** (6.0% to 15.8%) |
+The ear has two answers for a slip. When the whole line, or a listen that holds a neighbour word, also wrote the near word, it **says the slip at once**. When the word passes in the sentence and sounds like the near word only when it is cut out alone, it **asks for that one word once more** and blames nobody until then. A right word said fast can sound the same, and no rule on these listens can tell the two apart.
 
-The limit of this table: one language, Kannada, and 126 people who read aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them. The planted slips are computer voices and spliced clips, not learners. The 24 computer-voice slips are the first set of the project: the builder of the ear knew them, and 5 of their 8 word pairs stand in the ear's own list of near words. So 14 of 24 is not clean proof. No learner, phone or street was tested, and no native speaker has checked the words. The table is made by [`lab/proof/make.py`](lab/proof/make.py); the full report is [`lab/human/REPORT.md`](lab/human/REPORT.md), and the method is [`lab/human/method.md`](lab/human/method.md).
+| Kannada, 25 December 2026 | Plain Saaras, whole line | Strict ear `6fee564`: says the slip at once | Strict ear `6fee564`: asks for the word once more |
+|---|---|---|---|
+| 24 planted slips, computer voices | wrote the **correct** word for 17 (71%): the learner never hears about the slip | caught **10** (42%) | **4** (17%) |
+| 28 planted slips, spliced into real voices | wrote the **correct** word for 12 (43%) | caught **12** (43%). In 16 of the 28 only the length of the last vowel is wrong, and the ear forgives that by rule | **0** (0%) |
+| 1,200 words that real people said right | 173 (14.4%) differ from the line, letter by letter | blamed **18**: **1.5%** (95% interval 0.8% to 2.2%) | **0**: 0.0% |
+| 150 lines that real people said right | | 17 lines with a wrong blame: **11.3%** (6.5% to 16.4%) | |
+| The hard words: right words that have a known near word | | blamed: Kannada **0** of 57 (0.0%, interval 0.0% to 6.3%); Tamil **2** of 81 (2.5%, interval 0.0% to 6.3%) | Kannada **0** of 57 (0.0%, interval 0.0% to 6.3%); Tamil **2** of 81 (2.5%, interval 0.0% to 6.3%) |
 
-What the table says plainly: the ear is careful first. It still misses many planted slips (10 of the 24, and 16 of the 28, all 16 of them the kind it forgives by rule), and it almost never blames a right word. Catching more slips at the same care is the work of the next days.
+"Not sure" is a third answer: 5.2% of the 1,200 right words. It blames nobody. "Asks once more" still costs a right speaker one extra try and one wrong picture.
+
+The limit of this table: one language, Kannada, and 126 people who read aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them. The planted slips are computer voices and spliced clips, not learners. The 24 computer-voice slips are the first set of the project: the builder of the ear knew them, and 5 of their 8 word pairs stand in the ear's own list of near words. So 14 of 24 is not clean proof. The hard-word sets are small: 57 and 81 words. No learner, phone or street was tested, and no native speaker has checked the words. The table is made by [`lab/proof/make.py`](lab/proof/make.py); the full report is [`lab/human/REPORT.md`](lab/human/REPORT.md), and the method is [`lab/human/method.md`](lab/human/method.md).
+
+What the table says plainly: the ear is careful first. It still misses many planted slips (10 of the 24, and 16 of the 28, all 16 of them the kind it forgives by rule), and it rarely blames a right word. "At once" does not mean "certain": all 45 wrong blames in the two clean sets are of that kind. Asking once more protects only against one kind of mistake, the word that sounds wrong when it is cut out.
 
 | Also measured | Result | On what |
 |---|---|---|
-| How we got to 1.4% | The first recipe called 7.4% of right words wrong (57 volunteers, [OpenSLR 79](https://www.openslr.org/79/)). We changed it: three listens must agree. Those 57 people are "used" now, so the clean test took 126 new people | Ear `af1e811`, then `34b6deb`, then `ba11efc` |
-| What the last change gave and cost | `ba11efc` hears a word with a known near word alone first. Caught slips went from 11 to 14 of 24 and from 11 to 12 of 28. Clean Kannada stayed at 17 false alarms. On the Tamil voices we tune on, false alarms went **up** from 3 to 5 of 265 words. The clean sets cannot show the cost: only 11 of their 1,200 Kannada words are on the list of near words. A test for exactly that runs now | Both ears side by side in [`lab/human/REPORT.md`](lab/human/REPORT.md) |
-| Tamil, a clean test | **Worse than Kannada.** 27 of 972 right words called wrong: 2.8% (1.7% to 4.0%). A false alarm in 15.3% of 150 lines. Some of the 27 look like typing mistakes in the text of the set, but no native speaker has checked, so the number stays | 150 new people ([IISc-MILE Tamil, OpenSLR 127](https://www.openslr.org/127/), CC BY 2.0), ear `ba11efc`. No planted Tamil slips in real voices yet |
-| One check of a 5-word line | 4.9 listens on average on real voices. With one slip: 6 listens, about 0.10 rupees, 0.4 s | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate: about 0.47 rupees |
-| The deployed site, end to end | 39 of 39 checks pass at `2073e99`. Two deploys earlier (`63c8191`) a fresh computer-voice clip of the lizard slip itself was missed: the ear asked for one listen with a neighbour word, and that listen repaired the slip. The fix is `ba11efc` (a word with a known near word is heard alone first), and that clip is now a fixed check: caught, 7 listens | Staging Worker with real Sarvam, 25 Dec |
+| How we got here | The first recipe blamed 7.4% of right words (57 volunteers, [OpenSLR 79](https://www.openslr.org/79/)). Then three listens had to agree: 1.4% on 126 new people. Then a word with a known near word was heard alone first, because a neighbour word hid our own lizard slip. That caught more slips and blamed more right words, so the ear now says which kind of proof it has | Ear `af1e811`, `34b6deb`, `ba11efc`, `6fee564`. The ears side by side: [`lab/human/REPORT.md`](lab/human/REPORT.md) |
+| What the list of near words costs | On right Tamil words that have a known near word, the ear with the list blamed 4 of 81 and the ear before it 2 of 81. With the two kinds of proof: 2 blamed at once, and 2 asked once more. Half of these clips stayed hidden from the builder of the ear, and the hidden half gave the same counts as the shown half. In Kannada: 0 of 57 | Tamil: 75 people (IISc-MILE). Kannada: 30 people (IISc-MILE) and 21 lines of [FLEURS](https://huggingface.co/datasets/google/fleurs), which names no speakers. Nobody tuned the ear on them. Small sets |
+| One step back | The clean Kannada number went from 17 to 18 blamed words (1.4% to 1.5%) with a rule for the book form of spoken Kannada words. One word can be chance. We show the higher number. The builder of the ear was not shown the word, so the set stays clean | Ear `84f7cf2` against `ba11efc` |
+| Tamil, a clean test | **Worse than Kannada.** 27 of 972 right words blamed: 2.8% (1.7% to 4.0%). A wrong blame in 15.3% of 150 lines. Some of the 27 look like typing mistakes in the text of the set, but no native speaker has checked, so the number stays | 150 new people ([IISc-MILE Tamil, OpenSLR 127](https://www.openslr.org/127/), CC BY 2.0), ear `6fee564`. No planted Tamil slips in real voices yet |
+| One check of a 5-word line | With one known word: 5 listens when it is said right, 7 with the slip, about 0.11 rupees, 0.47 s. On real voices a line takes 4.5 to 5.5 listens | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate from an older plan: about 0.47 rupees |
+| The deployed site, end to end | 39 of 39 checks pass at `2073e99`. That deploy runs the ear `ba11efc`: it says the lizard slip at once. The ear of the table above (`6fee564`) and the "say it once more" step in the game go on the site with the next deploy. Two deploys earlier (`63c8191`) a fresh computer-voice clip of the lizard slip was missed; that clip is now a fixed check | Staging Worker with real Sarvam, 25 Dec |
 
 ## Sarvam at the heart
 
