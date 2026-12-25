@@ -1,6 +1,7 @@
 /* My progress and Developers. The tiles, the station board and the fare meter are the ones of the game. */
 .mine .lead, .dev > h1 + p { font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
 .mine .lead { margin-top: 1rem; }
+.dev > h1 + p + p { margin-top: 0.75rem; }
 .mine .acts, .mine .keep-acts { margin-top: 1.25rem; }
 .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .mine-news { margin-bottom: 1.5rem; padding: 0.875rem 1.125rem; border-radius: var(--r-card); background: var(--right-wash); color: var(--right); font-weight: 600; line-height: 1.4; }
@@ -62,7 +63,6 @@
 @keyframes late { from { opacity: 0; } }
 
 /* Developers. */
-.page.dev { max-width: 68rem; }
 .dev > h1 + p { max-width: 38rem; }
 .dev-first { display: grid; gap: 1.25rem; margin-top: 2rem; }
 .dev-first > * { min-width: 0; }
@@ -77,6 +77,14 @@
 .dev-key { display: block; padding: 0.875rem 1rem; border-radius: 0.875rem; background: var(--meter-black); color: var(--meter-digit); font: 1rem/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; }
 .code.dev-call { margin: 0; align-self: start; }
 @media (min-width: 60rem) { .dev-first { grid-template-columns: 25rem 1fr; } }
+
+/* On a wide screen the name of each part stands on the left, and the part itself on the right. */
+@media (min-width: 60rem) {
+  .mine-part { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--seam); }
+  .mine-part > * { grid-column: 2; }
+  .mine-part > h2 { grid-column: 1; grid-row: 1 / span 12; font-size: 1.5rem; }
+  .mine-part > h2 + * { margin-top: 0; }
+}
 
 .dev-today { display: grid; gap: 0.625rem; max-width: 25rem; margin: 1rem 0 2rem; }
 .dev-today p { color: var(--ink-2); }

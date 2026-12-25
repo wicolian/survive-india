@@ -5,6 +5,7 @@ import { owesSorry } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
+import { RideMeter } from "../parts/Made";
 import { Meter } from "../parts/Meter";
 import { useDrop } from "../parts/FilePick";
 import { SayAgain } from "../parts/SayAgain";
@@ -98,6 +99,7 @@ export function Street() {
         <button type="button" className="round" aria-label={t("street.leave")} onClick={() => history.back()}>
           <Icon name="close" />
         </button>
+        <RideMeter />
         <Meter asked={turn?.money.asked ?? 0} who={who} saved={state.saved} />
       </header>
 

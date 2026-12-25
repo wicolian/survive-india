@@ -12,8 +12,10 @@
 :root {
   /* Headlines are in Anek, the family that already writes the ten scripts. Running text stays on the system font. */
   --board-type: Board, Street, system-ui, sans-serif;
-  --page: 75rem;
+  /* One column for every page: the top bar, the text and the footer start and end at the same two lines. */
+  --page: 72rem;
   --gap: clamp(1.25rem, 5vw, 3rem);
+  --side: max(var(--gap), calc((100% - var(--page)) / 2));
   --kerb: repeating-linear-gradient(90deg, var(--auto-yellow) 0 3.5rem, var(--meter-black) 3.5rem 7rem);
 }
 
@@ -42,7 +44,7 @@ img, svg { display: block; max-width: 100%; }
   display: flex;
   align-items: center;
   gap: 0.25rem 1.5rem;
-  padding: calc(0.5rem + var(--safe-t)) max(var(--gap), env(safe-area-inset-right)) 0.5rem max(var(--gap), env(safe-area-inset-left));
+  padding: calc(0.5rem + var(--safe-t)) max(var(--side), env(safe-area-inset-right)) 0.5rem max(var(--side), env(safe-area-inset-left));
   background: var(--night);
   color: var(--jasmine);
   --well: rgb(253 248 236 / 0.14);
@@ -53,6 +55,19 @@ img, svg { display: block; max-width: 100%; }
 .top ul { display: flex; gap: 0.25rem; }
 .top li a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 0.75rem; text-decoration: none; color: var(--jasmine-dim); font-weight: 500; }
 .top li a[aria-current] { color: var(--jasmine); box-shadow: inset 0 -3px var(--auto-yellow); border-radius: 0; }
+.top li:last-child a { margin-right: 0.25rem; }
+/* The way into the game looks the same on each page. Yellow stays for the one job of the page itself. */
+.top .btn { background: var(--jasmine); color: var(--meter-black); box-shadow: none; }
+
+/* Buttons outside the game: yellow for the one thing to do, paper with an edge for the rest. */
+.btn { min-height: 3rem; padding: 0.5rem 1.25rem; border-radius: 1.5rem; }
+.btn:where(:not(.main)) { background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge); }
+:root { --edge: rgb(84 58 24 / 0.26); }
+@media (prefers-color-scheme: dark) { :root { --edge: transparent; } }
+@media (hover: hover) and (pointer: fine) {
+  .btn:where(:not(.main)):hover { background: color-mix(in srgb, var(--raised), var(--ink) 6%); }
+  .top .btn:hover { background: #fff; }
+}
 .btn.small { white-space: nowrap; min-height: 2.75rem; padding: 0.375rem 1.125rem; }
 @media (hover: hover) and (pointer: fine) { .top li a:hover { color: var(--jasmine); background: rgb(253 248 236 / 0.1); } }
 @media (max-width: 47.99rem) {
@@ -65,15 +80,15 @@ img, svg { display: block; max-width: 100%; }
 
 /* Footer: past the kerb, the road at night. */
 .foot { margin-top: clamp(4rem, 10vw, 7rem); background: var(--kerb) top / 100% 0.875rem no-repeat var(--night); color: var(--jasmine-dim); }
-.foot-in { max-width: var(--page); margin: 0 auto; padding: 3rem var(--gap) calc(3rem + var(--safe-b)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; }
+.foot-in { padding: 3rem var(--side) calc(3rem + var(--safe-b)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem 3rem; }
 .foot p { max-width: 24rem; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: -0.625rem 0; }
 .foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--jasmine); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .foot li a:hover { text-decoration: underline; text-underline-offset: 0.25em; } }
 
 /* A page of text, or a page with one job in it. */
-.page { width: 100%; max-width: 46rem; margin: 0 auto; padding: clamp(2.5rem, 7vw, 5rem) var(--gap) 0; }
-.page > h1 + p { margin-top: 1.25rem; font-size: 1.1875rem; color: var(--ink-2); }
+.page { width: 100%; max-width: none; padding: clamp(2.5rem, 5vw, 4rem) var(--side) 0; }
+.page h1 + p { max-width: 38rem; margin-top: 1rem; font-size: 1.1875rem; color: var(--ink-2); }
 
 /* Code: the black box of the fare meter. */
 .code { position: relative; margin: 1rem 0 0; border-radius: var(--r-card); background: var(--meter-black); color: var(--jasmine); overflow: hidden; }

@@ -1,9 +1,10 @@
 .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-.lost { max-width: 34rem; }
-.lost img { height: auto; margin-bottom: 2rem; border-radius: var(--r-card); }
+.lost { display: grid; gap: 2rem; align-items: center; }
+.lost img { width: min(24rem, 100%); height: auto; border-radius: var(--r-card); }
+@media (min-width: 48rem) { .lost { grid-template-columns: 1fr auto; } .lost img { order: 1; max-height: calc(100svh - 14rem); width: auto; } }
 
 /* The demo: words, and a phone that the game runs in. */
-.demo { width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) var(--gap) 0; display: grid; gap: 2.5rem; justify-items: center; }
+.demo { width: 100%; padding: clamp(2rem, 5vw, 4rem) var(--side) 0; display: grid; gap: 2.5rem; justify-items: center; }
 .demo .lead { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
 .demo .small-print { margin-top: 1.25rem; }
 .demo-words { max-width: 34rem; }

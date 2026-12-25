@@ -280,6 +280,7 @@
 /* The talk button */
 .dock.centre { display: grid; justify-items: center; }
 .controls { display: grid; grid-template-columns: minmax(5.5rem, 1fr) auto minmax(5.5rem, 1fr); align-items: start; }
+@media (max-width: 22.4rem) { .controls { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
 .controls > span { display: grid; justify-items: center; padding-top: 18px; }
 .side { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; max-width: 100%; overflow-wrap: break-word; font-size: 0.875rem; color: var(--ink-2); }
 .side svg { box-sizing: content-box; padding: 14px; border-radius: 50%; color: var(--ink); background: var(--well); transition: background 120ms, scale 120ms var(--settle); }
@@ -425,6 +426,16 @@
 .made dd { text-align: right; }
 .made p { margin-top: 0.375rem; font-size: 0.875rem; text-align: center; text-wrap: balance; }
 
+/* The running cost, next to the way out. The price of the driver stays the big number. */
+.top:has(.burn) { position: relative; z-index: 6; }
+.top .burn { margin: 0 auto 0 0; font-size: 0.875rem; color: var(--jasmine); }
+.top .burn summary { min-height: 2.75rem; padding: 0 0.875rem; border-radius: 1.375rem; background: rgb(21 16 26 / 0.62); white-space: nowrap; }
+.burn b { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--meter-digit); animation: burn 700ms var(--settle); }
+@keyframes burn { from { color: var(--jasmine); } }
+.burn-list { position: absolute; z-index: 5; top: 4.25rem; left: 1rem; width: min(19rem, calc(100vw - 2rem)); padding: 0.875rem 1rem; border-radius: var(--r-card); background: var(--meter-black); box-shadow: 0 8px 24px rgb(10 6 12 / 0.4); }
+.burn-list dt { color: var(--jasmine); }
+.burn-list :is(dd, p) { color: var(--jasmine-dim); }
+
 .slip-card { display: grid; gap: 0.75rem; margin: 1rem auto 0.5rem; max-width: 24rem; padding: 1rem 1.125rem; border-radius: var(--r-card); background: var(--well); }
 .slip-card h2 { font-size: 1.1875rem; line-height: 1.25; }
 .say-again { --level: 0; background: var(--raised); }
@@ -510,6 +521,7 @@
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 27rem; padding: 0 1.5rem 1.5rem; column-gap: 1.5rem; }
   .top { grid-column: 1 / -1; padding: 1.25rem 0; }
   .watch-tag { top: 1.25rem; left: 5.25rem; }
+  .burn-list { top: 4.75rem; left: 3.75rem; }
   .caption { grid-row: 2; grid-column: 1; }
   .caption button { justify-self: center; align-self: center; border-radius: var(--r-card); padding: 1.125rem 1.75rem; background: rgb(21 14 24 / 0.78); }
   .caption-line { font-size: 1.75rem; }

@@ -13,6 +13,7 @@
 
 .hero h1 { grid-area: 1 / 1; align-self: start; padding: 1.125rem var(--gap) 0; font-size: clamp(2rem, 9vw, 2.625rem); color: var(--jasmine); transition: opacity 160ms linear; }
 .hero h1 span { display: block; }
+.hero-lead { display: none; }
 .hero:is([data-state="slip"], [data-state="right"]) h1 { opacity: 0; }
 
 /* The split. The left tile is the good news. The right one lands on it. */
@@ -119,7 +120,7 @@
 .film-done p { font-size: 0.875rem; line-height: 1.35; text-align: center; text-wrap: balance; }
 .film-go { display: flex; gap: 0.5rem; width: 100%; max-width: 24rem; }
 .film-go .btn { flex: 1; }
-.film-go .btn:not(.main) { background: rgb(255 249 238 / 0.16); color: var(--jasmine); }
+.film-go .btn:not(.main) { box-shadow: none; background: rgb(255 249 238 / 0.16); color: var(--jasmine); }
 .film-go [hidden] + .btn:not(.main) { background: var(--auto-yellow); color: var(--meter-black); }
 .film-done :focus-visible { outline: 3px solid var(--jasmine); outline-offset: 2px; }
 .film-go [hidden] { display: none; }
@@ -147,18 +148,24 @@
 }
 
 @media (min-width: 64rem) {
-  .hero { grid-template: 1fr / 1fr 30rem; min-height: 40rem; padding: 0 max(var(--gap), calc((100vw - var(--page)) / 2)); }
-  .hero h1 { grid-area: 1 / 1; max-width: 12ch; padding: 3rem 0 0; font-size: clamp(3rem, 4.6vw, 4.25rem); }
-  .hero-street::after { inset: 0 auto 0 0; width: 46%; height: auto; background: linear-gradient(90deg, rgb(21 16 26 / 0.72), transparent); }
-  .split { grid-area: 1 / 1; justify-self: start; padding: 3rem 0 0; grid-template-columns: repeat(2, 13rem); }
+  /* The words stand on paper, and the street is one picture in the column under them. */
+  .hero { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 28rem; min-height: 46rem; max-height: 62rem; padding: clamp(2rem, 5svh, 3.5rem) var(--side) 0; background: none; overflow: visible; }
+  .hero h1, .hero:is([data-state="slip"], [data-state="right"]) h1 { grid-area: 1 / 1 / 2 / 3; padding: 0; font-size: clamp(3rem, 5vw, 4.25rem); text-align: center; color: var(--ink); opacity: 1; }
+  .hero-lead { display: block; grid-area: 2 / 1 / 3 / 3; margin: 1rem 0 2rem; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
+  .hero-street { grid-area: 3 / 1 / 4 / 3; border-radius: var(--r-sheet); overflow: hidden; }
+  .hero-street::after { display: none; }
+  .split { grid-area: 3 / 1; justify-self: start; padding: 1.5rem 0 0 1.5rem; grid-template-columns: repeat(2, 12rem); }
   .split p { padding: 0.75rem 1rem; }
   .split span { font-size: 0.9375rem; }
   .split :is(b, i) { font-size: 1.75rem; }
-  .hero-sheet { grid-area: 1 / 2; align-self: center; padding: 1.75rem; border-radius: var(--r-sheet); }
-  .bubble { bottom: auto; top: 0; left: auto; right: calc(100% + 1.5rem); width: max-content; transform-origin: 0 100%; }
-  .bubble::before { left: 2rem; top: auto; bottom: -0.4375rem; }
+  .hero-sheet { grid-area: 3 / 2; align-self: center; margin-right: 1.5rem; padding: 1.5rem; border-radius: var(--r-card); }
+  /* He speaks from the pavement: the lizard has the roof and the sky. */
+  .bubble { bottom: -3.25rem; left: auto; right: calc(100% + 1.5rem); width: max-content; transform-origin: 0 0; }
+  .bubble::before { left: 2.5rem; }
+  .hero-street .thing { left: 31%; top: 5.5rem; width: 15rem; height: 8.5rem; }
+  .hero-street .thing[data-mood="right"] { left: 50%; top: 58%; }
   .split[data-slim] span { font-size: 0.9375rem; }
   .split[data-slim] i { font-size: 1.375rem; }
-  .quiet-button { grid-area: 1 / 1; place-self: end start; margin: 0 0 1.5rem; }
+  .quiet-button { grid-area: 3 / 1; place-self: end start; margin: 0 0 1.25rem 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) { .hero *, .hero *::before { animation: none !important; transition: none !important; } }

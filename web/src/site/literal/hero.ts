@@ -303,6 +303,9 @@ function idle(text: string) {
   note.textContent = text;
 }
 
+/** What this one answer used at Sarvam stands next to it. */
+const checked = ({ sarvam }: EarReport) => `Your own voice, checked just now.${sarvam?.rupees ? ` About ₹${sarvam.rupees.toFixed(2)} at Sarvam.` : ""}`;
+
 async function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer | null) {
   const w = report.words[only ? 0 : line.at], other = report.words.find((x) => x.verdict === "slip");
   const text = w?.plain ?? "";
@@ -312,7 +315,7 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
     shot = { mood: "right", heard: null, thing: line.right, plain, own };
     const shown = happen(mine, null, line.right, true, plain);
     await wait(calm ? 300 : 1500);
-    if (mine === turn) result(null, "Your own voice, checked just now.");
+    if (mine === turn) result(null, checked(report));
     return shown;
   }
   if (w?.verdict === "slip") {
@@ -321,7 +324,7 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
     shot = { mood: "slip", heard, thing: known ? line.wrong : "?", plain, own };
     const shown = happen(mine, heard, known ? line.wrong : "?", true, plain);
     await wait(calm ? 300 : 1900);
-    if (mine === turn) result(heard, "Your own voice, checked just now.");
+    if (mine === turn) result(heard, checked(report));
     return shown;
   }
   scene.npc("confused");
