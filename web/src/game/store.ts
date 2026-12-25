@@ -1,6 +1,8 @@
-import type { EarReport, EarWord, Lang, Line, SceneInfo, SlipKind, TurnOut } from "../contract";
+import type { DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKind, TurnOut } from "../contract";
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
+import { WORD } from "../audio/endpoint";
+import { askOnly, decide, firstOpen, inDoubt } from "../ear/doubt";
 import { NetError, type Failure, type Transport } from "../net/transport";
 import type { NpcState } from "../street/api";
 
@@ -40,6 +42,8 @@ export interface Ear {
   fixed: number[];
   /** Tries on the open word. */
   tries: number;
+  /** The player said a word in doubt once more, and the ear still cannot tell. It does not count. */
+  dropped?: boolean;
 }
 
 /** Sounds that the player can ask for. "before" is the word in the first take of the line. */
@@ -126,20 +130,19 @@ export interface Deps {
 const SLOW_MS = 5000;
 /** The ear hears a line up to seven times. That is work and not a bad network. */
 const EAR_MS = 9000;
+/** Time to see what the one more try of a word made of its tiles. */
+const DECIDED_MS = 1100;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
-/** One word, not a line: a shorter wait at its end. */
-const WORD: RecordOptions = { endpoint: { silenceMs: 800, patienceMs: 5000, maxMs: 5000 } };
 /** Seconds kept on each side of a word that is cut from a line. */
 const PAD = 0.08;
-const needsWork = (w: EarWord) => w.verdict === "slip" || w.verdict === "missing";
-export const firstRed = (words: EarWord[]) => words.findIndex(needsWork);
+export const firstRed = firstOpen;
 
 /** How long the tiles need to settle. The CSS uses the same numbers. */
 export const SETTLE = { base: 350, tile: 70, flip: 650 };
 export function settleMs(report: EarReport): number {
   const tiles = report.words.reduce((n, w) => n + Math.max(1, w.aksharas.length), 0);
-  return SETTLE.base + tiles * SETTLE.tile + (report.words.some(needsWork) ? SETTLE.flip : 250);
+  return SETTLE.base + tiles * SETTLE.tile + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
 }
 
 /** Time to read a line when there is no sound for it. */
@@ -319,8 +322,9 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   async function answer(id: number, before: TurnOut, turn: TurnOut, clip: Clip): Promise<void> {
-    const report = turn.ear;
+    const report = turn.ear && { ...turn.ear, words: askOnly(turn.ear.words, turn.ask?.word) };
     const red = report ? firstRed(report.words) : -1;
+    const asks = !!report && red >= 0 && inDoubt(report.words[red]!);
     set({
       turn,
       mic: "off",
@@ -336,11 +340,16 @@ export function createGame(d: Deps, ui: Lang) {
     if (report) {
       await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
       if (id !== flow) return;
-      d.buzz(red >= 0 ? "slip" : "good");
+      if (!asks) d.buzz(red >= 0 ? "slip" : "good");
       if (red >= 0) await d.wait(SETTLE.flip);
       if (id !== flow) return;
     }
-    set({ mode: "npc", saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0 });
+    await reply(id, before, turn, red >= 0);
+  }
+
+  /** The character answers. Then the ride ends, or a word is open, or the player talks again. */
+  async function reply(id: number, before: TurnOut, turn: TurnOut, review: boolean): Promise<void> {
+    set({ turn, mode: "npc", saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0 });
     await speak(id, turn.npc);
     if (id !== flow) return;
 
@@ -351,7 +360,7 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
       set({ screen: "receipt", again: null, quiet: false });
-    } else if (red >= 0) {
+    } else if (review) {
       d.onStreet(turn.mood === "confused" ? "confused" : "idle");
       set({ mode: "review" });
     } else {
@@ -384,7 +393,7 @@ export function createGame(d: Deps, ui: Lang) {
     for (const word of report.words) {
       const piece: Piece = { clip, span: [word.start, word.end] };
       const i = slips.findIndex((s) => s.word.meant === word.meant);
-      if (word.verdict === "slip" && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
+      if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
       else if (word.verdict === "ok" && slips[i] && !slips[i].fixed) slips[i] = { ...slips[i], now: piece, fixed: true };
     }
     set({ slips });
@@ -406,9 +415,10 @@ export function createGame(d: Deps, ui: Lang) {
         d.net.drill({ session: state.turn.session, word: word.meant, audio: clip.wav }, abort!.signal),
       );
       if (id !== flow) return;
-      const { money, local, sarvam: _, ...answer } = heard;
+      const { money, local, sarvam: _, asked: __, turn, ...answer } = heard;
       // Keep the slow sound of the first answer, when the second one has none.
-      const next: EarWord = { ...answer, ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
+      const next: EarWord = { ...(!inDoubt(word) && inDoubt(answer) ? decide(answer).word : answer), ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
+      if (inDoubt(word)) return await decided(id, ear, at, next, clip, heard);
       const words = ear.report.words.map((w, i) => (i === at ? next : w));
       const good = heard.verdict === "ok";
       const fixed = good && !ear.fixed.includes(at) ? [...ear.fixed, at] : ear.fixed;
@@ -426,10 +436,7 @@ export function createGame(d: Deps, ui: Lang) {
       mend(word.meant, clip);
       if (state.prop) set({ prop: null });
       // The word lands, and the price moves with it.
-      if (money && state.turn) {
-        const less = money.asked - state.turn.money.asked;
-        set({ turn: { ...state.turn, money, local: local ?? state.turn.local }, ...(less ? { saved: less } : {}) });
-      }
+      charge(money, local);
       const more = firstRed(words);
       if (more < 0) return;
       await d.wait(1500);
@@ -440,6 +447,52 @@ export function createGame(d: Deps, ui: Lang) {
       else trouble(e, () => void sendWord(clip, at));
     }
   }
+
+  function charge(money: Money | undefined, local: number | undefined) {
+    if (!money || !state.turn) return;
+    const less = money.asked - state.turn.money.asked;
+    set({ turn: { ...state.turn, money, local: local ?? state.turn.local }, ...(less ? { saved: less } : {}) });
+  }
+
+  /** The one more try of a word in doubt. Only a slip that comes back here is a slip, for the price and for the end card. */
+  async function decided(id: number, ear: Ear, at: number, heard: EarWord, clip: Clip | null, { money, local, turn }: Partial<DrillOut>) {
+    const before = state.turn!;
+    const { word, end } = decide(heard);
+    const report = { ...ear.report, words: ear.report.words.map((w, i) => (i === at ? word : w)) };
+    // The character waited for this word: the tiles show what it was, and then comes the answer.
+    set({ mic: "off", ...(turn ? { mode: "settling", saying: null } : {}) });
+    patchEar({ report, ...(clip ? { takes: { ...ear.takes, [at]: clip } } : {}), dropped: end === "open" });
+    if (end === "slip") {
+      const slip = { word, report, lang: report.lang, before: { clip: clip! }, fixed: false };
+      set({ slips: [...state.slips.filter((s) => s.word.meant !== word.meant), slip] });
+      d.onStreet("confused");
+      d.buzz("slip");
+    } else {
+      set({ prop: null });
+      d.onStreet(end === "right" ? "happy" : "idle");
+      if (end === "right") d.buzz("good");
+    }
+    if (!turn) return charge(money, local);
+    await d.wait(DECIDED_MS);
+    if (id === flow) await reply(id, before, turn, end === "slip");
+  }
+
+  /** No second try: the word does not count, and the character answers the line that waited. */
+  async function skipWord(): Promise<void> {
+    const id = begin();
+    const { ear, turn } = state;
+    const at = ear?.open ?? -1;
+    const word = ear?.report.words[at];
+    if (!ear || !turn || !word) return;
+    set({ mic: "sending", trouble: null });
+    try {
+      const next = turn.misheard ? await patient(id, d.net.carryOn({ session: turn.session }, abort!.signal)) : undefined;
+      if (id === flow) await decided(id, ear, at, word, null, next ? { turn: next } : {});
+    } catch (e) {
+      if (id === flow) trouble(e, () => void skipWord());
+    }
+  }
+  const asking = () => !!state.ear && state.ear.report.words.some(inDoubt);
 
   function keep(word: EarWord, lang: Lang) {
     const sound: FixedSound = {
@@ -458,10 +511,11 @@ export function createGame(d: Deps, ui: Lang) {
     if (at < 0) return;
     const id = begin();
     try {
-      const clip = await listen(id, WORD);
+      const clip = await listen(id, { endpoint: WORD });
       if (!clip) return;
       d.buzz("stop");
       if (!clip.spoke) {
+        if (asking()) return void skipWord();
         d.onStreet("idle");
         return set({ mic: "off", quiet: true });
       }
@@ -500,7 +554,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (state.mic !== "off") return;
     const id = begin();
     try {
-      const clip = await listen(id, WORD);
+      const clip = await listen(id, { endpoint: WORD });
       if (!clip) return;
       d.buzz("stop");
       if (!clip.spoke) return set({ mic: "off", quiet: true });
@@ -752,9 +806,11 @@ export function createGame(d: Deps, ui: Lang) {
       if (!state.ear || state.mic !== "off" || state.mode !== "review") return;
       d.speaker.stop();
       set({ quiet: false });
-      patchEar({ open: i, tries: 0 });
+      patchEar({ open: i, tries: 0, dropped: false });
     },
     carryOn() {
+      // The character waits for the word that was asked for. It hears that there will be no second try.
+      if (asking() && state.turn?.misheard) return void skipWord();
       begin();
       set({ mic: "off", trouble: null });
       yourTurn();

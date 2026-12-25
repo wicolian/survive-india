@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "../contract";
-import { LINE, type EndpointOptions } from "../audio/endpoint";
+import { LINE, WORD, type EndpointOptions } from "../audio/endpoint";
 import { clipOf, FIRST_LINE, samplesOf, type Sample, type Samples } from "../ear/samples";
 import { useEar, type Answer } from "../ear/useEar";
 import { useGame } from "../game/live";
@@ -82,7 +82,7 @@ export function Playground() {
     setLearner(true);
     // The ear listens to the same sound at the same time, so the answer is ready when the learner stops.
     const clip = clipOf(lang, sample);
-    const live = clip.then((c) => ear.ask(c, sample.text, lang));
+    const live = clip.then((c) => ear.ask(c, sample.text, lang, !sample.credit));
     live.catch(() => {});
     try {
       const c = await clip;
@@ -184,9 +184,9 @@ export function Playground() {
         <TalkButton
           mic={mic}
           onTap={tap}
-          max={tab === "read" ? PASSAGE.maxMs : LINE.maxMs}
+          max={ear.asks ? WORD.maxMs : tab === "read" ? PASSAGE.maxMs : LINE.maxMs}
           disabled={learner}
-          label={learner ? t(sample?.credit ? "lab.personTalks" : "lab.playing") : t(answer ? "lab.again" : tab === "read" ? "lab.tapRead" : "lab.tap")}
+          label={learner ? t(sample?.credit ? "lab.personTalks" : "lab.playing") : ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : t(answer ? "lab.again" : tab === "read" ? "lab.tapRead" : "lab.tap")}
         />
         <span>
           {mic === "listening" || mic === "opening" ? (

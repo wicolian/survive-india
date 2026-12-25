@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Lang, SayOut } from "../contract";
+import { LINE, WORD } from "../audio/endpoint";
 import { useEar } from "../ear/useEar";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
@@ -82,8 +83,8 @@ export function Say() {
             <TalkButton
               key={line ? "line" : "wish"}
               mic={mic}
-              max={10_000}
-              label={label}
+              max={ear.asks ? WORD.maxMs : LINE.maxMs}
+              label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : label}
               onTap={() => (line ? ear.tap(line.text, lang) : wish.tap(find))}
             />
           )}

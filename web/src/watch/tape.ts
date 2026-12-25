@@ -1,4 +1,4 @@
-import type { EarReport, EarWord, Lang, TurnOut } from "../contract";
+import type { DrillOut, EarReport, EarWord, Lang, TurnOut } from "../contract";
 import type { Clip, Recorder } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
 import { clipFrom } from "../ear/samples";
@@ -7,7 +7,7 @@ import type { Transport } from "../net/transport";
 /** One thing the learner says, and what the real server answered. */
 export type Step = { clip: string; seconds: number } & (
   | { kind: "turn"; line: string; out: TurnOut }
-  | { kind: "drill"; out: EarWord }
+  | { kind: "drill"; out: DrillOut }
 );
 
 /** A ride that was played once against the real server. Made by scripts/watch.py. */
@@ -19,7 +19,7 @@ export interface Tape {
 }
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const verdicts = (r: EarReport) => r.words.map((w) => w.verdict).join();
+const verdicts = (r: EarReport) => r.words.map((w) => w.verdict + (w.proof ?? "")).join();
 
 export interface Deck {
   net: Transport;
@@ -36,12 +36,12 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
   let at = 0;
   const slip = tape.steps.findIndex((s) => s.kind === "turn" && s.out.ear?.words.some((w) => w.verdict === "slip"));
   let clips: Promise<Clip | null>[] = [];
-  let now: { report: EarReport; seconds: number } | null = null;
+  let now: { report: EarReport; seconds: number | null } | null = null;
   let live: number | null = null;
 
   const fetchAll = () => {
     clips = tape.steps.map((s) => clipFrom(s.clip).catch(() => null));
-    const lines = [tape.start.npc, ...tape.steps.flatMap((s) => (s.kind === "turn" ? [s.out.npc] : []))];
+    const lines = [tape.start.npc, ...tape.steps.flatMap((s) => (s.kind === "turn" ? s.out.npc : (s.out.turn?.npc ?? [])))];
     for (const l of lines) if (l.audio) void fetch(l.audio).catch(() => {});
   };
 
@@ -51,10 +51,12 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
     if (!audio || line?.kind !== "turn" || !line.out.ear) return;
     const began = performance.now();
     try {
-      const report = await real.ear({ audio, text: line.out.ear.meant, lang: line.out.ear.lang, ui: tape.ui });
+      const report = await real.ear({ audio, text: line.out.ear.meant, lang: line.out.ear.lang, ui: tape.ui, fixed: "yes" });
       if (verdicts(report) !== verdicts(line.out.ear)) return;
       const words = report.words.map((w, i) => ({ ...line.out.ear!.words[i], ...w }) as EarWord);
-      now = { report: { ...report, words }, seconds: (performance.now() - began) / 1000 };
+      // A kept answer was not made now, so the page does not say it was.
+      const seconds = report.sarvam?.cached ? null : (performance.now() - began) / 1000;
+      now = { report: { ...report, words }, seconds };
     } catch {
       // No network, or a busy ear. The tape has the answer.
     }
@@ -106,6 +108,7 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
         at++;
         return step.out;
       },
+      carryOn: none,
       receipt: none,
       say: none,
       call: none,

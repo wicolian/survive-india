@@ -5,7 +5,7 @@ import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
 
-type Outcome = "ok" | "slip" | "unsure" | "missing" | "win" | "lose" | Failure;
+type Outcome = "ok" | "slip" | "ask" | "unsure" | "missing" | "win" | "lose" | Failure;
 
 interface Trap {
   word: number;
@@ -138,13 +138,14 @@ function listen(id: string, outcome: Outcome): EarReport {
     };
     const same = { ...base, heard: base.meant, heardRoman: base.meantRoman, aksharas };
     if (i !== trap.word) return { ...same, verdict: "ok" };
-    if (outcome === "slip") {
+    if (outcome === "slip" || outcome === "ask") {
       const heard = syllables(trap.heard);
       return {
         ...base,
         heard: script(heard),
         heardRoman: roman(heard),
         verdict: "slip",
+        proof: outcome === "ask" ? "alone" : "together",
         aksharas: aksharas.map((a, n) => ({ ...a, ok: !trap.at.includes(n) })),
         slip: {
           kind: trap.kind,
@@ -268,6 +269,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   /** What the fixed words took off the price. */
   let off = 0;
   let last: EarReport | null = null;
+  /** The character waits for one word, said once more. */
+  let waits: { word: string; puzzled: TurnOut } | null = null;
   const fixed: { meant: string; roman: string; kind: SlipKind }[] = [];
 
   const out = (npc: [string, string, string], more: Partial<TurnOut> & { mood: Mood }): TurnOut => {
@@ -285,6 +288,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       ...more,
     };
   };
+
+  const goesOn = () => out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { mood: "idle" });
 
   return {
     async open() {
@@ -313,7 +318,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const ear = listen(id, outcome);
       last = ear;
       turn++;
-      local = Math.min(100, Math.max(0, local + (outcome === "slip" ? -10 : 15)));
+      local = Math.min(100, Math.max(0, local + (outcome === "slip" ? -10 : outcome === "ask" ? 0 : 15)));
       if (outcome === "win")
         return out(WON, {
           ear,
@@ -323,12 +328,18 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
           receipt: { paid: 180, outsider: 300, fair: 180, turns: turn, fixed: [...fixed] },
         });
       if (outcome === "lose") return out(LOST, { ear, mood: "leaving", stage: "lost" });
-      if (outcome === "slip") {
+      waits = null;
+      if (outcome === "slip" || outcome === "ask") {
         const { trap } = SAY[id]!;
         const misheard: Misheard | undefined = trap.prop
           ? { word: script(syllables(trap.heard)), meaning: trap.meaning, prop: trap.prop }
           : undefined;
-        return out(trap.answer, { ear, mood: "confused", ...(misheard ? { misheard } : {}) });
+        const word = ear.words[trap.word]!;
+        const ask = outcome === "ask" ? { ask: { word: word.meant, roman: word.meantRoman } } : {};
+        if (ask.ask && !misheard) return out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { ear, mood: "idle", ...ask });
+        const puzzled = out(trap.answer, { mood: "confused", ...(misheard ? { misheard } : {}) });
+        if (ask.ask) waits = { word: word.meant, puzzled };
+        return { ...puzzled, ear, ...ask };
       }
       return out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { ear, mood: turn > 2 ? "happy" : "idle" });
     },
@@ -338,12 +349,23 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       fail(outcome);
       const id = Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(word)) ?? "from-1";
       const found = listen(id, outcome).words.find((w) => w.meant === word)!;
+      if (waits?.word === word) {
+        const { puzzled } = waits;
+        waits = null;
+        const slips = outcome === "slip";
+        return { ...found, start: 0.2, end: 0.9, asked: slips ? "confirmed" : "cleared", turn: slips ? puzzled : goesOn() };
+      }
       const was = last?.words.find((w) => w.meant === word);
       if (found.verdict === "ok" && was?.slip) fixed.push({ meant: word, roman: found.meantRoman, kind: was.slip.kind });
       const lower = found.verdict === "ok" && was?.verdict === "slip";
       if (lower) off += 10;
       const { asked } = STORY[Math.min(turn, STORY.length - 1)]!;
       return { ...found, start: 0.2, end: 0.9, ...(lower ? { money: { asked: asked && asked - off, fair: 180, outsider: 300 }, local } : {}) };
+    },
+    async carryOn(_, signal) {
+      await wait(ms / 2, signal);
+      waits = null;
+      return goesOn();
     },
     async say(_, signal) {
       await wait(ms * 2, signal);
@@ -390,8 +412,11 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);
-      const outcome = plan[0]!;
+      const again = last?.words.find((w) => w.meant === text);
+      const outcome = again ? (tries[0] as Outcome) : plan[0]!;
       fail(outcome);
+      if (again) return { ...last!, words: listen("from-1", outcome).words.filter((w) => w.meant === text) };
+      last = listen("from-1", outcome === "win" ? "ok" : outcome);
       return { ...listen("from-1", outcome === "win" ? "ok" : outcome), meant: text, lang };
     },
   };

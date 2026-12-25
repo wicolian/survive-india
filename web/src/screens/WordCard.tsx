@@ -1,4 +1,5 @@
 import { useGame } from "../game/live";
+import { inDoubt } from "../ear/doubt";
 import type { Ear, Heard } from "../game/store";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
@@ -20,7 +21,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
         {
           what: "yours",
           label: t("ear.playYours"),
-          tone: word.verdict === "slip" || word.verdict === "missing" ? "wrong" : word.verdict === "ok" ? "right" : "unsure",
+          tone: inDoubt(word) ? "unsure" : word.verdict === "slip" || word.verdict === "missing" ? "wrong" : word.verdict === "ok" ? "right" : "unsure",
         },
         ...(word.audio || right === "own"
           ? [{ what: right, label: t(right === "own" ? "ear.playOwn" : "ear.playRight", { who }), tone: "right" } as const]
@@ -30,7 +31,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
   return (
     <div className="word-card" role="status">
       <div className="word-lines">
-        <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} />
+        <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} dropped={ear.dropped ?? false} />
       </div>
       <div className="ab">
         {buttons.map(({ what, label, tone }) => (
@@ -48,7 +49,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
           </button>
         ))}
       </div>
-      {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && (
+      {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && !inDoubt(word) && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
           {t("ear.lend")}
         </button>

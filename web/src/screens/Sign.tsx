@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang, StreetReading } from "../contract";
-import { LINE } from "../audio/endpoint";
+import { LINE, WORD } from "../audio/endpoint";
 import { readingOf, SIGNS, smaller, type SignSample } from "../ear/signs";
 import { useEar } from "../ear/useEar";
 import { useGame } from "../game/live";
@@ -272,9 +272,9 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
                 {ear.settled && (
                   <div className="word-card">
                     <div className="word-lines">
-                      {ear.word ? <WordLines word={ear.word} report={ear.answer.report} /> : <p>{t("lab.clear")}</p>}
+                      {ear.word ? <WordLines word={ear.word} report={ear.answer.report} dropped={ear.answer.dropped?.includes(ear.open) ?? false} /> : <p>{t("lab.clear")}</p>}
                     </div>
-                    <button type="button" className="ab-button" data-tone={ear.word?.verdict === "slip" ? "wrong" : "unsure"} disabled={ear.mic !== "off"} onClick={ear.playWord}>
+                    <button type="button" className="ab-button" data-tone={ear.word?.verdict === "slip" && !ear.asks ? "wrong" : "unsure"} disabled={ear.mic !== "off"} onClick={ear.playWord}>
                       <Icon name="play" size={20} />
                       {t("lab.said")}
                     </button>
@@ -303,7 +303,7 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
                 </button>
               )}
             </span>
-            <TalkButton mic={ear.mic} onTap={() => void ear.tap(line.text, lang)} max={LINE.maxMs} label={t(ear.answer ? "lab.again" : "lab.tap")} />
+            <TalkButton mic={ear.mic} onTap={() => void ear.tap(line.text, lang)} max={ear.asks ? WORD.maxMs : LINE.maxMs} label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : t(ear.answer ? "lab.again" : "lab.tap")} />
             <span>
               {say.length > 1 && (
                 <button type="button" className="side" disabled={ear.mic !== "off"} onClick={() => (ear.clear(), setAt((at + 1) % say.length))}>

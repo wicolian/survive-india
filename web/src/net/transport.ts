@@ -8,6 +8,8 @@ export interface Transport {
   start(a: { city: string; scene?: string; ui: Lang }): Promise<TurnOut>;
   turn(a: { session: string; audio: Blob; line?: string }, signal?: AbortSignal): Promise<TurnOut>;
   drill(a: { session: string; word: string; audio: Blob }, signal?: AbortSignal): Promise<DrillOut>;
+  /** The player does not say the word of `ask` again. */
+  carryOn(a: { session: string }, signal?: AbortSignal): Promise<TurnOut>;
   /** What the whole ride used at Sarvam. */
   receipt(session: string): Promise<SarvamReceipt>;
   /** The player's own voice says a line or a word. */
@@ -20,7 +22,8 @@ export interface Transport {
   /** A phone call: `agent` picks up, then `call` from the last answer goes back with each line. */
   call(a: { agent: string; ui: Lang } | { call: string; audio: Blob; ui: Lang }, signal?: AbortSignal): Promise<CallOut>;
   review(a: { call: string; ui: Lang }): Promise<ReviewOut>;
-  ear(a: { audio: Blob; text: string; lang: Lang; ui: Lang }, signal?: AbortSignal): Promise<EarReport>;
+  /** `fixed`: a sample file of the page, so a kept answer will do. Never for the voice of a person. */
+  ear(a: { audio: Blob; text: string; lang: Lang; ui: Lang; fixed?: "yes" }, signal?: AbortSignal): Promise<EarReport>;
 }
 
 export type Failure = StreetError["error"] | "offline" | "late";

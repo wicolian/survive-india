@@ -29,8 +29,9 @@ export function Street() {
   const helped = watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
   const line = turn?.say[state.hint];
   const reviewing = mode === "review" && ear !== null;
-  const allGreen = reviewing && firstRed(ear.report.words) < 0;
   const word = ear?.report.words[ear.open];
+  // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
+  const allDone = reviewing && firstRed(ear.report.words) < 0 && (word?.verdict !== "unsure" || !!ear.dropped);
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -53,7 +54,7 @@ export function Street() {
             onOpen={game.openWord}
             ready={reviewing}
           />
-          {reviewing ? <WordCard ear={ear} who={who} /> : mode === "npc" && <p className="note unheard">{notHeard(ear.report)}</p>}
+          {reviewing ? <WordCard ear={ear} who={who} /> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>
       );
     if (line && mode !== "over")
@@ -120,7 +121,7 @@ export function Street() {
             {state.byFile && mode === "yours" && turn?.turn === 0 && !state.badFile && !state.quiet && (
               <p className="note">{t("file.how")}</p>
             )}
-            {allGreen ? (
+            {allDone ? (
               <button type="button" className="btn main wide" onClick={game.carryOn} autoFocus>
                 {t("street.carryOn")}
               </button>

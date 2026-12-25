@@ -141,6 +141,57 @@ describe("a turn", () => {
   });
 });
 
+// Alone, a right word said fast can sound like its neighbour. So one more try decides, and a guess blames nobody.
+describe("a word that only sounded wrong alone", () => {
+  const asked = async (o: Parameters<typeof ride>[1] = {}) => {
+    const r = await ride("ask,win", o);
+    r.game.talk();
+    const s = await r.until((s) => s.mode === "review");
+    return { ...r, asked: s, open: s.ear!.report.words[s.ear!.open]! };
+  };
+
+  it("is asked for, and is no slip yet", async () => {
+    const { asked: s, open } = await asked();
+    expect(open).toMatchObject({ meantRoman: "haLLi", heardRoman: "halli", proof: "alone" });
+    expect(s).toMatchObject({ prop: "lizard", slips: [] });
+  });
+
+  it("counts when the one more try is wrong too, and the player can still fix it", async () => {
+    const { game, until } = await asked({ query: "drill=slip,ok" });
+    game.talk();
+    const s = await until((s) => s.slips.length === 1 && s.mode === "review");
+    expect(s.ear?.report.words[s.ear.open]?.verdict).toBe("slip");
+    expect(s.prop).toBe("lizard");
+    game.talk();
+    expect((await until((s) => s.ear?.fixed.length === 1)).slips[0]?.fixed).toBe(true);
+  });
+
+  it.each([
+    ["it is right", { query: "drill=ok" }, "ok"],
+    ["nobody can tell again", { query: "drill=ask" }, "unsure"],
+    ["the ear is not sure", { query: "drill=unsure" }, "unsure"],
+    ["nobody spoke", { clips: [clip(), clip(false)] }, "unsure"],
+    ["the player carries on", null, "unsure"],
+  ])("is forgotten when %s, and the talk goes on without a third try", async (_, how, verdict) => {
+    const { game, until, open } = await asked(how ?? {});
+    const words: (string | undefined)[] = [];
+    const modes: string[] = [];
+    game.watch(() => {
+      const s = game.get();
+      modes.push(s.mode);
+      if (s.ear) words.push(s.ear.report.words.find((w) => w.meant === open.meant)?.verdict);
+    });
+    if (how) game.talk();
+    else game.carryOn();
+    const s = await until((s) => s.mode === "yours");
+    expect(words.at(-1)).toBe(verdict);
+    expect(modes.slice(modes.indexOf("npc"))).not.toContain("review");
+    expect(s).toMatchObject({ prop: null, slips: [], ear: null });
+    game.talk();
+    expect((await until((s) => s.screen === "receipt")).slips).toEqual([]);
+  });
+});
+
 describe("a computer with no microphone", () => {
   it("plays the whole ride with a recording in the place of the voice", async () => {
     const { game, until, turn } = await ride("win", { record: () => Promise.reject(new MicError("nomic")) });

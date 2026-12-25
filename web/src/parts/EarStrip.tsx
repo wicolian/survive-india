@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { EarReport, EarWord } from "../contract";
+import { inDoubt } from "../ear/doubt";
 import { SETTLE } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
@@ -9,6 +10,7 @@ const MARK: Partial<Record<EarWord["verdict"], IconName>> = { ok: "check", slip:
 
 const says = (w: EarWord) => {
   const meant = w.meantRoman;
+  if (inDoubt(w)) return t("strip.ask", { meant, heard: w.heardRoman });
   if (w.verdict === "slip") {
     const meaning = w.slip?.heardMeaning;
     return meaning
@@ -29,7 +31,7 @@ interface Props {
 }
 
 /** The ear strip: the line you said, as painted tiles. A clear word is painted green. A red word turns over and shows
- *  what it sounded like. A word in doubt stays unpainted: no colour, no mark, no question. */
+ *  what it sounded like. A word in doubt stays unpainted: no colour, no mark. When it sounded like another word alone, it has a yellow edge. */
 export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
   let n = 0;
   const tiles = report.words.reduce((sum, w) => sum + Math.max(1, w.aksharas.length), 0);
@@ -40,8 +42,9 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
       data-many={report.words.filter((w) => w.verdict === "slip" || w.verdict === "missing").length > 1 || undefined}
       style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
       {report.words.map((w, i) => {
-        const turned = w.verdict === "slip";
-        const mark = MARK[w.verdict];
+        const asks = inDoubt(w);
+        const turned = w.verdict === "slip" && !asks;
+        const mark = asks ? undefined : MARK[w.verdict];
         const from = n;
         n += Math.max(1, w.aksharas.length);
         const face = (
@@ -52,7 +55,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
                   <span
                     key={j}
                     className="tile"
-                    data-off={!a.ok || undefined}
+                    data-off={(!a.ok && !asks) || undefined}
                     style={{ "--d": `${SETTLE.base + (from + j) * SETTLE.tile}ms` } as CSSProperties}
                   >
                     <b lang={htmlLang(report.lang)}>{a.text}</b>
@@ -78,7 +81,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
           </>
         );
         return (
-          <li key={i} className="word" data-verdict={w.verdict} data-fixed={fixed.includes(i) || undefined}>
+          <li key={i} className="word" data-verdict={asks ? "ask" : w.verdict} data-fixed={fixed.includes(i) || undefined}>
             {onOpen ? (
               <button type="button" className="word-button" disabled={!ready || w.verdict === "unsure"} aria-pressed={open === i} onClick={() => onOpen(i)}>
                 {face}

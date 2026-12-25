@@ -1,4 +1,5 @@
 import type { EarReport } from "../contract";
+import { inDoubt } from "../ear/doubt";
 import { addedTo, readingOf, readRight } from "../ear/reading";
 import { htmlLang, t } from "../i18n";
 
@@ -36,8 +37,8 @@ export function ReadBack({ report, open, onOpen }: { report: EarReport; open: nu
           ) : (
             <span key={i}>
               {extra(i)}
-              <button type="button" data-verdict={w.verdict} aria-pressed={open === i} onClick={() => onOpen(i)}>
-                {w.verdict === "slip" && w.heard ? (
+              <button type="button" data-verdict={inDoubt(w) ? "ask" : w.verdict} aria-pressed={open === i} onClick={() => onOpen(i)}>
+                {w.verdict === "slip" && w.heard && !inDoubt(w) ? (
                   <ruby>
                     {w.meant}
                     <rt>{w.heard}</rt>

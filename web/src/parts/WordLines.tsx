@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { EarReport, EarWord } from "../contract";
+import { inDoubt } from "../ear/doubt";
 import { plainFor } from "../ear/plain";
 import { htmlLang, rich, t } from "../i18n";
 
@@ -11,6 +12,8 @@ interface Props {
   fixed?: boolean;
   /** Tries on this word. After two the advice changes. */
   tries?: number;
+  /** One more try told nothing either. The word does not count. */
+  dropped?: boolean;
 }
 
 /** The proof for one slip, in three short lines: what was meant, what a normal ear wrote, what the street heard. A normal
@@ -18,6 +21,7 @@ interface Props {
 export function Proof({ word, report }: Pick<Props, "word" | "report">) {
   const lang = htmlLang(report.lang);
   const plain = plainFor(report, word);
+  const asks = inDoubt(word);
   const row = (label: string, roman: string | undefined, text: string, meaning: string | undefined, tone: string) => (
     <div data-tone={tone}>
       <dt>{label}</dt>
@@ -30,14 +34,14 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
   return (
     <dl className="proof">
       {row(t("proof.meant"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
-      {plain && row(t("proof.plain"), plain.roman, plain.text, plain.repaired ? t("proof.repaired") : undefined, "plain")}
-      {row(t("proof.street"), word.heardRoman, word.heard, word.slip?.heardMeaning, "wrong")}
+      {plain && row(t("proof.plain"), plain.roman, plain.text, plain.repaired && !asks ? t("proof.repaired") : undefined, "plain")}
+      {row(t(asks ? "proof.alone" : "proof.street"), word.heardRoman, word.heard, word.slip?.heardMeaning, asks ? "unsure" : "wrong")}
     </dl>
   );
 }
 
 /** One word and what to do about it. A word in doubt gets no blame. */
-export function WordLines({ word, report, fixed = false, tries = 0 }: Props) {
+export function WordLines({ word, report, fixed = false, tries = 0, dropped = false }: Props) {
   const { lang } = report;
   const say = (roman: string, text: string, tone: "wrong" | "right" | "unsure"): ReactNode => (
     <strong className={tone}>
@@ -45,6 +49,19 @@ export function WordLines({ word, report, fixed = false, tries = 0 }: Props) {
     </strong>
   );
   const meant = say(word.meantRoman, word.meant, word.verdict === "unsure" ? "unsure" : "right");
+  if (inDoubt(word)) {
+    const heard = { heard: word.heardRoman, meaning: word.slip?.heardMeaning ?? "", meant: word.meantRoman };
+    return (
+      <>
+        <p className="ask">{t(heard.meaning ? "ask.line" : "ask.bare", heard)}</p>
+        <Proof word={word} report={report} />
+        <details className="why">
+          <summary>{t("ask.why")}</summary>
+          <p>{t("ask.because")}</p>
+        </details>
+      </>
+    );
+  }
   if (word.verdict === "slip") {
     const tip = word.slip?.tip;
     return (
@@ -61,6 +78,7 @@ export function WordLines({ word, report, fixed = false, tries = 0 }: Props) {
         <p className="tip">{t("ear.missingTip")}</p>
       </>
     );
+  if (dropped) return <p>{t("ask.dropped")}</p>;
   if (word.verdict === "unsure")
     return (
       <>

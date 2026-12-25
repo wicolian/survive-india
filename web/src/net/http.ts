@@ -83,6 +83,12 @@ export function httpTransport(base = ""): Transport {
       }),
     turn: (a, signal) => json<TurnOut>("/api/turn", form(a), signal),
     drill: (a, signal) => json<DrillOut>("/api/drill", form(a), signal),
+    carryOn: (a, signal) =>
+      json<TurnOut>(
+        "/api/carry-on",
+        { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) },
+        signal,
+      ),
     receipt: (session) => json<SarvamReceipt>(`/api/receipt?session=${session}`),
     voice: async (a) => (await call("/api/voice", form({ ...a, consent: "yes" }))).blob(),
     async street({ photo, lang, player }, signal, onPart) {

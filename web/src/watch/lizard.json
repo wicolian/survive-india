@@ -1,0 +1,1258 @@
+{
+ "made": "2026-12-25",
+ "ui": "en-IN",
+ "start": {
+  "session": "tape",
+  "turn": 0,
+  "scene": {
+   "id": "bengaluru-auto",
+   "city": "bengaluru",
+   "lang": "kn-IN",
+   "title": "The auto to Majestic",
+   "place": "Outside the metro, Jayanagar",
+   "goal": "Get to Majestic for a fair fare.",
+   "npc": {
+    "id": "manju",
+    "name": "Manju",
+    "role": "auto driver"
+   }
+  },
+  "npc": {
+   "id": "npc",
+   "text": "ಬನ್ನಿ! ಆಟೋ ಖಾಲಿ ಇದೆ, ರಸ್ತೆ ಮಾತ್ರ ಖಾಲಿ ಇಲ್ಲ",
+   "roman": "banni! aaToo khaali ide, raste maatra khaali illa",
+   "meaning": "Come! The auto is empty. Only the road is not",
+   "audio": "/watch/092b147e2f.mp3"
+  },
+  "say": [
+   {
+    "id": "greet-1",
+    "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ",
+    "roman": "namaskaara aNNa",
+    "meaning": "Hello, brother"
+   },
+   {
+    "id": "greet-2",
+    "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ, ಊಟ ಆಯ್ತಾ?",
+    "roman": "namaskaara aNNa, uuTa aaytaa?",
+    "meaning": "Hello brother, have you eaten?"
+   },
+   {
+    "id": "greet-3",
+    "text": "ಅಣ್ಣ, ಹೇಗಿದ್ದೀರಾ? ಎಲ್ಲಾ ಆರಾಮಾ?",
+    "roman": "aNNa, heegiddiiraa? ellaa aaraamaa?",
+    "meaning": "How are you, brother? All good?"
+   }
+  ],
+  "money": {
+   "asked": 0,
+   "fair": 170,
+   "outsider": 300
+  },
+  "local": 30,
+  "mood": "idle",
+  "turnsLeft": 30,
+  "stage": "talk"
+ },
+ "steps": [
+  {
+   "kind": "turn",
+   "line": "greet-1",
+   "clip": "/watch/0be659daf6.mp3",
+   "seconds": 1.04,
+   "out": {
+    "session": "tape",
+    "turn": 1,
+    "scene": {
+     "id": "bengaluru-auto",
+     "city": "bengaluru",
+     "lang": "kn-IN",
+     "title": "The auto to Majestic",
+     "place": "Outside the metro, Jayanagar",
+     "goal": "Get to Majestic for a fair fare.",
+     "npc": {
+      "id": "manju",
+      "name": "Manju",
+      "role": "auto driver"
+     }
+    },
+    "npc": {
+     "id": "npc",
+     "text": "ನಮಸ್ಕಾರ ಮಗಳೇ, ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು ಹೇಳ್ತೀರಾ?",
+     "roman": "namaskaara magaLee, ellige hoogbeeku heeLtiiraa?",
+     "meaning": "Hello daughter, where do you want to go?",
+     "audio": "/watch/fd0c9abcc8.mp3"
+    },
+    "say": [
+     {
+      "id": "want-1",
+      "text": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ?",
+      "roman": "mejesTikge bartiiraa?",
+      "meaning": "Will you come to Majestic?"
+     },
+     {
+      "id": "want-3",
+      "text": "ಒಂದು ಆಟೋ ಬೇಕು, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು",
+      "roman": "ondu aaToo beeku, mejesTikge hoogbeeku",
+      "meaning": "I want an auto, I need to go to Majestic"
+     },
+     {
+      "id": "want-5",
+      "text": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ",
+      "roman": "namma haLLi bas mejesTiknalli ide, beega hoogooNa",
+      "meaning": "The bus to my village is at Majestic, let us go quickly"
+     }
+    ],
+    "money": {
+     "asked": 0,
+     "fair": 170,
+     "outsider": 300
+    },
+    "local": 44,
+    "ear": {
+     "lang": "kn-IN",
+     "meant": "ನಮಸ್ಕಾರ ಅಣ್ಣ",
+     "heard": "ನಮಸ್ಕಾರ ಅಣ್ಣ.",
+     "score": 100,
+     "words": [
+      {
+       "meant": "ನಮಸ್ಕಾರ",
+       "meantRoman": "namaskaara",
+       "heard": "ನಮಸ್ಕಾರ",
+       "heardRoman": "namaskaara",
+       "verdict": "ok",
+       "start": 0.062,
+       "end": 0.594,
+       "aksharas": [
+        {
+         "text": "ನ",
+         "roman": "na",
+         "ok": true
+        },
+        {
+         "text": "ಮ",
+         "roman": "ma",
+         "ok": true
+        },
+        {
+         "text": "ಸ್ಕಾ",
+         "roman": "skaa",
+         "ok": true
+        },
+        {
+         "text": "ರ",
+         "roman": "ra",
+         "ok": true
+        }
+       ],
+       "plain": "ನಮಸ್ಕಾರ",
+       "plainRoman": "namaskaara"
+      },
+      {
+       "meant": "ಅಣ್ಣ",
+       "meantRoman": "aNNa",
+       "heard": "ಅಣ್ಣ",
+       "heardRoman": "aNNa",
+       "verdict": "ok",
+       "start": 0.594,
+       "end": 0.952,
+       "aksharas": [
+        {
+         "text": "ಅ",
+         "roman": "a",
+         "ok": true
+        },
+        {
+         "text": "ಣ್ಣ",
+         "roman": "NNa",
+         "ok": true
+        }
+       ],
+       "plain": "ಅಣ್ಣ",
+       "plainRoman": "aNNa"
+      }
+     ],
+     "reading": {
+      "correct": 2,
+      "inDoubt": [],
+      "skipped": [],
+      "changed": [],
+      "added": [],
+      "seconds": 0.89000005,
+      "correctPerMinute": 135
+     },
+     "plain": "ನಮಸ್ಕಾರ ಅಣ್ಣ.",
+     "plainRoman": "namaskaara aNNa.",
+     "lost": 0,
+     "ms": 458
+    },
+    "mood": "happy",
+    "turnsLeft": 29,
+    "stage": "talk",
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 5,
+       "seconds": 7,
+       "rupees": 0.0572
+      },
+      {
+       "product": "Sarvam 105B",
+       "calls": 1,
+       "tokens": 350,
+       "rupees": 0.0042
+      }
+     ],
+     "rupees": 0.0613,
+     "ms": 477
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "line": "want-5",
+   "clip": "/watch/7d9dd0a4d6.mp3",
+   "seconds": 3.36,
+   "out": {
+    "session": "tape",
+    "turn": 2,
+    "scene": {
+     "id": "bengaluru-auto",
+     "city": "bengaluru",
+     "lang": "kn-IN",
+     "title": "The auto to Majestic",
+     "place": "Outside the metro, Jayanagar",
+     "goal": "Get to Majestic for a fair fare.",
+     "npc": {
+      "id": "manju",
+      "name": "Manju",
+      "role": "auto driver"
+     }
+    },
+    "npc": {
+     "id": "npc",
+     "text": "ಹಲ್ಲಿನಾ?! ನನ್ನ ಆಟೋದಲ್ಲಿ ಹಲ್ಲಿಗೆ ಸೀಟ್ ಇಲ್ಲ!",
+     "roman": "hallinaa?! nanna aaToodalli hallige siiT illa!",
+     "meaning": "A lizard?! There is no seat for a lizard in my auto!",
+     "audio": "/watch/6d693d4a2f.mp3"
+    },
+    "say": [
+     {
+      "id": "want-1",
+      "text": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ?",
+      "roman": "mejesTikge bartiiraa?",
+      "meaning": "Will you come to Majestic?"
+     },
+     {
+      "id": "want-2",
+      "text": "ಅಣ್ಣ, ನಾನು ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು",
+      "roman": "aNNa, naanu mejesTikge hoogbeeku",
+      "meaning": "Brother, I need to go to Majestic"
+     },
+     {
+      "id": "want-4",
+      "text": "ಇಲ್ಲಿ ಬನ್ನಿ ಅಣ್ಣ, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಎಷ್ಟು ಆಗುತ್ತೆ?",
+      "roman": "illi banni aNNa, mejesTikge eShTu aagutte?",
+      "meaning": "Come here, brother. How much is it to Majestic?"
+     }
+    ],
+    "money": {
+     "asked": 0,
+     "fair": 170,
+     "outsider": 300
+    },
+    "local": 58,
+    "ear": {
+     "lang": "kn-IN",
+     "meant": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ",
+     "heard": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ.",
+     "score": 94,
+     "words": [
+      {
+       "meant": "ನಮ್ಮ",
+       "meantRoman": "namma",
+       "heard": "ನಮ್ಮ",
+       "heardRoman": "namma",
+       "verdict": "ok",
+       "start": 0.015,
+       "end": 0.314,
+       "aksharas": [
+        {
+         "text": "ನ",
+         "roman": "na",
+         "ok": true
+        },
+        {
+         "text": "ಮ್ಮ",
+         "roman": "mma",
+         "ok": true
+        }
+       ],
+       "plain": "ನಮ್ಮ",
+       "plainRoman": "namma"
+      },
+      {
+       "meant": "ಹಳ್ಳಿ",
+       "meantRoman": "haLLi",
+       "heard": "ಹಲ್ಲಿ",
+       "heardRoman": "halli",
+       "verdict": "slip",
+       "start": 0.314,
+       "end": 0.796,
+       "slip": {
+        "kind": "retroflex",
+        "at": [
+         1
+        ],
+        "meantMeaning": "village",
+        "heardMeaning": "lizard",
+        "tip": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth."
+       },
+       "aksharas": [
+        {
+         "text": "ಹ",
+         "roman": "ha",
+         "ok": true
+        },
+        {
+         "text": "ಳ್ಳಿ",
+         "roman": "LLi",
+         "ok": false
+        }
+       ],
+       "audio": "/watch/6419e4ea77.mp3",
+       "plain": "ಹಳ್ಳಿ",
+       "plainRoman": "haLLi"
+      },
+      {
+       "meant": "ಬಸ್",
+       "meantRoman": "bas",
+       "heard": "ಬಸ್",
+       "heardRoman": "bas",
+       "verdict": "ok",
+       "start": 0.796,
+       "end": 1.099,
+       "aksharas": [
+        {
+         "text": "ಬ",
+         "roman": "ba",
+         "ok": true
+        },
+        {
+         "text": "ಸ್",
+         "roman": "s",
+         "ok": true
+        }
+       ],
+       "plain": "ಬಸ್",
+       "plainRoman": "bas"
+      },
+      {
+       "meant": "ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ",
+       "meantRoman": "mejesTiknalli",
+       "heard": "ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ",
+       "heardRoman": "mejesTiknalli",
+       "verdict": "ok",
+       "start": 1.099,
+       "end": 1.895,
+       "aksharas": [
+        {
+         "text": "ಮೆ",
+         "roman": "me",
+         "ok": true
+        },
+        {
+         "text": "ಜೆ",
+         "roman": "je",
+         "ok": true
+        },
+        {
+         "text": "ಸ್ಟಿ",
+         "roman": "sTi",
+         "ok": true
+        },
+        {
+         "text": "ಕ್‌",
+         "roman": "k",
+         "ok": true
+        },
+        {
+         "text": "ನ",
+         "roman": "na",
+         "ok": true
+        },
+        {
+         "text": "ಲ್ಲಿ",
+         "roman": "lli",
+         "ok": true
+        }
+       ],
+       "plain": "ಮೆಜೆಸ್ಟಿಕ್ನಲ್ಲಿ",
+       "plainRoman": "mejesTiknalli"
+      },
+      {
+       "meant": "ಇದೆ",
+       "meantRoman": "ide",
+       "heard": "ಇದೆ",
+       "heardRoman": "ide",
+       "verdict": "ok",
+       "start": 1.895,
+       "end": 2.23,
+       "aksharas": [
+        {
+         "text": "ಇ",
+         "roman": "i",
+         "ok": true
+        },
+        {
+         "text": "ದೆ",
+         "roman": "de",
+         "ok": true
+        }
+       ],
+       "plain": "ಇದೆ",
+       "plainRoman": "ide"
+      },
+      {
+       "meant": "ಬೇಗ",
+       "meantRoman": "beega",
+       "heard": "ಬೇಗ",
+       "heardRoman": "beega",
+       "verdict": "ok",
+       "start": 2.4,
+       "end": 2.749,
+       "aksharas": [
+        {
+         "text": "ಬೇ",
+         "roman": "bee",
+         "ok": true
+        },
+        {
+         "text": "ಗ",
+         "roman": "ga",
+         "ok": true
+        }
+       ],
+       "plain": "ಬೇಗ",
+       "plainRoman": "beega"
+      },
+      {
+       "meant": "ಹೋಗೋಣ",
+       "meantRoman": "hoogooNa",
+       "heard": "ಹೋಗೋಣ",
+       "heardRoman": "hoogooNa",
+       "verdict": "ok",
+       "start": 2.749,
+       "end": 3.239,
+       "aksharas": [
+        {
+         "text": "ಹೋ",
+         "roman": "hoo",
+         "ok": true
+        },
+        {
+         "text": "ಗೋ",
+         "roman": "goo",
+         "ok": true
+        },
+        {
+         "text": "ಣ",
+         "roman": "Na",
+         "ok": true
+        }
+       ],
+       "plain": "ಹೋಗೋಣ",
+       "plainRoman": "hoogooNa"
+      }
+     ],
+     "reading": {
+      "correct": 6,
+      "inDoubt": [],
+      "skipped": [],
+      "changed": [
+       1
+      ],
+      "added": [],
+      "seconds": 3.224,
+      "correctPerMinute": 112
+     },
+     "plain": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ.",
+     "plainRoman": "namma haLLi bas mejesTiknalli ide, beega hoogooNa.",
+     "lost": 0,
+     "ms": 592
+    },
+    "misheard": {
+     "word": "ಹಲ್ಲಿ",
+     "meaning": "lizard",
+     "prop": "lizard"
+    },
+    "mood": "confused",
+    "turnsLeft": 28,
+    "stage": "talk",
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 9,
+       "seconds": 18,
+       "rupees": 0.147
+      }
+     ],
+     "rupees": 0.147,
+     "ms": 608
+    }
+   }
+  },
+  {
+   "kind": "drill",
+   "clip": "/watch/3b80b97376.mp3",
+   "seconds": 0.8,
+   "out": {
+    "meant": "ಹಳ್ಳಿ",
+    "meantRoman": "haLLi",
+    "heard": "ಹಳ್ಳಿ",
+    "heardRoman": "haLLi",
+    "verdict": "ok",
+    "start": 0.013,
+    "end": 0.565,
+    "aksharas": [
+     {
+      "text": "ಹ",
+      "roman": "ha",
+      "ok": true
+     },
+     {
+      "text": "ಳ್ಳಿ",
+      "roman": "LLi",
+      "ok": true
+     }
+    ],
+    "plain": "ಹಳ್ಳಿ",
+    "plainRoman": "haLLi",
+    "money": {
+     "asked": 0,
+     "fair": 170,
+     "outsider": 300
+    },
+    "local": 62,
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 2,
+       "seconds": 3,
+       "rupees": 0.0245
+      }
+     ],
+     "rupees": 0.0245,
+     "ms": 253
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "line": "want-1",
+   "clip": "/watch/6cb88069de.mp3",
+   "seconds": 1.28,
+   "out": {
+    "session": "tape",
+    "turn": 3,
+    "scene": {
+     "id": "bengaluru-auto",
+     "city": "bengaluru",
+     "lang": "kn-IN",
+     "title": "The auto to Majestic",
+     "place": "Outside the metro, Jayanagar",
+     "goal": "Get to Majestic for a fair fare.",
+     "npc": {
+      "id": "manju",
+      "name": "Manju",
+      "role": "auto driver"
+     }
+    },
+    "npc": {
+     "id": "npc",
+     "text": "ಮೆಜೆಸ್ಟಿಕ್ಗೆ ಹೋಗೋಣ, ಟ್ರಾಫಿಕ್ ಜಾಮ್ ಇದೆ, ಬಾಡಿಗೆ ಇನ್ನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ.",
+     "roman": "mejesTikge hoogooNa, Traaphik jaam ide, baaDige innuuru ruupaayi aagutte.",
+     "meaning": "Let's go to Majestic, there is a traffic jam, the fare will be 200 rupees.",
+     "audio": "/watch/7da7f19af2.mp3"
+    },
+    "say": [
+     {
+      "id": "offer-4",
+      "text": "ಹಾಲು ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ, ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ",
+      "roman": "haalu tarakaariguu duDDu beeku aNNa, nuura aivattu ruupaayi maaDkoLLi",
+      "meaning": "I need money for milk and vegetables too, brother. Make it 150 rupees"
+     },
+     {
+      "id": "yes-1",
+      "text": "ಸರಿ, ಹೋಗೋಣ",
+      "roman": "sari, hoogooNa",
+      "meaning": "Okay, let us go"
+     },
+     {
+      "id": "no-2",
+      "text": "ಅಯ್ಯೋ, ಅಷ್ಟೊಂದು ಆಗಲ್ಲ ಅಣ್ಣ",
+      "roman": "ayyoo, aShTondu aagalla aNNa",
+      "meaning": "Oh no, I cannot pay that much, brother"
+     }
+    ],
+    "money": {
+     "asked": 200,
+     "fair": 170,
+     "outsider": 300
+    },
+    "local": 76,
+    "ear": {
+     "lang": "kn-IN",
+     "meant": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ?",
+     "heard": "ಮೆಜೆಸ್ಟಿಕ್ಗೆ ಬರ್ತೀರಾ?",
+     "score": 100,
+     "words": [
+      {
+       "meant": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ",
+       "meantRoman": "mejesTikge",
+       "heard": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ",
+       "heardRoman": "mejesTikge",
+       "verdict": "ok",
+       "start": 0.014,
+       "end": 0.597,
+       "aksharas": [
+        {
+         "text": "ಮೆ",
+         "roman": "me",
+         "ok": true
+        },
+        {
+         "text": "ಜೆ",
+         "roman": "je",
+         "ok": true
+        },
+        {
+         "text": "ಸ್ಟಿ",
+         "roman": "sTi",
+         "ok": true
+        },
+        {
+         "text": "ಕ್‌",
+         "roman": "k",
+         "ok": true
+        },
+        {
+         "text": "ಗೆ",
+         "roman": "ge",
+         "ok": true
+        }
+       ],
+       "plain": "ಮೆಜೆಸ್ಟಿಕ್ಗೆ",
+       "plainRoman": "mejesTikge"
+      },
+      {
+       "meant": "ಬರ್ತೀರಾ",
+       "meantRoman": "bartiiraa",
+       "heard": "ಬರ್ತೀರಾ",
+       "heardRoman": "bartiiraa",
+       "verdict": "ok",
+       "start": 0.607,
+       "end": 1.156,
+       "aksharas": [
+        {
+         "text": "ಬ",
+         "roman": "ba",
+         "ok": true
+        },
+        {
+         "text": "ರ್ತೀ",
+         "roman": "rtii",
+         "ok": true
+        },
+        {
+         "text": "ರಾ",
+         "roman": "raa",
+         "ok": true
+        }
+       ],
+       "plain": "ಬರ್ತೀರಾ",
+       "plainRoman": "bartiiraa"
+      }
+     ],
+     "reading": {
+      "correct": 2,
+      "inDoubt": [],
+      "skipped": [],
+      "changed": [],
+      "added": [],
+      "seconds": 1.142,
+      "correctPerMinute": 105
+     },
+     "plain": "ಮೆಜೆಸ್ಟಿಕ್ಗೆ ಬರ್ತೀರಾ?",
+     "plainRoman": "mejesTikge bartiiraa?",
+     "lost": 0,
+     "ms": 457
+    },
+    "mood": "idle",
+    "turnsLeft": 27,
+    "stage": "talk",
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 2,
+       "seconds": 4,
+       "rupees": 0.0327
+      },
+      {
+       "product": "Sarvam 105B",
+       "calls": 1,
+       "tokens": 391,
+       "rupees": 0.0048
+      }
+     ],
+     "rupees": 0.0375,
+     "ms": 471
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "line": "offer-4",
+   "clip": "/watch/d398754159.mp3",
+   "seconds": 3.92,
+   "out": {
+    "session": "tape",
+    "turn": 4,
+    "scene": {
+     "id": "bengaluru-auto",
+     "city": "bengaluru",
+     "lang": "kn-IN",
+     "title": "The auto to Majestic",
+     "place": "Outside the metro, Jayanagar",
+     "goal": "Get to Majestic for a fair fare.",
+     "npc": {
+      "id": "manju",
+      "name": "Manju",
+      "role": "auto driver"
+     }
+    },
+    "npc": {
+     "id": "npc",
+     "text": "ಹಾಲಿಗೆ, ತರಕಾರಿಗೆ ದುಡ್ಡು ಬೇಕಿತ್ತಾ? ಸರಿ, ನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ ಆಗುತ್ತೆ.",
+     "roman": "haalige, tarakaarige duDDu beekittaa? sari, nuura embattu ruupaayi aagutte.",
+     "meaning": "Milk and vegetables need money too? Alright, it will be 180 rupees.",
+     "audio": "/watch/626b84b436.mp3"
+    },
+    "say": [
+     {
+      "id": "offer-1",
+      "text": "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+      "roman": "nuura aravattu ruupaayi koDtiini",
+      "meaning": "I will give 160 rupees"
+     },
+     {
+      "id": "yes-2",
+      "text": "ಆಯ್ತು ಅಣ್ಣ, ಬೇಗ ಹೋಗೋಣ",
+      "roman": "aaytu aNNa, beega hoogooNa",
+      "meaning": "Done, brother. Let us go quickly"
+     },
+     {
+      "id": "leave-1",
+      "text": "ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ",
+      "roman": "beere aaToo nooDtiini",
+      "meaning": "I will look for another auto"
+     }
+    ],
+    "money": {
+     "asked": 180,
+     "fair": 170,
+     "outsider": 300
+    },
+    "local": 90,
+    "ear": {
+     "lang": "kn-IN",
+     "meant": "ಹಾಲು ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ, ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ",
+     "heard": "ಹಾಲು, ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ. 150 ರೂಪಾಯಿ ಮಾಡಿಕೊಳ್ಳಿ.",
+     "score": 100,
+     "words": [
+      {
+       "meant": "ಹಾಲು",
+       "meantRoman": "haalu",
+       "heard": "ಹಾಲು",
+       "heardRoman": "haalu",
+       "verdict": "ok",
+       "start": 0.062,
+       "end": 0.505,
+       "aksharas": [
+        {
+         "text": "ಹಾ",
+         "roman": "haa",
+         "ok": true
+        },
+        {
+         "text": "ಲು",
+         "roman": "lu",
+         "ok": true
+        }
+       ],
+       "plain": "ಹಾಲು",
+       "plainRoman": "haalu"
+      },
+      {
+       "meant": "ತರಕಾರಿಗೂ",
+       "meantRoman": "tarakaariguu",
+       "heard": "ತರಕಾರಿಗೂ",
+       "heardRoman": "tarakaariguu",
+       "verdict": "ok",
+       "start": 0.671,
+       "end": 1.308,
+       "aksharas": [
+        {
+         "text": "ತ",
+         "roman": "ta",
+         "ok": true
+        },
+        {
+         "text": "ರ",
+         "roman": "ra",
+         "ok": true
+        },
+        {
+         "text": "ಕಾ",
+         "roman": "kaa",
+         "ok": true
+        },
+        {
+         "text": "ರಿ",
+         "roman": "ri",
+         "ok": true
+        },
+        {
+         "text": "ಗೂ",
+         "roman": "guu",
+         "ok": true
+        }
+       ],
+       "plain": "ತರಕಾರಿಗೂ",
+       "plainRoman": "tarakaariguu"
+      },
+      {
+       "meant": "ದುಡ್ಡು",
+       "meantRoman": "duDDu",
+       "heard": "ದುಡ್ಡು",
+       "heardRoman": "duDDu",
+       "verdict": "ok",
+       "start": 1.308,
+       "end": 1.531,
+       "aksharas": [
+        {
+         "text": "ದು",
+         "roman": "du",
+         "ok": true
+        },
+        {
+         "text": "ಡ್ಡು",
+         "roman": "DDu",
+         "ok": true
+        }
+       ],
+       "plain": "ದುಡ್ಡು",
+       "plainRoman": "duDDu"
+      },
+      {
+       "meant": "ಬೇಕು",
+       "meantRoman": "beeku",
+       "heard": "ಬೇಕು",
+       "heardRoman": "beeku",
+       "verdict": "ok",
+       "start": 1.54,
+       "end": 1.825,
+       "aksharas": [
+        {
+         "text": "ಬೇ",
+         "roman": "bee",
+         "ok": true
+        },
+        {
+         "text": "ಕು",
+         "roman": "ku",
+         "ok": true
+        }
+       ],
+       "plain": "ಬೇಕು",
+       "plainRoman": "beeku"
+      },
+      {
+       "meant": "ಅಣ್ಣ",
+       "meantRoman": "aNNa",
+       "heard": "ಅಣ್ಣ",
+       "heardRoman": "aNNa",
+       "verdict": "ok",
+       "start": 1.831,
+       "end": 2.185,
+       "aksharas": [
+        {
+         "text": "ಅ",
+         "roman": "a",
+         "ok": true
+        },
+        {
+         "text": "ಣ್ಣ",
+         "roman": "NNa",
+         "ok": true
+        }
+       ],
+       "plain": "ಅಣ್ಣ",
+       "plainRoman": "aNNa"
+      },
+      {
+       "meant": "ನೂರ",
+       "meantRoman": "nuura",
+       "heard": "ನೂರ",
+       "heardRoman": "nuura",
+       "verdict": "ok",
+       "start": 2.436,
+       "end": 2.6704001,
+       "aksharas": [
+        {
+         "text": "ನೂ",
+         "roman": "nuu",
+         "ok": true
+        },
+        {
+         "text": "ರ",
+         "roman": "ra",
+         "ok": true
+        }
+       ],
+       "plain": "150",
+       "plainRoman": "150"
+      },
+      {
+       "meant": "ಐವತ್ತು",
+       "meantRoman": "aivattu",
+       "heard": "ಐವತ್ತು",
+       "heardRoman": "aivattu",
+       "verdict": "ok",
+       "start": 2.6704001,
+       "end": 3.022,
+       "aksharas": [
+        {
+         "text": "ಐ",
+         "roman": "ai",
+         "ok": true
+        },
+        {
+         "text": "ವ",
+         "roman": "va",
+         "ok": true
+        },
+        {
+         "text": "ತ್ತು",
+         "roman": "ttu",
+         "ok": true
+        }
+       ],
+       "plain": "150",
+       "plainRoman": "150"
+      },
+      {
+       "meant": "ರೂಪಾಯಿ",
+       "meantRoman": "ruupaayi",
+       "heard": "ರೂಪಾಯಿ",
+       "heardRoman": "ruupaayi",
+       "verdict": "ok",
+       "start": 3.022,
+       "end": 3.288,
+       "aksharas": [
+        {
+         "text": "ರೂ",
+         "roman": "ruu",
+         "ok": true
+        },
+        {
+         "text": "ಪಾ",
+         "roman": "paa",
+         "ok": true
+        },
+        {
+         "text": "ಯಿ",
+         "roman": "yi",
+         "ok": true
+        }
+       ],
+       "plain": "ರೂಪಾಯಿ",
+       "plainRoman": "ruupaayi"
+      },
+      {
+       "meant": "ಮಾಡ್ಕೊಳ್ಳಿ",
+       "meantRoman": "maaDkoLLi",
+       "heard": "ಮಾಡ್ಕೊಳ್ಳಿ",
+       "heardRoman": "maaDkoLLi",
+       "verdict": "ok",
+       "start": 3.288,
+       "end": 3.878,
+       "aksharas": [
+        {
+         "text": "ಮಾ",
+         "roman": "maa",
+         "ok": true
+        },
+        {
+         "text": "ಡ್ಕೊ",
+         "roman": "Dko",
+         "ok": true
+        },
+        {
+         "text": "ಳ್ಳಿ",
+         "roman": "LLi",
+         "ok": true
+        }
+       ],
+       "plain": "ಮಾಡಿಕೊಳ್ಳಿ",
+       "plainRoman": "maaDikoLLi"
+      }
+     ],
+     "reading": {
+      "correct": 9,
+      "inDoubt": [],
+      "skipped": [],
+      "changed": [],
+      "added": [],
+      "seconds": 3.816,
+      "correctPerMinute": 142
+     },
+     "plain": "ಹಾಲು, ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ. 150 ರೂಪಾಯಿ ಮಾಡಿಕೊಳ್ಳಿ.",
+     "plainRoman": "haalu, tarakaariguu duDDu beeku aNNa. 150 ruupaayi maaDikoLLi.",
+     "lost": 0,
+     "ms": 672
+    },
+    "mood": "idle",
+    "turnsLeft": 26,
+    "stage": "talk",
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 11,
+       "seconds": 20,
+       "rupees": 0.1633
+      },
+      {
+       "product": "Sarvam 105B",
+       "calls": 1,
+       "tokens": 401,
+       "rupees": 0.0049
+      }
+     ],
+     "rupees": 0.1682,
+     "ms": 694
+    }
+   }
+  },
+  {
+   "kind": "turn",
+   "line": "offer-1",
+   "clip": "/watch/8d5b6ebea8.mp3",
+   "seconds": 1.76,
+   "out": {
+    "session": "tape",
+    "turn": 5,
+    "scene": {
+     "id": "bengaluru-auto",
+     "city": "bengaluru",
+     "lang": "kn-IN",
+     "title": "The auto to Majestic",
+     "place": "Outside the metro, Jayanagar",
+     "goal": "Get to Majestic for a fair fare.",
+     "npc": {
+      "id": "manju",
+      "name": "Manju",
+      "role": "auto driver"
+     }
+    },
+    "npc": {
+     "id": "npc",
+     "text": "ಸರಿ, ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ. ಸೀಟ್ ಸರಿ ಮಾಡ್ಕೊಳ್ಳಿ, ಟ್ರಾಫಿಕ್ ಜಾಸ್ತಿ ಇದೆ.",
+     "roman": "sari, nuura aravattu ruupaayi. siiT sari maaDkoLLi, Traaphik jaasti ide.",
+     "meaning": "Okay, 160 rupees. Adjust your seat, there is heavy traffic.",
+     "audio": "/watch/1c6b7deb59.mp3"
+    },
+    "say": [],
+    "money": {
+     "asked": 160,
+     "fair": 170,
+     "outsider": 300,
+     "paid": 160
+    },
+    "local": 100,
+    "ear": {
+     "lang": "kn-IN",
+     "meant": "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+     "heard": "160 ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ.",
+     "score": 100,
+     "words": [
+      {
+       "meant": "ನೂರ",
+       "meantRoman": "nuura",
+       "heard": "ನೂರ",
+       "heardRoman": "nuura",
+       "verdict": "ok",
+       "start": 0.062,
+       "end": 0.29633334,
+       "aksharas": [
+        {
+         "text": "ನೂ",
+         "roman": "nuu",
+         "ok": true
+        },
+        {
+         "text": "ರ",
+         "roman": "ra",
+         "ok": true
+        }
+       ],
+       "plain": "160",
+       "plainRoman": "160"
+      },
+      {
+       "meant": "ಅರವತ್ತು",
+       "meantRoman": "aravattu",
+       "heard": "ಅರವತ್ತು",
+       "heardRoman": "aravattu",
+       "verdict": "ok",
+       "start": 0.29633334,
+       "end": 0.765,
+       "aksharas": [
+        {
+         "text": "ಅ",
+         "roman": "a",
+         "ok": true
+        },
+        {
+         "text": "ರ",
+         "roman": "ra",
+         "ok": true
+        },
+        {
+         "text": "ವ",
+         "roman": "va",
+         "ok": true
+        },
+        {
+         "text": "ತ್ತು",
+         "roman": "ttu",
+         "ok": true
+        }
+       ],
+       "plain": "160",
+       "plainRoman": "160"
+      },
+      {
+       "meant": "ರೂಪಾಯಿ",
+       "meantRoman": "ruupaayi",
+       "heard": "ರೂಪಾಯಿ",
+       "heardRoman": "ruupaayi",
+       "verdict": "ok",
+       "start": 0.765,
+       "end": 1.11,
+       "aksharas": [
+        {
+         "text": "ರೂ",
+         "roman": "ruu",
+         "ok": true
+        },
+        {
+         "text": "ಪಾ",
+         "roman": "paa",
+         "ok": true
+        },
+        {
+         "text": "ಯಿ",
+         "roman": "yi",
+         "ok": true
+        }
+       ],
+       "plain": "ರೂಪಾಯಿ",
+       "plainRoman": "ruupaayi"
+      },
+      {
+       "meant": "ಕೊಡ್ತೀನಿ",
+       "meantRoman": "koDtiini",
+       "heard": "ಕೊಡ್ತೀನಿ",
+       "heardRoman": "koDtiini",
+       "verdict": "ok",
+       "start": 1.11,
+       "end": 1.679,
+       "aksharas": [
+        {
+         "text": "ಕೊ",
+         "roman": "ko",
+         "ok": true
+        },
+        {
+         "text": "ಡ್ತೀ",
+         "roman": "Dtii",
+         "ok": true
+        },
+        {
+         "text": "ನಿ",
+         "roman": "ni",
+         "ok": true
+        }
+       ],
+       "plain": "ಕೊಡ್ತೀನಿ",
+       "plainRoman": "koDtiini"
+      }
+     ],
+     "reading": {
+      "correct": 4,
+      "inDoubt": [],
+      "skipped": [],
+      "changed": [],
+      "added": [],
+      "seconds": 1.617,
+      "correctPerMinute": 148
+     },
+     "plain": "160 ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ.",
+     "plainRoman": "160 ruupaayi koDtiini.",
+     "lost": 0,
+     "ms": 482
+    },
+    "mood": "happy",
+    "turnsLeft": 0,
+    "stage": "won",
+    "receipt": {
+     "paid": 160,
+     "outsider": 300,
+     "fair": 170,
+     "fixed": [
+      {
+       "meant": "ಹಳ್ಳಿ",
+       "roman": "haLLi",
+       "kind": "retroflex"
+      }
+     ],
+     "turns": 5
+    },
+    "sarvam": {
+     "used": [
+      {
+       "product": "Saaras",
+       "calls": 3,
+       "seconds": 6,
+       "rupees": 0.049
+      },
+      {
+       "product": "Sarvam 105B",
+       "calls": 1,
+       "tokens": 386,
+       "rupees": 0.0047
+      }
+     ],
+     "rupees": 0.0537,
+     "ms": 512
+    }
+   }
+  }
+ ]
+}

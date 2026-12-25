@@ -12,6 +12,8 @@ export interface EndpointOptions {
 export type EndpointState = "waiting" | "talking" | "done" | "nothing";
 
 export const LINE: EndpointOptions = { silenceMs: 1300, patienceMs: 6000, maxMs: 10_000 };
+/** One word, not a line: a shorter wait at its end. */
+export const WORD: EndpointOptions = { silenceMs: 800, patienceMs: 5000, maxMs: 5000 };
 
 const MIN_LEVEL = 0.012; // a whisper close to the phone
 const OPEN_MS = 90; // a click or a knock is shorter than this

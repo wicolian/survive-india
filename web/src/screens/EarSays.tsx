@@ -20,13 +20,13 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
     <div className="word-card">
       {word ? (
         <div className="word-lines">
-          <WordLines word={word} report={answer.report} />
+          <WordLines word={word} report={answer.report} dropped={answer.dropped?.includes(ear.open) ?? false} />
         </div>
       ) : (
         !read && <p className="word-lines">{notHeard(answer.report) ?? t("lab.clear")}</p>
       )}
       {answer.clip && (word || !read) && (
-        <button type="button" className="ab-button" data-tone={word?.verdict === "slip" ? "wrong" : "unsure"} disabled={busy} onClick={playWord}>
+        <button type="button" className="ab-button" data-tone={word?.verdict === "slip" && !ear.asks ? "wrong" : "unsure"} disabled={busy} onClick={playWord}>
           <Icon name="play" size={20} />
           {t("lab.said")}
         </button>
