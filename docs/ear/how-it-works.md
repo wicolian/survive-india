@@ -51,7 +51,7 @@ All listens of one round run at the same time. Each piece gets 0.25 seconds of s
 
 ## 3. Compare sounds, not letters
 
-Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
+Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. So are two ways to store one letter: Unicode has য় whole and in parts, and speech-to-text writes both. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
 
 ## 4. Blame only when listens agree
 
