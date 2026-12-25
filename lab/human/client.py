@@ -26,6 +26,13 @@ class OutOfMoney(Exception):
     pass
 
 
+class NotCached(Exception):
+    pass
+
+
+cached_only = False  # True: never call, raise NotCached when an answer is not on disk
+
+
 def ledger():
     if not os.path.exists(LEDGER):
         return []
@@ -123,6 +130,8 @@ def listen(x, lang, mode="transcribe", keyterms=(), times=False, purpose=""):
     h = hashlib.sha256(json.dumps(key, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
     path = os.path.join(CACHE, "stt", h[:2], h + ".json")
     if not os.path.exists(path):
+        if cached_only:
+            raise NotCached(path)
         form = {"model": "saaras:v4", "mode": mode, "language_code": lang}
         if keyterms:
             form["keyterms"] = json.dumps(list(keyterms), ensure_ascii=False)

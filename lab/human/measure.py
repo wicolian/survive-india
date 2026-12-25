@@ -53,7 +53,9 @@ def main():
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=9999)
     ap.add_argument("--bare", action="store_true")
+    ap.add_argument("--cached", action="store_true", help="no calls: only the clips whose listens are all on disk")
     o = ap.parse_args()
+    client.cached_only = o.cached
     for lang in o.langs or corpora.CODES:
         code, t = corpora.CODES[lang], time.time()
         clips = sample.load(lang)[: o.first]
@@ -68,9 +70,9 @@ def main():
             for c, job in [(c, ex.submit(run, c)) for c in clips]:
                 try:
                     rows.append(job.result())
-                except (RuntimeError, client.OutOfMoney) as e:
+                except (RuntimeError, client.OutOfMoney, client.NotCached) as e:
                     lost.append(f"{c['id']}: {str(e)[:150]}")
-        out = os.path.join(HERE, "answers-bare" if o.bare else "answers", f"{code}.jsonl")
+        out = os.path.join(HERE, "cache/partial" if o.cached else "answers-bare" if o.bare else "answers", f"{code}.jsonl")
         client.write(out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode())
         print(lang, len(rows), "clips,", len(lost), "lost,", f"{time.time() - t:.0f} s,", f"{client.spent():.2f} rupees in all", *lost[:3], flush=True)
 
