@@ -249,7 +249,7 @@ impl Sounds {
 
     async fn serve(&self, req: Request) -> Answer {
         let f: SoundAsk = req.query().map_err(broken)?;
-        for _ in 0..100 {
+        for _ in 0..500 {
             if let Some(bytes) = self.stored(&f.hash).await? {
                 return mp3(bytes, KEEP);
             }
@@ -257,7 +257,7 @@ impl Sounds {
                 break;
             }
             // Somebody is making it: wait for their copy, do not pay twice.
-            Delay::from(Duration::from_millis(40)).await;
+            Delay::from(Duration::from_millis(8)).await;
         }
         let made = self.make(&f).await;
         self.making.borrow_mut().remove(&f.hash);
