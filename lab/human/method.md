@@ -22,6 +22,22 @@
 7. **Two lines with no text.** Two Hindi lines of the test are about sex and rape. The public list keeps their ids and leaves the text out; `sample.py` gets it from the set.
 8. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
+## How often we looked at the tests
+
+Each look at a test tells the builder of the ear a little about it. If we choose between builds by the test, it is not a clean test any more. So the rule is:
+a trial build of the ear gets a free count on the kept listens of the tests (`trial.py`) only to see cost and harm, never to choose between builds, and at most two
+counts for each language for each branch. The builder gets counts, and no word and no line.
+
+| Date | Build | What for | Languages | What it showed |
+|---|---|---|---|---|
+| 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
+| 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
+| 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1. This file was a trial of the branch and is not commit `f4c4aae`: the two answer differently for a few small words such as तो and दो, so these are not counts of that commit | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
+| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 157 planted slips, 29 end "not sure", 16 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | branch `ear-game-pairs`, trial file sha256 `fb0d8685d7009956`, count 1. The base of the branch, `cd80b630aa47b5bf`, was run again beside it, only to tell the old Hindi changes apart | Cost and harm of 552 known word pairs in place of 377 (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | No right word changes in any language. 3 of 20 planted Telugu slips go from "not sure" to caught. The new pairs touch 64 of these right words. No new listen is needed: the ear asks for the extra listen only when the two words are one small sound apart |
+| 26 Dec 2026 | `7819df9`, no new build | How much harm comes from letters that Unicode can store in two ways (`forms.py`) | All 10 | Bengali only: 5 of the 21 "not sure" words. With one form everywhere, 4 become right and 1 needs a new listen. Blamed words do not change |
+| 26 Dec 2026 | branch `ear-bengali`, trial file sha256 `ecefa988ee04eebf`, count 1 | Cost and harm of reading a Bengali letter the same in its two stored forms (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | Bengali only: 4 of 228 right words go from "not sure" to right, and 6 are open (4 were right, 2 were "not sure"). Then we bought the missing listens (3 were enough, `open_words.py`): the 4 stay right, the 2 stay "not sure". Final: 208 right, 17 "not sure". Blamed stays 2, asked stays 1, no change on 20 planted slips |
+
 ## Limits
 
 - These people read aloud in quiet places, and most are native speakers. Players are learners on a phone in a street. We have no number for them.

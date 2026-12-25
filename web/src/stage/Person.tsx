@@ -44,7 +44,14 @@ export function Person({ looks, only, long = true, phone }: { looks: Looks; only
             <path d="M0 0v20" stroke={skin} strokeWidth="9" strokeLinecap="round" />
             {phone && side === "near" && <rect x="-7" y="14" width="9" height="24" rx="2.500" fill="#120a12" transform="rotate(24 0 24)" />}
             <circle cy="24" r="6.500" fill={skin} />
-            {side === "near" && <path className="who-point" d="M1 27v11" stroke={skin} strokeWidth="4" strokeLinecap="round" />}
+            {/* The first finger, at the edge of the hand, with the thumb beside it and three fingers folded. In the middle it is another sign. */}
+            {side === "near" && (
+              <g className="who-point" fill="none" strokeLinecap="round">
+                <path d="M4.500 26v13" stroke={skin} strokeWidth="4.200" />
+                <path d="M5 21l6 4.500" stroke={skin} strokeWidth="4" />
+                <path d="M1.500 24v5M-1.800 24v5M-4.600 24.500v3" stroke="#0b070d" strokeOpacity="0.32" strokeWidth="1.100" />
+              </g>
+            )}
           </g></g>
         </g>
       </g>

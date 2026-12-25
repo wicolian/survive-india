@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Devanagari",
   "otherScripts": [],
-  "notes": ["The last vowel of a word is spoken. So मया and माया differ in the first vowel only, and दश and दशा in the last."],
+  "notes": ["The last vowel of a word is spoken. So मया and माया differ in the first vowel only, and दश and दशा in the last.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. Every last a is said. The visarga is written h, and ं is written m."],
   "pairs": [
     {"a": "अस्ति", "b": "अस्थि", "aMeaning": "is", "bMeaning": "bone", "kind": "aspiration", "aCarrier": "अत्र जलम् अस्ति", "bCarrier": "एतत् अस्थि", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
     {"a": "बहुः", "b": "बाहुः", "aMeaning": "much, many", "bMeaning": "arm", "kind": "length", "aCarrier": "बहुः कालः गतः", "bCarrier": "एषः मम बाहुः", "checked": "model", "sources": ["wiktionary"]},
@@ -23,16 +23,16 @@
     {"a": "वनम्", "b": "धनम्", "aMeaning": "forest", "bMeaning": "money", "kind": "other", "aCarrier": "एतत् वनम्", "bCarrier": "मम धनम् अस्ति", "checked": "model", "sources": ["wiktionary", "indowordnet"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "अस्य मूल्यं कियत्?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "diarbench"]},
-    {"id": "too_much", "text": "मूल्यम् अधिकम् अस्ति।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench", "wiktionary"]},
-    {"id": "stop_here", "text": "अत्र तिष्ठतु।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "wiktionary"]},
-    {"id": "where_is", "text": "शौचालयः कुत्र अस्ति?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot"]},
-    {"id": "thanks", "text": "धन्यवादः।", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "sorry", "text": "कृपया क्षम्यताम्।", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["omniglot"]},
-    {"id": "not_want", "text": "मास्तु।", "meaning": "No, let it be.", "line": "found", "checked": "model", "sources": ["diarbench"]},
-    {"id": "water", "text": "जलं ददातु।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
-    {"id": "help", "text": "साहाय्यम्!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["omniglot"]},
-    {"id": "not_understand", "text": "न अवगच्छामि।", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["omniglot"]}
+    {"id": "how_much", "text": "अस्य मूल्यं कियत्?", "roman": "asya muulyam kiyat?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "diarbench", "wiktionary"]},
+    {"id": "too_much", "text": "मूल्यम् अधिकम् अस्ति।", "roman": "muulyam adhikam asti.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench", "wiktionary"]},
+    {"id": "stop_here", "text": "अत्र तिष्ठतु।", "roman": "atra tishthatu.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "wiktionary"]},
+    {"id": "where_is", "text": "शौचालयः कुत्र अस्ति?", "roman": "shauchaalayah kutra asti?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot", "wiktionary"]},
+    {"id": "thanks", "text": "धन्यवादः।", "roman": "dhanyavaadah.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "sorry", "text": "कृपया क्षम्यताम्।", "roman": "kripayaa kshamyataam.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["omniglot", "wiktionary"]},
+    {"id": "not_want", "text": "मास्तु।", "roman": "maastu.", "meaning": "No, let it be.", "line": "found", "checked": "model", "sources": ["diarbench"]},
+    {"id": "water", "text": "जलं ददातु।", "roman": "jalam dadaatu.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "help", "text": "साहाय्यम्!", "roman": "saahaayyam!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_understand", "text": "न अवगच्छामि।", "roman": "na avagacchhaami.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["omniglot", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

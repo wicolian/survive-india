@@ -175,7 +175,9 @@
 }
 .sheet-body.centre { text-align: center; }
 .dock { flex: none; padding: 0.75rem 1.25rem calc(1rem + var(--safe-b)); }
+.dock[data-over] { visibility: hidden; }
 .stack { display: grid; gap: 0.25rem; }
+.stack.two { gap: 0.625rem; }
 .links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-top: 0.25rem; }
 .links .btn { padding-inline: 1rem; font-size: 1rem; line-height: 1.2; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
@@ -350,6 +352,7 @@
 .word[data-verdict="slip"] { --paint: var(--kumkum); }
 .word[data-verdict="ok"] .tile { background: var(--paint); color: var(--on-paint); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="ok"] .word-mark { color: var(--right); }
+.word[data-verdict="unsure"] .word-mark { color: var(--ink-2); }
 .word[data-verdict="slip"] .word-front .tile { background: var(--wrong-wash); color: var(--wrong); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="slip"] .word-front .tile[data-off], .word-back .tile { background: var(--kumkum); color: var(--jasmine); }
 .word[data-verdict="slip"] .word-mark { color: var(--wrong); }
@@ -478,6 +481,12 @@
 .fixed-words li { padding: 0.25rem 0.75rem; border-radius: var(--r-tile); color: var(--jasmine); background: var(--auto-green); }
 .fixed-words b { font-size: 1.1875rem; font-weight: 650; }
 
+/* The 3D picture ends at 64%. A lower sheet would leave an empty dark band under it. */
+@media (max-width: 59.98rem) and (min-height: 30.01rem) {
+  .stage[data-live="true"] ~ * .sheet.street { min-height: 34dvh; justify-content: flex-end; }
+  .stage[data-live="true"] ~ * .sheet.street[data-mode="boarding"] { justify-content: center; }
+}
+
 /* A wide window: the sheet stands beside the street like a car door, the street keeps the middle */
 @media (min-width: 60rem) {
   .stage, .stage:not([data-live="true"]), .stage canvas { height: 100%; }
@@ -526,6 +535,7 @@
   .dock { position: sticky; bottom: 0; padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
   .play h1 { font-size: 1.5rem; }
   .ab { grid-auto-flow: row; }
+  .controls { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .play .pair, .links { grid-template-columns: 1fr; gap: 0.25rem; }
   .top { flex-wrap: wrap; }
   .proof div, .proof:has([data-tone="unsure"]) div { grid-template-columns: minmax(0, 1fr); }

@@ -56,7 +56,7 @@ Measured on 25 December 2026 in Chrome on one weak laptop graphics chip (Intel U
 - Before the first picture the street times a few pictures and chooses a sharpness that the chip can hold. That is why the pixel size changes from run to run.
 - First picture: 1.1 to 3.1 seconds after the start on this chip, with the files already there.
 - Files: about 390 KB of script (gzip, three.js is most of it) and one sign font of 12 to 48 KB for each script. The 41 sounds are 784 KB together. They load only after the app turns the sound on.
-- City change: a bus drives past and the new city is there. In 24 changes in a row the bus took 0.86 to 1.13 seconds, after a wait of 0.15 to 0.5 seconds. No errors. The longest single frame was 233 ms, behind the bus.
+- City change: a bus drives past and the new city is there. In 24 changes in a row on 26 December (WebGL) the bus took 0.87 to 0.90 seconds, after a wait of 0.10 to 0.42 seconds. No errors. The longest single frame was 283 ms, behind the bus.
 
 - The angry close-up, with the three people who stop and look: 60 fps at both sizes, with WebGPU and with WebGL. 59 or 60 draw calls and about 313,000 triangles with WebGPU, 47 or 48 and about 265,000 with WebGL.
 - The first seconds: the whole app, with the processor made 4 times slower. The 3D street was there 6 seconds after the start. Before that the still picture moves: the longest time with no change on the screen was 0.32 seconds.

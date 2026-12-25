@@ -53,6 +53,7 @@ mod prices;
 mod rivals;
 mod roman;
 mod script;
+mod settings;
 mod sound;
 
 pub use api::*;

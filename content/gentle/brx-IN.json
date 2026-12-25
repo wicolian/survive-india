@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Devanagari",
   "otherScripts": ["Roman", "Bengali-Assamese"],
-  "notes": ["Bodo has tone, and the script does not show it. The ear does not judge it.", "The sources for sounds are in Roman or phonetic letters. The Devanagari spelling comes from the word list of IndoWordNet."],
+  "notes": ["Bodo has tone, and the script does not show it. The ear does not judge it.", "The sources for sounds are in Roman or phonetic letters. The Devanagari spelling comes from the word list of IndoWordNet.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. ओ is written w, as Bodo speakers write it in Roman (dwi, gwsa): it is an u with flat lips. The tone is not shown."],
   "pairs": [
     {"a": "दै", "b": "थै", "aMeaning": "water", "bMeaning": "blood", "kind": "voicing", "aCarrier": "बेयो दै", "bCarrier": "बेयो थै", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
     {"a": "मै", "b": "नै", "aMeaning": "deer", "bMeaning": "two", "kind": "nasal", "aCarrier": "बेयो मै", "bCarrier": "से नै थाम", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
@@ -20,16 +20,16 @@
     {"a": "खाव", "b": "खेव", "aMeaning": "to steal", "bMeaning": "to open", "kind": "vowel", "aCarrier": "दा खाव", "bCarrier": "दरजा खेव", "checked": "model", "sources": ["bodothesis", "indowordnet"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "बेसे बां?", "meaning": "How much?", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
-    {"id": "too_much", "text": "बे दाम गोसा थार।", "meaning": "This is too expensive.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
-    {"id": "stop_here", "text": "बेयाव थाद'।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
-    {"id": "where_is", "text": "फाइखाना बबेयाव?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
-    {"id": "thanks", "text": "साबायखर।", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["learnbodo"]},
-    {"id": "sorry", "text": "निमाहा हो।", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["indowordnet"]},
-    {"id": "not_want", "text": "आंनो नाङा।", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "diarbench"]},
-    {"id": "water", "text": "दै हो।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["indowordnet", "learnbodo"]},
-    {"id": "help", "text": "हेफाजाब हो!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["indowordnet"]},
-    {"id": "not_understand", "text": "आं बुजियाखै।", "meaning": "I do not understand.", "line": "built", "checked": "model", "sources": ["diarbench"]}
+    {"id": "how_much", "text": "बेसे बां?", "roman": "bese bang?", "meaning": "How much?", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
+    {"id": "too_much", "text": "बे दाम गोसा थार।", "roman": "be dam gwsa thar.", "meaning": "This is too expensive.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
+    {"id": "stop_here", "text": "बेयाव थाद'।", "roman": "beyao thado.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
+    {"id": "where_is", "text": "फाइखाना बबेयाव?", "roman": "phaikhana bobeyao?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
+    {"id": "thanks", "text": "साबायखर।", "roman": "sabaikhor.", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["learnbodo"]},
+    {"id": "sorry", "text": "निमाहा हो।", "roman": "nimaha hw.", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["indowordnet"]},
+    {"id": "not_want", "text": "आंनो नाङा।", "roman": "angnw nanga.", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "diarbench"]},
+    {"id": "water", "text": "दै हो।", "roman": "dwi hw.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["indowordnet", "learnbodo"]},
+    {"id": "help", "text": "हेफाजाब हो!", "roman": "hephajab hw!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["indowordnet"]},
+    {"id": "not_understand", "text": "आं बुजियाखै।", "roman": "ang bujiyakhwi.", "meaning": "I do not understand.", "line": "built", "checked": "model", "sources": ["diarbench"]}
   ],
   "sources": {
     "bodothesis": {"title": "Doctoral thesis on Bodo, chapter II, phonology. It writes the words in phonetic letters", "url": "http://14.139.213.3:8080/jspui/bitstream/123456789/87/9/9.%20Chapter-II.pdf", "licence": "read only, words cited"},

@@ -75,22 +75,22 @@ export async function paintCard(receipt: Receipt, scene: SceneInfo): Promise<Blo
     for (const s of sounds) {
       c.fillStyle = "#17693f";
       c.beginPath();
-      c.roundRect(x, 1020, wide, 160, 20);
+      c.roundRect(x, 1014, wide, 176, 20);
       c.fill();
       c.fillStyle = "#fdf8ec";
       fit(s.meant, 700, 66, wide - 30);
-      c.fillText(s.meant, x + wide / 2, 1100);
+      c.fillText(s.meant, x + wide / 2, 1088);
       fit(s.roman, 500, 38, wide - 30);
-      c.fillText(s.roman, x + wide / 2, 1154);
+      c.fillText(s.roman, x + wide / 2, 1168);
       x += wide + gap;
     }
   }
 
   c.fillStyle = "#22140c";
   type(700, 46);
-  c.fillText(t("app.name"), W / 2, 1268);
+  c.fillText(t("app.name"), W / 2, 1262);
   type(500, 36);
-  c.fillText(t("start.title"), W / 2, 1316);
+  c.fillText(t("start.title"), W / 2, 1312);
 
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("no image"))), "image/png"));
 }

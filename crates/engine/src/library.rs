@@ -1,6 +1,6 @@
 //! All content, read once.
 
-use crate::{pick, tone::Word, Manners, Numbers, Scene, Words, EN};
+use crate::{heard, pick, tone::Word, HeardLanguage, Manners, Numbers, Scene, Words, EN};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use strict_ear::{Lang, SlipKind};
@@ -70,6 +70,8 @@ pub struct Library {
     word_meanings: HashMap<String, Words>,
     /// `state` of each language in lab/human/languages.json. `None` without the file.
     proven: Option<HashMap<Lang, bool>>,
+    /// The languages that Sarvam hears and does not speak, by name.
+    pub heard: Vec<HeardLanguage>,
     tips: HashMap<String, Tips>,
     /// English meanings of the words that the content worker listed.
     meanings: HashMap<(Lang, String), String>,
@@ -80,7 +82,7 @@ pub struct Library {
 impl Library {
     /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
     pub fn built_in() -> Library {
-        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF)
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT)
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
@@ -166,6 +168,24 @@ impl Library {
             Some(Err(e)) => self.problems.push(format!("languages.json: {e}")),
             None => {}
         }
+        self
+    }
+
+    /// `content/gentle` and lab/languages/report.json. A language without a number stays out: nobody may see an answer of the
+    /// ear without how good the ear is there.
+    pub fn with_heard(mut self, files: Files, report: Option<&str>) -> Library {
+        let sets = heard::sets(report.unwrap_or("{}")).unwrap_or_else(|e| {
+            self.problems.push(format!("languages/report.json: {e}"));
+            vec![]
+        });
+        for (name, mut l) in parse::<HeardLanguage>("gentle", files, &mut self.problems) {
+            l.measured = heard::measured(&sets, &l.lang);
+            match l.measured.is_empty() {
+                true => self.problems.push(format!("gentle/{name}: nobody measured it")),
+                false => self.heard.push(l),
+            }
+        }
+        self.heard.sort_by(|a, b| a.name.cmp(&b.name));
         self
     }
 

@@ -31,7 +31,7 @@ pub use wish::Phrase;
 use strict_ear::Lang;
 
 /// The ear hears these, and Sarvam has no voice for them yet. So nobody on the street speaks them.
-pub const EAR_ONLY: [(&str, &str); 8] = [
+pub const EAR_ONLY: [(&str, &str); 12] = [
     ("ne-IN", "Nepali"),
     ("kok-IN", "Konkani"),
     ("mai-IN", "Maithili"),
@@ -40,6 +40,10 @@ pub const EAR_ONLY: [(&str, &str); 8] = [
     ("sa-IN", "Sanskrit"),
     ("as-IN", "Assamese"),
     ("sd-IN", "Sindhi"),
+    ("ur-IN", "Urdu"),
+    ("ks-IN", "Kashmiri"),
+    ("mni-IN", "Manipuri"),
+    ("sat-IN", "Santali"),
 ];
 
 pub fn ear_only(code: &str) -> bool {

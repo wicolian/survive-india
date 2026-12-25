@@ -28,6 +28,7 @@
 // v15 26 Dec  Phrase.meaning, and the meaning of the line that says sorry, are in the language of the app. No new field.
 // v16 26 Dec  The 12 languages that Sarvam hears and does not speak: GET /v1/phrases (HeardLanguage[]) and POST /v1/phrases
 //             (PhraseHeard). They show what was heard. They never say that a person was wrong.
+// v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -466,6 +467,11 @@ export interface HeardPhrase {
   /** The same ten in each language: "how_much", "too_much", "stop_here", "where_is", "thanks", and so on. */
   id: string;
   text: string;
+  /**
+   * How to say it, in the letters a to z, with as many words as `text`: "nowa reyak dam tinak?". A model drafted it, and no
+   * native speaker has checked it. An answer that a browser kept from before v17 has none.
+   */
+  roman?: string;
   /** In English. */
   meaning: string;
 }

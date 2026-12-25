@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Devanagari",
   "otherScripts": ["Arabic"],
-  "notes": ["Sindhi has two scripts. Saaras wrote Devanagari, also for people whose own text is in Arabic script. The files use Devanagari.", "The font must hold ॻ ॼ ॾ ॿ."],
+  "notes": ["Sindhi has two scripts. Saaras wrote Devanagari, also for people whose own text is in Arabic script. The files use Devanagari.", "The font must hold ॻ ॼ ॾ ॿ.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. Sindhi keeps a short last vowel in many words (madada, samujha, maafu), and some speakers hardly say it. ॾ is written d: it is said with the air drawn in."],
   "pairs": [
     {"a": "कनु", "b": "कमु", "aMeaning": "ear", "bMeaning": "work", "kind": "nasal", "aCarrier": "हीउ कनु आहे", "bCarrier": "हीउ कमु आहे", "checked": "model", "sources": ["wiktionary"]},
     {"a": "पनु", "b": "पनो", "aMeaning": "leaf", "bMeaning": "paper, page", "kind": "vowel", "aCarrier": "हीउ पनु आहे", "bCarrier": "हीउ पनो आहे", "checked": "model", "sources": ["wiktionary"]},
@@ -22,16 +22,16 @@
     {"a": "असी", "b": "असीं", "aMeaning": "eighty", "bMeaning": "we", "kind": "nasal", "aCarrier": "मूंखे असी खपनि", "bCarrier": "असीं हिते आहियूं", "checked": "model", "sources": ["wiktionary"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "हीउ केतिरे जो आहे?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "too_much", "text": "हीउ तमामु महांगो आहे।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "stop_here", "text": "हिते रोकियो।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
-    {"id": "where_is", "text": "टॉयलेट किथे आहे?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "tatoeba#4059414"]},
-    {"id": "thanks", "text": "महिरबानी।", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "sorry", "text": "माफ़ु कजो।", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
-    {"id": "not_want", "text": "मूंखे न खपे।", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "water", "text": "पाणी ॾियो।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "help", "text": "मदद कयो!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["wiktionary"]},
-    {"id": "not_understand", "text": "मूंखे समुझ में न आयो।", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["fleurs"]}
+    {"id": "how_much", "text": "हीउ केतिरे जो आहे?", "roman": "hiiu ketire jo aahe?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "too_much", "text": "हीउ तमामु महांगो आहे।", "roman": "hiiu tamaamu mahaango aahe.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "stop_here", "text": "हिते रोकियो।", "roman": "hite rokiyo.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "where_is", "text": "टॉयलेट किथे आहे?", "roman": "toylet kithe aahe?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "tatoeba#4059414", "wiktionary"]},
+    {"id": "thanks", "text": "महिरबानी।", "roman": "mehrbaanii.", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "sorry", "text": "माफ़ु कजो।", "roman": "maafu kajo.", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "not_want", "text": "मूंखे न खपे।", "roman": "muunkhe na khape.", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "water", "text": "पाणी ॾियो।", "roman": "paanii diyo.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "help", "text": "मदद कयो!", "roman": "madada kayo!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "not_understand", "text": "मूंखे समुझ में न आयो।", "roman": "muunkhe samujha men na aayo.", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["fleurs", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

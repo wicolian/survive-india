@@ -42,16 +42,39 @@ length      ಹಾಳ್ಳಿ (haaLLi)
 |---|---|---|
 | 0 | The whole clip, `mode=transcribe`, with word times | To find where each word is, which words are missing and which are extra |
 | 1 | Words 1 and 2, words 3 and 4, and so on, `mode=verbatim` | Each word is heard once with only one neighbour, so there is little sense to lean on |
-| 1 | A word with a known near word, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
+| 1 | A word with a known near word that is one small change away, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
 | 2 | Only a word in doubt, alone, two times: in `transcribe`, and in `verbatim` | A second and a third opinion. A word that was already heard alone in `verbatim` is cut tighter this time, and the two listens count as one opinion when they wrote the same word: they are almost the same sound. Only for a known near word do both count |
 
-**Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 377 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)), and it hears those words alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
+**Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 542 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)). They are the word pairs of the game, without 11 pairs that we took off by hand (see below). When the two words differ by one small change, the ear hears the word alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
+
+Some pairs of the game are further apart: పల్లె (village) and పల్లి (lizard), or રસ્તો (road) and સસ્તો (cheap). Such a slip shows in the line, so these words cost no listen of their own. For a word that is
+not on the list, a change that big is only "not sure". For a pair on the list, both are real words, so three listens that wrote
+the same near word can call it a slip. One close listen that heard the right word takes the side of the speaker, alone or with a neighbour: no neighbour
+can hide a change that big. For 19 of the 542 pairs the two words are too far apart, such as কম (less) and দম (breath) in Bengali. There the
+ear says only "not sure", also when three listens agree.
+
+**Pairs that the ear may not blame.** They stay in the game as pairs to learn, and they are not on the list. The reasons are in [known.py](../../lab/bench/known.py):
+
+- मैं (I) and में (in), Hindi. They are in almost every line, and each would cost one more listen. The words तो and दो, है and हैं get no extra listen for the same reason: they are not on the list, and the ear misses more slips in them.
+- ಅಕ್ಕಿ and ಹಕ್ಕಿ, ಆಡು and ಹಾಡು, ಇಡಿ and ಹಿಡಿ, ಏಳು and ಹೇಳು. People who speak Kannada fast drop the h. It is normal speech.
+- Two forms of one word, or one word for some speakers: ઘર and ઘેર, पत्ता and पत्ते (Marathi), शाम and श्याम, ਵਾਲ and ਬਾਲ, মাছ and মাস.
+- અહીં and દહીં. The word before can give the d.
 
 All listens of one round run at the same time. Each piece gets 0.25 seconds of silence at both ends, because speech-to-text loses sounds at a hard edge.
 
 ## 3. Compare sounds, not letters
 
-Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
+Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. So are two ways to store one letter: Unicode has য় whole and in parts, and speech-to-text writes both. The same rule holds for ऴ in Hindi and Marathi. It also changes one rare case: ಳ (Kannada), ળ (Gujarati) or ଳ (Odia) with an added dot was the same letter for the ear, and is a near letter now. Those three languages do not write that dot. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
+
+Some rules help one language and hurt another. Each of these is a setting with a name, in `crates/ear/src/settings.rs`, so you can see which language has which rule. Of the ten measured languages, only Hindi differs from the rest today:
+
+| Setting | Hindi | The others |
+|---|---|---|
+| Where a cut runs on into the next word, the last vowel may be another vowel | No, only its length may change. Else में said as मैं is hidden | Yes. In Kannada "haaLu aagide" is said "haaLaagide" |
+| The vowel of a word of one syllable can be a slip | Yes. When the whole line wrote the right word, it is only a question (`proof: alone`), also when three listens agree | No |
+| Before s, a nasal vowel and a vowel with n are one spelling (इंसान, इनसान) | Yes | No |
+
+One more rule is the same for all languages. Speech-to-text can write a number word in digits. When one listen wrote a near word and another listen its number, both heard the same word: 7 for सात in Marathi, 60 for ষাট in Bengali, 100 for నూరు in Telugu, 3 for ಮೂರು in Kannada.
 
 ## 4. Blame only when listens agree
 
@@ -61,7 +84,7 @@ A `slip` needs all of these:
 - **No close listen heard the right word.** The whole line often writes the right word, so it does not count against. A word of three syllables or less may have one listen against it, because a learner's slip in a short word is sometimes corrected by speech-to-text.
 - **The change is one that a learner makes.** A learner mixes up `L` and `l`, or a long and a short vowel. A change that comes from speech-to-text and not from a mouth is not a slip. The ear does not judge the length of the last vowel in Kannada, Tamil, Telugu and Malayalam: people shorten it when they speak.
 
-For a word with a known near word, the second rule is different: at least two listens of the word alone wrote the near word, and no listen of the word alone heard the right one. What a listen with a neighbour wrote does not clear the speaker.
+For a word with a known near word, the second rule is different: at least two listens of the word alone wrote the near word, and no listen of the word alone heard the right one. What a listen with a neighbour wrote does not clear the speaker when the change is small. When it is big, it does.
 
 There is one more case: another word altogether. If the whole line and two close listens wrote the same other word, and no close listen heard the right one, that is a slip too.
 
@@ -76,7 +99,7 @@ Each `slip` says what kind of proof it has, in the field `proof`:
 | `proof` | What the listens wrote | What to do |
 |---|---|---|
 | `together` | The whole line, or a listen that holds a neighbour too, also wrote the near word | Show the tip |
-| `alone` | Only listens to the word cut out alone wrote the near word. In the sentence it passes | Ask for the word once more, alone. Blame nobody until then |
+| `alone` | Only listens to the word cut out alone wrote the near word. In the sentence it passes. A Hindi word of one syllable (कि, की, से) is also here each time that the whole line wrote it right | Ask for the word once more, alone. Blame nobody until then |
 
 An example of `alone`: a speaker says "ನಮ್ಮ ಹಲ್ಲಿ" (our lizard). The line and the listen with "ನಮ್ಮ" both write "ನಮ್ಮ ಹಳ್ಳಿ" (our village). Only the word cut out alone comes back as ಹಲ್ಲಿ (lizard).
 

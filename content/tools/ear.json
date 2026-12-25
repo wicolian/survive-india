@@ -25,22 +25,22 @@
    "caught": 1
   },
   "દૂર/દૂધ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   },
   "પતંગ/પલંગ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   },
   "રસ્તો/સસ્તો": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   }
  },
  "amritsar-auto": {
@@ -69,22 +69,22 @@
    "caught": 2
   },
   "ਲੱਸੀ/ਰੱਸੀ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   },
   "ਅੱਜ/ਅੱਗ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   },
   "ਰਾਹ/ਚਾਹ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "bengaluru-auto": {
@@ -163,16 +163,16 @@
    "caught": 3
   },
   "ಹೂವು/ಹಾವು": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 4,
-   "caught": 0
+   "caught": 4
   },
   "ಮಳೆ/ಮೊಳೆ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "bengaluru-fruit": {
@@ -239,22 +239,22 @@
    "caught": 2
   },
   "ଟିକେ/ଟିକା": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 4,
-   "caught": 0
+   "caught": 2
   },
   "ଗରମ/ଗହମ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   },
   "ଭୋକ/ଲୋକ": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "chennai-auto": {
@@ -289,16 +289,16 @@
    "caught": 2
   },
   "அலை/இலை": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   },
   "பசி/பசு": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "delhi-auto": {
@@ -333,10 +333,10 @@
    "caught": 1
   },
   "दिल्ली/बिल्ली": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   },
   "भूख/भूत": {
    "ear": false,
@@ -371,22 +371,22 @@
    "caught": 1
   },
   "పల్లె/పల్లి": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   },
   "దూరం/దారం": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 3,
-   "caught": 0
+   "caught": 3
   },
   "కాలు/కారు": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "kochi-auto": {
@@ -421,16 +421,16 @@
    "caught": 1
   },
   "വെള്ളം/വള്ളം": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 1,
-   "caught": 0
+   "caught": 1
   },
   "വണ്ടി/വണ്ട്": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "vowel",
    "lines": 3,
-   "caught": 0
+   "caught": 2
   }
  },
  "kolkata-taxi": {
@@ -471,10 +471,10 @@
    "caught": 0
   },
   "বাড়ি/বাটি": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "other",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  },
  "mumbai-auto": {
@@ -515,10 +515,10 @@
    "caught": 0
   },
   "ऊन/ऊस": {
-   "ear": false,
-   "kind": null,
+   "ear": true,
+   "kind": "nasal",
    "lines": 2,
-   "caught": 0
+   "caught": 2
   }
  }
 }
