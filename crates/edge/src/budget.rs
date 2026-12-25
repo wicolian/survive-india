@@ -16,7 +16,7 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Limits {
-        Limits { day: 150_000_000, address: 20_000_000, per_minute: 40 }
+        Limits { day: 150_000_000, address: 20_000_000, per_minute: 90 }
     }
 }
 

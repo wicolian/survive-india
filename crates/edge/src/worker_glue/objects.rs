@@ -13,11 +13,24 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
+use std::future::Future;
 use std::time::Duration;
 use worker::js_sys::{encode_uri_component, Uint8Array};
 use worker::*;
 
 type Answer = std::result::Result<Response, Failure>;
+
+/// Sarvam counts the listens of the whole account in a minute. A crowded moment passes, and a person rather waits a few
+/// seconds than sees an error. Work that ends in `busy` has changed nothing, so it can run again.
+async fn patient<V, F: Future<Output = std::result::Result<V, Failure>>>(mut work: impl FnMut() -> F) -> std::result::Result<V, Failure> {
+    for wait in [1_200, 2_500] {
+        match work().await {
+            Err(f) if f.kind == Fail::Busy => Delay::from(Duration::from_millis(wait)).await,
+            done => return done,
+        }
+    }
+    work().await
+}
 
 fn now_ms() -> u64 {
     Date::now().as_millis()
@@ -112,7 +125,7 @@ impl Play {
             return Response::from_json(&out).map_err(broken);
         }
 
-        let mut session: Session = storage.get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
+        let session: Session = storage.get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
         ui.clone_from(&session.ui);
         let body = req.bytes().await.map_err(broken)?;
         let (line, word) = (Some(f.line.as_str()).filter(|l| !l.is_empty()), Some(f.word.as_str()).filter(|w| !w.is_empty()));
@@ -134,20 +147,21 @@ impl Play {
         let clip = clip(&body, LONGEST_CLIP)?;
         let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
         let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words)).await?;
-        let answer = if path == "/drill" {
-            let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"));
-            match word {
-                Ok(word) => street.drill(&mut session, word, &clip, now).await.map(|w| Response::from_json(&w)),
-                Err(e) => Err(e),
-            }
-        } else {
-            street.turn(&mut session, &clip, line, now).await.map(|out| {
+        let answer = patient(|| async {
+            let mut next = session.clone();
+            let answer = if path == "/drill" {
+                let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"))?;
+                Response::from_json(&street.drill(&mut next, word, &clip, now).await?)
+            } else {
+                let out = street.turn(&mut next, &clip, line, now).await?;
                 self.warm(&out, &f.address);
                 Response::from_json(&out)
-            })
-        };
+            };
+            Ok((next, answer.map_err(broken)?))
+        })
+        .await;
         self.state.wait_until(purse.close(street.desk.spent().micros));
-        let answer = answer?.map_err(broken)?;
+        let (session, answer) = answer?;
         storage.put(SESSION, &session).await.map_err(broken)?;
         priced(answer, street.desk.spent().micros)
     }
@@ -275,10 +289,12 @@ struct Settle {
 impl DurableObject for Guard {
     fn new(state: State, env: Env) -> Self {
         let rupees = |name: &str| env.var(name).ok().and_then(|v| v.to_string().parse::<f64>().ok()).filter(|r| *r >= 0.0);
+        let per_minute = rupees("REQUESTS_PER_MINUTE").map(|n| n as u32);
         let micros = |r: f64| (r * 1_000_000.0) as u64;
         let mut limits = Limits::default();
         limits.day = rupees("DAILY_RUPEES").map_or(limits.day, micros);
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
+        limits.per_minute = per_minute.unwrap_or(limits.per_minute);
         Guard { state, limits, book: RefCell::default() }
     }
 
@@ -349,7 +365,7 @@ impl Ears {
         let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), ask.text.split_whitespace().count())).await?;
         let sarvam = shop.sarvam(&self.env);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
-        let out = match street.desk.hear(&clip, &ask.text, lang).await {
+        let out = match patient(|| street.desk.hear(&clip, &ask.text, lang)).await {
             Ok(ear) => Ok(street.ear_out(&ear.report, &ask.ui, ear.ms, None).await),
             Err(e) => Err(e),
         };

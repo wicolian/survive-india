@@ -9,11 +9,22 @@ and a slip that nobody heard. Voices are kept on disk, so a second run pays only
 
 Only the standard library. SARVAM_API_KEY is needed for the player's voice, not for the edge.
 """
-import argparse, concurrent.futures, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
+import argparse, concurrent.futures, fcntl, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CACHE = os.path.join(ROOT, ".wrangler", "player-voices")
-SPEAKERS = {"kn-IN": ["chaitra_kn_conversation", "darshan_kn_customer", "chetan_kn_conversation"]}
+SPEAKERS = {
+    "kn-IN": ["chetan_kn_conversation", "chaitra_kn_conversation", "darshan_kn_customer"],
+    "ta-IN": ["ilango_ta_customer", "thenmozhi_ta_customer", "arun_ta_customer"],
+    "te-IN": ["kavitha_te_conversation", "srinath_te_customer", "bindu_te_customer"],
+    "hi-IN": ["ritu_hi_conversation", "amit_hi_conversational", "simran_hi_conversation"],
+    "bn-IN": ["arnab_bn_conversation", "roopa_bn_conversational", "bimal_bn_suspense"],
+    "ml-IN": ["sreejith_ml_customer", "anagha_ml_companion", "midhun_ml_companion"],
+    "mr-IN": ["nilesh_mr_conversation", "ishita_mr_conversational", "soham_mr_narration"],
+    "gu-IN": ["bhavik_gu_conversation", "pooja_gu_customer", "pooja_gu_conversational"],
+    "pa-IN": ["anand_pa_conversation", "harpreet_pa_narration", "jaspal_pa_banking"],
+    "od-IN": ["ashis_or_customer", "ipsita_or_customer", "manas_or_customer"],
+}
 TTS_RUPEES = 2.0 / 1000
 
 
@@ -44,6 +55,23 @@ class Voices:
             self.rupees += len(text) * TTS_RUPEES * self.base.startswith("https")
         with open(path, "rb") as f:
             return f.read(), os.path.relpath(path, ROOT)
+
+
+SLOTS = os.path.join(ROOT, "lab/bench/cache/slot-stt")
+
+
+def wait_for_a_slot(listens):
+    """Sarvam counts the listens of the whole account. The lab keeps its next free moment in a file, and we queue there."""
+    if not wait_for_a_slot.on or not os.path.isdir(os.path.dirname(SLOTS)):
+        return
+    with open(SLOTS, "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        now = time.time()
+        at = max(now, min(float(f.read() or 0), now + 120))
+        f.truncate(0)
+        f.write(str(at + listens * 0.5))
+    time.sleep(max(0, at - now))
 
 
 def whole(data):
@@ -92,6 +120,7 @@ class Play:
         self.speaker = names[number % len(names)]
         self.pace = [1.0, 0.85, 0.75][number // len(names) % 3]
         self.trap = scene["traps"][number // 2 % len(scene["traps"])] if number % 2 and scene["traps"] else None
+        self.busy = 0
         self.turns, self.blamed, self.caught, self.slips, self.shown, self.unsure, self.words = [], [], 0, 0, 0, 0, 0
 
     def swap(self, text):
@@ -122,13 +151,20 @@ class Play:
     def run(self):
         s, body, _, ms = call(self.edge + "/api/start", body={"city": self.scene["city"], "scene": self.scene["id"], "ui": "en-IN"})
         if s != 200:
-            return {"error": body.decode()[:300], "n": self.n}
+            return {"error": body.decode()[:300], "n": f"{self.scene['id']} {self.n}"}
         out = json.loads(body)
         while out["stage"] == "talk" and out["turn"] < 14:
             line = self.choose(out)
             text, slipped = self.swap(line["text"])
             wav, self.wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
-            s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
+            for _ in range(6):
+                wait_for_a_slot(len(line["text"].split()) + 1)
+                s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
+                if s != 503:
+                    break
+                # What a person does: wait a moment and say it again.
+                self.busy += 1
+                time.sleep(json.loads(body).get("retryAfter", 3) * 2)
             if s != 200:
                 return {"error": f"turn {out['turn']}: {s} {body.decode()[:300]}", "n": self.n}
             out = json.loads(body)
@@ -136,12 +172,12 @@ class Play:
             ear = out.get("ear")
             self.turns.append({"turn": turn_ms, "voice": first_ms, "all": turn_ms + first_ms, "ear": ear["ms"] if ear else None, "sound": s, "bytes": len(sound)})
             self.judge(text, slipped, ear, out)
-            self.log(f"  play {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
+            self.log(f"  {self.scene['id']} {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
                      f" ear {[(w['meant'], w['heard'], w['verdict']) for w in ear['words'] if w['verdict'] != 'ok'] if ear else None}"
                      f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms")
         return {"n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
                 "blamed": self.blamed, "slips": self.slips, "caught": self.caught, "shown": self.shown, "unsure": self.unsure, "words": self.words,
-                "voice": self.speaker, "pace": self.pace}
+                "voice": self.speaker, "pace": self.pace, "busy": self.busy}
 
     def judge(self, text, slipped, ear, out):
         self.slips += bool(slipped)
@@ -167,17 +203,20 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--edge", default="http://127.0.0.1:8820")
     a.add_argument("--voices", default="https://api.sarvam.ai")
-    a.add_argument("--scene", default="bengaluru-auto")
+    a.add_argument("--scene", default="bengaluru-auto", help="one or more with commas between them, or: all")
     a.add_argument("--plays", type=int, default=20)
     a.add_argument("--from", dest="first", type=int, default=0)
     a.add_argument("--at-once", type=int, default=1)
     a.add_argument("--out")
     a.add_argument("-v", action="store_true")
     a = a.parse_args()
-    scene = json.load(open(os.path.join(ROOT, "content/scenes", a.scene + ".json"), encoding="utf8"))
+    folder = os.path.join(ROOT, "content/scenes")
+    names = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json")) if a.scene == "all" else a.scene.split(",")
+    scenes = [json.load(open(os.path.join(folder, n + ".json"), encoding="utf8")) for n in names]
     voices = Voices(a.voices)
+    wait_for_a_slot.on = a.voices.startswith("https")
     log = print if a.v else lambda _: None
-    plays = [Play(a.edge, voices, scene, n, log) for n in range(a.first, a.first + a.plays)]
+    plays = [Play(a.edge, voices, scenes[n % len(scenes)], n // len(scenes), log) for n in range(a.first, a.first + a.plays)]
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
         done = list(pool.map(Play.run, plays))
     good = [d for d in done if "error" not in d]
@@ -190,7 +229,7 @@ def main():
         "clean words": add("words"), "blamed by mistake": len(sum((d["blamed"] for d in good), [])), "not sure": add("unsure"),
         "blamed": [f"{b['meant']} -> {b['heard']} ({b['kind']}, {b['voice'].split('_')[0]} {b['pace']})" for d in good for b in d["blamed"]],
         "planted slips": add("slips"), "slips heard": add("caught"), "shown in the street": add("shown"),
-        "turns": len(turns), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
+        "turns": len(turns), "busy, then tried again": add("busy"), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
         "ms, turn answer": {"median": pct([t["turn"] for t in turns], 0.5), "p90": pct([t["turn"] for t in turns], 0.9)},
         "ms, voice first byte after that": {"median": pct([t["voice"] for t in turns], 0.5), "p90": pct([t["voice"] for t in turns], 0.9)},
         "ms, end of speech to first sound": {"median": pct([t["all"] for t in turns], 0.5), "p90": pct([t["all"] for t in turns], 0.9)},

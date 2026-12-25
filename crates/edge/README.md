@@ -73,7 +73,7 @@ Durable Object has 30 s.
 
 `Guard` takes the worst case before a paid call and gives back what was not used. When the day's money is spent, or when
 the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES` and `DAILY_RUPEES_PER_ADDRESS` in
-`wrangler.jsonc`. The header `x-sarvam-rupees` tells what an answer cost.
+`wrangler.jsonc`. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
 
 ### Who decides what
 
