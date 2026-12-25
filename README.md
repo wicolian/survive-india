@@ -157,7 +157,7 @@ Real people who said the line right, ear `7819df9`. Sets, licences and limits: [
 | Malayalam | gentle | 6 of 224 = 2.7% (0.5 to 5.3) | 0 | 38, 224 | 12 of 21 |
 | Tamil | gentle | 27 of 972 = 2.8% (1.7 to 4.0) | 0 | 150, 972 | 9 of 17 |
 | Gujarati | gentle | 8 of 251 = 3.2% (0.8 to 5.9) | 0 | 35, 251 | not planted yet |
-| Marathi | gentle | 11 of 244 = 4.5% (1.3 to 8.6) | 0 | 35, 244 | not planted yet |
+| Marathi | gentle | 11 of 244 = 4.5% (1.3 to 8.6) | 0 | 35, 244 | 9 of 17 |
 | Punjabi | gentle | 12 of 265 = 4.5% (2.3 to 6.8) | 2 | 27 and 10 lines with no name, 265 | not planted yet |
 
 Only Kannada and Tamil have 500 right words or more. For the other eight the ranges are wide and they overlap, so this table is not a ranking. The planted slips are spliced clips, not learners, and each count is small (17 to 28 clips). For Kannada and Tamil the ear was tuned on some of the same people, so those two counts are not a clean test.
