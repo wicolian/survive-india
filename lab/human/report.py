@@ -162,6 +162,28 @@ def who_table(right, extra):
     return table(["Language", "Set", "Licence", "Lines used", "People used", "Who they are", "Was the ear tuned on them?"], rows + extra)
 
 
+def both_table(right, planted, ear):
+    """Caught and false alarms side by side, because one of them alone says nothing."""
+    rows, people, words, langs = [], 0, 0, []
+    for l in corpora.CODES:
+        r, s = right.get(l + "-clean") or right.get(l), planted.get(l)
+        if not r or not s:
+            continue
+        clean = not r["tunedOn"]
+        langs.append(corpora.NAMES[l])
+        words += r["words"]
+        rows.append([corpora.NAMES[l], f"**{pc(s['all']['caughtRate'], 0)}** ({s['all']['caught']} of {s['all']['splices']})", f"{s['told']['caught']} of {s['told']['splices']}", f"{pc(s['all']['plainFixedRate'], 0)} ({s['all']['plainFixed']})",
+                     f"**{pc(r['falseAlarm'])}** ({r['slip']} of {r['words']})", span(r["falseAlarm95"]), f"{pc(r['clipsWithFalseAlarmRate'])} ({r['clipsWithFalseAlarm']} of {r['clips']})", pc(r["unsureRate"]), "yes" if clean else "no, tuned on"])
+    if not rows:
+        return []
+    return [f"\n## Caught and false alarms together (ear `{ear}`)\n",
+            table(["Language", "Spliced slips caught", "Without the pairs that the ear treats as one word", "Slips that plain Saaras hid", "False alarms, words said right", "95% interval", "Lines with a false alarm", "Not sure", "Clean test for false alarms?"], rows),
+            f"""
+**The limit:** {len(langs)} language{'s' * (len(langs) != 1)}, {words} words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
+can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
+"""]
+
+
 def report(right, planted, money, ear):
     clean = [(l, r) for l, r in right.items() if not r["tunedOn"]]
     tuned = [(l, r) for l, r in right.items() if r["tunedOn"]]
@@ -193,7 +215,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
         tn, tc = (sum(s["told"][k] for _, s in p) for k in ("splices", "caught"))
         lines.append(f"""- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it hid **{pc(fo / sp, 0)}** of the slips. {SPLICED}
   {sp - tn} of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other {tn} it caught {tc}: **{pc(tc / tn, 0)}**.""")
-    lines += ["""
+    lines += both_table(right, planted, ear) + ["""
 ## Clean sets are kept apart
 
 A test is clean only when nobody chose a rule of the ear with it. Twice on this day we read the answers and made the ear better with them

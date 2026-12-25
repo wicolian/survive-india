@@ -11,6 +11,16 @@ The recordings are of real people. No native speaker has checked a recording, a 
 - **Planted slips in a real voice:** 28 splices in 1 language. The ear caught 11: **39%**. The plain transcript wrote the right word for 12, so it hid **43%** of the slips. These are spliced clips, not learners.
   16 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 12 it caught 11: **92%**.
 
+## Caught and false alarms together (ear `34b6deb`)
+
+| Language | Spliced slips caught | Without the pairs that the ear treats as one word | Slips that plain Saaras hid | False alarms, words said right | 95% interval | Lines with a false alarm | Not sure | Clean test for false alarms? |
+|---|---|---|---|---|---|---|---|---|
+| Kannada | **39%** (11 of 28) | 11 of 12 | 43% (12) | **1.4%** (17 of 1200) | 0.8 to 2.1 | 10.7% (16 of 150) | 5.4% | yes |
+
+**The limit:** 1 language, 1200 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
+can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
+
+
 ## Clean sets are kept apart
 
 A test is clean only when nobody chose a rule of the ear with it. Twice on this day we read the answers and made the ear better with them
@@ -50,11 +60,11 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | aspiration | voicing | retroflex | sibilant | vowel | nasal | Whole line only | Plain text |
+| Language | length | double | aspiration | nasal | sibilant | retroflex | voicing | vowel | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 5 | 7 | 2 | 1 | 0 | 1 | 0 | 1 | 4.8% | 14.4% |
+| Kannada (clean) | 5 | 7 | 2 | 1 | 1 | 0 | 1 | 0 | 4.8% | 14.4% |
 | Kannada (tuned on) | 7 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 3.6% | 15.1% |
-| Tamil (tuned on) | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 3.4% | 16.6% |
+| Tamil (tuned on) | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `34b6deb`)
 
@@ -138,11 +148,11 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-3247 calls, 6816 seconds of sound, about **69 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+3716 calls, 7810 seconds of sound, about **79 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2549 | 5451.5 | 54.86 |
-| Tamil | 437 | 857.2 | 8.86 |
+| Kannada | 2551 | 5454.5 | 54.9 |
+| Tamil | 904 | 1848.2 | 18.91 |
 | Hindi | 261 | 507.0 | 5.48 |
