@@ -49,7 +49,8 @@ About 30 pairs come from words that a machine mixed up in real recordings of peo
 - The model wrote the scenes in the local language and in English. `tools/check-scene.mjs` asks `sarvam-105b` what each line means without our English, and we compared the two by eye.
 - Fares and prices are our estimates of a normal day. They are not official fares.
 - `tools/translate-ui.mjs` asks `sarvam-105b` for the meanings in another player language. The model then read all of them and corrected many by hand: about one line in three. For the two market scenes in Bengaluru, Claude wrote the meanings itself. No native speaker has read any of them.
-- When a scene offers a player language, every line of the scene must have its meaning in that language. `validate.mjs` fails when one is missing.
+- `tools/draft/glossary.json` gives the model the place names and the difficult words, so that "Majestic" stays a place and does not become a wish. `node content/tools/translate-ui.mjs ml-IN` makes the meanings for one language.
+- A player can pick any language that the app has a text file for (`web/src/i18n`). Every scene must have all its meanings in each of those languages, and each of them must have its tips. `validate.mjs` reads the list from the app and fails when a line, a scene or a tip is missing, so no player falls back to English.
 
 ## What we learned about the check
 

@@ -22,6 +22,9 @@ const MOVES = ["greet", "ask_want", "wrong_want", ...PRICED, "unclear", "nudge",
 /** A digit in any script. */
 const DIGIT = /\p{Nd}/u;
 const UI = [...Object.keys(LANGS), "en-IN"];
+/** The languages of the app: one file for each in web/src/i18n. A player can choose any of them, so the content needs all. */
+const APP = readdirSync(here("../web/src/i18n/")).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5) + "-IN");
+need(APP.length > 1, "web/src/i18n", "holds no language files");
 
 /** Letters and signs of the script of the language, spaces, simple marks, and the danda. Nothing else. */
 function inScript(text, lang) {
@@ -73,6 +76,7 @@ for (const [name, path] of files("numbers/")) {
   need(new Set(all).size === 50, path, "two amounts share one word");
 }
 
+for (const ui of APP) need(existsSync(here(`tips/${ui}.json`)), `tips/${ui}.json`, `the app has ${ui}, and this file is missing`);
 for (const [name, path] of files("tips/")) {
   const d = read(path);
   if (!d) continue;
@@ -92,7 +96,7 @@ for (const [name, path] of files("scenes/")) {
   need(s.id === name && name.startsWith(s.city + "-"), path, "id is not the name of the file");
   need(say[s.lang], path, "there is no numbers file for the language");
   for (const [ui, t] of Object.entries(s.strings)) for (const k of ["title", "place", "goal"]) need(t[k]?.trim(), `${path} strings.${ui}`, `${k} is empty`);
-  need(s.strings["en-IN"], path, "strings en-IN is missing");
+  for (const ui of APP) need(s.strings[ui], path, `the app has ${ui}, and this scene has no strings for it`);
   // Every price that this scene can speak is a multiple of 10 up to the outsider price. The voice reads digits wrong, so
   // each one needs its words.
   for (let p = 10; p <= s.money?.outsider; p += 10) need(say[s.lang]?.[p]?.trim() && !DIGIT.test(say[s.lang][p]), path, `the price ${p} has no number words`);
