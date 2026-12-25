@@ -13,7 +13,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
   said right: **2.8% of words** (95% interval 1.7 to 4.0). **15.3% of lines** had a false alarm (10.0 to 21.3). "Not sure": 6.1% of words (4.7 to 7.5).
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
-- **5 other languages, also not tuned on:** 31 of 1111 words = **2.8%**, and 26 of 200 lines = 13.0%.
+- **6 other languages, also not tuned on:** 39 of 1362 words = **2.9%**, and 32 of 240 lines = 13.3%.
 - **Planted slips in a real voice:** 111 splices in 5 languages. The ear caught 54: **49%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 44, so it hid **40%** of the slips. These are spliced clips, not learners.
   21 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 90 it caught 54: **60%**.
 
@@ -107,6 +107,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Malayalam | [Google crowdsourced Malayalam, OpenSLR 63](https://www.openslr.org/63/) | CC BY-SA 4.0 | 40 | 38 | Volunteers, native speakers, who read sentences aloud | no |
 | Marathi | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 37 | 32 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 | Marathi | [Google crowdsourced Marathi, OpenSLR 64](https://www.openslr.org/64/) | CC BY-SA 4.0 | 3 | 3 | Volunteers, native speakers, who read sentences aloud. Women only | no |
+| Gujarati | [Google crowdsourced Gujarati, OpenSLR 78](https://www.openslr.org/78/) | CC BY-SA 4.0 | 40 | 35 | Volunteers, native speakers, who read sentences aloud | no |
 | Bengali | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 40 | 40 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 | Hindi | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 40 | 30 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 
@@ -121,6 +122,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Telugu | 40 | 40 | 20 / 20 / 0 | 195 | **2.1%** (4) | 0.5 to 4.2 | 4 | 0 | 7.7% | 3.6 to 12.2 | 10.0% (4) | 2.5 to 20.0 | 5.2 | 0.11 |
 | Malayalam | 40 | 38 | 20 / 20 / 0 | 224 | **2.7%** (6) | 0.5 to 5.3 | 6 | 0 | 5.4% | 2.3 to 8.9 | 12.5% (5) | 2.6 to 23.7 | 5.5 | 0.11 |
 | Marathi | 40 | 35 | 20 / 20 / 0 | 244 | **4.5%** (11) | 1.3 to 8.6 | 11 | 0 | 6.1% | 2.6 to 11.0 | 17.5% (7) | 7.1 to 30.0 | 6.0 | 0.12 |
+| Gujarati | 40 | 35 | 20 / 20 / 0 | 251 | **3.2%** (8) | 0.8 to 5.9 | 8 | 0 | 4.0% | 1.8 to 6.7 | 15.0% (6) | 4.9 to 27.0 | 5.8 | 0.12 |
 | Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.11 |
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 
@@ -140,17 +142,18 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | retroflex | nasal | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | aspiration | vowel | other | voicing | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 0 | 1 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 9 | 5 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
-| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
-| Malayalam | 1 | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 0 | 1 | 3 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Bengali | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 0 | 1 | 1 | 2 | 0 | 0 | 0 | 3.2% | 6.4% |
-| Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Kannada (clean) | 6 | 7 | 1 | 0 | 2 | 0 | 0 | 1 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 0 | 2 | 2 | 1 | 0 | 5.9% | 21.2% |
+| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 3.1% | 24.1% |
+| Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 4.9% | 23.7% |
+| Marathi | 4 | 1 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
+| Hindi | 3 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -267,7 +270,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-6421 calls, 13314 seconds of sound, about **135 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+6994 calls, 14443 seconds of sound, about **147 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -277,5 +280,7 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 240 | 476.6 | 4.9 |
+| Gujarati | 231 | 462.3 | 4.79 |
 | Bengali | 358 | 727.0 | 7.39 |
-| Hindi | 684 | 1251.5 | 13.29 |
+| Hindi | 1020 | 1890.3 | 19.8 |
+| Punjabi | 6 | 28.3 | 0.26 |

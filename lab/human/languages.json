@@ -323,9 +323,51 @@
   "gu-IN": {
    "name": "Gujarati",
    "state": "gentle",
-   "measured": false,
-   "why": "No test on real people yet",
-   "clean": null,
+   "measured": true,
+   "why": "251 right words, the rule asks for 500; 3.2% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "openslr-78",
+      "name": "Google crowdsourced Gujarati, OpenSLR 78",
+      "licence": "CC BY-SA 4.0",
+      "link": "https://www.openslr.org/78/",
+      "lines": 40
+     }
+    ],
+    "people": 35,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 251,
+    "blamedAtOnce": {
+     "count": 8,
+     "rate": 0.03187,
+     "ci95": [
+      0.0084,
+      0.05932
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01507
+     ]
+    },
+    "notSure": {
+     "count": 10,
+     "rate": 0.03984
+    },
+    "linesBlamedAtOnce": {
+     "count": 6,
+     "rate": 0.15,
+     "ci95": [
+      0.04878,
+      0.27027
+     ]
+    }
+   },
    "slips": null
   },
   "bn-IN": {

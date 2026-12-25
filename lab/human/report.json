@@ -578,6 +578,87 @@
    "listens": 242,
    "lineList": "47a7a2c17e951b7b"
   },
+  "gu": {
+   "clips": 40,
+   "speakers": 35,
+   "noName": 0,
+   "clipsBySex": {
+    "female": 20,
+    "male": 20
+   },
+   "sources": {
+    "openslr-78": 40
+   },
+   "seconds": 184.4,
+   "words": 251,
+   "slip": 8,
+   "unsure": 10,
+   "missing": 0,
+   "falseAlarm": 0.03187,
+   "falseAlarm95": [
+    0.0084,
+    0.05932
+   ],
+   "falseAlarm95Wilson": [
+    0.01624,
+    0.06162
+   ],
+   "blamed": {
+    "count": 8,
+    "rate": 0.03187,
+    "ci95": [
+     0.0084,
+     0.05932
+    ]
+   },
+   "askedOnceMore": {
+    "count": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01507
+    ]
+   },
+   "linesBlamed": {
+    "count": 6,
+    "rate": 0.15,
+    "ci95": [
+     0.04878,
+     0.27027
+    ]
+   },
+   "tunedOn": false,
+   "unsureRate": 0.03984,
+   "unsure95": [
+    0.01792,
+    0.06667
+   ],
+   "clipsWithFalseAlarm95": [
+    0.04878,
+    0.27027
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 6,
+   "clipsWithFalseAlarmRate": 0.15,
+   "falseAlarmBySex": {
+    "female": 0.03817,
+    "male": 0.025
+   },
+   "byKind": {
+    "nasal": 4,
+    "length": 2,
+    "aspiration": 2
+   },
+   "wholeLineOnly": {
+    "slip": 9,
+    "unsure": 2,
+    "missing": 0,
+    "falseAlarm": 0.03586
+   },
+   "plainTextMismatch": 0.10757,
+   "listens": 231,
+   "lineList": "e2539d23b7da5ff4"
+  },
   "bn": {
    "clips": 40,
    "speakers": 40,
@@ -1353,9 +1434,9 @@
  },
  "cost": {
   "all": {
-   "calls": 6421,
-   "seconds": 13313.7,
-   "rupees": 135.26
+   "calls": 6994,
+   "seconds": 14443.0,
+   "rupees": 146.81
   },
   "bn-IN": {
    "calls": 358,
@@ -1377,15 +1458,25 @@
    "seconds": 262.9,
    "rupees": 2.59
   },
+  "gu-IN": {
+   "calls": 231,
+   "seconds": 462.3,
+   "rupees": 4.79
+  },
+  "gu-IN right": {
+   "calls": 231,
+   "seconds": 462.3,
+   "rupees": 4.79
+  },
   "hi-IN": {
-   "calls": 684,
-   "seconds": 1251.5,
-   "rupees": 13.29
+   "calls": 1020,
+   "seconds": 1890.3,
+   "rupees": 19.8
   },
   "hi-IN check": {
-   "calls": 26,
-   "seconds": 22.2,
-   "rupees": 0.23
+   "calls": 48,
+   "seconds": 40.2,
+   "rupees": 0.42
   },
   "hi-IN readnet": {
    "calls": 261,
@@ -1398,14 +1489,14 @@
    "rupees": 4.38
   },
   "hi-IN splice": {
-   "calls": 139,
-   "seconds": 277.5,
-   "rupees": 2.8
+   "calls": 250,
+   "seconds": 539.2,
+   "rupees": 5.35
   },
   "hi-IN tune": {
-   "calls": 18,
-   "seconds": 38.3,
-   "rupees": 0.4
+   "calls": 221,
+   "seconds": 397.3,
+   "rupees": 4.16
   },
   "kn-IN": {
    "calls": 2847,
@@ -1476,6 +1567,16 @@
    "calls": 240,
    "seconds": 476.6,
    "rupees": 4.9
+  },
+  "pa-IN": {
+   "calls": 6,
+   "seconds": 28.3,
+   "rupees": 0.26
+  },
+  "pa-IN right": {
+   "calls": 6,
+   "seconds": 28.3,
+   "rupees": 0.26
   },
   "ta-IN": {
    "calls": 1596,
