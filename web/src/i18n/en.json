@@ -374,7 +374,7 @@
   "gentle.script": "One part came back in other letters, so nobody can compare it.",
   "gentle.digits": "A number came back as digits, so nobody can compare it.",
   "gentle.ear": "Sarvam's ear got {n} of 100 {language} words wrong on {clips} clips of real people. So nobody is blamed here.",
-  "gentle.madeBy": "Sarvam made these clips.",
+  "gentle.madeBy": "The clips come from Sarvam's own test set.",
   "gentle.noVoice": "Sarvam has no voice for {language} yet.",
   "gentle.unchecked": "No native speaker has checked these phrases.",
   "gentle.done": "Sarvam heard {same} of your {tried} phrases word for word.",
