@@ -3,7 +3,7 @@
 
 use super::net::{Net, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
-use crate::contract::{Fail, Failure};
+use crate::contract::{Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP, NO_VOICE};
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
@@ -141,6 +141,10 @@ fn settle<V>(purse: Purse, reach: &Reach<Net>, done: &std::result::Result<V, rea
     spent
 }
 
+fn receipt(reach: &Reach<Net>, ms: u32) -> SarvamReceipt {
+    SarvamReceipt::new(&reach.bill(), ms.into())
+}
+
 fn priced(body: &impl Serialize, micros: u64) -> Done {
     let mut r = Response::from_json(body).map_err(broken)?;
     r.headers_mut().set(RUPEES, &format!("{:.4}", micros as f64 / 1e6)).map_err(broken)?;
@@ -217,7 +221,9 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
         let read = reach.read_street(&photo, who.street, who.player).await;
         let spent = settle(purse, &reach, &read, WORST_PHOTO, 0);
         let read = read?;
-        return priced(&street_out(read.value, read.ms, &shop.library, &shop.signer), spent);
+        let mut lesson = street_out(read.value, read.ms, &shop.library, &shop.signer);
+        lesson.sarvam = Some(receipt(&reach, read.ms));
+        return priced(&lesson, spent);
     }
 
     let belt = SharedBelt::default();
@@ -227,7 +233,8 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
         let read = reach.read_street_live(&photo, who.street, who.player, tell).await;
         let spent = settle(purse, &reach, &read, WORST_PHOTO, 0);
         let last = read.map_err(Trouble::from).map(|r| {
-            let lesson = street_out(r.value, r.ms, &shop.library, &shop.signer);
+            let mut lesson = street_out(r.value, r.ms, &shop.library, &shop.signer);
+            lesson.sarvam = Some(receipt(&reach, r.ms));
             json!({"lesson": lesson, "rupees": spent as f64 / 1e6})
         });
         put(&out, last, true);
@@ -275,6 +282,7 @@ async fn say(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done 
         out["advice"] = line("advice.not_sure", who.player, who.street, None).into();
     }
     out["ms"] = done.ms.into();
+    out["sarvam"] = json!(receipt(&reach, done.ms));
     priced(&out, spent)
 }
 
@@ -290,7 +298,8 @@ async fn habit(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Don
     let spent = settle(purse, &reach, &done, worst, 1);
     let done = done?;
     let switched = done.value.switched(who.street);
-    let mut out = json!({"text": done.value.text, "lang": done.value.lang, "sure": done.value.sure, "switched": switched, "ms": done.ms});
+    let mut out = json!({"text": done.value.text, "lang": done.value.lang, "sure": done.value.sure, "switched": switched, "ms": done.ms,
+        "sarvam": receipt(&reach, done.ms)});
     if switched.is_some() {
         out["reason"] = "switched".into();
         out["advice"] = line("advice.switched", who.player, who.street, switched).into();
@@ -380,6 +389,7 @@ async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done
     out["switched"] = json!(a.switched);
     out["did"] = json!(a.did);
     out["ms"] = done.ms.into();
+    out["sarvam"] = json!(receipt(&reach, done.ms));
     if a.switched.is_some() {
         out["advice"] = line("advice.switched", who.player, who.street, a.switched).into();
     }
@@ -437,5 +447,6 @@ async fn review(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
     out["advice"] = line(&format!("tip.{tip}"), who.player, who.street, None).into();
     out["money"] = json!(money);
     out["ms"] = done.ms.into();
+    out["sarvam"] = json!(receipt(&reach, done.ms));
     priced(&out, spent)
 }

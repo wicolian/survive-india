@@ -54,6 +54,6 @@ impl<T: Transport + Get> Reach<T> {
         let raw: Raw = self.post("/speech-to-text", &kind, &body, start + limit.ms as u64).await?;
         let value =
             Spoken { text: raw.transcript.trim().into(), lang: raw.language_code.and_then(|c| lang_of(&c)), sure: raw.language_probability.unwrap_or(0.0) };
-        Ok(Reply { value, cost: self.paid(Cost::listen(seconds)), ms: (self.now() - start) as u32 })
+        Ok(Reply { value, cost: self.paid(sarvam::Product::Saaras, Cost::listen(seconds)), ms: (self.now() - start) as u32 })
     }
 }

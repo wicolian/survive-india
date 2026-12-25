@@ -23,6 +23,8 @@
 //             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
 //             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
 // v13 25 Dec  Mood has "angry". The comment of TurnOut.tone says when the character is calmed and when he is warm.
+// v14 26 Dec  `sarvam` on /v1/street, /v1/say, /v1/call (each turn), /v1/review and /v1/habit too, and the product "Dictate".
+//             /v1/say, /v1/call, /v1/street, /v1/review and /v1/habit refuse a language that Sarvam can hear and not speak.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -272,6 +274,7 @@ export interface StreetReading {
    */
   say: { text: string; roman: string; meaning: string; about: number; audio?: string; slow?: string }[];
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /**
@@ -334,7 +337,7 @@ export interface SarvamReceipt {
 
 export interface SarvamUse {
   /** The name that Sarvam gives it. */
-  product: "Saaras" | "Bulbul" | "Sarvam 105B" | "Sarvam Translate" | "Mayura" | "Sarvam Prism" | "Document AI";
+  product: "Saaras" | "Bulbul" | "Sarvam 105B" | "Sarvam Translate" | "Mayura" | "Sarvam Prism" | "Document AI" | "Dictate";
   calls: number;
   /** Seconds of sound that were listened to. Each call is rounded up, as in the price list. */
   seconds?: number;
@@ -378,6 +381,7 @@ export interface SayOut {
   reason?: "not_sure";
   advice?: string;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /**
@@ -404,6 +408,7 @@ export interface CallOut {
   did?: "name" | "lower" | "hold" | "agree" | "switched" | "again" | "talk";
   advice?: string;
   ms?: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** POST /v1/review  json { call, ui } or { lang, place, turns: { before, text, switched? }[], ui }  ->  ReviewOut */
@@ -419,6 +424,7 @@ export interface ReviewOut {
   advice: string;
   money: { asked: number; deposit: number; agreed: boolean } | null;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** POST /v1/habit  multipart { audio, lang, ui }  ->  HabitOut: which language did the player speak? */
@@ -430,6 +436,7 @@ export interface HabitOut {
   reason?: "switched";
   advice?: string;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
