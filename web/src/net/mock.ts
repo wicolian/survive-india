@@ -5,7 +5,7 @@ import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
 
-type Outcome = "ok" | "slip" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
+type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
 interface Trap {
   word: number;
@@ -137,8 +137,9 @@ function listen(id: string, outcome: Outcome): EarReport {
       audio: hum(aksharas.length + 1),
     };
     const same = { ...base, heard: base.meant, heardRoman: base.meantRoman, aksharas };
-    if (i !== trap.word) return { ...same, verdict: "ok" };
-    if (outcome === "slip" || outcome === "ask") {
+    // "both": a slip, and another word that the ear could not tell.
+    if (i !== trap.word) return { ...same, verdict: outcome === "both" && i === (trap.word ? 0 : 1) ? "unsure" : "ok" };
+    if (outcome === "slip" || outcome === "both" || outcome === "ask") {
       const heard = syllables(trap.heard);
       return {
         ...base,
@@ -354,7 +355,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const ear = listen(id, outcome);
       last = ear;
       turn++;
-      local = Math.min(100, Math.max(0, local + (outcome === "slip" ? -10 : outcome === "ask" ? 0 : 15)));
+      local = Math.min(100, Math.max(0, local + (outcome === "slip" || outcome === "both" ? -10 : outcome === "ask" ? 0 : 15)));
       if (outcome === "win")
         return out(WON, {
           ear,
@@ -365,7 +366,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         });
       if (outcome === "lose") return out(LOST, { ear, mood: "leaving", stage: "lost" });
       waits = null;
-      if (outcome === "slip" || outcome === "ask") {
+      if (outcome === "slip" || outcome === "both" || outcome === "ask") {
         const { trap } = SAY[id]!;
         const misheard: Misheard | undefined = trap.prop
           ? { word: script(syllables(trap.heard)), meaning: trap.meaning, prop: trap.prop }

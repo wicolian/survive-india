@@ -350,6 +350,7 @@
 .word[data-verdict="slip"] { --paint: var(--kumkum); }
 .word[data-verdict="ok"] .tile { background: var(--paint); color: var(--on-paint); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="ok"] .word-mark { color: var(--right); }
+.word[data-verdict="unsure"] .word-mark { color: var(--ink-2); }
 .word[data-verdict="slip"] .word-front .tile { background: var(--wrong-wash); color: var(--wrong); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="slip"] .word-front .tile[data-off], .word-back .tile { background: var(--kumkum); color: var(--jasmine); }
 .word[data-verdict="slip"] .word-mark { color: var(--wrong); }

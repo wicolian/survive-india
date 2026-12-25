@@ -5,7 +5,7 @@ import { SETTLE } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
 
-/** A word in doubt gets no mark: the ear has nothing to say about it. */
+/** A word in doubt gets no mark: the ear has nothing to say about it. A word it could not tell has a small "?". */
 const MARK: Partial<Record<EarWord["verdict"], IconName>> = { ok: "check", slip: "ear", missing: "ear" };
 
 const says = (w: EarWord) => {
@@ -17,6 +17,7 @@ const says = (w: EarWord) => {
       ? t("strip.slipMeaning", { meant, heard: w.heardRoman, meaning })
       : t("strip.slip", { meant, heard: w.heardRoman });
   }
+  if (w.verdict === "unsure") return t("ear.notHeard", { word: meant });
   return t(`strip.${w.verdict}`, { meant });
 };
 
@@ -76,6 +77,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
               {mark && <Icon name={mark} size={14} />}
               {turned && w.slip?.heardMeaning}
               {w.verdict === "missing" && t("strip.gone")}
+              {w.verdict === "unsure" && "?"}
             </span>
             <span className="sr">{says(w)}</span>
           </>
