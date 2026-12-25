@@ -1,0 +1,15 @@
+{
+  "_note": "Every number that a page shows, with the report and the commit it comes from. Change it by hand after you read the new report. The build warns when a report says something else.",
+  "clips": { "value": "24", "commit": "72c80d3", "report": "lab/strict-ear/RESULTS.md" },
+  "forgiven": { "value": "17", "commit": "72c80d3", "report": "lab/strict-ear/RESULTS.md" },
+  "written": { "value": "7", "commit": "72c80d3", "report": "lab/strict-ear/RESULTS.md" },
+  "joined": { "value": "19", "commit": "227f57c", "report": "lab/human/REPORT.md" },
+  "joinedCaught": { "value": "16", "commit": "227f57c", "report": "lab/human/REPORT.md" },
+  "joinedForgiven": { "value": "5", "commit": "227f57c", "report": "lab/human/REPORT.md" },
+  "falseAlarm": { "value": "7.4%", "commit": "ac09d87", "report": "lab/human/REPORT.md" },
+  "words": { "value": "753", "commit": "ac09d87", "report": "lab/human/REPORT.md" },
+  "people": { "value": "57", "commit": "ac09d87", "report": "lab/human/REPORT.md" },
+  "scribeForgiven": { "value": "16", "commit": "35a95b1", "report": "lab/compare/REPORT.md" },
+  "checkSeconds": { "value": "0.47", "commit": "0f9dea6", "report": "docs/ear/cost-and-speed.md" },
+  "checkRupees": { "value": "0.11", "commit": "0f9dea6", "report": "docs/ear/cost-and-speed.md" }
+}

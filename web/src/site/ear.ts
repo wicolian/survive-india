@@ -1,0 +1,44 @@
+import type { EarReport, Lang } from "../contract";
+import { encodeWav, toEarRate } from "../audio/wav";
+
+export interface Answer {
+  report: EarReport;
+  /** The ear gave this answer now. If not, it is the one that was kept when the clip was made. */
+  live: boolean;
+}
+
+export interface Clip { lang: string; text: string; audio: string }
+
+/** Sends a sample clip to the strict ear. One visit pays for each clip only once: the answer stays in this tab. */
+export async function check(clip: Clip, signal: AbortSignal = AbortSignal.timeout(9000)): Promise<Answer> {
+  const key = `ear:${clip.audio}`;
+  const kept = sessionStorage.getItem(key);
+  if (kept) return { report: JSON.parse(kept) as EarReport, live: true };
+  const report = await ask(clip, await wavOf(clip.audio), signal);
+  try {
+    sessionStorage.setItem(key, JSON.stringify(report));
+  } catch {
+    // A private window can refuse to keep it. The answer is still good.
+  }
+  return { report, live: true };
+}
+
+export async function wavOf(url: string): Promise<Blob> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`sample ${res.status}`);
+  const sound = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(await res.arrayBuffer());
+  return encodeWav(await toEarRate(sound.getChannelData(0), sound.sampleRate));
+}
+
+export async function ask(line: { lang: string; text: string }, wav: Blob, signal?: AbortSignal): Promise<EarReport> {
+  const form = new FormData();
+  form.set("audio", wav, "clip.wav");
+  form.set("text", line.text);
+  form.set("lang", line.lang as Lang);
+  form.set("ui", "en-IN");
+  const res = await fetch("/v1/ear", { method: "POST", body: form, signal });
+  if (!res.ok || !res.headers.get("content-type")?.includes("json")) throw new Error(`ear ${res.status}`);
+  const report = (await res.json()) as EarReport;
+  if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
+  return report;
+}

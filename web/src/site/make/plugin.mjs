@@ -1,0 +1,194 @@
+// Builds the site pages: the shared head, top bar and footer, the docs from docs/ear, and the numbers from the lab.
+// In vite.config.ts:  import { site } from "./src/site/make/plugin.mjs";  plugins: [react(), site()]
+//
+// A page asks for a part with a comment:
+//   <!--site:head title="..." description="..." path="/docs/"-->   title, description, share picture, icons, style
+//   <!--site:top now="docs"-->   <!--site:foot-->
+//   <!--site:doc api.md-->       one page of docs/ear, with its menu and its contents
+//   <!--site:start-->            the four "Start in 60 seconds" blocks of docs/ear/index.md
+//   <!--site:clips-->            one tile for each clip of the first test
+//   <!--site:n forgiven-->       a number of numbers.json
+//   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
+import path from "node:path";
+import { codeBlock, esc, markdown } from "./markdown";
+import { foot, head, top } from "./shell";
+
+const WEB = path.resolve(process.cwd(), existsSync("src/site") ? "." : "web");
+const ROOT = path.dirname(WEB);
+const DOCS = path.join(ROOT, "docs/ear");
+const REPO = "https://github.com/wicolian/survive-india";
+const SEARCH = "virtual:site-search";
+const LEARNERS = "virtual:site-learners";
+
+/** The order of the menu. A page of docs/ear that is not here stops the build, so no page is lost. */
+const MENU = [
+  { title: "Strict ear", pages: ["index.md", "how-it-works.md", "cost-and-speed.md"] },
+  { title: "Reference", pages: ["api.md"] },
+  { title: "Cookbook", pages: ["cookbook/reading.md", "cookbook/voice-agent.md"] },
+];
+const NAMES = { "index.md": "Start" };
+
+const urlOf = (file) => `/docs/${file === "index.md" ? "" : `${file.replace(/\.md$/, "")}/`}`;
+const read = (file) => readFileSync(file, "utf8");
+const numbers = () => JSON.parse(read(path.join(WEB, "src/site/numbers.json")));
+
+/** A link of a docs file, as an address on the site. What the site does not hold opens on GitHub. */
+const linkFrom = (file) => (href) => {
+  if (/^(https?:|mailto:|#)/.test(href)) return href;
+  const [target, hash] = href.split("#");
+  const full = path.resolve(DOCS, path.dirname(file), target);
+  const inDocs = path.relative(DOCS, full);
+  const tail = hash ? `#${hash}` : "";
+  if (!inDocs.startsWith("..")) return (inDocs.endsWith(".md") ? urlOf(inDocs) : `/docs/files/${inDocs}`) + tail;
+  if (!existsSync(full)) throw new Error(`docs/ear/${file} links to ${href}, and that file does not exist`);
+  return `${REPO}/tree/main/${path.relative(ROOT, full)}${tail}`;
+};
+
+const docOf = (file) => markdown(read(path.join(DOCS, file)), linkFrom(file));
+const nameOf = (file) => NAMES[file] ?? docOf(file).title;
+
+/** The API page can send a real clip. It stays hidden without JavaScript. */
+const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice says one word wrong on purpose. The request goes to the real ear.</p>
+<div class="try-pick"><label>Language<select></select></label><label>The line that was meant<select></select></label></div>
+<div class="try-go"><button type="button" class="btn main" data-send>Send it to the ear</button><button type="button" class="btn" data-play>Play the clip</button></div>
+<div class="try-out" aria-live="polite"></div></section>
+`;
+
+function docPage(file) {
+  const doc = docOf(file);
+  const order = MENU.flatMap((g) => g.pages);
+  const next = order[order.indexOf(file) + 1];
+  const before = order[order.indexOf(file) - 1];
+  const menu = MENU.map(
+    (g) =>
+      `<li><strong>${g.title}</strong><ul>${g.pages
+        .map((p) => `<li><a href="${urlOf(p)}"${p === file ? ' aria-current="page"' : ""}>${esc(nameOf(p))}</a></li>`)
+        .join("")}</ul></li>`,
+  ).join("");
+  const contents = doc.headings
+    .filter((h) => h.level < 4)
+    .map((h) => `<li data-level="${h.level}"><a href="#${h.id}">${esc(h.text)}</a></li>`)
+    .join("");
+  return `<div class="docs">
+  <aside class="docs-menu">
+    <button type="button" class="docs-find" data-find hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.8 3.8"/></svg>Search the docs<kbd>/</kbd></button>
+    <details class="docs-pages" open><summary>All pages</summary><nav aria-label="Docs"><ul>${menu}</ul></nav></details>
+  </aside>
+  <main id="main" class="prose" data-doc="${file}">
+    ${file === "api.md" ? doc.html.replace("<h2", `${TRY}<h2`) : doc.html}
+    <nav class="docs-turn" aria-label="Next and previous page">${before ? `<a href="${urlOf(before)}" rel="prev"><span>Before</span>${esc(nameOf(before))}</a>` : ""}${next ? `<a href="${urlOf(next)}" rel="next"><span>Next</span>${esc(nameOf(next))}</a>` : ""}</nav>
+    <p class="docs-edit"><a href="${REPO}/edit/main/docs/ear/${file}">Correct this page on GitHub</a></p>
+  </main>
+  <nav class="docs-contents" aria-label="On this page"><strong>On this page</strong><ol>${contents}</ol></nav>
+</div>`;
+}
+
+/** The first blocks of docs/ear/index.md: one tab for each way to start. The words stay in one place. */
+function startTabs() {
+  const doc = docOf("index.md");
+  const of = (id) => doc.fences.filter((f) => f.under === id);
+  const ways = [
+    { id: "javascript", name: "JavaScript", fences: [of("javascript")[1]] },
+    { id: "python", name: "Python", fences: [of("python")[1]] },
+    { id: "curl", name: "curl", fences: of("curl") },
+    { id: "an-ai-agent-mcp", name: "AI agent (MCP)", fences: of("an-ai-agent-mcp") },
+  ];
+  for (const w of ways) if (!w.fences.length || !w.fences[0]) throw new Error(`docs/ear/index.md has no code under "${w.id}"`);
+  return `<div class="tabs" data-tabs>${ways
+    .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map((f) => codeBlock(f.lang, f.code)).join("")}</section>`)
+    .join("")}</div>`;
+}
+
+function searchRows() {
+  return MENU.flatMap((g) => g.pages).flatMap((file) => {
+    const doc = docOf(file);
+    return doc.sections.map((s) => ({
+      url: urlOf(file) + (s.heading.level > 1 ? `#${s.heading.id}` : ""),
+      page: NAMES[file] ?? doc.title,
+      title: s.heading.text,
+      text: s.text.replace(/\s+/g, " ").trim(),
+    }));
+  });
+}
+
+/** The learners of the landing page: recorded clips, and the answer that the ear gave when they were made. */
+function learners() {
+  const pick = [
+    ["kn-IN", 0, "lizard"],
+    ["kn-IN", 2, "stool"],
+    ["te-IN", 0, null],
+    ["kn-IN", 1, null],
+  ];
+  return pick.map(([lang, n, picture]) => {
+    const line = JSON.parse(read(path.join(WEB, `public/samples/${lang}.json`))).lines[n];
+    return { lang, picture, text: line.text, audio: `/samples/${lang}/${line.audio}`, report: line.report };
+  });
+}
+
+const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+
+function fill(html) {
+  const facts = numbers();
+  const fact = (key) => {
+    if (!facts[key]) throw new Error(`numbers.json has no "${key}"`);
+    return facts[key];
+  };
+  return html.replace(/<!--site:(\w+)\s*(.*?)-->/gs, (_, part, rest) => {
+    const arg = rest.trim();
+    if (part === "head") return head(attrs(arg));
+    if (part === "top") return top(attrs(arg).now);
+    if (part === "foot") return foot();
+    if (part === "doc") return docPage(arg);
+    if (part === "start") return startTabs();
+    if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
+    if (part === "n") return esc(fact(arg).value);
+    if (part === "proof") return `${REPO}/blob/${fact(arg).commit}/${fact(arg).report}`;
+    throw new Error(`a page asks for "site:${part}", and nobody makes that`);
+  });
+}
+
+const filesOf = () => readdirSync(DOCS).filter((f) => /\.(yaml|json|png|svg|webp)$/.test(f));
+const TYPES = { yaml: "text/yaml", json: "application/json", png: "image/png", svg: "image/svg+xml", webp: "image/webp" };
+
+export function site() {
+  return {
+    name: "survive-india-site",
+    config: (_, { command }) =>
+      command === "build" ? { build: { rolldownOptions: { input: [path.join(WEB, "src/site/404.html")] } } } : undefined,
+    buildStart() {
+      const all = readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith(".md"));
+      const lost = all.filter((f) => !MENU.some((g) => g.pages.includes(f)));
+      if (lost.length) this.error(`docs/ear has pages that the site does not show: ${lost.join(", ")}. Add them to MENU in web/src/site/make/plugin.mjs and make web/docs/<page>/index.html.`);
+      const report = path.join(ROOT, "lab/human/report.json");
+      const now = existsSync(report) && JSON.parse(read(report)).falseAlarms?.kn?.falseAlarm;
+      if (now && `${(now * 100).toFixed(1)}%` !== numbers().falseAlarm.value) this.warn(`lab/human/report.json now says ${(now * 100).toFixed(1)}% false alarms. The site says ${numbers().falseAlarm.value} (numbers.json).`);
+    },
+    resolveId: (id) => (id === SEARCH || id === LEARNERS ? `\0${id}` : undefined),
+    load(id) {
+      if (id === `\0${SEARCH}`) return `export default ${JSON.stringify(searchRows())}`;
+      if (id === `\0${LEARNERS}`) return `export default ${JSON.stringify(learners())}`;
+    },
+    transformIndexHtml: { order: "pre", handler: fill },
+    generateBundle() {
+      for (const f of filesOf()) this.emitFile({ type: "asset", fileName: `docs/files/${f}`, source: readFileSync(path.join(DOCS, f)) });
+    },
+    // The Worker looks for /404.html.
+    writeBundle(options) {
+      const made = path.join(options.dir, "src/site/404.html");
+      if (!existsSync(made)) return;
+      renameSync(made, path.join(options.dir, "404.html"));
+      rmSync(path.join(options.dir, "src"), { recursive: true });
+    },
+    configureServer(server) {
+      server.watcher.add([DOCS, path.join(WEB, "src/site")]);
+      server.watcher.on("change", (f) => (f.startsWith(DOCS) || f.endsWith("numbers.json")) && server.ws.send({ type: "full-reload" }));
+      server.middlewares.use((req, res, next) => {
+        const name = req.url?.match(/^\/docs\/files\/([\w.-]+)$/)?.[1];
+        if (!name || !filesOf().includes(name)) return next();
+        res.setHeader("content-type", TYPES[name.split(".").pop()]);
+        res.end(readFileSync(path.join(DOCS, name)));
+      });
+    },
+  };
+}
