@@ -119,7 +119,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 ## What is live today
 
-"Staging site" is https://survive-india-next.kelashik.workers.dev, with real Sarvam. The production link gets the same build before the hackathon ends.
+"Staging site" is https://survive-india-next.kelashik.workers.dev, with real Sarvam.
 
 | Part | State on 26 Dec |
 |---|---|
