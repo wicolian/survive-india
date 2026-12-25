@@ -1,0 +1,92 @@
+"""False alarms on the words that the ear listens to harder. Since ba11efc a word with a known near word (crates/ear/src/known.txt)
+is heard alone from the start, and that listen can outvote its neighbours. In the clean Kannada set only 11 of 1200 words are such words,
+so that set cannot show what the change costs. This one can.
+
+    ./run.sh known.py pick kn ta                             choose the recordings and fetch the sound (one pass of up to 6 GB, nothing big is kept)
+    EAR_BIN=cache/bin/ear-34b6deb ./run.sh known.py run kn ta   listen with one version of the ear, count, write known.json
+
+Real people, IISc-MILE (OpenSLR 126 and 127), who read the right word. Nobody tuned the ear on them.
+Rule, fixed before any listen: go through the archive in its own order, take a clip when its text has 3 to 12 words, one of them is in
+known.txt, it lasts 1.5 to 6.5 seconds and it is not in the clean set. At most 2 clips for each speaker and 6 for each word. Stop at 80 clips or at the end of the archive.
+"""
+import collections, concurrent.futures as cf, io, json, os, re, sys, tarfile, wave
+import requests
+import client, corpora, measure, mile, sample, stats, strict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WANT, FOR_WORD, FOR_SPEAKER, MOST = 80, 6, 2, 6e9
+OUT = os.path.join(HERE, "known.json")
+EAR = os.path.basename(strict.BIN).split("-")[-1]  # the commit of the ear in use
+
+
+def known(code):
+    with open(os.path.join(HERE, "..", "..", "crates", "ear", "src", "known.txt")) as f:
+        rows = [x.split() for x in f if x.startswith(code)]
+    return {w for r in rows for w in r[1:]}
+
+
+def path(lang, folder):
+    return os.path.join(client.CLEAN, folder, corpora.CODES[lang] + "-known.json")
+
+
+def pick(lang):
+    archive, source, speaker, letters = mile.SETS[lang]
+    code = corpora.CODES[lang]
+    near, used = known(code), {c["id"] for c in sample.load(lang + "-clean")}
+    r = next(r for r in (requests.get(s + archive, stream=True, timeout=90) for s in mile.SITES) if r.ok)
+    texts, people, words, clips = {}, collections.Counter(), collections.Counter(), []
+    with tarfile.open(fileobj=r.raw, mode="r|gz") as t:
+        for m in t:
+            name = os.path.basename(m.name)
+            key = name[:-4]
+            if name.endswith(".txt"):
+                texts[key] = t.extractfile(m).read().decode("utf-8-sig").strip()
+            elif name.endswith(".wav") and key in texts and key not in used:
+                text, who = texts[key], re.search(speaker, key)[0]
+                ws = strict.words(text, code) if re.fullmatch(letters, text) else []
+                at = [i for i, w in enumerate(ws) if w in near and words[w] < FOR_WORD]
+                if at and 3 <= len(ws) <= 12 and 1.5 <= m.size / 32000 <= 6.5 and people[who] < FOR_SPEAKER:
+                    data = t.extractfile(m).read()
+                    with wave.open(io.BytesIO(data)) as w:
+                        assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (client.RATE, 1, 2), name
+                    c = dict(id=key, source=source, part=archive.split("/")[1], file=name, speaker=who, sex="", text=text, words=at)
+                    client.write(corpora.path_of(c), data)
+                    clips.append(c)
+                    people[who] += 1
+                    words.update({ws[i] for i in at})
+            if len(clips) >= WANT or m.offset > MOST:
+                break
+    client.write(path(lang, "clips"), json.dumps(clips, ensure_ascii=False).encode())
+    print(lang, len(clips), "clips,", len(people), "speakers,", len(words), "different words,", f"{m.offset / 1e9:.2f} GB read", flush=True)
+
+
+def run(lang):
+    code = corpora.CODES[lang]
+    with open(path(lang, "clips")) as f:
+        clips = json.load(f)
+
+    def one(c):
+        x = client.read_wav(corpora.path_of(c))
+        return c, measure.the_ear(x, c["text"], code, purpose="known", only=set(c["words"]))
+    with cf.ThreadPoolExecutor(12) as ex:
+        rows = list(ex.map(one, clips))
+    client.write(path(lang, "answers").replace(".json", f"-{EAR}.json"), json.dumps([dict(id=c["id"], heard=h) for c, h in rows], ensure_ascii=False).encode())
+    by, verdicts, listens = collections.defaultdict(list), collections.Counter(), 0
+    for c, heard in rows:
+        got = strict.report(c["text"], code, heard)["words"]
+        listens += len(heard)
+        for i in c["words"]:
+            verdicts[got[i]["verdict"]] += 1
+            by[c["speaker"]].append(got[i]["verdict"])
+    n = sum(verdicts.values())
+    rate = lambda v: dict(count=verdicts[v], rate=stats.rate(verdicts[v], n), ci95=stats.by_group([(x.count(v), len(x)) for x in by.values()]))
+    total = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    total.setdefault(lang, {})[EAR] = dict(clips=len(rows), speakers=len(by), words=n, differentWords=len({strict.words(c["text"], code)[i] for c in clips for i in c["words"]}),
+                                                     slip=rate("slip"), unsure=rate("unsure"), missing=verdicts["missing"], ok=verdicts["ok"], listens=listens)
+    client.write(OUT, (json.dumps(total, indent=1) + "\n").encode())
+    print(lang, EAR, json.dumps(total[lang][EAR]), f"{client.spent():.2f} rupees in all", flush=True)
+
+
+if __name__ == "__main__":
+    for l in sys.argv[2:]:
+        dict(pick=pick, run=run)[sys.argv[1]](l)

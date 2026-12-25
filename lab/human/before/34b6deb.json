@@ -1,0 +1,485 @@
+{
+ "ear": "34b6deb",
+ "date": "2026-12-25",
+ "falseAlarms": {
+  "kn-clean": {
+   "clips": 150,
+   "speakers": 126,
+   "clipsBySex": {
+    "not given": 150
+   },
+   "sources": {
+    "openslr-126": 150
+   },
+   "seconds": 851.8,
+   "words": 1200,
+   "slip": 17,
+   "unsure": 65,
+   "missing": 0,
+   "falseAlarm": 0.01417,
+   "falseAlarm95": [
+    0.00797,
+    0.02107
+   ],
+   "falseAlarm95Wilson": [
+    0.00886,
+    0.02257
+   ],
+   "tunedOn": false,
+   "unsureRate": 0.05417,
+   "unsure95": [
+    0.04003,
+    0.06885
+   ],
+   "clipsWithFalseAlarm95": [
+    0.0604,
+    0.15753
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 16,
+   "clipsWithFalseAlarmRate": 0.10667,
+   "falseAlarmBySex": {
+    "not given": 0.01417
+   },
+   "byKind": {
+    "double": 7,
+    "length": 5,
+    "aspiration": 2,
+    "voicing": 1,
+    "nasal": 1,
+    "sibilant": 1
+   },
+   "wholeLineOnly": {
+    "slip": 58,
+    "unsure": 17,
+    "missing": 0,
+    "falseAlarm": 0.04833
+   },
+   "plainTextMismatch": 0.14417,
+   "listens": 1021,
+   "lineList": "94ce248d5cb0590d"
+  },
+  "ta-clean": {
+   "clips": 150,
+   "speakers": 150,
+   "clipsBySex": {
+    "not given": 150
+   },
+   "sources": {
+    "openslr-127": 150
+   },
+   "seconds": 627.3,
+   "words": 972,
+   "slip": 27,
+   "unsure": 59,
+   "missing": 6,
+   "falseAlarm": 0.02778,
+   "falseAlarm95": [
+    0.01733,
+    0.0398
+   ],
+   "falseAlarm95Wilson": [
+    0.01916,
+    0.04011
+   ],
+   "tunedOn": false,
+   "unsureRate": 0.0607,
+   "unsure95": [
+    0.04651,
+    0.07513
+   ],
+   "clipsWithFalseAlarm95": [
+    0.1,
+    0.21333
+   ],
+   "missingRate": 0.00617,
+   "clipsWithFalseAlarm": 23,
+   "clipsWithFalseAlarmRate": 0.15333,
+   "falseAlarmBySex": {
+    "not given": 0.02778
+   },
+   "byKind": {
+    "retroflex": 9,
+    "double": 5,
+    "nasal": 5,
+    "length": 3,
+    "vowel": 2,
+    "other": 2,
+    "voicing": 1
+   },
+   "wholeLineOnly": {
+    "slip": 57,
+    "unsure": 35,
+    "missing": 7,
+    "falseAlarm": 0.05864
+   },
+   "plainTextMismatch": 0.21193,
+   "listens": 916,
+   "lineList": "5017dbc0f08c20bc"
+  },
+  "kn": {
+   "clips": 150,
+   "speakers": 57,
+   "clipsBySex": {
+    "female": 75,
+    "male": 75
+   },
+   "sources": {
+    "openslr-79": 150
+   },
+   "seconds": 742.4,
+   "words": 753,
+   "slip": 9,
+   "unsure": 36,
+   "missing": 2,
+   "falseAlarm": 0.01195,
+   "falseAlarm95": [
+    0.00467,
+    0.02095
+   ],
+   "falseAlarm95Wilson": [
+    0.0063,
+    0.02256
+   ],
+   "tunedOn": true,
+   "unsureRate": 0.04781,
+   "unsure95": [
+    0.03133,
+    0.06584
+   ],
+   "clipsWithFalseAlarm95": [
+    0.02395,
+    0.1049
+   ],
+   "missingRate": 0.00266,
+   "clipsWithFalseAlarm": 9,
+   "clipsWithFalseAlarmRate": 0.06,
+   "falseAlarmBySex": {
+    "female": 0.01596,
+    "male": 0.00796
+   },
+   "byKind": {
+    "length": 7,
+    "double": 1,
+    "aspiration": 1
+   },
+   "wholeLineOnly": {
+    "slip": 27,
+    "unsure": 19,
+    "missing": 3,
+    "falseAlarm": 0.03586
+   },
+   "plainTextMismatch": 0.15139,
+   "listens": 906,
+   "lineList": "3de6be0c97e4daeb"
+  },
+  "ta": {
+   "clips": 50,
+   "speakers": 50,
+   "clipsBySex": {
+    "female": 25,
+    "male": 25
+   },
+   "sources": {
+    "openslr-65": 50
+   },
+   "seconds": 237.5,
+   "words": 265,
+   "slip": 3,
+   "unsure": 15,
+   "missing": 0,
+   "falseAlarm": 0.01132,
+   "falseAlarm95": [
+    0.0,
+    0.02429
+   ],
+   "falseAlarm95Wilson": [
+    0.00386,
+    0.03275
+   ],
+   "tunedOn": true,
+   "unsureRate": 0.0566,
+   "unsure95": [
+    0.03175,
+    0.08364
+   ],
+   "clipsWithFalseAlarm95": [
+    0.0,
+    0.14
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 3,
+   "clipsWithFalseAlarmRate": 0.06,
+   "falseAlarmBySex": {
+    "female": 0.0073,
+    "male": 0.01562
+   },
+   "byKind": {
+    "vowel": 1,
+    "double": 1,
+    "retroflex": 1
+   },
+   "wholeLineOnly": {
+    "slip": 9,
+    "unsure": 5,
+    "missing": 0,
+    "falseAlarm": 0.03396
+   },
+   "plainTextMismatch": 0.16604,
+   "listens": 344,
+   "lineList": "17514953b37ff0b9"
+  }
+ },
+ "plantedSlips": {
+  "kn": {
+   "made": 30,
+   "droppedBeforeListening": 2,
+   "check": {
+    "said": 21,
+    "meant": 7
+   },
+   "all": {
+    "splices": 28,
+    "speakers": 11,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 16,
+    "caughtRate": 0.39286,
+    "caught95": [
+     0.19231,
+     0.57143
+    ],
+    "passedRate": 0.57143,
+    "plainFixed": 12,
+    "plainFixedRate": 0.42857,
+    "plainShown": 15,
+    "plainFixed95": [
+     0.23333,
+     0.625
+    ]
+   },
+   "heardAlone": {
+    "splices": 21,
+    "speakers": 11,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 9,
+    "caughtRate": 0.52381,
+    "caught95": [
+     0.27778,
+     0.7
+    ],
+    "passedRate": 0.42857,
+    "plainFixed": 5,
+    "plainFixedRate": 0.2381,
+    "plainShown": 15,
+    "plainFixed95": [
+     0.04762,
+     0.47059
+    ]
+   },
+   "told": {
+    "splices": 12,
+    "speakers": 6,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 0,
+    "caughtRate": 0.91667,
+    "caught95": [
+     0.75,
+     1.0
+    ],
+    "passedRate": 0.0,
+    "plainFixed": 1,
+    "plainFixedRate": 0.08333,
+    "plainShown": 10,
+    "plainFixed95": [
+     0.0,
+     0.25
+    ]
+   },
+   "oneWord": {
+    "splices": 16,
+    "speakers": 8,
+    "caught": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 16,
+    "caughtRate": 0.0,
+    "caught95": [
+     0.0,
+     0.19361
+    ],
+    "passedRate": 1.0,
+    "plainFixed": 11,
+    "plainFixedRate": 0.6875,
+    "plainShown": 5,
+    "plainFixed95": [
+     0.5625,
+     0.875
+    ]
+   },
+   "byKind": {
+    "length": {
+     "splices": 18,
+     "caught": 2,
+     "plainFixed": 12
+    },
+    "nasal": {
+     "splices": 6,
+     "caught": 5,
+     "plainFixed": 0
+    },
+    "voicing": {
+     "splices": 4,
+     "caught": 4,
+     "plainFixed": 0
+    }
+   }
+  }
+ },
+ "day1": {
+  "ear": {
+   "slips": 24,
+   "caught": 11,
+   "caught by rules": 11,
+   "proved slips": 15,
+   "proved caught": 11,
+   "proved caught by rules": 11,
+   "told slips": 24,
+   "told caught": 11,
+   "told caught by rules": 11,
+   "fixed": 12,
+   "proved fixed": 3,
+   "told fixed": 12,
+   "neither": 1,
+   "proved neither": 1,
+   "told neither": 1,
+   "words": 96,
+   "clips": 24
+  },
+  "saaras": {
+   "slips": 24,
+   "fixed": 17,
+   "caught by rules": 7,
+   "proved slips": 15,
+   "proved fixed": 8,
+   "proved caught by rules": 7,
+   "told slips": 24,
+   "told fixed": 17,
+   "told caught by rules": 7,
+   "caught": 7,
+   "proved caught": 7,
+   "told caught": 7,
+   "false by letters": 16,
+   "words": 96,
+   "clips": 24
+  },
+  "scribe": {
+   "slips": 24,
+   "caught": 8,
+   "caught by rules": 8,
+   "proved slips": 15,
+   "proved caught": 8,
+   "proved caught by rules": 8,
+   "told slips": 24,
+   "told caught": 8,
+   "told caught by rules": 8,
+   "fixed": 16,
+   "proved fixed": 7,
+   "told fixed": 16,
+   "false by letters": 20,
+   "words": 96,
+   "false": 3,
+   "clips": 24,
+   "clips blamed": 3
+  },
+  "scribeWithTerms": {
+   "slips": 24,
+   "caught": 12,
+   "caught by rules": 12,
+   "proved slips": 15,
+   "proved caught": 12,
+   "proved caught by rules": 12,
+   "told slips": 24,
+   "told caught": 12,
+   "told caught by rules": 12,
+   "fixed": 12,
+   "told fixed": 12,
+   "proved fixed": 3,
+   "false by letters": 19,
+   "words": 96,
+   "false": 4,
+   "clips": 24,
+   "clips blamed": 4
+  }
+ },
+ "real": {
+  "ear": {
+   "slips": 28,
+   "caught": 11,
+   "caught by rules": 11,
+   "proved slips": 22,
+   "proved caught": 11,
+   "proved caught by rules": 11,
+   "told slips": 12,
+   "told caught": 11,
+   "told caught by rules": 11,
+   "neither": 1,
+   "proved neither": 1,
+   "told neither": 1,
+   "fixed": 16,
+   "proved fixed": 10,
+   "words": 1200,
+   "false": 17,
+   "clips": 150,
+   "clips blamed": 16
+  },
+  "saaras": {
+   "slips": 28,
+   "fixed": 12,
+   "caught by rules": 9,
+   "proved slips": 22,
+   "proved fixed": 6,
+   "proved caught by rules": 9,
+   "told slips": 12,
+   "told fixed": 1,
+   "told caught by rules": 9,
+   "caught": 15,
+   "proved caught": 15,
+   "told caught": 10,
+   "neither": 1,
+   "proved neither": 1,
+   "told neither": 1,
+   "false by letters": 173,
+   "words": 1200,
+   "false": 58,
+   "clips": 150,
+   "clips blamed": 45
+  },
+  "scribe": {
+   "slips": 28,
+   "fixed": 11,
+   "caught by rules": 9,
+   "proved slips": 22,
+   "proved fixed": 5,
+   "proved caught by rules": 9,
+   "told slips": 12,
+   "told fixed": 2,
+   "told caught by rules": 9,
+   "caught": 16,
+   "proved caught": 16,
+   "told caught": 10,
+   "neither": 1,
+   "proved neither": 1,
+   "false by letters": 175,
+   "words": 1200,
+   "false": 63,
+   "clips": 150,
+   "clips blamed": 49
+  }
+ }
+}

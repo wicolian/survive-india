@@ -22,8 +22,8 @@ def cut(x, start, end, silence=SILENCE):
 
 def listens_of(i):
     """The ids of the listens that hold word i, as crates/ear/src/listen.rs numbers them: the word with the next one,
-    the one before with this word, and the word alone in two ways."""
-    return [1 + i, 101 + i, 201 + i] + ([i] if i else [])
+    the one before with this word, and the word alone in two ways. Since ba11efc also the word alone, cut tight."""
+    return [1 + i, 101 + i, 201 + i, 301 + i] + ([i] if i else [])
 
 
 def the_ear(x, line, code, silence=SILENCE, purpose="", only=None):

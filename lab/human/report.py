@@ -184,6 +184,48 @@ can be chance. No learner, phone or street was tested, and no native speaker has
 """]
 
 
+def change_text(right, planted, ear):
+    """What the newest change of the ear gave and what it cost: the same recordings with the version before it and with this one."""
+    try:
+        with open(os.path.join(HERE, "before", "34b6deb.json")) as f, open(os.path.join(HERE, "..", "compare", "report.json")) as g:
+            old, now = json.load(f), json.load(g)
+    except FileNotFoundError:
+        return []
+    if ear == old["ear"] or now["ear"] != ear:
+        return []
+    share = lambda k, n, d=0: f"{k} of {n} (**{pc(k / n, d)}**)"
+    a, b = old["day1"]["ear"], now["total"]["day1"]["ear"]
+    x, y = old["plantedSlips"]["kn"], planted["kn"]
+    rows = [["Planted slips caught, computer voices", share(a["caught"], a["slips"]), share(b["caught"], b["slips"])],
+            ["Planted slips caught, Kannada, spliced into real voices", share(x["all"]["caught"], x["all"]["splices"]), share(y["all"]["caught"], y["all"]["splices"])],
+            ["The same without the pairs that the ear treats as one word", share(x["told"]["caught"], x["told"]["splices"]), share(y["told"]["caught"], y["told"]["splices"])]]
+    for l in old["falseAlarms"]:
+        if l in right:
+            u, v = old["falseAlarms"][l], right[l]
+            rows += [[f"False alarms, {name_of(l)}, {'clean test' if l in corpora.SETS else 'voices the ear was tuned on'}, words", share(u["slip"], u["words"], 1), share(v["slip"], v["words"], 1)],
+                     ["The same, lines", share(u["clipsWithFalseAlarm"], u["clips"], 1), share(v["clipsWithFalseAlarm"], v["clips"], 1)],
+                     ["The same, not sure, words", share(u["unsure"], u["words"], 1), share(v["unsure"], v["words"], 1)],
+                     *([["The same, listens for the set", u["listens"], v["listens"]]] if l in corpora.SETS else [])]
+    out = [f"\n## Before and after the last change of the ear (`{old['ear']}` and `{ear}`)\n\nThe change: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. Same recordings, same day.\n",
+           table(["Test", f"Ear `{old['ear']}`", f"Ear `{ear}`"], rows),
+           """
+**Read this before you quote it.** The slips with computer voices are the first set of the project. Most of their word pairs stand in the list of known pairs of the new ear, so the higher number there is no
+clean proof. And in the clean Kannada set only 11 of 1200 words have a known near word (Tamil: 4 of 972). So these two sets show that nothing else broke. They cannot show what the change costs.
+On the Tamil voices the ear was tuned on, 2 more right words were called a slip. In one of them a common word was cut out of fast speech, and its long vowel sounded short.
+"""]
+    path = os.path.join(HERE, "known.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            k = json.load(f)
+        cell = lambda r: f"**{pc(r['rate'])}** ({r['count']}; {span(r['ci95'])})"
+        rows = [[corpora.NAMES[l], f"`{e}`", r["clips"], r["speakers"], f"{r['words']} ({r['differentWords']} different)", cell(r["slip"]), cell(r["unsure"]), r["missing"], r["listens"]]
+                for l, v in k.items() for e, r in v.items() if e in (old["ear"], ear)]
+        out += ["\n**The cost, on the words that the change is about.** For this we took new lines from the same clean archives. Each one holds a word from the list of known pairs, and a real person said it right. "
+                "The rule for the choice stands in `known.py` and was fixed before the first listen. Only these words are counted.\n",
+                table(["Language", "Ear", "Lines", "People", "Words with a known near word, said right", "False alarms (count; 95% interval)", "Not sure (count; 95% interval)", "Not heard", "Listens"], rows), ""]
+    return out
+
+
 def report(right, planted, money, ear):
     clean = [(l, r) for l, r in right.items() if not r["tunedOn"]]
     tuned = [(l, r) for l, r in right.items() if r["tunedOn"]]
@@ -215,7 +257,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
         tn, tc = (sum(s["told"][k] for _, s in p) for k in ("splices", "caught"))
         lines.append(f"""- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it hid **{pc(fo / sp, 0)}** of the slips. {SPLICED}
   {sp - tn} of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other {tn} it caught {tc}: **{pc(tc / tn, 0)}**.""")
-    lines += both_table(right, planted, ear) + ["""
+    lines += both_table(right, planted, ear) + change_text(right, planted, ear) + ["""
 ## Clean sets are kept apart
 
 A test is clean only when nobody chose a rule of the ear with it. Twice on this day we read the answers and made the ear better with them

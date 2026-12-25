@@ -1,6 +1,6 @@
 # Three listeners, the same clips
 
-Measured on 25 December 2026. Strict ear of commit `34b6deb`, Sarvam `saaras:v4`, ElevenLabs `scribe_v3` (its newest model for recorded sound).
+Measured on 25 December 2026. Strict ear of commit `ba11efc`, Sarvam `saaras:v4`, ElevenLabs `scribe_v3` (its newest model for recorded sound).
 Nobody in these clips is a learner, and no native speaker has checked them.
 
 - **Caught:** the listener shows that the wrong word was said. For a whole-line listener: its text does not hold the right word, but the planted word or a third word.
@@ -14,12 +14,12 @@ forgiven. The strict ear works with these rules only, and it listens closer to e
 
 | Clips | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
 |---|---|---|---|---|---|---|
-| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 32% (9 of 28) | 4.8% (58 of 1200) |
-| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 32% (9 of 28) | 5.2% (63 of 1200) |
-| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 39% (11 of 28) | 1.4% (17 of 1200) |
+| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 17.4% (379 of 2172) | 32% (9 of 28) | 5.3% (115 of 2172) |
+| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 18.5% (402 of 2172) | 32% (9 of 28) | 6.8% (147 of 2172) |
+| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 43% (12 of 28) | 2.0% (44 of 2172) |
 | Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 29% (7 of 24) | 71% (17 of 24) | 16.7% (16 of 96) | 29% (7 of 24) | 0.0% (0 of 96) |
 | Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 33% (8 of 24) | 3.1% (3 of 96) |
-| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 50% (12 of 24) | does not use letters | 46% (11 of 24) | 0.0% (0 of 96) |
+| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 38% (9 of 24) | does not use letters | 58% (14 of 24) | 0.0% (0 of 96) |
 | ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 61% (49 of 80) | 35% (28 of 80) | 15.6% (46 of 294) | 56% (45 of 80) | 2.4% (7 of 294) |
 
 The same, only the slips where at least one listen of either company wrote the planted word. This drops clips where the voice or the cut did not carry the slip.
@@ -29,10 +29,10 @@ It also drops slips that no listener could hear, so the numbers are higher.
 |---|---|---|---|---|
 | Real people. Slips are spliced clips, not learners | Saaras, whole line | 68% (15 of 22) | 27% (6 of 22) | 41% (9 of 22) |
 | Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 73% (16 of 22) | 23% (5 of 22) | 41% (9 of 22) |
-| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 45% (10 of 22) | 50% (11 of 22) |
-| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 47% (7 of 15) | 53% (8 of 15) | 47% (7 of 15) |
-| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 53% (8 of 15) | 47% (7 of 15) | 53% (8 of 15) |
-| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 20% (3 of 15) | 73% (11 of 15) |
+| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 45% (10 of 22) | 55% (12 of 22) |
+| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 41% (7 of 17) | 59% (10 of 17) | 41% (7 of 17) |
+| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 47% (8 of 17) | 53% (9 of 17) | 47% (8 of 17) |
+| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 12% (2 of 17) | 82% (14 of 17) |
 | ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 85% (45 of 53) | 13% (7 of 53) | 77% (41 of 53) |
 
 ## Real people, for each language (slips are spliced clips, not learners)
@@ -41,7 +41,10 @@ It also drops slips that no listener could hear, so the numbers are higher.
 |---|---|---|---|---|---|---|
 | Kannada | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 32% (9 of 28) | 4.8% (58 of 1200) |
 | Kannada | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 32% (9 of 28) | 5.2% (63 of 1200) |
-| Kannada | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 39% (11 of 28) | 1.4% (17 of 1200) |
+| Kannada | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 43% (12 of 28) | 1.4% (17 of 1200) |
+| Tamil | Saaras, whole line | not tested | not tested | 21.2% (206 of 972) | not tested | 5.9% (57 of 972) |
+| Tamil | ElevenLabs Scribe, whole line | not tested | not tested | 23.4% (227 of 972) | not tested | 8.6% (84 of 972) |
+| Tamil | Strict ear | does not use letters | not tested | does not use letters | not tested | 2.8% (27 of 972) |
 
 ## ElevenLabs voices, for each language (computer voices, not learners)
 

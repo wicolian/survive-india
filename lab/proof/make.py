@@ -58,7 +58,7 @@ def main():
 | {clean['clips']} lines that real people said right | | {clean['clipsWithFalseAlarm']} lines with a false alarm: **{pc(clean['clipsWithFalseAlarm'], clean['clips'], 1)}** ({span(clean['clipsWithFalseAlarm95'])}) |
 
 **The limit:** one language, Kannada, and {clean['speakers']} people who read {clean['words']} words aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them.
-The planted slips are computer voices and spliced clips, not learners. The 24 computer voice slips are the first set of the project, so the builder of the ear knew them. No learner, phone or street was tested, and no native speaker has checked the words.
+The planted slips are computer voices and spliced clips, not learners. The 24 computer voice slips are the first set of the project. The builder of the ear knew them, and 5 of their 8 word pairs stand in the ear's own list of near words. No learner, phone or street was tested, and no native speaker has checked the words.
 
 Repeat the table: `lab/human/build_ear.sh {ear} && python3 lab/proof/make.py`. Repeat the test from the sound: "Run it again" in `lab/human/REPORT.md`.
 """

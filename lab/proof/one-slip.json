@@ -27,10 +27,10 @@
    "text": "ಇಲಿ."
   }
  ],
- "ear": "34b6deb",
+ "ear": "ba11efc",
  "plain": "saaras:v4, whole line, mode transcribe",
  "voice": "Computer voice (Sarvam Bulbul), not a learner. The slip was planted.",
  "source": "lab/strict-ear/set.json",
- "choice": "The first of 4 such clips in the order of the set.",
+ "choice": "The first of 6 such clips in the order of the set.",
  "checkedByNativeSpeaker": false
 }
