@@ -85,6 +85,7 @@ def count(right, slips, code):
                 for p in ["", *(["proved "] if r["proved"] else []), *([] if one else ["told "])]:
                     c[p + "slips"] += 1
                     c[p + v] += 1
+                    c[p + "caught by rules"] += w["verdict"] == "slip"
         for r in right:
             if k in heard_by(r):
                 ws = strict.report(r["line"], code, heard_by(r)[k])["words"]
@@ -122,11 +123,11 @@ def table(head, rows):
 
 def lines_for(title, c, order=("saaras", "scribe", "ear"), pre=""):
     g = lambda k, x: c[k].get(x, 0)
-    return [[title, LISTENERS.get(k, "Scribe, given the two near words"), pc(g(k, pre + "caught"), g(k, pre + "slips")), pc(g(k, pre + "fixed"), g(k, pre + "slips")), small(g(k, "false by letters"), g(k, "words")) if k != "ear" else "does not use letters", small(g(k, "false"), g(k, "words"))]
+    return [[title, LISTENERS.get(k, "Scribe, given the two near words"), pc(g(k, pre + "caught"), g(k, pre + "slips")) if k != "ear" else "does not use letters", pc(g(k, pre + "fixed"), g(k, pre + "slips")), small(g(k, "false by letters"), g(k, "words")) if k != "ear" else "does not use letters", pc(g(k, pre + "caught by rules"), g(k, pre + "slips")), small(g(k, "false"), g(k, "words"))]
             for k in order if k in c]
 
 
-HEAD = ["Clips", "Listener", "Slips caught", "Slips fixed by the listener", "False alarms by letters, words said right", "False alarms by the sound rules"]
+HEAD = ["Clips", "Listener", "Slips caught, by letters", "Slips fixed by the listener", "False alarms, by letters", "Slips caught, by the sound rules", "False alarms, by the sound rules"]
 
 
 def main():
@@ -167,18 +168,18 @@ Nobody in these clips is a learner, and no native speaker has checked them.
 - **False alarm:** a word that was said right is called a slip.
 - What is left over: the listener wrote something far from both words, or the ear said "not sure".
 
-**Read the slip and the false alarm columns together.** A whole-line listener gets its catches by the letters that it wrote. An app that grades by letters pays for them with the
-false alarms in the column "by letters", because one word has many good spellings. The last column judges all three by the sound rules of `crates/ear`, which forgive
-spelling and the length of a last vowel. The ear works with these rules only.
+**Two ways to judge, so compare inside one way.** *By letters*: does the text hold the exact word? This is what an app does that grades the written text. It catches more,
+and it blames many people who said the word right, because one word has many good spellings. *By the sound rules* of `crates/ear`: spelling and the length of a last vowel are
+forgiven. The strict ear works with these rules only, and it listens closer to each word.
 """]
     out.append(table(HEAD, [r for k in sets if k in total for r in lines_for(name[k], total[k])]))
     out.append("\nThe same, only the slips where at least one listen of either company wrote the planted word. This drops clips where the voice or the cut did not carry the slip.\nIt also drops slips that no listener could hear, so the numbers are higher.\n")
-    out.append(table(HEAD[:4], [r[:4] for k in sets if k in total for r in lines_for(name[k], total[k], pre="proved ")]))
+    out.append(table(HEAD[:4] + HEAD[5:6], [r[:4] + r[5:6] for k in sets if k in total for r in lines_for(name[k], total[k], pre="proved ")]))
     for k, title in (("real", "Real people, for each language (slips are spliced clips, not learners)"), ("learners", "ElevenLabs voices, for each language (computer voices, not learners)")):
         if sets[k]:
             out.append(f"\n## {title}\n")
             out.append(table(["Language"] + HEAD[1:], [r for l, c in sets[k].items() for r in lines_for(corpora.NAMES[l], c)]))
-    if accents:
+    if any("ear" in c for v in accents.values() for c in v):
         out.append("\n## Does the ear depend on the voice?\n\nThe accent is the one that ElevenLabs gives for the voice in English. Few clips for each, so read only large differences.\n")
         out.append(table(["Accent"] + HEAD[2:], [r[:1] + r[2:] for a in sorted(accents) for r in lines_for(a, add(accents[a]), ("ear",))]))
     if any(TERMS in total.get(k, {}) for k in ("day1", "learners")):

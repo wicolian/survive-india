@@ -8,74 +8,67 @@ Nobody in these clips is a learner, and no native speaker has checked them.
 - **False alarm:** a word that was said right is called a slip.
 - What is left over: the listener wrote something far from both words, or the ear said "not sure".
 
-**Read the slip and the false alarm columns together.** A whole-line listener gets its catches by the letters that it wrote. An app that grades by letters pays for them with the
-false alarms in the column "by letters", because one word has many good spellings. The last column judges all three by the sound rules of `crates/ear`, which forgive
-spelling and the length of a last vowel. The ear works with these rules only.
+**Two ways to judge, so compare inside one way.** *By letters*: does the text hold the exact word? This is what an app does that grades the written text. It catches more,
+and it blames many people who said the word right, because one word has many good spellings. *By the sound rules* of `crates/ear`: spelling and the length of a last vowel are
+forgiven. The strict ear works with these rules only, and it listens closer to each word.
 
-| Clips | Listener | Slips caught | Slips fixed by the listener | False alarms by letters, words said right | False alarms by the sound rules |
-|---|---|---|---|---|---|
-| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 4.8% (58 of 1200) |
-| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 5.2% (63 of 1200) |
-| Real people. Slips are spliced clips, not learners | Strict ear | 39% (11 of 28) | 57% (16 of 28) | does not use letters | 1.4% (17 of 1200) |
-| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 29% (7 of 24) | 71% (17 of 24) | 16.7% (16 of 96) | 0.0% (0 of 96) |
-| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 3.1% (3 of 96) |
-| Kannada, day 1. Bulbul voices, not learners | Strict ear | 46% (11 of 24) | 50% (12 of 24) | does not use letters | 0.0% (0 of 96) |
-| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 61% (49 of 80) | 35% (28 of 80) | 15.6% (46 of 294) | 2.4% (7 of 294) |
+| Clips | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
+|---|---|---|---|---|---|---|
+| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 32% (9 of 28) | 4.8% (58 of 1200) |
+| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 32% (9 of 28) | 5.2% (63 of 1200) |
+| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 39% (11 of 28) | 1.4% (17 of 1200) |
+| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 29% (7 of 24) | 71% (17 of 24) | 16.7% (16 of 96) | 29% (7 of 24) | 0.0% (0 of 96) |
+| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 33% (8 of 24) | 3.1% (3 of 96) |
+| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 50% (12 of 24) | does not use letters | 46% (11 of 24) | 0.0% (0 of 96) |
+| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 61% (49 of 80) | 35% (28 of 80) | 15.6% (46 of 294) | 56% (45 of 80) | 2.4% (7 of 294) |
 
 The same, only the slips where at least one listen of either company wrote the planted word. This drops clips where the voice or the cut did not carry the slip.
 It also drops slips that no listener could hear, so the numbers are higher.
 
-| Clips | Listener | Slips caught | Slips fixed by the listener |
-|---|---|---|---|
-| Real people. Slips are spliced clips, not learners | Saaras, whole line | 68% (15 of 22) | 27% (6 of 22) |
-| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 73% (16 of 22) | 23% (5 of 22) |
-| Real people. Slips are spliced clips, not learners | Strict ear | 50% (11 of 22) | 45% (10 of 22) |
-| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 47% (7 of 15) | 53% (8 of 15) |
-| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 53% (8 of 15) | 47% (7 of 15) |
-| Kannada, day 1. Bulbul voices, not learners | Strict ear | 73% (11 of 15) | 20% (3 of 15) |
-| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 85% (45 of 53) | 13% (7 of 53) |
+| Clips | Listener | Slips caught, by letters | Slips fixed by the listener | Slips caught, by the sound rules |
+|---|---|---|---|---|
+| Real people. Slips are spliced clips, not learners | Saaras, whole line | 68% (15 of 22) | 27% (6 of 22) | 41% (9 of 22) |
+| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 73% (16 of 22) | 23% (5 of 22) | 41% (9 of 22) |
+| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 45% (10 of 22) | 50% (11 of 22) |
+| Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 47% (7 of 15) | 53% (8 of 15) | 47% (7 of 15) |
+| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 53% (8 of 15) | 47% (7 of 15) | 53% (8 of 15) |
+| Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 20% (3 of 15) | 73% (11 of 15) |
+| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 85% (45 of 53) | 13% (7 of 53) | 77% (41 of 53) |
 
 ## Real people, for each language (slips are spliced clips, not learners)
 
-| Language | Listener | Slips caught | Slips fixed by the listener | False alarms by letters, words said right | False alarms by the sound rules |
-|---|---|---|---|---|---|
-| Kannada | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 4.8% (58 of 1200) |
-| Kannada | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 5.2% (63 of 1200) |
-| Kannada | Strict ear | 39% (11 of 28) | 57% (16 of 28) | does not use letters | 1.4% (17 of 1200) |
+| Language | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
+|---|---|---|---|---|---|---|
+| Kannada | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 14.4% (173 of 1200) | 32% (9 of 28) | 4.8% (58 of 1200) |
+| Kannada | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 14.6% (175 of 1200) | 32% (9 of 28) | 5.2% (63 of 1200) |
+| Kannada | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 39% (11 of 28) | 1.4% (17 of 1200) |
 
 ## ElevenLabs voices, for each language (computer voices, not learners)
 
-| Language | Listener | Slips caught | Slips fixed by the listener | False alarms by letters, words said right | False alarms by the sound rules |
-|---|---|---|---|---|---|
-| Kannada | ElevenLabs Scribe, whole line | 50% (4 of 8) | 50% (4 of 8) | 0.0% (0 of 28) | 0.0% (0 of 28) |
-| Tamil | ElevenLabs Scribe, whole line | 75% (6 of 8) | 25% (2 of 8) | 13.3% (4 of 30) | 6.7% (2 of 30) |
-| Telugu | ElevenLabs Scribe, whole line | 100% (8 of 8) | 0% (0 of 8) | 17.6% (6 of 34) | 0.0% (0 of 34) |
-| Malayalam | ElevenLabs Scribe, whole line | 88% (7 of 8) | 0% (0 of 8) | 53.6% (15 of 28) | 3.6% (1 of 28) |
-| Marathi | ElevenLabs Scribe, whole line | 50% (4 of 8) | 50% (4 of 8) | 3.6% (1 of 28) | 0.0% (0 of 28) |
-| Gujarati | ElevenLabs Scribe, whole line | 25% (2 of 8) | 75% (6 of 8) | 9.4% (3 of 32) | 6.2% (2 of 32) |
-| Bengali | ElevenLabs Scribe, whole line | 75% (6 of 8) | 25% (2 of 8) | 0.0% (0 of 26) | 0.0% (0 of 26) |
-| Hindi | ElevenLabs Scribe, whole line | 25% (2 of 8) | 75% (6 of 8) | 11.1% (4 of 36) | 2.8% (1 of 36) |
-| Punjabi | ElevenLabs Scribe, whole line | 62% (5 of 8) | 12% (1 of 8) | 21.4% (6 of 28) | 3.6% (1 of 28) |
-| Odia | ElevenLabs Scribe, whole line | 62% (5 of 8) | 38% (3 of 8) | 29.2% (7 of 24) | 0.0% (0 of 24) |
-
-## Does the ear depend on the voice?
-
-The accent is the one that ElevenLabs gives for the voice in English. Few clips for each, so read only large differences.
-
-| Accent | Slips caught | Slips fixed by the listener | False alarms by letters, words said right | False alarms by the sound rules |
-|---|---|---|---|---|
+| Language | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
+|---|---|---|---|---|---|---|
+| Kannada | ElevenLabs Scribe, whole line | 50% (4 of 8) | 50% (4 of 8) | 0.0% (0 of 28) | 50% (4 of 8) | 0.0% (0 of 28) |
+| Tamil | ElevenLabs Scribe, whole line | 75% (6 of 8) | 25% (2 of 8) | 13.3% (4 of 30) | 75% (6 of 8) | 6.7% (2 of 30) |
+| Telugu | ElevenLabs Scribe, whole line | 100% (8 of 8) | 0% (0 of 8) | 17.6% (6 of 34) | 100% (8 of 8) | 0.0% (0 of 34) |
+| Malayalam | ElevenLabs Scribe, whole line | 88% (7 of 8) | 0% (0 of 8) | 53.6% (15 of 28) | 88% (7 of 8) | 3.6% (1 of 28) |
+| Marathi | ElevenLabs Scribe, whole line | 50% (4 of 8) | 50% (4 of 8) | 3.6% (1 of 28) | 50% (4 of 8) | 0.0% (0 of 28) |
+| Gujarati | ElevenLabs Scribe, whole line | 25% (2 of 8) | 75% (6 of 8) | 9.4% (3 of 32) | 0% (0 of 8) | 6.2% (2 of 32) |
+| Bengali | ElevenLabs Scribe, whole line | 75% (6 of 8) | 25% (2 of 8) | 0.0% (0 of 26) | 50% (4 of 8) | 0.0% (0 of 26) |
+| Hindi | ElevenLabs Scribe, whole line | 25% (2 of 8) | 75% (6 of 8) | 11.1% (4 of 36) | 25% (2 of 8) | 2.8% (1 of 36) |
+| Punjabi | ElevenLabs Scribe, whole line | 62% (5 of 8) | 12% (1 of 8) | 21.4% (6 of 28) | 62% (5 of 8) | 3.6% (1 of 28) |
+| Odia | ElevenLabs Scribe, whole line | 62% (5 of 8) | 38% (3 of 8) | 29.2% (7 of 24) | 62% (5 of 8) | 0.0% (0 of 24) |
 
 ## Scribe with key terms
 
 Scribe takes a list of words to listen for. We gave it both words of the near pair, without saying which one is right. This needs a list of the slips that can
 happen, and it was not tested on the real recordings.
 
-| Clips | Listener | Slips caught | Slips fixed by the listener | False alarms by letters, words said right | False alarms by the sound rules |
-|---|---|---|---|---|---|
-| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 3.1% (3 of 96) |
-| Kannada, day 1. Bulbul voices, not learners | Scribe, given the two near words | 50% (12 of 24) | 50% (12 of 24) | 19.8% (19 of 96) | 4.2% (4 of 96) |
-| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 61% (49 of 80) | 35% (28 of 80) | 15.6% (46 of 294) | 2.4% (7 of 294) |
-| ElevenLabs voices, not learners | Scribe, given the two near words | 65% (52 of 80) | 32% (26 of 80) | 9.9% (29 of 294) | 1.0% (3 of 294) |
+| Clips | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
+|---|---|---|---|---|---|---|
+| Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 33% (8 of 24) | 3.1% (3 of 96) |
+| Kannada, day 1. Bulbul voices, not learners | Scribe, given the two near words | 50% (12 of 24) | 50% (12 of 24) | 19.8% (19 of 96) | 50% (12 of 24) | 4.2% (4 of 96) |
+| ElevenLabs voices, not learners | ElevenLabs Scribe, whole line | 61% (49 of 80) | 35% (28 of 80) | 15.6% (46 of 294) | 56% (45 of 80) | 2.4% (7 of 294) |
+| ElevenLabs voices, not learners | Scribe, given the two near words | 65% (52 of 80) | 32% (26 of 80) | 9.9% (29 of 294) | 60% (48 of 80) | 1.0% (3 of 294) |
 
 ## Run it again
 
