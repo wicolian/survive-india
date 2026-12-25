@@ -222,7 +222,7 @@ impl Lane {
 
     /// How many milliseconds to wait before these listens start. `None` when that is too long.
     pub fn enter(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<u32> {
-        self.enter_with(1.0, listens, per_minute, now_ms)
+        self.enter_with(LOUD, listens, per_minute, now_ms)
     }
 
     /// `room` is how much of the third that may go at once is open for this caller.
@@ -252,15 +252,13 @@ impl Lane {
     /// The same for a turn of the game: a talk does not stand still. When the close listens have to wait, only the first
     /// one goes ahead. The second value: is there room for the close ones?
     pub fn enter_a_talk(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
-        let before = *self;
-        if let Some(wait) = self.enter(listens, per_minute, now_ms).filter(|ms| *ms <= LONGEST_PAUSE) {
-            return Some((wait, true));
-        }
-        *self = before;
-        self.first_only(per_minute, now_ms)
+        self.talk(LOUD, listens, per_minute, now_ms)
     }
 
-    fn first_only(&mut self, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
+    fn talk(&mut self, room: f64, listens: u32, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
+        if self.wait(room, listens, per_minute, now_ms) <= LONGEST_PAUSE {
+            return self.enter_with(room, listens, per_minute, now_ms).map(|wait| (wait, true));
+        }
         self.enter_with(QUIET, 1, per_minute, now_ms).map(|wait| (wait, false))
     }
 
@@ -274,7 +272,11 @@ impl Lane {
 /// may go at once. What lies between the two is kept free for the quiet ones. Both stay inside what Sarvam took in our
 /// test of 25 Dec 2026: 70 listens at once, and then more than 3 each second.
 const QUIET: f64 = 1.3;
-const LOUD: f64 = 0.7;
+const LOUD: f64 = 1.0;
+/// For a loud neighbourhood with several calls open at the same time. One call after the other never gets less than `LOUD`.
+const CROWD: f64 = 0.7;
+/// A call that never came back to settle counts as open for this time.
+const LONGEST_CALL: u64 = 30_000;
 /// A neighbourhood is loud when it asks for more than half of the lane.
 const FAIR_PART: u32 = 2;
 /// A loud neighbourhood is quiet again after this time, however much it had asked for.
@@ -296,30 +298,45 @@ pub enum Place {
 #[derive(Debug, Default)]
 pub struct Lanes {
     all: Lane,
-    own: HashMap<String, Lane>,
+    own: HashMap<String, Own>,
+}
+
+/// What one neighbourhood asked for.
+#[derive(Clone, Debug, Default)]
+struct Own {
+    lane: Lane,
+    /// When each call started that is not settled yet.
+    open: Vec<u64>,
 }
 
 impl Lanes {
     /// `waited`: how long this caller has waited already, in milliseconds.
     pub fn enter(&mut self, caller: &str, listens: u32, talk: bool, waited: u32, per_minute: u32, now_ms: u64) -> Place {
         let who = neighbourhood(caller);
-        let mut own = self.own.get(who).copied().unwrap_or_default();
-        let loud = own.enter(listens, per_minute / FAIR_PART, now_ms) != Some(0);
-        let later = if loud { self.all.wait(LOUD, listens, per_minute, now_ms) } else { 0 };
+        let own = self.own.get(who);
+        let loud = own.is_some_and(|o| o.lane.wait(LOUD, listens, per_minute / FAIR_PART, now_ms) > 0);
+        let crowd = own.is_some_and(|o| o.open.iter().any(|from| from + LONGEST_CALL > now_ms));
+        let room = match (loud, crowd) {
+            (false, _) => QUIET,
+            (true, false) => LOUD,
+            (true, true) => CROWD,
+        };
+        let later = if loud { self.all.wait(room, listens, per_minute, now_ms) } else { 0 };
         let place = match (talk, later) {
-            (true, 0..=LONGEST_PAUSE) => self.all.enter_a_talk(listens, per_minute, now_ms),
-            (true, _) => self.all.first_only(per_minute, now_ms),
+            (true, _) => self.all.talk(room, listens, per_minute, now_ms),
             (false, 0) => self.all.enter_with(QUIET, listens, per_minute, now_ms).map(|wait| (wait, true)),
             (false, _) if waited + later <= LONGEST_WAIT => return Place::Later(later),
             (false, _) => None,
         };
         let Some((wait, close)) = place else { return Place::Full };
         if self.own.len() >= 1_000 {
-            self.own.retain(|_, l| l.done_at > now_ms as f64);
+            self.own.retain(|_, o| o.lane.done_at > now_ms as f64);
         }
         let own = self.own.entry(who.to_string()).or_default();
-        own.book(if close { listens } else { 1 }, per_minute / FAIR_PART, now_ms);
-        own.done_at = own.done_at.min(now_ms as f64 + LONGEST_MEMORY);
+        own.lane.book(if close { listens } else { 1 }, per_minute / FAIR_PART, now_ms);
+        own.lane.done_at = own.lane.done_at.min(now_ms as f64 + LONGEST_MEMORY);
+        own.open.retain(|from| from + LONGEST_CALL > now_ms);
+        own.open.push(now_ms);
         Place::Go { wait, close }
     }
 
@@ -327,7 +344,10 @@ impl Lanes {
     pub fn settle(&mut self, caller: &str, planned: u32, made: u32, per_minute: u32) {
         self.all.settle(planned, made, per_minute);
         if let Some(own) = self.own.get_mut(neighbourhood(caller)) {
-            own.settle(planned, made, per_minute / FAIR_PART);
+            own.lane.settle(planned, made, per_minute / FAIR_PART);
+            if !own.open.is_empty() {
+                own.open.remove(0);
+            }
         }
     }
 }
@@ -441,7 +461,7 @@ mod tests {
             if t % 10_000 == 1_000 {
                 let who = format!("quiet-{}", t / 10_000 % 3);
                 let turn = lanes.enter(&who, 6, true, 0, 150, NOON + t);
-                assert!(matches!(turn, Place::Go { wait: 0..=LONGEST_PAUSE, .. }), "a turn at {t}: {turn:?}");
+                assert!(matches!(turn, Place::Go { wait: 0..=LONGEST_PAUSE, close: true }), "a turn at {t}: {turn:?}");
                 let ear = lanes.enter(&who, 6, false, 0, 150, NOON + t + 50);
                 assert!(matches!(ear, Place::Go { wait: 0..=2_000, close: true }), "a check at {t}: {ear:?}");
                 quiet_calls += 1;
@@ -467,6 +487,24 @@ mod tests {
                 Place::Later(ms) => (waited, now) = (waited + ms, now + ms as u64),
                 place => break assert!(matches!(place, Place::Go { .. }), "{place:?} after {waited} ms"),
             }
+        }
+    }
+
+    /// A person or a script that sends one call after the other waits only for the pace, never for being fast.
+    #[test]
+    fn one_call_after_the_other_never_waits_longer_than_on_an_empty_street() {
+        let (mut lanes, mut plain) = (Lanes::default(), Lane::default());
+        for t in 0..10 {
+            let now = NOON + t * 1_000;
+            assert!(matches!(lanes.enter("fast", 6, false, 0, 150, now), Place::Go { wait: 0, close: true }), "at {t} s");
+            lanes.settle("fast", 6, 6, 150);
+            plain.enter(6, 150, now);
+        }
+        let now = NOON + 10_000;
+        let longest = plain.enter(18, 150, now).unwrap();
+        match lanes.enter("fast", 18, false, 0, 150, now) {
+            Place::Later(ms) => assert!(ms <= longest, "{ms} ms and not {longest}"),
+            place => assert!(matches!(place, Place::Go { .. }), "{place:?}"),
         }
     }
 

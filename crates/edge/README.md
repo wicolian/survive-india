@@ -114,8 +114,9 @@ stays lost, its words are `unsure` and `lost` counts it: "ok" always means that 
 of our account go at once, and then about 3 more each second.
 
 One caller cannot close the lane for the others. An address (for IPv6 its /48) that asks for more than half of the lane is
-"loud": its next calls start only while part of the lane is free, and quiet callers go first. When nobody else speaks, a loud
-caller still gets the whole pace, so a class or an office behind one address works. A text with far more words than the clip
+"loud": a part of the lane is closed for it, so that quiet callers go first. The part is larger while it has several calls
+open at the same time. When nobody else speaks, a loud caller still gets the whole pace, so a class or an office behind one
+address works. A text with far more words than the clip
 can hold is refused before the first listen. With three addresses or more, one person can still make the street slow.
 
 ### Who decides what
