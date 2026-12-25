@@ -249,17 +249,18 @@ impl Lane {
         self.done_at = self.done_at.max(now_ms as f64) + listens as f64 * Lane::step(per_minute);
     }
 
-    /// The same for a turn of the game: a talk does not stand still. When the close listens have to wait, only the first
-    /// one goes ahead. The second value: is there room for the close ones?
+    /// The same for a turn of the game: a talk does not stand still. The second value: is there room for all listens?
     pub fn enter_a_talk(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
-        self.talk(LOUD, listens, per_minute, now_ms)
+        self.talk(LOUD, listens, 1, per_minute, now_ms).map(|(wait, some)| (wait, some == listens))
     }
 
-    fn talk(&mut self, room: f64, listens: u32, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
-        if self.wait(room, listens, per_minute, now_ms) <= LONGEST_PAUSE {
-            return self.enter_with(room, listens, per_minute, now_ms).map(|wait| (wait, true));
-        }
-        self.enter_with(QUIET, 1, per_minute, now_ms).map(|wait| (wait, false))
+    /// Gives the wait and how many of the listens may go. `first` of them matter most, and they have more room.
+    fn talk(&mut self, room: f64, listens: u32, first: u32, per_minute: u32, now_ms: u64) -> Option<(u32, u32)> {
+        let first = first.clamp(1, listens.max(1));
+        let fits = |room: f64, n: &u32| self.wait(room, *n, per_minute, now_ms) <= LONGEST_PAUSE;
+        // All, or only the first ones. A part of the rest would take the room in which the next line is heard in full.
+        let some = Some(listens).filter(|n| fits(room, n)).or_else(|| (2..=first).rev().find(|n| fits(FIRST, n))).unwrap_or(1);
+        self.enter_with(FIRST, some, per_minute, now_ms).map(|wait| (wait, some))
     }
 
     /// After the work: how many listens were planned, and how many there were.
@@ -273,6 +274,9 @@ impl Lane {
 /// test of 25 Dec 2026: 70 listens at once, and then more than 3 each second.
 const QUIET: f64 = 1.3;
 const LOUD: f64 = 1.0;
+/// The room for the listens of a turn that matter most. What lies between `QUIET` and this is kept free for them. Without
+/// it, the first people of a crowd take all, and the next ones get nothing but their whole line.
+const FIRST: f64 = 1.4;
 /// For a loud neighbourhood with several calls open at the same time. One call after the other never gets less than `LOUD`.
 const CROWD: f64 = 0.7;
 /// A call that never came back to settle counts as open for this time.
@@ -312,32 +316,51 @@ struct Own {
 impl Lanes {
     /// `waited`: how long this caller has waited already, in milliseconds.
     pub fn enter(&mut self, caller: &str, listens: u32, talk: bool, waited: u32, per_minute: u32, now_ms: u64) -> Place {
-        let who = neighbourhood(caller);
-        let own = self.own.get(who);
+        if talk {
+            let turn = self.enter_a_turn(caller, listens, 1, per_minute, now_ms);
+            return turn.map_or(Place::Full, |(wait, some)| Place::Go { wait, close: some == listens });
+        }
+        let room = self.room(caller, listens, per_minute, now_ms);
+        let later = if room < QUIET { self.all.wait(room, listens, per_minute, now_ms) } else { 0 };
+        if later > 0 {
+            return if waited + later <= LONGEST_WAIT { Place::Later(later) } else { Place::Full };
+        }
+        let Some(wait) = self.all.enter_with(QUIET, listens, per_minute, now_ms) else { return Place::Full };
+        self.book(caller, listens, per_minute, now_ms);
+        Place::Go { wait, close: true }
+    }
+
+    /// How much of the lane is open for this caller.
+    fn room(&self, caller: &str, listens: u32, per_minute: u32, now_ms: u64) -> f64 {
+        let own = self.own.get(neighbourhood(caller));
         let loud = own.is_some_and(|o| o.lane.wait(LOUD, listens, per_minute / FAIR_PART, now_ms) > 0);
         let crowd = own.is_some_and(|o| o.open.iter().any(|from| from + LONGEST_CALL > now_ms));
-        let room = match (loud, crowd) {
+        match (loud, crowd) {
             (false, _) => QUIET,
             (true, false) => LOUD,
             (true, true) => CROWD,
-        };
-        let later = if loud { self.all.wait(room, listens, per_minute, now_ms) } else { 0 };
-        let place = match (talk, later) {
-            (true, _) => self.all.talk(room, listens, per_minute, now_ms),
-            (false, 0) => self.all.enter_with(QUIET, listens, per_minute, now_ms).map(|wait| (wait, true)),
-            (false, _) if waited + later <= LONGEST_WAIT => return Place::Later(later),
-            (false, _) => None,
-        };
-        let Some((wait, close)) = place else { return Place::Full };
+        }
+    }
+
+    /// Writes down what a neighbourhood took.
+    fn book(&mut self, caller: &str, listens: u32, per_minute: u32, now_ms: u64) {
         if self.own.len() >= 1_000 {
             self.own.retain(|_, o| o.lane.done_at > now_ms as f64);
         }
-        let own = self.own.entry(who.to_string()).or_default();
-        own.lane.book(if close { listens } else { 1 }, per_minute / FAIR_PART, now_ms);
+        let own = self.own.entry(neighbourhood(caller).to_string()).or_default();
+        own.lane.book(listens, per_minute / FAIR_PART, now_ms);
         own.lane.done_at = own.lane.done_at.min(now_ms as f64 + LONGEST_MEMORY);
         own.open.retain(|from| from + LONGEST_CALL > now_ms);
         own.open.push(now_ms);
-        Place::Go { wait, close }
+    }
+
+    /// A turn of the game. It never waits for its close listens: when there is no room for all, the ones that matter most go
+    /// alone. `first` is how many those are, with the whole line. Gives the wait and the number of listens that may go.
+    pub fn enter_a_turn(&mut self, caller: &str, listens: u32, first: u32, per_minute: u32, now_ms: u64) -> Option<(u32, u32)> {
+        let room = self.room(caller, listens, per_minute, now_ms);
+        let (wait, some) = self.all.talk(room, listens, first, per_minute, now_ms)?;
+        self.book(caller, some, per_minute, now_ms);
+        Some((wait, some))
     }
 
     /// See [`Lane::settle`].
@@ -445,6 +468,23 @@ mod tests {
         }
         assert!(close > 10 && far > 10, "{close} with close listens, {far} without");
         assert!(listens <= 50 + 2 * 100, "{listens} listens in two minutes");
+    }
+
+    /// Ten people at the pace of a talk ask for three times as much as the lane has.
+    #[test]
+    fn in_a_crowd_the_listens_that_matter_most_still_go() {
+        let mut lanes = Lanes::default();
+        let (mut all, mut first, mut turns) = (0, 0, 0);
+        // Each has a line of 7 listens every 13 seconds, for five minutes, and they do not speak at the same moment.
+        for round in 0..23 {
+            for person in 0..10 {
+                let now = NOON + round * 13_000 + person * 1_300;
+                let (_, some) = lanes.enter_a_turn(&format!("person-{person}"), 7, 2, 150, now).expect("a talk is not refused");
+                (all, first, turns) = (all + (some == 7) as u32, first + (some >= 2) as u32, turns + 1);
+            }
+        }
+        assert!(first * 100 >= turns * 95, "{first} of {turns} heard the words that matter");
+        assert!(all >= 10, "{all} were heard in full");
     }
 
     /// One person sent short clips with long texts and closed the ear and the game for all others (review of 25 Dec, F2).

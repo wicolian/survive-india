@@ -39,6 +39,13 @@ const CHAT_TAKES_MS: u32 = 400;
 pub const IN_A_TALK_MS: u32 = 2_000;
 /// The same for /v1/ear and a drill: no second try starts after this.
 const IN_A_CHECK_MS: u32 = 8_000;
+/// A line of the game or shorter gets its whole answer in this time. What is not heard by then is "not sure".
+const IN_A_SHORT_CHECK_MS: u32 = 4_000;
+/// So many close listens at once make a short line.
+const SHORT_LINE: usize = 13;
+/// Up to here a listen of the ear holds two words. After it, it holds one word alone: from the start for a word with a
+/// known near word (village and lizard), later for each word in doubt.
+const PAIRS: u32 = 100;
 /// The second try of a lost listen. Sarvam lets about 70 listens of an account go at once and then about 3 each second
 /// (measured on 25 Dec 2026), so after this wait there is room for a line.
 const AGAIN: Limit = Limit::new(4_000, 4);
@@ -57,6 +64,18 @@ pub struct Desk<'a, T> {
     marks: RefCell<Vec<(&'static str, u32)>>,
     notes: RefCell<Vec<String>>,
     talk_ms: u32,
+    /// How many listens of a line may go at once.
+    room: u32,
+}
+
+/// How many listens of a line matter most: the whole line, and alone each word that has a known near word.
+pub fn first_listens(meant: &str, lang: Lang) -> u32 {
+    let plan = plan(meant, lang);
+    // The ear picks these words, so it is asked, as if the line had come back word for word.
+    let at = |i: usize| (i as f32 * 0.5, i as f32 * 0.5 + 0.4);
+    let words = plan.words.iter().enumerate().map(|(i, w)| HeardWord { text: w.meant.clone(), start: at(i).0, end: at(i).1 });
+    let whole = ProbeResult { id: 0, text: plan.meant.clone(), words: words.collect() };
+    1 + next_careful(&plan, &[whole]).iter().filter(|p| p.id > PAIRS).count() as u32
 }
 
 /// The ear's report and the words that nobody listened to in time.
@@ -131,7 +150,7 @@ pub fn listens_for(words: usize, seconds: f32) -> u32 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
+        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX }
     }
 
     pub fn spent(&self) -> Cost {
@@ -153,9 +172,10 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.listens.get()
     }
 
-    /// For a turn of the game when the minute is full: no close listens. Each word is then "not sure", and nobody waits.
-    pub fn in_a_hurry(mut self) -> Self {
-        self.talk_ms = 0;
+    /// For a turn of the game when the minute is full: only so many listens may go, with the one for the whole line. The words
+    /// alone that have a known near word go first. What stays away counts as lost, and its words are "not sure".
+    pub fn with_room(mut self, listens: u32) -> Self {
+        self.room = listens;
         self
     }
 
@@ -247,33 +267,50 @@ impl<'a, T: Transport> Desk<'a, T> {
     /// that fails too, its words are "not sure": never a slip, and never right. `most_ms` is for all rounds together.
     pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>, most_ms: Option<u32>) -> Report {
         let start = self.now();
-        let (most, pause) = most_ms.map_or((IN_A_CHECK_MS, PAUSE), |ms| (ms, PAUSE_IN_A_TALK));
-        let left = || most.saturating_sub(self.now().saturating_sub(start) as u32);
+        let (mut most, pause) = most_ms.map_or((IN_A_CHECK_MS, PAUSE), |ms| (ms, PAUSE_IN_A_TALK));
+        let left = |most: u32| most.saturating_sub(self.now().saturating_sub(start) as u32);
         let mut lost: Vec<Probe> = Vec::new();
+        let mut room = Some(self.room.saturating_sub(1) as usize);
+        let mut short = most_ms.is_some();
         self.lost.set(0);
         // The ear stops by itself after 3 rounds. The limit here is only a belt for the braces.
         for _ in 0..4 {
             // A word that lost a listen stays "not sure", so more listens to it would only make the crowd worse.
-            let (given_up, probes): (Vec<Probe>, Vec<Probe>) = next_careful(plan, &heard).into_iter().partition(|p| touches(&lost, p.span));
+            // But when it was heard alone and that was wrong, only two more listens can say if it was a slip.
+            let alone = |p: &Probe| p.id > PAIRS && heard.iter().any(|r| r.id > PAIRS && r.id % PAIRS == p.id % PAIRS && !r.text.is_empty());
+            let (given_up, mut probes): (Vec<Probe>, Vec<Probe>) =
+                next_careful(plan, &heard).into_iter().partition(|p| touches(&lost, p.span) && !alone(p));
             let nothing = |p: &Probe| ProbeResult { id: p.id, text: String::new(), words: vec![] };
             // The ear must know that it asked, or it asks again.
             heard.extend(given_up.iter().map(nothing));
             if probes.is_empty() {
                 if given_up.is_empty() { break } else { continue }
             }
+            if let Some(room) = room.take() {
+                if !short && probes.len() <= SHORT_LINE {
+                    (short, most) = (true, IN_A_SHORT_CHECK_MS);
+                }
+                if probes.len() > room {
+                    probes.sort_by_key(|p| p.id <= PAIRS);
+                    let away = probes.split_off(room);
+                    heard.extend(away.iter().map(nothing));
+                    self.lost.set(away.len() as u32);
+                    lost.extend(away);
+                }
+            }
             let mut limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
-            if most_ms.is_some() {
-                limit.ms = limit.ms.min(left());
+            if short {
+                limit.ms = limit.ms.min(left(most));
             }
             let mut open = probes;
             let mut came = false;
             for again in [false, true] {
                 if again {
-                    if open.is_empty() || left() < pause + LISTEN_TAKES_MS {
+                    if open.is_empty() || left(most) < pause + LISTEN_TAKES_MS {
                         break;
                     }
                     self.sarvam.net.sleep(pause).await;
-                    limit = Limit::new(left().min(AGAIN.ms), AGAIN.tries);
+                    limit = Limit::new(left(most).min(AGAIN.ms), AGAIN.tries);
                 }
                 if limit.ms == 0 {
                     break;

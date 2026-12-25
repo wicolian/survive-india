@@ -366,7 +366,7 @@ async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done
     }
     let (wav, seconds) = voice(&fields).await?;
     let reach = shop.reach(env);
-    let purse = Purse::open_for_a_talk(env, address, WORST_CLIP, 1).await?;
+    let purse = Purse::open_for_a_talk(env, address, WORST_CLIP, 1, 1).await?;
     let done = reach.answer_call(&agent, &mut call, &wav, seconds, who.player).await;
     let spent = settle(purse, &reach, &done, WORST_CLIP, 1);
     let done = done?;

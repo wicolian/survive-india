@@ -364,6 +364,34 @@ async fn a_listen_gets_a_second_try_and_a_word_that_still_lost_one_is_never_righ
     assert_eq!((desk.lost(), report.reading.in_doubt), (1, vec![3, 4]));
 }
 
+/// Many people speak at once, and the lane has room for two listens of this line. The lizard must not get away.
+#[tokio::test]
+async fn in_a_full_minute_a_known_near_word_is_still_heard_and_the_rest_is_honestly_lost() {
+    let p = Player::new(mock());
+    let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    assert_eq!(edge::desk::first_listens(text, strict_ear::Lang::Kn), 2, "the whole line, and the village alone");
+    for (said, second) in [(text.into(), Verdict::Unsure), (text.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"), Verdict::Slip)] {
+        let desk = Desk::new(&p.sarvam, &p.library).with_room(2);
+        let report = desk.hear_within(&speech(&said), text, strict_ear::Lang::Kn, Some(2_000)).await.unwrap().report;
+        let verdicts: Vec<Verdict> = report.words.iter().map(|w| w.verdict).collect();
+        assert_eq!(verdicts, [Verdict::Unsure, second, Verdict::Unsure, Verdict::Unsure, Verdict::Unsure]);
+        assert_eq!(desk.lost(), 3, "the three listens to two words each");
+    }
+}
+
+/// A check of a line took 6.4 seconds when Sarvam was full, because a second try started late.
+#[tokio::test]
+async fn a_check_of_a_line_ends_after_about_four_seconds() {
+    let p = Player::new(mock());
+    let desk = Desk::new(&p.sarvam, &p.library);
+    let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    p.sarvam.net.fault(STT, Fault::Slow(10));
+    p.sarvam.net.slow(STT, 60_000);
+    let ear = desk.hear(&speech(text), text, strict_ear::Lang::Kn).await.unwrap();
+    assert!((2_000..=4_500).contains(&ear.ms), "{} ms", ear.ms);
+    assert!(desk.lost() > 0 && ear.report.words.iter().all(|w| w.verdict == Verdict::Unsure));
+}
+
 /// The bench of the ear measures with this silence, and speech-to-text loses sounds at a hard edge.
 #[tokio::test]
 async fn each_cut_is_sent_with_silence_around_it() {

@@ -114,11 +114,10 @@ pub struct Purse {
     guard: Stub,
     address: String,
     taken: u64,
-    listens: u32,
+    /// The listens that may go at once. In a full minute a turn gets fewer than it asked for.
+    pub listens: u32,
     day: u64,
     photo: bool,
-    /// False when the minute is so full that only the first listen of a line can go.
-    pub close_listens: bool,
 }
 
 impl Purse {
@@ -128,9 +127,9 @@ impl Purse {
         Purse::take(env, json!({"address": address, "micros": micros, "listens": listens})).await
     }
 
-    /// For a turn of the game.
-    pub async fn open_for_a_talk(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens, "talk": true})).await
+    /// For a turn of the game. `first` is how many of the listens matter most: see [`crate::budget::Lanes::enter_a_turn`].
+    pub async fn open_for_a_talk(env: &Env, address: &str, micros: u64, listens: u32, first: u32) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens, "first": first})).await
     }
 
     /// For a photo. A second one from the same address has to wait.
@@ -147,14 +146,14 @@ impl Purse {
     async fn take(env: &Env, mut ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
         let guard = guard(env)?;
         let mut waited = 0;
-        let (answer, day, close_listens, full) = loop {
+        let (answer, day, listens, full) = loop {
             ask["waited"] = waited.into();
-            let (answer, day, wait, close, full): (Answer, u64, u32, bool, Option<Full>) = post(&guard, "take", &ask).await.map_err(closed)?;
+            let (answer, day, wait, listens, full): (Answer, u64, u32, u32, Option<Full>) = post(&guard, "take", &ask).await.map_err(closed)?;
             if wait > 0 {
                 Delay::from(Duration::from_millis(wait as u64)).await;
             }
             if answer != Answer::Later {
-                break (answer, day, close, full);
+                break (answer, day, listens, full);
             }
             waited += wait.max(1);
         };
@@ -163,11 +162,9 @@ impl Purse {
                 guard,
                 address: ask["address"].as_str().unwrap_or_default().into(),
                 taken: ask["micros"].as_u64().unwrap_or(0),
-                // What the lane holds for us.
-                listens: if close_listens { ask["listens"].as_u64().unwrap_or(0) as u32 } else { 1 },
+                listens,
                 day,
                 photo: ask["photo"] == true,
-                close_listens,
             }),
             Answer::Spent => Err(is_full(full.unwrap_or(Full::Street))),
             Answer::Slow | Answer::Later => Err(Fail::Busy.into()),

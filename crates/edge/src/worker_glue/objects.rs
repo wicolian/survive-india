@@ -5,7 +5,7 @@ use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, fits, lang, listens_for, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::desk::{clip, first_listens, fits, lang, listens_for, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
@@ -272,10 +272,17 @@ impl Play {
         let purse = if word.is_some() && asked.is_none() {
             Purse::open(&self.env, &f.address, worst, listens).await?
         } else {
-            Purse::open_for_a_talk(&self.env, &f.address, worst, listens).await?
+            // The answer to an asked word decides if somebody is blamed, so all its listens matter.
+            let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
+            let first = match (word, read, lang) {
+                (Some(_), ..) => listens,
+                (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
+                _ => 1,
+            };
+            Purse::open_for_a_talk(&self.env, &f.address, worst, listens, first).await?
         };
-        if !purse.close_listens {
-            street.desk = street.desk.in_a_hurry();
+        if purse.listens < listens {
+            street.desk = street.desk.with_room(purse.listens);
         }
         street.desk.mark("guard", since);
         let answer = patient(|| async {
@@ -430,9 +437,8 @@ struct Take {
     listens: u32,
     #[serde(default)]
     photo: bool,
-    /// A turn of the game: rather fewer listens than a wait.
-    #[serde(default)]
-    talk: bool,
+    /// A turn of the game: rather fewer listens than a wait. So many of them matter most.
+    first: Option<u32>,
     /// Milliseconds that the caller has waited for its place already.
     #[serde(default)]
     waited: u32,
@@ -482,19 +488,26 @@ impl DurableObject for Guard {
             } else if path == "/take" {
                 let t: Take = serde_json::from_str(&body)?;
                 let full = book.full(&t.address, t.micros, self.limits, now_ms());
-                let place = self.lanes.borrow_mut().enter(&t.address, t.listens, t.talk, t.waited, self.limits.listens, now_ms());
+                let mut lanes = self.lanes.borrow_mut();
+                let (place, listens) = match t.first {
+                    Some(first) => {
+                        let turn = lanes.enter_a_turn(&t.address, t.listens, first, self.limits.listens, now_ms());
+                        turn.map_or((Place::Full, 0), |(wait, some)| (Place::Go { wait, close: some == t.listens }, some))
+                    }
+                    None => (lanes.enter(&t.address, t.listens, false, t.waited, self.limits.listens, now_ms()), t.listens),
+                };
                 match place {
-                    Place::Full => serde_json::json!([Money::Slow, book.day, 0, true, None::<Full>]),
-                    Place::Later(ms) => serde_json::json!([Money::Later, book.day, ms, true, None::<Full>]),
-                    Place::Go { wait, close } => {
+                    Place::Full => serde_json::json!([Money::Slow, book.day, 0, 0, None::<Full>]),
+                    Place::Later(ms) => serde_json::json!([Money::Later, book.day, ms, 0, None::<Full>]),
+                    Place::Go { wait, .. } => {
                         let take = if t.photo { Book::take_photo } else { Book::take };
                         let answer = take(book, &t.address, t.micros, self.limits, now_ms());
                         let yes = answer == Money::Yes;
                         if !yes {
                             // The place in the lane was not used.
-                            self.lanes.borrow_mut().settle(&t.address, if close { t.listens } else { 1 }, 0, self.limits.listens);
+                            lanes.settle(&t.address, listens, 0, self.limits.listens);
                         }
-                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, close, full])
+                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, listens, full])
                     }
                 }
             } else {
