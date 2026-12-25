@@ -7,7 +7,7 @@
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
 | **Key** | Not needed: the endpoint uses its own Sarvam key. With a developer's key, `Authorization: Bearer si_ear_...`, the call also counts against the limits of that key, and you can see what it cost |
-| **Address** | `https://survive-india.kelashik.workers.dev/v1/ear`. It is a hackathon project with a small daily budget for everybody together. When the money of the day is used, the answer is `budget`, until midnight in India |
+| **Address** | `https://survive.kelashik.in/v1/ear`. It is a hackathon project with a small daily budget for everybody together. When the money of the day is used, the answer is `budget`, until midnight in India |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
 
@@ -153,7 +153,7 @@ The JavaScript and Python packages turn all of these into an `EarError` with the
 
 ## Twelve more languages, without a verdict
 
-Saaras also hears Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu. `POST /v1/ear` is not for them: with 10 clips of real people for each set, Saaras got between 3 of 100 words wrong (one of the two sets in Urdu) and 53 of 100 (Dogri), so nobody could say whose mistake it was. For these languages `GET /v1/phrases` gives ten phrases each, with `roman` (how to say it in the letters a to z), and `POST /v1/phrases` with `audio`, `lang` and `phrase` (an id) shows what Saaras wrote next to the phrase. Each word is `same`, `else` or `notCompared` (a number in digits, or another script). There is no score, and `else` does not mean that the speaker was wrong. Each answer has `measured`, the word error of that language: please show it. No native speaker has checked the phrases or their `roman`. The numbers are from [lab/languages](../../lab/languages/REPORT.md).
+Saaras also hears Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu. `POST /v1/ear` is not for them: with 10 clips of real people for each set, Saaras got between 3 of 100 words wrong (one of the two sets in Urdu) and 53 of 100 (Dogri), so nobody could say whose mistake it was. For these languages `GET /v1/phrases` gives ten phrases each, with `roman` (how to say it in the letters a to z), and `POST /v1/phrases` with `audio`, `lang` and `phrase` (an id) shows what Saaras wrote next to the phrase. Each word is `same`, `else` or `notCompared` (a number in digits, or another script). In Assamese, Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit and Sindhi, two spellings of one sound are `same`, so show `heard` too. These sound rules join a few real pairs, for example पूल (bridge) and फूल (flower) in Konkani. There is no score, and `else` does not mean that the speaker was wrong. Each answer has `measured`, the word error of that language: please show it. No native speaker has checked the phrases or their `roman`. The numbers are from [lab/languages](../../lab/languages/REPORT.md).
 
 ## Limits
 

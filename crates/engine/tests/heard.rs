@@ -1,6 +1,6 @@
 //! The languages that Sarvam hears and does not speak: what was heard is shown, and nobody is blamed.
 
-use engine::{compare_plain, HeardWord, Library, NotCompared, State};
+use engine::{compare_in, compare_plain, HeardWord, Library, NotCompared, State};
 
 fn states(meant: &str, heard: &str) -> Vec<(State, Option<NotCompared>)> {
     compare_plain(meant, heard).0.into_iter().map(|w| (w.state, w.why)).collect()
@@ -27,6 +27,29 @@ fn another_mark_or_another_shape_of_a_letter_is_the_same_word_and_another_letter
         ("Dogri that came back as Hindi", "होर केह्", "और केह्", vec![ELSE, SAME]),
     ] {
         assert_eq!(states(meant, heard), want, "{why}");
+    }
+}
+
+/// Saaras, the books and a speaker spell many of these words in two ways. Most rows are what it wrote for a real person.
+#[test]
+fn two_spellings_of_one_sound_are_the_same_word_where_the_ear_knows_the_sounds() {
+    for (lang, meant, heard, want) in [
+        ("as-IN", "ধৰ্ম পৰ্য্যটনৰ", "ধর্ম পৰ্যটনৰ", vec![SAME; 2]),
+        ("doi-IN", "जगह् रिजर्वेशन", "जगह रिज़र्वेशन", vec![SAME; 2]),
+        ("kok-IN", "वेदान्त आमि", "वेदांत आमी", vec![SAME; 2]),
+        ("mai-IN", "केन्द्र थीक", "केंद्र थिक", vec![SAME; 2]),
+        ("ne-IN", "घन्टाको पोशाक", "घण्टाको पोसाक", vec![SAME; 2]),
+        ("sa-IN", "पातकं", "पातकम्", vec![SAME]),
+        ("sd-IN", "क़ानून", "कानून", vec![SAME]),
+        ("brx-IN", "बार", "खार", vec![ELSE]),
+        ("ne-IN", "किन", "कुन", vec![ELSE]),
+        ("kok-IN, a whole sound more", "तया", "वयता", vec![ELSE]),
+        ("ne-IN", "दुई घन्टा", "2 घण्टा", vec![DIGITS, SAME]),
+        ("ne-IN", "बस", "bas", vec![SCRIPT]),
+        ("ur-IN, which the ear does not know", "ساتھ", "سات", vec![ELSE]),
+    ] {
+        let got: Vec<_> = compare_in(&lang[..lang.find(',').unwrap_or(lang.len())], meant, heard).0.into_iter().map(|w| (w.state, w.why)).collect();
+        assert_eq!(got, want, "{lang}: {meant}, {heard}");
     }
 }
 

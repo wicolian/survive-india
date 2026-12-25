@@ -117,6 +117,9 @@ pub struct EarReport {
     /// Close listens that got no answer, also after a second try. Their words are "unsure".
     pub lost: u32,
     pub ms: u32,
+    /// False when the ear was never scored on real people in this language. Only then the JSON has it.
+    #[serde(skip_serializing_if = "Clone::clone")]
+    pub measured: bool,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
