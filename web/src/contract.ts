@@ -23,6 +23,12 @@
 //             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
 //             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
 // v13 25 Dec  Mood has "angry". The comment of TurnOut.tone says when the character is calmed and when he is warm.
+// v14 26 Dec  `sarvam` on /v1/street, /v1/say, /v1/call (each turn), /v1/review and /v1/habit too, and the product "Dictate".
+//             /v1/say, /v1/call, /v1/street, /v1/review and /v1/habit refuse a language that Sarvam can hear and not speak.
+// v15 26 Dec  Phrase.meaning, and the meaning of the line that says sorry, are in the language of the app. No new field.
+// v16 26 Dec  The 12 languages that Sarvam hears and does not speak: GET /v1/phrases (HeardLanguage[]) and POST /v1/phrases
+//             (PhraseHeard). They show what was heard. They never say that a person was wrong.
+// v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -191,7 +197,7 @@ export type Tone = "polite" | "plain" | "rude" | "angry" | "sorry";
  */
 export type EarState = "strict" | "gentle";
 
-/** A word of respect. `meaning` is in English. */
+/** A word of respect. `meaning` is in the language of the app, or in English when we do not have it. */
 export interface Phrase {
   text: string;
   roman: string;
@@ -272,6 +278,7 @@ export interface StreetReading {
    */
   say: { text: string; roman: string; meaning: string; about: number; audio?: string; slow?: string }[];
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /**
@@ -334,7 +341,7 @@ export interface SarvamReceipt {
 
 export interface SarvamUse {
   /** The name that Sarvam gives it. */
-  product: "Saaras" | "Bulbul" | "Sarvam 105B" | "Sarvam Translate" | "Mayura" | "Sarvam Prism" | "Document AI";
+  product: "Saaras" | "Bulbul" | "Sarvam 105B" | "Sarvam Translate" | "Mayura" | "Sarvam Prism" | "Document AI" | "Dictate";
   calls: number;
   /** Seconds of sound that were listened to. Each call is rounded up, as in the price list. */
   seconds?: number;
@@ -378,6 +385,7 @@ export interface SayOut {
   reason?: "not_sure";
   advice?: string;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /**
@@ -404,6 +412,7 @@ export interface CallOut {
   did?: "name" | "lower" | "hold" | "agree" | "switched" | "again" | "talk";
   advice?: string;
   ms?: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** POST /v1/review  json { call, ui } or { lang, place, turns: { before, text, switched? }[], ui }  ->  ReviewOut */
@@ -419,6 +428,7 @@ export interface ReviewOut {
   advice: string;
   money: { asked: number; deposit: number; agreed: boolean } | null;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** POST /v1/habit  multipart { audio, lang, ui }  ->  HabitOut: which language did the player speak? */
@@ -430,6 +440,91 @@ export interface HabitOut {
   reason?: "switched";
   advice?: string;
   ms: number;
+  sarvam?: SarvamReceipt;
+}
+
+/** Languages that Saaras hears, and that have no Sarvam voice. They have no street, no price, no score, and no sound of ours. */
+export type HeardLang =
+  | "as-IN" | "brx-IN" | "doi-IN" | "kok-IN" | "ks-IN" | "mai-IN" | "mni-IN" | "ne-IN" | "sa-IN" | "sat-IN" | "sd-IN" | "ur-IN";
+
+/** GET /v1/phrases  ->  HeardLanguage[], all 12, in the order of their names. It costs nothing, and it is the same all day. */
+export interface HeardLanguage {
+  lang: HeardLang;
+  /** In English: "Kashmiri". */
+  name: string;
+  /** In English: "Arabic (Nastaliq style)". Saaras writes this script for the language. */
+  script: string;
+  direction: "ltr" | "rtl";
+  /** A free font that has the letters: "Noto Nastaliq Urdu". */
+  font: string;
+  /** Ten. No native speaker has checked them: say so on the screen. */
+  phrases: HeardPhrase[];
+  /** Show it next to every answer. One or two sets, the worst first, so the first one alone is honest too. */
+  measured: Measured[];
+}
+
+export interface HeardPhrase {
+  /** The same ten in each language: "how_much", "too_much", "stop_here", "where_is", "thanks", and so on. */
+  id: string;
+  text: string;
+  /**
+   * How to say it, in the letters a to z, with as many words as `text`: "nowa reyak dam tinak?". A model drafted it, and no
+   * native speaker has checked it. An answer that a browser kept from before v17 has none.
+   */
+  roman?: string;
+  /** In English. */
+  meaning: string;
+}
+
+/** What Saaras did with the voices of real people in this language, from lab/languages/report.json. */
+export interface Measured {
+  /** Words changed, left out or added, as a part of all words that were said: 0.526 is 53 of 100. Lower is better. */
+  wordError: number;
+  clips: number;
+  words: number;
+  /** "Google FLEURS, dev" */
+  set: string;
+  url: string;
+  licence: string;
+  /** "read sentences", "free talk in online meetings" */
+  speech: string;
+  /** Sarvam made this set. Say so next to the number. */
+  madeBySarvam: boolean;
+}
+
+/**
+ * POST /v1/phrases  multipart { audio (wav, as for a turn), lang, phrase (id), ui }  ->  PhraseHeard
+ *
+ * One Saaras call for each try. It has the limits of /v1/ear, and the errors of ApiError. Silence gives "audio".
+ */
+export interface PhraseHeard {
+  lang: HeardLang;
+  /** The id. */
+  phrase: string;
+  meant: string;
+  /** What Saaras wrote, and we changed nothing. */
+  heard: string;
+  /** The words of the phrase, in order. */
+  words: HeardWord[];
+  /** Words that Saaras wrote and that belong to no word of the phrase. */
+  added: string[];
+  measured: Measured[];
+  ms: number;
+  sarvam?: SarvamReceipt;
+}
+
+export interface HeardWord {
+  meant: string;
+  /**
+   * same: Saaras wrote this word. Another mark, or another shape of the same letter, is the same word.
+   * else: it wrote something else here, or nothing. It can be the ear: see `measured`. Never say "wrong".
+   * notCompared: nobody can compare it. See `why`.
+   */
+  state: "same" | "else" | "notCompared";
+  /** What Saaras wrote in its place. Missing when it wrote nothing there. */
+  heard?: string;
+  /** Only with notCompared. digits: a number came back as digits. script: it came back in another script. */
+  why?: "digits" | "script";
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut

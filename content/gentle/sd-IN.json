@@ -1,0 +1,43 @@
+{
+  "lang": "sd-IN",
+  "name": "Sindhi",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": ["Arabic"],
+  "notes": ["Sindhi has two scripts. Saaras wrote Devanagari, also for people whose own text is in Arabic script. The files use Devanagari.", "The font must hold ॻ ॼ ॾ ॿ.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. Sindhi keeps a short last vowel in many words (madada, samujha, maafu), and some speakers hardly say it. ॾ is written d: it is said with the air drawn in."],
+  "pairs": [
+    {"a": "कनु", "b": "कमु", "aMeaning": "ear", "bMeaning": "work", "kind": "nasal", "aCarrier": "हीउ कनु आहे", "bCarrier": "हीउ कमु आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "पनु", "b": "पनो", "aMeaning": "leaf", "bMeaning": "paper, page", "kind": "vowel", "aCarrier": "हीउ पनु आहे", "bCarrier": "हीउ पनो आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "तारो", "b": "तालो", "aMeaning": "star", "bMeaning": "lock", "kind": "other", "aCarrier": "हीउ तारो आहे", "bCarrier": "हीउ तालो आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "नानी", "b": "मानी", "aMeaning": "mother's mother", "bMeaning": "bread", "kind": "nasal", "aCarrier": "नानी घर में आहे", "bCarrier": "मूंखे मानी खपे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "वरी", "b": "वारी", "aMeaning": "again", "bMeaning": "sand", "kind": "length", "aCarrier": "वरी अचिजो", "bCarrier": "हीअ वारी आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "किलासु", "b": "गिलासु", "aMeaning": "class", "bMeaning": "drinking glass", "kind": "voicing", "aCarrier": "हीउ किलासु आहे", "bCarrier": "हीउ गिलासु आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "वठणु", "b": "वढणु", "aMeaning": "to buy, to take", "bMeaning": "to cut", "kind": "voicing", "aCarrier": "मूंखे वठणु आहे", "bCarrier": "मूंखे वढणु आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "हरणु", "b": "हलणु", "aMeaning": "deer", "bMeaning": "to walk, to go", "kind": "other", "aCarrier": "हीउ हरणु आहे", "bCarrier": "असांखे हलणु आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "चपु", "b": "सपु", "aMeaning": "lip", "bMeaning": "snake", "kind": "sibilant", "aCarrier": "हीउ चपु आहे", "bCarrier": "हीउ सपु आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "गाॾो", "b": "गोॾो", "aMeaning": "cart", "bMeaning": "knee", "kind": "vowel", "aCarrier": "हीउ गाॾो आहे", "bCarrier": "हीउ गोॾो आहे", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "असी", "b": "असीं", "aMeaning": "eighty", "bMeaning": "we", "kind": "nasal", "aCarrier": "मूंखे असी खपनि", "bCarrier": "असीं हिते आहियूं", "checked": "model", "sources": ["wiktionary"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "हीउ केतिरे जो आहे?", "roman": "hiiu ketire jo aahe?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "too_much", "text": "हीउ तमामु महांगो आहे।", "roman": "hiiu tamaamu mahaango aahe.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "stop_here", "text": "हिते रोकियो।", "roman": "hite rokiyo.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "where_is", "text": "टॉयलेट किथे आहे?", "roman": "toylet kithe aahe?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "tatoeba#4059414", "wiktionary"]},
+    {"id": "thanks", "text": "महिरबानी।", "roman": "mehrbaanii.", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "sorry", "text": "माफ़ु कजो।", "roman": "maafu kajo.", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "not_want", "text": "मूंखे न खपे।", "roman": "muunkhe na khape.", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "water", "text": "पाणी ॾियो।", "roman": "paanii diyo.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "help", "text": "मदद कयो!", "roman": "madada kayo!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "not_understand", "text": "मूंखे समुझ में न आयो।", "roman": "muunkhe samujha men na aayo.", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["fleurs", "wiktionary"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "fleurs": {"title": "Google FLEURS, dev", "url": "https://huggingface.co/datasets/google/fleurs", "licence": "CC BY 4.0"},
+    "tatoeba": {"title": "Tatoeba. The number after # is the sentence", "url": "https://tatoeba.org", "licence": "CC BY 2.0 FR"},
+    "wikivoyage": {"title": "Wikivoyage, Sindhi phrasebook", "url": "https://en.wikivoyage.org/wiki/Sindhi_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Sindhi words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Sindhi_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}

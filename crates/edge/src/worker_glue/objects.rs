@@ -5,7 +5,7 @@ use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, first_listens, fits, lang, listens_for, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::desk::{clip, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
@@ -560,6 +560,8 @@ pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>, sample:
 struct EarAsk {
     #[serde(default)]
     text: String,
+    /// For /v1/phrases: the phrase, and there is no `text`.
+    phrase: Option<String>,
     lang: String,
     ui: String,
     address: String,
@@ -579,7 +581,27 @@ impl DurableObject for Ears {
 }
 
 impl Ears {
+    /// The work of POST /v1/phrases.
+    async fn phrase(&self, mut req: Request, ask: &EarAsk, id: &str) -> Answer {
+        let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_CLIP)?;
+        let shop = shop(&self.env)?;
+        let (lang, phrase) = phrase_of(&shop.library, &ask.lang, id)?;
+        let purse = Purse::open(&self.env, &ask.address, worst_listen(clip.seconds()), 1).await?;
+        let sarvam = shop.sarvam(&self.env);
+        let desk = Desk::new(&sarvam, &shop.library);
+        let out = patient(|| desk.phrase(&clip, lang, phrase)).await;
+        self.state.wait_until(purse.close(desk.spent().micros, desk.listens()));
+        let out = match out {
+            Ok(out) => Response::from_json(&out),
+            Err(f) => refuse(&f, &ask.ui),
+        };
+        priced(out.map_err(broken)?, desk.spent().micros)
+    }
+
     async fn serve(&self, mut req: Request, ask: &EarAsk) -> Answer {
+        if let Some(id) = &ask.phrase {
+            return self.phrase(req, ask, id).await;
+        }
         let version = self.env.get_binding::<WorkerVersionMetadata>("CF_VERSION_METADATA").map(|v| v.id()).unwrap_or_default();
         if let Some(key) = &ask.keep {
             let from = now_ms();
@@ -590,7 +612,7 @@ impl Ears {
             }
         }
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
-        let lang = lang(&ask.lang).ok_or(Fail::Input)?;
+        let lang = judged(&ask.lang)?;
         let shop = shop(&self.env)?;
         let words = ask.text.split_whitespace().count();
         fits(words, clip.seconds())?;

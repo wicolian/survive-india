@@ -95,6 +95,8 @@ def main():
     ear = lambda text, audio, **f: post("/v1/ear", {"text": text, "lang": "kn-IN", "ui": "en-IN", **f}, {"audio": audio})
     s, r, ms = ear(LINE, say(LINE))
     check("the ear, a clean line", s == 200 and not [w for w in r["words"] if w["verdict"] == "slip"], f"score {r.get('score')}, {ms} ms")
+    # A new folder has no kept voices, so there this clip is new, and the ear misses some new clips: 3 of 16 up to now. The
+    # clip stays in .wrangler/player-voices, and there it gives the same answer in each run.
     s, r, ms = ear(LINE, say(SLIP))
     slip = [w for w in r["words"] if w["verdict"] == "slip"]
     check("the plain text next to it", r.get("plain") and all(w.get("plainRoman") for w in slip), (r.get("plain"), [w.get("plainRoman") for w in slip]))

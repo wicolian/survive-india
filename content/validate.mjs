@@ -148,7 +148,14 @@ for (const [name, path] of files("scenes/")) {
 // The words of respect. The engine checks the script, the empty lists and the hint lines (crates/engine/src/tone.rs). Here:
 // what a wrong list costs a player. A slip of a scene must never read as an insult, and each word must name its sources.
 for (const lang of Object.keys(LANGS)) need(existsSync(here(`tone/${lang}.json`)), `tone/${lang}.json`, "is missing");
-for (const [name, path] of files("tone/")) {
+/** The meanings of all tone files in the languages of the app. The key is the English text, so one changed letter there loses the line here. */
+const MEANT = read("tone/meanings.json")?.texts ?? {};
+const TONES = files("tone/").filter(([name]) => name !== "meanings");
+for (const [en, all] of Object.entries(MEANT)) for (const ui of Object.keys(LANGS)) {
+  const t = all[ui];
+  need(t?.trim() && inScript(t, ui), `tone/meanings.json ${en}`, `${ui} is missing, empty or in the wrong script`);
+}
+for (const [name, path] of TONES) {
   const d = read(path);
   if (!d) continue;
   need(d.lang === name && LANGS[name], path, "lang is not the name of the file");
@@ -168,6 +175,7 @@ for (const [name, path] of files("tone/")) {
       need(Object.keys(w).join() === keys.join(), at, `the fields are not ${keys.join(", ")}`);
       need(keys.slice(0, 3).every((k) => w[k]?.trim()), at, "a field is empty");
       need(inScript(w.native ?? "", name) && !/[.,!?\u0964]/.test(w.native), at, "not in the script of the language, or with a mark");
+      need(MEANT[w.en], at, `tone/meanings.json has no "${w.en}"`);
       need(!seen.has(w.native), at, "is there twice");
       seen.add(w.native);
       if (keys[3]) need([1, 2].includes(w.level), at, "level is 1 or 2");
@@ -187,6 +195,60 @@ for (const [name, path] of files("tone/")) {
   }
 }
 
+// The 12 languages the ear only hears: Sarvam has no voice for them, so no scene and no tips.
+// What a wrong file costs a player: a pair that the ear counts as one sound, a line that runs the wrong way, or a phrase
+// nobody can trace. "same" lists the letters the ear holds as one sound (lab/bench/OTHER-LANGUAGES.md).
+const DEVA = { block: /[\u0900-\u097f\u200c\u200d]/u, same: [] };
+const SHORT = { block: DEVA.block, same: ["िी", "ुू", "इई", "उऊ"] };
+const ARAB = { block: /[\u0600-\u06ff]/u, rtl: true, same: ["ثسص", "ذزضظ", "تط"] };
+const GENTLE = {
+  "as-IN": { block: /[\u0980-\u09ff\u200c\u200d]/u, same: ["চছ", "শষস", "তট", "থঠ", "দড", "ধঢ", "নণ", "িী", "ুূ"] },
+  "ur-IN": ARAB, "ks-IN": ARAB, "ne-IN": SHORT, "kok-IN": SHORT, "mai-IN": SHORT, "sd-IN": DEVA, "sa-IN": DEVA, "brx-IN": DEVA, "doi-IN": DEVA,
+  "sat-IN": { block: /[\u1c50-\u1c7f]/u, same: [] }, "mni-IN": { block: /[\uabc0-\uabff\uaae0-\uaaff]/u, same: [] },
+};
+const PHRASES = ["how_much", "too_much", "stop_here", "where_is", "thanks", "sorry", "not_want", "water", "help", "not_understand"];
+for (const lang of Object.keys(GENTLE)) need(existsSync(here(`gentle/${lang}.json`)), `gentle/${lang}.json`, "is missing");
+for (const [name, path] of files("gentle/")) {
+  const d = read(path), g = GENTLE[name];
+  if (!d) continue;
+  if (!g) { need(false, path, "is not one of the 12 languages"); continue; }
+  need(d.lang === name, path, "lang is not the name of the file");
+  need(d.earOnly === true && d.gentle === true, path, "earOnly and gentle must both be true: there is no voice, and a miss is told softly");
+  need(d.direction === (g.rtl ? "rtl" : "ltr"), path, `direction is not ${g.rtl ? "rtl" : "ltr"}`);
+  for (const k of ["name", "script", "font"]) need(d[k]?.trim(), path, `${k} is empty`);
+  const native = (t) => [...(t ?? "")].every((c) => g.block.test(c) || " .,!?'\u0964".includes(c)) && !DIGIT.test(t ?? "");
+  const traced = (list, at) => need(list?.length && list.every((s) => d.sources?.[s.split("#")[0]]?.url && d.sources[s.split("#")[0]].licence), at, "a source is missing, or has no address or no licence");
+  const oneSound = (t) => [...t].map((c) => g.same.find((set) => set.includes(c))?.[0] ?? c).join("");
+  need(d.pairs?.length >= 8 && d.pairs.length <= 12, path, `${d.pairs?.length} pairs, 8 to 12 are needed`);
+  const seen = new Set();
+  for (const p of d.pairs ?? []) {
+    const at = `${path} ${p.a}/${p.b}`;
+    for (const k of ["a", "b", "aMeaning", "bMeaning", "aCarrier", "bCarrier"]) need(p[k]?.trim(), at, `${k} is empty`);
+    need(KINDS.includes(p.kind), at, `unknown slip kind ${p.kind}`);
+    need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
+    need(oneSound(p.a) !== oneSound(p.b), at, "the ear holds the two words as one");
+    for (const s of ["a", "b"]) {
+      need(native(p[s]) && native(p[s + "Carrier"]), at, "not in the script that Saaras writes, or with a digit");
+      need(p[s + "Carrier"].split(/[ .,!?\u0964]+/).includes(p[s]), at, `the line does not hold ${p[s]}`);
+    }
+    traced(p.sources, at);
+    const key = [p.a, p.b].sort().join();
+    need(!seen.has(key), at, "is there twice");
+    seen.add(key);
+  }
+  need(d.phrases?.map((p) => p.id).join() === PHRASES.join(), path, `the phrases are not ${PHRASES.join(", ")}`);
+  for (const p of d.phrases ?? []) {
+    const at = `${path} ${p.id}`;
+    need(p.text?.trim() && p.meaning?.trim(), at, "the text or the meaning is empty");
+    need(native(p.text), at, "not in the script that Saaras writes, or with a digit");
+    need(/^[a-z][a-z ,.!?]*$/.test(p.roman ?? ""), at, "roman is missing, or has more than small letters a to z and , . ! ?");
+    need(p.roman?.trim().split(/\s+/).length === p.text?.trim().split(/\s+/).length, at, "roman and text do not have the same number of words");
+    need(["found", "respelled", "built"].includes(p.line), at, "line is found, respelled or built");
+    need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
+    traced(p.sources, at);
+  }
+}
+
 for (const b of bad) console.log("BAD  " + b);
-console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${files("tone/").length} tone files.`);
+console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${TONES.length} tone files.`);
 process.exit(bad.length ? 1 : 0);

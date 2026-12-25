@@ -19,6 +19,9 @@
     "@fontsource-variable/anek-odia": "^6.0.0",
     "@fontsource-variable/anek-tamil": "^6.0.0",
     "@fontsource-variable/anek-telugu": "^6.0.0",
+    "@fontsource-variable/noto-nastaliq-urdu": "^6.0.0",
+    "@fontsource-variable/noto-sans-meetei-mayek": "^6.0.0",
+    "@fontsource-variable/noto-sans-ol-chiki": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.188.0"

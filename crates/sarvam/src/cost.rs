@@ -92,6 +92,7 @@ pub enum Product {
     Prism,
     #[serde(rename = "Document AI")]
     DocumentAi,
+    Dictate,
 }
 
 /// What was used, product by product, in the order of the first use.

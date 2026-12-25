@@ -1,6 +1,7 @@
 import { Fragment, createElement, type ReactNode } from "react";
-import type { Lang } from "../contract";
+import type { HeardLang, Lang } from "../contract";
 import en from "./en.json";
+import NAMES from "./languages/names.json";
 
 export type Key = Exclude<keyof typeof en, "_note">;
 type Strings = Partial<Record<Key, string>>;
@@ -45,7 +46,8 @@ export function guessUi(): Lang {
 
 type Values = Record<string, string | number>;
 
-const raw = (key: Key): string => strings[key] ?? en[key];
+/** "recording-ஐ": the ending belongs to the word, so a line must not break after that hyphen. */
+const raw = (key: Key): string => (strings[key] ?? en[key]).replace(/([A-Za-z}]-)(?=[^\x00-\x7F])/g, "$1\u2060");
 
 export const t = (key: Key, values: Values = {}): string =>
   raw(key).replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
@@ -58,13 +60,9 @@ export function rich(key: Key, values: Record<string, ReactNode>): ReactNode {
 }
 
 /** The right tag for text in a script, so that the browser picks the font and a screen reader picks the voice. */
-export const htmlLang = (l: Lang) => (l === "od-IN" ? "or" : l.slice(0, 2));
+export const htmlLang = (l: Lang | HeardLang) => (l === "od-IN" ? "or" : l.split("-")[0]!);
+
+const two = (l: string) => l.split("-")[0] as keyof typeof NAMES;
 
 /** "Kannada" in the language of the reader. */
-export const languageName = (lang: Lang, ui: Lang) => {
-  try {
-    return new Intl.DisplayNames([htmlLang(ui)], { type: "language" }).of(htmlLang(lang)) ?? UI_LANGS[lang];
-  } catch {
-    return UI_LANGS[lang];
-  }
-};
+export const languageName = (lang: Lang | HeardLang, ui: Lang): string => NAMES[two(ui)][two(lang)];

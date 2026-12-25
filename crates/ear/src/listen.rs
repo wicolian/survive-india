@@ -199,7 +199,10 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         if done.verdict == Verdict::Slip {
             let others = cuts.iter().filter(|(id, _)| beside(*id)).map(|(_, l)| l).chain(&f.listen);
             let shown = others.into_iter().any(|l| compare(&done.heard, &l.text, plan.lang).same());
-            done.proof = Some(if shown { Proof::Together } else { Proof::Alone });
+            // "ki" said fast is "ke" for every close listen, and the person said it right.
+            let tiny = settings(plan.lang).judge_tiny_words && group(&word.meant).len() == 1;
+            let only_a_question = tiny && f.listen.as_ref().is_some_and(|l| l.with.same());
+            done.proof = Some(if shown && !only_a_question { Proof::Together } else { Proof::Alone });
         }
         reports.push(done);
     }

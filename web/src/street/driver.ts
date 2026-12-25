@@ -246,7 +246,8 @@ export interface Driver {
   /** Build standing legs, and the clothes of this person, before they are needed. */
   prepare(breath: () => Promise<void>, p: Person): Promise<void>;
   /** On his feet, or on a seat. */
-  stand(v: boolean): void;
+  /** `bye`: he leaves, but first he says goodbye to you from where he stands. */
+  stand(v: boolean, bye?: boolean): void;
   /** He is angry: whatever he does, the face stays angry, and he listens with his hands on his hips. */
   cross(v: boolean): void;
   /** Away from the bar. `free`: 0 holds it, 1 has both hands for himself. `to`: the way he walks, or null when he stands. `step`: how far he is in his steps, `pace`: how big they are. */
@@ -428,7 +429,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     }
     seated = part(k, root);
   }
-  let skirt = false;
+  let skirt = false, facing = false;
   let standing: THREE.Mesh[] | null = null; // left leg, right leg
   const leg = (s: number) => sculpting(standShape(s), [s > 0 ? -0.06 : -0.23, -0.64, -0.14], [s > 0 ? 0.23 : 0.06, 0.13, 0.17], 0.021);
   const makeStanding = (legs = [atOnce(leg(1)), atOnce(leg(-1))]) => {
@@ -615,9 +616,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       sway = Math.sin(since * 8.6) * 0.004;
     } else if (state === "annoyed") {
       // the hand throws your price over his shoulder, again and again
-      const beat = since % 1.7;
-      flick = (beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0) * life;
-      addYaw = (since < 1.6 ? Math.sin(since * 9) * 0.11 * Math.exp(-since * 1.2) : 0) * life;
+      const beat = since % 1.35;
+      flick = (beat < 0.6 ? Math.sin((beat / 0.6) * Math.PI) : 0) * life;
+      addYaw = (Math.sin(since * 9) * (0.16 * Math.exp(-since * 0.8) + 0.055)) * life; // no, no, no
+      addPitch = -flick * 0.09;
+      addRoll = flick * 0.07;
+      sway = Math.abs(Math.sin(t * 7.6)) * 0.009; // his knees cannot keep still
       goal[at.look] = !calm && Math.sin(t * 0.55) > 0.45 ? 0.35 : 0.95; // looks away, comes back
       goal[at.awayYaw] = -0.4;
     } else if (state === "confused") {
@@ -636,7 +640,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     if (shock > 0.5) blinkAt = Math.max(blinkAt, 0.5);
 
     // ---- he turns to where he walks, and to you when he stands there
-    goal[at.yaw] = way !== null ? now[at.yaw]! + turnTo(way, now[at.yaw]!) : state === "leaving" ? POSES.leaving.yaw! : REST.yaw!;
+    goal[at.yaw] = way !== null ? now[at.yaw]! + turnTo(way, now[at.yaw]!) : state === "leaving" && !facing ? POSES.leaving.yaw! : REST.yaw!;
+    if (state === "leaving") { goal[at.look] = goal[at.smile] = facing ? 1 : 0; goal[at.lGrip] = facing ? 0 : 1; }
     if (calm && free > 0) now[at.yaw] = goal[at.yaw]!;
 
     // ---- springs. Two small steps keep them stable on a slow frame.
@@ -658,7 +663,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const bow = calm ? kind * 0.5 : (Math.sin(Math.min(1, warmAge / 0.62) * Math.PI) * 0.75 + (warmAge > 0.62 ? Math.sin(Math.min(1, (warmAge - 0.62) / 0.5) * Math.PI) * 0.4 : 0)) * (warmAge < 1.2 ? 1 : 0);
     const stride = Math.sin(gait) * pace, bob = Math.abs(Math.cos(gait)) * pace;
     chest.position.y = now[at.rise]! + sway * life + breath * (cross ? 0.009 : 0.004) + jump + bob * 0.035 + fill * 0.03 - sink * 0.025;
-    torso.scale.set(1 + breath * 0.012 + fill * 0.05, 1 + breath * 0.004, 1 + breath * 0.028 + fill * 0.1);
+    const air = uHer.value ? 0.2 : 1; // a sari does not stretch
+    torso.scale.set(1 + (breath * 0.012 + fill * 0.05) * air, 1 + breath * 0.004, 1 + (breath * 0.028 + fill * 0.1) * air);
     root.rotation.set(0, now[at.yaw]!, stride * 0.05, "YXZ");
     if (standing) {
       const wide = uHer.value ? 0.16 : 0.55; // a sari allows small steps
@@ -760,7 +766,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       showFinger(g.point);
     } else showFinger(false);
     // when he goes, he waves the deal away first
-    if (state === "leaving") flick = life * smooth(0.02, 0.16, since) * (1 - smooth(0.5, 0.75, since)) * (0.6 + 0.4 * Math.sin(since * 16));
+    if (state === "leaving" && !facing) flick = life * smooth(0.02, 0.16, since) * (1 - smooth(0.5, 0.75, since)) * (0.6 + 0.4 * Math.sin(since * 16));
     if (flick > 0.001) {
       v4.lerp(v3.set(0.42, 0.52, 0.1).applyMatrix4(chestM), flick);
       fingers.lerp(v3.set(0.85, 0.35, -0.35), flick);
@@ -772,7 +778,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       palm.lerp(v3.set(0.1, 0.05, -1), kind);
     }
     // "leave it": the hand goes up beside his face and drops away
-    const wave = calm ? 0 : smooth(0.6, 0.85, sighAge) * (1 - smooth(1.35, 1.7, sighAge));
+    const bye = state === "leaving" && facing ? smooth(0, 0.18, since) : 0;
+    const wave = calm ? 0 : Math.max(bye, smooth(0.6, 0.85, sighAge) * (1 - smooth(1.35, 1.7, sighAge)));
     if (wave > 0.001) {
       const w = Math.sin((sighAge - 0.6) * 13);
       v4.lerp(v3.set(0.33 + w * 0.04, 0.44, 0.22).applyMatrix4(chestM), wave);
@@ -841,7 +848,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       }
       if (p.sari && !sari) { const s = await slowly(makeSari(torsoShape, ...p.sari), breath); if (!sari) wearSari(s); }
     },
-    stand(v) {
+    stand(v, bye = false) {
+      facing = bye;
       if (v && !standing) makeStanding();
       seated.visible = !v;
       if (standing) for (const leg of standing) leg.visible = v;

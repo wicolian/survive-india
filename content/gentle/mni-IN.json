@@ -1,0 +1,41 @@
+{
+  "lang": "mni-IN",
+  "name": "Manipuri",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Meetei Mayek",
+  "direction": "ltr",
+  "font": "Noto Sans Meetei Mayek",
+  "otherScripts": ["Bengali"],
+  "notes": ["Manipuri has two scripts. Saaras wrote Meetei Mayek and ends a line with ꯫. The files use Meetei Mayek.", "Manipuri has tone, and the script does not show it. The ear does not judge it.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. The letters are said as they are written. ꯁ is written s, and some speakers say sh. The tone is not shown."],
+  "pairs": [
+    {"a": "ꯃꯔꯤ", "b": "ꯃꯔꯨ", "aMeaning": "four", "bMeaning": "seed", "kind": "vowel", "aCarrier": "ꯃꯤ ꯃꯔꯤ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯃꯔꯨ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯃꯅꯥ", "b": "ꯃꯉꯥ", "aMeaning": "leaf, ear", "bMeaning": "five", "kind": "nasal", "aCarrier": "ꯃꯁꯤꯗ ꯃꯅꯥ ꯂꯩ", "bCarrier": "ꯃꯤ ꯃꯉꯥ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯁꯤꯡ", "b": "ꯆꯤꯡ", "aMeaning": "ginger, firewood", "bMeaning": "hill", "kind": "sibilant", "aCarrier": "ꯃꯁꯤꯗ ꯁꯤꯡ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯆꯤꯡ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯍꯣꯏ", "b": "ꯍꯨꯏ", "aMeaning": "yes", "bMeaning": "dog", "kind": "vowel", "aCarrier": "ꯍꯣꯏ ꯌꯥꯔꯦ", "bCarrier": "ꯃꯁꯤꯗ ꯍꯨꯏ ꯂꯩ", "checked": "model", "sources": ["wiktionary", "wikivoyage"]},
+    {"a": "ꯑꯅꯧꯕ", "b": "ꯑꯉꯧꯕ", "aMeaning": "new", "bMeaning": "white", "kind": "nasal", "aCarrier": "ꯃꯁꯤꯗ ꯑꯅꯧꯕ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯑꯉꯧꯕ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯅꯣꯡ", "b": "ꯅꯨꯡ", "aMeaning": "rain", "bMeaning": "stone", "kind": "vowel", "aCarrier": "ꯅꯣꯡ ꯆꯨꯔꯤ", "bCarrier": "ꯃꯁꯤꯗ ꯅꯨꯡ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯁꯝ", "b": "ꯁꯟ", "aMeaning": "hair", "bMeaning": "cow", "kind": "nasal", "aCarrier": "ꯃꯁꯤꯗ ꯁꯝ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯁꯟ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯇꯥꯡ", "b": "ꯊꯥꯡ", "aMeaning": "to be expensive", "bMeaning": "knife", "kind": "aspiration", "aCarrier": "ꯃꯃꯜ ꯇꯥꯡ", "bCarrier": "ꯃꯁꯤꯗ ꯊꯥꯡ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯌꯦꯟ", "b": "ꯌꯦꯡ", "aMeaning": "chicken", "bMeaning": "to look", "kind": "nasal", "aCarrier": "ꯃꯁꯤꯗ ꯌꯦꯟ ꯂꯩ", "bCarrier": "ꯃꯁꯤ ꯌꯦꯡ ꯎ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯃꯤ", "b": "ꯃꯩ", "aMeaning": "person", "bMeaning": "fire", "kind": "vowel", "aCarrier": "ꯃꯁꯤꯗ ꯃꯤ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯃꯩ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ꯆꯦꯡ", "b": "ꯆꯤꯡ", "aMeaning": "rice, not cooked", "bMeaning": "hill", "kind": "vowel", "aCarrier": "ꯃꯁꯤꯗ ꯆꯦꯡ ꯂꯩ", "bCarrier": "ꯆꯤꯡ ꯑꯁꯤ ꯌꯥꯝꯅ ꯋꯥꯡꯏ", "checked": "model", "sources": ["wiktionary"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "ꯃꯃꯜ ꯀꯌꯥ ꯑꯣꯏꯒꯦ?", "roman": "mamal kayaa oige?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "too_much", "text": "ꯃꯃꯜ ꯌꯥꯝꯅ ꯇꯥꯡꯏ꯫", "roman": "mamal yaamna taangi.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench", "wikivoyage"]},
+    {"id": "stop_here", "text": "ꯑꯁꯤꯗ ꯂꯦꯞꯄꯤꯌꯨ꯫", "roman": "asida leppiyu.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "where_is", "text": "ꯑꯃꯥꯡꯁꯪ ꯀꯗꯥꯏꯗ ꯂꯩꯒꯦ?", "roman": "amaangsang kadaaida leige?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "thanks", "text": "ꯊꯥꯒꯠꯆꯔꯤ꯫", "roman": "thaagatchari.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "sorry", "text": "ꯉꯥꯛꯄꯤꯒꯅꯤ꯫", "roman": "ngaakpigani.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_want", "text": "ꯑꯩ ꯄꯥꯝꯗꯦ꯫", "roman": "ei paamde.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "water", "text": "ꯏꯁꯤꯡ ꯄꯤꯕꯤꯌꯨ꯫", "roman": "ising pibiyu.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "wikivoyage"]},
+    {"id": "help", "text": "ꯃꯇꯦꯡ ꯄꯥꯡꯕꯤꯌꯨ!", "roman": "mateng paangbiyu!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_understand", "text": "ꯑꯩ ꯈꯪꯗꯔꯦ꯫", "roman": "ei khangdare.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "wikivoyage": {"title": "Wikivoyage, Manipuri phrasebook", "url": "https://en.wikivoyage.org/wiki/Manipuri_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Meitei words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Meitei_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}

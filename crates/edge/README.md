@@ -5,6 +5,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | Route | What it does |
 |---|---|
 | `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It gives back what was really said, word by word. |
+| `GET`, `POST /v1/phrases` | The 12 languages that Sarvam hears and does not speak: ten phrases each, and what was heard of one, word by word. No verdict, no score, no voice. The word error of the language is in each answer. |
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
@@ -48,6 +49,8 @@ The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 ```sh
 cargo test -p edge -p engine                                              # no network
 python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 2 rupees)
+python3 crates/edge/eval/languages.py                                     # one ride in each of the 10 languages, with kept clips (about 2.4 rupees)
+python3 crates/edge/eval/gentle.py                                        # /v1/phrases with one real person in each of the 12 languages (about 0.54 rupees)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
@@ -120,6 +123,28 @@ away. They count in `lost`, and their words are "not sure". `/v1/ear` waits up t
 stays lost, its words are `unsure` and `lost` counts it: "ok" always means that every listen to the word came back and agreed.
 `check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
 of our account go at once, and then about 3 more each second.
+
+How many people can ride at the same time depends on the plan at Sarvam. `LISTENS_PER_MINUTE` must be the number of the plan.
+These are the numbers of the plans in Sarvam's documents, read on 25 Dec 2026:
+
+| Plan | Requests a minute |
+|---|---|
+| Pay as you go (ours) | 150 |
+| Pro | 200 |
+| Growth | 1,000 |
+| Business | 4,000 |
+
+And this is what a ride is like with 150, from `people.py` on 25 Dec 2026. **Sarvam was a mock here**, with the same limit
+of listens. It shows the pacing of our server, and not the ear. Each person waits for the driver and then speaks.
+
+| People at once | Turns | Listens lost | Right words "not sure" | Right words blamed | Slips heard | First sound, median and worst |
+|---|---|---|---|---|---|---|
+| 1 | 4 | 0 | 0 of 17 | 0 | none planted | 0.35 and 0.56 s |
+| 5 | 22 | 9 | 17 of 105 | 0 | 2 of 2 | 0.37 and 0.55 s |
+| 10 | 43 | 98 | 135 of 185 | 0 | 6 of 11 | 0.73 and 3.84 s |
+
+So about 5 people at once is what this plan holds. With 10, still nobody is blamed for a right word, but the ear misses slips and
+is often "not sure". The runs are small, and nobody measured the larger plans.
 
 One caller cannot close the lane for the others. An address (for IPv6 its /48) that asks for more than half of the lane is
 "loud": a part of the lane is closed for it, so that quiet callers go first. The part is larger while it has several calls

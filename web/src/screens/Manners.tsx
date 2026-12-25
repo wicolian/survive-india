@@ -1,5 +1,6 @@
 import type { Phrase } from "../contract";
 import { useGame } from "../game/live";
+import { notSure } from "../game/store";
 import { lessons } from "../game/tone";
 import { htmlLang, rich, t } from "../i18n";
 
@@ -37,8 +38,8 @@ export function Manners() {
 
 /** Words that the ear could not tell. They passed, and the player is told so. */
 export function Unsure() {
-  const open = useGame().state.turn?.notSure;
-  if (!open?.length) return null;
+  const open = notSure(useGame().state);
+  if (!open.length) return null;
   const words = open.slice(-3).map((w) => w.roman).join(", ");
   return <p className="note not-sure">{rich("end.unsure", { word: <b>{words}</b> })}</p>;
 }

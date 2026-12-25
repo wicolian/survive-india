@@ -51,15 +51,17 @@ All listens of one round run at the same time. Each piece gets 0.25 seconds of s
 
 ## 3. Compare sounds, not letters
 
-Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
+Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. So are two ways to store one letter: Unicode has য় whole and in parts, and speech-to-text writes both. The same rule holds for ऴ in Hindi and Marathi. It also changes one rare case: ಳ (Kannada), ળ (Gujarati) or ଳ (Odia) with an added dot was the same letter for the ear, and is a near letter now. Those three languages do not write that dot. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
 
 Some rules help one language and hurt another. Each of these is a setting with a name, in `crates/ear/src/settings.rs`, so you can see which language has which rule. Today only Hindi differs from the rest:
 
 | Setting | Hindi | The others |
 |---|---|---|
 | Where a cut runs on into the next word, the last vowel may be another vowel | No, only its length may change. Else में said as मैं is hidden | Yes. In Kannada "haaLu aagide" is said "haaLaagide" |
-| The vowel of a word of one syllable can be a slip | Yes | No |
+| The vowel of a word of one syllable can be a slip | Yes. When the whole line wrote the right word, it is only a question (`proof: alone`), also when three listens agree | No |
 | Before s, a nasal vowel and a vowel with n are one spelling (इंसान, इनसान) | Yes | No |
+
+One more rule is the same for all languages. Speech-to-text can write a number word in digits. When one listen wrote a near word and another listen its number, both heard the same word: 7 for सात in Marathi, 60 for ষাট in Bengali, 100 for నూరు in Telugu, 3 for ಮೂರು in Kannada.
 
 ## 4. Blame only when listens agree
 
@@ -84,7 +86,7 @@ Each `slip` says what kind of proof it has, in the field `proof`:
 | `proof` | What the listens wrote | What to do |
 |---|---|---|
 | `together` | The whole line, or a listen that holds a neighbour too, also wrote the near word | Show the tip |
-| `alone` | Only listens to the word cut out alone wrote the near word. In the sentence it passes | Ask for the word once more, alone. Blame nobody until then |
+| `alone` | Only listens to the word cut out alone wrote the near word. In the sentence it passes. A Hindi word of one syllable (कि, की, से) is also here each time that the whole line wrote it right | Ask for the word once more, alone. Blame nobody until then |
 
 An example of `alone`: a speaker says "ನಮ್ಮ ಹಲ್ಲಿ" (our lizard). The line and the listen with "ನಮ್ಮ" both write "ನಮ್ಮ ಹಳ್ಳಿ" (our village). Only the word cut out alone comes back as ಹಲ್ಲಿ (lizard).
 

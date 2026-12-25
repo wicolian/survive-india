@@ -345,6 +345,31 @@ fn a_hindi_word_of_one_syllable_is_judged_by_its_vowel() {
     assert!(said("में").words.iter().all(|w| w.verdict == Verdict::Ok));
 }
 
+/// "pata hai ki nahin" said fast: each close listen writes "ke" for "ki", and the person said it right. The whole line shows
+/// it, so the ear may ask and not blame. When the whole line wrote the other word too, the proof is as strong as in every word.
+#[test]
+fn a_small_hindi_word_that_the_line_has_right_is_only_a_question() {
+    for (line, at, other) in [
+        ("पता है कि नहीं", 2, "के"),
+        ("चाय की दुकान", 1, "के"),
+        ("मेरा तो घर", 1, "तू"),
+        ("यहाँ से जाओ", 1, "सी"),
+        ("घर में पानी", 1, "मैं"),
+        ("पानी है ठंडा", 1, "हा"),
+        ("पानी हैं ठंडे", 1, "हाँ"),
+        ("यहाँ सौ पानी", 1, "सा"),
+    ] {
+        let said = |i: usize| if i == at { other.to_string() } else { nth(line, i) };
+        let wrong = (0..line.split(' ').count()).map(said).collect::<Vec<_>>().join(" ");
+        let proof = |whole: &str| {
+            let w = hear_in(Lang::Hi, line, whole, said).words[at].clone();
+            (w.verdict, w.heard, w.proof)
+        };
+        assert_eq!(proof(line), (Verdict::Slip, other.into(), Some(Proof::Alone)), "{line}");
+        assert_eq!(proof(&wrong), (Verdict::Slip, other.into(), Some(Proof::Together)), "{line}");
+    }
+}
+
 /// Speech-to-text writes the word "do" (two) as "2" when it hears it alone. That listen heard the near word too.
 #[test]
 fn a_near_word_written_in_digits_is_still_that_word() {

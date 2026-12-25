@@ -1,0 +1,658 @@
+{
+ "model": "saaras:v4",
+ "mode": "transcribe",
+ "rupees": 13.94,
+ "sets": [
+  {
+   "lang": "as-IN",
+   "name": "Assamese",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 6,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Bengali": 357
+   },
+   "letters_reference": {
+    "Bengali": 370
+   },
+   "reference_words": 137,
+   "reference_letters": 617,
+   "word_errors": 13,
+   "letter_errors": 29,
+   "word_error": 0.0949,
+   "letter_error": 0.047,
+   "clips_without_a_word_error": 2,
+   "call_seconds_middle": 0.27,
+   "call_seconds_worst": 0.47
+  },
+  {
+   "lang": "as-IN",
+   "name": "Assamese",
+   "set": "fleurs",
+   "title": "Google FLEURS, dev",
+   "url": "https://huggingface.co/datasets/google/fleurs",
+   "licence": "CC BY 4.0",
+   "speech": "read sentences",
+   "doubt": null,
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Bengali": 402
+   },
+   "letters_reference": {
+    "Bengali": 409
+   },
+   "reference_words": 120,
+   "reference_letters": 641,
+   "word_errors": 20,
+   "letter_errors": 34,
+   "word_error": 0.1667,
+   "letter_error": 0.053,
+   "clips_without_a_word_error": 3,
+   "call_seconds_middle": 0.29,
+   "call_seconds_worst": 0.32
+  },
+  {
+   "lang": "brx-IN",
+   "name": "Bodo",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 1,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 279
+   },
+   "letters_reference": {
+    "Devanagari": 274
+   },
+   "reference_words": 88,
+   "reference_letters": 485,
+   "word_errors": 23,
+   "letter_errors": 36,
+   "word_error": 0.2614,
+   "letter_error": 0.0742,
+   "clips_without_a_word_error": 1,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.29
+  },
+  {
+   "lang": "brx-IN",
+   "name": "Bodo",
+   "set": "omnilingual",
+   "title": "Meta Omnilingual ASR Corpus",
+   "url": "https://huggingface.co/datasets/facebook/omnilingual-asr-corpus",
+   "licence": "CC BY 4.0",
+   "speech": "answers in their own words",
+   "doubt": "the reference does not use the usual spelling of Bodo",
+   "clips": 3,
+   "people": 1,
+   "wide": 0,
+   "answered": 3,
+   "letters_heard": {
+    "Devanagari": 183
+   },
+   "letters_reference": {
+    "Devanagari": 182
+   },
+   "reference_words": 71,
+   "reference_letters": 300,
+   "word_errors": null,
+   "letter_errors": null,
+   "word_error": null,
+   "letter_error": null,
+   "clips_without_a_word_error": null,
+   "call_seconds_middle": 0.32,
+   "call_seconds_worst": 0.33
+  },
+  {
+   "lang": "doi-IN",
+   "name": "Dogri",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 5,
+   "wide": 5,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 334
+   },
+   "letters_reference": {
+    "Devanagari": 355
+   },
+   "reference_words": 152,
+   "reference_letters": 599,
+   "word_errors": 80,
+   "letter_errors": 151,
+   "word_error": 0.5263,
+   "letter_error": 0.2521,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.25,
+   "call_seconds_worst": 0.39
+  },
+  {
+   "lang": "kok-IN",
+   "name": "Konkani",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 303
+   },
+   "letters_reference": {
+    "Devanagari": 304
+   },
+   "reference_words": 108,
+   "reference_letters": 520,
+   "word_errors": 20,
+   "letter_errors": 29,
+   "word_error": 0.1852,
+   "letter_error": 0.0558,
+   "clips_without_a_word_error": 3,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.4
+  },
+  {
+   "lang": "kok-IN",
+   "name": "Konkani",
+   "set": "omnilingual",
+   "title": "Meta Omnilingual ASR Corpus",
+   "url": "https://huggingface.co/datasets/facebook/omnilingual-asr-corpus",
+   "licence": "CC BY 4.0",
+   "speech": "answers in their own words",
+   "doubt": "the reference spells many words another way than the books do",
+   "clips": 10,
+   "people": 4,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 438
+   },
+   "letters_reference": {
+    "Devanagari": 432
+   },
+   "reference_words": 149,
+   "reference_letters": 716,
+   "word_errors": null,
+   "letter_errors": null,
+   "word_error": null,
+   "letter_error": null,
+   "clips_without_a_word_error": null,
+   "call_seconds_middle": 0.28,
+   "call_seconds_worst": 0.46
+  },
+  {
+   "lang": "ks-IN",
+   "name": "Kashmiri",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 5,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Arabic": 662
+   },
+   "letters_reference": {
+    "Arabic": 684
+   },
+   "reference_words": 204,
+   "reference_letters": 690,
+   "word_errors": 76,
+   "letter_errors": 118,
+   "word_error": 0.3725,
+   "letter_error": 0.171,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.35,
+   "call_seconds_worst": 0.49
+  },
+  {
+   "lang": "ks-IN",
+   "name": "Kashmiri",
+   "set": "omnilingual",
+   "title": "Meta Omnilingual ASR Corpus",
+   "url": "https://huggingface.co/datasets/facebook/omnilingual-asr-corpus",
+   "licence": "CC BY 4.0",
+   "speech": "answers in their own words",
+   "doubt": "the reference of the first clip is another text than the speech",
+   "clips": 2,
+   "people": 2,
+   "wide": 0,
+   "answered": 2,
+   "letters_heard": {
+    "Arabic": 200
+   },
+   "letters_reference": {
+    "Arabic": 216
+   },
+   "reference_words": 56,
+   "reference_letters": 218,
+   "word_errors": null,
+   "letter_errors": null,
+   "word_error": null,
+   "letter_error": null,
+   "clips_without_a_word_error": null,
+   "call_seconds_middle": 0.53,
+   "call_seconds_worst": 0.7
+  },
+  {
+   "lang": "mai-IN",
+   "name": "Maithili",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 285
+   },
+   "letters_reference": {
+    "Devanagari": 295
+   },
+   "reference_words": 124,
+   "reference_letters": 453,
+   "word_errors": 55,
+   "letter_errors": 74,
+   "word_error": 0.4435,
+   "letter_error": 0.1634,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.24,
+   "call_seconds_worst": 0.43
+  },
+  {
+   "lang": "mai-IN",
+   "name": "Maithili",
+   "set": "respin",
+   "title": "RESPIN, test",
+   "url": "https://huggingface.co/datasets/ayush-shunyalabs/Indic_ASR_Eval",
+   "licence": "CC BY 4.0",
+   "speech": "read sentences",
+   "doubt": null,
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 269
+   },
+   "letters_reference": {
+    "Devanagari": 262
+   },
+   "reference_words": 99,
+   "reference_letters": 389,
+   "word_errors": 45,
+   "letter_errors": 48,
+   "word_error": 0.4545,
+   "letter_error": 0.1234,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.21,
+   "call_seconds_worst": 0.28
+  },
+  {
+   "lang": "mni-IN",
+   "name": "Manipuri",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 5,
+   "wide": 6,
+   "answered": 10,
+   "letters_heard": {
+    "Meetei Mayek": 270,
+    "Latin": 49
+   },
+   "letters_reference": {
+    "Meetei Mayek": 306
+   },
+   "reference_words": 91,
+   "reference_letters": 453,
+   "word_errors": 44,
+   "letter_errors": 98,
+   "word_error": 0.4835,
+   "letter_error": 0.2163,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.24,
+   "call_seconds_worst": 0.35
+  },
+  {
+   "lang": "ne-IN",
+   "name": "Nepali",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 4,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 333
+   },
+   "letters_reference": {
+    "Devanagari": 348
+   },
+   "reference_words": 129,
+   "reference_letters": 592,
+   "word_errors": 27,
+   "letter_errors": 48,
+   "word_error": 0.2093,
+   "letter_error": 0.0811,
+   "clips_without_a_word_error": 2,
+   "call_seconds_middle": 0.29,
+   "call_seconds_worst": 0.52
+  },
+  {
+   "lang": "ne-IN",
+   "name": "Nepali",
+   "set": "fleurs",
+   "title": "Google FLEURS, dev",
+   "url": "https://huggingface.co/datasets/google/fleurs",
+   "licence": "CC BY 4.0",
+   "speech": "read sentences",
+   "doubt": null,
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 294
+   },
+   "letters_reference": {
+    "Devanagari": 332
+   },
+   "reference_words": 91,
+   "reference_letters": 541,
+   "word_errors": 31,
+   "letter_errors": 85,
+   "word_error": 0.3407,
+   "letter_error": 0.1571,
+   "clips_without_a_word_error": 1,
+   "call_seconds_middle": 0.24,
+   "call_seconds_worst": 0.52
+  },
+  {
+   "lang": "sa-IN",
+   "name": "Sanskrit",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 273
+   },
+   "letters_reference": {
+    "Devanagari": 264
+   },
+   "reference_words": 79,
+   "reference_letters": 434,
+   "word_errors": 18,
+   "letter_errors": 19,
+   "word_error": 0.2278,
+   "letter_error": 0.0438,
+   "clips_without_a_word_error": 2,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.3
+  },
+  {
+   "lang": "sa-IN",
+   "name": "Sanskrit",
+   "set": "sushrota",
+   "title": "Su-srota, in_the_wild_test",
+   "url": "https://huggingface.co/datasets/prathoshap/sushrota-sanskrit-asr-data",
+   "licence": "CC BY 4.0",
+   "speech": "recited lines",
+   "doubt": null,
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 224
+   },
+   "letters_reference": {
+    "Devanagari": 211
+   },
+   "reference_words": 55,
+   "reference_letters": 367,
+   "word_errors": 20,
+   "letter_errors": 26,
+   "word_error": 0.3636,
+   "letter_error": 0.0708,
+   "clips_without_a_word_error": 4,
+   "call_seconds_middle": 0.25,
+   "call_seconds_worst": 0.4
+  },
+  {
+   "lang": "sat-IN",
+   "name": "Santali",
+   "set": "common-voice",
+   "title": "Mozilla Common Voice 22.0, test",
+   "url": "https://huggingface.co/datasets/fsicoli/common_voice_22_0",
+   "licence": "CC0 1.0",
+   "speech": "read sentences",
+   "doubt": null,
+   "clips": 10,
+   "people": 8,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Ol Chiki": 240
+   },
+   "letters_reference": {
+    "Ol Chiki": 258
+   },
+   "reference_words": 53,
+   "reference_letters": 258,
+   "word_errors": 13,
+   "letter_errors": 35,
+   "word_error": 0.2453,
+   "letter_error": 0.1357,
+   "clips_without_a_word_error": 3,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.42
+  },
+  {
+   "lang": "sat-IN",
+   "name": "Santali",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 5,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Ol Chiki": 631
+   },
+   "letters_reference": {
+    "Ol Chiki": 631
+   },
+   "reference_words": 142,
+   "reference_letters": 631,
+   "word_errors": 34,
+   "letter_errors": 74,
+   "word_error": 0.2394,
+   "letter_error": 0.1173,
+   "clips_without_a_word_error": 2,
+   "call_seconds_middle": 0.28,
+   "call_seconds_worst": 0.32
+  },
+  {
+   "lang": "sd-IN",
+   "name": "Sindhi",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 6,
+   "wide": 5,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 450
+   },
+   "letters_reference": {
+    "Devanagari": 453
+   },
+   "reference_words": 205,
+   "reference_letters": 771,
+   "word_errors": 47,
+   "letter_errors": 61,
+   "word_error": 0.2293,
+   "letter_error": 0.0791,
+   "clips_without_a_word_error": 0,
+   "call_seconds_middle": 0.32,
+   "call_seconds_worst": 0.42
+  },
+  {
+   "lang": "sd-IN",
+   "name": "Sindhi",
+   "set": "fleurs",
+   "title": "Google FLEURS, dev",
+   "url": "https://huggingface.co/datasets/google/fleurs",
+   "licence": "CC BY 4.0",
+   "speech": "read sentences",
+   "doubt": "the reference is in Arabic script and Saaras writes Devanagari, so no word can be counted",
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Devanagari": 365
+   },
+   "letters_reference": {
+    "Arabic": 513
+   },
+   "reference_words": 141,
+   "reference_letters": 513,
+   "word_errors": null,
+   "letter_errors": null,
+   "word_error": null,
+   "letter_error": null,
+   "clips_without_a_word_error": null,
+   "call_seconds_middle": 0.27,
+   "call_seconds_worst": 0.31
+  },
+  {
+   "lang": "ur-IN",
+   "name": "Urdu",
+   "set": "diarbench",
+   "title": "Indic DiarBench",
+   "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench",
+   "licence": "CC BY 4.0",
+   "speech": "free talk in online meetings",
+   "made_by_sarvam": true,
+   "doubt": null,
+   "clips": 10,
+   "people": 4,
+   "wide": 1,
+   "answered": 10,
+   "letters_heard": {
+    "Arabic": 411
+   },
+   "letters_reference": {
+    "Arabic": 414
+   },
+   "reference_words": 130,
+   "reference_letters": 414,
+   "word_errors": 4,
+   "letter_errors": 12,
+   "word_error": 0.0308,
+   "letter_error": 0.029,
+   "clips_without_a_word_error": 8,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.28
+  },
+  {
+   "lang": "ur-IN",
+   "name": "Urdu",
+   "set": "fleurs",
+   "title": "Google FLEURS, dev",
+   "url": "https://huggingface.co/datasets/google/fleurs",
+   "licence": "CC BY 4.0",
+   "speech": "read sentences",
+   "doubt": null,
+   "clips": 10,
+   "people": null,
+   "wide": 0,
+   "answered": 10,
+   "letters_heard": {
+    "Arabic": 563
+   },
+   "letters_reference": {
+    "Arabic": 573
+   },
+   "reference_words": 161,
+   "reference_letters": 573,
+   "word_errors": 17,
+   "letter_errors": 21,
+   "word_error": 0.1056,
+   "letter_error": 0.0366,
+   "clips_without_a_word_error": 3,
+   "call_seconds_middle": 0.23,
+   "call_seconds_worst": 0.28
+  }
+ ]
+}

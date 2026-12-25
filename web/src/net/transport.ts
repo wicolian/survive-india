@@ -1,4 +1,4 @@
-import type { CallOut, DrillOut, EarReport, Lang, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
+import type { CallOut, DrillOut, EarReport, HeardLang, HeardLanguage, Lang, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
 
 /** Everything the app asks of a server. `http.ts` is the real one, `mock.ts` is canned. */
 export interface Transport {
@@ -25,6 +25,10 @@ export interface Transport {
   review(a: { call: string; ui: Lang }): Promise<ReviewOut>;
   /** `fixed`: a sample file of the page, so a kept answer will do. Never for the voice of a person. */
   ear(a: { audio: Blob; text: string; lang: Lang; ui: Lang; fixed?: "yes" }, signal?: AbortSignal): Promise<EarReport>;
+  /** The languages that Sarvam hears and does not speak, with their ten phrases. */
+  phrases(): Promise<HeardLanguage[]>;
+  /** What Sarvam heard of one phrase. It is never a verdict. `phrase` is the id. */
+  phrase(a: { audio: Blob; lang: HeardLang; phrase: string; ui: Lang }, signal?: AbortSignal): Promise<PhraseHeard>;
 }
 
 export type Failure = StreetError["error"] | "offline" | "late";

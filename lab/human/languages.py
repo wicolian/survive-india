@@ -4,14 +4,19 @@
 
 `state` is "strict" only when the clean test on real people has enough right words from enough people, and few of them were blamed
 at once. All other languages are "gentle": there a slip is a question first. The product reads this file. Never change it by hand.
+
+`oneWord` is about one word said alone (alone.py). `state` says nothing on that: it is measured on lines.
 """
 import json, os
 import client, corpora
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULE = dict(rightWords=500, people=20, blamedAtOnce=0.02)
+ONE_WORD_RULE = dict(rightWords=50, people=10, passed=0.9)
 NOTE = ("Real people who read lines aloud. Nobody tuned the ear on them. The planted slips are spliced clips, not learners. "
-        "No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range. The rule looks at the rate only, not at the range.")
+        "No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range. The rule looks at the rate only, not at the range. "
+        "oneWord: one word said alone and said right, from Lingua Libre. A word passes when the verdict is ok. state is measured on lines and says nothing on one word alone. "
+        "The rule for oneWord was set after the count was seen.")
 
 
 def entry(lang, report, sets):
@@ -38,16 +43,32 @@ def entry(lang, report, sets):
     return out
 
 
+def one_word(lang, alone):
+    r = alone.get(lang)
+    if not r:
+        return dict(measured=False, proven=False)
+    n, get = r["words"], lambda k: r["all"].get(k, 0)
+    low, high = r["notOk"]["ci95"]
+    return dict(measured=True, proven=n >= ONE_WORD_RULE["rightWords"] and r["speakers"] >= ONE_WORD_RULE["people"] and get("ok") >= ONE_WORD_RULE["passed"] * n,
+                ear=r["ear"], words=n, people=r["speakers"], passRate=dict(rate=round(get("ok") / n, 5), ci95=[round(1 - high, 5), round(1 - low, 5)]),
+                blamed=n - sum(get(k) for k in ("ok", "slip, alone", "unsure", "missing")), asked=get("slip, alone"), notSure=get("unsure"), notHeard=get("missing"), **{"pass": get("ok")})
+
+
 def main():
     with open(os.path.join(HERE, "report.json")) as f:
         report = json.load(f)
     with open(os.path.join(HERE, "sets.json")) as f:
         sets = json.load(f)
-    langs = {corpora.CODES[l]: entry(l, report, sets) for l in corpora.CODES}
-    client.write(os.path.join(HERE, "languages.json"), (json.dumps(dict(ear=report["ear"], model=report["model"], date=report["date"], rule=RULE, note=NOTE, languages=langs),
+    path = os.path.join(HERE, "alone.json")
+    alone = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            alone = json.load(f)
+    langs = {corpora.CODES[l]: dict(entry(l, report, sets), oneWord=one_word(l, alone)) for l in corpora.CODES}
+    client.write(os.path.join(HERE, "languages.json"), (json.dumps(dict(ear=report["ear"], model=report["model"], date=report["date"], rule=RULE, oneWordRule=ONE_WORD_RULE, note=NOTE, languages=langs),
                                                                    ensure_ascii=False, indent=1) + "\n").encode())
     for code, v in langs.items():
-        print(code, v["state"], "|", v["why"])
+        print(code, v["state"], "|", v["why"], "| one word:", v["oneWord"])
 
 
 if __name__ == "__main__":

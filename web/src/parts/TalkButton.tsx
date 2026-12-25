@@ -13,19 +13,20 @@ const SAYS: Record<Mic, Key> = {
 };
 
 /** What the server does with the line. The ear hears it as a whole first, and then word by word. */
-function useSending(mic: Mic, slow: boolean): string {
+function useSending(mic: Mic, slow: boolean, own?: string): string {
   const [words, setWords] = useState(false);
   useEffect(() => {
     if (mic !== "sending") return;
     const timer = setTimeout(() => setWords(true), 1300);
     return () => (clearTimeout(timer), setWords(false));
   }, [mic]);
+  if (own && !slow) return own;
   return t(slow ? "talk.slow" : words ? "talk.words" : "talk.sending");
 }
 
 /** The same place on the sheet for a person with no microphone: choose a recording. */
-export function FileTalk({ mic, onFile, label, slow = false, disabled = false }: Pick<Props, "mic" | "label" | "slow" | "disabled"> & { onFile: (f: File) => void }) {
-  const sending = useSending(mic, slow);
+export function FileTalk({ mic, onFile, label, sending: own, slow = false, disabled = false }: Pick<Props, "mic" | "label" | "sending" | "slow" | "disabled"> & { onFile: (f: File) => void }) {
+  const sending = useSending(mic, slow, own);
   return (
     <div className="talk" data-mic={mic}>
       <FilePick className="talk-button" onFile={onFile} disabled={disabled || mic !== "off"}>
@@ -50,6 +51,8 @@ interface Props {
   onTap: () => void;
   /** What a tap does now. Shown under the button when the microphone is off. */
   label?: string;
+  /** What it says while the server works, where there is no street. */
+  sending?: string;
   /** The longest line, in ms. The ring empties as it runs out. */
   max: number;
   slow?: boolean;
@@ -58,7 +61,7 @@ interface Props {
 
 /** Tap to talk, and it stops by itself. Not "hold": a held thumb covers the words you read, iOS opens its own
  *  menu on a long press, and a person who cannot hold still can use a tap. */
-export function TalkButton({ mic, onTap, label, max, slow = false, disabled = false }: Props) {
+export function TalkButton({ mic, onTap, label, sending: own, max, slow = false, disabled = false }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(
     () =>
@@ -68,7 +71,7 @@ export function TalkButton({ mic, onTap, label, max, slow = false, disabled = fa
       }),
     [max],
   );
-  const sending = useSending(mic, slow);
+  const sending = useSending(mic, slow, own);
   const says = mic === "off" && label ? label : mic === "sending" ? sending : t(SAYS[mic]);
   return (
     <div className="talk" data-mic={mic}>

@@ -638,6 +638,35 @@ async fn a_rude_word_makes_him_angry_the_end_card_teaches_the_kind_one_and_sorry
 }
 
 #[tokio::test]
+async fn a_word_of_respect_is_explained_in_the_language_of_the_app_and_in_english_when_we_do_not_have_it() {
+    // "elder brother" is not in the file, and Tamil is empty.
+    let meanings = r#"{"note": "", "texts": {
+        "fool": {"hi-IN": "बेवकूफ़, एक गाली", "ta-IN": ""},
+        "sorry, brother": {"hi-IN": "मुझे माफ़ कीजिए", "ta-IN": ""},
+        "Speak with respect": {"hi-IN": "इज़्ज़त से बोलो", "ta-IN": ""}
+    }}"#;
+    let kn = include_str!("../../engine/tests/fixtures/tone-kn.json");
+    for (ui, said, sorry, scold) in [
+        ("hi-IN", "बेवकूफ़, एक गाली", "मुझे माफ़ कीजिए", "इज़्ज़त से बोलो. "),
+        ("ta-IN", "fool", "sorry, brother", "Speak with respect. "),
+        ("en-IN", "fool", "sorry, brother", "Speak with respect. "),
+    ] {
+        let mut p = at_the_price(mock()).await;
+        p.library = library().with_manners(&[("kn-IN", kn), ("meanings", meanings)]);
+        assert!(p.library.problems.is_empty(), "{:?}", p.library.problems);
+        p.session.ui = ui.into();
+        // The model has no words, so the driver scolds with a line of ours.
+        p.sarvam.net.fault(CHAT, Fault::Status(500));
+        p.sarvam.net.fault(CHAT, Fault::Status(500));
+        let out = p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap();
+        let lesson = &out.manners[0];
+        assert_eq!((lesson.said.as_ref().unwrap().meaning.as_str(), lesson.say.meaning.as_str()), (said, "elder brother"), "{ui}");
+        assert_eq!((out.say[0].id.as_str(), out.say[0].meaning.as_str()), ("sorry", sorry), "{ui}");
+        assert!(out.npc.meaning.starts_with(scold), "{ui}: {}", out.npc.meaning);
+    }
+}
+
+#[tokio::test]
 async fn a_rude_word_that_only_one_listen_wrote_and_a_slip_of_our_line_cost_nothing() {
     let mut p = at_the_price(mock()).await;
     let before = p.last.money.asked;
@@ -698,4 +727,36 @@ async fn in_a_gentle_language_the_lizard_waits_for_the_second_try() {
     let mut session = p.session.clone();
     let left = p.street().carry_on(&mut session, NOW).unwrap();
     assert_eq!(left.not_sure.iter().map(|w| w.word.as_str()).collect::<Vec<_>>(), ["ಹಳ್ಳಿ"]);
+}
+
+/// The listens do not agree about the village, and only one of them wrote the lizard. The driver must not drive on as if all
+/// was well, and must not blame either. In a strict language, and when a listen got lost, nothing is said.
+#[tokio::test]
+async fn in_a_gentle_language_an_unsure_near_word_is_a_question_and_stays_on_the_end_card() {
+    const LIZARD: Fault = Fault::Body(r#"{"request_id": "x", "transcript": "ಹಲ್ಲಿ", "language_code": "kn-IN"}"#);
+    const HOUSE: Fault = Fault::Body(r#"{"request_id": "x", "transcript": "ಮನೆ", "language_code": "kn-IN"}"#);
+    for (state, lizard_at, other, asks) in [("gentle", 8, HOUSE, true), ("strict", 8, HOUSE, false), ("gentle", 2, Fault::Status(400), false)] {
+        let proof = format!(r#"{{"languages": {{"kn-IN": {{"state": "{state}"}}}}}}"#);
+        let mut p = Player::new(mock());
+        p.library = library().with_proof(Some(&proof));
+        (p.session, p.last) = p.street().start(&p.library.scenes[0], "0".repeat(32), "en-IN", NOW);
+        p.read("greet", None).await;
+        let level3 = p.last.say.last().unwrap().id.clone();
+        // The first listen is the whole line, and it is right.
+        for n in 1..=14 {
+            p.sarvam.net.fault(STT, if n == 1 { Fault::Slow(10) } else if n == lizard_at { LIZARD } else { other.clone() });
+        }
+        let out = p.read(&level3, None).await.clone();
+        let ear = out.ear.unwrap();
+        let village = ear.words.iter().find(|w| w.meant == "ಹಳ್ಳಿ").unwrap();
+        assert_eq!((village.heard.as_str(), ear.lost > 0), ("ಹಲ್ಲಿ", lizard_at == 2), "{state}");
+        assert_eq!(out.ask.map(|a| a.word), asks.then(|| "ಹಳ್ಳಿ".to_string()), "{state}, lizard at {lizard_at}");
+        if asks {
+            assert_eq!(village.proof, Some(strict_ear::Proof::Alone), "the app shows a question, and no blame");
+            let left = p.street().carry_on(&mut p.session.clone(), NOW).unwrap();
+            assert_eq!(left.not_sure.iter().map(|w| w.word.as_str()).collect::<Vec<_>>(), ["ಹಳ್ಳಿ"]);
+        } else {
+            assert_eq!(village.verdict, Verdict::Unsure, "{state}");
+        }
+    }
 }

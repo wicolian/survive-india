@@ -2,6 +2,7 @@
 
     python3 tune.py pick hi te           choose, write tune/<lang>/lines.json, slips.json and tune/README.md. No sound, no cost
     ./run.sh tune.py listen hi --first 50 --meetings 12     fetch the sound, listen, write tune/<lang>/answers.jsonl and slip-answers.jsonl (costs money)
+    EAR_BIN=path/to/ear ./run.sh tune.py more hi            only the listens that this build wants and nobody has kept (costs money)
     EAR_BIN=path/to/ear python3 tune.py score hi            count with any build of the ear, and show every wrong word. No cost
 
 How the two sets are kept apart, by rule:
@@ -127,42 +128,88 @@ def listen(lang, first, meetings):
             print(lang, name, len(rows), f"{client.spent():.2f} rupees in all", flush=True)
 
 
-def wanted(line, code, heard, only=None):
-    """How many listens this ear asks for that nobody has paid for yet. Then the score is of a half-heard line."""
-    ask = strict.ask(op="next", plan=strict.plan(line, code), heard=heard)
-    return sum(only is None or p["id"] in (0, *measure.listens_of(only)) for p in ask)
+def replay(line, code, kept, only=None, buy=None):
+    """The loop of the ear from the whole line on, with the kept listens as the answers. Gives (heard, ids that nobody has kept).
+
+    So each build hears what it asks for and nothing more, in its own order. `only`: the place of one word, or of some words. `buy`: gets a missing listen; without it the loop goes on without that answer.
+    """
+    kept, heard, missing = {h["id"]: h for h in kept}, [], set()
+    of_words = None if only is None else {0, *(x for i in ([only] if isinstance(only, int) else only) for x in measure.listens_of(i))}
+    for _ in range(5):
+        want = [p for p in strict.ask(op="next", plan=strict.plan(line, code), heard=heard) if of_words is None or p["id"] in of_words]
+        want = [p for p in want if p["id"] not in missing]
+        if not want:
+            return heard, missing
+        for p in want:
+            if p["id"] in kept:
+                heard.append(kept[p["id"]])
+            elif buy:
+                heard.append(buy(p))
+            else:
+                missing.add(p["id"])
+    raise RuntimeError("the ear asked for a sixth round")
+
+
+def more(lang, most):
+    """Only the listens that the ear in EAR_BIN asks for, from its first round on, and that are not kept yet. They are added to the kept ones. EAR_VERSION plays no part."""
+    code, texts = corpora.CODES[lang], {c["id"]: c for c in read(lang, "lines.json")}
+    rows, slips, n = read(lang, "answers.jsonl"), read(lang, "slip-answers.jsonl"), 0
+    for r in rows + [r for r in slips if "dropped" not in r and r["check"] != "broken"]:
+        planted = "line" in r
+        path_ = os.path.join(client.CACHE, "splices", lang, r["id"] + ".wav") if planted else corpora.path_of(texts[r["id"]])
+        new = []
+
+        def buy(p):
+            if n + len(new) >= most:
+                raise SystemExit(f"{lang}: stopped before listen {most + 1}. Nothing is written; what was heard is on disk and is free the next time")
+            x = client.read_wav(path_)
+            new.append(strict.result(p["id"], client.listen(x if p["span"] is None else measure.cut(x, *p["span"]), code, p["mode"], p["keyterms"], p["times"], "tune")))
+            return new[-1]
+        replay(r["line"] if planted else texts[r["id"]]["text"], code, r["heard"], r["word"] if planted else None, buy)
+        if new:
+            print(r["id"], *([r["meant"], "said", r["said"]] if planted else []), "+", [(h["id"], h["text"]) for h in new], flush=True)
+            n, r["heard"] = n + len(new), r["heard"] + new
+    for name, rs in (("answers.jsonl", rows), ("slip-answers.jsonl", slips)):
+        client.write(path(lang, name), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs).encode())
+    print(lang, n, f"new listens kept, {client.spent():.2f} rupees in all")
+
+
+def what_of(w):
+    return "blamed" if stats.blames(w) else "asked" if stats.asks(w) else w["verdict"]
 
 
 def score(lang):
     more = 0
     code, texts, n = corpora.CODES[lang], {c["id"]: c["text"] for c in read(lang, "lines.json")}, collections.Counter()
     for r in read(lang, "answers.jsonl"):
-        more += wanted(texts[r["id"]], code, r["heard"])
-        for i, w in enumerate(strict.report(texts[r["id"]], code, r["heard"])["words"]):
-            what = "blamed" if stats.blames(w) else "asked" if stats.asks(w) else w["verdict"]
+        heard, missing = replay(texts[r["id"]], code, r["heard"])
+        more += len(missing)
+        for i, w in enumerate(strict.report(texts[r["id"]], code, heard)["words"]):
+            what = what_of(w)
             n[what] += 1
             if what in ("blamed", "asked"):
-                print(what, w["meant"], "->", w["heard"], w["slip"]["kind"], "| line:", texts[r["id"]], "| closer:", [x["text"] for x in r["heard"] if x["id"] in measure.listens_of(i)])
+                print(what, w["meant"], "->", w["heard"], w["slip"]["kind"], "| line:", texts[r["id"]], "| closer:", [x["text"] for x in heard if x["id"] in measure.listens_of(i)])
     s = collections.Counter()
     for r in read(lang, "slip-answers.jsonl"):
         if "dropped" not in r and r["check"] != "broken":
-            more += wanted(r["line"], code, r["heard"], r["word"])
-            w = strict.report(r["line"], code, r["heard"])["words"][r["word"]]
-            what = "caught" if stats.blames(w) else "asked" if stats.asks(w) else w["verdict"]
+            heard, missing = replay(r["line"], code, r["heard"], r["word"])
+            more += len(missing)
+            what = what_of(strict.report(r["line"], code, heard)["words"][r["word"]]).replace("blamed", "caught")
             s[what] += 1
             if what not in ("caught", "asked"):
-                print("slip", what, "meant", r["meant"], "said", r["said"], r["kind"], "| closer:", [x["text"] for x in r["heard"] if x["id"] in [0, *measure.listens_of(r["word"])]])
+                print("slip", what, "meant", r["meant"], "said", r["said"], r["kind"], "| closer:", [x["text"] for x in heard if x["id"] in [0, *measure.listens_of(r["word"])]])
     print(lang, "right words", sum(n.values()), dict(n), "| planted slips", sum(s.values()), dict(s), "| listens this ear still wants:", more)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("pick", "listen", "score"))
+    ap.add_argument("what", choices=("pick", "listen", "more", "score"))
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=WANT)
+    ap.add_argument("--most", type=int, default=20, help="more: stop when a build wants more new listens than this")
     ap.add_argument("--meetings", type=int, default=MEETINGS)
     o = ap.parse_args()
     for l in o.langs or ORDER:
-        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else score(l)
+        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else more(l, o.most) if o.what == "more" else score(l)
     if o.what == "pick":
         readme()

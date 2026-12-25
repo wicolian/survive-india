@@ -1,10 +1,10 @@
 //! Sending: the calls that the `sarvam` crate does not have.
 
 use futures_util::future::{select, Either};
-use sarvam::{Chat, Cost, Limit, NetError, Reply, Request, Response, Sarvam, Transport, SARVAM};
+use sarvam::{Bill, Chat, Cost, Limit, NetError, Product, Reply, Request, Response, Sarvam, Transport, SARVAM};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
-use std::cell::Cell;
+use std::cell::RefCell;
 use std::fmt;
 use std::pin::pin;
 use std::rc::Rc;
@@ -61,13 +61,13 @@ pub struct Reach<T> {
     pub(crate) net: Rc<T>,
     key: String,
     base: String,
-    bill: Cell<u64>,
+    bill: RefCell<Bill>,
 }
 
 impl<T: Transport + Get> Reach<T> {
     pub fn new(net: T, key: impl Into<String>) -> Reach<T> {
         let (net, key) = (Rc::new(net), key.into());
-        Reach { sarvam: Sarvam::new(net.clone(), key.clone()), net, key, base: SARVAM.into(), bill: Cell::new(0) }
+        Reach { sarvam: Sarvam::new(net.clone(), key.clone()), net, key, base: SARVAM.into(), bill: RefCell::default() }
     }
 
     /// For a stand-in server.
@@ -79,17 +79,22 @@ impl<T: Transport + Get> Reach<T> {
 
     /// All that this client paid, in micros, also for work that failed in the end.
     pub fn spent(&self) -> u64 {
-        self.bill.get()
+        self.bill.borrow().total().micros
     }
 
-    pub(crate) fn paid(&self, cost: Cost) -> Cost {
-        self.bill.set(self.bill.get() + cost.micros);
+    /// The same, product by product.
+    pub fn bill(&self) -> Bill {
+        self.bill.borrow().clone()
+    }
+
+    pub(crate) fn paid(&self, product: Product, cost: Cost) -> Cost {
+        self.bill.borrow_mut().add(product, cost);
         cost
     }
 
     pub(crate) async fn chat(&self, ask: Chat<'_>, limit: Limit) -> Result<Reply<String>, sarvam::Error> {
         let answer = self.sarvam.chat(ask, limit).await?;
-        self.paid(answer.cost);
+        self.paid(Product::Sarvam105B, answer.cost);
         Ok(answer)
     }
 
@@ -131,7 +136,7 @@ impl<T: Transport + Get> Reach<T> {
         let mut raw: Value = self.post("/v2/systemone", "application/json", body.as_bytes(), self.now() + limit.ms as u64).await?;
         let tokens = raw["usage"]["input_tokens"].as_u64().unwrap_or(1000);
         // 4 rupees for a million tokens in, nothing for the answer.
-        let cost = self.paid(Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() });
+        let cost = self.paid(Product::Prism, Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() });
         Ok((raw["answers"].take(), cost))
     }
 

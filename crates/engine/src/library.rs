@@ -1,6 +1,6 @@
 //! All content, read once.
 
-use crate::{pick, Manners, Numbers, Scene, Words, EN};
+use crate::{heard, pick, tone::Word, HeardLanguage, Manners, Numbers, Scene, Words, EN};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use strict_ear::{Lang, SlipKind};
@@ -66,8 +66,12 @@ pub struct Library {
     pub numbers: HashMap<Lang, Numbers>,
     /// The words of respect, and of no respect.
     pub manners: HashMap<Lang, Manners>,
+    /// `content/tone/meanings.json`: the English meaning of a word of respect, and the same in the player's languages.
+    word_meanings: HashMap<String, Words>,
     /// `state` of each language in lab/human/languages.json. `None` without the file.
     proven: Option<HashMap<Lang, bool>>,
+    /// The languages that Sarvam hears and does not speak, by name.
+    pub heard: Vec<HeardLanguage>,
     tips: HashMap<String, Tips>,
     /// English meanings of the words that the content worker listed.
     meanings: HashMap<(Lang, String), String>,
@@ -78,12 +82,20 @@ pub struct Library {
 impl Library {
     /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
     pub fn built_in() -> Library {
-        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF)
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT)
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
     pub fn with_manners(mut self, files: Files) -> Library {
-        for (name, m) in parse::<Manners>("tone", files, &mut self.problems) {
+        #[derive(Deserialize)]
+        struct Meanings {
+            texts: HashMap<String, Words>,
+        }
+        let (meanings, lists): (Vec<_>, Vec<_>) = files.iter().copied().partition(|(name, _)| *name == "meanings");
+        for (_, m) in parse::<Meanings>("tone", &meanings, &mut self.problems) {
+            self.word_meanings.extend(m.texts);
+        }
+        for (name, m) in parse::<Manners>("tone", &lists, &mut self.problems) {
             let hints = self.scenes.iter().filter(|s| s.lang == m.lang).flat_map(|s| &s.hints);
             let bad = m.problems(&hints.map(|h| h.text.as_str()).collect::<Vec<_>>());
             if bad.is_empty() {
@@ -159,6 +171,24 @@ impl Library {
         self
     }
 
+    /// `content/gentle` and lab/languages/report.json. A language without a number stays out: nobody may see an answer of the
+    /// ear without how good the ear is there.
+    pub fn with_heard(mut self, files: Files, report: Option<&str>) -> Library {
+        let sets = heard::sets(report.unwrap_or("{}")).unwrap_or_else(|e| {
+            self.problems.push(format!("languages/report.json: {e}"));
+            vec![]
+        });
+        for (name, mut l) in parse::<HeardLanguage>("gentle", files, &mut self.problems) {
+            l.measured = heard::measured(&sets, &l.lang);
+            match l.measured.is_empty() {
+                true => self.problems.push(format!("gentle/{name}: nobody measured it")),
+                false => self.heard.push(l),
+            }
+        }
+        self.heard.sort_by(|a, b| a.name.cmp(&b.name));
+        self
+    }
+
     /// May a slip count at the first hearing? Only where real people proved that the ear blames few right words. A language
     /// that nobody measured is never strict. Without the file it is Kannada, which passed the test of 25 Dec 2026.
     pub fn strict(&self, lang: Lang) -> bool {
@@ -180,6 +210,12 @@ impl Library {
 
     pub fn numbers(&self, lang: Lang) -> Option<&Numbers> {
         self.numbers.get(&lang)
+    }
+
+    /// What a word of respect means, in the player's language when we have it, else in English.
+    pub fn word_meaning<'a>(&'a self, word: &'a Word, ui: &str) -> &'a str {
+        let own = self.word_meanings.get(&word.en).and_then(|w| w.get(ui));
+        own.filter(|m| !m.trim().is_empty()).map_or(&word.en, |m| m)
     }
 
     /// The English meaning of a listed near word.

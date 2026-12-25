@@ -107,6 +107,8 @@ export interface State {
   sounds: FixedSound[];
   /** The slips of this ride, in order. */
   slips: RideSlip[];
+  /** Words of this ride that the ear could not tell. A word leaves the list when it is clear in a later line. */
+  unsure: { word: string; roman: string }[];
   /** Words that only sounded wrong alone, and were right when they were said once more. Not slips: the end shows them on their own. */
   cleared: RideSlip[];
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
@@ -154,6 +156,12 @@ export function settleMs(report: EarReport): number {
   return SETTLE.base + tiles * SETTLE.tile + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
 }
 
+/** For the end card: what the server could not tell, and what the ear of the app was told. */
+export const notSure = (s: Pick<State, "unsure" | "turn">) => {
+  const all = [...(s.turn?.notSure ?? []), ...s.unsure];
+  return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
+};
+
 /** Time to read a line when there is no sound for it. */
 const readMs = (line: Line) => 900 + line.text.length * 45;
 
@@ -182,6 +190,7 @@ export function createGame(d: Deps, ui: Lang) {
     again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
     slips: [],
+    unsure: [],
     cleared: [],
     byFile: false,
     badFile: false,
@@ -305,6 +314,7 @@ export function createGame(d: Deps, ui: Lang) {
       trouble: null,
       mic: "off",
       slips: [],
+      unsure: [],
       cleared: [],
     });
     voice = 0;
@@ -374,7 +384,8 @@ export function createGame(d: Deps, ui: Lang) {
     if (report) {
       await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
       if (id !== flow) return;
-      if (!asks) d.buzz(red >= 0 ? "slip" : "good");
+      // "Good" is for a line where every word was clear. A line with a word in the dark says nothing.
+      if (red >= 0 ? !asks : report.words.every((w) => w.verdict === "ok")) d.buzz(red >= 0 ? "slip" : "good");
       if (red >= 0) await d.wait(SETTLE.flip);
       if (id !== flow) return;
     }
@@ -433,13 +444,16 @@ export function createGame(d: Deps, ui: Lang) {
   /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
   function remember(report: EarReport, clip: Clip) {
     const slips = [...state.slips];
+    let unsure = state.unsure;
     for (const word of report.words) {
+      if (word.verdict !== "missing") unsure = unsure.filter((w) => w.word !== word.meant);
+      if (word.verdict === "unsure") unsure = [...unsure, { word: word.meant, roman: word.meantRoman }];
       const piece: Piece = { clip, span: [word.start, word.end] };
       const i = slips.findIndex((s) => s.word.meant === word.meant);
       if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
       else if (word.verdict === "ok" && slips[i] && !slips[i].fixed) slips[i] = { ...slips[i], now: piece, fixed: true };
     }
-    set({ slips });
+    set({ slips, unsure });
   }
   const mend = (meant: string, clip: Clip) =>
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });

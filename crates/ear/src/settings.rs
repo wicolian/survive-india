@@ -9,7 +9,8 @@ pub(crate) struct Settings {
     /// (in) said as "maĩ" (I): only the length of that vowel is forgiven there.
     pub vowels_melt: bool,
     /// The vowel of a word of one akshara can be a slip. In a longer word the last
-    /// vowel is grammar, and the ear does not judge it.
+    /// vowel is grammar, and the ear does not judge it. When the whole line wrote the right
+    /// word, such a slip is only a question ([`crate::Proof::Alone`]), also when three listens agree.
     pub judge_tiny_words: bool,
     /// Before s and sh, a nasal vowel and a vowel with n are two spellings of one
     /// word: इंसान and इनसान.
