@@ -105,8 +105,17 @@ if __name__ == "__main__":
     ap.add_argument("--both", action="store_true", help="also plant a in the line of b")
     o = ap.parse_args()
     jobs = jobs_for(o.lang, o.pairs, o.voices, o.both)
-    with cf.ThreadPoolExecutor(16) as ex:
-        done = list(ex.map(run, jobs))
-    with open(os.path.join(sarvam.HERE, "cache", f"explore-{o.lang}.json"), "w") as f:
-        json.dump(done, f, ensure_ascii=False, indent=0)
-    print(len(done), "clips", sarvam.bill())
+    out = os.path.join(sarvam.HERE, "cache", f"explore-{o.lang}.json")
+    done, failed = [], []
+    with cf.ThreadPoolExecutor(8) as ex:
+        for f in cf.as_completed([ex.submit(run, j) for j in jobs]):
+            try:
+                done.append(f.result())
+            except Exception as e:
+                failed.append(str(e)[:200])
+            # Kept while it runs, so that a half-done set can be studied.
+            if len(done) % 8 == 0 or len(done) + len(failed) == len(jobs):
+                with open(out + ".tmp", "w") as g:
+                    json.dump(done, g, ensure_ascii=False, indent=0)
+                os.replace(out + ".tmp", out)
+    print(len(done), "clips,", len(failed), "failed", failed[:3], sarvam.bill())
