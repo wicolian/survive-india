@@ -43,7 +43,7 @@ length      ಹಾಳ್ಳಿ (haaLLi)
 | 0 | The whole clip, `mode=transcribe`, with word times | To find where each word is, which words are missing and which are extra |
 | 1 | Words 1 and 2, words 3 and 4, and so on, `mode=verbatim` | Each word is heard once with only one neighbour, so there is little sense to lean on |
 | 1 | A word with a known near word, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
-| 2 | Only a word in doubt, alone, two times: in `transcribe`, and in `verbatim` | A second and a third opinion |
+| 2 | Only a word in doubt, alone, two times: in `transcribe`, and in `verbatim` | A second and a third opinion. A word that was already heard alone in `verbatim` is cut tighter this time, and that listen counts against the speaker only for a known near word: it is almost the same sound, so it is no new opinion |
 
 **Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 377 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)), and it hears those words alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
 
@@ -68,6 +68,32 @@ There is one more case: another word altogether. If the whole line and two close
 Everything else is `unsure`. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
 
 A teacher who corrects a right word is worse than one who misses a wrong word. So the ear is built to stay silent when it is not sure.
+
+## Two kinds of proof
+
+Each `slip` says what kind of proof it has, in the field `proof`:
+
+| `proof` | What the listens wrote | What to do |
+|---|---|---|
+| `together` | The whole line, or a listen that holds a neighbour too, also wrote the near word | Show the tip |
+| `alone` | Only listens to the word cut out alone wrote the near word. In the sentence it passes | Ask for the word once more, alone. Blame nobody until then |
+
+An example of `alone`: a speaker says "ನಮ್ಮ ಹಲ್ಲಿ" (our lizard). The line and the listen with "ನಮ್ಮ" both write "ನಮ್ಮ ಹಳ್ಳಿ" (our village). Only the word cut out alone comes back as ಹಲ್ಲಿ (lizard).
+
+**A right word said fast can look the same.** A real person said பேட்டி (interview) in a Tamil line, and the line was right. Each listen to the word alone wrote பெட்டி (box). No rule on these listens can tell the two cases apart, so the ear does not say that it can.
+
+A word that the speaker says alone has no neighbour and no cut, so the second try is a fair judge. If the second try is a `slip` with `proof: alone` again, the ear still does not know. Then stop, and do not blame.
+
+What we counted with the ear at commit `6fee564`, with one line for each slip of the auto ride (4 computer voices) and with real people who said the line right. We tuned on these people, so this is not a clean test:
+
+| Clips | `together` | `alone` |
+|---|---|---|
+| Slips caught, 21 of 24 | 16 | 5 |
+| Right words of the same lines blamed, 0 of 224 | 0 | 0 |
+| Kannada, real people, right words blamed, 9 of 753 | 9 | 0 |
+| Tamil, real people, right words blamed, 4 of 265 | 3 | 1 |
+
+So `together` is stronger, but it is not certain: most false alarms on real people are of that kind.
 
 ## What was measured
 
