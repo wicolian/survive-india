@@ -114,14 +114,14 @@ function legsShape(x: number, y: number, z: number): number {
   return d + 0.0016 * Math.sin(y * 46 + z * 40 + x * 14) * (z > 0.2 ? 1 : 0.2);
 }
 
-/** The same trousers on his feet, weight on his right leg. */
-function standShape(x: number, y: number, z: number): number {
-  const ax = Math.abs(x), fwd = x > 0 ? 0.05 : 0;
+/** One leg of the same trousers on his feet, weight on his right leg. Each leg is closed, so nothing hangs loose when he walks. */
+const standShape = (side: number) => (x: number, y: number, z: number): number => {
+  const ax = x * side, fwd = side > 0 ? 0.05 : 0;
   let d = limb(ax, y, z, [0.07, 0.0, 0.0], [0.096, -0.32, 0.02 + fwd], 0.1, 0.071);
   d = melt(d, limb(ax, y, z, [0.096, -0.32, 0.02 + fwd], [0.11, -0.62, -0.02 + fwd], 0.071, 0.064), 0.03);
   d = meet(d, -0.6 - y, 0.014);
   return d + 0.0016 * Math.sin(y * 52 + z * 30 + x * 14) * (y < -0.22 ? 1.4 : 0.3);
-}
+};
 
 /** Left hand. Fingers +Y, palm +Z, thumb -X. */
 function handShape(x: number, y: number, z: number): number {
@@ -188,8 +188,8 @@ const POSES: Record<NpcState, Pose> = {
     ...hand("l", [0.045, 0.3, 0.19], [-0.92, 0.35, 0.05], [0.1, 0.05, -1]),
   },
   annoyed: {
-    look: 0.92, lean: -0.1, twist: 0.12, headYaw: 0.12, headPitch: -0.05, headRoll: -0.05, browL: -0.55, browR: -0.75, browTilt: -1, lid: 0.66, squint: 0.35, smile: -0.75, round: 0.3,
-    ...hand("l", [0.36, 0.36, 0.19], [0.45, 0.75, 0.5], [-0.1, 0.55, -0.6]),
+    look: 0.92, lean: -0.13, side: -0.05, twist: 0.2, headYaw: 0.3, headPitch: -0.1, headRoll: -0.12, browL: -0.6, browR: -0.8, browTilt: -1.1, lid: 0.62, squint: 0.4, smile: -0.9, round: 0.3,
+    ...hand("l", [0.35, 0.46, 0.2], [0.2, 0.95, 0.3], [-0.35, 0.1, 0.9]),
   },
   confused: {
     look: 1, lean: 0.13, side: -0.05, headRoll: -0.36, headYaw: 0.06, headPitch: 0.03, browL: 1, browR: -0.45, browTilt: 0.1, lid: 0.98, smile: -0.3, round: 0.55,
@@ -430,11 +430,11 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   }
   let skirt = false;
   let standing: THREE.Mesh[] | null = null; // left leg, right leg
-  const LEGS = [standShape, [-0.23, -0.64, -0.14], [0.23, 0.12, 0.17], 0.021] as const satisfies readonly [unknown, V3, V3, number];
-  const makeStanding = (legs = sculpt(standShape, [...LEGS[1]], [...LEGS[2]], LEGS[3])) => {
-    standing = [1, -1].map((s) => {
+  const leg = (s: number) => sculpting(standShape(s), [s > 0 ? -0.06 : -0.23, -0.64, -0.14], [s > 0 ? 0.23 : 0.06, 0.13, 0.17], 0.021);
+  const makeStanding = (legs = [atOnce(leg(1)), atOnce(leg(-1))]) => {
+    standing = [1, -1].map((s, i) => {
       const k = new Kit();
-      k.put(half(legs, s), { c: TROUSERS, r: 0.9 });
+      k.put(legs[i]!, { c: TROUSERS, r: 0.9 });
       const z = s > 0 ? 0.07 : 0.015, turn = s * 0.28, X = s * 0.112;
       k.bar([X, -0.56, z - 0.035], [X, -0.635, z - 0.04], 0.032, { c: SKIN, r: 0.6 }, 10);
       k.put(new THREE.CapsuleGeometry(0.036, 0.09, 4, 12), { c: SKIN, r: 0.6 }, [X, -0.643, z + 0.012], [Math.PI / 2, 0, -turn], [1.1, 1, 0.75]);
@@ -574,7 +574,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     slow += (level - slow) * (1 - Math.exp(-dt * 3));
 
     // ---- habits of each state
-    let addYaw = 0, addPitch = 0, addRoll = 0, twistHand = 0, sway = 0;
+    let flick = 0, addYaw = 0, addPitch = 0, addRoll = 0, twistHand = 0, sway = 0;
     if (state === "idle" && calm) { /* he sits still */ }
     else if (state === "idle") {
       if ((boredAt -= dt) < 0) {
@@ -614,8 +614,9 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       addYaw = Math.sin(since * 8.6 + 0.9) * 0.05 * w * life;
       sway = Math.sin(since * 8.6) * 0.004;
     } else if (state === "annoyed") {
-      const flick = since < 0.9 ? Math.sin(since * 14) * Math.exp(-since * 2) : 0;
-      twistHand = flick * 0.9 * life;
+      // the hand throws your price over his shoulder, again and again
+      const beat = since % 1.7;
+      flick = (beat < 0.55 ? Math.sin((beat / 0.55) * Math.PI) : 0) * life;
       addYaw = (since < 1.6 ? Math.sin(since * 9) * 0.11 * Math.exp(-since * 1.2) : 0) * life;
       goal[at.look] = !calm && Math.sin(t * 0.55) > 0.45 ? 0.35 : 0.95; // looks away, comes back
       goal[at.awayYaw] = -0.4;
@@ -758,6 +759,13 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       else v4.y += Math.abs(Math.sin(t * 8)) * 0.04 * beat;
       showFinger(g.point);
     } else showFinger(false);
+    // when he goes, he waves the deal away first
+    if (state === "leaving") flick = life * smooth(0.02, 0.16, since) * (1 - smooth(0.5, 0.75, since)) * (0.6 + 0.4 * Math.sin(since * 16));
+    if (flick > 0.001) {
+      v4.lerp(v3.set(0.42, 0.52, 0.1).applyMatrix4(chestM), flick);
+      fingers.lerp(v3.set(0.85, 0.35, -0.35), flick);
+      palm.lerp(v3.set(0.35, -0.2, 0.9), flick);
+    }
     if (kind > 0.001) {
       v4.lerp(v3.set(0.035, 0.3, 0.185).applyMatrix4(chestM), kind);
       fingers.lerp(v3.set(-0.92, 0.35, 0.05), kind);
@@ -824,7 +832,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     headAt(out) { return head.getWorldPosition(out); },
     async prepare(breath, p) {
       if (!standing) {
-        const legs = await slowly(sculpting(...LEGS), breath);
+        const legs = [await slowly(leg(1), breath), await slowly(leg(-1), breath)];
         if (!standing) { makeStanding(legs); for (const leg of standing!) leg.visible = false; }
       }
       if (!finger) {
@@ -875,19 +883,6 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
 /** The short way round from one direction to another. */
 const turnTo = (to: number, from: number): number => { const d = (to - from) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
 const smooth = (a: number, b: number, v: number): number => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
-
-/** The triangles on one side of the middle. Those that cross it go to both sides. */
-function half(g: THREE.BufferGeometry, side: number): THREE.BufferGeometry {
-  const p = g.getAttribute("position"), ix = g.index!, out: number[] = [];
-  for (let i = 0; i < ix.count; i += 3) {
-    const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)];
-    if (t.some((v) => p.getX(v) * side > -0.012)) out.push(...t);
-  }
-  const h = new THREE.BufferGeometry();
-  for (const name of ["position", "normal"]) h.setAttribute(name, g.getAttribute(name).clone());
-  h.setIndex(out);
-  return h;
-}
 
 function mirrorX(g: THREE.BufferGeometry): void {
   for (const name of ["position", "normal"]) {

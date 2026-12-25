@@ -19,7 +19,7 @@ export type StreetLook = "dusk" | "day" | "night";
 export interface StreetOptions {
   quality?: "auto" | "high" | "low";
   reducedMotion?: boolean;
-  /** "webgl" skips WebGPU. For tests and for phones with a bad WebGPU driver. */
+  /** "webgl" skips WebGPU, for tests. Safari, and so every browser on an iPhone, always gets WebGL 2. */
   backend?: "auto" | "webgl";
   /** For measuring only: puts the stage on `canvas.lab`, and sets edge smoothing by hand. */
   lab?: { smooth?: boolean };

@@ -1,7 +1,7 @@
 // Rain for the night look, and marigold petals for a good deal. Both are off until asked for.
 import * as THREE from "three/webgpu";
 import { attribute, cameraProjectionMatrix, cameraViewMatrix, color, float, fract, positionGeometry, uv, vec3, vec4 } from "three/tsl";
-import { dice } from "./kit";
+import { dice, Kit } from "./kit";
 import { shared, type N } from "./materials";
 
 /** The graphics chip moves every drop. The script only turns it on. */
@@ -77,6 +77,33 @@ export function makePetals(count: number): Petals {
         mesh.setMatrixAt(i, m4.compose(at.set(p[j]!, p[j + 1]!, p[j + 2]!), q, s.set(k, k, k)));
       }
       mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+/** Small round clouds from the exhaust: he drives away without you. */
+export function makeSmoke(mat: THREE.Material): { mesh: THREE.InstancedMesh; puff(x: number, y: number, z: number): void; update(dt: number): void } {
+  const n = 12, mesh = new THREE.InstancedMesh(new Kit().ball(1, [0, 0, 0], { c: 0xb9b0ae, r: 1, g: 0.25 }, 1, 10).build(), mat, n);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  const at = Array.from({ length: n }, () => new THREE.Vector4(0, 0, 0, 9)), m = new THREE.Matrix4();
+  let next = 0;
+  return {
+    mesh,
+    puff(x, y, z) { at[next]!.set(x, y, z, 0); next = (next + 1) % n; mesh.visible = true; },
+    update(dt) {
+      if (!mesh.visible) return;
+      let any = false;
+      at.forEach((p, i) => {
+        p.w += dt;
+        const u = p.w / 1.3;
+        if (u < 1) { any = true; p.y += dt * 0.32; p.z -= dt * 0.5 * (1 - u); }
+        const s = u < 1 ? 0.13 * Math.sin(Math.PI * Math.min(1, u ** 0.6)) * (0.7 + (i % 3) * 0.2) : 0;
+        mesh.setMatrixAt(i, m.makeScale(s, s, s).setPosition(p.x + Math.sin(i * 2.4) * 0.12 * u, p.y, p.z));
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.visible = any;
     },
   };
 }

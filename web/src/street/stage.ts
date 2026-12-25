@@ -13,7 +13,7 @@ import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials"
 import { makeTaxi, prepareTaxi } from "./taxi";
 import { makeProps, type PropKind } from "./props";
 import { makeSound, PROP_SOUND } from "./sound";
-import { makePetals, makeRain } from "./weather";
+import { makePetals, makeRain, makeSmoke } from "./weather";
 import { makeTraffic } from "./traffic";
 import { PAVE } from "./layout";
 import { loadSignFont, makeSigns } from "./signs";
@@ -54,7 +54,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const t0 = performance.now(), marks: string[] = [];
   const mark = (what: string) => { if (opts.lab) marks.push(`${what} ${Math.round(performance.now() - t0)}`); };
   const calm = opts.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: opts.lab?.smooth ?? true, forceWebGL: opts.backend === "webgl", powerPreference: "high-performance" });
+  // Every browser on an iPhone is Safari inside. Its WebGPU is young, and when it fails it shows a black picture and no error.
+  // WebGL 2 is just as fast for this street, so there it always gets that.
+  const old = opts.backend === "webgl" || /^Apple/.test(navigator.vendor);
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: opts.lab?.smooth ?? true, forceWebGL: old, powerPreference: "high-performance" });
   await Promise.all([renderer.init(), loadSignFont(cityOf(wanted()).script)]);
   let city = cityOf(wanted());
   mark("device");
@@ -191,7 +194,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const rain = makeRain(320);
   const petals = makePetals(80);
   const wipe = makeWipe(calm);
-  scene.add(rain, petals.mesh, wipe.mesh);
+  const smoke = makeSmoke(mats.kit);
+  let puffIn = 0;
+  scene.add(rain, petals.mesh, smoke.mesh, wipe.mesh);
   mark("traffic, props");
 
   await breath();
@@ -445,7 +450,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const aim2 = new THREE.Vector3(), gripL = new THREE.Vector3(), gripR = new THREE.Vector3();
 
   // WebGPU: colours are finished inside each material, so there is no second full-screen pass
-  const direct = opts.backend === "webgl" || !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? null : new THREE.DirectRenderPipeline(renderer);
+  const direct = old || !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? null : new THREE.DirectRenderPipeline(renderer);
   /** Build the shaders in the background, in the same form that `paint` will ask for. */
   const compile = async () => {
     const d = direct as unknown as { _update(): void; _contextNode: typeof renderer.contextNode } | null;
@@ -487,6 +492,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     }
     props.update(time, dt);
     petals.update(dt);
+    if (trip === "going" && revved && !ride.walks && !calm && (puffIn -= dt) < 0) { puffIn = 0.13; smoke.puff(ride.root.position.x + ride.shade[0] + 0.3, 0.3, ride.root.position.z + ride.shade[1] - ride.shade[3] - 0.1); }
+    smoke.update(dt);
     traffic.update(calm ? 0 : time, calm ? 0 : dt);
     for (let i = 0; i < 2; i++) {
       const l = ride.lamps[i];
@@ -518,8 +525,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const back = renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } }; gl?: WebGL2RenderingContext };
     const pixel = new Uint8Array(4);
     let ms = 1e9;
+    const until = performance.now() + 700; // a person is waiting for the street
     place(0, 0);
-    for (let i = 0; i < 6 && ms > 17; i++) { // the first pictures are slow on every chip, so a slow one gets more tries
+    for (let i = 0; i < 6 && ms > 17 && (i < 2 || performance.now() < until); i++) { // the first pictures are slow on every chip, so a slow one gets more tries
       const a = performance.now();
       paint();
       if (back.device) await back.device.queue.onSubmittedWorkDone();
@@ -527,6 +535,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       if (i) ms = Math.min(ms, performance.now() - a);
     }
     mark(`probe ${ms.toFixed(1)} ms`);
+    if (ms > 90 && level < 2) { level = 2; applyLevel(); } // far too slow: start plain, `judge` does the rest
     if (ms > 17) { most = Math.max(4e5, canvas.width * canvas.height * Math.max(0.2, 7 / (ms - 8))); resize(); } // about half of a slow frame does not depend on the size
   };
   if (opts.quality !== "high" && opts.quality !== "low" && !document.hidden) try { await probe(); } catch { /* `judge` finds out later */ }
