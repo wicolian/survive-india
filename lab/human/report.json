@@ -1700,9 +1700,9 @@
  },
  "cost": {
   "all": {
-   "calls": 7317,
-   "seconds": 14988.5,
-   "rupees": 152.65
+   "calls": 7469,
+   "seconds": 15277.3,
+   "rupees": 155.68
   },
   "bn-IN": {
    "calls": 358,
@@ -1735,9 +1735,9 @@
    "rupees": 4.79
   },
   "hi-IN": {
-   "calls": 1023,
-   "seconds": 1893.0,
-   "rupees": 19.82
+   "calls": 1024,
+   "seconds": 1894.2,
+   "rupees": 19.84
   },
   "hi-IN check": {
    "calls": 48,
@@ -1760,9 +1760,9 @@
    "rupees": 5.35
   },
   "hi-IN tune": {
-   "calls": 224,
-   "seconds": 400.0,
-   "rupees": 4.19
+   "calls": 225,
+   "seconds": 401.2,
+   "rupees": 4.21
   },
   "kn-IN": {
    "calls": 2847,
@@ -1835,14 +1835,14 @@
    "rupees": 4.9
   },
   "od-IN": {
-   "calls": 40,
-   "seconds": 98.5,
-   "rupees": 0.96
+   "calls": 191,
+   "seconds": 386.1,
+   "rupees": 3.98
   },
   "od-IN right": {
-   "calls": 40,
-   "seconds": 98.5,
-   "rupees": 0.96
+   "calls": 191,
+   "seconds": 386.1,
+   "rupees": 3.98
   },
   "pa-IN": {
    "calls": 286,

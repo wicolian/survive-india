@@ -149,7 +149,7 @@ def replay(line, code, kept, only=None, buy=None):
     raise RuntimeError("the ear asked for a sixth round")
 
 
-def more(lang):
+def more(lang, most):
     """Only the listens that the ear in EAR_BIN asks for, from its first round on, and that are not kept yet. They are added to the kept ones. EAR_VERSION plays no part."""
     code, texts = corpora.CODES[lang], {c["id"]: c for c in read(lang, "lines.json")}
     rows, slips, n = read(lang, "answers.jsonl"), read(lang, "slip-answers.jsonl"), 0
@@ -159,6 +159,8 @@ def more(lang):
         new = []
 
         def buy(p):
+            if n + len(new) >= most:
+                raise SystemExit(f"{lang}: stopped before listen {most + 1}. Nothing is written; what was heard is on disk and is free the next time")
             x = client.read_wav(path_)
             new.append(strict.result(p["id"], client.listen(x if p["span"] is None else measure.cut(x, *p["span"]), code, p["mode"], p["keyterms"], p["times"], "tune")))
             return new[-1]
@@ -203,9 +205,10 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=("pick", "listen", "more", "score"))
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=WANT)
+    ap.add_argument("--most", type=int, default=20, help="more: stop when a build wants more new listens than this")
     ap.add_argument("--meetings", type=int, default=MEETINGS)
     o = ap.parse_args()
     for l in o.langs or ORDER:
-        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else more(l) if o.what == "more" else score(l)
+        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else more(l, o.most) if o.what == "more" else score(l)
     if o.what == "pick":
         readme()

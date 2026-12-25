@@ -22,6 +22,18 @@
 7. **Two lines with no text.** Two Hindi lines of the test are about sex and rape. The public list keeps their ids and leaves the text out; `sample.py` gets it from the set.
 8. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
+## How often we looked at the tests
+
+Each look at a test tells the builder of the ear a little about it. If we choose between builds by the test, it is not a clean test any more. So the rule is:
+a trial build of the ear gets a free count on the kept listens of the tests (`trial.py`) only to see cost and harm, never to choose between builds, and at most two
+counts for each language for each branch. The builder gets counts, and no word and no line.
+
+| Date | Build | What for | Languages | What it showed |
+|---|---|---|---|---|
+| 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
+| 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
+| 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1 | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
+
 ## Limits
 
 - These people read aloud in quiet places, and most are native speakers. Players are learners on a phone in a street. We have no number for them.

@@ -155,19 +155,19 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | retroflex | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | aspiration | retroflex | vowel | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 1 | 0 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 9 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Kannada (clean) | 6 | 7 | 1 | 2 | 0 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 0 | 9 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
 | Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Gujarati | 2 | 0 | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Marathi | 4 | 1 | 1 | 2 | 0 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
-| Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Hindi | 3 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Punjabi | 4 | 2 | 4 | 1 | 0 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
+| Kannada (tuned on) | 7 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -244,6 +244,18 @@ By kind of slip, all languages together (spliced clips, not learners):
 7. **Two lines with no text.** Two Hindi lines of the test are about sex and rape. The public list keeps their ids and leaves the text out; `sample.py` gets it from the set.
 8. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
+## How often we looked at the tests
+
+Each look at a test tells the builder of the ear a little about it. If we choose between builds by the test, it is not a clean test any more. So the rule is:
+a trial build of the ear gets a free count on the kept listens of the tests (`trial.py`) only to see cost and harm, never to choose between builds, and at most two
+counts for each language for each branch. The builder gets counts, and no word and no line.
+
+| Date | Build | What for | Languages | What it showed |
+|---|---|---|---|---|
+| 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
+| 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
+| 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1 | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
+
 ## Limits
 
 - These people read aloud in quiet places, and most are native speakers. Players are learners on a phone in a street. We have no number for them.
@@ -286,7 +298,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7317 calls, 14988 seconds of sound, about **153 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7469 calls, 15277 seconds of sound, about **156 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -298,6 +310,6 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Marathi | 240 | 476.6 | 4.9 |
 | Gujarati | 231 | 462.3 | 4.79 |
 | Bengali | 358 | 727.0 | 7.39 |
-| Hindi | 1023 | 1893.0 | 19.82 |
+| Hindi | 1024 | 1894.2 | 19.84 |
 | Punjabi | 286 | 472.5 | 5.11 |
-| Odia | 40 | 98.5 | 0.96 |
+| Odia | 191 | 386.1 | 3.98 |
