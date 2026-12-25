@@ -133,7 +133,7 @@ Sarvam can hear 22 Indian languages (Saaras v4). It has a voice and a chat model
 
 | Group | Languages | State on 25 Dec |
 |---|---|---|
-| The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. Nine are measured on real people (table below). The test of Odia is running |
+| The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. All ten have a first test on real people (table below) |
 | The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Not in the product yet. In work: the ear only, phrase by phrase, and **nobody is blamed**: the app shows what Sarvam heard, word by word, next to how well Sarvam hears that language. No driver and no voice. We do not put another company's voice in the product, and a Hindi voice that reads Nepali would teach the wrong sounds |
 
 **What Saaras v4 does with the 12, measured.** We sent 205 short clips of real people to Saaras v4. Every clip got text, and the middle call took 0.25 seconds. The word error on 10 clips for each language runs from 3% (Urdu) to 53% (Dogri): under 20% for Urdu, Assamese and Konkani; 21% to 26% for Nepali, Sanskrit, Sindhi, Santali and Bodo; 37% to 53% for Kashmiri, Maithili, Manipuri and Dogri. These clips are from a set that Sarvam made, which can make the numbers look better; where a second set from other makers exists, the error is higher (Urdu 11%, Assamese 17%, Nepali 34%, Sanskrit 36%, Maithili 46%). The docs do not say which script comes back, so we measured it: Sindhi comes in Devanagari, Manipuri in Meetei Mayek, Santali in Ol Chiki, Urdu and Kashmiri in Arabic script. Ten clips do not show that a language works. Report, sets and licences: [`lab/languages/REPORT.md`](lab/languages/REPORT.md).
@@ -147,13 +147,15 @@ Real people who said the line right, ear `7819df9`. Sets, licences and limits: [
 | Bengali | gentle (too few words to call) | 2 of 228 = 0.9% (0.0 to 2.2) | 1 | 40, 228 | 10 of 20 |
 | Kannada | strict | 18 of 1,200 = 1.5% (0.8 to 2.2) | 0 | 126, 1,200 | 12 of 28 |
 | Telugu | gentle | 4 of 195 = 2.1% (0.5 to 4.2) | 0 | 40, 195 | 12 of 20 |
+| Odia | gentle | 5 of 234 = 2.1% (0.4 to 4.0) | 0 | 26 and 11 lines with no name, 234 | not planted yet |
 | Hindi | gentle | 5 of 220 = 2.3% (0.5 to 4.5) | 2 | 30, 220 | 8 of 22 |
 | Malayalam | gentle | 6 of 224 = 2.7% (0.5 to 5.3) | 0 | 38, 224 | 12 of 21 |
 | Tamil | gentle | 27 of 972 = 2.8% (1.7 to 4.0) | 0 | 150, 972 | not planted yet |
 | Gujarati | gentle | 8 of 251 = 3.2% (0.8 to 5.9) | 0 | 35, 251 | not planted yet |
 | Marathi | gentle | 11 of 244 = 4.5% (1.3 to 8.6) | 0 | 35, 244 | not planted yet |
 | Punjabi | gentle | 12 of 265 = 4.5% (2.3 to 6.8) | 2 | 27 and 10 lines with no name, 265 | not planted yet |
-| Odia | gentle | not measured yet | | | |
+
+Only Kannada and Tamil have 500 right words or more. For the other eight the ranges are wide and they overlap, so this table is not a ranking.
 
 ## Limits
 
@@ -161,7 +163,7 @@ Real people who said the line right, ear `7819df9`. Sets, licences and limits: [
 - The tests with planted slips use computer voices or spliced clips. We have no recordings of real adult learners yet.
 - The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those.
 - The ear still misses many planted slips (see Measured). We chose few false alarms first.
-- Only Kannada passes our own bar on real people. Marathi and Punjabi are the weakest so far (4.5% of right words blamed at once; in Punjabi 11 of 40 right lines got a wrong blame). Odia has no number from real people yet.
+- Only Kannada passes our own bar on real people. Marathi and Punjabi are the weakest so far (4.5% of right words blamed at once; in Punjabi 11 of 40 right lines got a wrong blame). Eight of the ten tests have under 300 words, so their ranges are wide.
 - Outside Kannada the picture of a slip (the lizard on the street) comes up less often: the ear answers "not sure" to many near words there, and then nothing appears. In Gujarati none of 5 near-word clips that we tried was caught.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
 - The street needs WebGL. A full spoken ride on real phones is not proven yet.
