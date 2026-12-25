@@ -276,6 +276,7 @@ counts for each language for each branch. The builder gets counts, and no word a
 | 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 157 planted slips, 29 end "not sure", 16 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
 | 26 Dec 2026 | branch `ear-game-pairs`, trial file sha256 `fb0d8685d7009956`, count 1. The base of the branch, `cd80b630aa47b5bf`, was run again beside it, only to tell the old Hindi changes apart | Cost and harm of 552 known word pairs in place of 377 (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | No right word changes in any language. 3 of 20 planted Telugu slips go from "not sure" to caught. The new pairs touch 64 of these right words. No new listen is needed: the ear asks for the extra listen only when the two words are one small sound apart |
 | 26 Dec 2026 | `7819df9`, no new build | How much harm comes from letters that Unicode can store in two ways (`forms.py`) | All 10 | Bengali only: 5 of the 21 "not sure" words. With one form everywhere, 4 become right and 1 needs a new listen. Blamed words do not change |
+| 26 Dec 2026 | branch `ear-bengali`, trial file sha256 `ecefa988ee04eebf`, count 1 | Cost and harm of reading a Bengali letter the same in its two stored forms (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | Bengali only: 4 of 228 right words go from "not sure" to right, and 6 are open (4 were right, 2 were "not sure") and need 7 new listens. Blamed stays 2, asked stays 1, no change on 20 planted slips |
 
 ## Limits
 
@@ -319,12 +320,12 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7850 calls, 16124 seconds of sound, about **164 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7958 calls, 16239 seconds of sound, about **166 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2847 | 6139.4 | 61.47 |
+| Kannada | 2955 | 6254.6 | 62.94 |
 | Tamil | 1705 | 3532.8 | 35.87 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |

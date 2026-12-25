@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 7850,
-  "seconds": 16123.5,
-  "rupees": 164.12
+  "calls": 7958,
+  "seconds": 16238.6,
+  "rupees": 165.59
  },
  "bn-IN": {
   "calls": 358,
@@ -75,9 +75,14 @@
   "rupees": 4.29
  },
  "kn-IN": {
-  "calls": 2847,
-  "seconds": 6139.4,
-  "rupees": 61.47
+  "calls": 2955,
+  "seconds": 6254.6,
+  "rupees": 62.94
+ },
+ "kn-IN alone": {
+  "calls": 108,
+  "seconds": 115.1,
+  "rupees": 1.47
  },
  "kn-IN check": {
   "calls": 32,
