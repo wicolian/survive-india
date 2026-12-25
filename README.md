@@ -120,7 +120,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 ## What is live today
 
-The live site is https://survive.kelashik.in, with real Sarvam. One small wallet pays for it: 60 rupees a day for everybody, about 65 rides, and 20 rupees for one address. When the money of the day is used, the site says so and opens again at midnight in India. New builds go to a staging site first.
+The live site is https://survive.kelashik.in, with real Sarvam. One small wallet pays for it: 30 rupees a day for everybody, about 32 rides, and 15 rupees for one address. When the money of the day is used, the site says so and opens again at midnight in India. New builds go to a staging site first.
 
 | Part | State on 26 Dec |
 |---|---|
