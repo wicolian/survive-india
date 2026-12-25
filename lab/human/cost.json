@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 7697,
-  "seconds": 15797.7,
-  "rupees": 160.85
+  "calls": 7784,
+  "seconds": 15967.9,
+  "rupees": 162.58
  },
  "bn-IN": {
   "calls": 358,
@@ -25,14 +25,19 @@
   "rupees": 2.59
  },
  "gu-IN": {
-  "calls": 231,
-  "seconds": 462.3,
-  "rupees": 4.79
+  "calls": 235,
+  "seconds": 477.3,
+  "rupees": 4.93
  },
  "gu-IN right": {
   "calls": 231,
   "seconds": 462.3,
   "rupees": 4.79
+ },
+ "gu-IN splice": {
+  "calls": 4,
+  "seconds": 15.0,
+  "rupees": 0.15
  },
  "hi-IN": {
   "calls": 1032,
@@ -125,14 +130,14 @@
   "rupees": 2.77
  },
  "mr-IN": {
-  "calls": 285,
-  "seconds": 600.6,
-  "rupees": 6.07
+  "calls": 368,
+  "seconds": 755.8,
+  "rupees": 7.65
  },
  "mr-IN check": {
-  "calls": 12,
-  "seconds": 11.1,
-  "rupees": 0.12
+  "calls": 20,
+  "seconds": 18.9,
+  "rupees": 0.21
  },
  "mr-IN right": {
   "calls": 240,
@@ -140,9 +145,9 @@
   "rupees": 4.9
  },
  "mr-IN splice": {
-  "calls": 33,
-  "seconds": 112.8,
-  "rupees": 1.05
+  "calls": 108,
+  "seconds": 260.3,
+  "rupees": 2.54
  },
  "od-IN": {
   "calls": 257,

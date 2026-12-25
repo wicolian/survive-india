@@ -336,7 +336,25 @@
      ]
     }
    },
-   "slips": null
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 17,
+    "people": 6,
+    "caughtAtOnce": 9,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 9,
+     "rate": 0.52941,
+     "ci95": [
+      0.18182,
+      0.73684
+     ]
+    },
+    "notSure": 5,
+    "missed": 3,
+    "plainSaarasWroteTheRightWord": 5,
+    "earWasTunedOnThesePeople": false
+   }
   },
   "gu-IN": {
    "name": "Gujarati",
