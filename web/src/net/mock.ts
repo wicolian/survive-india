@@ -1,11 +1,11 @@
 /** A canned street, so that every screen and every state can be seen without a server.
  *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
-import type { CallOut, EarAkshara, EarReport, EarWord, Line, Misheard, Mood, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
+import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
 
-type Outcome = "ok" | "slip" | "ask" | "unsure" | "missing" | "win" | "lose" | Failure;
+type Outcome = "ok" | "slip" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
 interface Trap {
   word: number;
@@ -236,6 +236,8 @@ const SCENES: SceneInfo[] = [
   },
 ];
 
+for (const s of SCENES) s.ear = s.lang === "kn-IN" ? "strict" : "gentle";
+
 const step = (npc: [string, string, string], say: string[], asked: number) => ({ npc, say, asked });
 const STORY = [
   step(["ನಮಸ್ಕಾರ, ಬನ್ನಿ! ಯಾವ ಊರು ನಿಮ್ದು?", "namaskaara, banni! yaava ooru nimdu?", "Hello, come! Where are you from?"], ["from-1", "greet-1"], 0),
@@ -246,6 +248,14 @@ const STORY = [
 ];
 const WON: [string, string, string] = ["ಸರಿ, ಕೂತ್ಕೊಳ್ಳಿ. ಹೋಗೋಣ!", "sari, kootkoLLi. hoogooNa!", "Okay, sit down. Let us go!"];
 const LOST: [string, string, string] = ["ಆಗಲ್ಲ ಬಿಡಿ, ನಾನು ಹೊರಟೆ", "aagalla biDi, naanu horaTe", "Leave it, I am going"];
+
+const RUDE: [string, string, string] = ["ಏನಂದ್ರಿ? ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ!", "eenandri? maryaade koTTu maataaDi!", "What did you say? Talk with respect!"];
+const CALM: [string, string, string] = ["ಸರಿ ಬಿಡಿ, ಪರವಾಗಿಲ್ಲ", "sari biDi, paravaagilla", "Leave it, it is all right"];
+const SORRY: Line = { id: "sorry", text: "ಕ್ಷಮಿಸಿ ಅಣ್ಣ", roman: "kShamisi aNNa", meaning: "Sorry, brother", slow: hum(6) };
+const NEEVU: Manner = {
+  said: { text: "ನೀನು", roman: "neenu", meaning: "you, as to a child" },
+  say: { text: "ನೀವು", roman: "neevu", meaning: "you, with respect" },
+};
 
 const FAILS = new Set<Outcome>(["busy", "budget", "audio", "input", "gone", "server", "offline", "late"]);
 
@@ -272,6 +282,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   /** The character waits for one word, said once more. */
   let waits: { word: string; puzzled: TurnOut } | null = null;
   const fixed: { meant: string; roman: string; kind: SlipKind }[] = [];
+  let owes = false;
+  const manners: Manner[] = [];
+  const open: { word: string; roman: string }[] = [];
 
   const out = (npc: [string, string, string], more: Partial<TurnOut> & { mood: Mood }): TurnOut => {
     const at = STORY[Math.min(turn, STORY.length - 1)]!;
@@ -280,14 +293,19 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       turn,
       scene: SCENES[0]!,
       npc: { id: `npc-${turn}`, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(10) },
-      say: at.say.map(hint),
+      say: [...(owes ? [SORRY] : []), ...at.say.map(hint)],
       money: { asked: at.asked && at.asked - off, fair: 180, outsider: 300 },
       local,
+      ...(open.length ? { notSure: [...open] } : {}),
+      ...(manners.length ? { manners: [...manners] } : {}),
       turnsLeft: 10 - turn,
       stage: "talk",
       ...more,
     };
   };
+
+  /** An answer beside the story: the same step comes again after it. */
+  const aside = (a: TurnOut): TurnOut => ({ ...a, npc: { ...a.npc, id: `${a.tone}-${turn}` } });
 
   const goesOn = () => out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { mood: "idle" });
 
@@ -308,12 +326,29 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       local = 40;
       off = 0;
       fixed.length = 0;
+      owes = false;
+      manners.length = 0;
+      open.length = 0;
       return out(STORY[0]!.npc, { mood: "idle" });
     },
     async turn({ line }, signal) {
       await wait(ms * 1.4, signal);
       const outcome = plan.length > 1 ? plan.shift()! : plan[0]!;
       fail(outcome);
+      if (outcome === "rude" || outcome === "angry") {
+        // An insult has no word to show: we do not repeat it.
+        manners.push(outcome === "rude" ? NEEVU : { say: NEEVU.say });
+        const again = manners.length > 1;
+        owes = !again;
+        if (again) return out(LOST, { mood: "leaving", stage: "lost", tone: outcome, say: [] });
+        if (outcome === "angry") off -= 10;
+        return aside(out(RUDE, { mood: "angry" as Mood, tone: outcome }));
+      }
+      if (outcome === "sorry") {
+        if (owes && !manners[0]?.said) off += 10;
+        owes = false;
+        return aside(out(CALM, { mood: "idle", tone: outcome }));
+      }
       const id = line && SAY[line] ? line : STORY[Math.min(turn, STORY.length - 1)]!.say[0]!;
       const ear = listen(id, outcome);
       last = ear;
@@ -341,7 +376,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         if (ask.ask) waits = { word: word.meant, puzzled };
         return { ...puzzled, ear, ...ask };
       }
-      return out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { ear, mood: turn > 2 ? "happy" : "idle" });
+      const { npc } = STORY[Math.min(turn, STORY.length - 1)]!;
+      if (outcome === "polite") return out(npc, { mood: "happy", tone: "polite" });
+      return out(npc, { ear, mood: owes ? "annoyed" : turn > 2 ? "happy" : "idle" });
     },
     async drill({ word }, signal) {
       await wait(ms, signal);
@@ -353,6 +390,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         const { puzzled } = waits;
         waits = null;
         const slips = outcome === "slip";
+        if (!slips && outcome !== "ok") open.push({ word, roman: found.meantRoman });
         return { ...found, start: 0.2, end: 0.9, asked: slips ? "confirmed" : "cleared", turn: slips ? puzzled : goesOn() };
       }
       const was = last?.words.find((w) => w.meant === word);
@@ -364,6 +402,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async carryOn(_, signal) {
       await wait(ms / 2, signal);
+      if (waits) open.push({ word: waits.word, roman: last!.words.find((w) => w.meant === waits!.word)!.meantRoman });
       waits = null;
       return goesOn();
     },

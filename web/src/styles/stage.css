@@ -49,8 +49,8 @@
 .still-moths circle { animation: moth 2.6s ease-in-out infinite; }
 .still-moths circle:nth-child(2) { animation-duration: 3.7s; animation-direction: reverse; }
 @keyframes moth { 25% { transform: translate(16px, 9px); } 50% { transform: translate(3px, 20px); } 75% { transform: translate(-15px, 7px); } }
-.still-folk > g > g { animation: shift 5s ease-in-out infinite; }
-.still-folk > g + g > g { animation-duration: 6.4s; animation-direction: reverse; }
+.folk-come > g { animation: shift 5s ease-in-out infinite; }
+.still-folk > g + g .folk-come > g { animation-duration: 6.4s; animation-direction: reverse; }
 @keyframes shift { 50% { transform: translateX(3px) rotate(2deg); } }
 .still-goods { transform-origin: 176px 0; animation: sway 4.2s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(0.9deg); } }
@@ -83,6 +83,33 @@
 @keyframes no { 25% { transform: translateX(-4px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(5deg); } }
 @keyframes steam { from { opacity: 0.95; transform: none; } to { opacity: 0; transform: translateY(-20px); } }
 
+/* Angry: he is out of the seat and close to you, one hand on the hip and one finger up. The two on the kerb come to look.
+   He stays there (data-out) while he talks and listens. A sorry sends him back. */
+.still-boss { visibility: hidden; opacity: 0; translate: 562px 348px; scale: 1.55; transition: translate 460ms var(--settle), scale 460ms var(--settle), opacity 160ms 300ms, visibility 0s 460ms; }
+.still-boss :is(.who-loop, .head-loop, .who-eyes) { animation-play-state: paused; }
+.stage[data-out] .still-boss { visibility: visible; opacity: 1; translate: 596px 372px; scale: 4.4; transition: translate 720ms cubic-bezier(0.3, 0, 0.2, 1), scale 720ms cubic-bezier(0.5, 0, 0.3, 1), opacity 120ms, visibility 0s; }
+.stage[data-out] .still-boss :is(.who-loop, .head-loop, .who-eyes) { animation-play-state: running; }
+.stage[data-out] .boss-loop { animation: stomp 240ms ease-in-out 3; }
+.still-auto .who { transition: rotate 380ms var(--settle), opacity 160ms; }
+.stage[data-out] .still-auto .who { opacity: 0; }
+.stage[data-out][data-near] .still-cam { scale: 1.1; transition-duration: 720ms; }
+.stage[data-out] .still-putter { animation: none; }
+.folk-come { fill: #1b1022; transition: fill 400ms, translate 600ms 300ms var(--settle), scale 600ms 300ms var(--settle); }
+.folk-eyes { opacity: 0; fill: none; stroke: #fff3dc; stroke-width: 4; stroke-linecap: round; transition: opacity 200ms 500ms; }
+.stage[data-out] .folk-eyes { opacity: 1; }
+.stage[data-out] .folk-come { fill: #2b1836; translate: 20px 10px; scale: 2.5; }
+.stage[data-out] .still-folk > g + g .folk-come { translate: -22px 10px; }
+@keyframes stomp { 50% { transform: translateY(-5px) rotate(1.6deg); } }
+.stage[data-out]:is([data-npc="angry"], [data-npc="talking"], [data-npc="listening"], [data-npc="annoyed"]) { --far: 45deg; --far-fore: -103deg; --near: -28deg; --near-fore: -148deg; --head: 0deg; --head-x: 0px; --lean: -2deg; --brow: 3px; --brow-l: 22deg; --brow-r: -22deg; }
+.stage[data-out][data-npc="listening"] { --near: -45deg; --near-fore: 103deg; --head: 7deg; }
+[data-npc="angry"] .who-point { opacity: 1; }
+[data-npc="angry"] .who-frown, [data-out][data-npc="listening"] .who-frown { opacity: calc(1 - var(--mouth) * 4); }
+[data-npc="angry"] .who-line, [data-out][data-npc="listening"] .who-line { opacity: 0; }
+[data-npc="angry"] .fore-loop.near { animation: wag 420ms ease-in-out infinite; }
+[data-npc="angry"] .head-loop { animation: no 640ms ease-in-out infinite; }
+[data-npc="angry"] .who-steam { animation: steam 1100ms ease-out infinite; }
+@keyframes wag { from, to { transform: rotate(-11deg); } 50% { transform: rotate(13deg); } }
+
 [data-npc="confused"] { --near: -146deg; --near-fore: -62deg; --head: -13deg; --brow: -3px; --brow-l: -12deg; --brow-r: 10deg; --look-x: -1px; --look-y: -1px; }
 [data-npc="confused"] .who-ask { opacity: 1; animation: ask 520ms var(--settle), bob 1.8s 520ms ease-in-out infinite; }
 [data-npc="confused"] .fore-loop.near { animation: scratch 380ms ease-in-out 5; }
@@ -112,7 +139,7 @@
 [data-npc="leaving"] .still-wheel { animation: roll-off 1500ms 260ms cubic-bezier(0.5, 0, 0.9, 0.5); }
 .still-dust circle { opacity: 0; }
 [data-npc="leaving"] .still-dust circle { animation: dust 1500ms calc(320ms + var(--at)) ease-out; }
-[data-npc="leaving"] .still-folk > g > g { animation: none; transform: rotate(-7deg); transition: transform 500ms 500ms var(--settle); }
+[data-npc="leaving"] .folk-come > g { animation: none; transform: rotate(-7deg); transition: transform 500ms 500ms var(--settle); }
 @keyframes pull-in { from { translate: 900px; } }
 @keyframes rev { 50% { transform: rotate(1.4deg); } }
 @keyframes roll { from { transform: rotate(900deg); } }
@@ -122,6 +149,7 @@
 @media (min-width: 60rem) {
   .still-cam { transform-origin: 900px 590px; }
   .stage[data-near] .still-cam, .stage[data-near] .still-cam[data-wide] { scale: 1.25; }
+  .stage[data-out] .still-boss { translate: 440px 480px; scale: 4.8; }
 }
 
 /* A page with no street: someone from it stands close by */

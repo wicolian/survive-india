@@ -9,6 +9,7 @@ import { EarStrip } from "../parts/EarStrip";
 import { FilePick, useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { LETTERS } from "../parts/Board";
+import { EarRule } from "../parts/EarRule";
 import { Letters } from "../parts/Letters";
 import { Made } from "../parts/Made";
 import { TalkButton } from "../parts/TalkButton";
@@ -129,6 +130,7 @@ export function Playground() {
           setLang(l);
         }}
       />
+      <EarRule lang={lang} />
 
       <div id="lab-panel" role="tabpanel" className="lab-panel" data-tab={tab}>
         {answer ? (

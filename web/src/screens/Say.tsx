@@ -5,6 +5,7 @@ import { useEar } from "../ear/useEar";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
+import { EarRule } from "../parts/EarRule";
 import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
@@ -83,6 +84,7 @@ export function Say() {
         ) : (
           <>
             <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
+            <EarRule lang={lang} />
             <p className="wish">{t("say.example")}</p>
           </>
         )}

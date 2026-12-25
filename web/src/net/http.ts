@@ -63,11 +63,11 @@ export function httpTransport(base = ""): Transport {
   const json = async <T>(path: string, init?: RequestInit, signal?: AbortSignal, limit?: number) =>
     (await call(path, init, signal, limit)).json() as Promise<T>;
 
-  const form = (fields: Record<string, string | Blob | undefined>): RequestInit => {
+  const form = (fields: Record<string, string | number | Blob | undefined>): RequestInit => {
     const body = new FormData();
     for (const [k, v] of Object.entries(fields)) {
       if (v instanceof Blob) body.append(k, v, `${k}.wav`);
-      else if (v !== undefined) body.append(k, v);
+      else if (v !== undefined) body.append(k, String(v));
     }
     return { method: "POST", body };
   };

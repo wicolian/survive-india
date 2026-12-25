@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
 
-/** The fare meter. The number rolls to the new price, and a drop says how much you saved. */
+/** The fare meter. The number rolls to the new price, and says how much it moved. */
 export function Meter({ asked, who, saved }: { asked: number; who: string; saved: number }) {
   const [shown, setShown] = useState(asked);
   useEffect(() => {
@@ -19,9 +19,9 @@ export function Meter({ asked, who, saved }: { asked: number; who: string; saved
         <span aria-hidden="true">₹{shown}</span>
         <span className="sr">{t("meter.rupees", { n: asked })}</span>
       </span>
-      {saved < 0 && (
-        <span className="meter-less" key={asked}>
-          {t("meter.less", { n: -saved })}
+      {saved !== 0 && (
+        <span className="meter-less" data-more={saved > 0 || undefined} key={asked}>
+          {t(saved < 0 ? "meter.less" : "meter.more", { n: Math.abs(saved) })}
         </span>
       )}
     </div>

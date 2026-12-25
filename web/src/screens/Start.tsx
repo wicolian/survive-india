@@ -4,6 +4,7 @@ import { useGame } from "../game/live";
 import { htmlLang, languageName, t, UI_LANGS, uiLangs } from "../i18n";
 import { openPage } from "../pages";
 import { Board, byRoute, LETTERS } from "../parts/Board";
+import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
 import { TroubleCard } from "../parts/TroubleCard";
 
@@ -47,6 +48,7 @@ export function Start() {
                 {scene ? t("start.job", { goal: scene.goal, language: languageName(scene.lang, ui) }) : t("start.loading")}
               </p>
               {scenes ? <Cities scenes={scenes} now={scene} onPick={game.pick} /> : <span className="board ghost" />}
+              {scene && <EarRule lang={scene.lang} />}
             </>
           )}
         </div>

@@ -142,16 +142,18 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
       </g>
       <g className="still-folk" fill="#1b1022">
         <g transform="translate(418 516)">
-          <g>
+          <g className="folk-come"><g>
             <circle cy="-66" r="9" />
             <path d="M-13 0v-38c0-12 5-17 13-17s13 5 13 17V0Z" />
-          </g>
+            <path className="folk-eyes" d="M0-68h.1M6-68h.1" />
+          </g></g>
         </g>
         <g transform="translate(790 514)">
-          <g>
+          <g className="folk-come"><g>
             <circle cy="-60" r="8.500" />
             <path d="M-11 0l3-36c1-10 4-14 8-14s8 4 9 14l6 36Z" />
-          </g>
+            <path className="folk-eyes" d="M-6-62h.1M0-62h.1" />
+          </g></g>
         </g>
       </g>
 
@@ -183,6 +185,13 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
           <ellipse key={`${x}${y}`} cx={x} cy={y} rx="7" ry="4.500" fill={y % 3 ? undefined : "#ffd04a"} style={{ "--at": `${at}s`, "--turn": `${turn}deg`, transformOrigin: `${x}px ${y}px` } as CSSProperties} />
         ))}
       </g>
+      </g>
+      {/* The same person out of the seat and close to you: only when he is angry */}
+      <g className="still-boss">
+        <g className="boss-loop">
+          <path d="M-29 54h58l5 110H8L0 82l-8 82h-26Z" fill={(PEOPLE[stall ?? city] ?? PEOPLE.bengaluru!).sari?.[0] ?? "#2c2430"} />
+          <Person looks={PEOPLE[stall ?? city] ?? PEOPLE.bengaluru!} />
+        </g>
       </g>
     </svg>
   );

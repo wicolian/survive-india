@@ -2,12 +2,14 @@ import { Suspense, use, useEffect, useState } from "react";
 import type { Receipt, SceneInfo } from "../contract";
 import { SaveSheet, shouldAsk } from "../game/account";
 import { useGame } from "../game/live";
+import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
 import { WatchContext } from "../watch/context";
 import { WatchDock } from "../watch/WatchParts";
+import { Manners, Unsure } from "./Manners";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
 
@@ -31,7 +33,7 @@ export function End() {
 
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { game, state } = useGame();
-  const { slips, cleared } = state;
+  const { slips, cleared, turn } = state;
   const watching = use(WatchContext) !== null;
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
@@ -77,10 +79,12 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
-            {!slips.length && !cleared.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {!slips.length && !cleared.length && !turn?.notSure?.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
+          <Manners />
           <OnceCard />
+          <Unsure />
           <RideMade />
         </div>
         {watching ? (
@@ -117,13 +121,16 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
 }
 
 function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
+  const rude = wasRude(useGame().state.turn);
   return (
     <section className="sheet lost">
       <div className="sheet-body">
         <h1 className="small">{t("lost.title", { who: scene.npc.name })}</h1>
-        <p className="lead">{t("lost.body")}</p>
+        <p className="lead">{t(rude ? "lost.rude" : "lost.body")}</p>
+        <Manners />
         <SlipCard />
         <OnceCard />
+        <Unsure />
         <RideMade />
       </div>
       <div className="dock stack">

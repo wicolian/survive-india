@@ -1,7 +1,11 @@
 import type { CreateStreet, NpcState, StreetHandle } from "../street/api";
+import type { Feel } from "../game/tone";
 
 /** The 3D street, when it is built. The glob is empty until then, and the still picture stays. */
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
+
+/** Not in the 3D street yet, so each one can be missing. */
+type Moments = StreetHandle & Partial<Record<"calmed" | "warm", () => void>>;
 
 let handle: StreetHandle | null = null;
 let broken = false;
@@ -16,11 +20,19 @@ export const street = {
     if (id !== now.scene) handle?.setScene(id);
     now.scene = id;
   },
-  npc(state: NpcState) {
-    if (state !== now.npc) handle?.npc(state);
-    // The still picture moves by this too: see styles/stage.css.
-    document.querySelector(".stage")?.setAttribute("data-npc", state);
-    now.npc = state;
+  npc(feel: Feel) {
+    const stage = document.querySelector<HTMLElement>(".stage");
+    // The still picture moves by these two: see styles/stage.css. It has the same rule as the 3D street: an angry driver stays
+    // out while he talks and listens.
+    if (feel === "angry") stage?.setAttribute("data-out", "");
+    else if (feel === "idle" || feel === "happy" || feel === "calmed" || feel === "leaving") stage?.removeAttribute("data-out");
+    stage?.setAttribute("data-npc", feel === "calmed" || feel === "warm" ? "happy" : feel);
+    if (feel === "calmed" || feel === "warm") {
+      (handle as Moments | null)?.[feel]?.();
+      return;
+    }
+    if (feel !== now.npc) handle?.npc(feel);
+    now.npc = feel;
   },
   mouth(level: number) {
     handle?.mouth(level);

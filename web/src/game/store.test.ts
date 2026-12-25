@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { MicError, type Clip, type Recorder } from "../audio/recorder";
+import { encodeWav } from "../audio/wav";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
 import { createGame, type Deps, type State } from "./store";
+import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
@@ -16,6 +18,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
     return clips.shift() ?? clip();
   }));
   const saved: Record<string, unknown> = {};
+  const did: Feel[] = [];
   const game = createGame(
     {
       net,
@@ -24,7 +27,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       wait: () => new Promise((r) => setTimeout(r, 0)),
       onLevel() {},
       onMouth() {},
-      onStreet() {},
+      onStreet: (feel) => void did.push(feel),
       buzz() {},
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
@@ -37,7 +40,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
   await game.loadScenes();
   game.board();
   await until((s) => s.mode === "yours");
-  return { game, until, turn, record, saved };
+  return { game, until, turn, record, saved, did };
 }
 
 describe("a turn", () => {
@@ -142,6 +145,44 @@ describe("a turn", () => {
 });
 
 // Alone, a right word said fast can sound like its neighbour. So one more try decides, and a guess blames nobody.
+describe("how the player says it", () => {
+  it("a rude word brings the driver out, and only a sorry sends him back", async () => {
+    const { game, until, did } = await ride("rude,ok,sorry");
+    did.length = 0;
+    game.talk();
+    await until((s) => s.turn?.say[0]?.id === "sorry" && s.mode === "yours");
+    // A line with no sorry in it does not help.
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(did).toContain("angry");
+    // Each of these would put him back in his seat.
+    expect(did).not.toContain("idle");
+    expect(did).not.toContain("happy");
+    game.talk();
+    await until((s) => s.turn?.say[0]?.id !== "sorry" && s.mode === "yours");
+    expect(did.slice(did.indexOf("calmed"))).toEqual(["calmed", "talking", "idle", "idle"]);
+  });
+
+  it("the second rude word ends the ride, and the end has the polite one", async () => {
+    const { game, until } = await ride("rude,rude");
+    game.talk();
+    await until((s) => s.turn?.tone === "rude" && s.mode === "yours");
+    game.talk();
+    const { turn } = await until((s) => s.screen === "receipt");
+    expect(turn).toMatchObject({ stage: "lost", manners: [{ said: { roman: "neenu" }, say: { roman: "neevu" } }, {}] });
+  });
+
+  it("tells the street how loud a line is next to the first one", async () => {
+    const voice = (level: number): Clip => ({ wav: encodeWav(new Float32Array(16_000).map((_, i) => level * Math.sin(i / 8))), seconds: 1, spoke: true });
+    const { game, until, turn } = await ride("ok,ok", { clips: [voice(0.2), voice(0.6)] });
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    game.talk();
+    await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+    expect(turn.mock.calls.map(([a]) => a.loud)).toEqual([1, 3]);
+  });
+});
+
 describe("a word that only sounded wrong alone", () => {
   const asked = async (o: Parameters<typeof ride>[1] = {}) => {
     const r = await ride("ask,win", o);
