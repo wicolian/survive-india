@@ -126,7 +126,7 @@ The live site is https://survive.kelashik.in, with real Sarvam. One small wallet
 |---|---|
 | The game, 12 scenes in 10 languages, the 3D street | Live. Every scene moves in every state, in 3D and on the drawn street for phones without WebGL 2 |
 | How you say it: a rude "you" makes the driver get out and tell you off, "sorry" calms him, a kind word gets a better first price, and the end card teaches the polite word | Live. The word lists are in [`content/tone`](content/tone): two named sources for each word, mild words only, no native speaker has checked them |
-| Strict only where proven: Kannada is strict, the other nine ask for the word once more first | Live |
+| Strict only where proven: Kannada and Bengali are strict, the other eight ask for the word once more first | Live |
 | "Try the ear" and `POST /v1/ear` | Live |
 | The 12 languages that Sarvam hears and does not speak: `GET` and `POST /v1/phrases` | Live, with a screen: ten phrases for each language, and what Sarvam wrote under each word. One clip of a real person in each of the 12 got an answer (26 Dec, `5ff4462`, on staging). No native speaker has checked the phrases |
 | The recorded ride, plain Saaras next to the strict ear | Live |
