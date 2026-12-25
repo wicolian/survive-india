@@ -11,6 +11,14 @@ export function Start() {
   const { game, state } = useGame();
   const { scenes, scene, ui, trouble, sounds } = state;
 
+  // The boards use small fonts. The ride needs the full font of its city, so it comes while the person reads.
+  const lang = scene?.lang;
+  useEffect(() => {
+    if (!lang || lang === "en-IN") return;
+    const timer = setTimeout(() => void document.fonts.load("1em Street", LETTERS[lang]).catch(() => {}), 1500);
+    return () => clearTimeout(timer);
+  }, [lang]);
+
   return (
     <>
       <header className="top on-street">

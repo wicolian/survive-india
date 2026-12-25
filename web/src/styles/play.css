@@ -200,7 +200,7 @@
 .cities[data-one] { padding-inline: 1.25rem; }
 .cities::-webkit-scrollbar { display: none; }
 .cities button { flex: 0 0 100%; display: grid; gap: 0.5rem; scroll-snap-align: center; border-radius: 0.875rem; text-align: center; transition: scale 240ms var(--settle), opacity 240ms; }
-.cities [aria-checked="false"] { opacity: 0.6; scale: 0.94; }
+.cities [aria-checked="false"] { opacity: 0.85; scale: 0.92; }
 .cities button:focus-visible { outline: none; }
 .cities button:focus-visible .board { outline: 3px solid var(--ring); outline-offset: 2px; }
 .cities .board { min-height: 6.25rem; }
