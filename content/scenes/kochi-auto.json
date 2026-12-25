@@ -1,0 +1,668 @@
+{
+  "id": "kochi-auto",
+  "city": "kochi",
+  "lang": "ml-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Fort Kochi",
+      "place": "Outside Ernakulam South station",
+      "goal": "Get to Fort Kochi for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "biju",
+    "name": "Biju",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "sreejith_ml_customer",
+      "pace": 1
+    },
+    "persona": "Biju drives an auto in Kochi and reads the whole newspaper before the first ride. He is calm, polite and dry, with a tea in one hand. He is happy when somebody tries to speak Malayalam. He never laughs at a mistake: he answers what he heard, thoughtful, and then helps. He grumbles about the block on the bridge and the rain, not about people."
+  },
+  "money": {
+    "outsider": 400,
+    "fair": 250,
+    "floor": 230
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Fort Kochi"
+    },
+    "words": [
+      "ഫോർട്ട്",
+      "ഫോർട്ട്കൊച്ചി",
+      "ഫോർട്ടുകൊച്ചി",
+      "Fort"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "നമസ്കാരം ചേട്ടാ",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "നമസ്കാരം ചേട്ടാ, സുഖമാണോ?",
+      "meaning": {
+        "en-IN": "Hello brother, are you well?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ചേട്ടാ, ഇന്ന് മഴ പെയ്യുമോ?",
+      "meaning": {
+        "en-IN": "Brother, will it rain today?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ചേട്ടാ, ചായ കുടിച്ചോ? എനിക്ക് ഈ നാട് പുതിയതാ",
+      "meaning": {
+        "en-IN": "Brother, did you have tea? This place is new to me"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "ഫോർട്ട് കൊച്ചി പോകണം",
+      "meaning": {
+        "en-IN": "I need to go to Fort Kochi"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ചേട്ടാ, ഫോർട്ട് കൊച്ചിക്ക് വരുമോ?",
+      "meaning": {
+        "en-IN": "Brother, will you come to Fort Kochi?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ഈ വണ്ടി ഫോർട്ട് കൊച്ചിക്ക് പോകുമോ?",
+      "meaning": {
+        "en-IN": "Will this auto go to Fort Kochi?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ഫോർട്ട് കൊച്ചിയിൽ എനിക്ക് കുറച്ച് പണി ഉണ്ട്",
+      "meaning": {
+        "en-IN": "I have some work in Fort Kochi"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "മഴ വരുന്നതിന് മുമ്പ് ഫോർട്ട് കൊച്ചിയിൽ എത്തണം",
+      "meaning": {
+        "en-IN": "I need to reach Fort Kochi before the rain comes"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} രൂപ തരാം",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ചേട്ടാ, {offer} രൂപയ്ക്ക് വരുമോ?",
+      "meaning": {
+        "en-IN": "Brother, will you come for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "എനിക്ക് വില അറിയാം ചേട്ടാ, {offer} രൂപ തരാം",
+      "meaning": {
+        "en-IN": "I know the price, brother, I will give {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "എന്റെ കാൽ വേദനിക്കുന്നു ചേട്ടാ, {offer} രൂപ എടുക്കൂ",
+      "meaning": {
+        "en-IN": "My leg hurts, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ഒരു ചായ കൂടി വാങ്ങിത്തരാം, {offer} രൂപ മതി",
+      "meaning": {
+        "en-IN": "I will buy you a tea too, {offer} rupees is enough"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ശരി, പോകാം",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "length",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ശരി ചേട്ടാ, വണ്ടി എടുക്കൂ, പോകാം",
+      "meaning": {
+        "en-IN": "Okay brother, start the auto, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ശരി പോകാം, മഴ വരുന്നുണ്ട്",
+      "meaning": {
+        "en-IN": "Okay, let us go, the rain is coming"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "വേണ്ട ചേട്ടാ, വളരെ കൂടുതലാ",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "അത്ര വേണ്ട ചേട്ടാ, വില കുറച്ച് പറയൂ",
+      "meaning": {
+        "en-IN": "Not that much, brother, tell me a lower price"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "വേറെ ഓട്ടോ നോക്കാം",
+      "meaning": {
+        "en-IN": "I will look for another auto"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "വേറെ വണ്ടി നോക്കാം ചേട്ടാ, കുറച്ച് വെള്ളം കുടിക്കട്ടെ",
+      "meaning": {
+        "en-IN": "I will look for another auto, brother. Let me drink some water"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "നമസ്കാരം, വരൂ വരൂ! ഇവിടെ പുതിയ ആളാണോ?",
+        "meaning": {
+          "en-IN": "Hello, come, come! Are you new here?"
+        }
+      },
+      {
+        "text": "വരൂ! വെയിലത്ത് നിൽക്കണ്ട, വണ്ടിയിൽ കയറൂ",
+        "meaning": {
+          "en-IN": "Come! Do not stand in the sun, get in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "എങ്ങോട്ടാ പോകേണ്ടത്?",
+        "meaning": {
+          "en-IN": "Where do you need to go?"
+        }
+      },
+      {
+        "text": "പറയൂ, ഇന്ന് യാത്ര എങ്ങോട്ടാ?",
+        "meaning": {
+          "en-IN": "Tell me, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "അങ്ങോട്ട് ഞാൻ പോകാറില്ല. എങ്ങോട്ടാണെന്ന് ഒന്നുകൂടി പറയൂ",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "അങ്ങോട്ടാണോ? ഫോർട്ട് കൊച്ചി എന്ന് പറഞ്ഞാൽ ഇപ്പോൾ തന്നെ പോകാം",
+        "meaning": {
+          "en-IN": "There? If you say Fort Kochi, we can go right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "ഫോർട്ട് കൊച്ചിയോ? പാലത്തിൽ ബ്ലോക്കാ. {price} രൂപയാകും",
+        "meaning": {
+          "en-IN": "Fort Kochi? The bridge is jammed. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "ഫോർട്ട് കൊച്ചി അല്ലേ? {price} രൂപ തന്നാൽ മതി, പോകാം",
+        "meaning": {
+          "en-IN": "Fort Kochi, right? Just give {price} rupees and we go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "നന്നായി മലയാളം പറയുന്നുണ്ടല്ലോ, എന്നാൽ {price} രൂപ",
+        "meaning": {
+          "en-IN": "You speak good Malayalam. Then {price} rupees"
+        }
+      },
+      {
+        "text": "ശരി, നിങ്ങൾക്കായി {price} രൂപ",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} രൂപയിൽ കുറയില്ല, എന്റെ വണ്ടിക്കും വിശക്കും",
+        "meaning": {
+          "en-IN": "Not below {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "ഇല്ല, {price} രൂപ. ഇത് അവസാന വാക്കാ",
+        "meaning": {
+          "en-IN": "No, {price} rupees. That is my last word"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "അതിന് ഒരു പഴംപൊരി കിട്ടും! {price} രൂപ",
+        "meaning": {
+          "en-IN": "That buys one banana fritter! {price} rupees"
+        }
+      },
+      {
+        "text": "അതിന് ഹോൺ മാത്രം അടിക്കാം! {price} രൂപ",
+        "meaning": {
+          "en-IN": "For that I can only blow the horn! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "അയ്യോ, നിൽക്കൂ നിൽക്കൂ! {price} രൂപയ്ക്ക് വരൂ",
+        "meaning": {
+          "en-IN": "Oh, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "ദേഷ്യം എന്തിനാ? വരൂ, {price} രൂപ മതി",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ശരി, {price} രൂപ. കയറൂ, പോകാം",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Get in, let us go"
+        }
+      },
+      {
+        "text": "ആയിക്കോട്ടെ, {price} രൂപ. ബാഗ് അകത്ത് വെക്കൂ",
+        "meaning": {
+          "en-IN": "All right, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "എന്താ പറഞ്ഞത്? ഒന്നുകൂടി പറയൂ",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "ഹോണിന്റെ ഒച്ചയിൽ കേട്ടില്ല, വീണ്ടും പറയൂ",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "അതൊക്കെ വഴിയിൽ സംസാരിക്കാം. ഇപ്പോൾ പോകാമോ?",
+        "meaning": {
+          "en-IN": "We can talk about all that on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "കഥ പിന്നെ പറയാം, ആദ്യം യാത്രയുടെ കാര്യം പറയാം",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "ശരിയാവില്ല, ഞാൻ പോകുന്നു. നന്നായി വരട്ടെ",
+        "meaning": {
+          "en-IN": "It will not work, I am going. All the best"
+        }
+      },
+      {
+        "text": "ഇന്ന് വേണ്ട, എനിക്ക് വേറെ ഓട്ടമുണ്ട്",
+        "meaning": {
+          "en-IN": "Not today, I have another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ശരി, നിങ്ങളുടെ ഇഷ്ടം. സൂക്ഷിച്ച് പോകൂ",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "ശരി, പിന്നെ കാണാം",
+        "meaning": {
+          "en-IN": "Okay, see you later"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "മഴ",
+      "heard": "മഴു",
+      "meaning": {
+        "en-IN": "axe"
+      },
+      "prop": "axe",
+      "line": {
+        "text": "മഴുവോ?! മഴുവും കൊണ്ട് എന്റെ വണ്ടിയിൽ കയറല്ലേ!",
+        "meaning": {
+          "en-IN": "An axe?! Please do not get in my auto with an axe!"
+        }
+      }
+    },
+    {
+      "meant": "വെള്ളം",
+      "heard": "വള്ളം",
+      "meaning": {
+        "en-IN": "boat"
+      },
+      "prop": "boat",
+      "line": {
+        "text": "വള്ളമോ? വള്ളം കായലിലാ, ഇത് ഓട്ടോയാ!",
+        "meaning": {
+          "en-IN": "A boat? Boats are on the backwater, this is an auto!"
+        }
+      }
+    },
+    {
+      "meant": "പണി",
+      "heard": "പനി",
+      "meaning": {
+        "en-IN": "fever"
+      },
+      "prop": "thermometer",
+      "line": {
+        "text": "പനിയോ? എന്നാൽ ആദ്യം ഡോക്ടറെ കാണാം!",
+        "meaning": {
+          "en-IN": "A fever? Then let us see a doctor first!"
+        }
+      }
+    },
+    {
+      "meant": "വില",
+      "heard": "വല",
+      "meaning": {
+        "en-IN": "net"
+      },
+      "prop": "net",
+      "line": {
+        "text": "വലയോ? വല ഫോർട്ട് കൊച്ചിയിൽ ഉണ്ട്, എന്റെ വണ്ടിയിൽ ഇല്ല!",
+        "meaning": {
+          "en-IN": "A net? There are nets in Fort Kochi, not in my auto!"
+        }
+      }
+    },
+    {
+      "meant": "ചായ",
+      "heard": "ചായം",
+      "meaning": {
+        "en-IN": "paint, dye"
+      },
+      "prop": "paint",
+      "line": {
+        "text": "ചായമോ? എന്റെ ഓട്ടോയ്ക്ക് പുതിയ നിറം വേണോ?",
+        "meaning": {
+          "en-IN": "Paint? Does my auto need a new colour?"
+        }
+      }
+    },
+    {
+      "meant": "വണ്ടി",
+      "heard": "വണ്ട്",
+      "meaning": {
+        "en-IN": "beetle"
+      },
+      "prop": "beetle",
+      "line": {
+        "text": "വണ്ടോ? എവിടെ വണ്ട്? എനിക്ക് പേടിയാ!",
+        "meaning": {
+          "en-IN": "A beetle? Where is the beetle? I am scared!"
+        }
+      }
+    },
+    {
+      "meant": "കാൽ",
+      "heard": "കല്ല്",
+      "meaning": {
+        "en-IN": "stone"
+      },
+      "prop": "stone",
+      "line": {
+        "text": "കല്ലോ? ചെരുപ്പിൽ കല്ല് കയറിയോ?",
+        "meaning": {
+          "en-IN": "A stone? Did a stone get into your shoe?"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Fort Kochi",
+    "Ernakulam",
+    "ഫോർട്ട് കൊച്ചി",
+    "ചേട്ടാ",
+    "വണ്ടി",
+    "മഴ"
+  ]
+}

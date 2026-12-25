@@ -1,0 +1,70 @@
+lang: ml-IN
+title: The auto to Fort Kochi
+place: Outside Ernakulam South station
+goal: Get to Fort Kochi for a fair fare.
+npc: Biju
+role: auto driver
+speaker: sreejith_ml_customer
+persona: Biju drives an auto in Kochi and reads the whole newspaper before the first ride. He is calm, polite and dry, with a tea in one hand. He is happy when somebody tries to speak Malayalam. He never laughs at a mistake: he answers what he heard, thoughtful, and then helps. He grumbles about the block on the bridge and the rain, not about people.
+# About 12 km. An estimate, not a price from an app.
+money: 400 250 230
+want: Fort Kochi
+words: ഫോർട്ട്, ഫോർട്ട്കൊച്ചി, ഫോർട്ടുകൊച്ചി, Fort
+keyterms: Fort Kochi, Ernakulam, ഫോർട്ട് കൊച്ചി, ചേട്ടാ, വണ്ടി, മഴ
+
+greet-1 1 | നമസ്കാരം ചേട്ടാ | Hello, brother
+greet-2 2 | നമസ്കാരം ചേട്ടാ, സുഖമാണോ? | Hello brother, are you well?
+greet-3 2 | ചേട്ടാ, ഇന്ന് മഴ പെയ്യുമോ? | Brother, will it rain today?
+greet-4 3 | ചേട്ടാ, ചായ കുടിച്ചോ? എനിക്ക് ഈ നാട് പുതിയതാ | Brother, did you have tea? This place is new to me
+want-1 1 | ഫോർട്ട് കൊച്ചി പോകണം | I need to go to Fort Kochi
+want-2 2 | ചേട്ടാ, ഫോർട്ട് കൊച്ചിക്ക് വരുമോ? | Brother, will you come to Fort Kochi?
+want-3 2 | ഈ വണ്ടി ഫോർട്ട് കൊച്ചിക്ക് പോകുമോ? | Will this auto go to Fort Kochi?
+want-4 3 | ഫോർട്ട് കൊച്ചിയിൽ എനിക്ക് കുറച്ച് പണി ഉണ്ട് | I have some work in Fort Kochi
+want-5 3 | മഴ വരുന്നതിന് മുമ്പ് ഫോർട്ട് കൊച്ചിയിൽ എത്തണം | I need to reach Fort Kochi before the rain comes
+offer-1 1 | {offer} രൂപ തരാം | I will give {offer} rupees
+offer-2 2 | ചേട്ടാ, {offer} രൂപയ്ക്ക് വരുമോ? | Brother, will you come for {offer} rupees?
+offer-3 2 | എനിക്ക് വില അറിയാം ചേട്ടാ, {offer} രൂപ തരാം | I know the price, brother, I will give {offer} rupees
+offer-4 3 | എന്റെ കാൽ വേദനിക്കുന്നു ചേട്ടാ, {offer} രൂപ എടുക്കൂ | My leg hurts, brother, take {offer} rupees
+offer-5 3 | ഒരു ചായ കൂടി വാങ്ങിത്തരാം, {offer} രൂപ മതി | I will buy you a tea too, {offer} rupees is enough
+yes-1 1 | ശരി, പോകാം | Okay, let us go
+yes-2 2 | ശരി ചേട്ടാ, വണ്ടി എടുക്കൂ, പോകാം | Okay brother, start the auto, let us go
+yes-3 3 | ശരി പോകാം, മഴ വരുന്നുണ്ട് | Okay, let us go, the rain is coming
+no-1 1 | വേണ്ട ചേട്ടാ, വളരെ കൂടുതലാ | No, brother, that is too much
+no-2 3 | അത്ര വേണ്ട ചേട്ടാ, വില കുറച്ച് പറയൂ | Not that much, brother, tell me a lower price
+leave-1 1 | വേറെ ഓട്ടോ നോക്കാം | I will look for another auto
+leave-2 3 | വേറെ വണ്ടി നോക്കാം ചേട്ടാ, കുറച്ച് വെള്ളം കുടിക്കട്ടെ | I will look for another auto, brother. Let me drink some water
+
+greet | നമസ്കാരം, വരൂ വരൂ! ഇവിടെ പുതിയ ആളാണോ? | Hello, come, come! Are you new here?
+greet | വരൂ! വെയിലത്ത് നിൽക്കണ്ട, വണ്ടിയിൽ കയറൂ | Come! Do not stand in the sun, get in the auto
+ask_want | എങ്ങോട്ടാ പോകേണ്ടത്? | Where do you need to go?
+ask_want | പറയൂ, ഇന്ന് യാത്ര എങ്ങോട്ടാ? | Tell me, where is the ride today?
+wrong_want | അങ്ങോട്ട് ഞാൻ പോകാറില്ല. എങ്ങോട്ടാണെന്ന് ഒന്നുകൂടി പറയൂ | I do not go that way. Tell me once more where to
+wrong_want | അങ്ങോട്ടാണോ? ഫോർട്ട് കൊച്ചി എന്ന് പറഞ്ഞാൽ ഇപ്പോൾ തന്നെ പോകാം | There? If you say Fort Kochi, we can go right now
+quote | ഫോർട്ട് കൊച്ചിയോ? പാലത്തിൽ ബ്ലോക്കാ. {price} രൂപയാകും | Fort Kochi? The bridge is jammed. It will be {price} rupees
+quote | ഫോർട്ട് കൊച്ചി അല്ലേ? {price} രൂപ തന്നാൽ മതി, പോകാം | Fort Kochi, right? Just give {price} rupees and we go
+counter | നന്നായി മലയാളം പറയുന്നുണ്ടല്ലോ, എന്നാൽ {price} രൂപ | You speak good Malayalam. Then {price} rupees
+counter | ശരി, നിങ്ങൾക്കായി {price} രൂപ | Fine, for you, {price} rupees
+hold | {price} രൂപയിൽ കുറയില്ല, എന്റെ വണ്ടിക്കും വിശക്കും | Not below {price} rupees. My auto gets hungry too
+hold | ഇല്ല, {price} രൂപ. ഇത് അവസാന വാക്കാ | No, {price} rupees. That is my last word
+too_low | അതിന് ഒരു പഴംപൊരി കിട്ടും! {price} രൂപ | That buys one banana fritter! {price} rupees
+too_low | അതിന് ഹോൺ മാത്രം അടിക്കാം! {price} രൂപ | For that I can only blow the horn! {price} rupees
+call_back | അയ്യോ, നിൽക്കൂ നിൽക്കൂ! {price} രൂപയ്ക്ക് വരൂ | Oh, wait, wait! Come for {price} rupees
+call_back | ദേഷ്യം എന്തിനാ? വരൂ, {price} രൂപ മതി | Why be angry? Come, {price} rupees is enough
+agree | ശരി, {price} രൂപ. കയറൂ, പോകാം | Okay, {price} rupees. Get in, let us go
+agree | ആയിക്കോട്ടെ, {price} രൂപ. ബാഗ് അകത്ത് വെക്കൂ | All right, {price} rupees. Put your bag inside
+unclear | എന്താ പറഞ്ഞത്? ഒന്നുകൂടി പറയൂ | What did you say? Say it once more
+unclear | ഹോണിന്റെ ഒച്ചയിൽ കേട്ടില്ല, വീണ്ടും പറയൂ | I could not hear over the horns, say it again
+nudge | അതൊക്കെ വഴിയിൽ സംസാരിക്കാം. ഇപ്പോൾ പോകാമോ? | We can talk about all that on the way. Shall we go now?
+nudge | കഥ പിന്നെ പറയാം, ആദ്യം യാത്രയുടെ കാര്യം പറയാം | The story later, first let us talk about the ride
+npc_leaves | ശരിയാവില്ല, ഞാൻ പോകുന്നു. നന്നായി വരട്ടെ | It will not work, I am going. All the best
+npc_leaves | ഇന്ന് വേണ്ട, എനിക്ക് വേറെ ഓട്ടമുണ്ട് | Not today, I have another ride
+bye | ശരി, നിങ്ങളുടെ ഇഷ്ടം. സൂക്ഷിച്ച് പോകൂ | Okay, as you like. Go safely
+bye | ശരി, പിന്നെ കാണാം | Okay, see you later
+
+trap | മഴ | മഴു | axe | axe | മഴുവോ?! മഴുവും കൊണ്ട് എന്റെ വണ്ടിയിൽ കയറല്ലേ! | An axe?! Please do not get in my auto with an axe!
+trap | വെള്ളം | വള്ളം | boat | boat | വള്ളമോ? വള്ളം കായലിലാ, ഇത് ഓട്ടോയാ! | A boat? Boats are on the backwater, this is an auto!
+trap | പണി | പനി | fever | thermometer | പനിയോ? എന്നാൽ ആദ്യം ഡോക്ടറെ കാണാം! | A fever? Then let us see a doctor first!
+trap | വില | വല | net | net | വലയോ? വല ഫോർട്ട് കൊച്ചിയിൽ ഉണ്ട്, എന്റെ വണ്ടിയിൽ ഇല്ല! | A net? There are nets in Fort Kochi, not in my auto!
+trap | ചായ | ചായം | paint, dye | paint | ചായമോ? എന്റെ ഓട്ടോയ്ക്ക് പുതിയ നിറം വേണോ? | Paint? Does my auto need a new colour?
+trap | വണ്ടി | വണ്ട് | beetle | beetle | വണ്ടോ? എവിടെ വണ്ട്? എനിക്ക് പേടിയാ! | A beetle? Where is the beetle? I am scared!
+trap | കാൽ | കല്ല് | stone | stone | കല്ലോ? ചെരുപ്പിൽ കല്ല് കയറിയോ? | A stone? Did a stone get into your shoe?

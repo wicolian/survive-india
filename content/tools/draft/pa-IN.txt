@@ -1,0 +1,63 @@
+# word a | word b | meaning a ~ words that also count | meaning b | line with a | line with b
+ਪਤਾ|ਪੱਤਾ|address, known ~know|leaf|ਇਹ ਪਤਾ ਕਿੱਥੇ ਹੈ|ਦਰਖ਼ਤ ਤੋਂ ਪੱਤਾ ਡਿੱਗਿਆ
+ਕਲਾ|ਕੱਲਾ|art|alone|ਉਸ ਦੀ ਕਲਾ ਬਹੁਤ ਸੋਹਣੀ ਹੈ|ਮੈਂ ਘਰ ਕੱਲਾ ਹਾਂ
+ਬਚਾ|ਬੱਚਾ|save ~saved rescue|child ~kid baby|ਥੋੜ੍ਹੇ ਪੈਸੇ ਬਚਾ ਲੈ|ਬੱਚਾ ਸੌਂ ਰਿਹਾ ਹੈ
+ਪਕਾ|ਪੱਕਾ|cook ~cooked|sure, firm, ripe ~certain permanent solid|ਅੱਜ ਦਾਲ ਪਕਾ ਲੈ|ਇਹ ਕਿਰਾਇਆ ਪੱਕਾ ਹੈ
+ਗਲ|ਗੱਲ|throat ~neck|talk, matter ~thing speech|ਮੇਰੇ ਗਲ ਵਿੱਚ ਦਰਦ ਹੈ|ਮੇਰੀ ਗੱਲ ਸੁਣੋ
+ਸਦਾ|ਸੱਦਾ|always ~forever|invitation|ਸਦਾ ਖੁਸ਼ ਰਹੋ|ਵਿਆਹ ਦਾ ਸੱਦਾ ਆਇਆ ਹੈ
+ਸੁਕਾ|ਸੁੱਕਾ|make dry ~dry dried|dry|ਕੱਪੜੇ ਧੁੱਪ ਵਿੱਚ ਸੁਕਾ ਦੇ|ਇਹ ਤੌਲੀਆ ਸੁੱਕਾ ਹੈ
+ਦਸ|ਦੱਸ|ten|tell ~say|ਦਸ ਮਿੰਟ ਰੁਕੋ|ਮੈਨੂੰ ਰਾਹ ਦੱਸ
+ਮਨ|ਮੰਨ|mind, heart|agree, obey ~accept|ਮੇਰਾ ਮਨ ਨਹੀਂ ਲੱਗਦਾ|ਮੇਰੀ ਗੱਲ ਮੰਨ
+ਕਾਲੀ|ਖਾਲੀ|black|empty ~vacant|ਕਾਲੀ ਗੱਡੀ ਕਿਸ ਦੀ ਹੈ|ਕੀ ਇਹ ਸੀਟ ਖਾਲੀ ਹੈ
+ਕੱਲ|ਖੱਲ|yesterday or tomorrow ~yesterday tomorrow|skin, hide|ਮੈਂ ਕੱਲ ਆਵਾਂਗਾ|ਬੱਕਰੇ ਦੀ ਖੱਲ ਸੁੱਕ ਗਈ
+ਕੋਟ|ਖੋਟ|coat ~fort|fault, impurity ~flaw defect|ਠੰਢ ਹੈ ਕੋਟ ਪਾ ਲਓ|ਇਸ ਸੋਨੇ ਵਿੱਚ ਖੋਟ ਹੈ
+ਕੰਡ|ਖੰਡ|back of the body ~back|sugar|ਮੇਰੀ ਕੰਡ ਦੁਖਦੀ ਹੈ|ਚਾਹ ਵਿੱਚ ਖੰਡ ਘੱਟ ਪਾਓ
+ਪਲ|ਫਲ|moment ~instant|fruit|ਇੱਕ ਪਲ ਰੁਕੋ|ਇਹ ਫਲ ਮਿੱਠਾ ਹੈ
+ਪੁਲ|ਫੁੱਲ|bridge|flower|ਪੁਲ ਤੋਂ ਬਾਅਦ ਰੋਕਣਾ|ਇਹ ਫੁੱਲ ਬਹੁਤ ਸੋਹਣਾ ਹੈ
+ਪੱਕਾ|ਪੱਖਾ|sure, firm, ripe ~certain permanent solid|fan|ਮੇਰਾ ਵਾਅਦਾ ਪੱਕਾ ਹੈ|ਗਰਮੀ ਹੈ ਪੱਖਾ ਚਲਾਓ
+ਚਾਲ|ਛਾਲ|gait, walk, trick ~move speed pace|jump ~leap|ਇਸ ਘੋੜੇ ਦੀ ਚਾਲ ਤੇਜ਼ ਹੈ|ਉਸ ਨੇ ਨਹਿਰ ਵਿੱਚ ਛਾਲ ਮਾਰੀ
+ਤਾਲੀ|ਥਾਲੀ|clap ~applause|plate, set meal ~platter|ਸਾਰਿਆਂ ਨੇ ਤਾਲੀ ਵਜਾਈ|ਇੱਕ ਦਾਲ ਵਾਲੀ ਥਾਲੀ ਦਿਓ
+ਤਾਂ|ਥਾਂ|then ~so|place ~spot space|ਚੱਲੋ ਤਾਂ ਸਹੀ|ਇੱਥੇ ਬੈਠਣ ਦੀ ਥਾਂ ਹੈ
+ਤੱਕ|ਥੱਕ|until, up to ~till|get tired ~tired|ਬਾਜ਼ਾਰ ਤੱਕ ਜਾਣਾ ਹੈ|ਮੈਂ ਬਹੁਤ ਥੱਕ ਗਿਆ
+ਸੱਤ|ਸੱਟ|seven|injury ~hurt wound|ਸੱਤ ਵਜੇ ਆਉਣਾ|ਮੇਰੇ ਪੈਰ ਤੇ ਸੱਟ ਲੱਗੀ ਹੈ
+ਪੱਤਾ|ਪੱਟਾ|leaf|strap, belt ~collar lease|ਪਾਨ ਦਾ ਪੱਤਾ ਹਰਾ ਹੈ|ਕੁੱਤੇ ਦਾ ਪੱਟਾ ਟੁੱਟ ਗਿਆ
+ਮੋਟੀ|ਮੋਤੀ|fat, thick|pearl|ਇਹ ਕਿਤਾਬ ਬਹੁਤ ਮੋਟੀ ਹੈ|ਮੁੰਦਰੀ ਵਿੱਚ ਮੋਤੀ ਹੈ
+ਦਰ|ਡਰ|door, rate ~gate|fear ~afraid|ਵਿਆਜ ਦੀ ਦਰ ਵਧ ਗਈ|ਮੈਨੂੰ ਕੁੱਤੇ ਤੋਂ ਡਰ ਲੱਗਦਾ ਹੈ
+ਹਾਣੀ|ਹਾਨੀ|companion of the same age ~peer friend mate|harm, loss ~damage|ਉਹ ਮੇਰਾ ਹਾਣੀ ਹੈ|ਮੀਂਹ ਨਾਲ ਫ਼ਸਲ ਦੀ ਹਾਨੀ ਹੋਈ
+ਸਾੜੀ|ਸਾਰੀ|sari ~saree|whole, all ~entire|ਇਹ ਸਾੜੀ ਕਿੰਨੇ ਦੀ ਹੈ|ਸਾਰੀ ਸੜਕ ਬੰਦ ਹੈ
+ਗੁੜ|ਗੁਰ|jaggery|trick, formula ~guru teacher technique|ਚਾਹ ਵਿੱਚ ਗੁੜ ਪਾਓ|ਮੈਨੂੰ ਵੀ ਇਹ ਗੁਰ ਸਿਖਾਓ
+ਮੋੜ|ਮੋਰ|turn, bend|peacock|ਅਗਲੇ ਮੋੜ ਤੇ ਰੋਕਣਾ|ਖੇਤ ਵਿੱਚ ਮੋਰ ਨੱਚਦਾ ਹੈ
+ਜੋੜ|ਜੋਰ|joint, sum ~total addition|force, strength ~power|ਪੈਸਿਆਂ ਦਾ ਜੋੜ ਕਰੋ|ਥੋੜ੍ਹਾ ਜੋਰ ਲਾਓ
+ਚੂੜੀ|ਚੂਰੀ|bangle|crushed roti with butter and sugar ~crumbled sweet bread|ਇਹ ਚੂੜੀ ਕਿੰਨੇ ਦੀ ਹੈ|ਬੇਬੇ ਨੇ ਚੂਰੀ ਬਣਾਈ
+ਗੱਡੀ|ਗੱਦੀ|vehicle ~car train cart|cushion, seat ~throne|ਗੱਡੀ ਇੱਥੇ ਰੋਕੋ|ਇਹ ਗੱਦੀ ਨਰਮ ਹੈ
+ਬਾਲ|ਬਲ|child ~baby|strength ~power force|ਛੋਟਾ ਬਾਲ ਰੋ ਰਿਹਾ ਹੈ|ਉਸ ਦੀਆਂ ਬਾਹਾਂ ਵਿੱਚ ਬਲ ਹੈ
+ਬਾਲ|ਵਾਲ|child ~baby|hair|ਬਾਲ ਝੂਲੇ ਵਿੱਚ ਸੁੱਤਾ ਹੈ|ਮੇਰੇ ਵਾਲ ਕੱਟ ਦਿਓ
+ਦਿਨ|ਦੀਨ|day|humble, poor ~faith religion|ਅੱਜ ਦਾ ਦਿਨ ਸੋਹਣਾ ਹੈ|ਉਹ ਦੀਨ ਬੰਦਾ ਹੈ
+ਮਿਲ|ਮੀਲ|meet, mill ~get|mile|ਕੱਲ ਮੈਨੂੰ ਮਿਲ|ਪਿੰਡ ਇੱਕ ਮੀਲ ਦੂਰ ਹੈ
+ਸਾਲ|ਸ਼ਾਲ|year|shawl|ਇਹ ਸਾਲ ਚੰਗਾ ਰਿਹਾ|ਠੰਢ ਹੈ ਸ਼ਾਲ ਲੈ ਲਓ
+ਸੱਕ|ਸ਼ੱਕ|bark of a tree ~bark|doubt ~suspicion|ਰੁੱਖ ਦਾ ਸੱਕ ਸੁੱਕਾ ਹੈ|ਮੈਨੂੰ ਉਸ ਤੇ ਸ਼ੱਕ ਹੈ
+ਬੋਲ|ਗੋਲ|speak, words ~say|round, goal|ਹੌਲੀ ਬੋਲ|ਧਰਤੀ ਗੋਲ ਹੈ
+ਮੇਲਾ|ਮੈਲਾ|fair|dirty|ਪਿੰਡ ਵਿੱਚ ਮੇਲਾ ਲੱਗਿਆ ਹੈ|ਇਹ ਕੁੜਤਾ ਮੈਲਾ ਹੈ
+ਮੇਲ|ਮੈਲ|match, meeting ~union harmony mail|dirt ~grime|ਰੰਗਾਂ ਦਾ ਮੇਲ ਸੋਹਣਾ ਹੈ|ਹੱਥਾਂ ਤੋਂ ਮੈਲ ਧੋ ਲਓ
+ਕਾਕਾ|ਕਾਕੀ|little boy ~boy child baby|little girl ~girl child|ਕਾਕਾ ਖੇਡ ਰਿਹਾ ਹੈ|ਕਾਕੀ ਸਕੂਲ ਗਈ ਹੈ
+ਸੱਪ|ਸੱਚ|snake|truth ~true|ਘਾਹ ਵਿੱਚ ਸੱਪ ਹੈ|ਮੈਂ ਸੱਚ ਕਹਿੰਦਾ ਹਾਂ
+ਅੱਗ|ਅੱਜ|fire|today|ਚੁੱਲ੍ਹੇ ਵਿੱਚ ਅੱਗ ਬਲਦੀ ਹੈ|ਅੱਜ ਬਹੁਤ ਗਰਮੀ ਹੈ
+ਅੱਖ|ਅੱਠ|eye|eight|ਮੇਰੀ ਅੱਖ ਦੁਖਦੀ ਹੈ|ਅੱਠ ਵਜੇ ਮਿਲਾਂਗੇ
+ਮੱਛੀ|ਮੱਖੀ|fish|fly, bee ~housefly|ਅੰਮ੍ਰਿਤਸਰੀ ਮੱਛੀ ਦਿਓ|ਚਾਹ ਵਿੱਚ ਮੱਖੀ ਡਿੱਗੀ
+ਦਾਣਾ|ਦਾਨਾ|grain, seed|wise|ਚਿੜੀ ਦਾਣਾ ਚੁਗਦੀ ਹੈ|ਬਾਬਾ ਜੀ ਬਹੁਤ ਦਾਨਾ ਬੰਦਾ ਹੈ
+ਨੱਕ|ਨੱਚ|nose|dance|ਮੇਰਾ ਨੱਕ ਬੰਦ ਹੈ|ਢੋਲ ਵੱਜਿਆ ਹੁਣ ਨੱਚ
+ਨੱਕ|ਲੱਕ|nose|waist|ਠੰਢ ਨਾਲ ਨੱਕ ਲਾਲ ਹੈ|ਮੇਰਾ ਲੱਕ ਦੁਖਦਾ ਹੈ
+ਹੱਥ|ਹੱਟ|hand|move aside ~move away|ਮੇਰਾ ਹੱਥ ਫੜੋ|ਜ਼ਰਾ ਪਾਸੇ ਹੱਟ
+ਕੰਮ|ਕੰਨ|work ~job|ear|ਮੈਨੂੰ ਬਹੁਤ ਕੰਮ ਹੈ|ਮੇਰਾ ਕੰਨ ਦੁਖਦਾ ਹੈ
+ਕੰਧ|ਕੰਨ|wall|ear|ਕੰਧ ਤੇ ਘੜੀ ਲੱਗੀ ਹੈ|ਕੰਨ ਵਿੱਚ ਪਾਣੀ ਪੈ ਗਿਆ
+ਪਾਣੀ|ਰਾਣੀ|water|queen|ਥੋੜ੍ਹਾ ਪਾਣੀ ਦਿਓ|ਰਾਣੀ ਮਹਿਲ ਵਿੱਚ ਹੈ
+ਚਾਹ|ਰਾਹ|tea ~desire wish|way ~path road route|ਇੱਕ ਕੱਪ ਚਾਹ ਦਿਓ|ਇਹ ਰਾਹ ਕਿੱਥੇ ਜਾਂਦਾ ਹੈ
+ਖੇਤ|ਰੇਤ|field ~farm|sand|ਸਾਡਾ ਖੇਤ ਸੜਕ ਤੇ ਹੈ|ਟਰੱਕ ਵਿੱਚ ਰੇਤ ਹੈ
+ਕਣਕ|ਕੜਕ|wheat|strong, crisp ~crispy hard stiff|ਖੇਤ ਵਿੱਚ ਕਣਕ ਪੱਕੀ ਹੈ|ਮੈਨੂੰ ਕੜਕ ਚਾਹ ਪਸੰਦ ਹੈ
+ਛੋਲੇ|ਸ਼ੋਲੇ|chickpeas ~chickpea|flames ~flame ember|ਇੱਕ ਪਲੇਟ ਛੋਲੇ ਦਿਓ|ਅੱਗ ਦੇ ਸ਼ੋਲੇ ਉੱਠੇ
+ਲੱਸੀ|ਰੱਸੀ|buttermilk drink ~lassi buttermilk yogurt|rope|ਇੱਕ ਗਿਲਾਸ ਲੱਸੀ ਦਿਓ|ਰੱਸੀ ਨਾਲ ਬੰਨ੍ਹ ਦਿਓ
+ਬੱਤੀ|ਬੱਚੀ|light, lamp|little girl ~girl child|ਕਮਰੇ ਦੀ ਬੱਤੀ ਜਗਾਓ|ਬੱਚੀ ਹੱਸ ਰਹੀ ਹੈ
+ਮੁੱਲ|ਮੁੱਖ|price ~value|main, face ~mouth|ਇਸ ਦਾ ਮੁੱਲ ਕੀ ਹੈ|ਇਹ ਮੁੱਖ ਸੜਕ ਹੈ
+ਕੁੜੀ|ਪੁੜੀ|girl|small packet ~packet|ਉਹ ਕੁੜੀ ਗਾਉਂਦੀ ਹੈ|ਮਸਾਲੇ ਦੀ ਇੱਕ ਪੁੜੀ ਦਿਓ
+ਘਰ|ਪਰ|house ~home|but, wing ~feather|ਮੇਰਾ ਘਰ ਨੇੜੇ ਹੈ|ਆਉਣਾ ਸੀ ਪਰ ਮੀਂਹ ਪੈ ਗਿਆ
+ਵੱਡਾ|ਵੱਟਾ|big ~large elder|stone, weight ~exchange|ਇਹ ਘਰ ਵੱਡਾ ਹੈ|ਰਾਹ ਵਿੱਚ ਇੱਕ ਵੱਟਾ ਪਿਆ ਹੈ

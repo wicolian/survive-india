@@ -1,0 +1,625 @@
+{
+  "id": "bhubaneswar-auto",
+  "city": "bhubaneswar",
+  "lang": "od-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Nandankanan",
+      "place": "Outside Bhubaneswar station",
+      "goal": "Get to the Nandankanan zoo for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "bapi",
+    "name": "Bapi",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "manas_or_customer",
+      "pace": 1
+    },
+    "persona": "Bapi drives an auto in Bhubaneswar and has waved at the same white tiger for ten years. He is soft spoken, patient and a little shy, and becomes funny when he relaxes. He is happy when somebody tries to speak Odia. He never laughs at a mistake: he answers what he heard, puzzled, and then helps. He grumbles about the heat and the long road, not about people."
+  },
+  "money": {
+    "outsider": 500,
+    "fair": 300,
+    "floor": 280
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Nandankanan"
+    },
+    "words": [
+      "ନନ୍ଦନକାନନ",
+      "ନନ୍ଦନକାନନକୁ",
+      "Nandankanan"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "ନମସ୍କାର ଭାଇ",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ନମସ୍କାର ଭାଇ, ଭଲ ଅଛନ୍ତି?",
+      "meaning": {
+        "en-IN": "Hello brother, are you well?"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ଭାଇ, ଆଜି ବହୁତ ଗରମ",
+      "meaning": {
+        "en-IN": "Brother, it is very hot today"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ଏ ସହର ମୋ ପାଇଁ ନୂଆ ଭାଇ, ବାଟ ଦେଖାଇବେ?",
+      "meaning": {
+        "en-IN": "This city is new to me, brother. Will you show me the way?"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "ନନ୍ଦନକାନନ ଯିବି",
+      "meaning": {
+        "en-IN": "I will go to Nandankanan"
+      },
+      "trains": []
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ଭାଇ, ନନ୍ଦନକାନନ ଯିବେ କି?",
+      "meaning": {
+        "en-IN": "Brother, will you go to Nandankanan?"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ଅଟୋ ଖାଲି ଅଛି କି? ନନ୍ଦନକାନନ ଯିବି",
+      "meaning": {
+        "en-IN": "Is the auto free? I will go to Nandankanan"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ନନ୍ଦନକାନନ ଯିବାର ବାଟ ଜାଣନ୍ତି କି ଭାଇ?",
+      "meaning": {
+        "en-IN": "Do you know the way to Nandankanan, brother?"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ଟିକେ ଜଲଦି ଅଛି, ନନ୍ଦନକାନନ ଯିବେ?",
+      "meaning": {
+        "en-IN": "I am in a bit of a hurry. Will you go to Nandankanan?"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} ଟଙ୍କା ଦେବି",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ଭାଇ, {offer} ଟଙ୍କାରେ ଯିବେ କି?",
+      "meaning": {
+        "en-IN": "Brother, will you go for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ଟିକେ ଶୁଣନ୍ତୁ ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ",
+      "meaning": {
+        "en-IN": "Listen a little, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ମୋତେ ଭୋକ ଲାଗୁଛି ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ",
+      "meaning": {
+        "en-IN": "I am hungry, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ସେଠିକୁ ବସ ବି ଯାଏ ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ",
+      "meaning": {
+        "en-IN": "A bus goes there too, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ଠିକ ଅଛି, ଚାଲନ୍ତୁ",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ଠିକ ଅଛି ଭାଇ, ଟିକେ ଜଲଦି ଚାଲନ୍ତୁ",
+      "meaning": {
+        "en-IN": "Okay brother, go a little fast"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ହଉ ଭାଇ, ଭୋକ ଲାଗୁଛି, ଚାଲନ୍ତୁ",
+      "meaning": {
+        "en-IN": "Okay brother, I am hungry, let us go"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "ନା ଭାଇ, ବହୁତ ବେଶି",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "ନା ଭାଇ, ଟିକେ କମ କରନ୍ତୁ",
+      "meaning": {
+        "en-IN": "No, brother, bring it down a little"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "ଅନ୍ୟ ଅଟୋ ଦେଖିବି",
+      "meaning": {
+        "en-IN": "I will look for another auto"
+      },
+      "trains": [
+        "retroflex",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "ଥାଉ ଭାଇ, ମୁଁ ବସ ଧରିବି",
+      "meaning": {
+        "en-IN": "Leave it, brother, I will catch a bus"
+      },
+      "trains": [
+        "aspiration",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "ନମସ୍କାର, ଆସନ୍ତୁ ଆସନ୍ତୁ! ଏଠି ନୂଆ କି?",
+        "meaning": {
+          "en-IN": "Hello, come, come! Are you new here?"
+        }
+      },
+      {
+        "text": "ଆସନ୍ତୁ! ଖରାରେ ଛିଡ଼ା ହୁଅନ୍ତୁ ନାହିଁ, ଅଟୋରେ ବସନ୍ତୁ",
+        "meaning": {
+          "en-IN": "Come! Do not stand in the sun, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "କେଉଁଠିକୁ ଯିବେ?",
+        "meaning": {
+          "en-IN": "Where will you go?"
+        }
+      },
+      {
+        "text": "କୁହନ୍ତୁ, ଆଜି କେଉଁ ଆଡ଼େ ଯିବା?",
+        "meaning": {
+          "en-IN": "Tell me, which way shall we go today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "ସେ ଆଡ଼େ ମୁଁ ଯାଏ ନାହିଁ। କେଉଁଠିକୁ ଯିବେ, ଆଉ ଥରେ କୁହନ୍ତୁ",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "ସେଠିକୁ? ନନ୍ଦନକାନନ କହିଲେ ଏବେ ବାହାରିବା",
+        "meaning": {
+          "en-IN": "There? If you say Nandankanan, we leave now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "ନନ୍ଦନକାନନ? ବହୁତ ଦୂର ବାଟ। {price} ଟଙ୍କା ହେବ",
+        "meaning": {
+          "en-IN": "Nandankanan? It is a long way. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "ନନ୍ଦନକାନନ ତ? {price} ଟଙ୍କା ଦିଅନ୍ତୁ, ଚାଲନ୍ତୁ",
+        "meaning": {
+          "en-IN": "Nandankanan, right? Give {price} rupees, let us go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "ଆପଣ ଭଲ ଓଡ଼ିଆ କହୁଛନ୍ତି, ତେଣୁ {price} ଟଙ୍କା",
+        "meaning": {
+          "en-IN": "You speak good Odia, so {price} rupees"
+        }
+      },
+      {
+        "text": "ହଉ, ଆପଣଙ୍କ ପାଇଁ {price} ଟଙ୍କା",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} ଟଙ୍କାରୁ କମ ହେବ ନାହିଁ, ମୋ ଅଟୋକୁ ବି ଭୋକ ଲାଗେ",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "ନା ନା, {price} ଟଙ୍କା। ଏହା ଶେଷ କଥା",
+        "meaning": {
+          "en-IN": "No no, {price} rupees. That is my last word"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "ସେତିକିରେ ଖାଲି ବରା ମିଳିବ! {price} ଟଙ୍କା",
+        "meaning": {
+          "en-IN": "That only buys a bara! {price} rupees"
+        }
+      },
+      {
+        "text": "ସେତିକିରେ ଖାଲି ହର୍ଣ୍ଣ ବାଜିବ! {price} ଟଙ୍କା",
+        "meaning": {
+          "en-IN": "For that, only the horn will work! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "ଆରେ, ରୁହନ୍ତୁ ରୁହନ୍ତୁ! {price} ଟଙ୍କାରେ ଆସନ୍ତୁ",
+        "meaning": {
+          "en-IN": "Hey, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "ରାଗ କାହିଁକି? ଆସନ୍ତୁ, {price} ଟଙ୍କା ଦେଲେ ହେବ",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ଠିକ ଅଛି, {price} ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "ହଉ, {price} ଟଙ୍କା। ବ୍ୟାଗ ଭିତରେ ରଖନ୍ତୁ",
+        "meaning": {
+          "en-IN": "Fine, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "କଣ କହିଲେ? ଆଉ ଥରେ କୁହନ୍ତୁ",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "ହର୍ଣ୍ଣ ଶବ୍ଦରେ ଶୁଭିଲା ନାହିଁ, ପୁଣି କୁହନ୍ତୁ",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ସେ ସବୁ କଥା ବାଟରେ ହେବା। ଏବେ ଯିବା?",
+        "meaning": {
+          "en-IN": "We will talk about all that on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "ଗପ ପରେ ଶୁଣିବି, ଆଗେ ଯିବା କଥା ହେବା",
+        "meaning": {
+          "en-IN": "I will hear the story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "ହେବ ନାହିଁ, ମୁଁ ଯାଉଛି। ଭଲରେ ରୁହନ୍ତୁ",
+        "meaning": {
+          "en-IN": "It will not work, I am going. Take care"
+        }
+      },
+      {
+        "text": "ଆଜି ଥାଉ, ମୋର ଅନ୍ୟ ଯାତ୍ରୀ ଅଛନ୍ତି",
+        "meaning": {
+          "en-IN": "Let it be today, I have another passenger"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ଠିକ ଅଛି, ଆପଣଙ୍କ ଇଚ୍ଛା। ସାବଧାନରେ ଯାଆନ୍ତୁ",
+        "meaning": {
+          "en-IN": "Okay, as you wish. Go safely"
+        }
+      },
+      {
+        "text": "ହଉ, ପୁଣି ଦେଖା ହେବ",
+        "meaning": {
+          "en-IN": "Okay, we will meet again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "ଖାଲି",
+      "heard": "କାଲି",
+      "meaning": {
+        "en-IN": "tomorrow"
+      },
+      "prop": "calendar",
+      "line": {
+        "text": "କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା!",
+        "meaning": {
+          "en-IN": "Tomorrow? Why tomorrow, let us go today!"
+        }
+      }
+    },
+    {
+      "meant": "ଟିକେ",
+      "heard": "ଟିକା",
+      "meaning": {
+        "en-IN": "vaccine"
+      },
+      "prop": "syringe",
+      "line": {
+        "text": "ଟିକା? ଡାକ୍ତରଖାନା ଯିବା କି?",
+        "meaning": {
+          "en-IN": "A vaccine? Shall we go to the hospital?"
+        }
+      }
+    },
+    {
+      "meant": "ବସ",
+      "heard": "ବାସ",
+      "meaning": {
+        "en-IN": "smell"
+      },
+      "prop": "flower",
+      "line": {
+        "text": "ବାସ? ମୋ ଅଟୋରୁ କିଛି ବାସ ଆସୁନାହିଁ!",
+        "meaning": {
+          "en-IN": "A smell? No smell is coming from my auto!"
+        }
+      }
+    },
+    {
+      "meant": "ଗରମ",
+      "heard": "ଗହମ",
+      "meaning": {
+        "en-IN": "wheat"
+      },
+      "prop": "wheat",
+      "line": {
+        "text": "ଗହମ? ଏହା ଅଟୋ, ଦୋକାନ ନୁହେଁ!",
+        "meaning": {
+          "en-IN": "Wheat? This is an auto, not a shop!"
+        }
+      }
+    },
+    {
+      "meant": "ଭୋକ",
+      "heard": "ଲୋକ",
+      "meaning": {
+        "en-IN": "people"
+      },
+      "prop": "crowd",
+      "line": {
+        "text": "ଲୋକ? କେତେ ଲୋକ? ଅଟୋରେ ଏତେ ଜାଗା ନାହିଁ!",
+        "meaning": {
+          "en-IN": "People? How many people? There is not that much room in the auto!"
+        }
+      }
+    },
+    {
+      "meant": "ବାଟ",
+      "heard": "ବାଡ଼",
+      "meaning": {
+        "en-IN": "fence"
+      },
+      "prop": "fence",
+      "line": {
+        "text": "ବାଡ଼? ମୋ ଅଟୋ ବାଡ଼ ଡେଇଁ ପାରିବ ନାହିଁ!",
+        "meaning": {
+          "en-IN": "A fence? My auto cannot jump over a fence!"
+        }
+      }
+    },
+    {
+      "meant": "ନୂଆ",
+      "heard": "କୁଆ",
+      "meaning": {
+        "en-IN": "crow"
+      },
+      "prop": "crow",
+      "line": {
+        "text": "କୁଆ? କୁଆ ତ ଉଡ଼ି ଯାଏ, ଅଟୋ ଦରକାର ନାହିଁ!",
+        "meaning": {
+          "en-IN": "A crow? A crow flies, it does not need an auto!"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Nandankanan",
+    "ନନ୍ଦନକାନନ",
+    "ଭାଇ",
+    "ଅଟୋ",
+    "ବାଟ",
+    "ଖାଲି"
+  ]
+}

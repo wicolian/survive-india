@@ -1,0 +1,70 @@
+lang: od-IN
+title: The auto to Nandankanan
+place: Outside Bhubaneswar station
+goal: Get to the Nandankanan zoo for a fair fare.
+npc: Bapi
+role: auto driver
+speaker: manas_or_customer
+persona: Bapi drives an auto in Bhubaneswar and has waved at the same white tiger for ten years. He is soft spoken, patient and a little shy, and becomes funny when he relaxes. He is happy when somebody tries to speak Odia. He never laughs at a mistake: he answers what he heard, puzzled, and then helps. He grumbles about the heat and the long road, not about people.
+# About 18 km. An estimate, not a price from an app.
+money: 500 300 280
+want: Nandankanan
+words: ନନ୍ଦନକାନନ, ନନ୍ଦନକାନନକୁ, Nandankanan
+keyterms: Nandankanan, ନନ୍ଦନକାନନ, ଭାଇ, ଅଟୋ, ବାଟ, ଖାଲି
+
+greet-1 1 | ନମସ୍କାର ଭାଇ | Hello, brother
+greet-2 2 | ନମସ୍କାର ଭାଇ, ଭଲ ଅଛନ୍ତି? | Hello brother, are you well?
+greet-3 2 | ଭାଇ, ଆଜି ବହୁତ ଗରମ | Brother, it is very hot today
+greet-4 3 | ଏ ସହର ମୋ ପାଇଁ ନୂଆ ଭାଇ, ବାଟ ଦେଖାଇବେ? | This city is new to me, brother. Will you show me the way?
+want-1 1 | ନନ୍ଦନକାନନ ଯିବି | I will go to Nandankanan
+want-2 2 | ଭାଇ, ନନ୍ଦନକାନନ ଯିବେ କି? | Brother, will you go to Nandankanan?
+want-3 2 | ଅଟୋ ଖାଲି ଅଛି କି? ନନ୍ଦନକାନନ ଯିବି | Is the auto free? I will go to Nandankanan
+want-4 3 | ନନ୍ଦନକାନନ ଯିବାର ବାଟ ଜାଣନ୍ତି କି ଭାଇ? | Do you know the way to Nandankanan, brother?
+want-5 3 | ଟିକେ ଜଲଦି ଅଛି, ନନ୍ଦନକାନନ ଯିବେ? | I am in a bit of a hurry. Will you go to Nandankanan?
+offer-1 1 | {offer} ଟଙ୍କା ଦେବି | I will give {offer} rupees
+offer-2 2 | ଭାଇ, {offer} ଟଙ୍କାରେ ଯିବେ କି? | Brother, will you go for {offer} rupees?
+offer-3 2 | ଟିକେ ଶୁଣନ୍ତୁ ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ | Listen a little, brother, take {offer} rupees
+offer-4 3 | ମୋତେ ଭୋକ ଲାଗୁଛି ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ | I am hungry, brother, take {offer} rupees
+offer-5 3 | ସେଠିକୁ ବସ ବି ଯାଏ ଭାଇ, {offer} ଟଙ୍କା ନିଅନ୍ତୁ | A bus goes there too, brother, take {offer} rupees
+yes-1 1 | ଠିକ ଅଛି, ଚାଲନ୍ତୁ | Okay, let us go
+yes-2 2 | ଠିକ ଅଛି ଭାଇ, ଟିକେ ଜଲଦି ଚାଲନ୍ତୁ | Okay brother, go a little fast
+yes-3 3 | ହଉ ଭାଇ, ଭୋକ ଲାଗୁଛି, ଚାଲନ୍ତୁ | Okay brother, I am hungry, let us go
+no-1 1 | ନା ଭାଇ, ବହୁତ ବେଶି | No, brother, that is too much
+no-2 3 | ନା ଭାଇ, ଟିକେ କମ କରନ୍ତୁ | No, brother, bring it down a little
+leave-1 1 | ଅନ୍ୟ ଅଟୋ ଦେଖିବି | I will look for another auto
+leave-2 3 | ଥାଉ ଭାଇ, ମୁଁ ବସ ଧରିବି | Leave it, brother, I will catch a bus
+
+greet | ନମସ୍କାର, ଆସନ୍ତୁ ଆସନ୍ତୁ! ଏଠି ନୂଆ କି? | Hello, come, come! Are you new here?
+greet | ଆସନ୍ତୁ! ଖରାରେ ଛିଡ଼ା ହୁଅନ୍ତୁ ନାହିଁ, ଅଟୋରେ ବସନ୍ତୁ | Come! Do not stand in the sun, sit in the auto
+ask_want | କେଉଁଠିକୁ ଯିବେ? | Where will you go?
+ask_want | କୁହନ୍ତୁ, ଆଜି କେଉଁ ଆଡ଼େ ଯିବା? | Tell me, which way shall we go today?
+wrong_want | ସେ ଆଡ଼େ ମୁଁ ଯାଏ ନାହିଁ। କେଉଁଠିକୁ ଯିବେ, ଆଉ ଥରେ କୁହନ୍ତୁ | I do not go that way. Tell me once more where to
+wrong_want | ସେଠିକୁ? ନନ୍ଦନକାନନ କହିଲେ ଏବେ ବାହାରିବା | There? If you say Nandankanan, we leave now
+quote | ନନ୍ଦନକାନନ? ବହୁତ ଦୂର ବାଟ। {price} ଟଙ୍କା ହେବ | Nandankanan? It is a long way. It will be {price} rupees
+quote | ନନ୍ଦନକାନନ ତ? {price} ଟଙ୍କା ଦିଅନ୍ତୁ, ଚାଲନ୍ତୁ | Nandankanan, right? Give {price} rupees, let us go
+counter | ଆପଣ ଭଲ ଓଡ଼ିଆ କହୁଛନ୍ତି, ତେଣୁ {price} ଟଙ୍କା | You speak good Odia, so {price} rupees
+counter | ହଉ, ଆପଣଙ୍କ ପାଇଁ {price} ଟଙ୍କା | Fine, for you, {price} rupees
+hold | {price} ଟଙ୍କାରୁ କମ ହେବ ନାହିଁ, ମୋ ଅଟୋକୁ ବି ଭୋକ ଲାଗେ | Not less than {price} rupees. My auto gets hungry too
+hold | ନା ନା, {price} ଟଙ୍କା। ଏହା ଶେଷ କଥା | No no, {price} rupees. That is my last word
+too_low | ସେତିକିରେ ଖାଲି ବରା ମିଳିବ! {price} ଟଙ୍କା | That only buys a bara! {price} rupees
+too_low | ସେତିକିରେ ଖାଲି ହର୍ଣ୍ଣ ବାଜିବ! {price} ଟଙ୍କା | For that, only the horn will work! {price} rupees
+call_back | ଆରେ, ରୁହନ୍ତୁ ରୁହନ୍ତୁ! {price} ଟଙ୍କାରେ ଆସନ୍ତୁ | Hey, wait, wait! Come for {price} rupees
+call_back | ରାଗ କାହିଁକି? ଆସନ୍ତୁ, {price} ଟଙ୍କା ଦେଲେ ହେବ | Why be angry? Come, {price} rupees is enough
+agree | ଠିକ ଅଛି, {price} ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା | Okay, {price} rupees. Sit down, let us go
+agree | ହଉ, {price} ଟଙ୍କା। ବ୍ୟାଗ ଭିତରେ ରଖନ୍ତୁ | Fine, {price} rupees. Put your bag inside
+unclear | କଣ କହିଲେ? ଆଉ ଥରେ କୁହନ୍ତୁ | What did you say? Say it once more
+unclear | ହର୍ଣ୍ଣ ଶବ୍ଦରେ ଶୁଭିଲା ନାହିଁ, ପୁଣି କୁହନ୍ତୁ | I could not hear over the horns, say it again
+nudge | ସେ ସବୁ କଥା ବାଟରେ ହେବା। ଏବେ ଯିବା? | We will talk about all that on the way. Shall we go now?
+nudge | ଗପ ପରେ ଶୁଣିବି, ଆଗେ ଯିବା କଥା ହେବା | I will hear the story later, first let us talk about the ride
+npc_leaves | ହେବ ନାହିଁ, ମୁଁ ଯାଉଛି। ଭଲରେ ରୁହନ୍ତୁ | It will not work, I am going. Take care
+npc_leaves | ଆଜି ଥାଉ, ମୋର ଅନ୍ୟ ଯାତ୍ରୀ ଅଛନ୍ତି | Let it be today, I have another passenger
+bye | ଠିକ ଅଛି, ଆପଣଙ୍କ ଇଚ୍ଛା। ସାବଧାନରେ ଯାଆନ୍ତୁ | Okay, as you wish. Go safely
+bye | ହଉ, ପୁଣି ଦେଖା ହେବ | Okay, we will meet again
+
+trap | ଖାଲି | କାଲି | tomorrow | calendar | କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା! | Tomorrow? Why tomorrow, let us go today!
+trap | ଟିକେ | ଟିକା | vaccine | syringe | ଟିକା? ଡାକ୍ତରଖାନା ଯିବା କି? | A vaccine? Shall we go to the hospital?
+trap | ବସ | ବାସ | smell | flower | ବାସ? ମୋ ଅଟୋରୁ କିଛି ବାସ ଆସୁନାହିଁ! | A smell? No smell is coming from my auto!
+trap | ଗରମ | ଗହମ | wheat | wheat | ଗହମ? ଏହା ଅଟୋ, ଦୋକାନ ନୁହେଁ! | Wheat? This is an auto, not a shop!
+trap | ଭୋକ | ଲୋକ | people | crowd | ଲୋକ? କେତେ ଲୋକ? ଅଟୋରେ ଏତେ ଜାଗା ନାହିଁ! | People? How many people? There is not that much room in the auto!
+trap | ବାଟ | ବାଡ଼ | fence | fence | ବାଡ଼? ମୋ ଅଟୋ ବାଡ଼ ଡେଇଁ ପାରିବ ନାହିଁ! | A fence? My auto cannot jump over a fence!
+trap | ନୂଆ | କୁଆ | crow | crow | କୁଆ? କୁଆ ତ ଉଡ଼ି ଯାଏ, ଅଟୋ ଦରକାର ନାହିଁ! | A crow? A crow flies, it does not need an auto!

@@ -1,0 +1,641 @@
+{
+  "id": "mumbai-auto",
+  "city": "mumbai",
+  "lang": "mr-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Juhu",
+      "place": "Outside Andheri station",
+      "goal": "Get to Juhu for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "sachin",
+    "name": "Sachin",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "nilesh_mr_conversation",
+      "pace": 1
+    },
+    "persona": "Sachin drives an auto in the Mumbai suburbs and is always in a hurry, but never too busy for vada pav. He is sharp, honest and funny, with a soft heart. He is happy when somebody tries to speak Marathi. He never laughs at a mistake: he answers what he heard, alarmed, and then helps. He grumbles about traffic and potholes, not about people."
+  },
+  "money": {
+    "outsider": 200,
+    "fair": 90,
+    "floor": 80
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Juhu"
+    },
+    "words": [
+      "जुहू",
+      "जुहूला",
+      "जुहूच्या",
+      "Juhu"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "नमस्कार दादा",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "नमस्कार दादा, आज खूप ऊन आहे",
+      "meaning": {
+        "en-IN": "Hello brother, the sun is very strong today"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "दादा, मुंबई माझ्यासाठी नवीन आहे",
+      "meaning": {
+        "en-IN": "Brother, Mumbai is new to me"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "दादा, हा पूल कुठे जातो? मी इथे नवीन आहे",
+      "meaning": {
+        "en-IN": "Brother, where does this bridge go? I am new here"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "जुहूला जायचं आहे",
+      "meaning": {
+        "en-IN": "I need to go to Juhu"
+      },
+      "trains": [
+        "length",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "दादा, जुहूला येणार का?",
+      "meaning": {
+        "en-IN": "Brother, will you come to Juhu?"
+      },
+      "trains": [
+        "retroflex",
+        "length"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "इथून जुहू किती दूर आहे दादा?",
+      "meaning": {
+        "en-IN": "How far is Juhu from here, brother?"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "जुहूला जायचं आहे, माझ्याकडे वेळ कमी आहे",
+      "meaning": {
+        "en-IN": "I need to go to Juhu, I have little time"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "जुहूला जायचा दर काय आहे दादा?",
+      "meaning": {
+        "en-IN": "What is the rate to go to Juhu, brother?"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} रुपये घ्या",
+      "meaning": {
+        "en-IN": "Take {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "दादा, {offer} रुपयांत येणार का?",
+      "meaning": {
+        "en-IN": "Brother, will you come for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "माझ्याकडे थोडे पैसे आहेत, {offer} रुपये घ्या",
+      "meaning": {
+        "en-IN": "I have only a little money, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "मला दर माहीत आहे दादा, {offer} रुपये घ्या",
+      "meaning": {
+        "en-IN": "I know the rate, brother, take {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "मला पण भूक लागली आहे, {offer} रुपये घ्या",
+      "meaning": {
+        "en-IN": "I am hungry too, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ठीक आहे, चला",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ठीक आहे दादा, चला, भूक लागली आहे",
+      "meaning": {
+        "en-IN": "Okay brother, let us go, I am hungry"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ठीक आहे, चला, निघायची वेळ झाली",
+      "meaning": {
+        "en-IN": "Okay, let us go, it is time to leave"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "नको दादा, खूप जास्त आहे",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "एवढे नको दादा, थोडे कमी करा",
+      "meaning": {
+        "en-IN": "Not that much, brother, bring it down a little"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "दुसरी रिक्षा बघू या",
+      "meaning": {
+        "en-IN": "Let us look for another auto"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "राहू द्या दादा, ऊन असलं तरी पायी जाऊ",
+      "meaning": {
+        "en-IN": "Leave it, brother, we will walk, even in this sun"
+      },
+      "trains": [
+        "length",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "नमस्कार, या या! मुंबईत नवीन का?",
+        "meaning": {
+          "en-IN": "Hello, come, come! New in Mumbai?"
+        }
+      },
+      {
+        "text": "या! उन्हात उभे राहू नका, रिक्षात बसा",
+        "meaning": {
+          "en-IN": "Come! Do not stand in the sun, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "कुठे जायचं आहे?",
+        "meaning": {
+          "en-IN": "Where do you need to go?"
+        }
+      },
+      {
+        "text": "बोला, आज सवारी कुठे?",
+        "meaning": {
+          "en-IN": "Tell me, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "तिकडे मी जात नाही. कुठे जायचं ते पुन्हा सांगा",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me again where to"
+        }
+      },
+      {
+        "text": "तिकडे? जुहू म्हणालात तर आत्ता निघू",
+        "meaning": {
+          "en-IN": "There? If you say Juhu, we leave right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "जुहू का? ट्रॅफिक बघा. {price} रुपये होतील",
+        "meaning": {
+          "en-IN": "Juhu? Look at the traffic. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "जुहू ना? {price} रुपये द्या, चला",
+        "meaning": {
+          "en-IN": "Juhu, right? Give {price} rupees, let us go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "छान मराठी बोलता, म्हणून {price} रुपये",
+        "meaning": {
+          "en-IN": "You speak nice Marathi, so {price} rupees"
+        }
+      },
+      {
+        "text": "बरं, तुमच्यासाठी {price} रुपये",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} रुपयांपेक्षा कमी नाही, माझ्या रिक्षालाही भूक लागते",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "नाही हो, {price} रुपये. हा शेवटचा भाव",
+        "meaning": {
+          "en-IN": "No, {price} rupees. That is the last price"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "एवढ्यात फक्त वडापाव येतो! {price} रुपये",
+        "meaning": {
+          "en-IN": "That only buys a vada pav! {price} rupees"
+        }
+      },
+      {
+        "text": "एवढ्यात फक्त हॉर्न वाजेल! {price} रुपये",
+        "meaning": {
+          "en-IN": "For that, only the horn will work! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "अहो, थांबा थांबा! {price} रुपयांत या",
+        "meaning": {
+          "en-IN": "Hey, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "रागावता कशाला? या, {price} रुपये पुरे",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ठीक आहे, {price} रुपये. बसा, निघूया",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "चला, {price} रुपये. बॅग आत ठेवा",
+        "meaning": {
+          "en-IN": "Done, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "काय म्हणालात? पुन्हा एकदा सांगा",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "हॉर्नच्या आवाजात ऐकू आलं नाही, परत सांगा",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ते सगळं वाटेत बोलू. आता निघायचं का?",
+        "meaning": {
+          "en-IN": "We will talk about all that on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "गोष्ट नंतर सांगा, आधी सवारीचं बोलू",
+        "meaning": {
+          "en-IN": "Tell me the story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "जमणार नाही, मी निघतो. काळजी घ्या",
+        "meaning": {
+          "en-IN": "It will not work, I am off. Take care"
+        }
+      },
+      {
+        "text": "आज राहू द्या, मला दुसरी सवारी आहे",
+        "meaning": {
+          "en-IN": "Let it be today, I have another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ठीक आहे, तुमची मर्जी. सांभाळून जा",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "बरं, पुन्हा भेटू",
+        "meaning": {
+          "en-IN": "Okay, see you again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "पूल",
+      "heard": "फूल",
+      "meaning": {
+        "en-IN": "flower"
+      },
+      "prop": "flower",
+      "line": {
+        "text": "फूल? फुलांचं दुकान त्या बाजूला आहे!",
+        "meaning": {
+          "en-IN": "A flower? The flower shop is on that side!"
+        }
+      }
+    },
+    {
+      "meant": "वेळ",
+      "heard": "वेल",
+      "meaning": {
+        "en-IN": "creeper, vine"
+      },
+      "prop": "vine",
+      "line": {
+        "text": "वेल? कसली वेल? भोपळ्याची की काकडीची?",
+        "meaning": {
+          "en-IN": "A vine? What vine? Pumpkin or cucumber?"
+        }
+      }
+    },
+    {
+      "meant": "दूर",
+      "heard": "धूर",
+      "meaning": {
+        "en-IN": "smoke"
+      },
+      "prop": "smoke",
+      "line": {
+        "text": "धूर? कुठे धूर? माझी रिक्षा तापली का?",
+        "meaning": {
+          "en-IN": "Smoke? Where is the smoke? Is my auto too hot?"
+        }
+      }
+    },
+    {
+      "meant": "भूक",
+      "heard": "भोक",
+      "meaning": {
+        "en-IN": "hole"
+      },
+      "prop": "tyre",
+      "line": {
+        "text": "भोक? माझ्या टायरला भोक पडलं की काय?!",
+        "meaning": {
+          "en-IN": "A hole? Is there a hole in my tyre?!"
+        }
+      }
+    },
+    {
+      "meant": "थोडे",
+      "heard": "घोडे",
+      "meaning": {
+        "en-IN": "horses"
+      },
+      "prop": "horse",
+      "line": {
+        "text": "घोडे? माझ्या रिक्षाला इंजिन आहे, घोडे नाहीत!",
+        "meaning": {
+          "en-IN": "Horses? My auto has an engine, not horses!"
+        }
+      }
+    },
+    {
+      "meant": "दर",
+      "heard": "दार",
+      "meaning": {
+        "en-IN": "door"
+      },
+      "prop": "door",
+      "line": {
+        "text": "दार? रिक्षाला दार कधीपासून असतं?",
+        "meaning": {
+          "en-IN": "A door? Since when does an auto have a door?"
+        }
+      }
+    },
+    {
+      "meant": "ऊन",
+      "heard": "ऊस",
+      "meaning": {
+        "en-IN": "sugarcane"
+      },
+      "prop": "sugarcane",
+      "line": {
+        "text": "ऊस? थांबा, आधी उसाचा रस पिऊ!",
+        "meaning": {
+          "en-IN": "Sugarcane? Wait, first let us drink some sugarcane juice!"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Juhu",
+    "Andheri",
+    "जुहू",
+    "दादा",
+    "रिक्षा",
+    "वेळ"
+  ]
+}

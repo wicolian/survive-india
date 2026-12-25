@@ -1,0 +1,66 @@
+# word a | word b | meaning a ~ words that also count | meaning b | line with a | line with b
+ગોળ|ગોલ|jaggery, round ~circular|goal|ચામાં થોડો ગોળ નાખો|મેચમાં એક ગોલ થયો
+માળ|માલ|floor of a building ~storey story garland level|goods ~cargo stuff|ત્રીજો માળ કયો છે|દુકાનમાં નવો માલ આવ્યો
+કાળ|કાલ|time, era ~death period|yesterday or tomorrow ~yesterday tomorrow|એ કાળ જુદો હતો|હું કાલ સવારે આવીશ
+ખોળો|ખોલો|lap|open|માનો ખોળો બાળકને ગમે|દરવાજો ખોલો
+પળ|ફળ|moment ~instant|fruit|એક પળ રાહ જુઓ|આ ફળ મીઠું છે
+દાળ|ડાળ|lentils ~dal lentil pulse|branch|દાળ ગરમ છે|ઝાડની ડાળ તૂટી ગઈ
+ગળી|ગલી|sweet, indigo ~swallowed|lane ~alley street|ચા બહુ ગળી છે|આ ગલી સાંકડી છે
+થાળી|તાળી|plate, set meal ~platter|clap ~applause|એક ગુજરાતી થાળી આપો|બધાએ તાળી પાડી
+શાળા|સાળા|school|brothers in law ~brother|શાળા ક્યારે ખુલે છે|મારા સાળા સુરતમાં રહે છે
+મોળું|મોડું|bland, without salt or spice ~tasteless mild|late ~delay|શાક બહુ મોળું છે|મને મોડું થાય છે
+મણ|મન|a weight of twenty kilos ~maund weight kg kilogram|mind, heart|એક મણ ઘઉં આપો|મારું મન નથી લાગતું
+વન|વાન|forest ~jungle|van, skin colour ~complexion colour|ગીરનું વન જોવા જેવું છે|સ્કૂલની વાન આવી ગઈ
+કાકા|કાકી|uncle|aunt|મારા કાકા અમદાવાદમાં છે|મારા કાકી સરસ રસોઈ કરે છે
+કામ|ગામ|work ~job|village|મને ઘણું કામ છે|મારું ગામ દૂર છે
+ઘડી|ગડી|moment, clock ~watch time while|fold|બે ઘડી બેસો|કપડાંની ગડી કરો
+ગાડી|ગાદી|vehicle ~car train cart|cushion, mattress ~seat|ગાડી અહીં ઊભી રાખો|આ ગાદી પોચી છે
+ચાલ|છાલ|walk, gait ~move trick|peel, bark ~skin|તેની ચાલ ઝડપી છે|કેળાની છાલ અહીં ન નાખો
+ચોરી|છોરી|theft ~stealing|girl|મારી બેગની ચોરી થઈ|એ છોરી ગીત ગાય છે
+જાડી|ઝાડી|fat, thick|bushes ~bush thicket shrub|આ ચોપડી બહુ જાડી છે|ઝાડી પાછળ સસલું છે
+તારું|મારું|yours ~your|mine ~my|તારું ઘર ક્યાં છે|મારું ઘર અહીં છે
+દોરો|દોડો|thread|run|સોયમાં દોરો નાખો|બસ આવી જલદી દોડો
+દોરી|દોડી|string, rope ~thread cord|ran ~run|પતંગની દોરી કપાઈ|તે જલદી દોડી ગઈ
+દાન|ધાન|donation ~charity gift|grain ~food crop rice paddy|તેમણે મોટું દાન આપ્યું|ખેતરમાં ધાન પાક્યું
+દાદા|દાદી|grandfather|grandmother|મારા દાદા રોજ ચાલવા જાય|મારી દાદી વાર્તા કહે છે
+બાર|ભાર|twelve|load, weight ~burden|બાર વાગે મળીએ|આ બેગનો ભાર ઘણો છે
+બાગ|ભાગ|garden ~park|part ~share portion|અહીં સુંદર બાગ છે|મારો ભાગ આપો
+વાત|વાટ|talk, matter ~speech thing story|way, waiting ~path wick wait|મારી વાત સાંભળો|હું તમારી વાટ જોઉં છું
+સાથ|સાઠ|company, support ~with together|sixty|મને તારો સાથ જોઈએ|સાઠ રૂપિયા લો
+પતંગ|પલંગ|kite|bed|આકાશમાં પતંગ ઉડે છે|રૂમમાં એક પલંગ છે
+મોટી|મોતી|big ~large|pearl|આ દુકાન બહુ મોટી છે|વીંટીમાં એક મોતી છે
+રોટી|રોતી|bread ~roti|crying ~weeping cry|એક રોટી વધારે આપો|છોકરી કેમ રોતી હતી
+ખાટી|ખાતી|sour|eating ~eat|આ કેરી ખાટી છે|તે કેરી ખાતી હતી
+ડાબી|ડબી|left|small box ~box|ડાબી બાજુ વળો|આ ડબી ખોલો
+સાડી|ગાડી|sari ~saree|vehicle ~car train cart|આ સાડી કેટલાની છે|મારી ગાડી બગડી ગઈ
+શાક|શક|vegetable|doubt ~suspicion|તાજું શાક ક્યાં મળે|મને તેના પર શક છે
+સાલ|શાલ|year|shawl|આ સાલ વરસાદ સારો છે|ઠંડી છે શાલ ઓઢો
+સાપ|શાપ|snake|curse|ઘાસમાં સાપ છે|રાજાને શાપ મળ્યો
+નાક|નાગ|nose|cobra ~snake|મારું નાક બંધ છે|ઝાડ નીચે નાગ છે
+નામ|કામ|name|work ~job|તમારું નામ શું છે|આજે મારે કામ છે
+પુલ|ફૂલ|bridge|flower|પુલ પછી ઊભા રહો|આ ફૂલ સુંદર છે
+ભૂખ|ભૂત|hunger ~hungry|ghost|મને ભૂખ લાગી છે|અહીં કોઈ ભૂત નથી
+દવા|હવા|medicine|air ~wind|આ દવા રાત્રે લેવી|અહીં ઠંડી હવા છે
+કપ|કાપ|cup|cut|એક કપ ચા આપો|આજે વીજળીનો કાપ છે
+ભાત|વાત|cooked rice ~rice|talk, matter ~speech thing story|થોડો ભાત આપો|એક વાત કહું
+દૂધ|દૂર|milk|far ~away distant|એક લિટર દૂધ આપો|સ્ટેશન કેટલું દૂર છે
+રાત|સાત|night|seven|રાત પડી ગઈ|સાત વાગે આવો
+રાત|લાત|night|kick|આખી રાત જાગ્યો|ગધેડાએ લાત મારી
+કાન|ખાન|ear|mine ~khan|મારો કાન દુખે છે|અહીં કોલસાની ખાન છે
+પાન|ધાન|leaf, betel leaf ~paan|grain ~food crop rice paddy|એક મીઠું પાન આપો|ગોદામમાં ધાન ભર્યું છે
+વરસ|તરસ|year|thirst ~thirsty|એક વરસ થઈ ગયું|મને તરસ લાગી છે
+માસી|માખી|aunt, mother's sister ~aunt|fly ~housefly|મારી માસી વડોદરામાં છે|ચામાં માખી પડી
+પાણી|વાણી|water|speech ~voice|થોડું પાણી આપો|તેની વાણી મીઠી છે
+રસ્તો|સસ્તો|road ~way path|cheap|આ રસ્તો સાચો છે|આ શર્ટ બહુ સસ્તો છે
+મરચું|મરઘું|chilli ~chili pepper|rooster ~chicken cock hen|શાકમાં મરચું ઓછું નાખો|સવારે મરઘું બોલ્યું
+ભાડું|લાડુ|fare, rent|laddu ~sweet|ભાડું કેટલું થશે|એક લાડુ ખાઓ
+સોનું|સૂનું|gold|empty, lonely ~deserted|આજે સોનું મોંઘું છે|તમારા વગર ઘર સૂનું લાગે
+જૂનું|ઊનું|old|hot ~warm|આ ઘર બહુ જૂનું છે|ઊનું પાણી આપો
+કેરી|કેડી|mango|footpath, trail ~path track|આ કેરી મીઠી છે|આ કેડી ખેતર તરફ જાય છે
+ઘર|ઘેર|house ~home|at home ~home around|આ ઘર કોનું છે|હું ઘેર જાઉં છું
+વડ|વાડ|banyan ~tree|fence ~hedge|ગામમાં મોટો વડ છે|ખેતર ફરતે વાડ છે
+કૂવો|જુવો|well|look ~see watch|ગામમાં એક કૂવો છે|આ બાજુ જુવો
+ઊંટ|ઊંઘ|camel|sleep|રણમાં ઊંટ ચાલે છે|મને ઊંઘ આવે છે
+દહીં|અહીં|curd ~yogurt|here|એક વાટકી દહીં આપો|અહીં ઊભા રહો
+કીડી|કોડી|ant|cowrie shell ~cowrie shell twenty|ખાંડ પર કીડી ચડી|દરિયા કિનારે કોડી મળી
+જમણ|જમણી|feast, meal ~lunch food|right side ~right|આજે ત્યાં મોટું જમણ છે|જમણી બાજુ વળો

@@ -1,0 +1,70 @@
+lang: mr-IN
+title: The auto to Juhu
+place: Outside Andheri station
+goal: Get to Juhu for a fair fare.
+npc: Sachin
+role: auto driver
+speaker: nilesh_mr_conversation
+persona: Sachin drives an auto in the Mumbai suburbs and is always in a hurry, but never too busy for vada pav. He is sharp, honest and funny, with a soft heart. He is happy when somebody tries to speak Marathi. He never laughs at a mistake: he answers what he heard, alarmed, and then helps. He grumbles about traffic and potholes, not about people.
+# About 5 km. An estimate, not a price from an app.
+money: 200 90 80
+want: Juhu
+words: जुहू, जुहूला, जुहूच्या, Juhu
+keyterms: Juhu, Andheri, जुहू, दादा, रिक्षा, वेळ
+
+greet-1 1 | नमस्कार दादा | Hello, brother
+greet-2 2 | नमस्कार दादा, आज खूप ऊन आहे | Hello brother, the sun is very strong today
+greet-3 2 | दादा, मुंबई माझ्यासाठी नवीन आहे | Brother, Mumbai is new to me
+greet-4 3 | दादा, हा पूल कुठे जातो? मी इथे नवीन आहे | Brother, where does this bridge go? I am new here
+want-1 1 | जुहूला जायचं आहे | I need to go to Juhu
+want-2 2 | दादा, जुहूला येणार का? | Brother, will you come to Juhu?
+want-3 2 | इथून जुहू किती दूर आहे दादा? | How far is Juhu from here, brother?
+want-4 3 | जुहूला जायचं आहे, माझ्याकडे वेळ कमी आहे | I need to go to Juhu, I have little time
+want-5 3 | जुहूला जायचा दर काय आहे दादा? | What is the rate to go to Juhu, brother?
+offer-1 1 | {offer} रुपये घ्या | Take {offer} rupees
+offer-2 2 | दादा, {offer} रुपयांत येणार का? | Brother, will you come for {offer} rupees?
+offer-3 2 | माझ्याकडे थोडे पैसे आहेत, {offer} रुपये घ्या | I have only a little money, take {offer} rupees
+offer-4 3 | मला दर माहीत आहे दादा, {offer} रुपये घ्या | I know the rate, brother, take {offer} rupees
+offer-5 3 | मला पण भूक लागली आहे, {offer} रुपये घ्या | I am hungry too, take {offer} rupees
+yes-1 1 | ठीक आहे, चला | Okay, let us go
+yes-2 2 | ठीक आहे दादा, चला, भूक लागली आहे | Okay brother, let us go, I am hungry
+yes-3 3 | ठीक आहे, चला, निघायची वेळ झाली | Okay, let us go, it is time to leave
+no-1 1 | नको दादा, खूप जास्त आहे | No, brother, that is too much
+no-2 3 | एवढे नको दादा, थोडे कमी करा | Not that much, brother, bring it down a little
+leave-1 1 | दुसरी रिक्षा बघू या | Let us look for another auto
+leave-2 3 | राहू द्या दादा, ऊन असलं तरी पायी जाऊ | Leave it, brother, we will walk, even in this sun
+
+greet | नमस्कार, या या! मुंबईत नवीन का? | Hello, come, come! New in Mumbai?
+greet | या! उन्हात उभे राहू नका, रिक्षात बसा | Come! Do not stand in the sun, sit in the auto
+ask_want | कुठे जायचं आहे? | Where do you need to go?
+ask_want | बोला, आज सवारी कुठे? | Tell me, where is the ride today?
+wrong_want | तिकडे मी जात नाही. कुठे जायचं ते पुन्हा सांगा | I do not go that way. Tell me again where to
+wrong_want | तिकडे? जुहू म्हणालात तर आत्ता निघू | There? If you say Juhu, we leave right now
+quote | जुहू का? ट्रॅफिक बघा. {price} रुपये होतील | Juhu? Look at the traffic. It will be {price} rupees
+quote | जुहू ना? {price} रुपये द्या, चला | Juhu, right? Give {price} rupees, let us go
+counter | छान मराठी बोलता, म्हणून {price} रुपये | You speak nice Marathi, so {price} rupees
+counter | बरं, तुमच्यासाठी {price} रुपये | Fine, for you, {price} rupees
+hold | {price} रुपयांपेक्षा कमी नाही, माझ्या रिक्षालाही भूक लागते | Not less than {price} rupees. My auto gets hungry too
+hold | नाही हो, {price} रुपये. हा शेवटचा भाव | No, {price} rupees. That is the last price
+too_low | एवढ्यात फक्त वडापाव येतो! {price} रुपये | That only buys a vada pav! {price} rupees
+too_low | एवढ्यात फक्त हॉर्न वाजेल! {price} रुपये | For that, only the horn will work! {price} rupees
+call_back | अहो, थांबा थांबा! {price} रुपयांत या | Hey, wait, wait! Come for {price} rupees
+call_back | रागावता कशाला? या, {price} रुपये पुरे | Why be angry? Come, {price} rupees is enough
+agree | ठीक आहे, {price} रुपये. बसा, निघूया | Okay, {price} rupees. Sit down, let us go
+agree | चला, {price} रुपये. बॅग आत ठेवा | Done, {price} rupees. Put your bag inside
+unclear | काय म्हणालात? पुन्हा एकदा सांगा | What did you say? Say it once more
+unclear | हॉर्नच्या आवाजात ऐकू आलं नाही, परत सांगा | I could not hear over the horns, say it again
+nudge | ते सगळं वाटेत बोलू. आता निघायचं का? | We will talk about all that on the way. Shall we go now?
+nudge | गोष्ट नंतर सांगा, आधी सवारीचं बोलू | Tell me the story later, first let us talk about the ride
+npc_leaves | जमणार नाही, मी निघतो. काळजी घ्या | It will not work, I am off. Take care
+npc_leaves | आज राहू द्या, मला दुसरी सवारी आहे | Let it be today, I have another ride
+bye | ठीक आहे, तुमची मर्जी. सांभाळून जा | Okay, as you like. Go safely
+bye | बरं, पुन्हा भेटू | Okay, see you again
+
+trap | पूल | फूल | flower | flower | फूल? फुलांचं दुकान त्या बाजूला आहे! | A flower? The flower shop is on that side!
+trap | वेळ | वेल | creeper, vine | vine | वेल? कसली वेल? भोपळ्याची की काकडीची? | A vine? What vine? Pumpkin or cucumber?
+trap | दूर | धूर | smoke | smoke | धूर? कुठे धूर? माझी रिक्षा तापली का? | Smoke? Where is the smoke? Is my auto too hot?
+trap | भूक | भोक | hole | tyre | भोक? माझ्या टायरला भोक पडलं की काय?! | A hole? Is there a hole in my tyre?!
+trap | थोडे | घोडे | horses | horse | घोडे? माझ्या रिक्षाला इंजिन आहे, घोडे नाहीत! | Horses? My auto has an engine, not horses!
+trap | दर | दार | door | door | दार? रिक्षाला दार कधीपासून असतं? | A door? Since when does an auto have a door?
+trap | ऊन | ऊस | sugarcane | sugarcane | ऊस? थांबा, आधी उसाचा रस पिऊ! | Sugarcane? Wait, first let us drink some sugarcane juice!

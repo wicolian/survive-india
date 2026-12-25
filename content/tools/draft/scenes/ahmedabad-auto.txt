@@ -1,0 +1,70 @@
+lang: gu-IN
+title: The auto to Law Garden
+place: Outside Kalupur station
+goal: Get to Law Garden for a fair fare.
+npc: Bhavesh
+role: auto driver
+speaker: bhavik_gu_conversation
+persona: Bhavesh drives an auto in Ahmedabad, waits all year for the kite festival, and always has a snack box under the seat. He is cheerful, chatty and generous. He is happy when somebody tries to speak Gujarati. He never laughs at a mistake: he answers what he heard, delighted, and then helps. He grumbles about the heat and the signals, not about people.
+# About 5 km. An estimate, not a price from an app.
+money: 200 90 80
+want: Law Garden
+words: ગાર્ડન, ગાર્ડનમાં, Garden
+keyterms: Law Garden, Kalupur, લો ગાર્ડન, ભાઈ, રિક્ષા, પતંગ
+
+greet-1 1 | નમસ્તે ભાઈ | Hello, brother
+greet-2 2 | કેમ છો ભાઈ? મજામાં? | How are you, brother? All good?
+greet-3 2 | ભાઈ, આજે બહુ તાપ છે | Brother, it is very hot today
+greet-4 3 | ભાઈ, આ શહેર મારા માટે નવું છે, રસ્તો બતાવશો? | Brother, this city is new to me. Will you show me the way?
+want-1 1 | લો ગાર્ડન જવું છે | I need to go to Law Garden
+want-2 2 | ભાઈ, લો ગાર્ડન આવશો? | Brother, will you come to Law Garden?
+want-3 2 | લો ગાર્ડન કેટલું દૂર છે ભાઈ? | How far is Law Garden, brother?
+want-4 3 | મારે લો ગાર્ડન જવું છે, મોડું થાય છે | I need to go to Law Garden, it is getting late
+want-5 3 | મારે પતંગ લેવા લો ગાર્ડન જવું છે | I need to go to Law Garden to buy a kite
+offer-1 1 | {offer} રૂપિયા આપીશ | I will give {offer} rupees
+offer-2 2 | ભાઈ, {offer} રૂપિયામાં આવશો? | Brother, will you come for {offer} rupees?
+offer-3 2 | મને રસ્તો ખબર છે ભાઈ, {offer} રૂપિયા લો | I know the way, brother, take {offer} rupees
+offer-4 3 | ડાબી બાજુથી જાઓ તો નજીક છે, {offer} રૂપિયા લો | It is close if you go from the left side, take {offer} rupees
+offer-5 3 | મારે પતંગ પણ લેવી છે ભાઈ, {offer} રૂપિયા રાખો | I have to buy a kite too, brother, keep {offer} rupees
+yes-1 1 | ઠીક છે, ચાલો | Okay, let us go
+yes-2 2 | ઠીક છે ભાઈ, ચાલો, મોડું થાય છે | Okay brother, let us go, it is getting late
+yes-3 3 | ઠીક છે ચાલો, બહુ વાર થઈ ગઈ | Okay, let us go, it has taken a long time
+no-1 1 | ના ભાઈ, બહુ વધારે છે | No, brother, that is too much
+no-2 3 | ના ભાઈ, એટલું દૂર તો નથી | No, brother, it is not that far
+leave-1 1 | બીજી રિક્ષા જોઉં છું | I will look for another auto
+leave-2 3 | રહેવા દો ભાઈ, તાપ છે તોય પગે જઈશ | Leave it, brother, I will go on foot, even in this heat
+
+greet | કેમ છો? આવો આવો! અમદાવાદમાં નવા છો? | How are you? Come, come! Are you new in Ahmedabad?
+greet | આવો! તડકામાં ઊભા ના રહો, રિક્ષામાં બેસો | Come! Do not stand in the sun, sit in the auto
+ask_want | ક્યાં જવું છે? | Where do you need to go?
+ask_want | બોલો, આજે સવારી ક્યાંની છે? | Tell me, where is the ride today?
+wrong_want | એ બાજુ હું નથી જતો. ક્યાં જવું છે, ફરી એક વાર બોલો | I do not go that way. Tell me once more where to
+wrong_want | ત્યાં? લો ગાર્ડન બોલો તો હમણાં જ નીકળીએ | There? Say Law Garden and we leave right now
+quote | લો ગાર્ડન? ટ્રાફિક જુઓ. {price} રૂપિયા થશે | Law Garden? Look at the traffic. It will be {price} rupees
+quote | લો ગાર્ડન ને? {price} રૂપિયા આપજો, ચાલો | Law Garden, right? Give {price} rupees, let us go
+counter | તમે સરસ ગુજરાતી બોલો છો, એટલે {price} રૂપિયા | You speak lovely Gujarati, so {price} rupees
+counter | ચાલો, તમારા માટે {price} રૂપિયા | Fine, for you, {price} rupees
+hold | {price} રૂપિયાથી ઓછા નહીં થાય, મારી રિક્ષાને પણ ભૂખ લાગે | Not less than {price} rupees. My auto gets hungry too
+hold | ના ના, {price} રૂપિયા. આ છેલ્લી વાત | No no, {price} rupees. That is my last word
+too_low | એટલામાં તો ફાફડા આવે, જલેબી નહીં! {price} રૂપિયા | That buys the fafda, but not the jalebi! {price} rupees
+too_low | એટલામાં તો ફક્ત હોર્ન વાગે! {price} રૂપિયા | For that, only the horn will work! {price} rupees
+call_back | અરે, ઊભા રહો ઊભા રહો! {price} રૂપિયામાં આવો | Hey, wait, wait! Come for {price} rupees
+call_back | ગુસ્સો કેમ કરો છો? આવો, {price} રૂપિયા ચાલશે | Why be angry? Come, {price} rupees is enough
+agree | ઠીક છે, {price} રૂપિયા. બેસો, જઈએ | Okay, {price} rupees. Sit down, let us go
+agree | ચાલો, {price} રૂપિયા. બેગ અંદર મૂકો | Done, {price} rupees. Put your bag inside
+unclear | શું કહ્યું? ફરી એક વાર બોલો | What did you say? Say it once more
+unclear | હોર્નના અવાજમાં સંભળાયું નહીં, ફરી બોલો | I could not hear over the horns, say it again
+nudge | એ બધી વાત રસ્તામાં કરીશું. હવે જઈએ? | We will talk about all that on the way. Shall we go now?
+nudge | વાર્તા પછી, પહેલાં સવારીની વાત કરીએ | The story later, first let us talk about the ride
+npc_leaves | નહીં ફાવે, હું જાઉં છું. સાચવજો | It will not work, I am going. Take care
+npc_leaves | આજે રહેવા દો, મારે બીજી સવારી છે | Let it be today, I have another ride
+bye | ઠીક છે, જેવી તમારી મરજી. સાચવીને જજો | Okay, as you like. Go safely
+bye | ચાલો, ફરી મળીશું | Okay, see you again
+
+trap | મોડું | મોળું | bland, without salt | salt | મોળું? તો થોડું મીઠું નાખો! | Bland? Then add some salt!
+trap | દૂર | દૂધ | milk | milk | દૂધ? દૂધ સવારે મળે, અત્યારે રિક્ષા મળે! | Milk? You get milk in the morning. Now you get an auto!
+trap | પતંગ | પલંગ | bed | bed | પલંગ? મારી રિક્ષામાં પલંગ નહીં માય! | A bed? A bed will not fit in my auto!
+trap | રસ્તો | સસ્તો | cheap | coin | સસ્તો? હું તો આખા શહેરમાં સૌથી સસ્તો છું! | Cheap? I am the cheapest in the whole city!
+trap | ડાબી | ડબી | small box | box | ડબી? ડબીમાં શું છે, નાસ્તો? | A box? What is in the box, snacks?
+trap | વાર | વાળ | hair | comb | વાળ? પહેલાં વાળ કપાવવા જવું છે? | Hair? Do you want to get a haircut first?
+trap | તાપ | સાપ | snake | snake | સાપ?! ક્યાં છે સાપ? મારી સીટ નીચે? | A snake?! Where is the snake? Under my seat?

@@ -1,0 +1,657 @@
+{
+  "id": "ahmedabad-auto",
+  "city": "ahmedabad",
+  "lang": "gu-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Law Garden",
+      "place": "Outside Kalupur station",
+      "goal": "Get to Law Garden for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "bhavesh",
+    "name": "Bhavesh",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "bhavik_gu_conversation",
+      "pace": 1
+    },
+    "persona": "Bhavesh drives an auto in Ahmedabad, waits all year for the kite festival, and always has a snack box under the seat. He is cheerful, chatty and generous. He is happy when somebody tries to speak Gujarati. He never laughs at a mistake: he answers what he heard, delighted, and then helps. He grumbles about the heat and the signals, not about people."
+  },
+  "money": {
+    "outsider": 200,
+    "fair": 90,
+    "floor": 80
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Law Garden"
+    },
+    "words": [
+      "ગાર્ડન",
+      "ગાર્ડનમાં",
+      "Garden"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "નમસ્તે ભાઈ",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "કેમ છો ભાઈ? મજામાં?",
+      "meaning": {
+        "en-IN": "How are you, brother? All good?"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ભાઈ, આજે બહુ તાપ છે",
+      "meaning": {
+        "en-IN": "Brother, it is very hot today"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ભાઈ, આ શહેર મારા માટે નવું છે, રસ્તો બતાવશો?",
+      "meaning": {
+        "en-IN": "Brother, this city is new to me. Will you show me the way?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "લો ગાર્ડન જવું છે",
+      "meaning": {
+        "en-IN": "I need to go to Law Garden"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ભાઈ, લો ગાર્ડન આવશો?",
+      "meaning": {
+        "en-IN": "Brother, will you come to Law Garden?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "લો ગાર્ડન કેટલું દૂર છે ભાઈ?",
+      "meaning": {
+        "en-IN": "How far is Law Garden, brother?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "મારે લો ગાર્ડન જવું છે, મોડું થાય છે",
+      "meaning": {
+        "en-IN": "I need to go to Law Garden, it is getting late"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "મારે પતંગ લેવા લો ગાર્ડન જવું છે",
+      "meaning": {
+        "en-IN": "I need to go to Law Garden to buy a kite"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} રૂપિયા આપીશ",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ભાઈ, {offer} રૂપિયામાં આવશો?",
+      "meaning": {
+        "en-IN": "Brother, will you come for {offer} rupees?"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "મને રસ્તો ખબર છે ભાઈ, {offer} રૂપિયા લો",
+      "meaning": {
+        "en-IN": "I know the way, brother, take {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ડાબી બાજુથી જાઓ તો નજીક છે, {offer} રૂપિયા લો",
+      "meaning": {
+        "en-IN": "It is close if you go from the left side, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "મારે પતંગ પણ લેવી છે ભાઈ, {offer} રૂપિયા રાખો",
+      "meaning": {
+        "en-IN": "I have to buy a kite too, brother, keep {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ઠીક છે, ચાલો",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ઠીક છે ભાઈ, ચાલો, મોડું થાય છે",
+      "meaning": {
+        "en-IN": "Okay brother, let us go, it is getting late"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ઠીક છે ચાલો, બહુ વાર થઈ ગઈ",
+      "meaning": {
+        "en-IN": "Okay, let us go, it has taken a long time"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "ના ભાઈ, બહુ વધારે છે",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "ના ભાઈ, એટલું દૂર તો નથી",
+      "meaning": {
+        "en-IN": "No, brother, it is not that far"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "બીજી રિક્ષા જોઉં છું",
+      "meaning": {
+        "en-IN": "I will look for another auto"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "રહેવા દો ભાઈ, તાપ છે તોય પગે જઈશ",
+      "meaning": {
+        "en-IN": "Leave it, brother, I will go on foot, even in this heat"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "sibilant"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "કેમ છો? આવો આવો! અમદાવાદમાં નવા છો?",
+        "meaning": {
+          "en-IN": "How are you? Come, come! Are you new in Ahmedabad?"
+        }
+      },
+      {
+        "text": "આવો! તડકામાં ઊભા ના રહો, રિક્ષામાં બેસો",
+        "meaning": {
+          "en-IN": "Come! Do not stand in the sun, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "ક્યાં જવું છે?",
+        "meaning": {
+          "en-IN": "Where do you need to go?"
+        }
+      },
+      {
+        "text": "બોલો, આજે સવારી ક્યાંની છે?",
+        "meaning": {
+          "en-IN": "Tell me, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "એ બાજુ હું નથી જતો. ક્યાં જવું છે, ફરી એક વાર બોલો",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "ત્યાં? લો ગાર્ડન બોલો તો હમણાં જ નીકળીએ",
+        "meaning": {
+          "en-IN": "There? Say Law Garden and we leave right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "લો ગાર્ડન? ટ્રાફિક જુઓ. {price} રૂપિયા થશે",
+        "meaning": {
+          "en-IN": "Law Garden? Look at the traffic. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "લો ગાર્ડન ને? {price} રૂપિયા આપજો, ચાલો",
+        "meaning": {
+          "en-IN": "Law Garden, right? Give {price} rupees, let us go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "તમે સરસ ગુજરાતી બોલો છો, એટલે {price} રૂપિયા",
+        "meaning": {
+          "en-IN": "You speak lovely Gujarati, so {price} rupees"
+        }
+      },
+      {
+        "text": "ચાલો, તમારા માટે {price} રૂપિયા",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} રૂપિયાથી ઓછા નહીં થાય, મારી રિક્ષાને પણ ભૂખ લાગે",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "ના ના, {price} રૂપિયા. આ છેલ્લી વાત",
+        "meaning": {
+          "en-IN": "No no, {price} rupees. That is my last word"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "એટલામાં તો ફાફડા આવે, જલેબી નહીં! {price} રૂપિયા",
+        "meaning": {
+          "en-IN": "That buys the fafda, but not the jalebi! {price} rupees"
+        }
+      },
+      {
+        "text": "એટલામાં તો ફક્ત હોર્ન વાગે! {price} રૂપિયા",
+        "meaning": {
+          "en-IN": "For that, only the horn will work! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "અરે, ઊભા રહો ઊભા રહો! {price} રૂપિયામાં આવો",
+        "meaning": {
+          "en-IN": "Hey, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "ગુસ્સો કેમ કરો છો? આવો, {price} રૂપિયા ચાલશે",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ઠીક છે, {price} રૂપિયા. બેસો, જઈએ",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "ચાલો, {price} રૂપિયા. બેગ અંદર મૂકો",
+        "meaning": {
+          "en-IN": "Done, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "શું કહ્યું? ફરી એક વાર બોલો",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "હોર્નના અવાજમાં સંભળાયું નહીં, ફરી બોલો",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "એ બધી વાત રસ્તામાં કરીશું. હવે જઈએ?",
+        "meaning": {
+          "en-IN": "We will talk about all that on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "વાર્તા પછી, પહેલાં સવારીની વાત કરીએ",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "નહીં ફાવે, હું જાઉં છું. સાચવજો",
+        "meaning": {
+          "en-IN": "It will not work, I am going. Take care"
+        }
+      },
+      {
+        "text": "આજે રહેવા દો, મારે બીજી સવારી છે",
+        "meaning": {
+          "en-IN": "Let it be today, I have another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ઠીક છે, જેવી તમારી મરજી. સાચવીને જજો",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "ચાલો, ફરી મળીશું",
+        "meaning": {
+          "en-IN": "Okay, see you again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "મોડું",
+      "heard": "મોળું",
+      "meaning": {
+        "en-IN": "bland, without salt"
+      },
+      "prop": "salt",
+      "line": {
+        "text": "મોળું? તો થોડું મીઠું નાખો!",
+        "meaning": {
+          "en-IN": "Bland? Then add some salt!"
+        }
+      }
+    },
+    {
+      "meant": "દૂર",
+      "heard": "દૂધ",
+      "meaning": {
+        "en-IN": "milk"
+      },
+      "prop": "milk",
+      "line": {
+        "text": "દૂધ? દૂધ સવારે મળે, અત્યારે રિક્ષા મળે!",
+        "meaning": {
+          "en-IN": "Milk? You get milk in the morning. Now you get an auto!"
+        }
+      }
+    },
+    {
+      "meant": "પતંગ",
+      "heard": "પલંગ",
+      "meaning": {
+        "en-IN": "bed"
+      },
+      "prop": "bed",
+      "line": {
+        "text": "પલંગ? મારી રિક્ષામાં પલંગ નહીં માય!",
+        "meaning": {
+          "en-IN": "A bed? A bed will not fit in my auto!"
+        }
+      }
+    },
+    {
+      "meant": "રસ્તો",
+      "heard": "સસ્તો",
+      "meaning": {
+        "en-IN": "cheap"
+      },
+      "prop": "coin",
+      "line": {
+        "text": "સસ્તો? હું તો આખા શહેરમાં સૌથી સસ્તો છું!",
+        "meaning": {
+          "en-IN": "Cheap? I am the cheapest in the whole city!"
+        }
+      }
+    },
+    {
+      "meant": "ડાબી",
+      "heard": "ડબી",
+      "meaning": {
+        "en-IN": "small box"
+      },
+      "prop": "box",
+      "line": {
+        "text": "ડબી? ડબીમાં શું છે, નાસ્તો?",
+        "meaning": {
+          "en-IN": "A box? What is in the box, snacks?"
+        }
+      }
+    },
+    {
+      "meant": "વાર",
+      "heard": "વાળ",
+      "meaning": {
+        "en-IN": "hair"
+      },
+      "prop": "comb",
+      "line": {
+        "text": "વાળ? પહેલાં વાળ કપાવવા જવું છે?",
+        "meaning": {
+          "en-IN": "Hair? Do you want to get a haircut first?"
+        }
+      }
+    },
+    {
+      "meant": "તાપ",
+      "heard": "સાપ",
+      "meaning": {
+        "en-IN": "snake"
+      },
+      "prop": "snake",
+      "line": {
+        "text": "સાપ?! ક્યાં છે સાપ? મારી સીટ નીચે?",
+        "meaning": {
+          "en-IN": "A snake?! Where is the snake? Under my seat?"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Law Garden",
+    "Kalupur",
+    "લો ગાર્ડન",
+    "ભાઈ",
+    "રિક્ષા",
+    "પતંગ"
+  ]
+}

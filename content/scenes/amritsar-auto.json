@@ -1,0 +1,656 @@
+{
+  "id": "amritsar-auto",
+  "city": "amritsar",
+  "lang": "pa-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Hall Bazaar",
+      "place": "Outside the bus stand",
+      "goal": "Get to Hall Bazaar for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "jassi",
+    "name": "Jassi",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "anand_pa_conversation",
+      "pace": 1
+    },
+    "persona": "Jassi drives an auto in Amritsar, sings along with the radio and knows who makes the best kulcha. He is loud, generous and playful, and says ji to everybody. He is happy when somebody tries to speak Punjabi. He never laughs at a mistake: he answers what he heard, wide eyed, and then helps. He grumbles about the crowd and the sun, not about people."
+  },
+  "money": {
+    "outsider": 150,
+    "fair": 60,
+    "floor": 50
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Hall Bazaar"
+    },
+    "words": [
+      "ਬਾਜ਼ਾਰ",
+      "ਬਜ਼ਾਰ",
+      "Bazaar",
+      "Bazar"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਭਾਜੀ",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ਕੀ ਹਾਲ ਚਾਲ ਹੈ ਭਾਜੀ?",
+      "meaning": {
+        "en-IN": "How are things, brother?"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ਭਾਜੀ, ਅੱਜ ਬਹੁਤ ਗਰਮੀ ਹੈ",
+      "meaning": {
+        "en-IN": "Brother, it is very hot today"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ਮੇਰਾ ਪਿੰਡ ਬਹੁਤ ਦੂਰ ਹੈ, ਇਹ ਸ਼ਹਿਰ ਨਵਾਂ ਹੈ",
+      "meaning": {
+        "en-IN": "My village is very far, this city is new to me"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "nasal",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਜਾਣਾ ਹੈ",
+      "meaning": {
+        "en-IN": "I need to go to Hall Bazaar"
+      },
+      "trains": [
+        "retroflex",
+        "length"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ਭਾਜੀ, ਹਾਲ ਬਾਜ਼ਾਰ ਚੱਲੋਗੇ?",
+      "meaning": {
+        "en-IN": "Brother, will you go to Hall Bazaar?"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਦਾ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ?",
+      "meaning": {
+        "en-IN": "Do you know the way to Hall Bazaar, brother?"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਵਿੱਚ ਕੰਮ ਹੈ, ਜਲਦੀ ਚੱਲੋਗੇ?",
+      "meaning": {
+        "en-IN": "I have work in Hall Bazaar. Will you go quickly?"
+      },
+      "trains": [
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਜਾ ਕੇ ਲੱਸੀ ਪੀਣੀ ਹੈ ਭਾਜੀ",
+      "meaning": {
+        "en-IN": "I want to go to Hall Bazaar and drink lassi, brother"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} ਰੁਪਏ ਲੈ ਲਓ",
+      "meaning": {
+        "en-IN": "Take {offer} rupees"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ?",
+      "meaning": {
+        "en-IN": "Brother, will you go for {offer} rupees?"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ਮੇਰੀ ਗੱਲ ਸੁਣੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ",
+      "meaning": {
+        "en-IN": "Listen to me, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ਮੈਨੂੰ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ",
+      "meaning": {
+        "en-IN": "I know the way, brother, take {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ਪੱਕਾ ਦੱਸੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ?",
+      "meaning": {
+        "en-IN": "Tell me for sure, brother, will you go for {offer} rupees?"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ਠੀਕ ਹੈ, ਚੱਲੋ",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ਠੀਕ ਹੈ ਭਾਜੀ, ਪੱਕਾ, ਚੱਲੋ",
+      "meaning": {
+        "en-IN": "Okay brother, it is settled, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ਚੱਲੋ ਠੀਕ ਹੈ, ਮੈਨੂੰ ਬਹੁਤ ਕੰਮ ਹੈ",
+      "meaning": {
+        "en-IN": "Okay, let us go, I have a lot of work"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "ਨਹੀਂ ਭਾਜੀ, ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "ਨਹੀਂ ਭਾਜੀ, ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਲੱਸੀ ਵੀ ਆ ਜਾਵੇ",
+      "meaning": {
+        "en-IN": "No, brother, for that much I could get a lassi too"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "ਰਹਿਣ ਦਿਓ, ਹੋਰ ਆਟੋ ਦੇਖਦੇ ਹਾਂ",
+      "meaning": {
+        "en-IN": "Leave it, we will look for another auto"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "ਰਹਿਣ ਦਿਓ ਭਾਜੀ, ਅੱਜ ਪੈਦਲ ਹੀ ਜਾਵਾਂਗੇ",
+      "meaning": {
+        "en-IN": "Leave it, brother, today we will walk"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਆਓ ਆਓ! ਸ਼ਹਿਰ ਵਿੱਚ ਨਵੇਂ ਹੋ?",
+        "meaning": {
+          "en-IN": "Hello ji, come, come! Are you new in the city?"
+        }
+      },
+      {
+        "text": "ਆਓ ਜੀ! ਧੁੱਪ ਵਿੱਚ ਨਾ ਖੜ੍ਹੋ, ਆਟੋ ਵਿੱਚ ਬੈਠੋ",
+        "meaning": {
+          "en-IN": "Come ji! Do not stand in the sun, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "ਕਿੱਥੇ ਜਾਣਾ ਹੈ ਜੀ?",
+        "meaning": {
+          "en-IN": "Where do you need to go ji?"
+        }
+      },
+      {
+        "text": "ਦੱਸੋ ਜੀ, ਅੱਜ ਸਵਾਰੀ ਕਿੱਥੇ ਦੀ ਹੈ?",
+        "meaning": {
+          "en-IN": "Tell me ji, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "ਉਸ ਪਾਸੇ ਮੈਂ ਨਹੀਂ ਜਾਂਦਾ। ਕਿੱਥੇ ਜਾਣਾ ਹੈ, ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "ਉੱਥੇ? ਹਾਲ ਬਾਜ਼ਾਰ ਕਹੋ ਤਾਂ ਹੁਣੇ ਚੱਲਦੇ ਹਾਂ",
+        "meaning": {
+          "en-IN": "There? Say Hall Bazaar and we go right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "ਹਾਲ ਬਾਜ਼ਾਰ? ਭੀੜ ਦੇਖੋ ਜੀ। {price} ਰੁਪਏ ਲੱਗਣਗੇ",
+        "meaning": {
+          "en-IN": "Hall Bazaar? Look at the crowd ji. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਹੀ ਜਾਣਾ ਹੈ? {price} ਰੁਪਏ ਦੇ ਦਿਓ, ਚੱਲੋ",
+        "meaning": {
+          "en-IN": "Just Hall Bazaar? Give {price} rupees, let us go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "ਤੁਸੀਂ ਸੋਹਣੀ ਪੰਜਾਬੀ ਬੋਲਦੇ ਹੋ, ਚਲੋ {price} ਰੁਪਏ",
+        "meaning": {
+          "en-IN": "You speak lovely Punjabi. Fine, {price} rupees"
+        }
+      },
+      {
+        "text": "ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ {price} ਰੁਪਏ",
+        "meaning": {
+          "en-IN": "All right ji, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} ਰੁਪਏ ਤੋਂ ਘੱਟ ਨਹੀਂ ਜੀ, ਮੇਰੇ ਆਟੋ ਨੂੰ ਵੀ ਭੁੱਖ ਲੱਗਦੀ ਹੈ",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees ji. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "ਨਹੀਂ ਜੀ, {price} ਰੁਪਏ। ਇਹ ਆਖ਼ਰੀ ਗੱਲ ਹੈ",
+        "meaning": {
+          "en-IN": "No ji, {price} rupees. That is my last word"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਕੁਲਚਾ ਵੀ ਨਹੀਂ ਆਉਂਦਾ! {price} ਰੁਪਏ",
+        "meaning": {
+          "en-IN": "That does not even buy a kulcha! {price} rupees"
+        }
+      },
+      {
+        "text": "ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਸਿਰਫ਼ ਹਾਰਨ ਵੱਜੇਗਾ! {price} ਰੁਪਏ",
+        "meaning": {
+          "en-IN": "For that, only the horn will work! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "ਓ ਰੁਕੋ ਰੁਕੋ ਜੀ! {price} ਰੁਪਏ ਵਿੱਚ ਆ ਜਾਓ",
+        "meaning": {
+          "en-IN": "Oh wait, wait ji! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "ਗੁੱਸਾ ਕਿਉਂ ਕਰਦੇ ਹੋ? ਆਓ, {price} ਰੁਪਏ ਬਹੁਤ ਨੇ",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ਠੀਕ ਹੈ ਜੀ, {price} ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ",
+        "meaning": {
+          "en-IN": "Okay ji, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "ਚਲੋ ਜੀ, {price} ਰੁਪਏ। ਬੈਗ ਅੰਦਰ ਰੱਖ ਲਓ",
+        "meaning": {
+          "en-IN": "Done ji, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "ਕੀ ਕਿਹਾ ਜੀ? ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ",
+        "meaning": {
+          "en-IN": "What did you say ji? Say it once more"
+        }
+      },
+      {
+        "text": "ਹਾਰਨ ਦੇ ਰੌਲੇ ਵਿੱਚ ਸੁਣਿਆ ਨਹੀਂ, ਫਿਰ ਬੋਲੋ",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ਇਹ ਗੱਲਾਂ ਰਾਹ ਵਿੱਚ ਕਰਾਂਗੇ। ਹੁਣ ਚੱਲੀਏ?",
+        "meaning": {
+          "en-IN": "We will talk about this on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "ਕਹਾਣੀ ਬਾਅਦ ਵਿੱਚ, ਪਹਿਲਾਂ ਸਵਾਰੀ ਦੀ ਗੱਲ ਕਰੀਏ",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "ਨਹੀਂ ਹੋਣਾ ਜੀ, ਮੈਂ ਚੱਲਿਆ। ਖ਼ਿਆਲ ਰੱਖਣਾ",
+        "meaning": {
+          "en-IN": "It will not work ji, I am off. Take care"
+        }
+      },
+      {
+        "text": "ਅੱਜ ਰਹਿਣ ਦਿਓ ਜੀ, ਮੈਨੂੰ ਹੋਰ ਸਵਾਰੀ ਮਿਲ ਗਈ",
+        "meaning": {
+          "en-IN": "Let it be today ji, I have found another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ਠੀਕ ਹੈ, ਜਿਵੇਂ ਤੁਹਾਡੀ ਮਰਜ਼ੀ। ਧਿਆਨ ਨਾਲ ਜਾਣਾ",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "ਚੰਗਾ ਜੀ, ਫਿਰ ਮਿਲਾਂਗੇ",
+        "meaning": {
+          "en-IN": "Okay ji, see you again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "ਗੱਲ",
+      "heard": "ਗਲ",
+      "meaning": {
+        "en-IN": "throat"
+      },
+      "prop": "scarf",
+      "line": {
+        "text": "ਗਲ? ਗਲ ਖਰਾਬ ਹੈ? ਗਰਮ ਦੁੱਧ ਪੀਓ ਜੀ!",
+        "meaning": {
+          "en-IN": "Throat? Is your throat sore? Drink hot milk ji!"
+        }
+      }
+    },
+    {
+      "meant": "ਲੱਸੀ",
+      "heard": "ਰੱਸੀ",
+      "meaning": {
+        "en-IN": "rope"
+      },
+      "prop": "rope",
+      "line": {
+        "text": "ਰੱਸੀ? ਰੱਸੀ ਨਾਲ ਕੀ ਬੰਨ੍ਹਣਾ ਹੈ ਜੀ?",
+        "meaning": {
+          "en-IN": "A rope? What do you want to tie with a rope ji?"
+        }
+      }
+    },
+    {
+      "meant": "ਅੱਜ",
+      "heard": "ਅੱਗ",
+      "meaning": {
+        "en-IN": "fire"
+      },
+      "prop": "fire",
+      "line": {
+        "text": "ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ?",
+        "meaning": {
+          "en-IN": "Fire?! Where is the fire?"
+        }
+      }
+    },
+    {
+      "meant": "ਪਿੰਡ",
+      "heard": "ਪੰਡ",
+      "meaning": {
+        "en-IN": "big bundle"
+      },
+      "prop": "sack",
+      "line": {
+        "text": "ਪੰਡ? ਇੰਨੀ ਵੱਡੀ ਪੰਡ ਆਟੋ ਵਿੱਚ ਕਿੱਥੇ ਰੱਖੀਏ?",
+        "meaning": {
+          "en-IN": "A bundle? Where do we put such a big bundle in the auto?"
+        }
+      }
+    },
+    {
+      "meant": "ਰਾਹ",
+      "heard": "ਚਾਹ",
+      "meaning": {
+        "en-IN": "tea"
+      },
+      "prop": "tea",
+      "line": {
+        "text": "ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ!",
+        "meaning": {
+          "en-IN": "Tea? Come, let us drink tea first!"
+        }
+      }
+    },
+    {
+      "meant": "ਕੰਮ",
+      "heard": "ਕੰਨ",
+      "meaning": {
+        "en-IN": "ear"
+      },
+      "prop": "ear",
+      "line": {
+        "text": "ਕੰਨ? ਮੇਰੇ ਕੰਨ ਠੀਕ ਨੇ ਜੀ, ਤੁਸੀਂ ਬੋਲੋ!",
+        "meaning": {
+          "en-IN": "Ear? My ears are fine ji, you talk!"
+        }
+      }
+    },
+    {
+      "meant": "ਪੱਕਾ",
+      "heard": "ਪੱਖਾ",
+      "meaning": {
+        "en-IN": "fan"
+      },
+      "prop": "fan",
+      "line": {
+        "text": "ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ!",
+        "meaning": {
+          "en-IN": "A fan? There is no fan in the auto, the breeze is free!"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Hall Bazaar",
+    "ਹਾਲ ਬਾਜ਼ਾਰ",
+    "ਭਾਜੀ",
+    "ਲੱਸੀ",
+    "ਰਾਹ",
+    "ਪੱਕਾ"
+  ]
+}

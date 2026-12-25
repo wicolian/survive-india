@@ -1,0 +1,61 @@
+# word a | word b | meaning a ~ words that also count | meaning b | line with a | line with b
+କଳା|କଲା|black, art|did ~done made|କଳା ଗାଡ଼ିଟା କାହାର|ସେ ବହୁତ କାମ କଲା
+ଗଳା|ଗଲା|throat ~neck|went ~gone|ମୋ ଗଳା ବିନ୍ଧୁଛି|ବସ ଚାଲି ଗଲା
+ଖୋଲ|ଖୋଳ|open|cover, case ~shell dig sheath|କବାଟ ଖୋଲ|ତକିଆର ଖୋଳ ବଦଳାଅ
+ବଳ|ବଲ|strength ~power force|ball|ତା ଦେହରେ ବହୁତ ବଳ|ପିଲାଟି ବଲ ଖେଳୁଛି
+ମୂଳ|ମୂଲ|root ~origin base|price, wage ~value labour|ଗଛର ମୂଳ ଗଭୀର|ଏହାର ମୂଲ କେତେ
+ବେଳ|ବେଲ|time|wood apple ~bael bell|ଖାଇବା ବେଳ ହେଲା|ଗଛରେ ବେଲ ପାଚିଛି
+ପଳା|ପଲା|run away ~flee escape|ladle, coral ~spoon|ବର୍ଷା ଆସୁଛି ଏଠୁ ପଳା|ପଲା ରଙ୍ଗ ଲାଲ
+ହଳ|ହଲ|plough, pair ~plow|hall|ଚାଷୀ ହଳ କରୁଛି|ସିନେମା ହଲ କେଉଁଠି
+ଡାଳ|ଢାଳ|branch|shield, pour ~slope|ଗଛର ଡାଳ ଭାଙ୍ଗିଗଲା|ଯୋଦ୍ଧା ହାତରେ ଢାଳ ଧରିଛି
+ଥାଳି|ତାଳି|plate ~platter|clap ~applause patch|ଗୋଟେ ଥାଳି ଦିଅ|ସମସ୍ତେ ତାଳି ମାରିଲେ
+ମଣ|ମନ|a measure of weight ~maund weight|mind, heart|ଏକ ମଣ ଧାନ ଦିଅ|ମୋ ମନ ଭଲ ନାହିଁ
+ଧାନ|ଦାନ|paddy ~rice|donation ~gift charity|କ୍ଷେତରେ ଧାନ ପାଚିଛି|ସେ ଟଙ୍କା ଦାନ କଲେ
+ଧନ|ଧାନ|wealth ~money treasure|paddy ~rice|ତାଙ୍କ ପାଖରେ ବହୁତ ଧନ ଅଛି|ଗାଁରେ ଧାନ କଟା ଚାଲିଛି
+ପଡ଼|ପଢ଼|fall|read ~study|ଖସି ନ ପଡ଼|ବହିଟା ପଢ଼
+ଖରା|କରା|sunlight, heat of the sun ~sun sunshine sunny|done ~to do made|ଆଜି ବହୁତ ଖରା|ଏ କାମ କରା ହୋଇଛି
+ଖାଲି|କାଲି|empty ~only|yesterday or tomorrow, ink ~yesterday tomorrow|ଅଟୋ ଖାଲି ଅଛି|ମୁଁ କାଲି ଆସିବି
+କାନ|ଗାନ|ear|song ~singing|ମୋ କାନ ବିନ୍ଧୁଛି|ସେ ସୁନ୍ଦର ଗାନ କରେ
+ଚାଲ|ଛାଲ|walk, let us go ~go roof|skin, bark ~peel|ଚାଲ ବଜାର ଯିବା|ଗଛର ଛାଲ ଶୁଖିଗଲା
+ତିନି|ଚିନି|three|sugar|ତିନି ଜଣ ଯିବୁ|ଚା ରେ ଚିନି କମ ଦିଅ
+ହାତ|ହାଟ|hand ~arm|village market ~market|ମୋ ହାତ ଧର|ଆଜି ଗାଁରେ ହାଟ ବସିଛି
+ବାଟ|ବାଡ଼|way ~path road|fence ~hedge|ଏ ବାଟ କେଉଁଠିକୁ ଯାଏ|ବଗିଚାରେ ବାଡ଼ ଦିଅ
+ବାଟ|ବାତ|way ~path road|rheumatism, wind ~arthritis gout|ମୋତେ ବାଟ ଦେଖାଅ|ଜେଜେଙ୍କୁ ବାତ ହୋଇଛି
+ପତର|ପଥର|leaf|stone ~rock|ଗଛରୁ ପତର ଝଡ଼ୁଛି|ରାସ୍ତାରେ ବଡ଼ ପଥର ଅଛି
+ପିଠି|ପିଠା|back of the body ~back|rice cake ~cake pitha|ମୋ ପିଠି ବିନ୍ଧୁଛି|ଗୋଟେ ପିଠା ଖାଅ
+ମାଛ|ମାଛି|fish|fly ~housefly|ଏ ମାଛ ତାଜା କି|ଚା ରେ ମାଛି ପଡ଼ିଲା
+ମାଛ|ମାସ|fish|month|ବଜାରରୁ ମାଛ ଆଣ|ଏହି ମାସ ବହୁତ ଗରମ
+ଭାର|ବାର|load, weight ~burden|day of the week, twelve ~day times|ଏ ବ୍ୟାଗର ଭାର ବେଶି|ଆଜି କି ବାର
+ନାକ|ନାଗ|nose|cobra ~snake|ମୋ ନାକ ବନ୍ଦ|ବାଡ଼ିରେ ନାଗ ସାପ ଅଛି
+ଗରମ|ଗହମ|hot ~heat|wheat|ଚା ବହୁତ ଗରମ|ଏକ କିଲୋ ଗହମ ଦିଅ
+ରାତି|ରୀତି|night|custom ~tradition style|ରାତି ହୋଇଗଲା|ଏହା ଆମ ଗାଁର ରୀତି
+ଘିଅ|ଝିଅ|ghee ~butter|girl, daughter|ଭାତରେ ଘିଅ ଦିଅ|ମୋ ଝିଅ ସ୍କୁଲ ଯାଏ
+ଛଅ|ନଅ|six|nine|ଛଅ ଟା ବେଳେ ଆସ|ନଅ ଟା ବାଜିଲା
+ବସ|ବାସ|sit, bus|smell, dwelling ~fragrance residence stay|ଏଠି ଟିକେ ବସ|ଫୁଲର ବାସ ଭଲ
+ଡର|ଦର|fear ~afraid|price, rate|ମୋତେ କୁକୁରକୁ ଡର ଲାଗେ|ପରିବା ଦର ବଢ଼ିଗଲା
+ଡାକ|ଢାକ|call, mail|cover, drum|ତାକୁ ଟିକେ ଡାକ|ଖାଇବାକୁ ଢାକ
+ଡାକ|ନାକ|call, mail|nose|ଡ୍ରାଇଭରକୁ ଡାକ|ଥଣ୍ଡାରେ ନାକ ଲାଲ
+ଚାରି|ଚୋରି|four|theft ~stealing|ଚାରି ଜଣ ଅଛୁ|ମୋ ବ୍ୟାଗ ଚୋରି ହୋଇଗଲା
+ଗୋରୁ|ଗୁରୁ|cattle ~cow|teacher ~guru|ରାସ୍ତାରେ ଗୋରୁ ବସିଛି|ସେ ମୋ ଗୀତର ଗୁରୁ
+ପାନ|ପାଦ|betel leaf ~paan|foot|ଗୋଟେ ମିଠା ପାନ ଦିଅ|ମୋ ପାଦ ବିନ୍ଧୁଛି
+ବଡ଼|ବଡ଼ି|big ~large elder|dried lentil dumpling ~badi dumpling pill|ଏ ଘର ବହୁତ ବଡ଼|ଭାତ ସହ ବଡ଼ି ଭଜା ଦିଅ
+ବଡ଼|ବର|big ~large elder|bridegroom ~groom|ମୋ ବ୍ୟାଗ ବଡ଼|ବାହା ଘରେ ବର ଆସିଲା
+ଭାତ|ହାତ|cooked rice ~rice|hand ~arm|ମୁଁ ଭାତ ଖାଇବି|ହାତ ଧୋଇ ଦିଅ
+ଦହି|ବହି|curd ~yogurt|book|ଭାତରେ ଦହି ମିଶାଅ|ଏ ବହି କେତେ ଟଙ୍କା
+ଲୁଣ|ଗୁଣ|salt|quality, virtue ~trait property|ତରକାରୀରେ ଲୁଣ କମ|ତାଙ୍କର ବହୁତ ଭଲ ଗୁଣ ଅଛି
+ଗାଈ|ଭାଇ|cow|brother|ଗାଈ କ୍ଷୀର ଦିଏ|ଭାଇ ଟିକେ ଶୁଣ
+ବାଘ|ମାଘ|tiger|the month of Magh ~month magha january|ଚିଡ଼ିଆଖାନାରେ ବାଘ ଅଛି|ମାଘ ମାସରେ ବହୁତ ଶୀତ
+କାଠ|କାଚ|wood|glass|ଏ ଟେବୁଲ କାଠ ତିଆରି|କାଚ ଭାଙ୍ଗିଗଲା
+କାଠ|ପାଠ|wood|lesson, study ~reading education|ଚୁଲି ପାଇଁ କାଠ ଆଣ|ପିଲାମାନେ ପାଠ ପଢ଼ୁଛନ୍ତି
+କାମ|ନାମ|work ~job|name|ମୋର ବହୁତ କାମ ଅଛି|ତୁମର ନାମ କଣ
+ଆଖି|ଆଖୁ|eye|sugarcane|ମୋ ଆଖି ପୋଡ଼ୁଛି|ଗୋଟେ ଆଖୁ ରସ ଦିଅ
+ଭୋକ|ଲୋକ|hunger ~hungry|people ~person|ମୋତେ ଭୋକ ଲାଗୁଛି|ଏଠି ବହୁତ ଲୋକ
+ଶୀତ|ଗୀତ|cold ~winter|song|ଆଜି ବହୁତ ଶୀତ|ଗୋଟେ ଗୀତ ଗାଅ
+ଛାତ|ହାତ|roof ~ceiling|hand ~arm|ଛାତ ଉପରେ ବିଲେଇ ଅଛି|ତା ହାତ ଥଣ୍ଡା
+ଛାଇ|ଭାଇ|shade, shadow|brother|ଗଛ ତଳେ ଛାଇ ଅଛି|ମୋ ଭାଇ ପୁରୀରେ ରହେ
+ସାତ|ସାପ|seven|snake|ସାତ ଟା ବାଜିଲା|ଘାସରେ ସାପ ଅଛି
+ପର|ପଡ଼|other, stranger, wing ~feather after|fall|ସେ ଆମର ପର ନୁହେଁ|ପାଣିରେ ନ ପଡ଼
+ତେଲ|ବେଲ|oil|wood apple ~bael bell|କଡ଼େଇରେ ତେଲ ଦିଅ|ବେଲ ପଣା ପିଅ
+ସରୁ|ସାରୁ|thin, narrow ~slim fine|taro ~colocasia yam arum|ଏ ଗଳି ବହୁତ ସରୁ|ବଜାରରୁ ସାରୁ ଆଣ
+ମଶା|ପଶା|mosquito|dice game ~dice|ରାତିରେ ମଶା କାମୁଡ଼େ|ବୁଢ଼ାମାନେ ପଶା ଖେଳନ୍ତି
+କଳ|କାଳ|machine, tap ~factory mill|time, era ~age period|କଳ ରୁ ପାଣି ଆସୁନି|ସେ କାଳ ଆଉ ନାହିଁ

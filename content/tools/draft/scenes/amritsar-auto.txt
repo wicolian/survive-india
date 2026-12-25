@@ -1,0 +1,70 @@
+lang: pa-IN
+title: The auto to Hall Bazaar
+place: Outside the bus stand
+goal: Get to Hall Bazaar for a fair fare.
+npc: Jassi
+role: auto driver
+speaker: anand_pa_conversation
+persona: Jassi drives an auto in Amritsar, sings along with the radio and knows who makes the best kulcha. He is loud, generous and playful, and says ji to everybody. He is happy when somebody tries to speak Punjabi. He never laughs at a mistake: he answers what he heard, wide eyed, and then helps. He grumbles about the crowd and the sun, not about people.
+# About 2.5 km. An estimate, not a price from an app.
+money: 150 60 50
+want: Hall Bazaar
+words: ਬਾਜ਼ਾਰ, ਬਜ਼ਾਰ, Bazaar, Bazar
+keyterms: Hall Bazaar, ਹਾਲ ਬਾਜ਼ਾਰ, ਭਾਜੀ, ਲੱਸੀ, ਰਾਹ, ਪੱਕਾ
+
+greet-1 1 | ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਭਾਜੀ | Hello, brother
+greet-2 2 | ਕੀ ਹਾਲ ਚਾਲ ਹੈ ਭਾਜੀ? | How are things, brother?
+greet-3 2 | ਭਾਜੀ, ਅੱਜ ਬਹੁਤ ਗਰਮੀ ਹੈ | Brother, it is very hot today
+greet-4 3 | ਮੇਰਾ ਪਿੰਡ ਬਹੁਤ ਦੂਰ ਹੈ, ਇਹ ਸ਼ਹਿਰ ਨਵਾਂ ਹੈ | My village is very far, this city is new to me
+want-1 1 | ਹਾਲ ਬਾਜ਼ਾਰ ਜਾਣਾ ਹੈ | I need to go to Hall Bazaar
+want-2 2 | ਭਾਜੀ, ਹਾਲ ਬਾਜ਼ਾਰ ਚੱਲੋਗੇ? | Brother, will you go to Hall Bazaar?
+want-3 2 | ਹਾਲ ਬਾਜ਼ਾਰ ਦਾ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ? | Do you know the way to Hall Bazaar, brother?
+want-4 3 | ਹਾਲ ਬਾਜ਼ਾਰ ਵਿੱਚ ਕੰਮ ਹੈ, ਜਲਦੀ ਚੱਲੋਗੇ? | I have work in Hall Bazaar. Will you go quickly?
+want-5 3 | ਹਾਲ ਬਾਜ਼ਾਰ ਜਾ ਕੇ ਲੱਸੀ ਪੀਣੀ ਹੈ ਭਾਜੀ | I want to go to Hall Bazaar and drink lassi, brother
+offer-1 1 | {offer} ਰੁਪਏ ਲੈ ਲਓ | Take {offer} rupees
+offer-2 2 | ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ? | Brother, will you go for {offer} rupees?
+offer-3 2 | ਮੇਰੀ ਗੱਲ ਸੁਣੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ | Listen to me, brother, take {offer} rupees
+offer-4 3 | ਮੈਨੂੰ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ | I know the way, brother, take {offer} rupees
+offer-5 3 | ਪੱਕਾ ਦੱਸੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ? | Tell me for sure, brother, will you go for {offer} rupees?
+yes-1 1 | ਠੀਕ ਹੈ, ਚੱਲੋ | Okay, let us go
+yes-2 2 | ਠੀਕ ਹੈ ਭਾਜੀ, ਪੱਕਾ, ਚੱਲੋ | Okay brother, it is settled, let us go
+yes-3 3 | ਚੱਲੋ ਠੀਕ ਹੈ, ਮੈਨੂੰ ਬਹੁਤ ਕੰਮ ਹੈ | Okay, let us go, I have a lot of work
+no-1 1 | ਨਹੀਂ ਭਾਜੀ, ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ | No, brother, that is too much
+no-2 3 | ਨਹੀਂ ਭਾਜੀ, ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਲੱਸੀ ਵੀ ਆ ਜਾਵੇ | No, brother, for that much I could get a lassi too
+leave-1 1 | ਰਹਿਣ ਦਿਓ, ਹੋਰ ਆਟੋ ਦੇਖਦੇ ਹਾਂ | Leave it, we will look for another auto
+leave-2 3 | ਰਹਿਣ ਦਿਓ ਭਾਜੀ, ਅੱਜ ਪੈਦਲ ਹੀ ਜਾਵਾਂਗੇ | Leave it, brother, today we will walk
+
+greet | ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਆਓ ਆਓ! ਸ਼ਹਿਰ ਵਿੱਚ ਨਵੇਂ ਹੋ? | Hello ji, come, come! Are you new in the city?
+greet | ਆਓ ਜੀ! ਧੁੱਪ ਵਿੱਚ ਨਾ ਖੜ੍ਹੋ, ਆਟੋ ਵਿੱਚ ਬੈਠੋ | Come ji! Do not stand in the sun, sit in the auto
+ask_want | ਕਿੱਥੇ ਜਾਣਾ ਹੈ ਜੀ? | Where do you need to go ji?
+ask_want | ਦੱਸੋ ਜੀ, ਅੱਜ ਸਵਾਰੀ ਕਿੱਥੇ ਦੀ ਹੈ? | Tell me ji, where is the ride today?
+wrong_want | ਉਸ ਪਾਸੇ ਮੈਂ ਨਹੀਂ ਜਾਂਦਾ। ਕਿੱਥੇ ਜਾਣਾ ਹੈ, ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ | I do not go that way. Tell me once more where to
+wrong_want | ਉੱਥੇ? ਹਾਲ ਬਾਜ਼ਾਰ ਕਹੋ ਤਾਂ ਹੁਣੇ ਚੱਲਦੇ ਹਾਂ | There? Say Hall Bazaar and we go right now
+quote | ਹਾਲ ਬਾਜ਼ਾਰ? ਭੀੜ ਦੇਖੋ ਜੀ। {price} ਰੁਪਏ ਲੱਗਣਗੇ | Hall Bazaar? Look at the crowd ji. It will be {price} rupees
+quote | ਹਾਲ ਬਾਜ਼ਾਰ ਹੀ ਜਾਣਾ ਹੈ? {price} ਰੁਪਏ ਦੇ ਦਿਓ, ਚੱਲੋ | Just Hall Bazaar? Give {price} rupees, let us go
+counter | ਤੁਸੀਂ ਸੋਹਣੀ ਪੰਜਾਬੀ ਬੋਲਦੇ ਹੋ, ਚਲੋ {price} ਰੁਪਏ | You speak lovely Punjabi. Fine, {price} rupees
+counter | ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ {price} ਰੁਪਏ | All right ji, for you, {price} rupees
+hold | {price} ਰੁਪਏ ਤੋਂ ਘੱਟ ਨਹੀਂ ਜੀ, ਮੇਰੇ ਆਟੋ ਨੂੰ ਵੀ ਭੁੱਖ ਲੱਗਦੀ ਹੈ | Not less than {price} rupees ji. My auto gets hungry too
+hold | ਨਹੀਂ ਜੀ, {price} ਰੁਪਏ। ਇਹ ਆਖ਼ਰੀ ਗੱਲ ਹੈ | No ji, {price} rupees. That is my last word
+too_low | ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਕੁਲਚਾ ਵੀ ਨਹੀਂ ਆਉਂਦਾ! {price} ਰੁਪਏ | That does not even buy a kulcha! {price} rupees
+too_low | ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਸਿਰਫ਼ ਹਾਰਨ ਵੱਜੇਗਾ! {price} ਰੁਪਏ | For that, only the horn will work! {price} rupees
+call_back | ਓ ਰੁਕੋ ਰੁਕੋ ਜੀ! {price} ਰੁਪਏ ਵਿੱਚ ਆ ਜਾਓ | Oh wait, wait ji! Come for {price} rupees
+call_back | ਗੁੱਸਾ ਕਿਉਂ ਕਰਦੇ ਹੋ? ਆਓ, {price} ਰੁਪਏ ਬਹੁਤ ਨੇ | Why be angry? Come, {price} rupees is enough
+agree | ਠੀਕ ਹੈ ਜੀ, {price} ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ | Okay ji, {price} rupees. Sit down, let us go
+agree | ਚਲੋ ਜੀ, {price} ਰੁਪਏ। ਬੈਗ ਅੰਦਰ ਰੱਖ ਲਓ | Done ji, {price} rupees. Put your bag inside
+unclear | ਕੀ ਕਿਹਾ ਜੀ? ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ | What did you say ji? Say it once more
+unclear | ਹਾਰਨ ਦੇ ਰੌਲੇ ਵਿੱਚ ਸੁਣਿਆ ਨਹੀਂ, ਫਿਰ ਬੋਲੋ | I could not hear over the horns, say it again
+nudge | ਇਹ ਗੱਲਾਂ ਰਾਹ ਵਿੱਚ ਕਰਾਂਗੇ। ਹੁਣ ਚੱਲੀਏ? | We will talk about this on the way. Shall we go now?
+nudge | ਕਹਾਣੀ ਬਾਅਦ ਵਿੱਚ, ਪਹਿਲਾਂ ਸਵਾਰੀ ਦੀ ਗੱਲ ਕਰੀਏ | The story later, first let us talk about the ride
+npc_leaves | ਨਹੀਂ ਹੋਣਾ ਜੀ, ਮੈਂ ਚੱਲਿਆ। ਖ਼ਿਆਲ ਰੱਖਣਾ | It will not work ji, I am off. Take care
+npc_leaves | ਅੱਜ ਰਹਿਣ ਦਿਓ ਜੀ, ਮੈਨੂੰ ਹੋਰ ਸਵਾਰੀ ਮਿਲ ਗਈ | Let it be today ji, I have found another ride
+bye | ਠੀਕ ਹੈ, ਜਿਵੇਂ ਤੁਹਾਡੀ ਮਰਜ਼ੀ। ਧਿਆਨ ਨਾਲ ਜਾਣਾ | Okay, as you like. Go safely
+bye | ਚੰਗਾ ਜੀ, ਫਿਰ ਮਿਲਾਂਗੇ | Okay ji, see you again
+
+trap | ਗੱਲ | ਗਲ | throat | scarf | ਗਲ? ਗਲ ਖਰਾਬ ਹੈ? ਗਰਮ ਦੁੱਧ ਪੀਓ ਜੀ! | Throat? Is your throat sore? Drink hot milk ji!
+trap | ਲੱਸੀ | ਰੱਸੀ | rope | rope | ਰੱਸੀ? ਰੱਸੀ ਨਾਲ ਕੀ ਬੰਨ੍ਹਣਾ ਹੈ ਜੀ? | A rope? What do you want to tie with a rope ji?
+trap | ਅੱਜ | ਅੱਗ | fire | fire | ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ? | Fire?! Where is the fire?
+trap | ਪਿੰਡ | ਪੰਡ | big bundle | sack | ਪੰਡ? ਇੰਨੀ ਵੱਡੀ ਪੰਡ ਆਟੋ ਵਿੱਚ ਕਿੱਥੇ ਰੱਖੀਏ? | A bundle? Where do we put such a big bundle in the auto?
+trap | ਰਾਹ | ਚਾਹ | tea | tea | ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ! | Tea? Come, let us drink tea first!
+trap | ਕੰਮ | ਕੰਨ | ear | ear | ਕੰਨ? ਮੇਰੇ ਕੰਨ ਠੀਕ ਨੇ ਜੀ, ਤੁਸੀਂ ਬੋਲੋ! | Ear? My ears are fine ji, you talk!
+trap | ਪੱਕਾ | ਪੱਖਾ | fan | fan | ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ! | A fan? There is no fan in the auto, the breeze is free!
