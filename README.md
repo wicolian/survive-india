@@ -119,13 +119,18 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 ## What is live today
 
-| Part | State on 25 Dec |
+"Staging site" is https://survive-india-next.kelashik.workers.dev, with real Sarvam. The production link gets the same build before the hackathon ends.
+
+| Part | State on 26 Dec |
 |---|---|
-| The game, 12 scenes in 10 languages, the 3D street | On the staging site |
+| The game, 12 scenes in 10 languages, the 3D street | On the staging site. Every scene moves in every state, in 3D and on the drawn street for phones without WebGL 2 |
+| How you say it: a rude "you" makes the driver get out and tell you off, "sorry" calms him, a kind word gets a better first price, and the end card teaches the polite word | On the staging site. The word lists are in [`content/tone`](content/tone): two named sources for each word, mild words only, no native speaker has checked them |
+| Strict only where proven: Kannada is strict, the other nine ask for the word once more first | On the staging site |
 | "Try the ear" and `POST /v1/ear` | On the staging site |
+| The 12 languages that Sarvam hears and does not speak: `GET` and `POST /v1/phrases` | The server part is on the staging site: one clip of a real person in each of the 12 got an answer (26 Dec, `96c8c62`). The screen is in work |
 | The recorded ride, plain Saaras next to the strict ear | On the staging site |
 | Passkey sign-in, saved progress, developer keys | The server part is on the staging site. The pages are in work. Not tried on real phones |
-| Landlord call, "Read the street" in parts, "How do I say this" | The routes answer on the staging site with real Sarvam. Not in the app yet |
+| Landlord call, "Read the street" in parts, "How do I say this" | The routes answer on the staging site with real Sarvam |
 
 ## Languages: what works where
 
@@ -134,7 +139,7 @@ Sarvam can hear 22 Indian languages (Saaras v4). It has a voice and a chat model
 | Group | Languages | State on 25 Dec |
 |---|---|---|
 | The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. All ten have a first test on real people (table below) |
-| The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Not in the product yet. In work: the ear only, phrase by phrase, and **nobody is blamed**: the app shows what Sarvam heard, word by word, next to how well Sarvam hears that language. No driver and no voice. We do not put another company's voice in the product, and a Hindi voice that reads Nepali would teach the wrong sounds |
+| The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | The ear only, phrase by phrase, and **nobody is blamed**: you see what Sarvam heard, word by word, next to how well Sarvam hears that language. The server part is on the staging site; the screen is in work. No driver and no voice. We do not put another company's voice in the product, and a Hindi voice that reads Nepali would teach the wrong sounds |
 
 **What Saaras v4 does with the 12, measured.** We sent 205 short clips of real people to Saaras v4. Every clip got text, and the middle call took 0.25 seconds. The word error on 10 clips for each language runs from 3% (Urdu) to 53% (Dogri): under 20% for Urdu, Assamese and Konkani; 21% to 26% for Nepali, Sanskrit, Sindhi, Santali and Bodo; 37% to 53% for Kashmiri, Maithili, Manipuri and Dogri. These clips are from a set that Sarvam made, which can make the numbers look better; where a second set from other makers exists, the error is higher (Urdu 11%, Assamese 17%, Nepali 34%, Sanskrit 36%, Maithili 46%). The docs do not say which script comes back, so we measured it: Sindhi comes in Devanagari, Manipuri in Meetei Mayek, Santali in Ol Chiki, Urdu and Kashmiri in Arabic script. Ten clips do not show that a language works. Report, sets and licences: [`lab/languages/REPORT.md`](lab/languages/REPORT.md).
 
