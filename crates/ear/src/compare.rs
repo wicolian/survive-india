@@ -247,7 +247,9 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             } else if long != long_b {
                 // The last vowel of a word is often said short.
                 let last = i + 1 == a.len() && j + 1 == b.len();
-                if last && matches!(q, I | U) && !is_dravidian(lang) {
+                // And it is stretched when the speaker calls out or hesitates: "aNNaa!".
+                let stretched = long_b && a[..i].iter().any(|p| matches!(p.sound, Sound::V { .. }));
+                if last && (stretched || matches!(q, I | U) && !is_dravidian(lang)) {
                     cost += 0.1;
                 } else {
                     cost += 0.35;

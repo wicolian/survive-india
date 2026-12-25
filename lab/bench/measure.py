@@ -89,9 +89,9 @@ def summary(rows, lang=None):
     slips = [c for c in rows if c["slip"]]
     spoken = [c for c in slips if c["spoken"]]
     at = lambda c, k="report": c[k][c["word"]]["verdict"]
-    # Every word of a clean clip was said right.
-    right = [w for c in rows if not c["slip"] for w in c["report"]]
-    right_line = [w for c in rows if not c["slip"] for w in c["line_words"]]
+    # Every word was said right, except the planted one.
+    said_right = lambda k: [w for c in rows for i, w in enumerate(c[k]) if not (c["slip"] and i == c["word"])]
+    right, right_line = said_right("report"), said_right("line_words")
     share = lambda ws, v: rate(sum(w["verdict"] == v for w in ws), len(ws))
     out = dict(lang=lang, name=NAMES.get(lang)) if lang else {}
     out.update(

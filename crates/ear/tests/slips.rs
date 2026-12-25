@@ -138,3 +138,11 @@ fn an_unrelated_word_is_not_a_near_word() {
         assert!(!c.same() && !c.near(), "{a} and {b}: {c:?}");
     }
 }
+
+#[test]
+fn a_stretched_last_vowel_is_no_slip_but_a_stretched_first_one_is() {
+    assert!(compare("ಅಣ್ಣ", "ಅಣ್ಣಾ", Lang::Kn).same());
+    assert!(compare("ಬಾಳೆ", "ಬಾಳೇ", Lang::Kn).same());
+    let c = compare("ಹಲ್ಲು", "ಹಾಲ್ಲು", Lang::Kn);
+    assert!(c.near() && c.slip().unwrap().0 == SlipKind::Length, "{c:?}");
+}
