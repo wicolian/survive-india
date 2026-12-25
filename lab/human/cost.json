@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 7846,
-  "seconds": 16119.3,
-  "rupees": 164.05
+  "calls": 7850,
+  "seconds": 16123.5,
+  "rupees": 164.12
  },
  "bn-IN": {
   "calls": 358,
@@ -25,9 +25,9 @@
   "rupees": 2.59
  },
  "gu-IN": {
-  "calls": 297,
-  "seconds": 628.8,
-  "rupees": 6.4
+  "calls": 301,
+  "seconds": 632.9,
+  "rupees": 6.47
  },
  "gu-IN check": {
   "calls": 12,
@@ -40,9 +40,9 @@
   "rupees": 4.79
  },
  "gu-IN splice": {
-  "calls": 54,
-  "seconds": 155.0,
-  "rupees": 1.49
+  "calls": 58,
+  "seconds": 159.2,
+  "rupees": 1.56
  },
  "hi-IN": {
   "calls": 1032,

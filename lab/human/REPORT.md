@@ -14,8 +14,8 @@ The recordings are of real people. No native speaker has checked a recording, a 
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
 - **8 other languages, also not tuned on:** 58 of 1861 words = **3.1%**, and 50 of 320 lines = 15.6%.
-- **Planted slips in a real voice:** 145 splices in 7 languages. The ear caught 72: **50%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 56, so it hid **39%** of the slips. These are spliced clips, not learners.
-  26 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 119 it caught 72: **61%**.
+- **Planted slips in a real voice:** 157 splices in 8 languages. The ear caught 81: **52%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 60, so it hid **38%** of the slips. These are spliced clips, not learners.
+  26 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 131 it caught 81: **62%**.
 
 ## Caught and false alarms together (ear `7819df9`)
 
@@ -26,10 +26,11 @@ The recordings are of real people. No native speaker has checked a recording, a 
 | Telugu | **60%** (12 of 20) | 12 of 18 | 15% (3) | **2.1%** (4 of 195) | 0.5 to 4.2 | 10.0% (4 of 40) | 7.7% | yes |
 | Malayalam | **57%** (12 of 21) | 12 of 21 | 33% (7) | **2.7%** (6 of 224) | 0.5 to 5.3 | 12.5% (5 of 40) | 5.4% | yes |
 | Marathi | **53%** (9 of 17) | 9 of 16 | 29% (5) | **4.5%** (11 of 244) | 1.3 to 8.6 | 17.5% (7 of 40) | 6.1% | yes |
+| Gujarati | **75%** (9 of 12) | 9 of 12 | 33% (4) | **3.2%** (8 of 251) | 0.8 to 5.9 | 15.0% (6 of 40) | 4.0% | yes |
 | Bengali | **50%** (10 of 20) | 10 of 20 | 35% (7) | **1.3%** (3 of 228) | 0.0 to 2.8 | 7.5% (3 of 40) | 9.2% | yes |
 | Hindi | **36%** (8 of 22) | 8 of 19 | 68% (15) | **3.2%** (7 of 220) | 1.2 to 5.7 | 17.5% (7 of 40) | 9.1% | yes |
 
-**The limit:** 7 languages, 3283 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
+**The limit:** 8 languages, 3534 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
 can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
 
 
@@ -190,6 +191,7 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Telugu | 20 | 9 | **60%** (12) | 35 to 84 | 0 | 4 | 4 | 15% (3) | 5 to 30 | 16 |
 | Malayalam | 21 | 7 | **57%** (12) | 43 to 76 | 0 | 6 | 3 | 33% (7) | 18 to 48 | 14 |
 | Marathi | 17 | 6 | **53%** (9) | 18 to 74 | 0 | 5 | 3 | 29% (5) | 10 to 67 | 11 |
+| Gujarati | 12 | 4 | **75%** (9) | 47 to 91 | 0 | 1 | 2 | 33% (4) | 14 to 61 | 8 |
 | Bengali | 20 | 5 | **50%** (10) | 30 to 70 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
 | Hindi | 22 | 5 | **36%** (8) | 19 to 53 | 2 | 7 | 7 | 68% (15) | 41 to 87 | 6 |
 
@@ -203,6 +205,7 @@ short vowel for both, so blame there would be unfair. These slips stay in the ta
 | Telugu | 18 | **67%** (12) | 39 to 89 | 11% (2) | 2 | 0 | 1 |
 | Malayalam | 21 | **57%** (12) | 43 to 76 | 33% (7) | 0 | 0 | 0 |
 | Marathi | 16 | **56%** (9) | 22 to 75 | 25% (4) | 1 | 0 | 1 |
+| Gujarati | 12 | **75%** (9) | 47 to 91 | 33% (4) | 0 | 0 | 0 |
 | Bengali | 20 | **50%** (10) | 30 to 70 | 35% (7) | 0 | 0 | 0 |
 | Hindi | 19 | **42%** (8) | 23 to 64 | 68% (13) | 3 | 0 | 2 |
 
@@ -217,6 +220,7 @@ speech-to-text. Read it as an upper limit.
 | Telugu | 24 | 2 | 2 | 18 | 1 | 1 | 61% (11 of 18) |
 | Malayalam | 24 | 2 | 1 | 16 | 2 | 3 | 75% (12 of 16) |
 | Marathi | 20 | 0 | 3 | 9 | 3 | 5 | 89% (8 of 9) |
+| Gujarati | 14 | 2 | 0 | 11 | 0 | 1 | 82% (9 of 11) |
 | Bengali | 20 | 0 | 0 | 18 | 0 | 2 | 56% (10 of 18) |
 | Hindi | 24 | 0 | 2 | 17 | 2 | 3 | 41% (7 of 17) |
 
@@ -224,10 +228,10 @@ By kind of slip, all languages together (spliced clips, not learners):
 
 | Kind | Splices | Caught | The plain transcript wrote the right word |
 |---|---|---|---|
-| length | 48 | 25% | 58% |
+| length | 50 | 26% | 58% |
 | nasal | 44 | 73% | 25% |
-| voicing | 13 | 69% | 8% |
-| retroflex | 11 | 73% | 27% |
+| retroflex | 19 | 79% | 26% |
+| voicing | 15 | 67% | 13% |
 | vowel | 10 | 20% | 40% |
 | double | 7 | 86% | 43% |
 | aspiration | 6 | 50% | 67% |
@@ -315,7 +319,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7846 calls, 16119 seconds of sound, about **164 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7850 calls, 16124 seconds of sound, about **164 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -325,7 +329,7 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 368 | 755.8 | 7.65 |
-| Gujarati | 297 | 628.8 | 6.4 |
+| Gujarati | 301 | 632.9 | 6.47 |
 | Bengali | 358 | 727.0 | 7.39 |
 | Hindi | 1032 | 1901.2 | 19.92 |
 | Punjabi | 286 | 472.5 | 5.11 |

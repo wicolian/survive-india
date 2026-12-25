@@ -1796,6 +1796,113 @@
     }
    }
   },
+  "gu": {
+   "made": 14,
+   "droppedBeforeListening": 2,
+   "check": {
+    "said": 11,
+    "other": 1
+   },
+   "all": {
+    "splices": 12,
+    "speakers": 4,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 2,
+    "caughtRate": 0.75,
+    "caught95": [
+     0.46769,
+     0.91106
+    ],
+    "passedRate": 0.16667,
+    "plainFixed": 4,
+    "plainFixedRate": 0.33333,
+    "plainShown": 8,
+    "plainFixed95": [
+     0.13812,
+     0.60938
+    ]
+   },
+   "heardAlone": {
+    "splices": 11,
+    "speakers": 4,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 2,
+    "caughtRate": 0.81818,
+    "caught95": [
+     0.52301,
+     0.94863
+    ],
+    "passedRate": 0.18182,
+    "plainFixed": 3,
+    "plainFixedRate": 0.27273,
+    "plainShown": 8,
+    "plainFixed95": [
+     0.09746,
+     0.56565
+    ]
+   },
+   "told": {
+    "splices": 12,
+    "speakers": 4,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 2,
+    "caughtRate": 0.75,
+    "caught95": [
+     0.46769,
+     0.91106
+    ],
+    "passedRate": 0.16667,
+    "plainFixed": 4,
+    "plainFixedRate": 0.33333,
+    "plainShown": 8,
+    "plainFixed95": [
+     0.13812,
+     0.60938
+    ]
+   },
+   "oneWord": {
+    "splices": 0,
+    "speakers": 0,
+    "caught": 0,
+    "askedOnceMore": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 0,
+    "caughtRate": null,
+    "caught95": null,
+    "passedRate": null,
+    "plainFixed": 0,
+    "plainFixedRate": null,
+    "plainShown": 0,
+    "plainFixed95": null
+   },
+   "byKind": {
+    "length": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 1
+    },
+    "retroflex": {
+     "splices": 8,
+     "caught": 7,
+     "plainFixed": 2
+    },
+    "voicing": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 1
+    }
+   }
+  },
   "bn": {
    "made": 20,
    "droppedBeforeListening": 0,
@@ -2056,9 +2163,9 @@
  },
  "cost": {
   "all": {
-   "calls": 7846,
-   "seconds": 16119.3,
-   "rupees": 164.05
+   "calls": 7850,
+   "seconds": 16123.5,
+   "rupees": 164.12
   },
   "bn-IN": {
    "calls": 358,
@@ -2081,9 +2188,9 @@
    "rupees": 2.59
   },
   "gu-IN": {
-   "calls": 297,
-   "seconds": 628.8,
-   "rupees": 6.4
+   "calls": 301,
+   "seconds": 632.9,
+   "rupees": 6.47
   },
   "gu-IN check": {
    "calls": 12,
@@ -2096,9 +2203,9 @@
    "rupees": 4.79
   },
   "gu-IN splice": {
-   "calls": 54,
-   "seconds": 155.0,
-   "rupees": 1.49
+   "calls": 58,
+   "seconds": 159.2,
+   "rupees": 1.56
   },
   "hi-IN": {
    "calls": 1032,

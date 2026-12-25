@@ -404,7 +404,25 @@
      ]
     }
    },
-   "slips": null
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 12,
+    "people": 4,
+    "caughtAtOnce": 9,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 9,
+     "rate": 0.75,
+     "ci95": [
+      0.46769,
+      0.91106
+     ]
+    },
+    "notSure": 1,
+    "missed": 2,
+    "plainSaarasWroteTheRightWord": 4,
+    "earWasTunedOnThesePeople": false
+   }
   },
   "bn-IN": {
    "name": "Bengali",
