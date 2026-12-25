@@ -1,170 +1,160 @@
 [
- {
-  "path": "doc-ai/v1/job/extract",
-  "body": {
-   "job_id": "01a2adcd-ccb1-7c94-a813-af6abc196d92",
-   "status": "pending"
-  }
- },
- {
-  "path": "doc-ai/v1/job/01a2adcd-ccb1-7c94-a813-af6abc196d92/results",
-  "body": {
-   "annotations": {
-    "lines": [
-     {
-      "text": {
-       "confidence": 1
+  {
+    "path": "doc-ai/v1/job/extract",
+    "body": {
+      "job_id": "01a2adcd-ccb1-7c94-a813-af6abc196d92",
+      "status": "pending"
+    }
+  },
+  {
+    "path": "doc-ai/v1/job/01a2adcd-ccb1-7c94-a813-af6abc196d92/results",
+    "body": {
+      "annotations": {
+        "lines": [
+          {
+            "text": {
+              "confidence": 1
+            }
+          }
+        ]
+      },
+      "documents": [
+        {
+          "failed_pages": [],
+          "filename": "photo.jpg",
+          "language": "hi-IN",
+          "page_count": 1,
+          "partial": false,
+          "status": "completed"
+        }
+      ],
+      "job_id": "01a2adcd-ccb1-7c94-a813-af6abc196d92",
+      "result": {
+        "lines": [
+          {
+            "text": "← पुरुष"
+          }
+        ]
+      },
+      "status": "completed",
+      "type": "extract",
+      "usage": {
+        "pages_discarded": 0,
+        "pages_failed": 0,
+        "pages_processed": 1,
+        "pages_succeeded": 1,
+        "pages_total": 1
+      },
+      "version": 1
+    }
+  },
+  {
+    "path": "translate",
+    "body": {
+      "source_language_code": "hi-IN",
+      "translated_text": "← Male"
+    }
+  },
+  {
+    "path": "v2/systemone",
+    "body": {
+      "answers": {
+        "place": {
+          "choice": "toilet",
+          "confidence": 0.9419586062431335,
+          "probabilities": {
+            "menu": 0.004317544866353273,
+            "notice": 0.00571440951898694,
+            "place": 0.004385235253721476,
+            "road": 0.006042668130248785,
+            "saying": 0.004979673307389021,
+            "shop": 0.005096246488392353,
+            "toilet": 0.9484076499938964,
+            "transport": 0.015899918973445892,
+            "work": 0.005156751722097397
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 233,
+        "output_tokens": 0
       }
-     }
-    ]
-   },
-   "documents": [
-    {
-     "failed_pages": [],
-     "filename": "photo.jpg",
-     "language": "hi-IN",
-     "page_count": 1,
-     "partial": false,
-     "source_file": {
-      "expires_at": "2026-12-25T18:18:05Z",
-      "url": "https://saas-prod-akshar-uploads.s3.ap-south-1.amazonaws.com/019e90d8-b5cb-710e-8238-38d162924638/019e90d8-b601-760b-8d65-314f45995a9b/jobs/01a2adcd-ccb1-7c94-a813-af6abc196d92/input/01a2adcd-ccb2-7085-8e0f-763a4fde0017?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=ASIAXII5LRIZU4MQQ36H%2F20261225%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20261225T152439Z&X-Amz-Expires=10405&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEKz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRzBFAiEA1ozXsa5RQD0Hoahi31mJnBu0%2FnusPU%2FTQdV7zFro1KkCIBYFhHBDaA5IjfuIZodLtLluAbUmniUXUQw5UXbWgrrQKsMFCHUQABoMNDk4ODE0NjUwOTMxIgw1n5MPkSZpEJjqigoqoAVnwBVhrdAd80ycBQqaFjjRJiJXrACVXx63DKEpGGREKhpn%2BO4oHdK06Ad7LnkYdf2Y3siUCJPRkT1eZddJPufau583Rw6MJfdzFniDj7oqAVlliOiE%2BquBTraqW%2FXI1hxEh%2BoofrjGAneMwm4mN%2F1jXZrMXefVZaQDedKIURlF971W1elY041kb9TLC83rRHTFFmjDYDC8IZ6citxZ39YCPpOdieTyZsA94stRT2wgFTb%2B2ALw5kxhvQoW0D1qiffHFMTTdLXingAqQn9SUA%2Fr1h36%2BLAWHUMd%2BofX%2F0Wqky2EaeH17RxEb0ro56MSSQl5sFIuKhF26s%2BnEfihev8DrUZbSXhN3afpLx9wewtIMeKxHPAxRERhWbvsOcVSZjNflDOi1He7J%2BtqjCQMdN1pB0hzHGhaVlEPXsxNVSLzBTMi4nUVHdU8l3SBtX5FZTkUsRax0sFqvNq9p9h3zt7vzrvz5rV%2BlWrwq8wqnhJZhCviWEEKJqG%2BNJN4pf4gLLDOnwHWkVWyaPtYI5XHHF61phKm03ocImntyNYFLpoNVIL%2F5JTFvugRfBS%2F%2BrVB%2BsUCagJGkiLAFFIQQFQUx8FFq670FEYA2J8G92Rbwy25UgzD94HoBIcWEojkCbjdv0XzBMBN2j%2B1ztm0A%2BePWX4FcWmLBiZM%2Bl%2BcbyCrDa5dwmnqbUF8Hp36FnTIpEJg5IwsmJ79hlSAkGUKbeXUEZJQeHW5MbF8GlJghZGyzlc8931RK%2BXI%2BnT1NSoTmJnC4tEM1%2Bl2F80%2FbmoCmcY24374NSF4GpVXLbyFRnKc3EuKPsbCRi3uSBcnX8PN8QWvTl25zAJqsRtXfqt30K3VkPt55ILUvWPGUsoA8rax95X617wp7E4WLe%2Fe4EbYtHQPKnAwx8C52QY6kAFv5QTV6nkiPVM3RHX%2F9cqiKex3kYTDnbuAVYD5revwJmKux%2F2OqxR7wKtyDISSK%2BtNryAgwSHY%2F3VzTMdv5Oe5KEgYU3SPXlCS3GNxlL4JiKOLTHc1svYzoqo3vxMVbrfw1EyPSaGJWhNf%2FZCbFbRUjIXEaWDD0f3cFmF%2FeBZQEmznZq3sLjTc8H5EHPPXB%2FI%3D&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=7bfdbb7208ef706c32fab74b6e19c467719babfe811df28336ba74973c38c8e7"
-     },
-     "status": "completed"
     }
-   ],
-   "job_id": "01a2adcd-ccb1-7c94-a813-af6abc196d92",
-   "result": {
-    "lines": [
-     {
-      "text": "← पुरुष"
-     }
-    ]
-   },
-   "source_map": {
-    "01a2adcd-ccb2-7085-8e0f-763a4fde0017:1": {
-     "document_id": "01a2adcd-ccb2-7085-8e0f-763a4fde0017",
-     "filename": "photo.jpg"
+  },
+  {
+    "path": "v2/chat/completions",
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "content": "{\n  \"say\": [\n    {\n      \"english\": \"Where is the male toilet?\",\n      \"text\": \"पुरुष शौचालय कहाँ है?\"\n    },\n    {\n      \"english\": \"Is the male toilet open?\",\n      \"text\": \"क्या पुरुष शौचालय खुला है?\"\n    },\n    {\n      \"english\": \"Can I use the male toilet?\",\n      \"text\": \"क्या मैं पुरुष शौचालय इस्तेमाल कर सकता हूँ?\"\n    }\n  ]\n}",
+            "role": "assistant"
+          }
+        }
+      ],
+      "id": "20261225_e05e11d8-827f-4004-99a3-e9a7845bf6eb",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 106,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 253,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 359
+      }
     }
-   },
-   "status": "completed",
-   "type": "extract",
-   "usage": {
-    "pages_discarded": 0,
-    "pages_failed": 0,
-    "pages_processed": 1,
-    "pages_succeeded": 1,
-    "pages_total": 1
-   },
-   "version": 1
-  }
- },
- {
-  "path": "translate",
-  "body": {
-   "source_language_code": "hi-IN",
-   "translated_text": "← Male"
-  }
- },
- {
-  "path": "v2/systemone",
-  "body": {
-   "answers": {
-    "place": {
-     "choice": "toilet",
-     "confidence": 0.9419586062431335,
-     "probabilities": {
-      "menu": 0.004317544866353273,
-      "notice": 0.00571440951898694,
-      "place": 0.004385235253721476,
-      "road": 0.006042668130248785,
-      "saying": 0.004979673307389021,
-      "shop": 0.005096246488392353,
-      "toilet": 0.9484076499938964,
-      "transport": 0.015899918973445892,
-      "work": 0.005156751722097397
-     },
-     "type": "choice"
+  },
+  {
+    "path": "v2/systemone",
+    "body": {
+      "answers": {
+        "s0": {
+          "noul": 0.7959853410720825,
+          "type": "noul"
+        },
+        "s1": {
+          "noul": 0.8484814763069153,
+          "type": "noul"
+        },
+        "s2": {
+          "noul": 0.4389899671077728,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 213,
+        "output_tokens": 0
+      }
     }
-   },
-   "model": "sarvam-prism",
-   "usage": {
-    "input_tokens": 233,
-    "output_tokens": 0
-   }
-  }
- },
- {
-  "path": "v2/chat/completions",
-  "body": {
-   "choices": [
-    {
-     "finish_reason": "stop",
-     "index": 0,
-     "message": {
-      "content": "{\n  \"say\": [\n    {\n      \"english\": \"Where is the male toilet?\",\n      \"text\": \"पुरुष शौचालय कहाँ है?\"\n    },\n    {\n      \"english\": \"Is the male toilet open?\",\n      \"text\": \"क्या पुरुष शौचालय खुला है?\"\n    },\n    {\n      \"english\": \"Can I use the male toilet?\",\n      \"text\": \"क्या मैं पुरुष शौचालय इस्तेमाल कर सकता हूँ?\"\n    }\n  ]\n}",
-      "role": "assistant"
-     }
+  },
+  {
+    "path": "translate",
+    "body": {
+      "source_language_code": "hi-IN",
+      "translated_text": "Is the male toilet open?"
     }
-   ],
-   "id": "20261225_e05e11d8-827f-4004-99a3-e9a7845bf6eb",
-   "model": "sarvam-105b-conversations",
-   "object": "chat.completion",
-   "usage": {
-    "completion_tokens": 106,
-    "completion_tokens_details": {
-     "reasoning_tokens": 0
-    },
-    "prompt_tokens": 253,
-    "prompt_tokens_details": {
-     "cached_tokens": 32
-    },
-    "total_tokens": 359
-   }
-  }
- },
- {
-  "path": "v2/systemone",
-  "body": {
-   "answers": {
-    "s0": {
-     "noul": 0.7959853410720825,
-     "type": "noul"
-    },
-    "s1": {
-     "noul": 0.8484814763069153,
-     "type": "noul"
-    },
-    "s2": {
-     "noul": 0.4389899671077728,
-     "type": "noul"
+  },
+  {
+    "path": "translate",
+    "body": {
+      "source_language_code": "hi-IN",
+      "translated_text": "Where is the restroom for men?"
     }
-   },
-   "model": "sarvam-prism",
-   "usage": {
-    "input_tokens": 213,
-    "output_tokens": 0
-   }
+  },
+  {
+    "path": "translate",
+    "body": {
+      "source_language_code": "hi-IN",
+      "translated_text": "Can I use the male restroom?"
+    }
   }
- },
- {
-  "path": "translate",
-  "body": {
-   "source_language_code": "hi-IN",
-   "translated_text": "Is the male toilet open?"
-  }
- },
- {
-  "path": "translate",
-  "body": {
-   "source_language_code": "hi-IN",
-   "translated_text": "Where is the restroom for men?"
-  }
- },
- {
-  "path": "translate",
-  "body": {
-   "source_language_code": "hi-IN",
-   "translated_text": "Can I use the male restroom?"
-  }
- }
 ]

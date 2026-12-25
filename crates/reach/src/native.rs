@@ -48,10 +48,25 @@ impl Native {
 
     fn note(&self, url: &str, status: u16, body: Vec<u8>) -> Response {
         let path = url.splitn(4, '/').nth(3).unwrap_or_default();
-        if let Ok(v) = serde_json::from_slice::<Value>(&body) {
+        if let Ok(mut v) = serde_json::from_slice::<Value>(&body) {
+            forget_links(&mut v);
             self.tape.borrow_mut().push(json!({"path": path, "body": v}));
         }
         Response::whole(status, body)
+    }
+}
+
+/// Document AI sends signed links to the photo with each result. They open it for anybody until they expire, so they must
+/// not reach a file that we keep in the repo.
+fn forget_links(v: &mut Value) {
+    match v {
+        Value::Object(all) => {
+            all.remove("source_file");
+            all.remove("source_map");
+            all.values_mut().for_each(forget_links);
+        }
+        Value::Array(all) => all.iter_mut().for_each(forget_links),
+        _ => {}
     }
 }
 
