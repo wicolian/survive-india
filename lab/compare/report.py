@@ -4,7 +4,7 @@
 """
 import collections, json, os
 import eleven
-import client, corpora, learners, sample, stats, strict
+import client, corpora, learners, listen, sample, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LISTENERS = dict(saaras="Saaras, whole line", scribe="ElevenLabs Scribe, whole line", ear="Strict ear")
@@ -12,7 +12,7 @@ TERMS = "scribeWithTerms"
 
 
 def rows_of(name, lang):
-    path = os.path.join(HERE, "answers", f"{name}-{corpora.CODES[lang]}.jsonl")
+    path = listen.file_of(name, lang)
     if not os.path.exists(path):
         return []
     with open(path) as f:
@@ -28,18 +28,29 @@ def heard_by(r):
 
 
 def real(lang):
-    """Real people: the correct recordings, then the spliced slips. Joined with the Saaras listens of ../human."""
-    clips = {c["id"]: c for c in sample.load(lang)}
-    mine = {r["id"]: r["heard"] for r in stats.answers(lang)}
-    right = [dict(r, heard=mine[r["id"]], line=clips[r["id"]]["text"], slip=False) for r in rows_of("right", lang) if r["id"] in mine]
-    path = os.path.join(stats.HERE, "splices", corpora.CODES[lang] + ".jsonl")
-    cut = {}
+    """Real people: the correct recordings of the clean set, then the spliced slips. Joined with the Saaras listens of ../human."""
+    good = lang + "-clean" if lang + "-clean" in corpora.SETS else lang
+    mine = {r["id"]: r["heard"] for r in stats.answers(good)}
+    clips = {c["id"]: c for c in sample.load(good)} if mine else {}
+    right = [dict(r, heard=mine[r["id"]], line=clips[r["id"]]["text"], slip=False) for r in rows_of("right", good) if r["id"] in mine]
+    path, cut = os.path.join(stats.CLEAN, "splices", corpora.CODES[lang] + ".jsonl"), {}
     if os.path.exists(path):
         with open(path) as f:
             cut = {r["id"]: r for r in map(json.loads, f) if "dropped" not in r and r["check"] != "broken"}
     slips = [dict(r, heard=cut[r["id"]]["heard"], alone=cut[r["id"]]["alone"], line=cut[r["id"]]["line"], word=cut[r["id"]]["word"], said=cut[r["id"]]["said"], slip=True)
              for r in rows_of("splices", lang) if r["id"] in cut]
     return right, slips
+
+
+def recorded():
+    """The counts on real people from the last run, for a reader without the private answers. Only for the same ear."""
+    path = os.path.join(HERE, "report.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            v = json.load(f)
+        if v["ear"] == strict.VERSION:
+            return v["languages"].get("real", {})
+    return {}
 
 
 def computer(name, lang):
@@ -59,18 +70,28 @@ def count(right, slips, code):
     names = sorted({k for r in right + slips for k in heard_by(r)})
     for r in slips:
         said = [h["text"] for hs in heard_by(r).values() for h in hs] + [r.get("alone", "")]
-        r["proved"] = any(v and v["same"] for v in (strict.hear(r["said"], t, code) for t in said if t))
+        meant = strict.words(r["line"], code)[r["word"]]
+        r["proved"] = any(stats.wrote(t, meant, r["said"], code) == "said" for t in said if t)
     for k in names:
         c = collections.Counter()
         for r in slips:
             if k in heard_by(r):
-                v = strict.report(r["line"], code, heard_by(r)[k])["words"][r["word"]]["verdict"]
-                for p in ("", "proved ") if r["proved"] else ("",):
+                w = strict.report(r["line"], code, heard_by(r)[k])["words"][r["word"]]
+                if k == "ear":
+                    v = {"slip": "caught", "ok": "fixed"}.get(w["verdict"], "neither")
+                else:  # a whole-line listener is judged by the letters that it wrote
+                    v = {"shown": "caught"}.get(x := stats.plain_verdict(heard_by(r)[k][0]["text"], w["meant"], r["said"], w["verdict"], code), x)
+                one = strict.compare(w["meant"], r["said"], code)["same"]
+                for p in ["", *(["proved "] if r["proved"] else []), *([] if one else ["told "])]:
                     c[p + "slips"] += 1
-                    c[p + {"slip": "caught", "ok": "fixed"}.get(v, "neither")] += 1
+                    c[p + v] += 1
         for r in right:
             if k in heard_by(r):
-                vs = [w["verdict"] for w in strict.report(r["line"], code, heard_by(r)[k])["words"]]
+                ws = strict.report(r["line"], code, heard_by(r)[k])["words"]
+                vs = [w["verdict"] for w in ws]
+                if k != "ear":
+                    has = set(strict.words(heard_by(r)[k][0]["text"], code)) if heard_by(r)[k][0]["text"].strip() else set()
+                    c["false by letters"] += sum(w["meant"] not in has for w in ws)
                 c["words"] += len(vs)
                 c["false"] += vs.count("slip")
                 c["clips"] += 1
@@ -101,20 +122,24 @@ def table(head, rows):
 
 def lines_for(title, c, order=("saaras", "scribe", "ear"), pre=""):
     g = lambda k, x: c[k].get(x, 0)
-    return [[title, LISTENERS.get(k, "Scribe, given the two near words"), pc(g(k, pre + "caught"), g(k, pre + "slips")), pc(g(k, pre + "fixed"), g(k, pre + "slips")), small(g(k, "false"), g(k, "words"))]
+    return [[title, LISTENERS.get(k, "Scribe, given the two near words"), pc(g(k, pre + "caught"), g(k, pre + "slips")), pc(g(k, pre + "fixed"), g(k, pre + "slips")), small(g(k, "false by letters"), g(k, "words")) if k != "ear" else "does not use letters", small(g(k, "false"), g(k, "words"))]
             for k in order if k in c]
 
 
-HEAD = ["Clips", "Listener", "Slips caught", "Slips fixed by the listener", "False alarms, words said right"]
+HEAD = ["Clips", "Listener", "Slips caught", "Slips fixed by the listener", "False alarms by letters, words said right", "False alarms by the sound rules"]
 
 
 def main():
     sets = {"real": {}, "day1": {}, "learners": {}}
     accents = collections.defaultdict(list)
+    old = recorded()
     for l, code in corpora.CODES.items():
         right, slips = real(l)
         if right or slips:
             sets["real"][l] = count(right, slips, code)
+        elif l in old:
+            print(l, "has no answers of real people on this machine: the recorded counts are used again")
+            sets["real"][l] = old[l]
         for name in ("day1", "learners"):
             right, slips = computer(name, l)
             if right or slips:
@@ -137,12 +162,14 @@ def main():
 Measured on 25 December 2026. Strict ear of commit `{strict.VERSION}`, Sarvam `saaras:v4`, ElevenLabs `{eleven.LISTENS}` (its newest model for recorded sound).
 Nobody in these clips is a learner, and no native speaker has checked them.
 
-- **Caught:** the listener shows that the wrong word was said.
-- **Fixed:** the listener writes the word that should be there, so the learner never knows.
+- **Caught:** the listener shows that the wrong word was said. For a whole-line listener: its text does not hold the right word, but the planted word or a third word.
+- **Fixed:** the listener writes the word that should be there, so the learner never knows. For the strict ear: it calls the word right.
 - **False alarm:** a word that was said right is called a slip.
 - What is left over: the listener wrote something far from both words, or the ear said "not sure".
 
-All three are judged by the same sound rules of `crates/ear`, so a listener is not blamed for spelling.
+**Read the slip and the false alarm columns together.** A whole-line listener gets its catches by the letters that it wrote. An app that grades by letters pays for them with the
+false alarms in the column "by letters", because one word has many good spellings. The last column judges all three by the sound rules of `crates/ear`, which forgive
+spelling and the length of a last vowel. The ear works with these rules only.
 """]
     out.append(table(HEAD, [r for k in sets if k in total for r in lines_for(name[k], total[k])]))
     out.append("\nThe same, only the slips where at least one listen of either company wrote the planted word. This drops clips where the voice or the cut did not carry the slip.\nIt also drops slips that no listener could hear, so the numbers are higher.\n")

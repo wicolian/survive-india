@@ -1,0 +1,36 @@
+{
+ "clip": "s1_A_bad",
+ "lang": "kn-IN",
+ "meantLine": "ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿ ಅಣ್ಣ",
+ "spokenLine": "ಇಲಿ ನಿಲ್ಲಿಸಿ ಅಣ್ಣ",
+ "meantWord": "ಇಲ್ಲಿ",
+ "spokenWord": "ಇಲಿ",
+ "words": "illi (here) -> ili (rat)",
+ "plainSaaras": "ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿ ಅಣ್ಣ.",
+ "strictEarHeard": "ಇಲಿ",
+ "slipKind": "double",
+ "everyListen": [
+  {
+   "id": 0,
+   "text": "ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿ ಅಣ್ಣ."
+  },
+  {
+   "id": 1,
+   "text": "ಇಲಿ"
+  },
+  {
+   "id": 101,
+   "text": "ಇಲಿ"
+  },
+  {
+   "id": 201,
+   "text": "ಇಲಿ."
+  }
+ ],
+ "ear": "34b6deb",
+ "plain": "saaras:v4, whole line, mode transcribe",
+ "voice": "Computer voice (Sarvam Bulbul), not a learner. The slip was planted.",
+ "source": "lab/strict-ear/set.json",
+ "choice": "The first of 4 such clips in the order of the set.",
+ "checkedByNativeSpeaker": false
+}

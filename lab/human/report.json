@@ -3,6 +3,63 @@
  "model": "saaras:v4",
  "date": "2026-12-25",
  "falseAlarms": {
+  "kn-clean": {
+   "clips": 150,
+   "speakers": 126,
+   "clipsBySex": {
+    "not given": 150
+   },
+   "sources": {
+    "openslr-126": 150
+   },
+   "seconds": 851.8,
+   "words": 1200,
+   "slip": 17,
+   "unsure": 65,
+   "missing": 0,
+   "falseAlarm": 0.01417,
+   "falseAlarm95": [
+    0.00797,
+    0.02107
+   ],
+   "falseAlarm95Wilson": [
+    0.00886,
+    0.02257
+   ],
+   "tunedOn": false,
+   "unsureRate": 0.05417,
+   "unsure95": [
+    0.04003,
+    0.06885
+   ],
+   "clipsWithFalseAlarm95": [
+    0.0604,
+    0.15753
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 16,
+   "clipsWithFalseAlarmRate": 0.10667,
+   "falseAlarmBySex": {
+    "not given": 0.01417
+   },
+   "byKind": {
+    "double": 7,
+    "length": 5,
+    "aspiration": 2,
+    "voicing": 1,
+    "nasal": 1,
+    "sibilant": 1
+   },
+   "wholeLineOnly": {
+    "slip": 58,
+    "unsure": 17,
+    "missing": 0,
+    "falseAlarm": 0.04833
+   },
+   "plainTextMismatch": 0.14417,
+   "listens": 1021,
+   "lineList": "94ce248d5cb0590d"
+  },
   "kn": {
    "clips": 150,
    "speakers": 57,
@@ -230,9 +287,9 @@
  },
  "cost": {
   "all": {
-   "calls": 2800,
-   "seconds": 5867.5,
-   "rupees": 59.62
+   "calls": 3247,
+   "seconds": 6815.7,
+   "rupees": 69.2
   },
   "hi-IN": {
    "calls": 261,
@@ -245,9 +302,9 @@
    "rupees": 5.48
   },
   "kn-IN": {
-   "calls": 2103,
-   "seconds": 4504.3,
-   "rupees": 45.29
+   "calls": 2549,
+   "seconds": 5451.5,
+   "rupees": 54.86
   },
   "kn-IN check": {
    "calls": 32,
@@ -255,14 +312,14 @@
    "rupees": 0.3
   },
   "kn-IN clean": {
-   "calls": 701,
-   "seconds": 1528.2,
-   "rupees": 15.34
+   "calls": 1126,
+   "seconds": 2449.6,
+   "rupees": 24.59
   },
   "kn-IN compare": {
-   "calls": 149,
-   "seconds": 222.1,
-   "rupees": 2.42
+   "calls": 170,
+   "seconds": 247.8,
+   "rupees": 2.74
   },
   "kn-IN own voice": {
    "calls": 26,
@@ -280,14 +337,14 @@
    "rupees": 4.45
   },
   "ta-IN": {
-   "calls": 436,
-   "seconds": 856.2,
-   "rupees": 8.84
+   "calls": 437,
+   "seconds": 857.2,
+   "rupees": 8.86
   },
   "ta-IN clean": {
-   "calls": 83,
-   "seconds": 163.6,
-   "rupees": 1.67
+   "calls": 84,
+   "seconds": 164.6,
+   "rupees": 1.69
   },
   "ta-IN right": {
    "calls": 353,

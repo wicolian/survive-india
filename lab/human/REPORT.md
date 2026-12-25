@@ -5,6 +5,9 @@ The recordings are of real people. No native speaker has checked a recording, a 
 
 ## Short answer
 
+- **Fair to people, Kannada, clean test:** 126 people whom nobody tuned the ear on read 150 lines, 1200 words. The ear called 17 words a slip that were
+  said right: **1.4% of words** (95% interval 0.8 to 2.1). **10.7% of lines** had a false alarm (6.0 to 15.8). "Not sure": 5.4% of words (4.0 to 6.9).
+  What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
 - **Planted slips in a real voice:** 28 splices in 1 language. The ear caught 11: **39%**. The plain transcript wrote the right word for 12, so it hid **43%** of the slips. These are spliced clips, not learners.
   16 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 12 it caught 11: **92%**.
 
@@ -19,6 +22,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 
 | Language | Set | Licence | Lines used | People used | Who they are | Was the ear tuned on them? |
 |---|---|---|---|---|---|---|
+| Kannada | [IISc-MILE Kannada, OpenSLR 126, test part](https://www.openslr.org/126/) | CC BY 2.0 | 150 | 126 | People in Karnataka who read sentences in a quiet room with a good USB microphone. Age and sex are not given | no |
 | Kannada | [Google crowdsourced Kannada, OpenSLR 79](https://www.openslr.org/79/) | CC BY-SA 4.0 | 150 | 57 | Volunteers, native speakers, who read sentences aloud | yes |
 | Tamil | [Google crowdsourced Tamil, OpenSLR 65](https://www.openslr.org/65/) | CC BY-SA 4.0 | 50 | 50 | Volunteers, native speakers, who read sentences aloud | yes |
 
@@ -28,6 +32,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 
 | Language | Lines | People | Women / men / not given | Words | Words called a slip | 95% interval | Not sure | 95% interval | Lines with a false alarm | 95% interval | Listens for a line | Rupees for a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kannada | 150 | 126 | 0 / 0 / 150 | 1200 | **1.4%** (17) | 0.8 to 2.1 | 5.4% | 4.0 to 6.9 | 10.7% (16) | 6.0 to 15.8 | 6.8 | 0.15 |
 
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
@@ -45,10 +50,11 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | aspiration | vowel | retroflex | Whole line only | Plain text |
-|---|---|---|---|---|---|---|---|
-| Kannada (tuned on) | 7 | 1 | 1 | 0 | 0 | 3.6% | 15.1% |
-| Tamil (tuned on) | 0 | 1 | 0 | 1 | 1 | 3.4% | 16.6% |
+| Language | length | double | aspiration | voicing | retroflex | sibilant | vowel | nasal | Whole line only | Plain text |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kannada (clean) | 5 | 7 | 2 | 1 | 0 | 1 | 0 | 1 | 4.8% | 14.4% |
+| Kannada (tuned on) | 7 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 3.6% | 15.1% |
+| Tamil (tuned on) | 0 | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `34b6deb`)
 
@@ -132,11 +138,11 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-2800 calls, 5868 seconds of sound, about **60 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+3247 calls, 6816 seconds of sound, about **69 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2103 | 4504.3 | 45.29 |
-| Tamil | 436 | 856.2 | 8.84 |
+| Kannada | 2549 | 5451.5 | 54.86 |
+| Tamil | 437 | 857.2 | 8.86 |
 | Hindi | 261 | 507.0 | 5.48 |
