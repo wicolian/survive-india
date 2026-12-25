@@ -4,9 +4,6 @@ import type { Feel } from "../game/tone";
 /** The 3D street, when it is built. The glob is empty until then, and the still picture stays. */
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
 
-/** Not in the 3D street yet, so each one can be missing. */
-type Moments = StreetHandle & Partial<Record<"calmed" | "warm", () => void>>;
-
 let handle: StreetHandle | null = null;
 let broken = false;
 let unguard = () => {};
@@ -28,7 +25,7 @@ export const street = {
     else if (feel === "idle" || feel === "happy" || feel === "calmed" || feel === "leaving") stage?.removeAttribute("data-out");
     stage?.setAttribute("data-npc", feel === "calmed" || feel === "warm" ? "happy" : feel);
     if (feel === "calmed" || feel === "warm") {
-      (handle as Moments | null)?.[feel]?.();
+      handle?.[feel]();
       return;
     }
     if (feel !== now.npc) handle?.npc(feel);
