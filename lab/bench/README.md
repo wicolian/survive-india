@@ -12,7 +12,7 @@ python3 measure.py --write                                   # all languages, wr
 ```
 
 Python needs `numpy` and `requests`. `sox` is needed for the noise and phone tests. Every answer is kept in `cache/`
-(not in git), so a second run is free. `BENCH_CAP_RUPEES` stops the spend, 350 by default.
+(not in git), so a second run is free. `BENCH_CAP_RUPEES` stops the spend, 260 by default.
 
 ## What one test is
 
@@ -36,7 +36,7 @@ all, how many does the ear report?
 | `accents.py` | Foreign voices read the lines. How often does the ear blame them? |
 | `tune.py`, `explore.py`, `study.py`, `show.py` | How the recipe was chosen: many ways to listen to one word |
 | `digits.py` | Does the voice say a price right when the text holds digits? Writes [DIGITS.md](DIGITS.md) |
-| `say_numbers.py`, `check_numbers.py` | How speech-to-text writes spoken numbers, and if the crate reads them |
+| `say_numbers.py` | How speech-to-text writes spoken numbers |
 | `judge.py` | An outside judge, a phone recogniser that runs on the laptop |
 | `ear.py`, `sarvam.py`, `voices.py` | The pipe to the crate, the cached client, the voices |
 

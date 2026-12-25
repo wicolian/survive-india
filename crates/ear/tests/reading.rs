@@ -33,3 +33,30 @@ fn skipped_changed_and_added_words_are_told_apart() {
     assert_eq!(r.added[0].text, "ತುಂಬಾ");
     assert!((2..=3).contains(&r.added[0].at) && r.added[0].end > r.added[0].start, "{:?}", r.added);
 }
+
+#[test]
+fn a_word_read_as_another_word_is_changed_when_all_listens_say_so() {
+    let said = "ನಮ್ಮ ಮನೆ ತುಂಬಾ ದೂರ ಇದೆ";
+    let plan = plan(TEXT, Lang::Kn);
+    let mut heard: Vec<ProbeResult> = vec![];
+    loop {
+        let probes = next(&plan, &heard);
+        if probes.is_empty() {
+            break;
+        }
+        for p in probes {
+            let (from, to) = p.span.unwrap_or((0.0, 9.0));
+            let words: Vec<HeardWord> = said
+                .split_whitespace()
+                .enumerate()
+                .map(|(i, w)| HeardWord { text: w.into(), start: i as f32 * 0.5, end: i as f32 * 0.5 + 0.4 })
+                .filter(|w| (from..to).contains(&(w.start + 0.2)))
+                .collect();
+            let text = words.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
+            heard.push(ProbeResult { id: p.id, text, words: if p.times { words } else { vec![] } });
+        }
+    }
+    let r = report(&plan, &heard);
+    assert_eq!((r.reading.changed, r.reading.correct), (vec![1], 4));
+    assert_eq!(r.words[1].heard, "ಮನೆ");
+}

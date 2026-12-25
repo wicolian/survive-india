@@ -153,12 +153,17 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> Word
     let stories: Vec<&WordHeard> = cuts.iter().chain(whole).filter(near).collect();
     let agree = |a: &WordHeard| stories.iter().filter(|b| compare(&a.text, &b.text, lang).same()).count();
     let story = stories.iter().map(|s| (agree(s), *s)).reduce(|a, b| if b.0 > a.0 { b } else { a });
+    // Another word altogether: the whole line wrote it, and so did the listens.
+    let other = whole.filter(|w| {
+        !w.with.same() && !w.with.near() && right == 0 && cuts.iter().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= AGREE
+    });
     let (verdict, by) = match (whole, story) {
         (None, _) if cuts.is_empty() => (Verdict::Missing, None),
         (Some(w), _) if cuts.is_empty() && w.with.same() => (Verdict::Ok, Some(w)),
         // Nobody listened closely. Then the line is all there is.
         (Some(w), _) if cuts.is_empty() && w.with.near() => (Verdict::Slip, Some(w)),
         (_, Some((n, s))) if n >= AGREE && right <= MOST_AGAINST => (Verdict::Slip, Some(s)),
+        _ if other.is_some() => (Verdict::Slip, other),
         (_, None) if right > 0 => (Verdict::Ok, None),
         _ if right >= AGREE => (Verdict::Ok, None),
         (_, Some((_, s))) => (Verdict::Unsure, Some(s)),

@@ -16,7 +16,7 @@ RATE = 16000
 # Prices of 25 Dec 2026, pay as you go, in rupees.
 STT_PER_SECOND = 0.49 / 60
 TTS_PER_CHAR = 2.0 / 1000
-CAP = float(os.environ.get("BENCH_CAP_RUPEES", "350"))
+CAP = float(os.environ.get("BENCH_CAP_RUPEES", "260"))
 
 _lock = threading.Lock()
 _spent = None
