@@ -3,6 +3,7 @@
 //   cd packages/strict-ear && npm install && cd -
 //   SARVAM_API_KEY=... node docs/ear/measure.mjs            about 90 seconds and 3 rupees; writes measured.json next to it
 //   SARVAM_API_KEY=... node docs/ear/measure.mjs passage    only one case: one, line or passage
+import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { check } from "../../packages/strict-ear/dist/index.js";
 
@@ -33,6 +34,8 @@ function timed(times) {
 
 const middle = (all) => Math.round([...all].sort((a, b) => a - b)[Math.floor(all.length / 2)]);
 const out = new URL("measured.json", import.meta.url);
+/** The commit of the ear that was measured. The numbers hold for that recipe. */
+const ear = execFileSync("git", ["log", "-1", "--format=%h", "--", new URL("../../crates/ear/src", import.meta.url).pathname], { encoding: "utf8", cwd: new URL(".", import.meta.url).pathname }).trim();
 const { rows } = await readFile(out, "utf8").then(JSON.parse, () => ({ rows: {} }));
 for (const { name, file, meant, runs } of CASES.filter((c) => c.name.includes(process.argv[2] ?? ""))) {
   const audio = await readFile(new URL(file, clips));
@@ -56,7 +59,7 @@ for (const { name, file, meant, runs } of CASES.filter((c) => c.name.includes(pr
   }
   if (!last) throw new Error("the account is too busy to measure: try again later");
   const { calls, seconds, rupees } = last.usage;
-  rows[name] = { day: new Date().toISOString().slice(0, 10), words: last.words.length, runs: ms.length, calls, billedSeconds: seconds, rupees: +rupees.toFixed(3), ms: { least: Math.min(...ms), median: middle(ms), most: Math.max(...ms) }, firstListenMs: middle(first), crowded, differentAnswers: answers.size };
+  rows[name] = { day: new Date().toISOString().slice(0, 10), ear, words: last.words.length, runs: ms.length, calls, billedSeconds: seconds, rupees: +rupees.toFixed(3), ms: { least: Math.min(...ms), median: middle(ms), most: Math.max(...ms) }, firstListenMs: middle(first), crowded, differentAnswers: answers.size };
   console.log(name, JSON.stringify(rows[name]));
   await writeFile(out, `${JSON.stringify({ rows }, null, 2)}\n`);
 }

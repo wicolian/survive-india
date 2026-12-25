@@ -41,7 +41,7 @@ length      ಹಾಳ್ಳಿ (haaLLi)
 | Round | What is sent to Saaras v4 | Why |
 |---|---|---|
 | 0 | The whole clip, `mode=transcribe`, with word times | To find where each word is, which words are missing and which are extra |
-| 1 | Words 1 and 2, words 2 and 3, and so on, `mode=verbatim` | Almost every word is heard twice, with another neighbour each time |
+| 1 | Words 1 and 2, words 3 and 4, and so on, `mode=verbatim` | Each word is heard once with only one neighbour, so there is little sense to lean on |
 | 2 | Only a word in doubt, alone, in `verbatim` and in `transcribe` | A second and a third opinion |
 
 All listens of one round run at the same time. Each piece gets 0.25 seconds of silence at both ends, because speech-to-text loses sounds at a hard edge.
@@ -52,7 +52,15 @@ Each word becomes a row of sounds, with rules for each language: the vowel that 
 
 ## 4. Blame only when listens agree
 
-A `slip` needs two listens that wrote the same near word. If they do not agree, the word is `unsure`. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
+A `slip` needs all of these:
+
+- **Three listens wrote the same near word.** The whole line can be one of them.
+- **No close listen heard the right word.** The whole line often writes the right word, so it does not count against. A word of three syllables or less may have one listen against it, because a learner's slip in a short word is sometimes corrected by speech-to-text.
+- **The change is one that a learner makes.** A learner mixes up `L` and `l`, or a long and a short vowel. A change that comes from speech-to-text and not from a mouth is not a slip. The ear does not judge the length of the last vowel in Kannada, Tamil, Telugu and Malayalam: people shorten it when they speak.
+
+There is one more case: another word altogether. If the whole line and two close listens wrote the same other word, and no close listen heard the right one, that is a slip too.
+
+Everything else is `unsure`. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
 
 A teacher who corrects a right word is worse than one who misses a wrong word. So the ear is built to stay silent when it is not sure.
 
@@ -61,7 +69,7 @@ A teacher who corrects a right word is worse than one who misses a wrong word. S
 | Question | Report |
 |---|---|
 | Does speech-to-text hide slips? | [lab/strict-ear/RESULTS.md](../../lab/strict-ear/RESULTS.md), the first test, before this recipe existed |
-| How many slips does the ear catch, and how often does it blame a right word? | [lab/bench](../../lab/bench/README.md), the method and the report |
+| How many slips does the ear catch, and how often does it blame a right word? | [lab/bench/REPORT.md](../../lab/bench/REPORT.md), and [the method](../../lab/bench/README.md) |
 | What does one check cost, and how long does it take? | [Cost and speed](cost-and-speed.md) |
 
 There is no accuracy number on this page on purpose: the recipe still changes, and the report has the number for the recipe of today.

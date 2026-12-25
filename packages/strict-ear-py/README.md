@@ -25,7 +25,7 @@ ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
 transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
-score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
+score 90 of 100   0.6 s, 6 listens, about 0.10 rupees
 ```
 
 If it stops with an error:

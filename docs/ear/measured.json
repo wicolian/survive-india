@@ -2,49 +2,52 @@
   "rows": {
     "a line of 5 words": {
       "day": "2026-12-25",
+      "ear": "34b6deb",
       "words": 5,
       "runs": 10,
-      "calls": 7,
-      "billedSeconds": 14,
-      "rupees": 0.114,
+      "calls": 6,
+      "billedSeconds": 12,
+      "rupees": 0.098,
       "ms": {
-        "least": 376,
-        "median": 466,
-        "most": 537
+        "least": 327,
+        "median": 397,
+        "most": 704
       },
-      "firstListenMs": 161,
-      "crowded": 2,
+      "firstListenMs": 140,
+      "crowded": 0,
       "differentAnswers": 1
     },
     "a passage of 19 words": {
       "day": "2026-12-25",
+      "ear": "34b6deb",
       "words": 19,
       "runs": 4,
-      "calls": 18,
-      "billedSeconds": 46,
-      "rupees": 0.376,
+      "calls": 11,
+      "billedSeconds": 31,
+      "rupees": 0.253,
       "ms": {
-        "least": 653,
-        "median": 731,
-        "most": 931
+        "least": 550,
+        "median": 601,
+        "most": 733
       },
-      "firstListenMs": 322,
+      "firstListenMs": 342,
       "crowded": 0,
       "differentAnswers": 1
     },
     "one word": {
       "day": "2026-12-25",
+      "ear": "34b6deb",
       "words": 1,
       "runs": 6,
       "calls": 2,
       "billedSeconds": 4,
       "rupees": 0.033,
       "ms": {
-        "least": 193,
-        "median": 262,
-        "most": 401
+        "least": 221,
+        "median": 251,
+        "most": 504
       },
-      "firstListenMs": 137,
+      "firstListenMs": 134,
       "crowded": 0,
       "differentAnswers": 1
     }

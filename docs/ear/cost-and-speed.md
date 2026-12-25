@@ -1,18 +1,21 @@
 # Cost and speed
 
-Measured on 25 December 2026 with Saaras v4, on a server in Hyderabad, with the JavaScript package and our own key.
+Measured on 25 December 2026 with Saaras v4, on a server in Hyderabad, with the JavaScript package and our own key. The ear is commit `34b6deb`. The clips are Kannada, in a computer voice.
 
 | What is checked | Clip | Speech-to-text calls | Rupees | Time of the check | A plain transcript |
 |---|---|---|---|---|---|
-| One word | 1.0 s | 2 | 0.033 | 0.26 s (0.19 to 0.40) | 0.14 s |
-| A line of 5 words, one of them wrong | 1.9 s | 7 | 0.114 | 0.47 s (0.38 to 0.54) | 0.16 s |
-| A passage of 19 words, with 3 mistakes | 10.8 s | 18 | 0.376 | 0.73 s (0.65 to 0.93) | 0.32 s |
+| One word | 1.0 s | 2 | 0.033 | 0.25 s (0.22 to 0.50) | 0.13 s |
+| A line of 5 words, one of them wrong | 1.9 s | 6 | 0.098 | 0.40 s (0.33 to 0.70) | 0.14 s |
+| A passage of 19 words, with 3 mistakes | 10.8 s | 11 | 0.253 | 0.60 s (0.55 to 0.73) | 0.34 s |
+| A passage of 30 words, all right | 11.8 s | 16 | 0.343 | not measured | not measured |
 
 The time is the middle one of 6, 10 and 4 runs, with the fastest and the slowest in brackets. The last column is the first listen of the same check: that is what you wait for a transcript alone.
 
-So 1,000 checks of a 5-word line cost about 114 rupees.
+So 1,000 checks of a 5-word line with a slip cost about 98 rupees.
 
-The numbers are in [measured.json](measured.json). Make them again with your key, for about 3 rupees:
+A clean computer voice is the easy case. Real people leave more words in doubt, and each word in doubt costs two more calls. On 150 lines read by real Kannada speakers ([OpenSLR 79](../../lab/human), the lines that we tune on), a 5-word line needs 4.9 calls on average. From that rate we expect about 23 calls and 0.47 rupees for a passage of 30 words. That is an estimate.
+
+The first three rows are in [measured.json](measured.json). The 30-word row is one run of the lab tool. Make the first three again with your key, for about 3 rupees:
 
 ```bash
 cd packages/strict-ear && npm install && cd ../..
@@ -21,9 +24,9 @@ SARVAM_API_KEY=your-key node docs/ear/measure.mjs
 
 ## Why a check takes these calls
 
-One call hears the whole line. Then each pair of neighbours is one call: 4 pairs in a line of 5 words. A word in doubt takes two more. So a line that is said right costs less than a line with a slip. [How it works](how-it-works.md) has the plan.
+One call hears the whole line. Then every two words are one call: words 1 and 2, words 3 and 4, and so on. A line of 5 words needs 3 of those. A word in doubt takes two more. So a line of 5 words that is said right needs 4 calls, and the same line with one slip needs 6. [How it works](how-it-works.md) has the plan.
 
-The calls of one round run at the same time. That is why 18 calls take less than twice the time of 7.
+The calls of one round run at the same time, and there are at most three rounds. That is why 11 calls do not take twice the time of 6.
 
 ## How the rupees are counted
 
@@ -31,7 +34,7 @@ The price list of Sarvam says 0.49 rupees for one minute of Saaras v4, billed by
 
 ## The rate limit
 
-A new Sarvam account may send 150 speech-to-text calls a minute, for the whole account. That is about 21 checks of a 5-word line, or 8 passages of 19 words.
+A new Sarvam account may send 150 speech-to-text calls a minute, for the whole account. That is about 30 checks of a 5-word line, or 6 passages of 30 words, when real people speak.
 
 What the packages do when Sarvam says 429:
 
@@ -48,6 +51,6 @@ What you can do:
 
 ## What was not measured
 
-- **A busy account.** Runs in which Sarvam refused a call do not count in the time (2 of the runs of the 5-word line). At the rate limit a check takes seconds, not half a second.
+- **A busy account.** Runs in which Sarvam refused a call do not count in the time. At the rate limit a check takes seconds, not half a second.
 - **Your network.** The server stood close to Sarvam. From a phone, add the time to send the clip.
-- **More languages and more voices.** All three clips are Kannada and a computer voice.
+- **More languages and more voices.** All clips are Kannada and a computer voice.
