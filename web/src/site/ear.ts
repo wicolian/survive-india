@@ -15,7 +15,8 @@ export async function check(clip: Clip, signal: AbortSignal = AbortSignal.timeou
   const kept = sessionStorage.getItem(key);
   if (kept) return { report: JSON.parse(kept) as EarReport, live: true };
   const report = await ask(clip, await wavOf(clip.audio), signal);
-  try {
+  // A busy moment can cost the ear some listens, and then it is not sure. That answer is not worth keeping.
+  if (report.words.some((w) => w.verdict === "slip")) try {
     sessionStorage.setItem(key, JSON.stringify(report));
   } catch {
     // A private window can refuse to keep it. The answer is still good.

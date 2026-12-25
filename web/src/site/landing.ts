@@ -35,8 +35,10 @@ async function hear(n: number) {
   if (played) await Promise.race([live, wait(400)]);
   // The fresh answer, if it is here within three seconds. If not, the kept one, and the page says so.
   slipBox.lastElementChild!.textContent = "The strict ear listens to each word.";
-  const answer: Answer = (await Promise.race([live, wait(3000)])) ?? { report: learner.report, live: false };
-  if (mine === turn) show(n, answer, played);
+  const fresh: Answer | null = await Promise.race([live, wait(3000)]);
+  // The word in this clip is wrong for sure. When the ear misses it now, the page says so and shows the answer it gave before.
+  const missed = fresh !== null && fresh.report.words[slipOf(learner.report)]?.verdict !== "slip";
+  if (mine === turn) show(n, fresh && !missed ? fresh : { report: learner.report, live: false }, played, missed);
 }
 
 const wait = (ms: number) => new Promise<null>((r) => setTimeout(r, ms, null));
@@ -62,21 +64,20 @@ function play(sound: HTMLAudioElement, each: (t: number) => void): Promise<boole
 
 const slipOf = (r: EarReport) => r.words.findIndex((w) => w.verdict === "slip");
 
-function show(n: number, { report, live }: Answer, played: boolean) {
+function show(n: number, { report, live }: Answer, played: boolean, missed: boolean) {
   const learner = learners[n]!;
   const kept = slipOf(learner.report);
-  const w = report.words[kept] ?? report.words[0]!;
-  const heardWrong = w.verdict === "slip";
+  const w = report.words[kept]!;
   const known = learner.report.words[kept]!.slip;
   const meant = { own: w.meant, roman: w.meantRoman, means: w.slip?.meantMeaning ?? known?.meantMeaning };
-  const heard = heardWrong ? { own: w.heard, roman: w.heardRoman, means: w.slip?.heardMeaning } : meant;
+  const heard = { own: w.heard, roman: w.heardRoman, means: w.slip?.heardMeaning };
   // What plain Saaras wrote for this word. An answer without it (a kept one) still has the whole line.
   const wrote = w.plain
     ? { own: w.plain, roman: w.plainRoman ?? "", means: w.plain === w.meant ? meant.means : w.plain === heard.own ? heard.means : undefined }
-    : report.heard.includes(w.meant) || !heardWrong ? meant : heard;
+    : report.heard.includes(w.meant) ? meant : heard;
 
-  // The thing in the picture is what the street heard. No slip, or no picture of it: the driver just waits.
-  const thing = heardWrong && heard.means === known?.heardMeaning ? learner.picture : null;
+  // The thing in the picture is what the street heard. No picture of it: the driver just waits.
+  const thing = heard.means === known?.heardMeaning ? learner.picture : null;
   picture.src = `/site/${thing ?? "street"}${phone.matches ? "-phone" : ""}.webp`;
   picture.decode().then(() => {
     picture.hidden = false;
@@ -88,17 +89,17 @@ function show(n: number, { report, live }: Answer, played: boolean) {
   three.dataset.new = "";
   const last = tile("The street heard", heard, report.lang);
   last.dataset.heard = "";
-  last.toggleAttribute("data-same", !heardWrong);
   three.append(tile("You meant", meant, report.lang), tile("Saaras wrote", wrote, report.lang), last);
 
   const more = el("div", "slip-more");
   more.append(link("Hear it again", () => hear(n)), link("Another slip", () => hear((n + 1) % learners.length)));
-  const from = live ? "Checked just now by the real ear." : "The answer was recorded on 25 December 2026.";
+  const from = live
+    ? "Checked just now by the real ear."
+    : `${missed ? "Just now the ear did not catch this slip. You see its answer from" : "The answer was recorded on"} 25 December 2026.`;
   slipBox.replaceChildren(
     line(report, true),
     three,
-    ...(heardWrong && w.slip?.tip ? [el("p", "slip-tip", w.slip.tip)] : []),
-    ...(heardWrong ? [] : [el("p", "slip-tip", "This time the ear was not sure, so it blames nobody.")]),
+    ...(w.slip?.tip ? [el("p", "slip-tip", w.slip.tip)] : []),
     more,
     note(`${played ? "" : "Your browser did not play the sound. "}A sample in a computer voice. ${from}`),
   );

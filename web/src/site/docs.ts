@@ -1,5 +1,5 @@
 import { samplesOf } from "../ear/samples";
-import type { EarReport, Lang } from "../contract";
+import type { EarReport, SarvamReceipt, Lang } from "../contract";
 import { UI_LANGS } from "../i18n";
 import { colour } from "./make/colour";
 import { code } from "./common";
@@ -97,7 +97,12 @@ function answer(report: EarReport): Node[] {
   block.innerHTML = `<figcaption><span>JSON, ${report.ms} ms</span><button type="button" class="copy" hidden>Copy</button></figcaption><pre tabindex="0"><code>${colour("json", JSON.stringify(report, null, 2))}</code></pre>`;
   more.append(label, block);
   code(more);
-  return [line(report, true), ...(slip?.tip ? [note(slip.tip)] : []), more];
+  const doubt = !slip && "The ear did not catch the wrong word this time. That can happen when many people use the site at once. Send it again.";
+  return [line(report, true), ...[slip?.tip, doubt, report.sarvam && used(report.sarvam)].filter((t) => !!t).map((t) => note(t as string)), more];
 }
+
+/** What the answer took: "Used at Sarvam: Saaras, 6 calls, 12 seconds of sound. About 0.10 rupees." */
+const used = ({ used, rupees }: SarvamReceipt) =>
+  `Used at Sarvam: ${used.map((u) => `${u.product}, ${u.calls} ${u.calls === 1 ? "call" : "calls"}${u.seconds ? `, ${u.seconds} seconds of sound` : ""}`).join("; ")}. About ${rupees.toFixed(2)} rupees.`;
 
 const note = (text: string) => Object.assign(document.createElement("p"), { className: "hear-tip", textContent: text });

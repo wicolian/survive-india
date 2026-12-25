@@ -59,6 +59,9 @@ img, svg { display: block; max-width: 100%; }
   .top { gap: 0.5rem; }
   .top li:not([data-place="docs"]) { display: none; }
 }
+@media (max-width: 22.5rem) {
+  .top nav ul { display: none; } /* The footer has every link. */
+}
 
 /* Footer: past the kerb, the road at night. */
 .foot { margin-top: clamp(4rem, 10vw, 7rem); background: var(--kerb) top / 100% 0.875rem no-repeat var(--night); color: var(--jasmine-dim); }

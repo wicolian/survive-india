@@ -31,7 +31,6 @@
 .three span { margin-top: 0.125rem; font: 650 1.0625rem/1.2 var(--board-type); }
 .three [data-heard] dt { color: var(--ink); font-weight: 600; }
 .three [data-heard] dd { background: var(--kumkum); color: var(--jasmine); }
-.three [data-heard][data-same] dd { background: var(--auto-green); }
 .three[data-new] [data-heard] dd { animation: turn 420ms var(--turn); }
 .slip .line { margin-bottom: 1rem; }
 .slip .said { padding: 0.3125rem 0.5rem; min-width: 2.5rem; }
