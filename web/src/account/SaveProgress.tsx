@@ -67,7 +67,7 @@ export default function SaveProgress({ onClose }: { onClose: (saved: boolean) =>
 
   return (
     <Dialog title="Keep this ride?" onClose={() => onClose(false)} locked={busy !== null}>
-      <p>Save your progress with Face ID or your screen lock. Then your rides and your words are on all your devices. No email, no password.</p>
+      <p>Save your progress with Face ID or your screen lock. Then your rides and your words stay, even if this browser forgets you. No email, no password.</p>
       <Note wrong={wrong}>{busy ? "Your device asks you now. Use Face ID, your finger or your screen lock." : null}</Note>
       <div className="keep-acts wide">
         <button type="button" className="btn main" aria-disabled={busy !== null} onClick={() => go(signInFirst ? "signIn" : "save")}>
