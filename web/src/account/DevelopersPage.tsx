@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import request from "virtual:site-request";
 import { copy } from "../site/common";
 import { account, type ApiKey, type Me, type Usage } from "./api";
 import { Dialog } from "./Dialog";
@@ -8,8 +9,6 @@ import { useMe, useTask } from "./use";
 import { UsageChart } from "./UsageChart";
 import { onDay, rupees, trouble, type Trouble } from "./words";
 
-const CLIP = "https://raw.githubusercontent.com/wicolian/survive-india/main/packages/strict-ear/examples/clips/lizard.wav";
-const LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
 const KEYS = 5;
 
 interface Desk {
@@ -59,7 +58,7 @@ export function DevelopersPage() {
         ) : !mine ? (
           <section className="dev-box">
             <h2>Make a Survive India key</h2>
-            <p>Use your account to track calls and set a daily limit. Sign in with your screen lock. No card needed.</p>
+            <p>Sign in with your screen lock to set a daily limit and see usage. No card needed.</p>
             <Door first="save" save="Make an account" onIn={(m: Me) => setMe(m)} />
           </section>
         ) : secret ? (
@@ -172,17 +171,11 @@ function Copy({ text, main, children }: { text: string; main?: boolean; children
   );
 }
 
-/** One paste that works: it gets a clip with a slip in it, and sends it. */
+/** Use the same clip and request as the saved report. Never copy a secret into a shell command. */
 function Call({ keyed }: { keyed: boolean }) {
-  const where = `${location.origin}/v1/ear`;
-  const text = [
-    `curl -fsSLO ${CLIP} &&`,
-    `curl -sS ${where} \\`,
-    ...(keyed ? ['  -H "Authorization: Bearer ${SURVIVE_INDIA_KEY:?Set SURVIVE_INDIA_KEY first}" \\'] : []),
-    "  -F audio=@lizard.wav \\",
-    "  -F lang=kn-IN \\",
-    `  -F text="${LINE}"`,
-  ].join("\n");
+  const text = keyed
+    ? request + ' \\\n  -H "Authorization: Bearer ${SURVIVE_INDIA_KEY:?Set SURVIVE_INDIA_KEY first}"'
+    : request;
   return (
     <figure className="code dev-call">
       <figcaption>

@@ -98,6 +98,8 @@
 .saved-report .code { margin-top: 0; }
 .saved-report pre { max-height: 24rem; }
 
+.dev-call pre, .prose .code[data-lang="bash"] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* Try it */
 .try { margin-top: 2rem; padding: 1.25rem; border-radius: var(--r-card); background: var(--well); line-height: 1.4; }
 .try h2 { margin: 0; font-size: 1.5rem; }

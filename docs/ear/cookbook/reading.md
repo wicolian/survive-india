@@ -4,7 +4,7 @@ A child reads a passage aloud. You want what a teacher writes down: words correc
 
 `report.reading` has these marks. This is [`grade.py`](../../../packages/strict-ear-py/examples/grade.py):
 
-```python
+```python sarvam
 import sys
 from strict_ear import check
 
@@ -30,11 +30,11 @@ print(f"skipped {len(marks.skipped)}, changed {len(marks.changed)}, added {len(m
 
 ## Run it
 
-The clip in the repository is a computer voice that reads four short sentences. It was told to make three mistakes: say `ಹಲ್ಲಿ` for `ಹಳ್ಳಿ`, leave out `ದೊಡ್ಡ`, and say `ಮಕ್ಕಳು` twice.
+Set `SARVAM_API_KEY` to your Sarvam key. Start at the repository root in a Python virtual environment. The clip in the repository is a computer voice that reads four short sentences. It was told to make three mistakes: say `ಹಲ್ಲಿ` for `ಹಳ್ಳಿ`, leave out `ದೊಡ್ಡ`, and say `ಮಕ್ಕಳು` twice.
 
-```bash
+```bash sarvam
 pip install "./packages/strict-ear-py[local]"
-export SARVAM_API_KEY=your-key
+unset EAR_ENDPOINT
 python packages/strict-ear-py/examples/grade.py packages/strict-ear/examples/clips/passage.wav \
   "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ. ಅಲ್ಲಿ ಒಂದು ದೊಡ್ಡ ಮರ ಇದೆ. ಮರದ ಕೆಳಗೆ ಒಂದು ಬಾವಿ ಇದೆ. ಮಕ್ಕಳು ಅಲ್ಲಿ ಆಟ ಆಡುತ್ತಾರೆ." kn-IN
 ```
@@ -64,7 +64,7 @@ It found all three. The transcript of the same clip has `ಹಳ್ಳಿ`, the r
 
 One check takes 30 seconds of sound and 60 words. For a longer passage, let the child read a sentence or two at a time, and check each part. Then add up `correct` and `seconds`:
 
-```python
+```python sarvam fragment
 parts = [check(clip, text, "kn-IN").reading for clip, text in recordings]
 rate = 60 * sum(p.correct for p in parts) / sum(p.seconds for p in parts)
 ```

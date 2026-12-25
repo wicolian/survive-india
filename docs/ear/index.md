@@ -14,11 +14,13 @@ A computer voice said **ಹಲ್ಲಿ** (halli, lizard) for **ಹಳ್ಳಿ*
 
 ### Repeat the request
 
-Run in an empty folder with curl and FFmpeg. This sends a new request to the hosted API. We pay Sarvam. The answer can change.
+This makes a new hosted check. We pay Sarvam. The answer can change.
 
-```bash
+```bash guest
+# Run once in an empty folder with curl and FFmpeg.
 curl -fsS https://survive.kelashik.in/samples/kn-IN/1.mp3 -o halli.mp3 &&
-ffmpeg -n -loglevel error -i halli.mp3 -ac 1 -ar 16000 -c:a pcm_s16le line.wav &&
+ffmpeg -n -loglevel error -i halli.mp3 \
+  -ac 1 -ar 16000 -c:a pcm_s16le line.wav &&
 curl -sS https://survive.kelashik.in/v1/ear \
   -F "audio=@line.wav;type=audio/wav" \
   -F lang=kn-IN -F ui=en-IN \
@@ -33,7 +35,8 @@ Set `SARVAM_API_KEY` to [your Sarvam key](https://dashboard.sarvam.ai). Start in
 
 Node 22 or newer.
 
-```bash
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
 unset EAR_ENDPOINT
 git clone --depth 1 https://github.com/wicolian/survive-india
 cd survive-india/packages/strict-ear && npm install
@@ -42,7 +45,7 @@ node bin/strict-ear.js check examples/clips/lizard.wav "ನಮ್ಮ ಹಳ್�
 
 Or save this as `check.mjs` in `packages/strict-ear` and run `node check.mjs` there.
 
-```js
+```js sarvam
 import { check } from "strict-ear";
 import { readFile } from "node:fs/promises";
 
@@ -59,7 +62,8 @@ console.log(report.words[1].verdict, report.words[1].slip);
 
 Python 3.10 or newer.
 
-```bash
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
 unset EAR_ENDPOINT
 python3 -m venv ear && . ear/bin/activate
 pip install "strict-ear[local] @ git+https://github.com/wicolian/survive-india#subdirectory=packages/strict-ear-py"
@@ -69,7 +73,7 @@ python -m strict_ear check lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬ
 
 In the same Python environment and folder:
 
-```python
+```python sarvam
 from strict_ear import check
 
 report = check("lizard.wav", "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", "kn-IN")
@@ -80,7 +84,8 @@ print(report.words[1].verdict, report.words[1].slip)
 
 Node 22 or newer. The last line starts the server and asks it, as an agent would, what the clip says.
 
-```bash
+```bash sarvam
+# Set SARVAM_API_KEY to your Sarvam key first.
 unset EAR_ENDPOINT
 git clone --depth 1 https://github.com/wicolian/survive-india
 (cd survive-india/packages/strict-ear && npm install)
@@ -94,7 +99,7 @@ To connect your agent, start `node dist/index.js` in that folder with your Sarva
 
 | It says | Do this |
 |---|---|
-| `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
+| `no key` | Set `SARVAM_API_KEY` to your Sarvam key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
 | `Sarvam refused this key` | Copy the key again |
 | `ensurepip is not available` (Python on Ubuntu) | `sudo apt install python3-venv`, then paste the block again |
 | `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |

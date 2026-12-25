@@ -5,7 +5,9 @@ import { flowchart } from "./flowchart";
 
 export interface Heading { id: string; level: number; text: string }
 export interface Section { heading: Heading; text: string }
-export interface Fence { lang: string; code: string; under: string }
+const KEYS = { sarvam: "your Sarvam key", guest: "no key" };
+type Key = keyof typeof KEYS;
+export interface Fence { lang: string; code: string; under: string; key?: Key; fragment: boolean }
 export interface Doc { title: string; html: string; headings: Heading[]; sections: Section[]; fences: Fence[] }
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -90,14 +92,16 @@ export function markdown(source: string, link: (href: string) => string): Doc {
       );
       i++;
     } else if (/^```/.test(line)) {
-      const lang = line.slice(3).trim();
+      const [lang = "", access, part] = line.slice(3).trim().split(/\s+/);
+      const key = access === "sarvam" || access === "guest" ? access : undefined;
       const code: string[] = [];
       for (i++; i < lines.length && !/^```/.test(lines[i]!); i++) code.push(lines[i]!);
       i++;
       const text = code.join("\n");
-      doc.fences.push({ lang, code: text, under: doc.sections.at(-1)?.heading.id ?? "" });
+      const fence = { lang, code: text, under: doc.sections.at(-1)?.heading.id ?? "", key, fragment: part === "fragment" };
+      doc.fences.push(fence);
       if (lang !== "mermaid") words(text);
-      out.push((lang === "mermaid" && flowchart(text)) || codeBlock(lang, text));
+      out.push((lang === "mermaid" && flowchart(text)) || codeBlock(fence));
     } else if (line === "<!--saved-report-->") {
       out.push(line);
       i++;
@@ -135,7 +139,9 @@ const NAMES: Record<string, string> = {
   bash: "Shell", js: "JavaScript", ts: "TypeScript", python: "Python", json: "JSON", rust: "Rust", yaml: "YAML", text: "Output", "": "Output",
 };
 
-/** The copy button works only with JavaScript, so it is hidden until the page says that it has some. */
-export function codeBlock(lang: string, code: string): string {
-  return `<figure class="code" data-lang="${esc(lang)}"><figcaption><span>${NAMES[lang] ?? esc(lang)}</span><button type="button" class="copy" hidden>Copy</button></figcaption><pre tabindex="0"><code>${script(colour(lang, code))}</code></pre></figure>`;
+/** Copy only complete examples with an explicit key choice. Keep that choice in the start tabs too. */
+export function codeBlock({ lang, code, key, fragment }: Omit<Fence, "under">): string {
+  const label = [NAMES[lang] ?? esc(lang), fragment && "excerpt", key && KEYS[key]].filter(Boolean).join(", ");
+  const copy = key && !fragment ? '<button type="button" class="copy" hidden>Copy</button>' : "";
+  return `<figure class="code" data-lang="${esc(lang)}"><figcaption><span>${label}</span>${copy}</figcaption><pre tabindex="0"><code>${script(colour(lang, code))}</code></pre></figure>`;
 }

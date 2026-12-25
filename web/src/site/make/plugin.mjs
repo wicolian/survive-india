@@ -18,6 +18,7 @@ const WEB = path.resolve(process.cwd(), existsSync("src/site") ? "." : "web");
 const ROOT = path.dirname(WEB);
 const DOCS = path.join(ROOT, "docs/ear");
 const REPO = "https://github.com/wicolian/survive-india";
+const REQUEST = "virtual:site-request";
 const SEARCH = "virtual:site-search";
 const SCENES = "virtual:site-scenes";
 const LEARNERS = "virtual:site-learners";
@@ -115,14 +116,14 @@ const WAYS = `<p>Send a recording and the intended line. Get a verdict for each 
 <div class="ear-ways">
   <section>
     <h2>On your machine</h2>
-    <p><a class="text-link" href="/docs/#local-sdk">Local SDK</a> with <strong>your Sarvam key</strong>. Use strict-ear with JavaScript, Python or MCP.</p>
+    <p><a class="text-link" href="/docs/#local-sdk">Local SDK</a> with <strong>your Sarvam key</strong>. Use <code>strict-ear</code> with JavaScript, Python or MCP.</p>
     <p>You pay Sarvam. Only Sarvam gets your recording.</p>
   </section>
   <section>
     <h2>On our server</h2>
     <p><a class="text-link" href="/docs/api/">Hosted API</a> via <code>POST /v1/ear</code>. We pay Sarvam.</p>
-    <p>With <strong>no key</strong>, guests get the same report. Daily budgets apply per address and across the site.</p>
-    <p><a class="text-link" href="/developers/#keys">Your Survive India key</a> lets you track usage and set a daily cap. The same limits still apply.</p>
+    <p>Guests get the full report with <strong>no key</strong>. Daily limits apply per address and across the site.</p>
+    <p><a class="text-link" href="/developers/#keys">Your Survive India key</a> lets you track usage and set a daily cap. It gives no extra budget.</p>
   </section>
 </div>`;
 
@@ -138,7 +139,7 @@ function docPage(file) {
   let body = doc.html;
   if (file === "index.md") {
     const { report } = JSON.parse(read(path.join(WEB, "public/samples/kn-IN.json"))).lines.find((line) => line.audio === "1.mp3");
-    const json = codeBlock("json", JSON.stringify(report, null, 2));
+    const json = codeBlock({ lang: "json", code: JSON.stringify(report, null, 2), key: "guest" });
     body = body.replace("</h1>", `</h1>${WAYS}`).replace("<!--saved-report-->", () =>
       `<details class="saved-report"><summary>View full JSON</summary>${json}</details>`);
   }
@@ -175,14 +176,14 @@ function startTabs() {
   const doc = docOf("index.md");
   const of = (id) => doc.fences.filter((f) => f.under === id);
   const ways = [
-    { id: "javascript", name: "JavaScript", fences: [of("javascript")[1]] },
-    { id: "python", name: "Python", fences: [of("python")[1]] },
+    { id: "javascript", name: "JavaScript", fences: of("javascript").slice(0, 1) },
+    { id: "python", name: "Python", fences: of("python").slice(0, 1) },
     { id: "curl", name: "curl", fences: of("repeat-the-request") },
     { id: "an-ai-agent-mcp", name: "AI agent (MCP)", fences: of("an-ai-agent-mcp") },
   ];
   for (const w of ways) if (!w.fences[0]) say(`docs/ear/index.md has no code under "${w.id}"`);
   return `<div class="tabs" data-tabs>${ways
-    .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map((f) => codeBlock(f.lang, f.code)).join("")}</section>`)
+    .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map(codeBlock).join("")}</section>`)
     .join("")}</div>`;
 }
 
@@ -255,8 +256,12 @@ export function site() {
     config: (_, { command }) =>
       command === "build" ? { build: { rolldownOptions: { input: [path.join(WEB, "src/site/404.html")] } } } : undefined,
     buildStart: () => gaps().forEach(say),
-    resolveId: (id) => ([SEARCH, LEARNERS, SCENES].includes(id) ? `\0${id}` : undefined),
+    resolveId: (id) => ([REQUEST, SEARCH, LEARNERS, SCENES].includes(id) ? `\0${id}` : undefined),
     load(id) {
+      if (id === `\0${REQUEST}`) {
+        const request = docOf("index.md").fences.find((f) => f.under === "repeat-the-request" && f.key === "guest");
+        return `export default ${JSON.stringify(request.code)}`;
+      }
       if (id === `\0${SEARCH}`) return `export default ${JSON.stringify(searchRows())}`;
       if (id === `\0${LEARNERS}`) return `export default ${JSON.stringify(learners())}`;
       if (id === `\0${SCENES}`) return `export default ${JSON.stringify(scenes())}`;
