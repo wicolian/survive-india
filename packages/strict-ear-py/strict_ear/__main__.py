@@ -3,6 +3,8 @@ import argparse
 import dataclasses
 import json
 import os
+import re
+import shlex
 import sys
 
 from . import EarError, check, rivals, roman
@@ -30,7 +32,12 @@ def main():
             return 0
         report = check(a.audio, a.meant, a.lang, endpoint=a.endpoint)
     except (EarError, OSError) as e:
-        print(f"strict_ear: {e}" + (f" ({e.code})" if isinstance(e, EarError) else ""), file=sys.stderr)
+        if isinstance(e, FileNotFoundError):
+            why = f"there is no file at {e.filename}"
+        else:
+            # The command to convert the clip, ready to paste.
+            why = re.sub(r"-i in\.\w+", lambda _: "-i " + shlex.quote(a.audio), str(e))
+        print(f"strict_ear: {why}" + (f" ({e.code})" if isinstance(e, EarError) else ""), file=sys.stderr)
         return 1
     if a.json:
         print(json.dumps(dataclasses.asdict(report), ensure_ascii=False, indent=2))
@@ -40,8 +47,9 @@ def main():
         verdict = f"\x1b[{COLORS[w.verdict]}m{w.verdict:7}\x1b[0m" if paint else f"{w.verdict:7}"
         heard = f"  heard {w.heard} ({w.heard_roman})" if w.verdict in ("slip", "unsure") else ""
         print(f"{verdict} {w.meant} ({w.meant_roman}){heard}" + (f"  {w.slip.kind}. {w.slip.tip}" if w.slip else ""))
+    print(f"\ntranscript of the whole line: {report.heard}")
     u = report.usage
-    print(f"\nscore {report.score} of 100   {report.ms / 1000:.1f} s" + (f", {u.calls} listens, about {u.rupees:.2f} rupees" if u else ""))
+    print(f"score {report.score} of 100   {report.ms / 1000:.1f} s" + (f", {u.calls} listens, about {u.rupees:.2f} rupees" if u else ""))
     return 0
 
 

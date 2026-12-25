@@ -54,9 +54,9 @@ export async function listen(to: Sarvam, probe: Probe, clip: Clip, lang: Lang, l
 function sarvamError(status: number, body: unknown, retryAfter?: number): EarError {
   const { error, detail } = (body ?? {}) as { error?: { message?: string }; detail?: unknown };
   const why = error?.message ?? (typeof detail === "string" ? detail : undefined);
-  if (status === 401 || status === 403) return new EarError("key", "the Sarvam key is missing or wrong", { status });
+  if (status === 401 || status === 403) return new EarError("key", "Sarvam refused this key: it is missing or wrong. Copy it again from https://dashboard.sarvam.ai", { status });
   if (status === 402) return new EarError("credit", "the Sarvam wallet is empty", { status });
-  if (status === 429) return new EarError("busy", "too many requests to Sarvam in this minute", { status, retryAfter });
+  if (status === 429) return new EarError("busy", "this Sarvam key is over its rate limit (150 requests a minute on a new account). Wait a few seconds, then try again", { status, retryAfter });
   if (status >= 500) return new EarError("server", `Sarvam had a fault (${status})`, { status, retryAfter });
   return new EarError("input", `Sarvam refused the listen: ${why ?? status}`, { status });
 }
@@ -87,8 +87,10 @@ export async function send(line: Line, url: string, init: RequestInit, limit: Li
       if (over.aborted) throw new EarError("timeout", `no answer in ${limit.ms / 1000} seconds`, { cause });
       error = new EarError("network", "the request did not get through", { cause });
     }
-    // 200, 400, 800, 1600 ms and so on, and a random part, so that parallel listens do not come back together.
-    const wait = Math.max((error.retryAfter ?? 0) * 1000, Math.min(1600, 200 * 2 ** (sent - 1)) * (1 + Math.random() / 2));
+    // The wait that the server asks for, or else 200, 400, 800, 1600 ms and so on. The random part keeps parallel
+    // listens from coming back together.
+    const pause = error.retryAfter === undefined ? Math.min(1600, 200 * 2 ** (sent - 1)) : error.retryAfter * 1000;
+    const wait = pause * (1 + Math.random() / 2);
     if (!["busy", "network", "server"].includes(error.code) || sent >= limit.tries || Date.now() + wait >= until) throw error;
     await new Promise((done) => setTimeout(done, wait));
     line.signal?.throwIfAborted();

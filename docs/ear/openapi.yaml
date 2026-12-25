@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: Strict ear
+  version: "3"
+  summary: What was really said, word by word.
+  description: |
+    Checks one recording against one line, for 10 Indian languages, on top of Sarvam speech-to-text.
+    The source is web/src/contract.ts (v3) in https://github.com/wicolian/survive-india.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: "{origin}"
+    description: The place where the ear runs. There is no public address yet.
+    variables:
+      origin:
+        default: http://127.0.0.1:8787
+security: []
+paths:
+  /v1/ear:
+    post:
+      operationId: checkSpeech
+      summary: Check a recording against a line
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio, text, lang]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: A WAV file. 16-bit PCM, one channel, 16 kHz, 0.2 to 30 seconds, up to 1 MB.
+                text:
+                  type: string
+                  maxLength: 600
+                  description: The line that the speaker wanted to say, in the script of the language. Up to 60 words.
+                lang:
+                  $ref: "#/components/schemas/Lang"
+                ui:
+                  $ref: "#/components/schemas/Lang"
+                  description: The language of the tips, the meanings and the error messages.
+            encoding:
+              audio:
+                contentType: audio/wav
+      responses:
+        "200":
+          description: The report.
+          headers:
+            x-sarvam-rupees:
+              description: What this answer cost at Sarvam, in rupees.
+              schema:
+                type: number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarReport"
+        "400":
+          description: The clip (`audio`) or another field (`input`) is wrong.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: The money of this endpoint for today is used up (`budget`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: A fault on our side (`server`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Too many people at the same time (`busy`). Wait for `retryAfter` seconds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    Lang:
+      type: string
+      enum: [kn-IN, hi-IN, ta-IN, te-IN, ml-IN, mr-IN, bn-IN, gu-IN, pa-IN, od-IN, en-IN]
+    Verdict:
+      type: string
+      enum: [ok, slip, unsure, missing]
+      description: |
+        ok: heard as meant. slip: a near word was heard, and the listens agree. missing: not heard.
+        unsure: the listens do not agree, or they failed. Do not blame the speaker.
+    SlipKind:
+      type: string
+      enum: [retroflex, length, double, aspiration, voicing, vowel, nasal, sibilant, other]
+    EarAkshara:
+      type: object
+      description: One written syllable of the meant word.
+      required: [text, roman, ok]
+      properties:
+        text:
+          type: string
+        roman:
+          type: string
+        ok:
+          type: boolean
+    EarSlip:
+      type: object
+      required: [kind, at, tip]
+      properties:
+        kind:
+          $ref: "#/components/schemas/SlipKind"
+        at:
+          type: array
+          description: Indexes into the aksharas of the word.
+          items:
+            type: integer
+        meantMeaning:
+          type: string
+          description: Present when the heard form is a real near word.
+        heardMeaning:
+          type: string
+        tip:
+          type: string
+          description: One short sentence on how to fix the sound.
+    EarWord:
+      type: object
+      required: [meant, meantRoman, heard, heardRoman, verdict, start, end, aksharas]
+      properties:
+        meant:
+          type: string
+        meantRoman:
+          type: string
+        heard:
+          type: string
+        heardRoman:
+          type: string
+        verdict:
+          $ref: "#/components/schemas/Verdict"
+        start:
+          type: number
+          description: Seconds in the clip. 0 when the word was not found.
+        end:
+          type: number
+        slip:
+          $ref: "#/components/schemas/EarSlip"
+        aksharas:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarAkshara"
+        audio:
+          type: string
+          description: Only in the game. A link to the word, said slowly.
+    AddedWord:
+      type: object
+      description: A word that was said and is not in the text.
+      required: [text, at, start, end]
+      properties:
+        text:
+          type: string
+        at:
+          type: integer
+          description: How many words of the text come before it.
+        start:
+          type: number
+        end:
+          type: number
+    ReadingMarks:
+      type: object
+      description: The marks of a passage read aloud. The numbers in the lists are indexes of `words`.
+      required: [correct, inDoubt, skipped, changed, added, seconds, correctPerMinute]
+      properties:
+        correct:
+          type: integer
+          description: Words read right. A word in doubt counts as right.
+        inDoubt:
+          type: array
+          items:
+            type: integer
+        skipped:
+          type: array
+          items:
+            type: integer
+        changed:
+          type: array
+          items:
+            type: integer
+        added:
+          type: array
+          items:
+            $ref: "#/components/schemas/AddedWord"
+        seconds:
+          type: number
+          description: From the start of the first word to the end of the last.
+        correctPerMinute:
+          type: integer
+          description: Words correct per minute. 0 when there are no word times.
+    EarReport:
+      type: object
+      required: [lang, meant, heard, score, words, ms]
+      properties:
+        lang:
+          $ref: "#/components/schemas/Lang"
+        meant:
+          type: string
+        heard:
+          type: string
+          description: The whole line as speech-to-text wrote it. It hides slips.
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/EarWord"
+        reading:
+          $ref: "#/components/schemas/ReadingMarks"
+        ms:
+          type: integer
+          description: Milliseconds that the check took.
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum: [busy, budget, audio, input, gone, server]
+        message:
+          type: string
+          description: In the language of `ui`. Safe to show.
+        retryAfter:
+          type: number
+          description: Seconds.
+        detail:
+          type: string
+          description: For a developer, in English.

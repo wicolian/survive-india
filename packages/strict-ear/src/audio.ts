@@ -50,7 +50,7 @@ function readWav(b: Uint8Array): Clip {
       if (format === 0xfffe && size >= 26) format = view.getUint16(body + 24, true);
     } else if (id === "data") {
       const read = sampleReader(view, format, bits);
-      if (!read || !channels || !rate) throw new EarError("audio", `this kind of WAV cannot be read (format ${format}, ${bits} bits, ${channels} channels)`);
+      if (!read || !channels || !rate) throw new EarError("audio", `this kind of WAV cannot be read (format ${format}, ${bits} bits, ${channels} channels). Convert it first: ffmpeg -i in.wav -ac 1 -ar 16000 out.wav`);
       const frame = (bits / 8) * channels;
       // A streamed WAV writes its size before it knows it, so the end of the file wins.
       const frames = Math.floor(Math.min(size, b.length - body) / frame);

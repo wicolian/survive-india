@@ -23,7 +23,7 @@ def _call(name, *args):
             try:
                 import wasmtime
             except ImportError:
-                raise EarError("input", "this needs the local ear. Install it with: pip install 'strict-ear[local]'") from None
+                raise EarError("input", "this needs the local ear. Install its one part with: pip install 'wasmtime>=30'") from None
             store = wasmtime.Store()
             module = wasmtime.Module(store.engine, files(__package__).joinpath("ear.wasm").read_bytes())
             _ear = store, wasmtime.Instance(store, module, []).exports(store)

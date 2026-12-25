@@ -17,9 +17,10 @@ RUPEES_PER_SECOND = 0.49 / 60
 QUIET = 0.25
 #: Below this the clip is a room with nobody in it.
 SILENT = 0.004
-#: Seconds and tries for the first listen. Without it there is no report, so the caller must hear soon that it failed.
-WHOLE = 20, 4
-#: The same for one word. A word that is lost is "unsure". The room under a rate limit comes back slowly, so be patient.
+#: Seconds and tries for the first listen. A new account gets 150 requests a minute, and the room for more comes back
+#: bit by bit. So a listen waits its turn.
+WHOLE = 20, 9
+#: The same for the other listens. A word that is still late after this is "unsure".
 WORD = 12, 9
 
 TIPS = {
@@ -153,7 +154,7 @@ def check(
         endpoint = os.environ.get("EAR_ENDPOINT")
         api_key = None if endpoint else os.environ.get("SARVAM_API_KEY")
     if not api_key and not endpoint:
-        raise EarError("input", "give check an api_key (your Sarvam key) or an endpoint (the URL of an ear)")
+        raise EarError("input", "no key. Get one at https://dashboard.sarvam.ai, then run: export SARVAM_API_KEY=your-key (or give check an api_key, or the endpoint of an ear)")
     if not meant.strip():
         raise EarError("input", "meant is empty: give the line that the speaker wanted to say")
     if len(meant.split()) > 60 or len(meant) > 600:
@@ -259,11 +260,11 @@ def _sarvam_error(status, body, retry_after):
     body = body if isinstance(body, dict) else {}
     why = body["error"].get("message") if isinstance(body.get("error"), dict) else body.get("detail")
     if status in (401, 403):
-        return EarError("key", "the Sarvam key is missing or wrong", status)
+        return EarError("key", "Sarvam refused this key: it is missing or wrong. Copy it again from https://dashboard.sarvam.ai", status)
     if status == 402:
         return EarError("credit", "the Sarvam wallet is empty", status)
     if status == 429:
-        return EarError("busy", "too many requests to Sarvam in this minute", status, retry_after)
+        return EarError("busy", "this Sarvam key is over its rate limit (150 requests a minute on a new account). Wait a few seconds, then try again", status, retry_after)
     if status >= 500:
         return EarError("server", f"Sarvam had a fault ({status})", status, retry_after)
     return EarError("input", f"Sarvam refused the listen: {why or status}", status)

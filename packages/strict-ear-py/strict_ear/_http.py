@@ -28,8 +28,10 @@ def post(url, fields, wav, headers, limit, tries, explain):
         except (TimeoutError, OSError) as e:
             late = isinstance(getattr(e, "reason", e), TimeoutError)
             error = EarError("timeout", f"no answer in {limit} seconds") if late else EarError("network", "the request did not get through")
-        # 0.2, 0.4, 0.8, 1.6 s and so on, and a random part, so that parallel listens do not come back together.
-        wait = max(error.retry_after or 0, min(1.6, 0.2 * 2 ** (sent - 1)) * (1 + random.random() / 2))
+        # The wait that the server asks for, or else 0.2, 0.4, 0.8, 1.6 s and so on. The random part keeps parallel
+        # listens from coming back together.
+        pause = min(1.6, 0.2 * 2 ** (sent - 1)) if error.retry_after is None else error.retry_after
+        wait = pause * (1 + random.random() / 2)
         if error.code not in ("busy", "network", "server") or sent == tries or time.monotonic() + wait >= until:
             raise error
         time.sleep(wait)

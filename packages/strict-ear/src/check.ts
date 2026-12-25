@@ -120,9 +120,9 @@ const MOST_LETTERS = 600;
 const SILENT = 0.004;
 /** Speech-to-text needs some quiet around a single word. The lab measured the ear with this much, in seconds. */
 const QUIET = 0.25;
-/** Without the first listen there is no report, so the caller must hear soon that it failed. */
-const WHOLE: Limit = { ms: 20_000, tries: 4 };
-/** A word that is lost is "unsure". A new account gets 150 requests a minute, and the room for more comes back slowly. */
+/** A new account gets 150 requests a minute, and the room for more comes back bit by bit. So a listen waits its turn. */
+const WHOLE: Limit = { ms: 20_000, tries: 9 };
+/** A word that is still late after this is "unsure". */
 const WORD: Limit = { ms: 12_000, tries: 9 };
 
 /**
@@ -136,7 +136,7 @@ const WORD: Limit = { ms: 12_000, tries: 9 };
 export async function check(options: CheckOptions): Promise<CheckReport> {
   const { meant, lang, audio, signal } = options;
   const started = Date.now();
-  if (!options.apiKey && !options.endpoint) throw new EarError("input", "give check an apiKey (your Sarvam key) or an endpoint (the URL of an ear)");
+  if (!options.apiKey && !options.endpoint) throw new EarError("input", "give check an apiKey (your Sarvam key, from https://dashboard.sarvam.ai) or an endpoint (the URL of an ear)");
   if (!meant?.trim()) throw new EarError("input", "meant is empty: give the line that the speaker wanted to say");
   if (meant.trim().split(/\s+/).length > MOST_WORDS || [...meant].length > MOST_LETTERS) {
     throw new EarError("input", `meant must be ${MOST_WORDS} words and ${MOST_LETTERS} characters or less`);

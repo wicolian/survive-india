@@ -12,19 +12,22 @@ A voice agent reads a transcript, and a transcript hides mispronounced words. Wi
 
 ## Start
 
-You need Node 22 and a Sarvam key. The package is not on npm yet, so make it from this repo:
+You need Node 22 and a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). The package is not on npm yet, so it comes from this repo. Paste this in an empty folder:
 
 ```bash
-git clone https://github.com/wicolian/survive-india && cd survive-india/packages/strict-ear
-npm install && npm run build
-cd ../strict-ear-mcp
-npm install && npm run build
+export SARVAM_API_KEY=your-key
+git clone --depth 1 https://github.com/wicolian/survive-india
+(cd survive-india/packages/strict-ear && npm install)
+cd survive-india/packages/strict-ear-mcp && npm install
+npm run demo
 ```
 
-The server is now one file, `dist/index.js`, with nothing else to install. For Claude Code:
+The last line starts the server and asks it, as an agent would, what a recording says. [The output is below](#a-real-exchange).
+
+The server is now one file, `dist/index.js`, with nothing else to install. Give it to Claude Code:
 
 ```bash
-claude mcp add strict-ear -e SARVAM_API_KEY=your-key -- node "$PWD/dist/index.js"
+claude mcp add strict-ear -e SARVAM_API_KEY=$SARVAM_API_KEY -- node "$PWD/dist/index.js"
 ```
 
 For any other client:
@@ -56,15 +59,14 @@ tools: ear_check, ear_rivals, ear_plan
 > ear_plan {"meant":"ನಮ್ಮ ಹಳ್ಳಿ ದೂರ","lang":"kn-IN"}
 ನಮ್ಮ (namma): Namma (retroflex), nama (double), naamma (length)
 ಹಳ್ಳಿ (haLLi): halli (retroflex), haLi (double), haaLLi (length)
-ದೂರ (duura): Duura (retroflex), dura (length), duuraa (length)
-A check takes 4 listens.
+ದೂರ (duura): Duura (retroflex), dura (length), dhuura (aspiration)
+A check takes about 4 listens.
 
 > ear_rivals {"word":"ಹಳ್ಳಿ","lang":"kn-IN","most":4}
 ಹಳ್ಳಿ (haLLi)
 ಹಲ್ಲಿ (halli): retroflex, at ಳ್ಳಿ
 ಹಳಿ (haLi): double, at ಳ್ಳಿ
 ಹಾಳ್ಳಿ (haaLLi): length, at ಹ
-ಹಳ್ಳೀ (haLLii): length, at ಳ್ಳಿ
 
 > ear_check {"meant":"ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ","lang":"kn-IN","audio_path":"lizard.wav"}
 Score 90 of 100.

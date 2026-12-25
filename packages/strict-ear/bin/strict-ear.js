@@ -37,18 +37,23 @@ async function main() {
 
   const endpoint = values.endpoint ?? process.env.EAR_ENDPOINT;
   const apiKey = process.env.SARVAM_API_KEY;
-  if (!endpoint && !apiKey) throw new Error("set SARVAM_API_KEY to your Sarvam key, or EAR_ENDPOINT to the URL of an ear");
-  const ask = { meant: line, lang: values.lang, audio: await readFile(first) };
-  const report = await check(endpoint ? { ...ask, endpoint } : { ...ask, apiKey });
+  if (!endpoint && !apiKey) throw new Error("no key. Get one at https://dashboard.sarvam.ai, then run: export SARVAM_API_KEY=your-key (or set EAR_ENDPOINT to the URL of an ear)");
+  const ask = { meant: line, lang: values.lang, audio: await readFile(first).catch(() => { throw new Error(`there is no file at ${first}`); }) };
+  const report = await check(endpoint ? { ...ask, endpoint } : { ...ask, apiKey }).catch((e) => {
+    // The command to convert the clip, ready to paste.
+    e.message = e.message.replace(/-i in\.\w+/, `-i ${JSON.stringify(first)}`);
+    throw e;
+  });
   if (values.json) return console.log(JSON.stringify(report, null, 2));
 
   for (const w of report.words) {
     const heard = w.verdict === "slip" || w.verdict === "unsure" ? `  heard ${w.heard} (${w.heardRoman})` : "";
     console.log(`${MARK[w.verdict]} ${w.meant} (${w.meantRoman})${heard}${w.slip ? `  ${w.slip.kind}. ${w.slip.tip}` : ""}`);
   }
+  console.log(`\ntranscript of the whole line: ${report.heard}`);
   const { usage } = report;
   const cost = usage ? `, ${usage.calls} listens, about ${usage.rupees.toFixed(2)} rupees` : "";
-  console.log(`\nscore ${report.score} of 100   ${(report.ms / 1000).toFixed(1)} s${cost}`);
+  console.log(`score ${report.score} of 100   ${(report.ms / 1000).toFixed(1)} s${cost}`);
 }
 
 main().catch((e) => {

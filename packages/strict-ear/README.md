@@ -8,12 +8,12 @@ Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades wh
 
 ## Start
 
-You need Node 22 and a [Sarvam key](https://docs.sarvam.ai). The package is not on npm yet, so make it from this repo:
+You need Node 22 and a [Sarvam key](https://docs.sarvam.ai). The package is not on npm yet, so it comes from this repo. Paste this in an empty folder:
 
 ```bash
-git clone https://github.com/wicolian/survive-india && cd survive-india/packages/strict-ear
-npm install && npm run build
 export SARVAM_API_KEY=your-key
+git clone --depth 1 https://github.com/wicolian/survive-india
+cd survive-india/packages/strict-ear && npm install
 node bin/strict-ear.js check examples/clips/lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
@@ -24,10 +24,20 @@ ok      ತುಂಬಾ (tumbaa)
 ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
+transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
 score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
 ```
 
-That is the real output for a clip in this repo. For the same clip, the transcript of the whole line says "village".
+That is the real output for a clip in this repo. The transcript says "village". The ear says "lizard".
+
+If it stops with an error:
+
+| It says | Do this |
+|---|---|
+| `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
+| `Sarvam refused this key` | Copy the key again |
+| `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |
+| `over its rate limit` | It already tried 9 times. Wait some seconds, then run it again. [Why](../../docs/ear/cost-and-speed.md#the-rate-limit) |
 
 To use it in your own project: `npm pack` here, then `npm install /path/to/strict-ear-0.1.0.tgz` there.
 

@@ -5,15 +5,17 @@ What was really said, word by word, for 10 Indian languages on top of Sarvam spe
 Speech-to-text writes the word that you meant. That is good for a caption, and bad for a learner. The strict ear listens
 again to short pieces of the line and compares the sounds, so it can tell `haLLi` (village) from `halli` (lizard).
 
-It is not on PyPI yet. Install it from the repository:
+You need Python 3.10 and a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). The package is not on PyPI yet, so it comes from the repository. Paste this in an empty folder:
 
-```sh
+```bash
+export SARVAM_API_KEY=your-key
+python3 -m venv ear && . ear/bin/activate
 pip install "strict-ear[local] @ git+https://github.com/wicolian/survive-india#subdirectory=packages/strict-ear-py"
-export SARVAM_API_KEY=...            # from dashboard.sarvam.ai
-python -m strict_ear check clip.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
+curl -sLO https://raw.githubusercontent.com/wicolian/survive-india/main/packages/strict-ear/examples/clips/lizard.wav
+python -m strict_ear check lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
-With [the sample clip](../strict-ear/examples/clips/lizard.wav), where a computer voice says the wrong word on purpose:
+In [this clip](../strict-ear/examples/clips/lizard.wav) a computer voice says the wrong word on purpose:
 
 ```
 ok      ನಮ್ಮ (namma)
@@ -22,8 +24,18 @@ ok      ತುಂಬಾ (tumbaa)
 ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
+transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
 score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
 ```
+
+If it stops with an error:
+
+| It says | Do this |
+|---|---|
+| `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
+| `Sarvam refused this key` | Copy the key again |
+| `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |
+| `over its rate limit` | It already tried 9 times. Wait some seconds, then run it again. [Why](../../docs/ear/cost-and-speed.md#the-rate-limit) |
 
 ## In code
 

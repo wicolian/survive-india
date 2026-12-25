@@ -1,0 +1,52 @@
+{
+  "rows": {
+    "a line of 5 words": {
+      "day": "2026-12-25",
+      "words": 5,
+      "runs": 10,
+      "calls": 7,
+      "billedSeconds": 14,
+      "rupees": 0.114,
+      "ms": {
+        "least": 376,
+        "median": 466,
+        "most": 537
+      },
+      "firstListenMs": 161,
+      "crowded": 2,
+      "differentAnswers": 1
+    },
+    "a passage of 19 words": {
+      "day": "2026-12-25",
+      "words": 19,
+      "runs": 4,
+      "calls": 18,
+      "billedSeconds": 46,
+      "rupees": 0.376,
+      "ms": {
+        "least": 653,
+        "median": 731,
+        "most": 931
+      },
+      "firstListenMs": 322,
+      "crowded": 0,
+      "differentAnswers": 1
+    },
+    "one word": {
+      "day": "2026-12-25",
+      "words": 1,
+      "runs": 6,
+      "calls": 2,
+      "billedSeconds": 4,
+      "rupees": 0.033,
+      "ms": {
+        "least": 193,
+        "median": 262,
+        "most": 401
+      },
+      "firstListenMs": 137,
+      "crowded": 0,
+      "differentAnswers": 1
+    }
+  }
+}

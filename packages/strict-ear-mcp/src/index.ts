@@ -142,7 +142,7 @@ function where() {
   const { EAR_ENDPOINT: endpoint, SARVAM_API_KEY: apiKey, SARVAM_URL: sarvamUrl } = process.env;
   if (endpoint) return { endpoint };
   if (apiKey) return { apiKey, ...(sarvamUrl && { sarvamUrl }) };
-  throw new Error("this server has no key: set SARVAM_API_KEY (your Sarvam key) or EAR_ENDPOINT (the URL of an ear) in its settings");
+  throw new Error("this server has no key. Get one at https://dashboard.sarvam.ai and set SARVAM_API_KEY in the env of this server, then start it again (or set EAR_ENDPOINT to the URL of an ear)");
 }
 
 await server.connect(new StdioServerTransport());

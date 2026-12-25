@@ -20,7 +20,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/inline.mjs && tsc -p tsconfig.json",
-    "prepack": "npm run build",
+    "prepare": "npm run build",
     "check": "tsc -p tsconfig.test.json",
     "test": "npm run build && npm run check && node --test test/*.test.ts"
   },
