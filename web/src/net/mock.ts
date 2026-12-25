@@ -275,6 +275,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   const tries = (query.get("drill") ?? "ok").split(",");
   let turn = 0;
   let calls = 0;
+  let phraseTries = 0;
   let local = 40;
   /** What the fixed words took off the price. */
   let off = 0;
@@ -457,6 +458,19 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (again) return { ...last!, words: listen("from-1", outcome).words.filter((w) => w.meant === text) };
       last = listen("from-1", outcome === "win" ? "ok" : outcome);
       return { ...listen("from-1", outcome === "win" ? "ok" : outcome), meant: text, lang };
+    },
+    async phrases() {
+      await wait(ms / 2);
+      fail(query.get("phrases") as Outcome);
+      return (await import("./mock-gentle")).languages();
+    },
+    async phrase({ lang, phrase }, signal) {
+      await wait(ms * 1.4, signal);
+      const { hear } = await import("./mock-gentle");
+      const what = (query.get("heard") ?? "same,else,same,none,added,same,latin,same,same,else").split(",");
+      const now = what[phraseTries++ % what.length]!;
+      fail(now as Outcome);
+      return hear(lang, phrase, now);
     },
   };
 }

@@ -9,6 +9,11 @@
 @font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-gujarati/files/anek-gujarati-gujarati-wght-normal.woff2") format("woff2"); unicode-range: U+0A80-0AFF; }
 @font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-gurmukhi/files/anek-gurmukhi-gurmukhi-wght-normal.woff2") format("woff2"); unicode-range: U+0A00-0A7F; }
 @font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-odia/files/anek-odia-oriya-wght-normal.woff2") format("woff2"); unicode-range: U+0B00-0B7F; }
+/* The scripts of the ear-only languages that Anek does not draw. A phone loads one when a word of it is on the screen.
+   The weights are the same as above on purpose: a browser joins faces to one family only when they are equal. */
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-wght-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/noto-sans-meetei-mayek/files/noto-sans-meetei-mayek-meetei-mayek-wght-normal.woff2") format("woff2"); unicode-range: U+AAE0-AAFF, U+ABC0-ABFF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/noto-sans-ol-chiki/files/noto-sans-ol-chiki-ol-chiki-wght-normal.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
 
 /* The same letters, cut to the names on the start screen: 45 KB for ten scripts, not 1 MB. Made by scripts/names-font.mjs. */
 @font-face { font-family: Names; font-display: swap; font-weight: 100 800; src: url("./names/kannada.woff2") format("woff2"); unicode-range: U+0C80-0CFF, U+200C-200D; }
@@ -21,3 +26,11 @@
 @font-face { font-family: Names; font-display: swap; font-weight: 100 800; src: url("./names/gurmukhi.woff2") format("woff2"); unicode-range: U+0A00-0A7F, U+200C-200D; }
 @font-face { font-family: Names; font-display: swap; font-weight: 100 800; src: url("./names/odia.woff2") format("woff2"); unicode-range: U+0B00-0B7F, U+200C-200D; }
 .board b[lang], .route b[lang], .letters button[lang], .picker select, .picker option { font-family: Names, var(--sans); }
+
+/* The names of the 12 ear-only languages, cut by the same script. */
+@font-face { font-family: EarNames; font-display: swap; font-weight: 100 800; src: url("./names/ear-devanagari.woff2") format("woff2"); unicode-range: U+0900-097F, U+200C-200D; }
+@font-face { font-family: EarNames; font-display: swap; font-weight: 100 800; src: url("./names/ear-bengali.woff2") format("woff2"); unicode-range: U+0980-09FF, U+200C-200D; }
+@font-face { font-family: EarNames; font-display: swap; font-weight: 100 800; src: url("./names/ear-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF; }
+@font-face { font-family: EarNames; font-display: swap; font-weight: 100 800; src: url("./names/ear-meetei.woff2") format("woff2"); unicode-range: U+ABC0-ABFF; }
+@font-face { font-family: EarNames; font-display: swap; font-weight: 100 800; src: url("./names/ear-olchiki.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
+.gentle-pick .board b[lang] { font-family: EarNames, var(--sans); }

@@ -38,6 +38,7 @@ export async function inWordsOf(net: Transport, ui: () => string): Promise<Trans
     return { ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, mine(v)])), ...own };
   };
   return Object.fromEntries(
-    Object.entries(net).map(([name, call]) => [name, async (...a: unknown[]) => mine(await (call as (...a: unknown[]) => unknown)(...a))]),
+    // The phrases of the 12 ear-only languages have English meanings on the real server too.
+    Object.entries(net).map(([name, call]) => name.startsWith("phrase") ? [name, call] : [name, async (...a: unknown[]) => mine(await (call as (...a: unknown[]) => unknown)(...a))]),
   ) as unknown as Transport;
 }
