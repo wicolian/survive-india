@@ -4,7 +4,7 @@
 use super::net::{Net, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP};
+use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP, NO_VOICE};
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
 use futures_util::stream::{poll_fn, StreamExt};
@@ -82,6 +82,10 @@ impl Trouble {
         let mut body = super::LIBRARY.with(|l| failure.body(l, code(who.player)));
         body["reason"] = reason.into();
         body["advice"] = advice.into();
+        // Only in English: no page offers such a language, so only a developer gets here.
+        if failure.detail.as_deref() == Some(NO_VOICE) {
+            (body["message"], body["advice"]) = (NO_VOICE.into(), NO_VOICE.into());
+        }
         (failure.kind.status(), body)
     }
 }
