@@ -17,10 +17,10 @@
     "told caught by rules": 12,
     "fixed": 16,
     "proved fixed": 10,
-    "words": 3799,
-    "false": 98,
-    "clips": 580,
-    "clips blamed": 85,
+    "words": 4033,
+    "false": 103,
+    "clips": 620,
+    "clips blamed": 90,
     "false, asked once more": 5
    },
    "saaras": {
@@ -39,11 +39,11 @@
     "neither": 1,
     "proved neither": 1,
     "told neither": 1,
-    "false by letters": 625,
-    "words": 3799,
-    "false": 190,
-    "clips": 580,
-    "clips blamed": 151
+    "false by letters": 667,
+    "words": 4033,
+    "false": 208,
+    "clips": 620,
+    "clips blamed": 165
    },
    "scribe": {
     "slips": 28,
@@ -60,11 +60,11 @@
     "told caught": 10,
     "neither": 1,
     "proved neither": 1,
-    "false by letters": 634,
-    "words": 3799,
-    "false": 221,
-    "clips": 580,
-    "clips blamed": 178
+    "false by letters": 677,
+    "words": 4033,
+    "false": 240,
+    "clips": 620,
+    "clips blamed": 192
    }
   },
   "day1": {
@@ -466,6 +466,31 @@
      "false, asked once more": 0,
      "clips": 40,
      "clips blamed": 17
+    }
+   },
+   "od": {
+    "ear": {
+     "words": 234,
+     "false": 5,
+     "false, asked once more": 0,
+     "clips": 40,
+     "clips blamed": 5
+    },
+    "saaras": {
+     "false by letters": 42,
+     "words": 234,
+     "false": 18,
+     "false, asked once more": 0,
+     "clips": 40,
+     "clips blamed": 14
+    },
+    "scribe": {
+     "false by letters": 43,
+     "words": 234,
+     "false": 19,
+     "false, asked once more": 0,
+     "clips": 40,
+     "clips blamed": 14
     }
    }
   },

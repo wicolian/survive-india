@@ -13,7 +13,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
   said right: **2.8% of words** (95% interval 1.7 to 4.0). **15.3% of lines** had a false alarm (10.0 to 21.3). "Not sure": 6.1% of words (4.7 to 7.5).
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
-- **7 other languages, also not tuned on:** 53 of 1627 words = **3.3%**, and 45 of 280 lines = 16.1%.
+- **8 other languages, also not tuned on:** 58 of 1861 words = **3.1%**, and 50 of 320 lines = 15.6%.
 - **Planted slips in a real voice:** 111 splices in 5 languages. The ear caught 54: **49%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 44, so it hid **40%** of the slips. These are spliced clips, not learners.
   21 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 90 it caught 54: **60%**.
 
@@ -112,6 +112,8 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Hindi | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 40 | 30 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 | Punjabi | [FLEURS](https://huggingface.co/datasets/google/fleurs) | CC BY 4.0 | 10 | not given | Paid native speakers who read Wikipedia sentences. The set gives no speaker names | no |
 | Punjabi | [Mozilla Common Voice 22.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 30 | 27 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
+| Odia | [Mozilla Common Voice 22.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 29 | 26 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
+| Odia | [FLEURS](https://huggingface.co/datasets/google/fleurs) | CC BY 4.0 | 11 | not given | Paid native speakers who read Wikipedia sentences. The set gives no speaker names | no |
 
 ## False alarms on correct speech, clean test (ear `7819df9`)
 
@@ -128,6 +130,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.11 |
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 | Punjabi | 40 | 27 and 10 lines with no name | 14 / 13 / 13 | 265 | **5.3%** (14) | 3.1 to 7.6 | 12 | 2 | 9.1% | 5.3 to 13.1 | 32.5% (13) | 18.9 to 45.2 | 7.2 | 0.13 |
+| Odia | 40 | 26 and 11 lines with no name | 14 / 13 / 13 | 234 | **2.1%** (5) | 0.4 to 4.0 | 5 | 0 | 11.1% | 7.3 to 15.2 | 12.5% (5) | 2.6 to 23.1 | 6.5 | 0.13 |
 
 **Languages that mix two sets, set by set:**
 
@@ -137,6 +140,8 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Marathi | Google crowdsourced Marathi, OpenSLR 64 | 3 | 18 | **0.0%** (0) | 0.0 to 17.6 | 0 | 3 | 0 |
 | Punjabi | Mozilla Common Voice 22.0 | 30 | 195 | **5.6%** (11) | 3.0 to 8.5 | 1 | 22 | 10 |
 | Punjabi | FLEURS | 10 | 70 | **1.4%** (1) | 0.0 to 4.3 | 1 | 2 | 1 |
+| Odia | Mozilla Common Voice 22.0 | 29 | 158 | **2.5%** (4) | 0.6 to 5.1 | 0 | 17 | 4 |
+| Odia | FLEURS | 11 | 76 | **1.3%** (1) | 0.0 to 3.9 | 0 | 9 | 1 |
 
 
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
@@ -155,19 +160,20 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | aspiration | retroflex | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 1 | 2 | 0 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 0 | 9 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Kannada (clean) | 6 | 7 | 1 | 0 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
 | Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 2 | 0 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Gujarati | 2 | 0 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Marathi | 4 | 1 | 1 | 0 | 3 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
-| Punjabi | 4 | 2 | 4 | 1 | 0 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Kannada (tuned on) | 7 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Hindi | 3 | 0 | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
+| Odia | 0 | 1 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 7.7% | 17.9% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -298,18 +304,18 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7469 calls, 15277 seconds of sound, about **156 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7543 calls, 15408 seconds of sound, about **157 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
 | Kannada | 2847 | 6139.4 | 61.47 |
-| Tamil | 1596 | 3248.2 | 33.12 |
+| Tamil | 1600 | 3269.9 | 33.31 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 240 | 476.6 | 4.9 |
 | Gujarati | 231 | 462.3 | 4.79 |
 | Bengali | 358 | 727.0 | 7.39 |
-| Hindi | 1024 | 1894.2 | 19.84 |
+| Hindi | 1028 | 1898.1 | 19.89 |
 | Punjabi | 286 | 472.5 | 5.11 |
-| Odia | 191 | 386.1 | 3.98 |
+| Odia | 257 | 491.0 | 5.14 |

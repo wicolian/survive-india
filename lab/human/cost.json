@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 7469,
-  "seconds": 15277.3,
-  "rupees": 155.68
+  "calls": 7543,
+  "seconds": 15407.8,
+  "rupees": 157.09
  },
  "bn-IN": {
   "calls": 358,
@@ -35,9 +35,9 @@
   "rupees": 4.79
  },
  "hi-IN": {
-  "calls": 1024,
-  "seconds": 1894.2,
-  "rupees": 19.84
+  "calls": 1028,
+  "seconds": 1898.1,
+  "rupees": 19.89
  },
  "hi-IN check": {
   "calls": 48,
@@ -60,9 +60,9 @@
   "rupees": 5.35
  },
  "hi-IN tune": {
-  "calls": 225,
-  "seconds": 401.2,
-  "rupees": 4.21
+  "calls": 229,
+  "seconds": 405.1,
+  "rupees": 4.25
  },
  "kn-IN": {
   "calls": 2847,
@@ -135,14 +135,14 @@
   "rupees": 4.9
  },
  "od-IN": {
-  "calls": 191,
-  "seconds": 386.1,
-  "rupees": 3.98
+  "calls": 257,
+  "seconds": 491.0,
+  "rupees": 5.14
  },
  "od-IN right": {
-  "calls": 191,
-  "seconds": 386.1,
-  "rupees": 3.98
+  "calls": 257,
+  "seconds": 491.0,
+  "rupees": 5.14
  },
  "pa-IN": {
   "calls": 286,
@@ -155,9 +155,9 @@
   "rupees": 5.11
  },
  "ta-IN": {
-  "calls": 1596,
-  "seconds": 3248.2,
-  "rupees": 33.12
+  "calls": 1600,
+  "seconds": 3269.9,
+  "rupees": 33.31
  },
  "ta-IN clean": {
   "calls": 938,
@@ -173,6 +173,11 @@
   "calls": 369,
   "seconds": 708.5,
   "rupees": 7.36
+ },
+ "ta-IN splice": {
+  "calls": 4,
+  "seconds": 21.7,
+  "rupees": 0.2
  },
  "te-IN": {
   "calls": 340,
