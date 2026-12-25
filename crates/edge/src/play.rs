@@ -227,7 +227,11 @@ impl<'a, T: Transport> Street<'a, T> {
 
         let closer = pin!(async {
             let from = self.desk.now();
-            let report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
+            let mut report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
+            // A listen that got lost can be the one that heard the word right.
+            if !self.desk.library.strict(report.lang) && self.desk.lost() == 0 {
+                engine::ask_about_traps(&mut report, scene);
+            }
             self.desk.mark("ear", from);
             report
         });

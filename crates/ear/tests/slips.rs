@@ -151,3 +151,12 @@ fn a_stretched_last_vowel_is_no_slip_but_a_stretched_first_one_is() {
     let c = compare("ಹಲ್ಲು", "ಹಾಲ್ಲು", Lang::Kn);
     assert!(c.near() && c.slip().unwrap().0 == SlipKind::Length, "{c:?}");
 }
+
+/// Before s, Hindi writes a nasal vowel as a dot or as n. A word that loses the nasal sound is still another word.
+#[test]
+fn hindi_writes_a_nasal_vowel_before_s_in_two_ways() {
+    assert!(compare("इंसान", "इनसान", Lang::Hi).same());
+    assert!(compare("इनसान", "इंसान", Lang::Hi).same());
+    let c = compare("किनसे", "किसे", Lang::Hi);
+    assert!(!c.same() && c.near(), "{c:?}");
+}

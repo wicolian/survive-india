@@ -25,3 +25,11 @@ this list finds 20,284 different answers there. Its older, shorter list had no s
 
 It does not prove that the ear is right, only that it is the same. And it knows only the requests in the list.
 No kept answer has a report in English. An English report now says `measured: false`, because nobody scored English.
+
+Run again when this branch came into main after the Bengali, Hindi and word pair rounds (26 Dec 2026): main at `cd8ea32` against main with the eight
+languages, 41,599 requests, 0 answers differ.
+
+Run again for the four scripts Ol Chiki, Meetei Mayek, Urdu and Kashmiri (26 Dec 2026): the branch at `76fab19` with eight later languages against
+the branch with twelve, 41,599 requests, 0 answers differ. Also 290,114 made-up requests. In half of them, letters of the four scripts stand inside
+words of the ten languages and English. No verdict differs. The Roman text differs in 819, each time for one reason: a full stop, comma or
+question mark of the four scripts is now written as `.`, `,` or `?`.

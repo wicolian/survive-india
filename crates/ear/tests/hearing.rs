@@ -16,7 +16,11 @@ fn timed(text: &str) -> ProbeResult {
 
 /// Runs the whole loop. `cut` answers the listens to one word.
 fn hear(line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
-    let plan = plan(line, Lang::Kn);
+    hear_in(Lang::Kn, line, whole, cut)
+}
+
+fn hear_in(lang: Lang, line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
+    let plan = plan(line, lang);
     let mut heard = vec![];
     for _round in 0..4 {
         let probes = next(&plan, &heard);
@@ -327,4 +331,151 @@ fn a_second_cut_that_hears_more_than_the_first_still_counts() {
     }
     let w = &report(&plan, &heard).words[2];
     assert_eq!((w.verdict, w.heard.as_str(), w.proof), (Verdict::Slip, "दाम", Some(Proof::Together)));
+}
+
+/// "ghar mein" (in the house) and "ghar main" (house, I). A cut that runs on into the next word may change the length of
+/// the last vowel in Hindi, but not the vowel. The Kannada rule, where the vowel may change too, hid this slip.
+#[test]
+fn a_hindi_word_of_one_syllable_is_judged_by_its_vowel() {
+    let line = "घर में पानी है";
+    let said = |word: &str| hear_in(Lang::Hi, line, line, |i| if i == 1 { word.into() } else { nth(line, i) });
+    let r = said("मैं");
+    assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Slip, "मैं"));
+    assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.verdict == Verdict::Ok), "{r:#?}");
+    assert!(said("में").words.iter().all(|w| w.verdict == Verdict::Ok));
+}
+
+/// "pata hai ki nahin" said fast: each close listen writes "ke" for "ki", and the person said it right. The whole line shows
+/// it, so the ear may ask and not blame. When the whole line wrote the other word too, the proof is as strong as in every word.
+#[test]
+fn a_small_hindi_word_that_the_line_has_right_is_only_a_question() {
+    for (line, at, other) in [
+        ("पता है कि नहीं", 2, "के"),
+        ("चाय की दुकान", 1, "के"),
+        ("मेरा तो घर", 1, "तू"),
+        ("यहाँ से जाओ", 1, "सी"),
+        ("घर में पानी", 1, "मैं"),
+        ("पानी है ठंडा", 1, "हा"),
+        ("पानी हैं ठंडे", 1, "हाँ"),
+        ("यहाँ सौ पानी", 1, "सा"),
+    ] {
+        let said = |i: usize| if i == at { other.to_string() } else { nth(line, i) };
+        let wrong = (0..line.split(' ').count()).map(said).collect::<Vec<_>>().join(" ");
+        let proof = |whole: &str| {
+            let w = hear_in(Lang::Hi, line, whole, said).words[at].clone();
+            (w.verdict, w.heard, w.proof)
+        };
+        assert_eq!(proof(line), (Verdict::Slip, other.into(), Some(Proof::Alone)), "{line}");
+        assert_eq!(proof(&wrong), (Verdict::Slip, other.into(), Some(Proof::Together)), "{line}");
+    }
+}
+
+/// Speech-to-text writes the word "do" (two) as "2" when it hears it alone. That listen heard the near word too.
+#[test]
+fn a_near_word_written_in_digits_is_still_that_word() {
+    let plan = plan("तुम तो आओ", Lang::Hi);
+    let verdict = |plain: &str| {
+        let mut heard = vec![timed("तुम तो आओ")];
+        for (id, text) in [(1, "तुम"), (2, "दो आओ"), (102, "दो"), (202, plain)] {
+            heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+        }
+        let w = report(&plan, &heard).words[1].clone();
+        (w.verdict, w.heard)
+    };
+    assert_eq!(verdict("2।"), (Verdict::Slip, "दो".into()));
+    // Another number says nothing about the word.
+    assert_eq!(verdict("3।").0, Verdict::Unsure);
+}
+
+/// The word at place 1 of a line, said as `said`: every listen that holds it writes `beside`, or `alone` when it holds
+/// nothing else. Gives the report and how many listens the line took.
+fn game_word(line: &str, lang: Lang, beside: &str, alone: &str) -> (Report, usize) {
+    let plan = plan(line, lang);
+    let words = line.split(' ').count();
+    let with: Vec<String> = (0..words).map(|i| if i == 1 { beside.into() } else { nth(line, i) }).collect();
+    let mut heard = vec![timed(&with.join(" "))];
+    for _round in 0..2 {
+        heard.extend(next_careful(&plan, &heard).into_iter().map(|p| {
+            let (a, b) = p.span.unwrap();
+            let inside: Vec<usize> = (0..words).filter(|i| (a..b).contains(&(*i as f32 * 0.5 + 0.2))).collect();
+            let text = if inside == [1] { alone.to_string() } else { inside.iter().map(|i| with[*i].clone()).collect::<Vec<_>>().join(" ") };
+            ProbeResult { id: p.id, text, words: vec![] }
+        }));
+    }
+    (report(&plan, &heard), heard.len())
+}
+
+/// Three words of the game whose near word is a big change of sound: village and lizard, distance and thread, road and
+/// cheap. The change is too big to blame in a word that nobody listed. In a listed pair both are real words.
+#[test]
+fn a_listed_near_word_is_a_slip_also_when_the_sounds_are_far_apart() {
+    for (line, lang, near) in [
+        ("మా పల్లె చాలా దూరం", Lang::Te, "పల్లి"),
+        ("ఊరు దూరం కాదు బాబు", Lang::Te, "దారం"),
+        ("આ રસ્તો ક્યાં જાય", Lang::Gu, "સસ્તો"),
+    ] {
+        let right = nth(line, 1);
+        let (r, _) = game_word(line, lang, near, near);
+        assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Slip, near), "{right}");
+        // The word alone was heard right: that listen takes the side of the speaker.
+        assert_ne!(game_word(line, lang, near, &right).0.words[1].verdict, Verdict::Slip, "{right}");
+        // Said right: such a word costs no listen of its own. The whole line, and one for every two words.
+        let (r, listens) = game_word(line, lang, &right, &right);
+        assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{right}");
+        assert_eq!(listens, 3, "{right}");
+    }
+}
+
+/// The word at place 1 of a line that the person said right. `whole` is what the whole line wrote. `listens` says what each
+/// listen wrote, by its id. Every other listen wrote the line as it is.
+fn verdict_with(lang: Lang, line: &str, whole: &str, listens: &[(u32, &str)]) -> Verdict {
+    let plan = plan(line, lang);
+    let mut heard = vec![timed(whole)];
+    for _round in 0..3 {
+        heard.extend(next_careful(&plan, &heard).into_iter().map(|p| {
+            let i = (p.id % 100 - 1) as usize;
+            let right = if p.id < 100 { format!("{} {}", nth(line, i), line.split(' ').nth(i + 1).unwrap_or("")) } else { nth(line, i) };
+            let text = listens.iter().find(|(id, _)| *id == p.id).map_or(right.trim().to_string(), |(_, text)| text.to_string());
+            ProbeResult { id: p.id, text, words: vec![] }
+        }));
+    }
+    report(&plan, &heard).words[1].verdict
+}
+
+/// Right words that a review of the list found blamed. "Saala" and "saalu" are far apart, so no neighbour can hide the change:
+/// one listen with a neighbour that heard the right word is enough to stop the blame.
+#[test]
+fn a_neighbour_that_heard_the_right_word_clears_it_when_the_near_word_is_far_away() {
+    for (lang, line, whole, listens) in [
+        (Lang::Kn, "ನಮ್ಮ ಸಾಲ ಇದೆ", "ನಮ್ಮ ಸಾಲು ಇದೆ", [(1, "ನಮ್ಮ ಸಾಲ"), (2, "ಸಾಲ ಇದೆ"), (102, "ಸಾಲು"), (202, "ಸಾಲು")]),
+        (Lang::Kn, "ನಮ್ಮ ಸಾಲ ಬಹಳ ಇದೆ", "ನಮ್ಮ ಸಾಲು ಬಹಳ ಇದೆ", [(1, "ನಮ್ಮ ಸಾಲ"), (2, "ಸಾಲ ಬಹಳ"), (102, "ಸಾಲು"), (202, "ಸಾಲು")]),
+        (Lang::Kn, "ನನಗೆ ಹತ್ತು ಇಡ್ಲಿ", "ನನಗೆ ಹತ್ತು ಇಡ್ಲಿ", [(1, "ನನಗೆ ಹತ್ತಿ"), (2, "ಹತ್ತು ಇಡ್ಲಿ"), (102, "ಹತ್ತಿ"), (202, "ಹತ್ತಿ")]),
+        (Lang::Te, "నాకు పల్లి కావాలి", "నాకు పల్లె కావాలి", [(1, "నాకు పల్లి"), (2, "పల్లి కావాలి"), (102, "పల్లె"), (202, "పల్లె")]),
+    ] {
+        assert_ne!(verdict_with(lang, line, whole, &listens), Verdict::Slip, "{line}");
+        // No listen heard the right word: that is still a slip. "Saalu ide" is no such listen, also when the cut runs on.
+        let near = listens[2].1;
+        let (before, after) = (format!("{} {near}", nth(line, 0)), format!("{near} {}", nth(line, 2)));
+        assert_eq!(verdict_with(lang, line, whole, &[(1, &before), (2, &after), listens[2], listens[3]]), Verdict::Slip, "{line}");
+    }
+}
+
+/// Pairs of the game that a right speaker makes: the h that fast Kannada drops, two forms of one word, a sound that comes
+/// from the word before. A player can learn them, but the ear may not blame them.
+#[test]
+fn pairs_that_a_right_speaker_makes_are_not_blamed() {
+    for (lang, line, listens) in [
+        (Lang::Kn, "ಅಣ್ಣ ಹಾಡು", vec![(1, "ಅಣ್ಣ ಆಡು"), (102, "ಆಡು"), (202, "ಆಡು")]),
+        (Lang::Kn, "ಅಣ್ಣ ಹೇಳು", vec![(1, "ಅಣ್ಣ ಏಳು"), (102, "ಏಳು"), (202, "ಏಳು")]),
+        (Lang::Kn, "ಅದನ್ನು ಹಿಡಿ", vec![(1, "ಅದನ್ನು ಇಡಿ"), (102, "ಇಡಿ"), (202, "ಇಡಿ")]),
+        (Lang::Kn, "ಒಂದು ಹಕ್ಕಿ", vec![(1, "ಒಂದು ಅಕ್ಕಿ"), (102, "ಅಕ್ಕಿ"), (202, "ಅಕ್ಕಿ"), (302, "ಅಕ್ಕಿ")]),
+        (Lang::Gu, "મારે ઘેર જવું છે", vec![(1, "મારે ઘર"), (2, "ઘર જવું"), (102, "ઘર"), (202, "ઘર")]),
+        (Lang::Gu, "બાદ અહીં આવો", vec![(1, "બાદ દહીં"), (2, "દહીં આવો"), (102, "દહીં"), (202, "દહીં")]),
+        (Lang::Mr, "माझा पत्ता इथे आहे", vec![(1, "माझा पत्ते"), (2, "पत्ते इथे"), (102, "पत्ते"), (202, "पत्ते")]),
+        (Lang::Hi, "आज शाम को आना", vec![(1, "आज श्याम"), (2, "श्याम को"), (102, "श्याम"), (202, "श्याम")]),
+        (Lang::Pa, "ਮੇਰੇ ਵਾਲ ਲੰਮੇ ਹਨ", vec![(1, "ਮੇਰੇ ਬਾਲ"), (2, "ਬਾਲ ਲੰਮੇ"), (102, "ਬਾਲ"), (202, "ਬਾਲ")]),
+        (Lang::Bn, "আমার মাছ চাই", vec![(1, "আমার মাস"), (2, "মাস চাই"), (102, "মাস"), (202, "মাস")]),
+    ] {
+        assert_ne!(verdict_with(lang, line, line, &listens), Verdict::Slip, "{line}");
+    }
 }

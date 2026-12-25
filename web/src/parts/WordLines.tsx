@@ -40,6 +40,20 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
   );
 }
 
+/** A try that did not pass, in a language where the ear can be wrong: what came out, and the player's own ear. */
+export function Compare({ word, report }: Pick<Props, "word" | "report">) {
+  return (
+    <>
+      <p>{t("try.compare")}</p>
+      {word.heard && word.heard !== word.meant && (
+        <p className="tip">
+          {t("try.heard")} <b>{word.heardRoman}</b> <span lang={htmlLang(report.lang)}>{word.heard}</span>
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Why a word is asked for once more. It stands last, under the sounds. */
 export const Why = () => (
   <details className="why">
@@ -71,7 +85,7 @@ export function WordLines({ word, report, fixed = false, tries = 0, dropped = fa
     return (
       <>
         <Proof word={word} report={report} />
-        {tries >= 2 ? <p className="tip">{t("ear.takesTime")}</p> : tip && <p className="tip">{tip}</p>}
+        {tries > 0 ? <p className="tip">{t(tries > 1 ? "ear.takesTime" : "slip.notYet")}</p> : tip && <p className="tip">{tip}</p>}
       </>
     );
   }

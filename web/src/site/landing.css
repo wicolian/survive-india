@@ -61,12 +61,37 @@
 .ride p { margin-top: 0.5rem; color: var(--ink-2); }
 @media (min-width: 48rem) { .ride { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.25rem); } }
 
+/* How you say it: what you do on the left, what he does under it. */
+.temper { display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); }
+.temper h2 { max-width: 14ch; }
+.temper h2 + p { margin-top: 1rem; font-size: 1.125rem; color: var(--ink-2); }
+.temper dl { margin-top: 1.5rem; }
+.temper dt { font: 650 1.25rem/1.3 var(--board-type); }
+.temper dd { margin: 0.25rem 0 1.125rem; color: var(--ink-2); }
+.temper img { width: 100%; height: auto; border-radius: var(--r-card); background: var(--night); }
+@media (max-width: 59.99rem) { .temper img { order: -1; aspect-ratio: 4 / 3; object-fit: cover; object-position: 42% 50%; } }
+@media (min-width: 60rem) { .temper { grid-template-columns: 5fr 7fr; align-items: center; } }
+
 /* The name boards at the station, north to south and east. */
 .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(9rem, 17%), 1fr)); gap: 0.75rem; margin-top: 2rem; }
 .boards li { display: grid; justify-items: center; padding: 0.75rem 1.25rem 0.625rem; border-radius: var(--r-tile); background: var(--board-green); color: var(--board-cream); box-shadow: inset 0 0 0 2px var(--board-green), inset 0 0 0 4px rgb(246 231 189 / 0.55); }
 .boards b { font-size: 1.625rem; font-weight: 700; line-height: 1.4; }
 .boards span { font-size: 0.9375rem; }
-.boards + p { margin-top: 1.25rem; max-width: 44rem; }
+/* The same boards before the painter filled them in: no voice yet. Each one opens its page. */
+.by-ear { margin-top: 3rem; }
+.by-ear + p { max-width: 44rem; margin-top: 0.75rem; color: var(--ink-2); }
+.boards[data-ear] { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
+@media (min-width: 40rem) { .boards[data-ear] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .boards[data-ear] { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.boards[data-ear] li { padding: 0; background: none; box-shadow: none; }
+.boards[data-ear] a { display: grid; justify-items: center; align-content: center; width: 100%; height: 100%; padding: 0.75rem 1rem 0.625rem; border-radius: var(--r-tile); color: var(--board-green); box-shadow: inset 0 0 0 2px var(--board-green); text-decoration: none; transition: scale 120ms var(--settle); }
+.boards[data-ear] a:active { scale: 0.97; }
+.boards[data-ear] a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .boards[data-ear] a:hover { background: var(--right-wash); } }
+@media (prefers-color-scheme: dark) { .boards[data-ear] a { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink-3); } }
+.boards b[lang] { font-family: Names, EarNames, var(--sans); }
+.boards b[dir="rtl"] { font-size: 1.5rem; line-height: 1.9; }
+@media (max-width: 39.99rem) { .boards li { padding-inline: 0.5rem; } .boards b[lang]:not([dir]) { font-size: 1.5rem; } }
 
 /* 24 clips, 24 tiles that a person can count. */
 .proof { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); margin-top: 2.5rem; }

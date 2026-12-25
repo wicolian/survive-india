@@ -1,12 +1,13 @@
 import { use, useCallback, useState } from "react";
 import { useGame } from "../game/live";
-import { firstRed } from "../game/store";
+import { firstRed, LATER_TRIES } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { Meter } from "../parts/Meter";
 import { useDrop } from "../parts/FilePick";
+import { SayAgain } from "../parts/SayAgain";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { WatchContext } from "../watch/context";
@@ -35,7 +36,9 @@ export function Street() {
   const reviewing = mode === "review" && ear !== null;
   const word = ear?.report.words[ear.open];
   // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
-  const allDone = reviewing && firstRed(ear.report.words) < 0 && (word?.verdict !== "unsure" || !!ear.dropped);
+  const allDone = reviewing && (!!ear.dropped || (firstRed(ear.report.words) < 0 && word?.verdict !== "unsure"));
+  // Many tries, and the word is still red: the way on is the main button.
+  const later = reviewing && ear.tries >= LATER_TRIES && (word?.verdict === "slip" || word?.verdict === "missing");
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -58,7 +61,9 @@ export function Street() {
             onOpen={game.openWord}
             ready={reviewing}
           />
-          {reviewing ? <WordCard ear={ear} who={who} /> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
+          {reviewing && <WordCard ear={ear} who={who} />}
+          {/* First the red words. When they are done, the word that nobody could tell. */}
+          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>
       );
     if (line && mode !== "over")
@@ -118,8 +123,9 @@ export function Street() {
 
       <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
         <div className="sheet-body">{sheet()}</div>
-        {!trouble && mode !== "boarding" && mode !== "over" && (
-          <div className="dock">
+        {!trouble && mode !== "boarding" && (
+          // At the end it stays, so the words and the picture do not jump while he drives off.
+          <div className="dock" data-over={(mode === "over" && turn?.stage === "won") || undefined}>
             {(state.quiet || state.badFile) && (
               <p className="note" role="status">
                 {t(state.badFile ? "file.bad" : "street.quiet")}
@@ -132,6 +138,13 @@ export function Street() {
               <button type="button" className="btn main wide" onClick={game.carryOn} autoFocus>
                 {t("street.carryOn")}
               </button>
+            ) : later ? (
+              <div className="stack two">
+                <button type="button" className="btn main wide" onClick={game.carryOn}>
+                  {t("try.later")}
+                </button>
+                <SayAgain byFile={state.byFile} mic={mic} onTap={game.talk} onFile={onFile} />
+              </div>
             ) : (
               <div className="controls">
                 <span>
@@ -163,7 +176,7 @@ export function Street() {
                     slow={state.slow}
                     onFile={onFile}
                     disabled={mode !== "yours" && !reviewing}
-                    label={state.playing === "voice" ? t("file.voiceSays") : mode === "npc" ? t("street.listen", { who }) : undefined}
+                    label={state.playing === "voice" ? t("file.voiceSays") : mode === "over" ? t("lost.title", { who }) : mode === "npc" ? t("street.listen", { who }) : undefined}
                   />
                 ) : (
                 <TalkButton
@@ -178,7 +191,7 @@ export function Street() {
                       ? t("street.sayAgain", { word: word.meantRoman })
                       : talking
                         ? t("talk.tap")
-                        : t("street.listen", { who })
+                        : t(mode === "over" ? "lost.title" : "street.listen", { who })
                   }
                 />
                 )}

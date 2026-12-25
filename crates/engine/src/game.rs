@@ -2,7 +2,7 @@
 
 use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap};
 use serde::{Deserialize, Serialize};
-use strict_ear::{compare, Proof, Report, SlipKind, Verdict, WordReport};
+use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
 pub const MOST_TURNS: u32 = 30;
 /// A new face. Not an outsider yet, not a local.
@@ -123,6 +123,15 @@ pub fn gentle(mut report: Report) -> Report {
     report
 }
 
+/// The listens do not agree, and what they wrote is a near word that this street can show. In a gentle language that is a
+/// question too: only the word said once more, alone, decides. A question never costs money.
+pub fn ask_about_traps(report: &mut Report, scene: &Scene) {
+    for w in report.words.iter_mut().filter(|w| w.verdict == Verdict::Unsure && scene.traps.iter().any(|t| fell(t, w, scene))) {
+        w.slip = compare(&w.meant, &w.heard, scene.lang).slip().map(|(kind, at)| Slip { kind, at, rival: true });
+        (w.verdict, w.proof) = (Verdict::Slip, Some(Proof::Alone));
+    }
+}
+
 /// What the character does now.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Turn {
@@ -165,6 +174,13 @@ impl Game {
         }
     }
 
+    /// The slips of this line that did not count and that nobody asks about.
+    fn open_rest(&mut self, report: &Report) {
+        let pass = |w: &&WordReport| w.verdict == Verdict::Slip && !counts(w) && !self.cleared.contains(&w.meant) && self.asking() != Some(&w.meant);
+        let passed: Vec<String> = report.words.iter().filter(pass).map(|w| w.meant.clone()).collect();
+        self.open(passed);
+    }
+
     /// The player was rude and has not said sorry yet.
     pub fn hurt(&self) -> bool {
         self.respect.hurt && !self.over()
@@ -191,6 +207,7 @@ impl Game {
             self.leave_open(asked);
             if let Some(report) = ear {
                 self.listen(report);
+                self.open_rest(report);
             }
             // The character is busy with the insult, and hears nothing else of this line.
             let turn = self.told_off(scene, tone);
@@ -225,9 +242,7 @@ impl Game {
                 self.asking = self.doubt(scene, said, report);
                 self.questions += self.asking.is_some() as u32;
             }
-            let pass = |w: &&WordReport| w.verdict == Verdict::Slip && !counts(w) && !self.cleared.contains(&w.meant) && self.asking() != Some(&w.meant);
-            let passed: Vec<String> = report.words.iter().filter(pass).map(|w| w.meant.clone()).collect();
-            self.open(passed);
+            self.open_rest(report);
             if let Some((i, _)) = self.asking.as_ref().and_then(|a| a.held.as_ref()) {
                 return misheard(*i);
             }

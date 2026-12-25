@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { MicError, type Clip, type Recorder } from "../audio/recorder";
 import { encodeWav } from "../audio/wav";
+import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, type Deps, type State } from "./store";
+import { createGame, notSure, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"] } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -19,6 +20,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
   }));
   const saved: Record<string, unknown> = {};
   const did: Feel[] = [];
+  const buzzed: string[] = [];
   const game = createGame(
     {
       net,
@@ -28,7 +30,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       onLevel() {},
       onMouth() {},
       onStreet: (feel) => void did.push(feel),
-      buzz() {},
+      buzz: (kind) => void buzzed.push(kind),
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
       load: () => null,
@@ -38,9 +40,10 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
   );
   const until = (ok: (s: State) => boolean) => vi.waitFor(() => (expect(ok(game.get())).toBe(true), game.get()));
   await game.loadScenes();
+  if (over.mishears) game.pick(game.get().scenes!.find(canMishear)!);
   game.board();
   await until((s) => s.mode === "yours");
-  return { game, until, turn, record, saved, did };
+  return { game, until, turn, record, saved, did, buzzed };
 }
 
 describe("a turn", () => {
@@ -244,6 +247,66 @@ describe("a word that only sounded wrong alone", () => {
       game.board();
       expect(game.get().cleared).toEqual([]);
     }
+  });
+});
+
+describe("a word that the ear could not tell", () => {
+  it("gives no good buzz, and the end card names it until a later line has it clear", async () => {
+    const { game, until, buzzed } = await ride("unsure,ok,win");
+    game.talk();
+    const after = await until((s) => s.mode === "yours" && s.turn?.turn === 1);
+    expect(buzzed).not.toContain("good");
+    expect(buzzed).not.toContain("slip");
+    expect(after.slips).toEqual([]);
+    expect(notSure(after)).toHaveLength(1);
+    // The server may name the same word, or not. The player reads it once.
+    const [word] = notSure(after);
+    expect(notSure({ ...after, turn: { ...after.turn!, notSure: [word!] } })).toEqual([word]);
+    game.talk();
+    await until((s) => s.mode === "yours" && s.turn?.turn === 2);
+    expect(buzzed).toContain("good");
+  });
+});
+
+// One word alone, said right by native speakers, came back as its neighbour in 16 of 60 Tamil tries. The ear failed, not they.
+describe("practice where the ear can be wrong", () => {
+  it("closes the word as open after the second try that does not pass, with no blame, and it is no slip", async () => {
+    const { game, until, buzzed, saved } = await ride("slip,win", { mishears: true, query: "drill=slip" });
+    game.talk();
+    const { ear } = await until((s) => s.mode === "review");
+    const { meant, meantRoman: roman } = ear!.report.words[ear!.open]!;
+    buzzed.length = 0;
+    game.talk();
+    const one = await until((s) => s.ear?.tries === 1 && s.mic === "off");
+    expect(one.ear).not.toHaveProperty("dropped", true);
+    expect(one.ear!.report.words[one.ear!.open]).toMatchObject({ verdict: "unsure", heardRoman: "halli" });
+    game.talk();
+    const two = await until((s) => s.ear?.tries === 2 && s.mic === "off");
+    expect(two.ear?.dropped).toBe(true);
+    expect(two).toMatchObject({ slips: [], unsure: [{ word: meant, roman }] });
+    expect(two.ear?.fixed).toEqual([]);
+    expect(saved.sounds).toBeUndefined();
+    expect(buzzed).not.toContain("slip");
+  });
+
+  it("lets the player's own ear close the word, in the ride and at the end of it", async () => {
+    const { game, until } = await ride("slip,slip,win", { mishears: true, query: "drill=slip" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.talk();
+    await until((s) => s.ear?.tries === 1 && s.mic === "off");
+    game.sameToMe();
+    expect(game.get()).toMatchObject({ slips: [], ear: { dropped: true } });
+    game.carryOn();
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    game.talk();
+    const { slips } = await until((s) => s.screen === "receipt");
+    expect(slips).toHaveLength(1);
+    game.sameToMe(slips[0]!.word.meant);
+    expect(game.get().slips).toEqual([]);
+    expect(notSure(game.get())).toHaveLength(2);
   });
 });
 

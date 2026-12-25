@@ -101,6 +101,9 @@ fn consonant(off: u8, nukta: bool, lang: Lang) -> Sound {
         0x5D => (0x22, true),
         0x5E => (0x2B, true),
         0x5F if matches!(lang, Lang::Bn | Lang::Od | Lang::As) => (0x5F, false),
+        // One letter in two codes, whole or with the dot apart. Unicode counts them as equal, and speech-to-text writes both.
+        0x2F if nukta && lang == Lang::Bn => (0x5F, false),
+        0x33 if nukta => (0x34, false),
         0x5F => (0x2F, false),
         0x70 => (0x30, false),
         0x71 => (0x35, false),
@@ -331,6 +334,12 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
     // Before m or n, tippi and anusvara only double the nasal.
     if let Some(Sound::C { place, manner: Manner::Nasal, .. }) = next {
         out.push(Phone { sound: cons(place, Manner::Nasal, true, false), at });
+        return;
+    }
+    // Nepali and Maithili write संसार and सन्सार, संविधान and सम्विधान. The sign stands for
+    // no place of its own here: compare.rs takes it for any nasal.
+    if matches!(lang, Lang::Ne | Lang::Mai) && matches!(next, Some(Sound::C { .. })) {
+        out.push(Phone { sound: cons(Place::Velar, Manner::Nasal, true, false), at });
         return;
     }
     let nasal_place = match lang {

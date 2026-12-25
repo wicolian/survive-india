@@ -7,7 +7,7 @@
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
 | **Key** | Not needed: the endpoint uses its own Sarvam key. With a developer's key, `Authorization: Bearer si_ear_...`, the call also counts against the limits of that key, and you can see what it cost |
-| **Address** | `https://survive-india-next.kelashik.workers.dev/v1/ear`. This is **staging**: it can change or stop at any time |
+| **Address** | `https://survive-india.kelashik.workers.dev/v1/ear`. It is a hackathon project with a small daily budget for everybody together. When the money of the day is used, the answer is `budget`, until midnight in India |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
 
@@ -105,7 +105,7 @@ This example shows one word of five. The numbers in it are examples.
 | `verdict` | `ok`, `slip`, `unsure` or `missing`. See [the four verdicts](index.md#the-four-verdicts) |
 | `start`, `end` | Seconds in the clip. Both 0 when the word was not found |
 | `slip` | Only when the verdict is `slip` |
-| `proof` | Only for a slip. `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. `alone`: only the word cut out alone sounded like it, and a right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. In a `gentle` language every slip of a line is `alone`: see `state` |
+| `proof` | Only for a slip. `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. `alone`: only the word cut out alone sounded like it, and a right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. In a `gentle` language every slip of a line is `alone`: see `state`. **When you send one word and not a line**, no listen has a neighbour, so `together` only says that the listens agree. Native speakers who said one word right got a slip for 3 of 60 words in Kannada and 16 of 60 in Tamil (2 people). Show it as a question |
 | `slip.kind` | `retroflex`, `length`, `double`, `aspiration`, `voicing`, `vowel`, `nasal`, `sibilant` or `other` |
 | `slip.at` | Which entries of `aksharas` differ, from 0 |
 | `slip.tip` | One short sentence: how to fix the sound |
@@ -150,6 +150,10 @@ An answer that is not 2xx has this body:
 | `server` | 500 | Our fault | Try again once |
 
 The JavaScript and Python packages turn all of these into an `EarError` with the same word in `code`. They try `busy`, `server` and network faults again before they give up. With your own key there are three more codes: `key` (missing or wrong), `credit` (the Sarvam wallet is empty) and `timeout`.
+
+## Twelve more languages, without a verdict
+
+Saaras also hears Assamese, Bodo, Dogri, Kashmiri, Konkani, Maithili, Manipuri, Nepali, Sanskrit, Santali, Sindhi and Urdu. The strict ear is not for them: with 10 clips of real people for each set, Saaras got between 3 of 100 words wrong (one of the two sets in Urdu) and 53 of 100 (Dogri), so nobody could say whose mistake it was. For these languages `GET /v1/phrases` gives ten phrases each, with `roman` (how to say it in the letters a to z), and `POST /v1/phrases` with `audio`, `lang` and `phrase` (an id) shows what Saaras wrote next to the phrase. Each word is `same`, `else` or `notCompared` (a number in digits, or another script). There is no score, and `else` does not mean that the speaker was wrong. Each answer has `measured`, the word error of that language: please show it. No native speaker has checked the phrases or their `roman`. The numbers are from [lab/languages](../../lab/languages/REPORT.md).
 
 ## Limits
 

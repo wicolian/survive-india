@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Ol Chiki",
   "otherScripts": ["Bengali", "Devanagari", "Odia", "Roman"],
-  "notes": ["Santali is also written in Bengali, Devanagari, Odia and Roman script. Saaras wrote Ol Chiki.", "Saaras ends a Santali line with _ or with a danda, and it can write a number in digits.", "We found no open phrase book, so the phrases come from Tatoeba sentences."],
+  "notes": ["Santali is also written in Bengali, Devanagari, Odia and Roman script. Saaras wrote Ol Chiki.", "Saaras ends a Santali line with _ or with a danda, and it can write a number in digits.", "We found no open phrase book, so the phrases come from Tatoeba sentences.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. A last ᱜ is written k: the mouth closes and no air comes out. ᱧ is written ny."],
   "pairs": [
     {"a": "ᱢᱤᱫ", "b": "ᱢᱮᱫ", "aMeaning": "one", "bMeaning": "eye", "kind": "vowel", "aCarrier": "ᱢᱤᱫ ᱯᱚᱛᱚᱵ ᱧᱟᱢ ᱢᱮ", "bCarrier": "ᱟᱢᱟᱜ ᱢᱮᱫ ᱫᱟᱯᱟᱞ ᱢᱮ", "checked": "model", "sources": ["wiktionary", "tatoeba#13679731", "tatoeba#12642230"]},
     {"a": "ᱵᱟᱝ", "b": "ᱵᱟᱱ", "aMeaning": "no, not", "bMeaning": "flood", "kind": "nasal", "aCarrier": "ᱵᱟᱝ ᱜᱮ", "bCarrier": "ᱟᱹᱛᱩ ᱵᱟᱱ ᱮᱱᱟ", "checked": "model", "sources": ["wiktionary", "tatoeba#11193297", "tatoeba#11209449"]},
@@ -21,16 +21,16 @@
     {"a": "ᱥᱟᱠᱚᱢ", "b": "ᱥᱟᱠᱟᱢ", "aMeaning": "bangle", "bMeaning": "leaf", "kind": "vowel", "aCarrier": "ᱱᱚᱶᱟ ᱫᱚ ᱥᱟᱠᱚᱢ ᱠᱟᱱᱟ", "bCarrier": "ᱥᱟᱠᱟᱢ ᱫᱚ ᱥᱟᱥᱟᱝ ᱜᱮᱭᱟ", "checked": "model", "sources": ["wiktionary", "tatoeba#12645781"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "ᱱᱚᱶᱟ ᱨᱮᱭᱟᱜ ᱫᱟᱢ ᱛᱤᱱᱟᱹᱜ?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["tatoeba#11390398", "diarbench"]},
-    {"id": "too_much", "text": "ᱱᱚᱶᱟ ᱫᱚ ᱟᱹᱰᱤ ᱫᱟᱢ ᱜᱮᱭᱟ᱾", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#12631014"]},
-    {"id": "stop_here", "text": "ᱱᱚᱰᱮ ᱛᱷᱩᱢᱚᱜ ᱢᱮ᱾", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["tatoeba#11195237", "tatoeba#11183407"]},
-    {"id": "where_is", "text": "ᱦᱚᱨ ᱫᱚ ᱚᱠᱟᱨᱮ?", "meaning": "Where is the road?", "line": "built", "checked": "model", "sources": ["tatoeba#11381154", "tatoeba#10536948"]},
-    {"id": "thanks", "text": "ᱥᱟᱨᱦᱟᱣ!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#10531693"]},
-    {"id": "sorry", "text": "ᱤᱠᱟᱹ!", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["tatoeba#11165088"]},
-    {"id": "not_want", "text": "ᱵᱟᱝᱟ, ᱥᱟᱨᱦᱟᱣ᱾", "meaning": "No, thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#11120791"]},
-    {"id": "water", "text": "ᱫᱟᱜ ᱮᱢᱟᱹᱧ ᱢᱮ᱾", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#12530986", "tatoeba#11226960"]},
-    {"id": "help", "text": "ᱜᱚᱲᱚ!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#11164015"]},
-    {"id": "not_understand", "text": "ᱤᱧ ᱫᱚ ᱵᱟᱹᱧ ᱵᱩᱡᱷᱟᱹᱣᱮᱫᱟ᱾", "meaning": "I do not understand.", "line": "built", "checked": "model", "sources": ["tatoeba#11175519", "tatoeba#12527912"]}
+    {"id": "how_much", "text": "ᱱᱚᱶᱟ ᱨᱮᱭᱟᱜ ᱫᱟᱢ ᱛᱤᱱᱟᱹᱜ?", "roman": "nowa reyak dam tinak?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["tatoeba#11390398", "diarbench", "wiktionary"]},
+    {"id": "too_much", "text": "ᱱᱚᱶᱟ ᱫᱚ ᱟᱹᱰᱤ ᱫᱟᱢ ᱜᱮᱭᱟ᱾", "roman": "nowa do adi dam geya.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#12631014", "wiktionary"]},
+    {"id": "stop_here", "text": "ᱱᱚᱰᱮ ᱛᱷᱩᱢᱚᱜ ᱢᱮ᱾", "roman": "node thumok me.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["tatoeba#11195237", "tatoeba#11183407", "wiktionary"]},
+    {"id": "where_is", "text": "ᱦᱚᱨ ᱫᱚ ᱚᱠᱟᱨᱮ?", "roman": "hor do okare?", "meaning": "Where is the road?", "line": "built", "checked": "model", "sources": ["tatoeba#11381154", "tatoeba#10536948", "wiktionary"]},
+    {"id": "thanks", "text": "ᱥᱟᱨᱦᱟᱣ!", "roman": "sarhau!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#10531693", "wiktionary"]},
+    {"id": "sorry", "text": "ᱤᱠᱟᱹ!", "roman": "ika!", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["tatoeba#11165088"]},
+    {"id": "not_want", "text": "ᱵᱟᱝᱟ, ᱥᱟᱨᱦᱟᱣ᱾", "roman": "banga, sarhau.", "meaning": "No, thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#11120791", "wiktionary"]},
+    {"id": "water", "text": "ᱫᱟᱜ ᱮᱢᱟᱹᱧ ᱢᱮ᱾", "roman": "dak emany me.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#12530986", "tatoeba#11226960", "wiktionary"]},
+    {"id": "help", "text": "ᱜᱚᱲᱚ!", "roman": "goro!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#11164015", "wiktionary"]},
+    {"id": "not_understand", "text": "ᱤᱧ ᱫᱚ ᱵᱟᱹᱧ ᱵᱩᱡᱷᱟᱹᱣᱮᱫᱟ᱾", "roman": "iny do bany bujhaweda.", "meaning": "I do not understand.", "line": "built", "checked": "model", "sources": ["tatoeba#11175519", "tatoeba#12527912", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

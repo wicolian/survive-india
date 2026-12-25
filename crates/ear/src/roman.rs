@@ -178,6 +178,7 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Nasal, Retroflex, _) => "N",
                 (Nasal, Labial, _) => "m",
                 (Nasal, Velar, _) if matches!(next, Some(Sound::C { manner: Stop, place: Velar, .. })) => "n",
+                (Nasal, Velar, _) if matches!(lang, Lang::Ne | Lang::Mai) && matches!(next, Some(Sound::C { .. })) => "n",
                 (Nasal, Velar, _) => "ng",
                 (Nasal, Palatal, _) if matches!(next, Some(Sound::V { .. })) => "ny",
                 // A nasal before a stop is written n. Santali also ends words in this one: "iny", I.

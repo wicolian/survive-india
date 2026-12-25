@@ -16,9 +16,9 @@ Ten clips are few. This table says what happened with these clips. It does not s
 |---|---|---|---|---|---|---|---|
 | Urdu | Arabic | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 3% | 3% | 8 |
 | Urdu | Arabic | Google FLEURS, dev (read sentences) | 10 | not named | 11% | 4% | 3 |
-| Assamese | Bengali-Assamese | Indic DiarBench **S** (free talk in online meetings) | 10 | 6 | 10% | 5% | 2 |
+| Assamese | Bengali-Assamese | Indic DiarBench **S** (free talk in online meetings) | 10 | 6 | 9% | 5% | 2 |
 | Assamese | Bengali-Assamese | Google FLEURS, dev (read sentences) | 10 | not named | 17% | 5% | 3 |
-| Konkani | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 18% | 6% | 3 |
+| Konkani | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 19% | 6% | 3 |
 | Konkani | Devanagari | Meta Omnilingual ASR Corpus (answers in their own words) | 10 | 4 | not counted | not counted |  |
 | Sindhi | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 6 | 23% | 8% | 0 |
 | Sindhi | Devanagari | Google FLEURS, dev (read sentences) | 10 | not named | not counted | not counted |  |
@@ -27,13 +27,13 @@ Ten clips are few. This table says what happened with these clips. It does not s
 | Nepali | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 21% | 8% | 2 |
 | Nepali | Devanagari | Google FLEURS, dev (read sentences) | 10 | not named | 34% | 16% | 1 |
 | Santali | Ol Chiki | Indic DiarBench **S** (free talk in online meetings) | 10 | 5 | 24% | 12% | 2 |
-| Santali | Ol Chiki | Mozilla Common Voice 22.0, test (read sentences) | 10 | 8 | 24% | 14% | 3 |
+| Santali | Ol Chiki | Mozilla Common Voice 22.0, test (read sentences) | 10 | 8 | 25% | 14% | 3 |
 | Bodo | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 26% | 7% | 1 |
 | Bodo | Devanagari | Meta Omnilingual ASR Corpus (answers in their own words) | 3 | 1 | not counted | not counted |  |
 | Kashmiri | Arabic | Indic DiarBench **S** (free talk in online meetings) | 10 | 5 | 37% | 17% | 0 |
 | Kashmiri | Arabic | Meta Omnilingual ASR Corpus (answers in their own words) | 2 | 2 | not counted | not counted |  |
 | Maithili | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 4 | 44% | 16% | 0 |
-| Maithili | Devanagari | RESPIN, test (read sentences) | 10 | not named | 46% | 12% | 0 |
+| Maithili | Devanagari | RESPIN, test (read sentences) | 10 | not named | 45% | 12% | 0 |
 | Manipuri | Meetei Mayek | Indic DiarBench **S** (free talk in online meetings) | 10 | 5 | 48% | 22% | 0 |
 | Dogri | Devanagari | Indic DiarBench **S** (free talk in online meetings) | 10 | 5 | 53% | 25% | 0 |
 

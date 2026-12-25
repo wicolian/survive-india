@@ -56,6 +56,10 @@ export function gaps() {
   const clean = human.falseAlarms?.["kn-clean"];
   const line = kept("docs/ear/measured.json").rows?.["a line of 5 words"];
   const share = (n) => n === undefined ? n : `${(n * 100).toFixed(1)}%`;
+  // Of the 12 ear-only languages: the worst test set of each, then the least and the most of the twelve.
+  const worst = {};
+  for (const { lang, word_error } of kept("lab/languages/report.json").sets ?? []) worst[lang] = Math.max(worst[lang] ?? 0, word_error);
+  const words = Object.values(worst).map((n) => Math.round(n * 100));
   const measured = {
     cleanWords: clean?.words.toLocaleString("en"),
     cleanPeople: clean?.speakers,
@@ -68,6 +72,8 @@ export function gaps() {
     cutsTold: human.plantedSlips?.kn?.told?.splices,
     checkSeconds: line && (line.ms.median / 1000).toFixed(2),
     checkRupees: line?.rupees.toFixed(2),
+    earLeast: words.length ? Math.min(...words) : undefined,
+    earMost: words.length ? Math.max(...words) : undefined,
   };
   const facts = numbers();
   for (const [key, now] of Object.entries(measured)) {

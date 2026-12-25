@@ -1,5 +1,7 @@
 import type { Phrase } from "../contract";
+import { canMishear } from "../ear/doubt";
 import { useGame } from "../game/live";
+import { notSure } from "../game/store";
 import { lessons } from "../game/tone";
 import { htmlLang, rich, t } from "../i18n";
 
@@ -26,7 +28,7 @@ export function Manners() {
         <div key={`${m.said?.text}${m.say.text}`}>
           {!m.said && <p>{t("manners.rude")}</p>}
           <dl>
-            {m.said && row(t("ear.playYours"), m.said, "wrong")}
+            {m.said && row(t(canMishear(scene) ? "proof.street" : "ear.playYours"), m.said, "wrong")}
             {row(t("manners.say", { who: scene.npc.name }), m.say, "right")}
           </dl>
         </div>
@@ -37,8 +39,11 @@ export function Manners() {
 
 /** Words that the ear could not tell. They passed, and the player is told so. */
 export function Unsure() {
-  const open = useGame().state.turn?.notSure;
-  if (!open?.length) return null;
+  const { state } = useGame();
+  const all = notSure(state);
+  // The word that was closed on the card of this screen has its line there.
+  const open = state.again === "open" ? all.filter((w) => w.word !== state.unsure.at(-1)?.word) : all;
+  if (!open.length) return null;
   const words = open.slice(-3).map((w) => w.roman).join(", ");
   return <p className="note not-sure">{rich("end.unsure", { word: <b>{words}</b> })}</p>;
 }

@@ -16,4 +16,8 @@ export const isAngry = (turn: TurnOut | null | undefined): boolean => wasRude(tu
 
 /** One line for the end card for each polite word, not one for each time it was missed. */
 export const lessons = (manners: Manner[] = []): Manner[] =>
-  manners.filter((m, i) => manners.findIndex((o) => o.say.text === m.say.text && o.said?.text === m.said?.text) === i).slice(-2);
+  manners
+    .filter((m, i) => manners.findIndex((o) => o.say.text === m.say.text && o.said?.text === m.said?.text) === i)
+    // An insult has no word to show. When the same polite word is there with what was said, that line is enough.
+    .filter((m) => m.said || !manners.some((o) => o.said && o.say.text === m.say.text))
+    .slice(-2);

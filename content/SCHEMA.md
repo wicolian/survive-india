@@ -183,7 +183,8 @@ each word for a player whose app is not in English. Change an `en` in a tone fil
 
 `content/gentle/<lang>.json`: Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and
 Dogri. Sarvam has no voice for them, so there is no character and no scene. The player says a word or a phrase, and the ear answers.
-`content/validate.mjs` checks these files. The engine does not know the folder.
+`content/validate.mjs` checks these files. The engine reads `lang`, `name`, `script`, `direction`, `font` and the `phrases`
+(crates/engine/src/heard.rs). No player sees the pairs yet.
 
 ```text
 lang, name       string   "ks-IN", "Kashmiri"
@@ -197,10 +198,14 @@ pairs            array    8 to 12, with the fields of a pairs file, and
   sources        array    names from "sources" below; "tatoeba#123" is one sentence of Tatoeba
 phrases          array    the same 10 ids, in the same order, in every file
   id, text, meaning
+  roman          string   how the text is said, in small letters a to z: "yi kuutaah chhu?". No marks. A long a, i or u is doubled.
+                          As many words as "text". It follows the sound and not the spelling, so it can differ from the Roman
+                          line that the ear makes from the letters (crates/ear/src/roman.rs). A model drafted all of them, and
+                          no native speaker has checked them. The last line of "notes" says how to read them
   line           string   "found": the source has this line. "respelled": the source has it in Roman or another spelling, and we
                           wrote it in this script. "built": we made the line from words that the sources have
   checked        string   "model", or "speaker" for a native speaker
-  sources        array
+  sources        array    where the line, its words or their reading come from
 sources          object   name: { title, url, licence }
 ```
 

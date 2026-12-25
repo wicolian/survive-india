@@ -1,6 +1,7 @@
 //! Puts two words side by side, sound by sound, and names what differs.
 
 use crate::script::{read, Class};
+use crate::settings::settings;
 use crate::sound::*;
 use crate::{Lang, SlipKind};
 use serde::Serialize;
@@ -84,13 +85,18 @@ pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, 
         drop_echo_vowel(&mut a, &b);
         drop_echo_vowel(&mut b, &a);
     }
+    if settings(lang).nasal_or_n {
+        n_to_nasal(&mut a);
+        n_to_nasal(&mut b);
+    }
     let is_vowel = |p: Option<&Phone>| matches!(p.map(|p| p.sound), Some(Sound::V { .. }));
     if before && is_vowel(a.first()) && !is_vowel(b.first()) && b.len() > 1 {
         b.remove(0);
     }
     let mut c = align(&a, &b, lang);
     let last = a.last().map_or(0, |p| p.at);
-    if after && c.differences.last().is_some_and(|d| d.at == last && matches!(d.kind, SlipKind::Vowel | SlipKind::Length)) {
+    let melts = |kind: SlipKind| kind == SlipKind::Length || kind == SlipKind::Vowel && settings(lang).vowels_melt;
+    if after && c.differences.last().is_some_and(|d| d.at == last && melts(d.kind)) {
         c.cost -= c.differences.pop().map_or(0.0, |d| d.cost);
     }
     c
@@ -106,6 +112,23 @@ fn drop_echo_vowel(long: &mut Vec<Phone>, short: &[Phone]) {
         if let Some(Phone { sound: Sound::C { long, .. }, .. }) = long.last_mut() {
             *long = false;
         }
+    }
+}
+
+/// Turns a vowel with n before s or sh into a nasal vowel.
+fn n_to_nasal(ps: &mut Vec<Phone>) {
+    let mut i = 1;
+    while i < ps.len() {
+        let n = matches!(ps[i].sound, Sound::C { place: Place::Dental, manner: Manner::Nasal, long: false, .. });
+        let silent = matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::V { inherent: true, nasal: false, .. }));
+        let next = ps.get(i + 1 + silent as usize).map(|p| p.sound);
+        if n && matches!(next, Some(Sound::C { manner: Manner::Sibilant, .. })) {
+            if let Sound::V { nasal, .. } = &mut ps[i - 1].sound {
+                *nasal = true;
+                ps.drain(i..i + 1 + silent as usize);
+            }
+        }
+        i += 1;
     }
 }
 
@@ -215,6 +238,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Sibilant => add(0.3, SlipKind::Sibilant),
                     // These four write the nasal before a consonant in many ways, and say one: "ghanTaa".
                     Nasal if matches!(lang, Lang::Ne | Lang::Mai | Lang::Brx | Lang::As) && hard_follows(a, i) && hard_follows(b, j) => {}
+                    // The sign for a nasal before s, h, v, y, r and l is any nasal: सन्सार, सम्विधान.
+                    Nasal if matches!(lang, Lang::Ne | Lang::Mai) && (p == Velar || q == Velar) && consonant_follows(a, i) && consonant_follows(b, j) => {}
                     // The flapped D and r are one sound there.
                     Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
@@ -308,6 +333,10 @@ fn stop_follows(ps: &[Phone], i: usize) -> bool {
 /// A stop, or one of the letters that Bodo and Assamese say as s or z.
 fn hard_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop | Manner::Sibilant, .. }))
+}
+
+fn consonant_follows(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { .. }))
 }
 
 /// The cost of a sound that only the heard word has.

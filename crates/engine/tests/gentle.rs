@@ -81,3 +81,13 @@ fn only_a_language_that_passed_the_test_with_people_is_strict() {
     let own = Library::built_in();
     assert!(!own.problems.iter().any(|p| p.starts_with("languages.json")), "{:?}", own.problems);
 }
+
+#[test]
+fn a_doubt_in_a_rude_line_is_on_the_end_card_too() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = Game::start(s).0.gently(true);
+    g.step_in_tone(s, &less(), Some(&gentle(slips(&["ಒಂದು"]))), Tone::Rude);
+    // The character is busy with the rude word, so nobody asks.
+    assert_eq!((g.asking(), g.not_sure.as_slice()), (None, ["ಒಂದು".to_string()].as_slice()));
+}
