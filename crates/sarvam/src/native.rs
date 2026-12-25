@@ -63,7 +63,7 @@ impl Transport for Native {
         let status = answer.status().as_u16();
         let retry_after = answer.headers().get("retry-after").and_then(|v| v.to_str().ok()?.parse().ok());
         match file {
-            Some(file) if status == 200 => {
+            Some(file) if (200..300).contains(&status) => {
                 let body = answer.bytes().await.map_err(fail)?.to_vec();
                 if let Some(dir) = file.parent() {
                     let _ = std::fs::create_dir_all(dir);

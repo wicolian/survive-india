@@ -9,6 +9,9 @@ use strict_ear::Lang;
 pub struct Numbers {
     pub lang: Lang,
     say: BTreeMap<u32, String>,
+    /// Other ways that people say a price. They are understood, and never spoken.
+    #[serde(default)]
+    also: BTreeMap<u32, Vec<String>>,
 }
 
 impl Numbers {
@@ -20,7 +23,8 @@ impl Numbers {
     /// ("180", "೧೮೦", "1,500") and the words of the numbers file.
     pub fn find(&self, text: &str) -> Vec<Amount> {
         let mut out = digits(text);
-        let mut words: Vec<(&u32, &String)> = self.say.iter().collect();
+        let also = self.also.iter().flat_map(|(value, words)| words.iter().map(move |w| (value, w)));
+        let mut words: Vec<(&u32, &String)> = self.say.iter().chain(also).collect();
         // Longest first, so "one hundred eighty" is not read as "eighty".
         words.sort_by_key(|(_, w)| std::cmp::Reverse(w.len()));
         for (value, word) in words {

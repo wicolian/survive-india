@@ -30,6 +30,7 @@ npc        object   the character
   name       string   in Roman letters, shown to the player
   role       words map
   voice      object   { model: "bulbul:v4-flash", speaker: "chetan_kn_conversation", pace: 1.0 }
+  look       string   optional, English: how this person looks, for the people who draw the street. The game does not read it
   persona    string   English, 2 to 5 sentences, for the model: how this person talks, what they like, what annoys them
 money      object   whole rupees, each a multiple of 10
   outsider   the first price for a person who sounds like an outsider
@@ -100,6 +101,8 @@ Prices are always multiples of 10. Every multiple of 10 from 10 to 500 is requir
 
 In a spoken `text`, `{price}` and `{offer}` become these words. In a `meaning`, they become digits: `180`. The spoken line itself holds the word for rupees when it needs one.
 
+`also` is optional: other ways to say a price, `{ "150": ["एक सौ पचास"] }`. The game understands them and never says them.
+
 ## Tips file
 
 One short sentence for each slip kind. `{word}` is optional and becomes the meant word in Roman letters. All nine kinds and all six errors are required.
@@ -112,11 +115,18 @@ One short sentence for each slip kind. `{word}` is optional and becomes the mean
     "length": "...", "double": "...", "aspiration": "...", "voicing": "...",
     "vowel": "...", "nasal": "...", "sibilant": "...", "other": "Listen once more, then say {word} slowly."
   },
+  "letters": { "kn-IN": { "ಳ": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth." } },
   "errors": {
     "busy": "...", "budget": "...", "audio": "...", "input": "...", "gone": "...", "server": "..."
   }
 }
 ```
+
+`letters` is optional: for a language of the street, a letter and how to make its sound. The game shows it in place of the tip of the kind when this letter was in the syllable that was meant and is not in the word that was heard.
+
+The strict ear decides the kind of a slip when a player speaks. `trains` in a hint is only a help for the writer: when it says another kind, the ear is right. The kinds are explained in `crates/ear/README.md`.
+
+`photo`, `words` and `unclear` are optional error texts for the photo of a sign. Without them the game shows them in English.
 
 ## Full example of a scene
 

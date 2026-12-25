@@ -8,6 +8,7 @@ use futures_util::future::{join, join_all, select, Either};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Limit, Transport};
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
 use std::pin::pin;
 use strict_ear::{roman, Lang, Report, Verdict};
 
@@ -75,23 +76,31 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     /// `voice` gets the link of the character's answer as soon as its words are known, so its sound can start before the
-    /// rest of the turn is ready.
+    /// rest of the turn is ready. It can come a second time, with another link, when the ear changes the answer.
     pub async fn turn_with(&self, session: &mut Session, clip: &Wav, line: Option<&str>, now_ms: u64, voice: impl Fn(&str)) -> Result<TurnOut, Failure> {
         let scene = self.scene(session, now_ms)?;
         let line = match line {
             Some(id) => Some(session.say.iter().find(|l| l.id == id).cloned().ok_or_else(|| Failure::with(Fail::Input, "no such line in this turn"))?),
             None => None,
         };
+        let told = RefCell::new(String::new());
+        let voice = |npc: &Offered| {
+            let link = self.link(scene, npc, false);
+            if *told.borrow() != link {
+                voice(&link);
+                told.replace(link);
+            }
+        };
+        let salt = session.game.turn as usize + 1 + session.id.len() + session.started_ms as usize % 7;
         let start = self.desk.now();
         let (transcript, said, report, draft) = match &line {
-            Some(l) => self.read_line(scene, session, l, clip).await?,
+            Some(l) => self.read_line(scene, session, l, clip, |turn, words| voice(&self.answer(scene, turn, words, &session.ui, salt))).await?,
             None => self.free_line(scene, &session.game, clip).await?,
         };
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
 
         let mut game = session.game.clone();
         let turn = game.step(scene, &said, report.as_ref());
-        let salt = game.turn as usize + session.id.len() + session.started_ms as usize % 7;
         // The character's words and the meanings of the slips do not need each other.
         let answer = async {
             let from = self.desk.now();
@@ -100,11 +109,8 @@ impl<'a, T: Transport> Street<'a, T> {
                 None => self.desk.word(scene, turn.mv, turn.mood, Feel::of(game.local), &transcript, &session.ui).await,
             };
             self.desk.mark(if worded.is_some() { "words" } else { "fixed" }, from);
-            let npc = match worded {
-                Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
-                None => self.fixed_line(scene, &turn, &session.ui, salt),
-            };
-            voice(&self.link(scene, &npc, false));
+            let npc = self.answer(scene, &turn, worded.as_ref(), &session.ui, salt);
+            voice(&npc);
             npc
         };
         let (npc, ear) = join(answer, async {
@@ -127,8 +133,11 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     /// The player reads one of our lines: the ear listens closely while the line is understood, and while the character
-    /// already looks for words. Those words hold when the ear changes nothing that they depend on.
-    async fn read_line(&self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav) -> Result<Heard, Failure> {
+    /// already looks for words. Those words hold when the ear changes nothing that they depend on. `ready` gets the turn as
+    /// it looks at that moment, when its words are there before the ear is done.
+    async fn read_line(
+        &self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav, ready: impl Fn(&Turn, Option<&Worded>),
+    ) -> Result<Heard, Failure> {
         let from = self.desk.now();
         let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
         self.desk.mark("listen", from);
@@ -144,7 +153,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let answer = |said: &Said, report: &Report| {
             let mut game = session.game.clone();
             let turn = game.step(scene, said, test(said).then_some(report));
-            (turn.mv, turn.mood, Feel::of(game.local))
+            ((turn.mv, turn.mood, Feel::of(game.local)), turn)
         };
 
         let closer = pin!(async {
@@ -167,10 +176,10 @@ impl<'a, T: Transport> Street<'a, T> {
                 return Ok((transcript.clone(), said, report, None));
             }
         };
-        let guess = answer(&said, &quick);
+        let (guess, turn) = answer(&said, &quick);
         let draft = pin!(self.desk.word(scene, guess.0, guess.1, guess.2, &transcript, &session.ui));
         let (report, draft) = match select(closer, draft).await {
-            Either::Left((report, draft)) if answer(&said, &report) == guess => {
+            Either::Left((report, draft)) if answer(&said, &report).0 == guess => {
                 let from = self.desk.now();
                 let words = draft.await;
                 self.desk.mark("draft", from);
@@ -178,8 +187,9 @@ impl<'a, T: Transport> Street<'a, T> {
             }
             Either::Left((report, _)) => (report, None),
             Either::Right((words, closer)) => {
+                ready(&turn, words.as_ref());
                 let report = closer.await;
-                let holds = answer(&said, &report) == guess;
+                let holds = answer(&said, &report).0 == guess;
                 (report, holds.then_some(words))
             }
         };
@@ -239,6 +249,14 @@ impl<'a, T: Transport> Street<'a, T> {
         let text = text.ok_or_else(|| Failure::with(Fail::Input, "no such line or word in this turn"))?;
         let ask = CopyVoice { text, lang: code(scene.lang), sample, pace: 0.85 };
         Ok(self.desk.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await?.value)
+    }
+
+    /// The character's answer: the model's words when they are good, else a line of the scene file.
+    fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, ui: &str, salt: usize) -> Offered {
+        match words {
+            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
+            None => self.fixed_line(scene, turn, ui, salt),
+        }
     }
 
     fn fixed_line(&self, scene: &Scene, turn: &Turn, ui: &str, salt: usize) -> Offered {
@@ -348,7 +366,10 @@ impl<'a, T: Transport> Street<'a, T> {
                     at: s.at.clone(),
                     meant_meaning: meaning.and_then(|m| m.2.clone()),
                     heard_meaning: meaning.and_then(|m| m.3.clone()),
-                    tip: self.desk.library.tip(s.kind, ui, &roman(&w.meant, lang)),
+                    // The ear decides what was different, and not the content files.
+                    tip: s.at.first().and_then(|at| w.aksharas.get(*at as usize))
+                        .and_then(|a| self.desk.library.letter_tip(lang, ui, &a.text, &w.heard).map(String::from))
+                        .unwrap_or_else(|| self.desk.library.tip(s.kind, ui, &roman(&w.meant, lang))),
                 }),
                 aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),

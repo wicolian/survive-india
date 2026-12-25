@@ -283,7 +283,7 @@ impl<'a, T: Transport> Desk<'a, T> {
                     if let Ok(answer) = serde_json::from_str(&text) {
                         return Some(answer);
                     }
-                    self.note("the model gave no JSON");
+                    self.note("the model gave no JSON, or a blank text");
                 }
                 Err(e) => {
                     self.note(format!("the model: {e}"));
@@ -387,7 +387,9 @@ impl<'a, T: Transport> Desk<'a, T> {
         });
         #[derive(Deserialize)]
         struct Raw {
+            #[serde(deserialize_with = "full")]
             line: String,
+            #[serde(deserialize_with = "full")]
             meaning: String,
         }
         let raw: Raw = self.ask(&system, user.to_string(), schema, 160, 0.7, WORDING).await?;
@@ -443,6 +445,12 @@ impl<'a, T: Transport> Desk<'a, T> {
 fn result(id: u32, heard: Heard) -> ProbeResult {
     let words = heard.words.into_iter().map(|w| HeardWord { text: w.text, start: w.start, end: w.end }).collect();
     ProbeResult { id, text: heard.text, words }
+}
+
+/// The model sometimes leaves a text field blank. That is no answer, so it is asked again.
+fn full<'d, D: serde::Deserializer<'d>>(d: D) -> Result<String, D::Error> {
+    let text = String::deserialize(d)?;
+    if text.trim().is_empty() { Err(serde::de::Error::custom("a blank text")) } else { Ok(text) }
 }
 
 fn clipped(text: &str, most: usize) -> String {

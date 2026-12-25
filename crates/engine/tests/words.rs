@@ -117,6 +117,17 @@ fn a_bad_content_file_is_named_and_the_others_still_play() {
     assert_eq!(lib.in_city("bengaluru", Some("auto")).unwrap().id, "bengaluru-auto");
 }
 
+/// What a person says for 150 in Hindi, and the tip for the letter that they lost.
+#[test]
+fn other_ways_to_say_a_price_are_understood_and_a_lost_letter_has_its_own_tip() {
+    let lib = Library::built_in();
+    let found = lib.numbers(Lang::Hi).unwrap().find("भैया, एक सौ पचास ले लो");
+    assert_eq!(found.iter().map(|a| a.value).collect::<Vec<_>>(), [150]);
+
+    assert!(lib.letter_tip(Lang::Kn, "en-IN", "ಳ್ಳಿ", "ಹಲ್ಲಿ").unwrap().contains("Curl"));
+    assert_eq!(lib.letter_tip(Lang::Kn, "en-IN", "ಳಾ", "ಹಳ"), None, "the letter was right, the length was not");
+}
+
 /// The real files of the repo.
 #[test]
 fn every_content_file_is_good() {

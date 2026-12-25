@@ -175,6 +175,13 @@ async fn the_play_goes_on_when_the_model_is_down_or_says_nonsense() {
 }
 
 #[tokio::test]
+async fn an_answer_with_a_blank_line_is_asked_again() {
+    let mut p = Player::new(mock());
+    p.sarvam.net.fault(CHAT, Fault::Body(r#"{"choices":[{"finish_reason":"stop","message":{"content":"{\"line\":\" \",\"meaning\":\"\"}"}}]}"#));
+    assert_eq!(p.read("greet", None).await.npc.text, "ಬನ್ನಿ ಅಣ್ಣ");
+}
+
+#[tokio::test]
 async fn an_answer_that_was_cut_off_is_asked_again() {
     let mut p = Player::new(mock());
     p.sarvam.net.fault(CHAT, Fault::Body(r#"{"choices":[{"finish_reason":"length","message":{"content":"{\"line\":\"ಬನ್"}}]}"#));
@@ -212,6 +219,19 @@ async fn the_words_of_the_answer_are_ready_when_the_ear_is() {
         took.push(p.sarvam.net.now_ms() - before);
     }
     assert_eq!(took[0], took[1]);
+}
+
+/// Making a sound takes about as long as listening closely, so both run at the same time.
+#[tokio::test]
+async fn the_voice_starts_before_the_ear_is_done() {
+    let p = Player::new(mock());
+    let mut session = p.session.clone();
+    let line = p.last.say[0].clone();
+    let sound = clip(&speech(&line.text).write(), LONGEST_CLIP).unwrap();
+    p.sarvam.net.slow(STT, 500);
+    let began = std::cell::Cell::new(0);
+    p.street().turn_with(&mut session, &sound, Some(&line.id), NOW + 1_000, |_| began.set(p.sarvam.net.now_ms())).await.unwrap();
+    assert!(began.get() > 0 && p.sarvam.net.now_ms() - began.get() >= 500, "{} and {}", began.get(), p.sarvam.net.now_ms());
 }
 
 /// Each word is heard more than once. At a busy moment Sarvam refuses some of the listens, and the others still count.

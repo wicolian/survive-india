@@ -14,6 +14,9 @@ mod files {
 pub struct Tips {
     pub ui: String,
     pub tips: BTreeMap<SlipName, String>,
+    /// For the language of the street: a letter, and how to make its sound.
+    #[serde(default)]
+    pub letters: HashMap<Lang, BTreeMap<String, String>>,
     pub errors: BTreeMap<String, String>,
 }
 
@@ -145,6 +148,13 @@ impl Library {
         let name = slip_name(kind);
         let own = [ui, EN].iter().find_map(|l| self.tips.get(*l)?.tips.get(name));
         own.map_or(english_tip(kind), String::as_str).replace("{word}", word_in_roman)
+    }
+
+    /// How to make the one letter that got lost: it is in the syllable that was meant, and nowhere in the word that was
+    /// heard. Only in the player's own language, so that two languages never mix on one screen.
+    pub fn letter_tip(&self, lang: Lang, ui: &str, syllable: &str, heard: &str) -> Option<&str> {
+        let letters = self.tips.get(ui)?.letters.get(&lang)?;
+        letters.iter().find(|(l, _)| syllable.contains(l.as_str()) && !heard.contains(l.as_str())).map(|(_, tip)| tip.as_str())
     }
 
     pub fn error(&self, name: &str, ui: &str) -> String {
