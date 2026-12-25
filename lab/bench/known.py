@@ -13,8 +13,18 @@ pair that is on this list. So a list made from that field would feed itself.
 import glob, json, os, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# Left out by hand. "main" (I) and "mein" (in) are in almost every Hindi line, and each would cost one more listen.
-TOO_COMMON = {("hi-IN", "में", "मैं")}
+# Left out by hand. The pairs stay in content/, where a player can learn them. Each row says why the ear may not blame them.
+LEFT_OUT = {
+    # In almost every Hindi line, and each would cost one more listen: "in" and "I".
+    ("hi-IN", "में", "मैं"),
+    # People who speak Kannada fast drop the h. It is in the kept answers of a real person who said the line right.
+    ("kn-IN", "ಅಕ್ಕಿ", "ಹಕ್ಕಿ"), ("kn-IN", "ಆಡು", "ಹಾಡು"), ("kn-IN", "ಇಡಿ", "ಹಿಡಿ"), ("kn-IN", "ಏಳು", "ಹೇಳು"),
+    # Two forms of one word, or one word for some speakers: house and at home, address and addresses, evening and a
+    # name, hair, fish and month.
+    ("gu-IN", "ઘર", "ઘેર"), ("mr-IN", "पत्ता", "पत्ते"), ("hi-IN", "शाम", "श्याम"), ("pa-IN", "ਬਾਲ", "ਵਾਲ"), ("bn-IN", "মাছ", "মাস"),
+    # The word before gives the d of "curd" to "here".
+    ("gu-IN", "અહીં", "દહીં"),
+}
 OUT = os.path.join(REPO, "crates", "ear", "src", "known.txt")
 
 
@@ -30,7 +40,7 @@ def pairs():
 
 
 def main():
-    text = "".join(f"{lang} {a} {b}\n" for lang, ps in sorted(pairs().items()) for a, b in sorted(ps) if " " not in a + b and (lang, a, b) not in TOO_COMMON)
+    text = "".join(f"{lang} {a} {b}\n" for lang, ps in sorted(pairs().items()) for a, b in sorted(ps) if " " not in a + b and (lang, a, b) not in LEFT_OUT)
     old = open(OUT).read() if os.path.exists(OUT) else ""
     if "--check" in sys.argv:
         print("known.txt is old: run known.py" if old != text else "known.txt is right")

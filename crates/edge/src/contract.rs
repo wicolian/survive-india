@@ -1,7 +1,7 @@
 //! The JSON of `web/src/contract.ts`.
 
 use crate::budget::Full;
-use engine::{Asked, Library, Mood, Tone};
+use engine::{Asked, HeardWord, Library, Measured, Mood, Tone};
 use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
 use strict_ear::{Lang, Proof, SlipKind, Verdict};
@@ -83,6 +83,21 @@ impl EarState {
 pub struct Ask {
     pub word: String,
     pub roman: String,
+}
+
+/// What was heard of a phrase in a language that has no voice. No verdict and no score: see [`engine::HeardLanguage`].
+#[derive(Clone, Debug, Serialize)]
+pub struct PhraseHeard {
+    pub lang: String,
+    pub phrase: String,
+    pub meant: String,
+    pub heard: String,
+    pub words: Vec<HeardWord>,
+    pub added: Vec<String>,
+    pub measured: Vec<Measured>,
+    pub ms: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -283,7 +298,7 @@ pub struct Manner {
     pub say: Phrase,
 }
 
-/// A word of `content/tone`. The meaning is in English.
+/// A word of `content/tone`. The meaning is in the player's language, or in English when we do not have it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Phrase {
     pub text: String,

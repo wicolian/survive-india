@@ -132,8 +132,11 @@ def speak(text, lang, speaker, pace=1.0, model="bulbul:v4-flash", temperature=0.
         r = _post("tts", "/text-to-speech/stream", cost, json=key)
         if r.content[:4] != b"RIFF":
             raise RuntimeError("text to speech did not give a wav file")
-        _write(p, r.content)
         _pay("tts", len(text), cost)
+        with _lock:
+            # Two threads can ask for the same line at once, and each answer sounds a little different. The first one stays.
+            if not os.path.exists(p):
+                _write(p, r.content)
     with open(p, "rb") as f:
         return samples(f.read())
 

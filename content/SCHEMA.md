@@ -8,6 +8,7 @@ Owner of this file: edge. Owner of the content: content. The engine (`crates/eng
 | `content/numbers/<lang>.json` | How each price is said in the language |
 | `content/tips/<ui>.json` | How to fix each kind of slip, and the error texts |
 | `content/pairs/<lang>.json` | Near words, for the meanings of a slip and for word cards |
+| `content/gentle/<lang>.json` | Word pairs and survival phrases for the 12 languages that the ear only hears. The engine does not read them |
 
 Rules for all files
 
@@ -174,6 +175,42 @@ The strict ear decides the kind of a slip when a player speaks. `trains` in a hi
 - `native` is in the script of the language, with no digits and no Latin letters. All three fields are needed.
 - A file is left out when a list of polite or sorry words is empty, when a word is rude and polite, or when a rude word is in one of our own hint lines.
 - Mild words only. No slur about caste, religion, region, gender, body or disability.
+
+`content/tone/meanings.json`: `{ "note", "texts": { "<the en text, letter for letter>": { "hi-IN": "...", and the nine others } } }`. The meaning of
+each word for a player whose app is not in English. Change an `en` in a tone file and `content/validate.mjs` asks for its line here.
+
+## Gentle file
+
+`content/gentle/<lang>.json`: Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and
+Dogri. Sarvam has no voice for them, so there is no character and no scene. The player says a word or a phrase, and the ear answers.
+`content/validate.mjs` checks these files. The engine reads `lang`, `name`, `script`, `direction`, `font` and the `phrases`
+(crates/engine/src/heard.rs). No player sees the pairs yet.
+
+```text
+lang, name       string   "ks-IN", "Kashmiri"
+earOnly, gentle  boolean  always true. No voice can read the text out. A miss is told softly: "I am not sure", never "wrong"
+script           string   the script that Saaras v4 wrote for the language in our test (lab/languages/REPORT.md)
+direction        string   "rtl" for Urdu and Kashmiri, "ltr" for the others
+font             string   a font that has the letters
+otherScripts     array    scripts that people also use. The files do not use them
+notes            array    what the ear does not judge, and what to look out for
+pairs            array    8 to 12, with the fields of a pairs file, and
+  sources        array    names from "sources" below; "tatoeba#123" is one sentence of Tatoeba
+phrases          array    the same 10 ids, in the same order, in every file
+  id, text, meaning
+  roman          string   how the text is said, in small letters a to z: "yi kuutaah chhu?". No marks. A long a, i or u is doubled.
+                          As many words as "text". It follows the sound and not the spelling, so it can differ from the Roman
+                          line that the ear makes from the letters (crates/ear/src/roman.rs). A model drafted all of them, and
+                          no native speaker has checked them. The last line of "notes" says how to read them
+  line           string   "found": the source has this line. "respelled": the source has it in Roman or another spelling, and we
+                          wrote it in this script. "built": we made the line from words that the sources have
+  checked        string   "model", or "speaker" for a native speaker
+  sources        array    where the line, its words or their reading come from
+sources          object   name: { title, url, licence }
+```
+
+There is no `ear` field: nobody has asked the ear about these pairs yet. Do not promise a slip because of this file.
+No native speaker has checked any of the 12 files.
 
 ## Full example of a scene
 

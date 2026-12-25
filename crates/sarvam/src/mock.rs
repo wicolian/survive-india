@@ -25,7 +25,8 @@ pub fn speech(text: &str) -> Wav {
     for word in text.split_whitespace() {
         for c in word.chars() {
             let level = c as i32 + LIFT;
-            samples.extend(std::iter::repeat_n(i16::try_from(level).unwrap_or(0), CHAR));
+            // The letters of Manipuri are so high that they go round to the negative levels.
+            samples.extend(std::iter::repeat_n(u16::try_from(level).unwrap_or(0) as i16, CHAR));
         }
         samples.extend(std::iter::repeat_n(0, GAP));
     }
@@ -40,7 +41,7 @@ pub fn hear(clip: &Wav) -> Vec<(String, f32, f32)> {
     for run in clip.samples.chunk_by(|a, b| a == b) {
         let (start, end) = (at, at + run.len());
         at = end;
-        let c = char::from_u32((run[0] as i32 - LIFT).max(0) as u32).filter(|c| run[0] != 0 && !c.is_control());
+        let c = char::from_u32((run[0] as u16 as i32 - LIFT).max(0) as u32).filter(|c| run[0] != 0 && !c.is_control());
         let Some(c) = c else {
             open = false;
             continue;

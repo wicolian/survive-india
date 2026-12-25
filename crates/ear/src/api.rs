@@ -118,7 +118,8 @@ pub enum Verdict {
 pub enum Proof {
     /// Only listens to the word cut out alone wrote the near word. In the sentence it
     /// passes. A right word said fast can look the same: ask for the word once more,
-    /// alone, and blame nobody until then.
+    /// alone, and blame nobody until then. A Hindi word of one syllable that the whole
+    /// line wrote right is always of this kind.
     Alone,
     /// The whole line, or a listen that holds a neighbour too, also wrote the near word.
     Together,

@@ -43,8 +43,12 @@ the next clean test can say that.
 | `judge_tiny_words` | The vowel of a word of one akshara can be a slip | In a longer word the last vowel is grammar. A word like में has no other vowel |
 
 One change is for all languages. Speech-to-text writes दो (two) as "2" when it hears the word alone. When one listen wrote the
-near word and another one wrote its number in digits, both heard the same word. Before, the digits did not count. No kept
-answer of another language changes.
+near word and another one wrote its number in digits, both heard the same word. Before, the digits did not count. This
+changes verdicts in every language: 7 for सात in Marathi, 60 for ষাট in Bengali, 100 for నూరు in Telugu, 3 for ಮೂರು in Kannada. The kept
+answers of the nine other languages hold no such case, so none of them changes.
+
+A review found the price of `judge_tiny_words`: "पता है कि नहीं" said fast gives के in three close listens, and the person said it right. So a
+word of one akshara that the whole line wrote right is only a question (`proof: alone`), never `together`.
 
 **Left**
 
@@ -60,7 +64,7 @@ reason to set them. They stay as they were until their own tuning people show a 
 
 ## The word pairs of the game, all languages
 
-Before: the branch with the Hindi round. After: `known.txt` holds 552 pairs of real words, not 377. The old list left out each
+Before: the branch with the Hindi round. After: `known.txt` holds 542 pairs of real words, not 377. The old list left out each
 pair that the ear could not call a slip, and the ear could not call them a slip because they were not on the list. So the
 player who said పల్లి (lizard) for పల్లె (village) was only told "not sure".
 
@@ -78,6 +82,9 @@ listed, and they are no test. Do not quote them without this.
 | Kannada, Hindi, Marathi, Bengali, Punjabi | 113 of 136 | 113 of 136 | 10 | 10 |
 | All | 211 of 272 | 235 of 272 | 40 | 17 |
 
+This table is from the first form of the branch, with 552 pairs. After the review (below) the same count gives the same number for each language, on
+the 271 slips whose listens are still in the store: 234 caught, 17 not sure, and 22 of 1,963 right words blamed.
+
 What it can cost: a right word that is newly on the list can now be blamed where it was "not sure" before.
 
 | Right words | Before | After |
@@ -94,8 +101,31 @@ between 0 (Tamil) and 15 (Odia) words are. The count on right words of real peop
 
 One pair stays off the list by hand: मैं (I) and में (in). They are in almost every Hindi line, and each would cost one more listen.
 
+**After a review.** Right words were blamed, so two things changed:
+
+- Ten more pairs are off the list, each with its reason in `known.py`: the h that fast Kannada drops (four pairs), two forms of one word (five), and
+  અહીં and દહીં.
+- When the near word is far away in sound, one close listen with a neighbour that heard the right word stops the blame: "ನಮ್ಮ ಸಾಲ ಇದೆ". A listen
+  that wrote the near word itself does not count as such a listen. It could: where a cut runs on into the next word the last vowel is
+  forgiven, so "ಸಾಲು ಇದೆ" passes for ಸಾಲ. Without this care, 21 pairs that differ in the last vowel could never be blamed.
+
+In 118,477 made-up loops 899 words change against the reviewed form. All go from slip to "not sure" (807) or ok (92), none the other way. No kept report of
+the bench changes.
+
+## Letters stored in two ways, all languages
+
+Not a tuning round but a fault. Unicode can store some letters whole or in parts: য় is U+09DF, or U+09AF with a dot, U+09BC. They
+look the same. The content of the game has the second form. Speech-to-text wrote the first form in 59 of 759 places in the kept
+Bengali answers, and the ear took it for another sound (y and j). So a Bengali word said right could be blamed.
+
+After the fix, on the kept Bengali answers: one right word that was blamed (দরজায়, "at the door") is `ok`, one that was "not sure"
+is `ok`, and no slip is lost. No kept answer of another language
+changes. The full Bengali bench needs a few new listens, so it was not counted again.
+
+We tried every such letter of the nine scripts, 51 cases: only য় and the Devanagari ऴ, which is rare, were read as two
+sounds. The rule also reaches three rare cases that nobody writes: Kannada ಳ, Gujarati ળ and Odia ଳ with an added dot were the same letter
+for the ear, and are a near letter now.
+
 ## Notes for the next rounds
 
-- **Bengali:** য় has two codes. The normal form has two parts (U+09AF U+09BC), and the ear reads it as "j": the Roman text of
-  "সময়" is "shomoj", and the two forms do not match. The one-part form (U+09DF) is right. The fix is one line in `sound.rs`.
 - **Punjabi:** most false alarms on the bench are one word in two spellings: ਠੰਢ and ਠੰਡ, ਦਰਖ਼ਤ and ਦਰੱਖਤ.

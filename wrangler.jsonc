@@ -34,13 +34,14 @@
   // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
   // ACCOUNT_SECRET (32 characters or more) is the other one: the sign-in needs it, the game does not.
   "vars": {
-    "DAILY_RUPEES": "150",
+    // One wallet pays for the live site, staging and the lab. 60 rupees are about 65 rides a day. More when the wallet has more.
+    "DAILY_RUPEES": "60",
     "DAILY_RUPEES_PER_ADDRESS": "20",
     // A passkey belongs to one address of the web.
     "RP_ID": "survive-india.kelashik.workers.dev",
     "ORIGIN": "https://survive-india.kelashik.workers.dev",
-    "ACCOUNT_DAILY_RUPEES": "20",
-    "KEYS_DAILY_RUPEES": "40"
+    "ACCOUNT_DAILY_RUPEES": "10",
+    "KEYS_DAILY_RUPEES": "15"
   },
   // The ear keeps answers for sample clips, and a new version starts empty.
   "version_metadata": { "binding": "CF_VERSION_METADATA" },

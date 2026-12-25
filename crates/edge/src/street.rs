@@ -1,7 +1,7 @@
 //! POST /v1/street: a photo of a real sign becomes words to say out loud. The reading is in the `reach` crate. Here it gets
 //! a voice, and its failures get names.
 
-use crate::contract::{Fail, Failure};
+use crate::contract::{Fail, Failure, SarvamReceipt};
 use crate::desk::code;
 use crate::sound::{Signer, Sound};
 use engine::Library;
@@ -17,6 +17,8 @@ pub struct StreetOut {
     pub items: Vec<Item>,
     pub say: Vec<SayOut>,
     pub ms: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -45,7 +47,7 @@ pub fn street_out(lesson: Lesson, ms: u32, library: &Library, signer: &Signer) -
         meaning: s.meaning,
         about: s.about,
     });
-    StreetOut { lang, place: lesson.place, say: say.collect(), items: lesson.items, ms }
+    StreetOut { lang, place: lesson.place, say: say.collect(), items: lesson.items, ms, sarvam: None }
 }
 
 impl From<reach::Error> for Failure {

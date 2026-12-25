@@ -227,7 +227,11 @@ impl<'a, T: Transport> Street<'a, T> {
 
         let closer = pin!(async {
             let from = self.desk.now();
-            let report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
+            let mut report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
+            // A listen that got lost can be the one that heard the word right.
+            if !self.desk.library.strict(report.lang) && self.desk.lost() == 0 {
+                engine::ask_about_traps(&mut report, scene);
+            }
             self.desk.mark("ear", from);
             report
         });
@@ -408,7 +412,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let scold = self.desk.library.manners.get(&scene.lang).filter(|_| turn.mood == Mood::Angry).map_or(&[][..], |m| &m.scold);
         match scold.get(salt % scold.len().max(1)) {
             // "Speak with respect. Not less than 220 rupees."
-            Some(w) => self.filled(scene, "npc", &format!("{}. {}", w.native, spoken.text), &format!("{}. {meaning}", w.en), PRICE, turn.price),
+            Some(w) => self.filled(scene, "npc", &format!("{}. {}", w.native, spoken.text), &format!("{}. {meaning}", self.desk.library.word_meaning(w, ui)), PRICE, turn.price),
             None => self.filled(scene, "npc", &spoken.text, meaning, PRICE, turn.price),
         }
     }
@@ -431,7 +435,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
             say.truncate(2);
-            say.insert(0, Offered { id: SORRY.into(), text: w.native.clone(), meaning: w.en.clone(), offer: None });
+            say.insert(0, Offered { id: SORRY.into(), text: w.native.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into(), offer: None });
         }
         say
     }
@@ -459,6 +463,7 @@ impl<'a, T: Transport> Street<'a, T> {
             prop: t.prop.clone(),
         });
         let money = scene.money;
+        let phrase = |w: &Word| Phrase { text: w.native.clone(), roman: w.roman.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into() };
         TurnOut {
             session: session.id.clone(),
             turn: game.turn,
@@ -560,10 +565,6 @@ impl<'a, T: Transport> Street<'a, T> {
 
 fn money(scene: &Scene, game: &Game) -> Money {
     Money { asked: game.asked, fair: scene.money.fair, outsider: scene.money.outsider, paid: game.paid }
-}
-
-fn phrase(w: &Word) -> Phrase {
-    Phrase { text: w.native.clone(), roman: w.roman.clone(), meaning: w.en.clone() }
 }
 
 fn fixed_word(f: &Fixed, lang: Lang) -> FixedWord {

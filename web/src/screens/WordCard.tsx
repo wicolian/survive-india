@@ -1,9 +1,9 @@
 import { useGame } from "../game/live";
-import { inDoubt } from "../ear/doubt";
+import { inDoubt, canMishear } from "../ear/doubt";
 import type { Ear, Heard } from "../game/store";
-import { t } from "../i18n";
+import { languageName, t } from "../i18n";
 import { Icon } from "../parts/Icon";
-import { Why, WordLines } from "../parts/WordLines";
+import { Compare, Why, WordLines } from "../parts/WordLines";
 
 /** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. */
 export function WordCard({ ear, who }: { ear: Ear; who: string }) {
@@ -11,6 +11,9 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
   const word = ear.report.words[ear.open];
   if (!word) return null;
   const fixed = ear.fixed.includes(ear.open);
+  const soft = canMishear(ear.report);
+  // One try did not pass, and the ear may be the reason. Then the player compares.
+  const tried = soft && word.verdict === "unsure" && ear.tries > 0;
   const right = state.sample ? "own" : "right";
   const buttons: { what: Heard; label: string; tone: "wrong" | "right" | "unsure" }[] = fixed
     ? [
@@ -20,18 +23,26 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
     : [
         {
           what: "yours",
-          label: t("ear.playYours"),
+          label: t(soft ? "try.yours" : "ear.playYours"),
           tone: inDoubt(word) ? "unsure" : word.verdict === "slip" || word.verdict === "missing" ? "wrong" : word.verdict === "ok" ? "right" : "unsure",
         },
         ...(word.audio || right === "own"
           ? [{ what: right, label: t(right === "own" ? "ear.playOwn" : "ear.playRight", { who }), tone: "right" } as const]
           : []),
       ];
+  // First how it is right, then the own try.
+  if (tried) buttons.reverse();
 
   return (
     <div className="word-card" role="status">
       <div className="word-lines">
-        <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} dropped={ear.dropped ?? false} />
+        {!tried ? (
+          <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} dropped={ear.dropped ?? false} />
+        ) : ear.dropped ? (
+          <p>{t("try.open", { language: languageName(ear.report.lang, state.ui) })}</p>
+        ) : (
+          <Compare word={word} report={ear.report} />
+        )}
       </div>
       <div className="ab">
         {buttons.map(({ what, label, tone }) => (
@@ -49,6 +60,11 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
           </button>
         ))}
       </div>
+      {tried && !ear.dropped && (
+        <button type="button" className="link" disabled={state.mic !== "off"} onClick={() => game.sameToMe()}>
+          {t("try.same")}
+        </button>
+      )}
       {inDoubt(word) && <Why />}
       {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && !inDoubt(word) && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>

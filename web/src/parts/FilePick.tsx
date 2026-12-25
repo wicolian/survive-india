@@ -28,13 +28,14 @@ export function FilePick({ onFile, className, disabled = false, children }: Prop
   );
 }
 
-/** A file that is dropped anywhere on the page. Without this the browser leaves the ride and opens the file. */
+/** A file that is dropped anywhere on the page. `stayOnPage` keeps the ride open when nobody wants the file. */
 export function useDrop(onFile: ((file: File) => void) | null) {
   useEffect(() => {
     if (!onFile) return;
-    const over = (e: DragEvent) => e.preventDefault();
+    const over = (e: DragEvent) => {
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
     const drop = (e: DragEvent) => {
-      e.preventDefault();
       const file = e.dataTransfer?.files[0];
       if (file) onFile(file);
     };
@@ -45,4 +46,13 @@ export function useDrop(onFile: ((file: File) => void) | null) {
       removeEventListener("drop", drop);
     };
   }, [onFile]);
+}
+
+/** Without this the browser leaves the ride and opens the file. */
+export function stayOnPage() {
+  addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "none";
+  });
+  addEventListener("drop", (e) => e.preventDefault());
 }

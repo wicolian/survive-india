@@ -1,0 +1,40 @@
+{
+  "lang": "doi-IN",
+  "name": "Dogri",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": ["Dogra", "Arabic"],
+  "notes": ["Dogri has tone, and it can change the meaning. The ear does not judge it. No pair depends on it.", "Dogri has no sounds like घ झ ढ ध भ: the letters are there, and they stand for a tone. No pair uses them.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. The h of एह् and मैंह्‌गा, and the h in झ, is a tone and not a sound, so eh keeps it only as a sign and the other words leave it out. The tone is not shown."],
+  "pairs": [
+    {"a": "मिल", "b": "मील", "aMeaning": "meet", "bMeaning": "mile", "kind": "length", "aCarrier": "मिगी मिल", "bCarrier": "इक मील दूर ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "मेल", "b": "मैल", "aMeaning": "meeting", "bMeaning": "dirt", "kind": "vowel", "aCarrier": "साढ़ा मेल होआ", "bCarrier": "कपड़े पर मैल ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "बेल", "b": "बैल", "aMeaning": "creeper, vine", "bMeaning": "ox", "kind": "vowel", "aCarrier": "एह् बेल ऐ", "bCarrier": "एह् बैल ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "चल", "b": "चाल", "aMeaning": "walk", "bMeaning": "way of walking", "kind": "length", "aCarrier": "तूं चल", "bCarrier": "ओह्दी चाल तेज ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "बुरा", "b": "बूरा", "aMeaning": "bad", "bMeaning": "wood powder", "kind": "length", "aCarrier": "एह् बुरा ऐ", "bCarrier": "एह् लकड़ी दा बूरा ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "बुरा", "b": "बोरा", "aMeaning": "bad", "bMeaning": "sack", "kind": "vowel", "aCarrier": "एह् बुरा ऐ", "bCarrier": "एह् बोरा ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "तोल", "b": "तौल", "aMeaning": "weight, measure", "bMeaning": "hurry", "kind": "vowel", "aCarrier": "इसदा तोल केह् ऐ", "bCarrier": "मिगी तौल ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "अंदर", "b": "आंदर", "aMeaning": "inside", "bMeaning": "gut", "kind": "length", "aCarrier": "अंदर आओ", "bCarrier": "एह् आंदर ऐ", "checked": "model", "sources": ["lisindia"]},
+    {"a": "सच्च", "b": "सत्त", "aMeaning": "truth", "bMeaning": "seven", "kind": "other", "aCarrier": "एह् सच्च ऐ", "bCarrier": "एह् सत्त न", "checked": "model", "sources": ["lisindia"]},
+    {"a": "अक्ख", "b": "अट्ठ", "aMeaning": "eye", "bMeaning": "eight", "kind": "other", "aCarrier": "मेरी अक्ख दुखदी ऐ", "bCarrier": "एह् अट्ठ न", "checked": "model", "sources": ["lisindia"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "एह् किन्ने दा ऐ?", "roman": "eh kinne daa ai?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["diarbench", "lisindia"]},
+    {"id": "too_much", "text": "एह् बड़ा मैंह्‌गा ऐ।", "roman": "eh baraa maingaa ai.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench", "lisindia"]},
+    {"id": "stop_here", "text": "इत्थै रोको।", "roman": "itthai roko.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wikivoyage", "lisindia"]},
+    {"id": "where_is", "text": "शौचाले कुत्थें ऐ?", "roman": "shauchaale kutthen ai?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage", "lisindia"]},
+    {"id": "thanks", "text": "शुक्रिया।", "roman": "shukriyaa.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "sorry", "text": "मिगी माफ करेओ।", "roman": "migii maaf kareo.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_want", "text": "मिगी नेईं चाहिदा।", "roman": "migii neiin chaahidaa.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
+    {"id": "water", "text": "पानी देओ।", "roman": "paanii deo.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wikivoyage", "lisindia"]},
+    {"id": "help", "text": "मेरी मदद करो!", "roman": "merii madad karo!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_understand", "text": "मिगी समझ नेईं लग्गी।", "roman": "migii samaj neiin laggii.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "lisindia": {"title": "Language Information Service India, CIIL: Dogri, structure", "url": "http://web.archive.org/web/2016/http://lisindia.ciil.org/Dogri/Dogri_struct.html", "licence": "read only, words cited"},
+    "wikivoyage": {"title": "Wikivoyage, Dogri phrasebook", "url": "https://en.wikivoyage.org/wiki/Dogri_phrasebook", "licence": "CC BY-SA 4.0"}
+  }
+}

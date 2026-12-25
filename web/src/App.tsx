@@ -5,6 +5,7 @@ import { usePage } from "./pages";
 import { Call } from "./screens/Call";
 import { End } from "./screens/End";
 import { EarPage } from "./screens/EarPage";
+import { Gentle } from "./screens/Gentle";
 import { Hello } from "./screens/Hello";
 import { Lend } from "./screens/Lend";
 import { Say } from "./screens/Say";
@@ -66,6 +67,7 @@ export function App() {
       {page === "sign" && <Sign />}
       {page === "say" && <Say />}
       {page === "call" && <Call />}
+      {page === "gentle" && <Gentle />}
     </>
   );
 }
