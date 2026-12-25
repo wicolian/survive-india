@@ -75,6 +75,19 @@ export function gaps() {
     earLeast: words.length ? Math.min(...words) : undefined,
     earMost: words.length ? Math.max(...words) : undefined,
   };
+  // Which cities say a slip at once, and the clean test of Bengali.
+  const cities = Object.values(kept("lab/human/languages.json").languages ?? {});
+  const strict = cities.filter((l) => l.state === "strict").map((l) => l.name);
+  const bengali = cities.find((l) => l.name === "Bengali");
+  if (cities.length) {
+    measured.strictNames = strict.join(" and ");
+    measured.askingCities = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][cities.length - strict.length];
+    measured.bengaliWords = bengali?.clean?.rightWords;
+    measured.bengaliPeople = bengali?.clean?.people;
+    measured.bengaliBlamed = bengali?.clean?.blamedAtOnce.count;
+    measured.bengaliSlips = bengali?.slips?.planted;
+    measured.bengaliCaught = bengali?.slips?.caughtOrAsked.count;
+  }
   const facts = numbers();
   for (const [key, now] of Object.entries(measured)) {
     if (now !== undefined && String(now) !== facts[key]?.value) list.push(`"${key}" is ${now} in its report, and ${facts[key]?.value} in web/src/site/numbers.json.`);
