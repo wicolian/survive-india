@@ -78,6 +78,8 @@ struct Fields {
     word: String,
     address: String,
     key: String,
+    /// See [`Desk::with_loudness`].
+    loud: String,
 }
 
 #[durable_object]
@@ -204,7 +206,8 @@ impl Play {
         let f: Fields = req.query().map_err(broken)?;
         let shop = shop(&self.env)?;
         let sarvam = shop.sarvam(&self.env);
-        let mut street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let desk = Desk::new(&sarvam, &shop.library).with_loudness(f.loud.parse().ok());
+        let mut street = Street { desk, signer: &shop.signer };
         let storage = self.state.storage();
         let now = now_ms();
         let path = req.path();

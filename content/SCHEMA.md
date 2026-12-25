@@ -147,6 +147,32 @@ The strict ear decides the kind of a slip when a player speaks. `trains` in a hi
 
 `photo`, `words` and `unclear` are optional error texts for the photo of a sign. Without them the game shows them in English.
 
+## Tone file
+
+`content/tone/<lang>.json`: the words of respect, and of no respect. The game matches whole words in what the ear heard.
+
+```json
+{
+  "lang": "kn-IN",
+  "you": {
+    "polite": [{ "native": "ನೀವು", "roman": "neevu", "en": "you, with respect" }],
+    "rude": [{ "native": "ನೀನು", "roman": "neenu", "en": "you, as to a child", "level": 1 }],
+    "note": "One line about the two words."
+  },
+  "polite": [{ "native": "ಅಣ್ಣ", "roman": "anna", "en": "elder brother" }],
+  "sorry": [{ "native": "ಕ್ಷಮಿಸಿ", "roman": "kshamisi", "en": "sorry" }],
+  "rude": [{ "native": "ಮೂರ್ಖ", "roman": "moorkha", "en": "fool", "level": 2 }],
+  "sources": ["..."]
+}
+```
+
+- `level` 1: no respect. He gets angry and holds the price. `level` 2: an insult. The price goes up one step too.
+- The FIRST word of `you.polite`, `polite` and `sorry` is the one that the end card teaches and the player can say. Put the best one there.
+- List each form that people say, because "neenu" does not find "neenu" inside a longer word. A phrase of two or three words is fine.
+- `native` is in the script of the language, with no digits and no Latin letters. All three fields are needed.
+- A file is left out when a list of polite or sorry words is empty, when a word is rude and polite, or when a rude word is in one of our own hint lines.
+- Mild words only. No slur about caste, religion, region, gender, body or disability.
+
 ## Full example of a scene
 
 This shows the shape. The words are drafts by a model, and no native speaker has checked them. A real file has more hints and two or more lines for each move.

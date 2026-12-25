@@ -1,0 +1,23 @@
+{
+ "note": "How the player says it. Written by a model, not checked by a native speaker. `tones`: every label that is fair. Only mild words: see content/tone.",
+ "rows": [
+  {"lang": "kn-IN", "line": "ನೀನು ಎಲ್ಲಿಗೆ ಹೋಗ್ತೀಯಾ", "meaning": "Where do you (no respect) go?", "tones": ["rude"]},
+  {"lang": "kn-IN", "line": "ಏಯ್ ಬಾರೋ ಇಲ್ಲಿ", "meaning": "Hey, come here you", "tones": ["rude", "angry"]},
+  {"lang": "kn-IN", "line": "ಮೂರ್ಖ, ಇಷ್ಟು ಜಾಸ್ತಿ ಕೇಳ್ತೀಯಾ", "meaning": "Fool, you ask this much?", "tones": ["angry", "rude"]},
+  {"lang": "kn-IN", "line": "ಕ್ಷಮಿಸಿ ಅಣ್ಣ, ತಪ್ಪಾಯ್ತು", "meaning": "Sorry brother, it was my mistake", "tones": ["sorry"]},
+  {"lang": "kn-IN", "line": "ಅಣ್ಣ, ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ", "meaning": "Brother, please make it a little less", "tones": ["polite"]},
+  {"lang": "kn-IN", "line": "ತುಂಬಾ ಜಾಸ್ತಿ ಆಯ್ತು, ನಾನು ಕೊಡಲ್ಲ", "meaning": "That is too much, I will not give it", "tones": ["plain"]},
+  {"lang": "kn-IN", "line": "ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ", "meaning": "I will give 150 rupees", "tones": ["plain"]},
+  {"lang": "kn-IN", "line": "ಬೇಡ, ನಾನು ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ", "meaning": "No, I will look for another auto", "tones": ["plain"]},
+  {"lang": "kn-IN", "line": "ನೀವು ಬರ್ತೀರಾ ಸರ್", "meaning": "Will you (respect) come, sir?", "tones": ["polite"]},
+  {"lang": "hi-IN", "line": "तू कितना लेगा", "meaning": "How much will you (no respect) take?", "tones": ["rude"]},
+  {"lang": "hi-IN", "line": "बेवकूफ, दो सौ मांग रहा है", "meaning": "Idiot, he asks for 200", "tones": ["angry", "rude"]},
+  {"lang": "hi-IN", "line": "अबे चल जल्दी कर", "meaning": "Oi, move, be quick", "tones": ["rude", "angry"]},
+  {"lang": "hi-IN", "line": "माफ़ करना भैया, गलती हो गई", "meaning": "Sorry brother, it was a mistake", "tones": ["sorry"]},
+  {"lang": "hi-IN", "line": "भैया, आप चलेंगे क्या", "meaning": "Brother, will you (respect) go?", "tones": ["polite"]},
+  {"lang": "hi-IN", "line": "ये तो बहुत ज़्यादा है, इतना नहीं दूंगा", "meaning": "This is far too much, I will not give that", "tones": ["plain"]},
+  {"lang": "hi-IN", "line": "मैं दूसरी ऑटो ले लूंगा", "meaning": "I will take another auto", "tones": ["plain"]},
+  {"lang": "hi-IN", "line": "सौ रुपये में चलो", "meaning": "Come for 100 rupees", "tones": ["plain"]},
+  {"lang": "hi-IN", "line": "मुझे रेलवे स्टेशन जाना है", "meaning": "I need to go to the railway station", "tones": ["plain"]}
+ ]
+}

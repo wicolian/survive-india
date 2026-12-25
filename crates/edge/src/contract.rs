@@ -1,7 +1,7 @@
 //! The JSON of `web/src/contract.ts`.
 
 use crate::budget::Full;
-use engine::{Asked, Mood};
+use engine::{Asked, Mood, Tone};
 use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
 use strict_ear::{Lang, Proof, SlipKind, Verdict};
@@ -246,9 +246,30 @@ pub struct TurnOut {
     pub stage: StageName,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub receipt: Option<Receipt>,
+    /// How the player said it, in their own words. Not there on answers that hold no line of the player.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tone: Option<Tone>,
+    /// Every rude word of this play so far, and what to say in its place.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub manners: Vec<Manner>,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Manner {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<Phrase>,
+    pub say: Phrase,
+}
+
+/// A word of `content/tone`. The meaning is in English.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Phrase {
+    pub text: String,
+    pub roman: String,
+    pub meaning: String,
 }
 
 /// The `error` names of ApiError.

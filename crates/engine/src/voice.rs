@@ -33,6 +33,8 @@ pub enum Refused {
     /// A number that the engine did not give, or the engine's number is missing.
     Number,
     Marks,
+    /// The character never insults the player.
+    Insult,
 }
 
 /// "rupees", as it is said after a number.

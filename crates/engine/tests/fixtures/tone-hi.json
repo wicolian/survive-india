@@ -1,0 +1,50 @@
+{
+ "lang": "hi-IN",
+ "you": {
+  "polite": [
+   {
+    "native": "आप",
+    "roman": "aap",
+    "en": "you, with respect"
+   }
+  ],
+  "rude": [
+   {
+    "native": "तू",
+    "roman": "tu",
+    "en": "you, as to a child",
+    "level": 1
+   }
+  ],
+  "note": ""
+ },
+ "polite": [
+  {
+   "native": "भैया",
+   "roman": "bhaiya",
+   "en": "brother"
+  }
+ ],
+ "sorry": [
+  {
+   "native": "माफ़ करना",
+   "roman": "maaf karna",
+   "en": "sorry"
+  }
+ ],
+ "rude": [
+  {
+   "native": "अबे",
+   "roman": "abe",
+   "en": "oi",
+   "level": 1
+  },
+  {
+   "native": "बेवकूफ",
+   "roman": "bewakoof",
+   "en": "fool",
+   "level": 2
+  }
+ ],
+ "sources": []
+}

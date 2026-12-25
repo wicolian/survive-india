@@ -17,6 +17,7 @@
 // v9  25 Dec  EarReport.lost: listens that got no answer, for example at Sarvam's limit. Their words are "unsure", never "ok".
 // v10 25 Dec  /v1/ear takes `fixed=yes` for a sample file of a page. The same clip again gives a kept answer that costs nothing:
 //             SarvamReceipt.cached and .first. Never send it with the voice of a person.
+// v11 25 Dec  HOW the player says it. Mood "angry", TurnOut.tone, TurnOut.manners, and the optional field `loud` on /api/turn.
 //             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
 //             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
 
@@ -170,6 +171,28 @@ export interface SceneInfo {
 
 /** How the character feels about the last line. It maps to NpcState of the street. */
 export type Mood = "idle" | "happy" | "annoyed" | "confused" | "leaving";
+// v11: the server also sends "angry". It joins this type as soon as NpcState of the street has it, because the app gives
+// one to the other.
+
+/**
+ * How the player spoke, in their OWN words: our line read aloud is "plain". "rude": no respect, for example the "you" for a
+ * child. "angry": an insult. Both count only when two listens wrote the word. A slip of our line is never rude.
+ */
+export type Tone = "polite" | "plain" | "rude" | "angry" | "sorry";
+
+/** A word of respect. `meaning` is in English. */
+export interface Phrase {
+  text: string;
+  roman: string;
+  meaning: string;
+}
+
+/** For the end card: "You said `said`. To a driver, say `say`." Without `said`: "That was rude. Say `say`." */
+export interface Manner {
+  /** Missing when the word is not on our list: we do not repeat it. */
+  said?: Phrase;
+  say: Phrase;
+}
 
 /** The answer to /api/start and /api/turn. */
 export interface TurnOut {
@@ -198,6 +221,15 @@ export interface TurnOut {
   turnsLeft?: number;
   stage: "talk" | "won" | "lost";
   receipt?: Receipt;
+  /**
+   * On the answer of /api/turn. "rude": `mood` is "angry" and the price stays. "angry": the same, and the price goes up one
+   * step (10 rupees, and never past the price for an outsider). The second rude line ends the talk: `stage` "lost", `mood`
+   * "leaving". Until the player says sorry, `say` starts with a line of the id "sorry", and the character stays annoyed. A
+   * sorry takes the step off the price again. "polite" makes the first counter-offer 10 rupees better.
+   */
+  tone?: Tone;
+  /** Every rude word of this play so far, also when it is lost. Missing when there was none. */
+  manners?: Manner[];
   sarvam?: SarvamReceipt;
 }
 
@@ -381,7 +413,9 @@ export interface HabitOut {
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
-// POST /api/turn    multipart { session, audio (wav), line? (id of the hint used) }     -> TurnOut
+// POST /api/turn    multipart { session, audio (wav), line? (id of the hint used), loud? }  -> TurnOut
+//                   `loud`: how loud this clip is next to the player's own first line, as a number. 1 is the same, 2 is twice the
+//                   level (RMS). It is only a hint: it makes a rude word an angry one, and alone it does nothing.
 // POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> DrillOut
 // POST /api/voice   multipart { session, line (id) or word, consent: "yes", sample (wav, 8 to 15 s) }  -> audio/mpeg
 //                   The sample is used once and is not kept.

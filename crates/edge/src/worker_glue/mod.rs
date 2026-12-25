@@ -373,6 +373,7 @@ async fn turn(mut req: Request, env: &Env, address: &str, what: &str) -> Answer 
         return Err(Failure::with(Fail::Input, "a voice is copied only after a clear yes from its speaker"));
     }
     let (line, word) = (fields.text("line").unwrap_or_default(), fields.text("word").unwrap_or_default());
+    let loud = fields.text("loud").unwrap_or_default();
     let audio = fields.file(name, largest).await?;
-    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("address", address)], audio).await
+    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("loud", &loud), ("address", address)], audio).await
 }
