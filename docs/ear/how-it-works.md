@@ -42,10 +42,14 @@ length      ಹಾಳ್ಳಿ (haaLLi)
 |---|---|---|
 | 0 | The whole clip, `mode=transcribe`, with word times | To find where each word is, which words are missing and which are extra |
 | 1 | Words 1 and 2, words 3 and 4, and so on, `mode=verbatim` | Each word is heard once with only one neighbour, so there is little sense to lean on |
-| 1 | A word with a known near word, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
+| 1 | A word with a known near word that is one small change away, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
 | 2 | Only a word in doubt, alone, two times: in `transcribe`, and in `verbatim` | A second and a third opinion. A word that was already heard alone in `verbatim` is cut tighter this time, and the two listens count as one opinion when they wrote the same word: they are almost the same sound. Only for a known near word do both count |
 
-**Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 377 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)), and it hears those words alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
+**Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 552 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)). They are the word pairs of the game. When the two words differ by one small change, the ear hears the word alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
+
+Some pairs of the game are further apart: పల్లె (village) and పల్లి (lizard), or રસ્તો (road) and સસ્તો (cheap). Such a slip shows in the line, so these words cost no listen of their own. For a word that is
+not on the list, a change that big is only "not sure". For a pair on the list, both are real words, so three listens that wrote
+the same near word are enough to call it a slip. One listen to the word alone that heard the right word still takes the side of the speaker.
 
 All listens of one round run at the same time. Each piece gets 0.25 seconds of silence at both ends, because speech-to-text loses sounds at a hard edge.
 

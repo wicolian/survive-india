@@ -83,7 +83,7 @@ fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
         let two = windows(plan, &found);
         let alone = (0..).zip(plan.words.iter().zip(&found)).filter_map(|(i, (word, f))| {
             let already = two[i as usize] == f.span;
-            (careful && !already && !known(&word.meant, plan.lang).is_empty()).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
+            (careful && !already && hides(&word.meant, plan.lang)).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
         });
         let alone: Vec<Probe> = alone.collect();
         return (TWO_WORDS..).zip(two).filter_map(|(id, span)| Some(probe(id, span?, Mode::Verbatim))).chain(alone).collect();
@@ -315,6 +315,13 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
         proof: None,
         aksharas,
     }
+}
+
+/// Can a neighbour hide a known near word of `meant`? Speech-to-text repairs a small
+/// change. A big one, "kaaka" and "kaaki", shows in the line, so the word is in doubt
+/// and gets its listens without this.
+fn hides(meant: &str, lang: Lang) -> bool {
+    known(meant, lang).into_iter().any(|near| to_blame(meant, &WordHeard { text: near.into(), with: compare(meant, near, lang) }, lang))
 }
 
 /// Only a change that a learner makes is held against the speaker: one feature of a

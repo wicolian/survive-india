@@ -361,3 +361,42 @@ fn a_near_word_written_in_digits_is_still_that_word() {
     // Another number says nothing about the word.
     assert_eq!(verdict("3।").0, Verdict::Unsure);
 }
+
+/// The word at place 1 of a line, said as `said`: every listen that holds it writes `beside`, or `alone` when it holds
+/// nothing else. Gives the report and how many listens the line took.
+fn game_word(line: &str, lang: Lang, beside: &str, alone: &str) -> (Report, usize) {
+    let plan = plan(line, lang);
+    let words = line.split(' ').count();
+    let with: Vec<String> = (0..words).map(|i| if i == 1 { beside.into() } else { nth(line, i) }).collect();
+    let mut heard = vec![timed(&with.join(" "))];
+    for _round in 0..2 {
+        heard.extend(next_careful(&plan, &heard).into_iter().map(|p| {
+            let (a, b) = p.span.unwrap();
+            let inside: Vec<usize> = (0..words).filter(|i| (a..b).contains(&(*i as f32 * 0.5 + 0.2))).collect();
+            let text = if inside == [1] { alone.to_string() } else { inside.iter().map(|i| with[*i].clone()).collect::<Vec<_>>().join(" ") };
+            ProbeResult { id: p.id, text, words: vec![] }
+        }));
+    }
+    (report(&plan, &heard), heard.len())
+}
+
+/// Three words of the game whose near word is a big change of sound: village and lizard, distance and thread, road and
+/// cheap. The change is too big to blame in a word that nobody listed. In a listed pair both are real words.
+#[test]
+fn a_listed_near_word_is_a_slip_also_when_the_sounds_are_far_apart() {
+    for (line, lang, near) in [
+        ("మా పల్లె చాలా దూరం", Lang::Te, "పల్లి"),
+        ("ఊరు దూరం కాదు బాబు", Lang::Te, "దారం"),
+        ("આ રસ્તો ક્યાં જાય", Lang::Gu, "સસ્તો"),
+    ] {
+        let right = nth(line, 1);
+        let (r, _) = game_word(line, lang, near, near);
+        assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Slip, near), "{right}");
+        // The word alone was heard right: that listen takes the side of the speaker.
+        assert_ne!(game_word(line, lang, near, &right).0.words[1].verdict, Verdict::Slip, "{right}");
+        // Said right: such a word costs no listen of its own. The whole line, and one for every two words.
+        let (r, listens) = game_word(line, lang, &right, &right);
+        assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{right}");
+        assert_eq!(listens, 3, "{right}");
+    }
+}

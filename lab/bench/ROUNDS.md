@@ -58,6 +58,42 @@ answer of another language changes.
 **Other languages.** We gave Marathi and Punjabi the two vowel settings on the bench. No answer changed, so there is no
 reason to set them. They stay as they were until their own tuning people show a need.
 
+## The word pairs of the game, all languages
+
+Before: the branch with the Hindi round. After: `known.txt` holds 552 pairs of real words, not 377. The old list left out each
+pair that the ear could not call a slip, and the ear could not call them a slip because they were not on the list. So the
+player who said పల్లి (lizard) for పల్లె (village) was only told "not sure".
+
+**All word pairs of this bench are now on the list.** The ear knows the exact near word that each planted slip uses. So the numbers
+on slips below say what happens with the words of the game. They do not say how good the ear is on a word that nobody
+listed, and they are no test. Do not quote them without this.
+
+| Computer voices, 15 pairs for each language | Planted slips caught, before | After | Not sure, before | After |
+|---|---|---|---|---|
+| Telugu | 18 of 27 | 26 of 27 | 8 | 0 |
+| Malayalam | 17 of 30 | 25 of 30 | 10 | 2 |
+| Gujarati | 21 of 28 | 26 of 28 | 7 | 2 |
+| Odia | 22 of 26 | 24 of 26 | 3 | 1 |
+| Tamil | 20 of 25 | 21 of 25 | 2 | 2 |
+| Kannada, Hindi, Marathi, Bengali, Punjabi | 113 of 136 | 113 of 136 | 10 | 10 |
+| All | 211 of 272 | 235 of 272 | 40 | 17 |
+
+What it can cost: a right word that is newly on the list can now be blamed where it was "not sure" before.
+
+| Right words | Before | After |
+|---|---|---|
+| Computer voices, ten languages, blamed | 22 of 1,975 | 22 of 1,975 |
+| Kannada, real people (`replay.py`), blamed | 9 of 753 | 9 of 753 |
+| Tamil, real people, blamed | 4 of 265 | 4 of 265 |
+| Hindi tuning people, blamed | 3 of 222 | 3 of 222 |
+| Listens for a line, computer voices | 5.6 | 5.6 |
+
+This says little about the cost, because few of these right words are newly on the list. In 100 tuning lines of each language,
+between 0 (Tamil) and 15 (Odia) words are. The count on right words of real people in the other languages is made by
+`lab/human`, not here.
+
+One pair stays off the list by hand: मैं (I) and में (in). They are in almost every Hindi line, and each would cost one more listen.
+
 ## Notes for the next rounds
 
 - **Bengali:** য় has two codes. The normal form has two parts (U+09AF U+09BC), and the ear reads it as "j": the Roman text of

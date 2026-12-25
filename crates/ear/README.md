@@ -59,7 +59,7 @@ first. There are at most 3 rounds, and the listens of one round run at the same 
 
 `next` and `next_careful` differ in one thing. A neighbour can hide a slip: "namma halli" (our lizard) comes back as "namma
 haLLi" (our village), because people say the second one. So `next_careful` also hears each word that has a **known near
-word** alone, from the start. That is one more listen for each such word. The known pairs are in
+word** one small change away alone, from the start. That is one more listen for each such word. The known pairs are in
 [src/known.txt](src/known.txt). `next` is the smallest plan. The packages and the product use `next_careful`.
 
 Three rules for the caller:
