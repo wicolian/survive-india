@@ -362,7 +362,7 @@
  "boat": "పడవ",
  "A boat? Boats are on the backwater, this is an auto!": "పడవా? పడవలు బ్యాక్ వాటర్ లో ఉంటాయి, ఇది ఆటో!",
  "fever": "జ్వరం",
- "A fever? Then first let us drink a hot ginger coffee!": "జ్వరమా? అయితే ముందు వేడి వేడి శొంఠి కాఫీ తాగుదాం!",
+ "A fever? Then first let us drink a hot ginger coffee!": "జ్వరమా? అయితే ముందు వేడి వేడి అల్లం కాఫీ తాగుదాం!",
  "net": "వల",
  "A net? There are nets in Fort Kochi, not in my auto!": "వలా? ఫోర్ట్ కొచ్చిలో వలలు ఉంటాయి కానీ నా ఆటోలో ఉండవు!",
  "paint, dye": "రంగు",
@@ -479,7 +479,7 @@
  "I will look at another shop": "వేరే షాపు చూస్తాను",
  "Leave it, sister, tomorrow I will go to another shop": "వదిలేయండి అక్కా, రేపు వేరే షాపుకి వెళ్తాను",
  "Come, come! The fruit is very sweet today": "రండి రండి! ఈరోజు పండ్లు చాలా తియ్యగా ఉన్నాయి",
- "Hello! Touch and see, all of it is today's fruit": "నమస్కారం! ముట్టుకుని చూడండి, అన్నీ ఈరోజు పండ్లే",
+ "Hello! Touch and see, all of it is today's fruit": "నమస్కారం! ముట్టుకుని చూడండి, అన్నీ ఈరోజు వచ్చిన పండ్లే",
  "Which fruit do you want?": "ఏ పండ్లు కావాలి?",
  "Tell me, what shall I give you today?": "చెప్పండి, ఈరోజు ఏమి ఇవ్వమంటారు?",
  "I do not have that. Tell me once more which fruit": "అది నా దగ్గర లేదు. ఏ పండో ఇంకోసారి చెప్పండి",
@@ -489,7 +489,7 @@
  "You speak Kannada well, give {price} rupees": "కన్నడ బాగా మాట్లాడుతున్నారు, {price} రూపాయలు ఇవ్వండి",
  "Not less than {price} rupees. Look how good the fruit is": "{price} రూపాయల కంటే తగ్గదు, పండ్లు ఎలా ఉన్నాయో చూడండి",
  "That only buys the peel! {price} rupees": "దానికి తొక్క మాత్రమే వస్తుంది! {price} రూపాయలు",
- "That only buys the smell of the fruit! {price} rupees": "దానికి పండు వాసన మాత్రమే వస్తుంది! {price} రూపాయలు",
+ "That only buys the smell of the fruit! {price} rupees": "దానికి పండ్ల వాసన మాత్రమే వస్తుంది! {price} రూపాయలు",
  "Oh, wait, wait! Take it for {price} rupees": "అయ్యో, ఆగండి ఆగండి! {price} రూపాయలకి తీసుకోండి",
  "Okay, {price} rupees. I put in one extra": "సరే, {price} రూపాయలు. ఒక పండు ఎక్కువ వేశాను",
  "Done, {price} rupees. Give me your bag, I will put them in": "సరే, {price} రూపాయలు. సంచి ఇవ్వండి, వేస్తాను",
@@ -516,7 +516,7 @@
  "I want a jasmine garland": "మల్లెపూల దండ కావాలి",
  "Brother, give me one jasmine garland": "అన్నా, ఒక మల్లెపూల దండ ఇవ్వండి",
  "Brother, give me a garland quickly": "అన్నా, త్వరగా ఒక దండ ఇవ్వండి",
- "It is my friend's wedding, I need jasmine flowers": "మా స్నేహితుల పెళ్లి ఉంది, మల్లెపూలు కావాలి",
+ "It is my friend's wedding, I need jasmine flowers": "మా ఫ్రెండ్ పెళ్లి ఉంది, మల్లెపూలు కావాలి",
  "I have a long way to go, tie me a garland quickly": "చాలా దూరం వెళ్ళాలి, త్వరగా ఒక దండ కట్టివ్వండి",
  "Brother, will you give it for {offer} rupees?": "అన్నా, {offer} రూపాయలకి ఇస్తారా?",
  "The flowers are small, brother, take {offer} rupees": "పూలు చిన్నగా ఉన్నాయి అన్నా, {offer} రూపాయలు తీసుకోండి",
@@ -554,5 +554,5 @@
  "Mud? Where is the mud? My flowers are clean!": "బురదా? ఎక్కడ బురద? నా పూలు శుభ్రంగా ఉన్నాయి!",
  "The jasmine garland": "మల్లెపూల దండ",
  "A flower stall in the city market": "సిటీ మార్కెట్‌లో ఒక పూల షాపు",
- "Buy a jasmine garland for a friend's wedding, for a fair price.": "స్నేహితుల పెళ్లికి సరైన ధరలో ఒక మల్లెపూల దండ కొనండి."
+ "Buy a jasmine garland for a friend's wedding, for a fair price.": "ఫ్రెండ్ పెళ్లికి సరైన ధరలో ఒక మల్లెపూల దండ కొనండి."
 }

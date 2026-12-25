@@ -52,6 +52,17 @@ About 30 pairs come from words that a machine mixed up in real recordings of peo
 - `tools/draft/glossary.json` gives the model the place names and the difficult words, so that "Majestic" stays a place and does not become a wish. `node content/tools/translate-ui.mjs ml-IN` makes the meanings for one language.
 - A player can pick any language that the app has a text file for (`web/src/i18n`). Every scene must have all its meanings in each of those languages, and each of them must have its tips. `validate.mjs` reads the list from the app and fails when a line, a scene or a tip is missing, so no player falls back to English.
 
+## The second look, and what nobody has checked
+
+`tools/check-ui.mjs` gives `sarvam-105b` our texts one more time and asks it only to find faults. It covers the tips and error texts, the meanings of the two market scenes, seven slip lines that Claude wrote again, and the lines of Malayalam, Gujarati, Punjabi and Odia that Claude corrected by hand. We mixed 16 real old mistakes into four of the languages. It found 14 of them, so it misses some. It also says "fault" for about half of the good lines, so Claude read each claim and took only the real ones: about 40 lines changed.
+
+Not checked by a second model:
+
+- the lines that changed after the second look (they are few, and each one was read again by Claude only),
+- in Hindi, Tamil, Telugu, Kannada, Bengali and Marathi, the other lines that Claude corrected by hand in the ten auto and taxi scenes.
+
+Not checked by any person: everything. `review/<lang>.md` is a short sheet for a native speaker.
+
 ## What we learned about the check
 
 - `sarvam-105b` said "real word" to a Kannada word that we made up. So "real" alone proves nothing. The meaning must match.
