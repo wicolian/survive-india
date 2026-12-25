@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
-export interface Watch {
-  /** Seconds the ear took when it checked the slip again, now. Null: the recorded answer is on screen. */
-  live(): number | null;
+import type { Deck } from "./tape";
+
+export interface Watch extends Pick<Deck, "check" | "live"> {
   /** The one tap. Browsers play no sound before it. */
   play(): void;
 }

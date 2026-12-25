@@ -1,4 +1,4 @@
-import { use } from "react";
+import { use, useState } from "react";
 import { useGame } from "../game/live";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
@@ -35,11 +35,37 @@ export function WatchTag() {
   const watch = use(WatchContext);
   const { state } = useGame();
   if (!watch || state.screen !== "street") return null;
-  const seconds = state.ear?.report.words.some((w) => w.verdict === "slip") ? watch.live() : null;
+  return <p className="watch-tag" role="status">{t("watch.recorded")}</p>;
+}
+
+/** This is the only paid action on the recording. Keep it apart from the saved verdict. */
+export function CheckClip() {
+  const watch = use(WatchContext)!;
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  async function check() {
+    setBusy(true);
+    try {
+      const report = await watch.check();
+      const word = report.words.find((w) => w.meantRoman === "haLLi");
+      const heard = word && (word.verdict === "ok" || word.verdict === "slip") ? word.heardRoman : null;
+      const seconds = watch.live();
+      const source = seconds === null ? "Saved answer." : t("watch.live", { s: seconds.toFixed(1) });
+      setResult(source + (heard ? ` It heard ${heard}.` : " It could not tell."));
+    } catch {
+      setResult("The live check failed. The ride still shows the saved answer.");
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <p className="watch-tag" role="status">
-      {seconds !== null ? t("watch.live", { s: seconds.toFixed(1) }) : t("watch.recorded")}
-    </p>
+    <div className="stack">
+      <button type="button" className="btn wide" disabled={busy} onClick={check} aria-describedby="check-cost">
+        {busy ? "Checking the village line..." : "Check this clip live"}
+      </button>
+      <p className="note" id="check-cost">Uses the live voice budget for the recorded village line.</p>
+      <p role="status" className="note">{result}</p>
+    </div>
   );
 }
 

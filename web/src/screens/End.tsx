@@ -9,7 +9,7 @@ import { openPage } from "../pages";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
 import { WatchContext } from "../watch/context";
-import { WatchDock } from "../watch/WatchParts";
+import { CheckClip, WatchDock } from "../watch/WatchParts";
 import { Manners, Unsure } from "./Manners";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
@@ -85,6 +85,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <SlipCard watching={watching} />
           <Manners />
           <OnceCard />
+          {watching && <CheckClip />}
           <Unsure />
           <RideMade />
         </div>

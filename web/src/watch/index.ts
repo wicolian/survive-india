@@ -23,6 +23,7 @@ export function openWatch(real: Transport): { game: Game; watch: Watch } {
   return {
     game,
     watch: {
+      check: deck.check,
       live: deck.live,
       play() {
         speaker.unlock();
