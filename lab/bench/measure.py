@@ -13,7 +13,7 @@ from explore import cut, slow
 from voices import VOICES
 
 RATE = sarvam.RATE
-CALLS = cf.ThreadPoolExecutor(16)
+CALLS = cf.ThreadPoolExecutor(20)
 # The first pairs of these files were used by tune.py to choose the recipe.
 TUNED = {"kn-IN": 14, "hi-IN": 5, "ta-IN": 5}
 NAMES = {"kn-IN": "Kannada", "hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "ml-IN": "Malayalam", "mr-IN": "Marathi",
@@ -107,6 +107,39 @@ def summary(rows, lang=None):
     return out
 
 
+def table(head, lines):
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(str, l)) + " |" for l in lines]
+
+
+def write_tables(rows, per, report):
+    """Puts the numbers in REPORT.md, between the two marks. The words around them are written by hand."""
+    pc = lambda x: "none" if x is None else f"{100 * x:.1f}%"
+    of = lambda x, n: "none" if x is None else f"{round(x * n)} of {n} ({100 * x:.0f}%)"
+    line = lambda p, name: [name, p["pairs"], p["spoken"], p["dropped"], of(p["caughtByLine"], p["spoken"]), of(p["caughtByEar"], p["spoken"]),
+                            pc(p["unsureOnSlips"]), p["wordsSaidRight"], pc(p["falseAlarmsByLine"]), pc(p["falseAlarmsByEar"]), pc(p["unsureOnRight"]), p["listensPerLine"]]
+    head = ["Language", "Pairs", "Slips spoken", "Dropped", "Whole line shows it", "Strict ear catches it", "Not sure", "Words said right",
+            "False alarms, line", "False alarms, ear", "Not sure", "Listens a line"]
+    out = [f"Run on {report['made']}. Speech to text `{report['speechToText']}`, voices `{report['voicesFrom']}`.", ""]
+    out += table(head, [line(p, p["name"]) for p in per] + [line(report["all"], "**All**")])
+    unseen = [c for c in rows if c["pair"] >= TUNED.get(c["lang"], 0)]
+    u = summary(unseen)
+    out += ["", f"On the pairs that were not used to choose the recipe: {of(u['caughtByEar'], u['spoken'])} caught, "
+            f"{of(u['caughtByLine'], u['spoken'])} by the whole line, {pc(u['falseAlarmsByEar'])} false alarms on {u['wordsSaidRight']} words.", ""]
+    kinds = {}
+    for c in rows:
+        if c["slip"] and c["spoken"]:
+            kinds.setdefault(c["kind"], []).append(c)
+    share = lambda cs, k: f"{sum(c[k][c['word']]['verdict'] == 'slip' for c in cs)} of {len(cs)}"
+    out += table(["Kind of slip", "Whole line shows it", "Strict ear catches it"],
+                 [[k, share(cs, "line_words"), share(cs, "report")] for k, cs in sorted(kinds.items(), key=lambda kv: -len(kv[1]))])
+    path = os.path.join(sarvam.HERE, "REPORT.md")
+    a, b = "<!-- numbers: made by measure.py -->", "<!-- end of numbers -->"
+    text = open(path).read() if os.path.exists(path) else f"{a}\n{b}\n"
+    before, rest = text.split(a, 1)
+    with open(path, "w") as f:
+        f.write(before + a + "\n" + "\n".join(out) + "\n" + b + rest.split(b, 1)[1])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
@@ -144,6 +177,7 @@ def main():
         with open(os.path.join(sarvam.HERE, "report.json"), "w") as f:
             json.dump(report, f, ensure_ascii=False, indent=1)
             f.write("\n")
+        write_tables(rows, per, report)
     print({k: (v["calls"], round(v["rupees"], 2)) for k, v in sarvam.bill().items()})
 
 

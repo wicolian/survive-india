@@ -34,7 +34,7 @@ def main():
                 if str(p) in say:
                     jobs.append((lang, v, p, "words", f"{say[str(p)]} {rupees}"))
     rows = []
-    with cf.ThreadPoolExecutor(8) as ex:
+    with cf.ThreadPoolExecutor(20) as ex:
         for f in [ex.submit(one, j) for j in jobs]:
             try:
                 rows.append(f.result())
