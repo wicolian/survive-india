@@ -67,7 +67,7 @@ What the table says plainly: the ear is careful first. On these two sets it miss
 | How we got to 1.4% | The first recipe called 7.4% of right words wrong (57 volunteers, [OpenSLR 79](https://www.openslr.org/79/)). We changed it: three listens must agree. Those 57 people are "used" now, so the clean test took 126 new people | Ear `af1e811`, then `34b6deb` |
 | Tamil | **Weak.** In our own runs with computer voices the ear mixes up ல, ள and ழ. The report for it is not in this repo yet, so there is no number here | [`lab/bench/REPORT.md`](lab/bench/REPORT.md), in work |
 | One check of a 5-word line | 4.9 listens on average on real voices. With one slip: 6 listens, about 0.10 rupees, 0.4 s | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate: about 0.47 rupees |
-| The deployed site, end to end | 38 of 38 checks pass at `1bafd91`. One deploy earlier (`63c8191`) a fresh computer-voice clip of the lizard slip itself was missed: the ear asked for one listen with a neighbour word, and that listen repaired the slip. The fix is `ba11efc` (a word with a known near word is heard alone first). It is on the site with the next deploy | Staging Worker with real Sarvam, 25 Dec |
+| The deployed site, end to end | 39 of 39 checks pass at `2073e99`. Two deploys earlier (`63c8191`) a fresh computer-voice clip of the lizard slip itself was missed: the ear asked for one listen with a neighbour word, and that listen repaired the slip. The fix is `ba11efc` (a word with a known near word is heard alone first), and that clip is now a fixed check: caught, 7 listens | Staging Worker with real Sarvam, 25 Dec |
 
 ## Sarvam at the heart
 
