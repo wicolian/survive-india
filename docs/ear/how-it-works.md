@@ -112,7 +112,7 @@ The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese an
 no speaker has checked them.** The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
 on 25 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
 treat each slip in these languages as a question, not as a verdict, also when `proof` is `together`. The packages do not do
-that for you. The measured languages are the ones in `lab/human/languages.json`.
+that for you, but each report in these languages says `measured: false`. The measured languages are the ones in `lab/human/languages.json`.
 
 What each language does differently from Hindi:
 

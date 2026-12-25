@@ -129,3 +129,24 @@ fn digits_are_a_price() {
         assert_eq!(rupees("150", lang), Some(150), "{lang:?}");
     }
 }
+
+/// An app can see that a language has no score, without a list of its own. The ten keep the JSON they had.
+#[test]
+fn a_report_says_when_the_language_has_no_score() {
+    let json = |lang: Lang| {
+        let plan = plan("150", lang);
+        let heard = ProbeResult { id: 0, text: "150".into(), words: vec![] };
+        serde_json::to_value(report(&plan, &[heard])).unwrap()
+    };
+    use Lang::*;
+    for lang in [Kn, Hi, Ta, Te, Ml, Mr, Bn, Gu, Pa, Od] {
+        let answer = json(lang);
+        assert_eq!(answer.get("measured"), None, "{lang:?}");
+        assert!(serde_json::from_value::<Report>(answer).unwrap().measured, "{lang:?}: an answer of an older build reads as measured");
+    }
+    for lang in [Ne, Kok, Mai, Doi, Brx, Sa, As, Sd, En] {
+        let answer = json(lang);
+        assert_eq!(answer["measured"], false, "{lang:?}");
+        assert!(!serde_json::from_value::<Report>(answer).unwrap().measured, "{lang:?}");
+    }
+}

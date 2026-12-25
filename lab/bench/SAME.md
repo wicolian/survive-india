@@ -1,6 +1,6 @@
 # The old and the new ear on every kept request, 26 Dec 2026
 
-Old: ear 7819df9. New: this branch with eight more languages, after the fixes of the first review. Made by `same.py` from the
+Old: ear 7819df9. New: this branch with eight more languages, after the fixes of the first review and with the `measured` field. Made by `same.py` from the
 kept answers of the whole table (`measure.py`, 10 languages, 15 pairs) and of the tuning sets (`replay.py --tamil`), and from
 all word pairs in `content/pairs`. It also puts the four letters that only Sindhi has into Hindi, Marathi and English text.
 The first bracket counts requests by kind, the second counts the words of all reports by verdict.
@@ -24,3 +24,4 @@ Does the check see a change? Yes. The first version of this branch (0b54db3) rea
 this list finds 20,284 different answers there. Its older, shorter list had no such letter and found none.
 
 It does not prove that the ear is right, only that it is the same. And it knows only the requests in the list.
+No kept answer has a report in English. An English report now says `measured: false`, because nobody scored English.

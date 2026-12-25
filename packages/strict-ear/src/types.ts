@@ -132,6 +132,8 @@ export interface Report {
   score: number;
   words: WordReport[];
   reading: Reading;
+  /** Only there when it is `false`: the ear was never scored on real speech in this language. Treat each slip as a question. */
+  measured?: false;
 }
 
 /** Marks for reading aloud. The numbers in the lists are indexes of `words`. */

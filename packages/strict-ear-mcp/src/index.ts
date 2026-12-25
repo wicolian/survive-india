@@ -47,6 +47,7 @@ server.registerTool(
       meant: z.string(),
       heard: z.string().describe("The whole line as speech-to-text wrote it. It hides slips: read words"),
       score: z.number().describe("0 to 100: the share of the line that was heard as meant"),
+      measured: z.literal(false).optional().describe("Only there when it is false: the ear was never scored on real speech in this language. Treat each slip as a question"),
       sayAgain: z.array(z.string()).describe("The words to ask for again: said wrong or not heard"),
       words: z.array(
         z.object({
@@ -81,7 +82,8 @@ server.registerTool(
       return [];
     });
     const sayAgain = words.filter((w) => w.verdict === "slip" || w.verdict === "missing").map((w) => w.meant);
-    return answer([`Score ${r.score} of 100.`, ...(lines.length ? lines : ["Every word was heard as meant."])].join("\n"), { meant: r.meant, heard: r.heard, score: r.score, sayAgain, words });
+    const unproven = r.measured === false ? ["The ear was never scored on real speech in this language: treat each slip as a question."] : [];
+    return answer([`Score ${r.score} of 100.`, ...unproven, ...(lines.length ? lines : ["Every word was heard as meant."])].join("\n"), { meant: r.meant, heard: r.heard, score: r.score, ...(r.measured === false && { measured: r.measured }), sayAgain, words });
   },
 );
 

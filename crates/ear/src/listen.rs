@@ -202,6 +202,7 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         heard: whole.text.trim().to_string(),
         score: score(&reports),
         reading: reading(&reports, added),
+        measured: plan.lang.measured(),
         words: reports,
     }
 }

@@ -63,6 +63,7 @@ export const report: Full<Report> = {
   "heard": "ಹಳ್ಳಿ",
   "lang": "kn-IN",
   "meant": "ಹಳ್ಳಿ",
+  "measured": false,
   "reading": {
     "added": [
       {

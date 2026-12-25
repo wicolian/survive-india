@@ -122,6 +122,8 @@ export interface CheckReport {
   words: CheckWord[];
   /** The same answers, counted the way a teacher marks a passage read aloud. Always there with your own key. */
   reading?: CheckReading;
+  /** Only there when it is `false`: the ear was never scored on real speech in this language. Treat each slip as a question. */
+  measured?: false;
   /** Milliseconds that the check took. */
   ms: number;
   /** What the check used at Sarvam. Only with your own key. */

@@ -29,6 +29,15 @@ pub enum Lang {
     #[serde(rename = "sd-IN")] Sd,
 }
 
+impl Lang {
+    /// True for the ten languages that the lab scored on recordings of real
+    /// people. In the others the ear hears, and nobody knows how often it is right.
+    pub fn measured(self) -> bool {
+        use Lang::*;
+        matches!(self, Kn | Hi | Ta | Te | Ml | Mr | Bn | Gu | Pa | Od)
+    }
+}
+
 /// How speech-to-text is asked to write what it hears.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -181,6 +190,14 @@ pub struct Report {
     /// The same answers, counted the way a teacher marks a passage read aloud.
     #[serde(default)]
     pub reading: Reading,
+    /// False when the ear was never scored on real speech in this language:
+    /// treat each slip as a question. The JSON has the field only when it is false.
+    #[serde(default = "yes", skip_serializing_if = "Clone::clone")]
+    pub measured: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// Marks for reading aloud. The numbers in the lists are indexes of `Report::words`.

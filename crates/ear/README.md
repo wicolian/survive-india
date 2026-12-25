@@ -4,6 +4,7 @@ It tells a speaker what they really said, word by word, in 10 Indian languages.
 
 Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
 Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
+`Report::measured` is `false` for them. The JSON has the field only when it is `false`. English has no score either, so it has the same mark.
 
 Speech-to-text is built to understand people. When a learner says "ಹಲ್ಲಿ" (halli, lizard) in a sentence about a
 village, it writes "ಹಳ್ಳಿ" (haLLi, village), because that is what the speaker meant. That is good for a chat, and bad

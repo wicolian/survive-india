@@ -4,6 +4,7 @@ What was really said, word by word, for 10 Indian languages on top of Sarvam spe
 
 Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
 Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
+`report.measured` is `False` for them, and `True` for the ten. English has no score either, so it has the same mark.
 
 Speech-to-text writes the word that you meant. That is good for a caption, and bad for a learner. The strict ear listens
 again to short pieces of the line and compares the sounds, so it can tell `haLLi` (village) from `halli` (lizard).

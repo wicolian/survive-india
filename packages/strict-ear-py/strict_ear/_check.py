@@ -136,6 +136,8 @@ class Report:
     #: What a normal ear wrote for the whole clip, and its Roman letters. An older endpoint does not send them.
     plain: Optional[str] = None
     plain_roman: Optional[str] = None
+    #: False: the ear was never scored on real speech in this language. Treat each slip as a question.
+    measured: bool = True
 
 
 def check(
@@ -271,7 +273,7 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
         [Added(a["text"], a["at"], a["start"], a["end"]) for a in m["added"]], m["seconds"], m["correctPerMinute"],
     ) if m else None
     used = Usage(usage["calls"], usage["seconds"], usage["rupees"], usage.get("lost", 0)) if usage else None
-    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used, r.get("plain"), r.get("plainRoman"))
+    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used, r.get("plain"), r.get("plainRoman"), r.get("measured", True))
 
 
 def _sarvam_error(status, body, retry_after):
