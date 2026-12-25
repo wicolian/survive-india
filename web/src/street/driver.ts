@@ -199,7 +199,7 @@ export interface Driver {
   root: THREE.Group;
   setState(s: NpcState): void;
   mouth(level: number): void;
-  /** Point of interest, for example a lizard. `null` gives his eyes back to the player. */
+  /** Something lands beside him, for example a lizard. He jumps, shows it, looks at the player, looks again. `null` gives his eyes back to the player. */
   attend(p: THREE.Vector3 | null): void;
   update(t: number, dt: number, camera: THREE.Vector3, gripL: THREE.Vector3, gripR: THREE.Vector3): void;
   headAt(out: THREE.Vector3): THREE.Vector3;
@@ -444,7 +444,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   let glanceAt = 2, glanceX = 0, glanceY = 0;
   let gestureAt = 0, gesture = 0;
   let boredAt = 5, bored = 0;
-  let interest: THREE.Vector3 | null = null, interestFrom = 0, clock = 0;
+  let interest: THREE.Vector3 | null = null, interestFrom = -99, clock = 0;
 
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), pole = new THREE.Vector3();
   const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), browSize = new THREE.Vector3(1, 1, 1);
@@ -533,6 +533,13 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       addRoll = Math.sin(t * 0.9) * 0.02 * life;
     }
 
+    // ---- a thing lands beside him: a fast jump, then his hand asks "this?"
+    const seen = interest && state !== "leaving" ? t - interestFrom : 99;
+    const shock = seen < 2.5 ? Math.min(1, seen / 0.08) * Math.exp(-Math.max(0, seen - 0.45) * 3.4) * life : 0;
+    const jump = seen < 0.34 ? Math.sin((seen / 0.34) * Math.PI) * 0.05 * life : 0;
+    const showing = state === "listening" ? 0 : smooth(0.22, 0.5, seen) * (1 - smooth(2.5, 3.0, seen));
+    if (shock > 0.5) blinkAt = Math.max(blinkAt, 0.5);
+
     // ---- springs. Two small steps keep them stable on a slow frame.
     const h = Math.min(dt, 0.05) / 2;
     for (let s = 0; s < 2; s++)
@@ -544,10 +551,10 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     // ---- breath
     const pace = state === "annoyed" ? 2.7 : 1.75;
     const breath = Math.sin(t * pace) * 0.5 + 0.5;
-    chest.position.y = now[at.rise]! + breath * 0.004 + sway;
+    chest.position.y = now[at.rise]! + breath * 0.004 + sway + jump;
     torso.scale.set(1 + breath * 0.012, 1 + breath * 0.004, 1 + breath * 0.028);
     root.rotation.y = now[at.yaw]!;
-    chest.rotation.set(now[at.lean]! + Math.sin(t * 0.6) * 0.01 * life, now[at.twist]!, now[at.side]! + Math.sin(t * 0.43) * 0.012 * life, "YXZ");
+    chest.rotation.set(now[at.lean]! - shock * 0.2 + Math.sin(t * 0.6) * 0.01 * life, now[at.twist]!, now[at.side]! + Math.sin(t * 0.43) * 0.012 * life, "YXZ");
     chest.updateMatrix();
     chestM.copy(chest.matrix);
 
@@ -555,7 +562,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     root.updateWorldMatrix(true, false);
     inv.copy(root.matrixWorld).invert();
     v2.set(0, NECK_Y + HEAD_UP, 0).applyMatrix4(chestM); // head, in his frame
-    const curious = interest && state !== "leaving" ? Math.max(0, Math.min(1, (t - interestFrom) * 6)) * (t - interestFrom < 1.5 ? 1 : Math.sin(t * 0.8) > 0.25 ? 0.8 : 0) : 0;
+    const curious = interest && state !== "leaving" ? Math.min(1, seen * 9) * (seen < 0.85 ? 1 : seen < 1.6 ? 0 : seen < 2.6 ? 1 : Math.sin(seen * 0.8) > 0.55 ? 0.8 : 0) : 0;
     v1.copy(camera).applyMatrix4(inv).sub(v2);
     if (interest && curious > 0) { v3.copy(interest).applyMatrix4(inv).sub(v2); v1.normalize().multiplyScalar(1 - curious).addScaledVector(v3.normalize(), curious); }
     const seeYaw = Math.atan2(v1.x, v1.z), seePitch = -Math.atan2(v1.y, Math.hypot(v1.x, v1.z));
@@ -580,7 +587,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     if ((blinkAt -= dt) < 0) { blink = 1; blinkAt = rnd() < 0.15 ? 0.22 : 1.8 + rnd() * 3.4; }
     blink = Math.max(0, blink - dt / 0.17);
     const shut = blink > 0 ? Math.sin(Math.min(1, blink) * Math.PI) : 0;
-    const open = now[at.lid]! * (1 - shut);
+    const open = (now[at.lid]! + shock * 0.22) * (1 - shut);
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? 1 : -1;
       v3.set(s * 0.066, 0.01, 0.1285);
@@ -591,7 +598,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       lids.setMatrixAt(i, m1.compose(v3, q1, one));
       q1.setFromEuler(e1.set(Math.PI + 0.62 - now[at.squint]! * 0.5 - shut * 0.18, s * 0.1, 0));
       lids.setMatrixAt(i + 2, m1.compose(v3, q1, one));
-      const up = now[i === 0 ? at.browL : at.browR]!;
+      const up = now[i === 0 ? at.browL : at.browR]! * (1 - shock) + shock * 1.5;
       v3.set(s * (0.067 - Math.max(0, -now[at.browTilt]!) * 0.008), 0.077 + up * 0.017 - Math.max(0, now[at.squint]!) * 0.003 + voice * 0.004, 0.156 - Math.max(0, up) * 0.006);
       q1.setFromEuler(e1.set(-0.1, s * 0.34, s * (-0.1 - now[at.browTilt]! * 0.3)));
       brows.setMatrixAt(i, m1.compose(v3, q1, browSize));
@@ -601,8 +608,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     // ---- mouth. A few shapes per second, not only up and down.
     const shape = 0.5 + 0.5 * Math.sin(t * 11.3 + Math.sin(t * 4.1) * 2);
     const grin = state === "happy" ? 0.4 : 0;
-    uOpen.value = Math.min(1, Math.max(voice * (0.82 + shape * 0.3), grin * Math.min(1, since * 4) * (1 - voice)));
-    uRound.value = Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55;
+    uOpen.value = Math.min(1, Math.max(voice * (0.82 + shape * 0.3), shock * 0.62, grin * Math.min(1, since * 4) * (1 - voice)));
+    uRound.value = Math.max(shock * 1.15, Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55);
     uSmile.value = now[at.smile]! * (1 - voice * 0.45);
     uBlush.value = Math.max(0, now[at.smile]!);
     if (beard) beard.position.y = -0.018 * uOpen.value;
@@ -620,6 +627,14 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     palm.set(now[at.lpx]!, now[at.lpy]!, now[at.lpz]!);
     if (gl > 0.001) { fingers.lerp(v3.set(0, -0.25, 1), gl); palm.lerp(v3.set(0, -1, -0.3), gl); }
     if (twistHand) palm.applyAxisAngle(v3.copy(fingers).normalize(), twistHand);
+    if (showing > 0.001 && interest) {
+      // an open hand towards the thing
+      shoulder.set(SHOULDER_X, SHOULDER_Y, 0).applyMatrix4(chestM);
+      v1.copy(interest).applyMatrix4(inv).sub(shoulder).normalize();
+      v4.lerp(v3.copy(shoulder).addScaledVector(v1, 0.385).add(v2.set(0.02, 0.05 + Math.sin(t * 7) * 0.006 * life, 0)), showing);
+      fingers.lerp(v3.copy(v1).add(v2.set(0, 0.25, 0)), showing);
+      palm.lerp(v3.set(-0.25, 1, -0.1), showing);
+    }
     arm(0, v4, fingers, palm, handL);
     // right
     v4.set(now[at.rx]!, now[at.ry]!, now[at.rz]!).applyMatrix4(chestM);
@@ -642,7 +657,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     setState,
     update,
     mouth(l) { level = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; },
-    attend(p) { interest = p; interestFrom = clock; },
+    attend(p) { if (p === null || p !== interest || clock - interestFrom > 1) interestFrom = clock; interest = p; },
     headAt(out) { return head.getWorldPosition(out); },
     async prepare(breath, p) {
       if (!standing) {
@@ -683,6 +698,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     },
   };
 }
+
+const smooth = (a: number, b: number, v: number): number => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 function mirrorX(g: THREE.BufferGeometry): void {
   for (const name of ["position", "normal"]) {

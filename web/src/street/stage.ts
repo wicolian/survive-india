@@ -10,7 +10,7 @@ import { makeGround } from "./ground";
 import { makeFacades } from "./mirror";
 import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials";
 import { makeTaxi, prepareTaxi } from "./taxi";
-import { makeProps } from "./props";
+import { makeProps, type PropKind } from "./props";
 import { makeSound, PROP_SOUND } from "./sound";
 import { makePetals, makeRain } from "./weather";
 import { makeTraffic } from "./traffic";
@@ -159,6 +159,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   scene.add(ground.mesh);
 
   const props = makeProps(mats, [1.13, PAVE, 0.3], 0.66, calm);
+  let shown: PropKind | null = null;
+  props.onGone = () => driver.attend(null);
   scene.add(props.group);
 
   const rain = makeRain(320);
@@ -202,7 +204,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
 
   // ---- camera
   let cover: { bottom?: number; right?: number } | null = null;
-  let zoom = 0, zoomTo = 0;
+  let zoom = 0, zoomTo = 0, guest = 0; // guest: 1 while a thing stands on the crates
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const place = (t: number, swing: number) => {
     const w = canvas.width / canvas.height;
@@ -211,12 +213,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const freeW = w * (1 - right), freeH = 1 - bottom;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
-    const wide = 2.5 - zoom * 0.66, high = (tall ? 2.9 : ride.stand ? 3.35 : 3.1) - zoom * 0.55;
+    const wide = 2.5 - zoom * 0.66 + guest * 0.1, high = (tall ? 2.9 : 3.4) - zoom * 0.62;
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
-    const mid = (tall ? 1.42 : ride.stand ? 1.3 : 1.36) - zoom * 0.02;
+    const mid = (tall ? 1.42 : 1.3) - zoom * 0.02;
     const drift = calm ? 0 : 1;
     const az = AZ + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
-    const lat = 0.13 + zoom * 0.12;
+    const lat = 0.13 + zoom * 0.12 + guest * (tall ? 0.19 : 0.1);
     aim.set(Math.cos(AZ) * lat, mid, -Math.sin(AZ) * lat);
     const up = 1.55 - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift;
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
@@ -394,6 +396,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     judge(real);
     shared.time.value = time;
     zoom += (zoomTo - zoom) * (1 - Math.exp(-dt * 2.4));
+    guest += ((shown ? 1 : 0) - guest) * (1 - Math.exp(-dt * 4));
     let swing = 0;
     if (winAge >= 0) {
       winAge += dt;
@@ -459,9 +462,18 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     npc,
     mouth: driver.mouth,
     prop(kind) {
-      const k = props.show(kind);
-      driver.attend(k ? props.spot : null);
-      if (k) { sound.play("pop", 0, 0.3); sound.play(PROP_SOUND[k], 0.16, 0.3); } else sound.play("away", 0, 0.3);
+      const old = shown;
+      shown = props.show(kind);
+      if (shown) {
+        driver.attend(props.spot);
+        sound.play("pop", 0, 0.3);
+        sound.play(PROP_SOUND[shown], 0.16, 0.3);
+      } else if (old) {
+        // his eyes follow it until it is gone
+        sound.play("away", 0.16, 0.4);
+        sound.play(PROP_SOUND[old], 0.02, 0.45, 1.3);
+        if (calm) driver.attend(null);
+      }
     },
     fare(n) { fareTo = n === null || !Number.isFinite(n) ? null : Math.max(0, Math.round(n)); fareWait = 0; },
     sound: sound.on,
@@ -509,7 +521,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       run();
       return { ms: +all.toFixed(1), script: +(script / n).toFixed(1), draws, triangles, size: `${canvas.width}x${canvas.height}` };
     };
-    Object.assign(canvas, { lab: { wipe, city: () => (ride.walks ? `${city.id}-${city.vehicle.kind}` : city.id), marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
+    let filmed = 0;
+    /** Stop the clock and move it by hand: one frame, as a picture. For films with a steady pace. */
+    const step = (ms: number) => { if (!paused) { paused = true; run(); } tick((filmed += ms)); return canvas.toDataURL("image/jpeg", 0.95); };
+    Object.assign(canvas, { lab: { wipe, step, city: () => (ride.walks ? `${city.id}-${city.vehicle.kind}` : city.id), marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
   }
   return stage;
 }

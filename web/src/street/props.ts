@@ -242,9 +242,11 @@ function crates(): THREE.BufferGeometry {
 
 export interface Props {
   group: THREE.Group;
-  /** The middle of the thing, in the world. */
+  /** The middle of the thing, in the world. It moves with the thing when that runs away. */
   spot: THREE.Vector3;
   show(kind: string | null): PropKind | null;
+  /** Called when the thing is gone and nothing takes its place. */
+  onGone: () => void;
   update(t: number, dt: number): void;
   /** Build these shapes in small pieces while nothing else happens. A newer call wins. */
   prepare(kinds: readonly string[], breath: () => Promise<void>): Promise<void>;
@@ -258,6 +260,11 @@ const MOVE: Partial<Record<PropKind, Move>> = {
   fish: "wave", boat: "wave", net: "wave", coin: "turn", tyre: "turn", fan: "turn", mirror: "turn", peacock: "turn", bandage: "shiver", thermometer: "shiver",
   stool: "rock", milk: "rock", stone: "rock", lock: "rock", bed: "rock", bowl: "rock", box: "rock", car: "shiver", door: "rock", mud: "rock", mountain: "rock", rice: "rock", sack: "rock", nail: "rock", axe: "rock", tea: "rock",
 };
+
+/** These run away on their own feet. Everything else jumps up, turns once and is gone. */
+const RUNS = new Set<PropKind>(["lizard", "rat", "cat", "tiger", "cow", "bull", "horse", "crow", "peacock", "snake", "beetle", "car", "crowd", "stool", "tooth", "tyre"]);
+/** These already look to the right side of the picture. The others turn first. */
+const SIDEWAYS = new Set<PropKind>(["lizard", "cow", "bull", "horse", "crow", "tiger", "car", "snake", "tyre"]);
 
 const BURST = 11;
 
@@ -295,8 +302,9 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
   burst.visible = false;
   group.add(burst);
 
-  let now: THREE.Mesh | null = null, kind: PropKind | null = null, next: PropKind | null = null, leaving = false;
-  let size = 0, speed = 0, age = 0, burstAge = 9;
+  let now: THREE.Mesh | null = null, kind: PropKind | null = null, next: PropKind | null = null, leaving = false, bye = -1; // bye: seconds since it said goodbye
+  let size = 0, speed = 0, age = 0, burstAge = 9, burstUp = 0;
+  const home = new THREE.Vector3(at[0], at[1] + table + 0.2, at[2]);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), axis = new THREE.Vector3(0, 0, 1);
 
   const start = (k: PropKind) => {
@@ -308,16 +316,24 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
     if (stand < 0.5) speed = calm ? 0 : 3;
     age = 0;
     burstAge = calm ? 9 : 0;
+    burstUp = 0;
     leaving = false;
+    bye = -1;
+    props.spot.copy(home);
   };
 
-  return {
+  const gone = () => { now!.visible = false; now = null; kind = null; bye = -1; leaving = false; if (next) start(next); else props.onGone(); next = null; };
+
+  const props: Props = {
     group,
-    spot: new THREE.Vector3(at[0], at[1] + table + 0.2, at[2]),
+    onGone: () => { /* the stage sets this */ },
+    spot: home.clone(),
     show(name) {
       const k = name === null ? null : kindOf(name);
-      if (k !== null && k === kind && !leaving) { if (!calm) { speed = 5; burstAge = 0; } return k; }
-      if (now) { leaving = true; next = k; } else if (k) start(k);
+      if (k !== null && k === kind && !leaving && bye < 0) { if (!calm) { speed = 5; burstAge = 0; } return k; }
+      if (now && k === null && !calm) { if (bye < 0 && !leaving) bye = 0; next = null; }
+      else if (now) { leaving = true; next = k; }
+      else if (k) start(k);
       return k;
     },
     update(t, dt) {
@@ -334,14 +350,7 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
       age += dt;
       if (leaving) {
         size -= dt / 0.13;
-        if (size <= 0.02) {
-          now.visible = false;
-          now = null;
-          kind = null;
-          if (next) start(next);
-          next = null;
-          return;
-        }
+        if (size <= 0.02) return gone();
       } else if (calm) size = Math.min(1, size + dt * 6);
       else {
         // an eager spring: it overshoots, wobbles twice, sits down
@@ -363,10 +372,35 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
         case "turn": spin = Math.sin(t * 1.1) * 0.55 * life; break;
         default: roll = Math.sin(t * 1.8) * 0.045 * life;
       }
-      now.position.y = hop + Math.max(0, stretch) * 0.16;
+      let away = 0, whole = 1;
+      if (bye >= 0) {
+        // goodbye. First it ducks, then it goes
+        bye += dt;
+        const duck = Math.sin(Math.PI * Math.min(1, bye / 0.2)), run = RUNS.has(kind!), u = Math.max(0, (bye - 0.17) / (run ? 0.85 : 0.42));
+        if (bye - dt < 0.17 && bye >= 0.17) { burstAge = 0; burstUp = run ? 0 : 0.2; }
+        if (u >= 1) return gone();
+        squash = -duck * 0.24;
+        if (run) {
+          const turned = Math.min(1, bye / 0.17);
+          away = 2.3 * u ** 1.35;
+          spin = (SIDEWAYS.has(kind!) ? 0 : (Math.PI / 2) * turned) + Math.sin(bye * 34) * 0.16;
+          roll = -0.1 * turned + Math.sin(bye * 26) * 0.05;
+          const drop = Math.min(1, u / 0.42);
+          hop = Math.sin(Math.PI * drop) * 0.16 - table * drop * drop + (drop === 1 ? Math.abs(Math.sin(bye * 17)) * 0.06 : 0);
+          whole = 1 - Math.max(0, (u - 0.8) / 0.2);
+        } else {
+          hop = 0.4 * (1 - (1 - u) ** 2);
+          spin = Math.PI * 2 * u ** 1.5;
+          roll = 0;
+          squash += 0.25 * Math.sin(Math.PI * Math.min(1, u * 2));
+          whole = 1 - Math.max(0, (u - 0.45) / 0.55) ** 1.6;
+        }
+        props.spot.copy(home).add(v.set(Math.cos(turn) * away, Math.max(hop, -table), -Math.sin(turn) * away));
+      }
+      now.position.set(away, hop + Math.max(0, stretch) * 0.16, 0);
       now.rotation.set(0, spin, roll);
-      const w = Math.max(0.001, size) * (1 - stretch * 0.6 - squash * 0.4);
-      now.scale.set(w, Math.max(0.001, size) * (1 + stretch + squash), w);
+      const tall = Math.max(0.001, size * whole), w = tall * (1 - stretch * 0.6 - squash * 0.4);
+      now.scale.set(w, tall * (1 + stretch + squash), w);
 
       burstAge += dt;
       burst.visible = burstAge < 0.42;
@@ -377,7 +411,7 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
           const r = 0.16 + out * 0.23 + (i % 2) * 0.03;
           q.setFromAxisAngle(axis, a - Math.PI / 2);
           s.set(1 - u * 0.6, (1 - u) * (1 + (i % 2) * 0.5) + 0.001, 1);
-          burst.setMatrixAt(i, m4.compose(v.set(Math.cos(a) * r, table + 0.2 + Math.sin(a) * r, 0.03), q, s));
+          burst.setMatrixAt(i, m4.compose(v.set(Math.cos(a) * r, table + 0.2 + burstUp + Math.sin(a) * r, 0.03), q, s));
         }
         burst.instanceMatrix.needsUpdate = true;
       }
@@ -394,4 +428,5 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
       }
     },
   };
+  return props;
 }
