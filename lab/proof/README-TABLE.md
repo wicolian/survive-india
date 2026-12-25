@@ -16,7 +16,7 @@ The planted slips are computer voices and spliced clips, not learners. The 24 co
 | Language | State | Real people: the set | People | Right words | Blamed at once (95% range) | Asked once more (95% range) | Planted slips | Caught at once | Asked once more | Plain Saaras wrote the right word |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kannada | **strict** | [IISc-MILE Kannada, OpenSLR 126, test part](https://www.openslr.org/126/), CC BY 2.0 | 126 | 1200 | **18** (1.5%, 0.8% to 2.2%) | **0** (0.0%, 0.0% to 0.3%) | 28 (1) | **12** (43%) | 0 (0%) | 12 (43%) |
-| Tamil | **gentle** | [IISc-MILE Tamil, OpenSLR 127, training part](https://www.openslr.org/127/), CC BY 2.0 | 150 | 972 | **27** (2.8%, 1.7% to 4.0%) | **0** (0.0%, 0.0% to 0.4%) | not measured yet |  |  |  |
+| Tamil | **gentle** | [IISc-MILE Tamil, OpenSLR 127, training part](https://www.openslr.org/127/), CC BY 2.0 | 150 | 972 | **27** (2.8%, 1.7% to 4.0%) | **0** (0.0%, 0.0% to 0.4%) | 17 (1) | **9** (53%) | 0 (0%) | 7 (41%) |
 | Telugu | **gentle** | [Google crowdsourced Telugu, OpenSLR 66](https://www.openslr.org/66/), CC BY-SA 4.0 | 40 | 195 | **4** (2.1%, 0.5% to 4.2%) | **0** (0.0%, 0.0% to 1.9%) | 20 | **12** (60%) | 0 (0%) | 3 (15%) |
 | Malayalam | **gentle** | [Google crowdsourced Malayalam, OpenSLR 63](https://www.openslr.org/63/), CC BY-SA 4.0 | 38 | 224 | **6** (2.7%, 0.5% to 5.3%) | **0** (0.0%, 0.0% to 1.7%) | 21 | **12** (57%) | 0 (0%) | 7 (33%) |
 | Marathi | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0, [Google crowdsourced Marathi, OpenSLR 64](https://www.openslr.org/64/), CC BY-SA 4.0 | 35 | 244 | **11** (4.5%, 1.3% to 8.6%) | **0** (0.0%, 0.0% to 1.6%) | not measured yet |  |  |  |

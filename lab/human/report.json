@@ -1317,6 +1317,121 @@
     }
    }
   },
+  "ta": {
+   "made": 20,
+   "droppedBeforeListening": 2,
+   "check": {
+    "meant": 3,
+    "said": 13,
+    "other": 1,
+    "broken": 1
+   },
+   "all": {
+    "splices": 17,
+    "speakers": 7,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 2,
+    "missing": 0,
+    "passed": 6,
+    "caughtRate": 0.52941,
+    "caught95": [
+     0.26316,
+     0.77778
+    ],
+    "passedRate": 0.35294,
+    "plainFixed": 7,
+    "plainFixedRate": 0.41176,
+    "plainShown": 10,
+    "plainFixed95": [
+     0.14286,
+     0.71429
+    ]
+   },
+   "heardAlone": {
+    "splices": 13,
+    "speakers": 7,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.69231,
+    "caught95": [
+     0.41667,
+     0.875
+    ],
+    "passedRate": 0.23077,
+    "plainFixed": 4,
+    "plainFixedRate": 0.30769,
+    "plainShown": 9,
+    "plainFixed95": [
+     0.06667,
+     0.63636
+    ]
+   },
+   "told": {
+    "splices": 13,
+    "speakers": 5,
+    "caught": 9,
+    "askedOnceMore": 0,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.69231,
+    "caught95": [
+     0.46667,
+     1.0
+    ],
+    "passedRate": 0.23077,
+    "plainFixed": 5,
+    "plainFixedRate": 0.38462,
+    "plainShown": 8,
+    "plainFixed95": [
+     0.09091,
+     0.66667
+    ]
+   },
+   "oneWord": {
+    "splices": 4,
+    "speakers": 2,
+    "caught": 0,
+    "askedOnceMore": 0,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.0,
+    "caught95": [
+     0.0,
+     0.4899
+    ],
+    "passedRate": 0.75,
+    "plainFixed": 2,
+    "plainFixedRate": 0.5,
+    "plainShown": 2,
+    "plainFixed95": [
+     0.15004,
+     0.84996
+    ]
+   },
+   "byKind": {
+    "double": {
+     "splices": 2,
+     "caught": 2,
+     "plainFixed": 0
+    },
+    "length": {
+     "splices": 14,
+     "caught": 6,
+     "plainFixed": 7
+    },
+    "nasal": {
+     "splices": 1,
+     "caught": 1,
+     "plainFixed": 0
+    }
+   }
+  },
   "te": {
    "made": 24,
    "droppedBeforeListening": 2,
@@ -1811,9 +1926,9 @@
  },
  "cost": {
   "all": {
-   "calls": 7543,
-   "seconds": 15407.8,
-   "rupees": 157.09
+   "calls": 7673,
+   "seconds": 15735.2,
+   "rupees": 160.25
   },
   "bn-IN": {
    "calls": 358,
@@ -1846,9 +1961,9 @@
    "rupees": 4.79
   },
   "hi-IN": {
-   "calls": 1028,
-   "seconds": 1898.1,
-   "rupees": 19.89
+   "calls": 1032,
+   "seconds": 1901.2,
+   "rupees": 19.92
   },
   "hi-IN check": {
    "calls": 48,
@@ -1871,9 +1986,9 @@
    "rupees": 5.35
   },
   "hi-IN tune": {
-   "calls": 229,
-   "seconds": 405.1,
-   "rupees": 4.25
+   "calls": 233,
+   "seconds": 408.2,
+   "rupees": 4.29
   },
   "kn-IN": {
    "calls": 2847,
@@ -1936,14 +2051,24 @@
    "rupees": 2.77
   },
   "mr-IN": {
-   "calls": 240,
-   "seconds": 476.6,
-   "rupees": 4.9
+   "calls": 261,
+   "seconds": 538.1,
+   "rupees": 5.47
+  },
+  "mr-IN check": {
+   "calls": 8,
+   "seconds": 7.3,
+   "rupees": 0.08
   },
   "mr-IN right": {
    "calls": 240,
    "seconds": 476.6,
    "rupees": 4.9
+  },
+  "mr-IN splice": {
+   "calls": 13,
+   "seconds": 54.3,
+   "rupees": 0.49
   },
   "od-IN": {
    "calls": 257,
@@ -1966,9 +2091,14 @@
    "rupees": 5.11
   },
   "ta-IN": {
-   "calls": 1600,
-   "seconds": 3269.9,
-   "rupees": 33.31
+   "calls": 1705,
+   "seconds": 3532.8,
+   "rupees": 35.87
+  },
+  "ta-IN check": {
+   "calls": 18,
+   "seconds": 17.6,
+   "rupees": 0.2
   },
   "ta-IN clean": {
    "calls": 938,
@@ -1986,9 +2116,9 @@
    "rupees": 7.36
   },
   "ta-IN splice": {
-   "calls": 4,
-   "seconds": 21.7,
-   "rupees": 0.2
+   "calls": 91,
+   "seconds": 267.0,
+   "rupees": 2.55
   },
   "te-IN": {
    "calls": 340,

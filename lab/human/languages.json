@@ -125,7 +125,25 @@
      ]
     }
    },
-   "slips": null
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 17,
+    "people": 7,
+    "caughtAtOnce": 9,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 9,
+     "rate": 0.52941,
+     "ci95": [
+      0.26316,
+      0.77778
+     ]
+    },
+    "notSure": 2,
+    "missed": 6,
+    "plainSaarasWroteTheRightWord": 7,
+    "earWasTunedOnThesePeople": true
+   }
   },
   "te-IN": {
    "name": "Telugu",
