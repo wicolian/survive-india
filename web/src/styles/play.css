@@ -36,6 +36,8 @@
   color: var(--jasmine);
 }
 .wordmark { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; padding: 0.625rem 0.25rem; text-shadow: 0 1px 8px rgb(21 16 26 / 0.6); }
+/* Over the 3D street there are signs behind the name, so it gets glass of its own */
+.stage[data-live="true"] ~ * .wordmark { padding: 0.625rem 1rem; border-radius: 1.375rem; background: rgb(21 16 26 / 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-shadow: none; }
 .round {
   display: grid;
   place-items: center;

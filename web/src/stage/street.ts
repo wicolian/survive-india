@@ -4,8 +4,10 @@ import type { CreateStreet, NpcState, StreetHandle } from "../street/api";
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
 
 let handle: StreetHandle | null = null;
-/** The cities that the 3D street has. The street module can export CITIES. The others keep their still picture. */
-let cities: readonly string[] = ["bengaluru"];
+let broken = false;
+let unguard = () => {};
+/** The cities that the 3D street has. A city that is not here keeps its still picture. */
+const cities: readonly string[] = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
 const now = { scene: "", npc: "idle" as NpcState, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
 /** Remembers what the app asked for, so a street that loads late starts in the right state. */
@@ -40,7 +42,7 @@ export const street = {
     now.cover = cover;
     handle?.frame(cover);
   },
-  off: () => handle?.quality === "off",
+  off: () => broken || handle?.quality === "off",
   has: (city: string | undefined) => !!city && cities.includes(city),
   pause: () => handle?.pause(),
   resume: () => handle?.resume(),
@@ -59,6 +61,19 @@ function canDraw(): boolean {
   return !/swiftshader|llvmpipe|software|basic render/i.test(by);
 }
 
+/** A street that throws on every frame is a frozen street. Three errors, and the still picture comes back. */
+function guard(canvas: HTMLCanvasElement) {
+  let errors = 0;
+  const seen = (e: ErrorEvent) => {
+    if (!String(e.error?.message ?? e.message).startsWith("street:") || ++errors < 3) return;
+    broken = true;
+    closeStreet();
+    canvas.dispatchEvent(new CustomEvent("street:quality", { detail: "off" }));
+  };
+  window.addEventListener("error", seen);
+  return () => window.removeEventListener("error", seen);
+}
+
 /** Resolves to true when the first 3D frame is on the canvas. False: keep the still picture. */
 export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
   const load = Object.values(built)[0];
@@ -66,7 +81,6 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
   try {
     const mod = await load();
     const create = (mod.createStreet ?? mod.default) as CreateStreet;
-    if (Array.isArray(mod.CITIES)) cities = mod.CITIES as string[];
     const made = create(canvas, {
       quality: "auto",
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -83,16 +97,18 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     if (now.cover) made.frame(now.cover);
     if (now.sound) made.sound(true);
     handle = made;
+    unguard = guard(canvas);
     await made.ready;
-    return true;
+    return !street.off();
   } catch (e) {
     console.warn("The 3D street did not start. The still picture stays.", e);
-    handle = null;
+    closeStreet();
     return false;
   }
 }
 
 export function closeStreet() {
+  unguard();
   handle?.dispose();
   handle = null;
 }
