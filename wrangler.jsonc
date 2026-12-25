@@ -19,7 +19,12 @@
     "not_found_handling": "404-page",
     // `/docs` goes to `/docs/`, which is `docs/index.html`. An unknown path gets `404.html`.
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/api/*", "/v1/*"]
+    // The pages are here because of HOME: a page that is opened on workers.dev goes to the home of the site. Files are not here.
+    "run_worker_first": [
+      "/api/*", "/v1/*",
+      "/", "/play", "/play/", "/docs", "/docs/*", "/demo", "/demo/", "/developers", "/developers/",
+      "/signs", "/signs/", "/account", "/account/", "/privacy", "/privacy/"
+    ]
   },
   "durable_objects": {
     "bindings": [

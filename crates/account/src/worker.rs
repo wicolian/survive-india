@@ -1,9 +1,9 @@
 //! The desk on Cloudflare: D1, vars and requests. The only file that knows about Workers.
 
 use crate::db::{Db, Row, Sql, Val};
-use crate::desk::{Answer, Ask, Caps, Desk, Outcome, Reason, Refusal, LARGEST_BODY};
+use crate::desk::{Answer, Ask, Caps, Desk, Outcome, Reason, Refusal, Sealed, LARGEST_BODY};
 use crate::passkey::Site;
-use crate::Pass;
+use crate::{door, Pass};
 use futures_util::StreamExt;
 use ::worker::wasm_bindgen::JsValue;
 use ::worker::{console_error, D1Database, Date, Env, Headers, Method, Request, Response, Result};
@@ -55,6 +55,21 @@ fn fits(site: &Site) -> bool {
         || (site.rp_id == "localhost" && site.origin.strip_prefix("http://localhost:").is_some_and(|port| port.parse::<u16>().is_ok()))
 }
 
+/// The secret of the front door, when this Worker has one.
+fn front_door(env: &Env) -> Option<String> {
+    env.secret("FRONT_DOOR_SECRET").ok().map(|s| s.to_string()).filter(|s| !s.is_empty())
+}
+
+/// The address of the visitor, for every limit that counts people.
+pub fn visitor(req: &Request, env: &Env) -> String {
+    door::visitor(front_door(env).as_deref(), |name| req.headers().get(name).ok().flatten())
+}
+
+/// True when this Worker has a front door and the request came past it.
+pub fn round_the_front_door(req: &Request, env: &Env) -> bool {
+    front_door(env).is_some_and(|ours| !door::through(Some(&ours), |name| req.headers().get(name).ok().flatten()))
+}
+
 pub fn is_mine(path: &str) -> bool {
     Desk::<D1>::is_mine(path)
 }
@@ -63,7 +78,8 @@ pub fn is_mine(path: &str) -> bool {
 pub async fn answer(req: Request, env: &Env) -> Result<Response> {
     let outcome = async {
         let desk = desk(env)?;
-        let ask = read(req, &desk).await?;
+        let address = desk.seal(&visitor(&req, env));
+        let ask = read(req, address).await?;
         desk.answer(&ask).await
     };
     match outcome.await {
@@ -72,7 +88,7 @@ pub async fn answer(req: Request, env: &Env) -> Result<Response> {
     }
 }
 
-async fn read(mut req: Request, desk: &Desk<D1>) -> Outcome<Ask> {
+async fn read(mut req: Request, address: Sealed) -> Outcome<Ask> {
     let broken = |e: ::worker::Error| Refusal::with(Reason::Input, e.to_string());
     let headers = req.headers().clone();
     let header = |name: &str| headers.get(name).ok().flatten();
@@ -95,7 +111,7 @@ async fn read(mut req: Request, desk: &Desk<D1>) -> Outcome<Ask> {
         query: url.query_pairs().map(|(n, v)| (n.into_owned(), v.into_owned())).collect(),
         origin: header("origin"),
         cookies: header("cookie"),
-        address: desk.seal(&header("cf-connecting-ip").unwrap_or_else(|| "none".into())),
+        address,
         body,
         now: Date::now().as_millis() as i64,
     })
