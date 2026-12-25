@@ -2,6 +2,7 @@
 
     python3 tune.py pick hi te           choose, write tune/<lang>/lines.json, slips.json and tune/README.md. No sound, no cost
     ./run.sh tune.py listen hi --first 50 --meetings 12     fetch the sound, listen, write tune/<lang>/answers.jsonl and slip-answers.jsonl (costs money)
+    EAR_BIN=path/to/ear ./run.sh tune.py more hi            only the listens that this build wants and nobody has kept (costs money)
     EAR_BIN=path/to/ear python3 tune.py score hi            count with any build of the ear, and show every wrong word. No cost
 
 How the two sets are kept apart, by rule:
@@ -127,6 +128,33 @@ def listen(lang, first, meetings):
             print(lang, name, len(rows), f"{client.spent():.2f} rupees in all", flush=True)
 
 
+def closer(x, line, code, heard, only=None):
+    """The kept listens and those that this ear still wants, until it wants no more."""
+    for _ in range(4):
+        ask = [p for p in strict.ask(op="next", plan=strict.plan(line, code), heard=heard) if only is None or p["id"] in (0, *measure.listens_of(only))]
+        if not ask:
+            return heard
+        heard = heard + [strict.result(p["id"], client.listen(x if p["span"] is None else measure.cut(x, *p["span"]), code, p["mode"], p["keyterms"], p["times"], "tune")) for p in ask]
+    raise RuntimeError("the ear asked for a fifth round")
+
+
+def more(lang):
+    """Only the listens that the ear in EAR_BIN wants and that are not kept yet. They are added to the kept ones. EAR_VERSION plays no part."""
+    code, texts = corpora.CODES[lang], {c["id"]: c for c in read(lang, "lines.json")}
+    rows, slips, n = read(lang, "answers.jsonl"), read(lang, "slip-answers.jsonl"), 0
+    for r in rows + [r for r in slips if "dropped" not in r]:
+        planted = "line" in r
+        line = r["line"] if planted else texts[r["id"]]["text"]
+        path_ = os.path.join(client.CACHE, "splices", lang, r["id"] + ".wav") if planted else corpora.path_of(texts[r["id"]])
+        heard = closer(client.read_wav(path_), line, code, r["heard"], r["word"] if planted else None)
+        if len(heard) > len(r["heard"]):
+            print(r["id"], "+", [(h["id"], h["text"]) for h in heard[len(r["heard"]):]])
+            n, r["heard"] = n + len(heard) - len(r["heard"]), heard
+    for name, rs in (("answers.jsonl", rows), ("slip-answers.jsonl", slips)):
+        client.write(path(lang, name), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs).encode())
+    print(lang, n, f"new listens kept, {client.spent():.2f} rupees in all")
+
+
 def wanted(line, code, heard, only=None):
     """How many listens this ear asks for that nobody has paid for yet. Then the score is of a half-heard line."""
     ask = strict.ask(op="next", plan=strict.plan(line, code), heard=heard)
@@ -157,12 +185,12 @@ def score(lang):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("pick", "listen", "score"))
+    ap.add_argument("what", choices=("pick", "listen", "more", "score"))
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=WANT)
     ap.add_argument("--meetings", type=int, default=MEETINGS)
     o = ap.parse_args()
     for l in o.langs or ORDER:
-        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else score(l)
+        pick(l) if o.what == "pick" else listen(l, o.first, o.meetings) if o.what == "listen" else more(l) if o.what == "more" else score(l)
     if o.what == "pick":
         readme()
