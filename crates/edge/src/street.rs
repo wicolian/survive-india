@@ -57,6 +57,9 @@ impl From<reach::Error> for Failure {
             reach::Error::NoWords { seen } => Failure { seen: seen.map(code), ..Fail::Words.into() },
             reach::Error::Unclear => Fail::Unclear.into(),
             reach::Error::Sarvam(e) => e.into(),
+            // The other errors of that crate are about clips, and grow with it. Its own words go to the log.
+            #[allow(unreachable_patterns)]
+            other => Failure::with(Fail::Audio, other.to_string()),
         }
     }
 }

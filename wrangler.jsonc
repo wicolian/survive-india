@@ -15,7 +15,9 @@
   "assets": {
     "directory": "web/dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
+    // `/docs` goes to `/docs/`, which is `docs/index.html`. An unknown path gets `404.html`.
+    "html_handling": "auto-trailing-slash",
     "run_worker_first": ["/api/*", "/v1/*"]
   },
   "durable_objects": {

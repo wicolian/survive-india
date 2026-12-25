@@ -175,6 +175,15 @@ async fn the_play_goes_on_when_the_model_is_down_or_says_nonsense() {
 }
 
 #[tokio::test]
+async fn an_answer_that_was_cut_off_is_asked_again() {
+    let mut p = Player::new(mock());
+    p.sarvam.net.fault(CHAT, Fault::Body(r#"{"choices":[{"finish_reason":"length","message":{"content":"{\"line\":\"ಬನ್"}}]}"#));
+    assert_eq!(p.read("greet", None).await.npc.text, "ಬನ್ನಿ ಅಣ್ಣ");
+    let most = |i: usize| serde_json::from_slice::<Value>(&p.sarvam.net.calls(CHAT)[i].body).unwrap()["max_tokens"].as_u64().unwrap();
+    assert!(most(1) > most(0), "the second try has more room");
+}
+
+#[tokio::test]
 async fn a_word_that_nobody_listened_to_in_time_is_not_sure_and_the_answer_comes_anyway() {
     let mut p = Player::new(mock());
     // The whole line works. Every word after it is too slow.
@@ -187,6 +196,22 @@ async fn a_word_that_nobody_listened_to_in_time_is_not_sure_and_the_answer_comes
     let words = out.ear.unwrap().words;
     assert!(!words.is_empty() && words.iter().all(|w| w.verdict == Verdict::Unsure && w.slip.is_none()), "{words:?}");
     assert_eq!(out.local, 30, "a doubt never moves the meter");
+}
+
+/// The character looks for words while the ear still listens, so a slow model does not make the player wait twice.
+#[tokio::test]
+async fn the_words_of_the_answer_are_ready_when_the_ear_is() {
+    let mut took = vec![];
+    for chat_ms in [0, 400] {
+        let mut p = Player::new(mock());
+        p.sarvam.net.slow(STT, 500);
+        p.sarvam.net.slow(CHAT, chat_ms);
+        let before = p.sarvam.net.now_ms();
+        let out = p.read("greet", None).await.clone();
+        assert_eq!(out.npc.text, "ಬನ್ನಿ ಅಣ್ಣ", "the model's own words");
+        took.push(p.sarvam.net.now_ms() - before);
+    }
+    assert_eq!(took[0], took[1]);
 }
 
 /// Each word is heard more than once. At a busy moment Sarvam refuses some of the listens, and the others still count.

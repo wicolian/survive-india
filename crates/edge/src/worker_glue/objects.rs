@@ -114,7 +114,7 @@ impl Play {
         let f: Fields = req.query().map_err(broken)?;
         let shop = shop(&self.env)?;
         let sarvam = shop.sarvam(&self.env);
-        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let mut street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let storage = self.state.storage();
         let now = now_ms();
         let path = req.path();
@@ -155,7 +155,17 @@ impl Play {
         // The whole line, and about one listen for each word of it.
         let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
         let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
-        let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words), listens).await?;
+        let worst = worst_case(clip.seconds(), words);
+        let since = street.desk.now();
+        let purse = if word.is_some() {
+            Purse::open(&self.env, &f.address, worst, listens).await?
+        } else {
+            Purse::open_for_a_talk(&self.env, &f.address, worst, listens).await?
+        };
+        if !purse.close_listens {
+            street.desk = street.desk.in_a_hurry();
+        }
+        street.desk.mark("guard", since);
         let answer = patient(|| async {
             let mut next = session.clone();
             let answer = if path == "/drill" {
@@ -168,9 +178,14 @@ impl Play {
         })
         .await;
         self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));
+        for note in street.desk.notes() {
+            console_warn!("{note}");
+        }
         let (session, answer) = answer?;
         storage.put(SESSION, &session).await.map_err(broken)?;
-        priced(answer, street.desk.spent().micros)
+        let mut answer = priced(answer, street.desk.spent().micros)?;
+        answer.headers_mut().set("server-timing", &street.desk.timing()).map_err(broken)?;
+        Ok(answer)
     }
 
     /// Starts to make the character's sound now, so that it is ready when the app asks for it.
@@ -286,7 +301,11 @@ struct Take {
     address: String,
     micros: u64,
     listens: u32,
+    #[serde(default)]
     photo: bool,
+    /// A turn of the game: rather fewer listens than a wait.
+    #[serde(default)]
+    talk: bool,
 }
 
 #[derive(Deserialize)]
@@ -326,16 +345,20 @@ impl DurableObject for Guard {
             let answer = if path == "/take" {
                 let t: Take = serde_json::from_str(&body)?;
                 let mut lane = self.lane.get();
-                match lane.enter(t.listens, self.limits.listens, now_ms()) {
-                    None => serde_json::json!([Money::Slow, book.day, 0]),
-                    Some(wait) => {
+                let place = match t.talk {
+                    true => lane.enter_a_talk(t.listens, self.limits.listens, now_ms()),
+                    false => lane.enter(t.listens, self.limits.listens, now_ms()).map(|wait| (wait, true)),
+                };
+                match place {
+                    None => serde_json::json!([Money::Slow, book.day, 0, true]),
+                    Some((wait, close)) => {
                         let take = if t.photo { Book::take_photo } else { Book::take };
                         let answer = take(book, &t.address, t.micros, self.limits, now_ms());
                         let yes = answer == Money::Yes;
                         if yes {
                             self.lane.set(lane);
                         }
-                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }])
+                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, close])
                     }
                 }
             } else {

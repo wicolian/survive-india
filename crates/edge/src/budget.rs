@@ -134,6 +134,9 @@ pub struct Lane {
 /// Nobody waits longer than this in front of the microphone. The answer is `busy` at once, and it costs nothing.
 pub const LONGEST_WAIT: u32 = 8_000;
 
+/// The longest pause in a talk that is worth a closer listen.
+pub const LONGEST_PAUSE: u32 = 400;
+
 impl Lane {
     fn step(per_minute: u32) -> f64 {
         MINUTE as f64 / (per_minute.max(3) as f64 * 2.0 / 3.0)
@@ -153,6 +156,17 @@ impl Lane {
             self.done_at = done_at;
             wait
         })
+    }
+
+    /// The same for a turn of the game: a talk does not stand still. When the close listens have to wait, only the first
+    /// one goes ahead. The second value: is there room for the close ones?
+    pub fn enter_a_talk(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
+        let before = *self;
+        if let Some(wait) = self.enter(listens, per_minute, now_ms).filter(|ms| *ms <= LONGEST_PAUSE) {
+            return Some((wait, true));
+        }
+        *self = before;
+        self.enter(1, per_minute, now_ms).map(|wait| (wait, false))
     }
 
     /// After the work: how many listens were planned, and how many there were.
@@ -226,6 +240,22 @@ mod tests {
         // A quiet minute later, the longest passage may start soon.
         assert!(lane.enter(61, 150, NOON + 300_000).is_some());
         assert_eq!(Lane::default().enter(61, 30, NOON), Some(0), "a passage must fit in a narrow lane too");
+    }
+
+    /// A wait of seconds between a line and its answer kills the talk. Fewer close listens do not.
+    #[test]
+    fn a_crowded_talk_goes_on_without_the_close_listens() {
+        let mut lane = Lane::default();
+        let (mut close, mut far, mut listens) = (0, 0, 0);
+        // Four players, each with a line of 8 listens every 5 seconds, for two minutes: 384 in a minute, and 150 are allowed.
+        for t in (0..120_000).step_by(1_250) {
+            let (wait, closer) = lane.enter_a_talk(8, 150, NOON + t).expect("a talk is not refused");
+            assert!(wait <= LONGEST_PAUSE, "{wait} ms");
+            *(if closer { &mut close } else { &mut far }) += 1;
+            listens += if closer { 8 } else { 1 };
+        }
+        assert!(close > 10 && far > 10, "{close} with close listens, {far} without");
+        assert!(listens <= 50 + 2 * 100, "{listens} listens in two minutes");
     }
 
     #[test]

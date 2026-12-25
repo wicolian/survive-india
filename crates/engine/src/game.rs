@@ -199,10 +199,13 @@ impl Game {
         act(mv, None, Mood::Leaving)
     }
 
-    /// The meter. Only words that the ear is sure of count, so a doubt never costs anything.
+    /// The meter, and with it the price. Only words that the ear is sure of count, so a doubt never costs anything. One
+    /// slip alone on a line is shown and can be drilled, but it counts as a doubt here: the ear can be wrong about one
+    /// word, and a player must not pay for that.
     fn listen(&mut self, report: &Report) {
         let of = |v| report.words.iter().filter(|w| w.verdict == v).count() as i32;
-        let (ok, slips) = (of(Verdict::Ok), of(Verdict::Slip));
+        let ok = of(Verdict::Ok);
+        let slips = Some(of(Verdict::Slip)).filter(|n| *n > 1).unwrap_or(0);
         if ok + slips > 0 {
             let gain = 14 * ok / (ok + slips) - (5 * slips).min(14);
             self.local = (self.local + gain).clamp(0, 100);

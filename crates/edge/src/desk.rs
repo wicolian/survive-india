@@ -7,7 +7,7 @@ use sarvam::wav::Wav;
 use sarvam::{Chat, Cost, Error, Heard, Limit, Listen, Sarvam, Transport, TALK};
 use serde::Deserialize;
 use serde_json::json;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use strict_ear::{next, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
 
 pub const RATE: u32 = 16_000;
@@ -33,6 +33,10 @@ const MANY: usize = 14;
 const ROOM: f32 = 0.25;
 const READING: Limit = Limit::new(1_500, 1);
 const WORDING: Limit = Limit::new(1_500, 1);
+/// A second try of a chat needs at least this much of its time.
+const CHAT_TAKES_MS: u32 = 400;
+/// In a talk nobody waits longer than this for the close listens. What is not heard by then is "not sure".
+pub const IN_A_TALK_MS: u32 = 2_000;
 const MEANING: Limit = Limit::new(1_200, 1);
 
 pub struct Desk<'a, T> {
@@ -40,6 +44,9 @@ pub struct Desk<'a, T> {
     pub library: &'a Library,
     spent: Cell<Cost>,
     listens: Cell<u32>,
+    marks: RefCell<Vec<(&'static str, u32)>>,
+    notes: RefCell<Vec<String>>,
+    talk_ms: u32,
 }
 
 /// The ear's report and the words that nobody listened to in time.
@@ -54,6 +61,24 @@ pub struct Worded {
     /// With `{price}` still in it.
     pub text: String,
     pub meaning: String,
+}
+
+/// How the player sounds to the character. The words of the character depend on this, and not on each point of the meter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Feel {
+    Visitor,
+    Learner,
+    Local,
+}
+
+impl Feel {
+    pub fn of(local: i32) -> Feel {
+        match local {
+            ..=34 => Feel::Visitor,
+            35..=69 => Feel::Learner,
+            _ => Feel::Local,
+        }
+    }
 }
 
 /// Reads and checks the clip before any money is spent on it.
@@ -75,12 +100,12 @@ pub fn clip(bytes: &[u8], longest: f32) -> Result<Wav, Failure> {
 /// the padding of these cuts, and the small chats.
 pub fn worst_case(seconds: f32, words: usize) -> u64 {
     let listens = Cost::listen(seconds).micros * 5 + Cost::listen(2.0).micros * 3 * words as u64;
-    listens + Cost::chat(3_000, 500).micros
+    listens + Cost::chat(8_000, 1_500).micros
 }
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, spent: Cell::default(), listens: Cell::default() }
+        Desk { sarvam, library, spent: Cell::default(), listens: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
     }
 
     pub fn spent(&self) -> Cost {
@@ -90,6 +115,40 @@ impl<'a, T: Transport> Desk<'a, T> {
     /// How many times Sarvam was asked to listen.
     pub fn listens(&self) -> u32 {
         self.listens.get()
+    }
+
+    /// For a turn of the game when the minute is full: no close listens. Each word is then "not sure", and nobody waits.
+    pub fn in_a_hurry(mut self) -> Self {
+        self.talk_ms = 0;
+        self
+    }
+
+    /// How long the close listens may take in a talk.
+    pub fn talk_ms(&self) -> u32 {
+        self.talk_ms
+    }
+
+    /// Why a line of the model was not used, for the log. No words of the player and none of the model.
+    pub fn notes(&self) -> Vec<String> {
+        self.notes.take()
+    }
+
+    fn note(&self, what: impl Into<String>) {
+        self.notes.borrow_mut().push(what.into());
+    }
+
+    pub fn now(&self) -> u64 {
+        self.sarvam.net.now_ms()
+    }
+
+    /// Notes how long a step took, for the `server-timing` header.
+    pub fn mark(&self, step: &'static str, since: u64) {
+        self.marks.borrow_mut().push((step, self.now().saturating_sub(since) as u32));
+    }
+
+    /// Each step and its milliseconds: `listen;dur=412, ear;dur=630`.
+    pub fn timing(&self) -> String {
+        self.marks.borrow().iter().map(|(step, ms)| format!("{step};dur={ms}")).collect::<Vec<_>>().join(", ")
     }
 
     fn pay(&self, cost: Cost) {
@@ -147,7 +206,9 @@ impl<'a, T: Transport> Desk<'a, T> {
     }
 
     /// The narrow listens, round by round. A listen that fails or comes late makes its word "not sure", never a slip.
-    pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>) -> Report {
+    /// `most_ms` is for all rounds together.
+    pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>, most_ms: Option<u32>) -> Report {
+        let start = self.now();
         let (mut lost, mut close): (Vec<(f32, f32)>, Vec<(f32, f32)>) = Default::default();
         // The ear stops by itself after 3 rounds. The limit here is only a belt for the braces.
         for _ in 0..4 {
@@ -155,7 +216,14 @@ impl<'a, T: Transport> Desk<'a, T> {
             if probes.is_empty() {
                 break;
             }
-            let limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
+            if most_ms == Some(0) {
+                lost.extend(probes.iter().filter_map(|p| p.span));
+                break;
+            }
+            let mut limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
+            if let Some(most) = most_ms {
+                limit.ms = limit.ms.min(most.saturating_sub(self.now().saturating_sub(start) as u32));
+            }
             let mut crowded = false;
             for (probe, answer) in self.round(clip, plan.lang, probes, limit).await {
                 match answer {
@@ -184,7 +252,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     pub async fn hear(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<Ear, Failure> {
         let start = self.sarvam.net.now_ms();
         let (plan, heard) = self.first(clip, meant, lang).await?;
-        let report = self.closer(clip, &plan, heard).await;
+        let report = self.closer(clip, &plan, heard, None).await;
         Ok(Ear { report, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
     }
 
@@ -207,9 +275,30 @@ impl<'a, T: Transport> Desk<'a, T> {
     async fn ask<V: for<'d> Deserialize<'d>>(&self, system: &str, user: String, schema: serde_json::Value, max: u32, heat: f32, limit: Limit) -> Option<V> {
         let size = (system.chars().count() + user.chars().count()) as u32;
         let messages = [("user", user)];
-        let ask = Chat { model: TALK, system, messages: &messages, max_tokens: max, temperature: heat, schema: Some(schema) };
-        let text = self.settle(Cost::chat(size, max), self.sarvam.chat(ask, limit).await).ok()?;
-        serde_json::from_str(&text).ok()
+        let start = self.now();
+        // An answer that was cut off, or that is not the JSON we asked for, gets a second try with more room.
+        for max in [max, max * 2] {
+            let left = limit.ms.saturating_sub(self.now().saturating_sub(start) as u32);
+            if left < CHAT_TAKES_MS {
+                break;
+            }
+            let ask = Chat { model: TALK, system, messages: &messages, max_tokens: max, temperature: heat, schema: Some(schema.clone()) };
+            match self.settle(Cost::chat(size, max), self.sarvam.chat(ask, Limit::new(left, limit.tries)).await) {
+                Ok(text) => {
+                    if let Ok(answer) = serde_json::from_str(&text) {
+                        return Some(answer);
+                    }
+                    self.note("the model gave no JSON");
+                }
+                Err(e) => {
+                    self.note(format!("the model: {e}"));
+                    if !matches!(e, Error::Cut | Error::Shape(_)) {
+                        break;
+                    }
+                }
+            }
+        }
+        None
     }
 
     /// What did the player do? The engine checks this answer against the words.
@@ -251,7 +340,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     }
 
     /// The model says the move in the character's own way. `None` when it fails or when the engine refuses the wording.
-    pub async fn word(&self, scene: &Scene, mv: Move, mood: Mood, local: i32, transcript: &str, ui: &str) -> Option<Worded> {
+    pub async fn word(&self, scene: &Scene, mv: Move, mood: Mood, feel: Feel, transcript: &str, ui: &str) -> Option<Worded> {
         let numbers = self.library.numbers(scene.lang)?;
         let example = scene.lines.get(&mv)?.first()?;
         let job = match mv {
@@ -269,14 +358,14 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::Greet | Move::Unclear | Move::Misheard => return None,
         };
         let price = if mv.has_price() {
-            "Write {price} exactly once, in place of the number. Write no other number, not in digits and not in words."
+            "Write {price} exactly once, in place of the number: \"{price} rupees\" in your language. Write no other number, not in digits and not in words."
         } else {
             "Write no number and no price, not in digits and not in words."
         };
-        let feel = match local {
-            ..=34 => "They sound like a visitor.",
-            35..=69 => "They speak your language with effort, and you like that.",
-            _ => "They sound almost local, and it makes you happy.",
+        let feel = match feel {
+            Feel::Visitor => "They sound like a visitor.",
+            Feel::Learner => "They speak your language with effort, and you like that.",
+            Feel::Local => "They sound almost local, and it makes you happy.",
         };
         let mood = match mood {
             Mood::Happy => "You are in a good mood.",
@@ -307,10 +396,15 @@ impl<'a, T: Transport> Desk<'a, T> {
             meaning: String,
         }
         let raw: Raw = self.ask(&system, user.to_string(), schema, 160, 0.7, WORDING).await?;
-        let (text, meaning) = (raw.line.trim().to_string(), raw.meaning.trim().to_string());
-        engine::voice::check(&text, mv, scene.lang, numbers).ok()?;
-        engine::voice::check_meaning(&meaning, mv).ok()?;
-        Some(Worded { text, meaning })
+        let (text, meaning) = engine::voice::with_price(raw.line.trim(), raw.meaning.trim(), mv, scene.lang, numbers);
+        let fit = engine::voice::check(&text, mv, scene.lang, numbers).map_err(|why| ("line", why));
+        match fit.and_then(|_| engine::voice::check_meaning(&meaning, mv).map_err(|why| ("meaning", why))) {
+            Ok(()) => Some(Worded { text, meaning }),
+            Err((part, why)) => {
+                self.note(format!("{mv:?}: the {part} of the model was refused, {why:?}"));
+                None
+            }
+        }
     }
 
     /// The meanings of the meant and the heard word. `None` when the heard form is not a real word.

@@ -63,6 +63,29 @@ fn a_person_who_sounds_local_gets_a_lower_price_and_a_doubt_costs_nothing() {
     assert_eq!(g.local, before);
 }
 
+/// The ear can be wrong about one word. That must not cost money or patience, and neither must a doubt.
+#[test]
+fn one_alarm_alone_on_a_line_changes_no_price_and_no_patience() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let talk = |third: Verdict| {
+        let report = ear(&[("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", Verdict::Ok), ("ಬನ್ನಿ", "ಬನ್ನಿ", Verdict::Ok), ("ಅಣ್ಣ", "ಅನ್ನ", third)]);
+        let mut g = to_the_price(s, &report);
+        let mut answers = vec![(Some(g.asked), Mood::Idle)];
+        for offer in [150, 160, 20] {
+            let turn = g.step(s, &bid(offer), Some(&report));
+            answers.push((turn.price, turn.mood));
+        }
+        let local = g.local;
+        g.drilled("ಅಣ್ಣ", true);
+        (answers, local, g.fixed.len())
+    };
+    let (clean, alarm, doubt) = (talk(Verdict::Ok), talk(Verdict::Slip), talk(Verdict::Unsure));
+    assert_eq!((&clean.0, clean.1), (&alarm.0, alarm.1));
+    assert_eq!((&clean.0, clean.1), (&doubt.0, doubt.1));
+    assert_eq!((alarm.2, doubt.2), (1, 0), "the player can still drill the word");
+}
+
 #[test]
 fn a_fair_bid_wins_and_nobody_pays_more_than_the_price_on_the_table() {
     let lib = library();

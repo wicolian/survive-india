@@ -28,6 +28,8 @@ pub enum Error {
     /// Any other 4xx. The message is Sarvam's own.
     Refused { status: u16, message: String },
     Server { status: u16 },
+    /// The model used all of `max_tokens` before its answer was complete.
+    Cut,
     /// It answered, but not in the shape of the docs.
     Shape(String),
 }
@@ -35,7 +37,7 @@ pub enum Error {
 impl Error {
     /// Could Sarvam have charged for this call? When we cannot know, the answer is yes.
     pub fn may_cost(&self) -> bool {
-        matches!(self, Error::Timeout | Error::Network(_) | Error::Shape(_) | Error::Server { .. })
+        matches!(self, Error::Timeout | Error::Network(_) | Error::Cut | Error::Shape(_) | Error::Server { .. })
     }
 
     fn worth_a_retry(&self) -> bool {
@@ -54,6 +56,7 @@ impl fmt::Display for Error {
             Error::Key => write!(f, "the Sarvam key is missing or wrong"),
             Error::Refused { status, message } => write!(f, "refused ({status}): {message}"),
             Error::Server { status } => write!(f, "Sarvam had a fault ({status})"),
+            Error::Cut => write!(f, "the answer was cut off at its longest length"),
             Error::Shape(what) => write!(f, "an answer in an unknown shape: {what}"),
         }
     }
@@ -289,6 +292,7 @@ impl<T: Transport> Sarvam<T> {
         #[derive(Deserialize)]
         struct Choice {
             message: Message,
+            finish_reason: Option<String>,
         }
         #[derive(Deserialize)]
         struct Message {
@@ -304,7 +308,11 @@ impl<T: Transport> Sarvam<T> {
             Some(u) => Cost::chat(u.prompt_tokens, u.completion_tokens),
             None => Cost::chat(body.to_string().chars().count() as u32, ask.max_tokens),
         };
-        let text = raw.choices.into_iter().next().and_then(|c| c.message.content).unwrap_or_default();
+        let choice = raw.choices.into_iter().next();
+        if choice.as_ref().is_some_and(|c| c.finish_reason.as_deref() == Some("length")) {
+            return Err(Error::Cut);
+        }
+        let text = choice.and_then(|c| c.message.content).unwrap_or_default();
         if text.trim().is_empty() {
             return Err(Error::Shape("a chat answer with no text".into()));
         }

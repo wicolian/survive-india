@@ -88,6 +88,22 @@ fn the_model_may_word_a_move_but_not_change_it() {
     assert_eq!(check(&"ಬನ್ನಿ ".repeat(40), Move::Greet), Err(voice::Refused::Length));
 }
 
+/// What the 105B model wrote on 25 Dec 2026 when it forgot the price.
+#[test]
+fn a_price_that_the_model_forgot_is_added_and_its_own_number_is_not_hidden() {
+    let lib = Library::built_in();
+    let (hi, kn) = (lib.numbers(Lang::Hi).unwrap(), lib.numbers(Lang::Kn).unwrap());
+    let (line, meaning) = voice::with_price("चलो जी, बैठ जाओ।", "Come on sir, sit down", Move::Agree, Lang::Hi, hi);
+    assert_eq!((line.as_str(), meaning.as_str()), ("चलो जी, बैठ जाओ। {price} रुपये।", "Come on sir, sit down. ₹{price}."));
+    assert_eq!(voice::check(&line, Move::Agree, Lang::Hi, hi), Ok(()));
+    assert_eq!(voice::check_meaning(&meaning, Move::Agree), Ok(()));
+
+    let (line, _) = voice::with_price("ಮಲ್ಲಿಗೆ ಹಾರ ಹತ್ತು ರೂಪಾಯಿ ಆಗುತ್ತೆ", "It will cost ten rupees", Move::Quote, Lang::Kn, kn);
+    assert_eq!(voice::check(&line, Move::Quote, Lang::Kn, kn), Err(voice::Refused::Number), "a price of its own");
+    let same = voice::with_price("ಬನ್ನಿ ಅಣ್ಣ", "Come, brother", Move::Nudge, Lang::Kn, kn);
+    assert_eq!(same, ("ಬನ್ನಿ ಅಣ್ಣ".into(), "Come, brother".into()), "a move without a price stays without one");
+}
+
 #[test]
 fn a_bad_content_file_is_named_and_the_others_still_play() {
     let good = include_str!("fixtures/bengaluru-auto.json");

@@ -119,7 +119,7 @@ fn open_to_all(r: Response) -> Result<Response> {
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
     h.set("access-control-allow-headers", "content-type")?;
-    h.set("access-control-expose-headers", RUPEES)?;
+    h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing"))?;
     h.set("access-control-max-age", "86400")?;
     if h.get("cache-control")?.is_none() {
         h.set("cache-control", "no-store")?;

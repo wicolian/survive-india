@@ -117,30 +117,45 @@ pub struct Purse {
     listens: u32,
     day: u64,
     photo: bool,
+    /// False when the minute is so full that only the first listen of a line can go.
+    pub close_listens: bool,
 }
 
 impl Purse {
     /// Takes the worst case before anything is spent, and waits for a place in the lane of listens. No answer from the
     /// guard means no.
     pub async fn open(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, address, micros, listens, false).await
+        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens})).await
+    }
+
+    /// For a turn of the game.
+    pub async fn open_for_a_talk(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens, "talk": true})).await
     }
 
     /// For a photo. A second one from the same address has to wait.
     pub async fn open_for_photo(env: &Env, address: &str, micros: u64) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, address, micros, 0, true).await
+        Purse::take(env, json!({"address": address, "micros": micros, "listens": 0, "photo": true})).await
     }
 
-    async fn take(env: &Env, address: &str, micros: u64, listens: u32, photo: bool) -> std::result::Result<Purse, Failure> {
+    async fn take(env: &Env, ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
         let closed = |e: Error| Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"));
         let guard = env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)?;
-        let ask = json!({"address": address, "micros": micros, "listens": listens, "photo": photo});
-        let (answer, day, wait): (Answer, u64, u32) = post(&guard, "take", &ask).await.map_err(closed)?;
+        let (answer, day, wait, close_listens): (Answer, u64, u32, bool) = post(&guard, "take", &ask).await.map_err(closed)?;
         if wait > 0 {
             Delay::from(Duration::from_millis(wait as u64)).await;
         }
         match answer {
-            Answer::Yes => Ok(Purse { guard, address: address.into(), taken: micros, listens, day, photo }),
+            Answer::Yes => Ok(Purse {
+                guard,
+                address: ask["address"].as_str().unwrap_or_default().into(),
+                taken: ask["micros"].as_u64().unwrap_or(0),
+                // What the lane holds for us.
+                listens: if close_listens { ask["listens"].as_u64().unwrap_or(0) as u32 } else { 1 },
+                day,
+                photo: ask["photo"] == true,
+                close_listens,
+            }),
             Answer::Spent => Err(Fail::Budget.into()),
             Answer::Slow => Err(Fail::Busy.into()),
             Answer::Photo => Err(Fail::Photo.into()),

@@ -187,6 +187,9 @@ fn english_error(name: &str) -> &'static str {
         "audio" => "We could not hear you. Hold the button, speak, then let go.",
         "input" => "Something was missing in that request. Try again.",
         "gone" => "This ride is over. Start a new one.",
+        "photo" => "One photo at a time. Give us a few seconds, then show the next one.",
+        "words" => "We found no words in this street's script. Try another sign.",
+        "unclear" => "This sign is hard for us to read. Try a closer photo.",
         _ => "Something broke on our side. Try again.",
     }
 }

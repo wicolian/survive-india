@@ -29,6 +29,7 @@ TTS_RUPEES = 2.0 / 1000
 
 
 LOCK = threading.Lock()
+LAST = threading.local()
 
 
 def bare(word):
@@ -90,6 +91,7 @@ def call(url, fields=None, files=None, body=None):
     rest = r.read()
     with LOCK:
         call.rupees += float(r.headers.get("x-sarvam-rupees") or 0)
+    LAST.steps = dict(s.split(";dur=") for s in (r.headers.get("server-timing") or "").split(", ") if ";dur=" in s)
     return r.status, first + rest, (t1 - start) * 1000, (time.monotonic() - start) * 1000
 
 
@@ -110,6 +112,8 @@ def patient(*ask):
 
 
 class Play:
+    person = 0
+
     def __init__(self, edge, voices, scene, number, log):
         self.edge, self.voices, self.scene, self.n, self.log = edge, voices, scene, number, log
         names = SPEAKERS.get(scene["lang"]) or [scene["npc"]["voice"]["speaker"]]
@@ -153,6 +157,8 @@ class Play:
             line = self.choose(out)
             text, slipped = self.swap(line["text"])
             wav, self.wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
+            # A person listens to the driver for about 2.5 s, then speaks.
+            time.sleep(self.person * (2.5 + len(wav) / 32000))
             for _ in range(6):
                 s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
                 if s != 503:
@@ -162,14 +168,14 @@ class Play:
                 time.sleep(json.loads(body).get("retryAfter", 3) * 2)
             if s != 200:
                 return {"error": f"turn {out['turn']}: {s} {body.decode()[:300]}", "n": self.n}
-            out = json.loads(body)
+            out, steps = json.loads(body), {k: int(v) for k, v in LAST.steps.items()}
             s, sound, first_ms, _ = call(self.edge + out["npc"]["audio"])
             ear = out.get("ear")
-            self.turns.append({"turn": turn_ms, "voice": first_ms, "all": turn_ms + first_ms, "ear": ear["ms"] if ear else None, "sound": s, "bytes": len(sound)})
+            self.turns.append({"turn": turn_ms, "voice": first_ms, "all": turn_ms + first_ms, "ear": ear["ms"] if ear else None, "sound": s, "bytes": len(sound), "steps": steps})
             self.judge(text, slipped, ear, out)
             self.log(f"  {self.scene['id']} {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
                      f" ear {[(w['meant'], w['heard'], w['verdict']) for w in ear['words'] if w['verdict'] != 'ok'] if ear else None}"
-                     f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms")
+                     f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms {steps}")
         return {"n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
                 "blamed": self.blamed, "slips": self.slips, "caught": self.caught, "shown": self.shown, "unsure": self.unsure, "words": self.words,
                 "voice": self.speaker, "pace": self.pace, "busy": self.busy}
@@ -202,6 +208,7 @@ def main():
     a.add_argument("--plays", type=int, default=20)
     a.add_argument("--from", dest="first", type=int, default=0)
     a.add_argument("--at-once", type=int, default=1)
+    a.add_argument("--person", action="store_true", help="leave the time of a real talk between the turns")
     a.add_argument("--out")
     a.add_argument("-v", action="store_true")
     a = a.parse_args()
@@ -209,6 +216,7 @@ def main():
     names = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json")) if a.scene == "all" else a.scene.split(",")
     scenes = [json.load(open(os.path.join(folder, n + ".json"), encoding="utf8")) for n in names]
     voices = Voices(a.voices)
+    Play.person = int(a.person)
     log = print if a.v else lambda _: None
     plays = [Play(a.edge, voices, scenes[n % len(scenes)], n // len(scenes), log) for n in range(a.first, a.first + a.plays)]
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
@@ -226,7 +234,9 @@ def main():
         "turns": len(turns), "busy, then tried again": add("busy"), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
         "ms, turn answer": {"median": pct([t["turn"] for t in turns], 0.5), "p90": pct([t["turn"] for t in turns], 0.9)},
         "ms, voice first byte after that": {"median": pct([t["voice"] for t in turns], 0.5), "p90": pct([t["voice"] for t in turns], 0.9)},
-        "ms, end of speech to first sound": {"median": pct([t["all"] for t in turns], 0.5), "p90": pct([t["all"] for t in turns], 0.9)},
+        "ms, end of speech to first sound": {"median": pct([t["all"] for t in turns], 0.5), "p90": pct([t["all"] for t in turns], 0.9), "worst": pct([t["all"] for t in turns], 1)},
+        "ms, median of each step": {k: pct([t["steps"][k] for t in turns if k in t["steps"]], 0.5) for k in sorted({k for t in turns for k in t["steps"]})},
+        "answers with a fixed line": sum("fixed" in t["steps"] for t in turns),
         "rupees at Sarvam for each play": round(call.rupees / len(done), 2),
         "rupees for the player's voice, in all": round(voices.rupees, 2),
     }

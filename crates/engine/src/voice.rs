@@ -35,6 +35,37 @@ pub enum Refused {
     Marks,
 }
 
+/// "rupees", as it is said after a number.
+fn rupees(lang: Lang) -> &'static str {
+    match lang {
+        Lang::Kn => "ರೂಪಾಯಿ",
+        Lang::Hi | Lang::Mr => "रुपये",
+        Lang::Ta => "ரூபாய்",
+        Lang::Te => "రూపాయలు",
+        Lang::Ml => "രൂപ",
+        Lang::Bn => "টাকা",
+        Lang::Gu => "રૂપિયા",
+        Lang::Pa => "ਰੁਪਏ",
+        Lang::Od => "ଟଙ୍କା",
+        Lang::En => "rupees",
+    }
+}
+
+/// The model often talks well and forgets the price. Then the price is said after its line, and shown after its meaning.
+/// A line with a number of its own stays as it is, and [`check`] refuses it.
+pub fn with_price(text: &str, meaning: &str, mv: Move, lang: Lang, numbers: &Numbers) -> (String, String) {
+    let add = |words: &str, end: &str, price: String| {
+        let forgot = mv.has_price() && !words.contains(PRICE) && numbers.find(words).is_empty() && !words.chars().any(char::is_numeric);
+        if !forgot || words.is_empty() {
+            return words.to_string();
+        }
+        let stop = if words.ends_with(['.', '।', '?', '!']) { "" } else { end };
+        format!("{words}{stop} {price}{end}")
+    };
+    let end = if matches!(lang, Lang::Hi | Lang::Bn | Lang::Pa | Lang::Od) { "।" } else { "." };
+    (add(text, end, format!("{PRICE} {}", rupees(lang))), add(meaning, ".", format!("₹{PRICE}")))
+}
+
 /// Checks a line that the model wrote for a move. The model writes `{price}` where the price goes, so any other number,
 /// in digits or in words, is its own invention.
 pub fn check(text: &str, mv: Move, lang: Lang, numbers: &Numbers) -> Result<(), Refused> {
