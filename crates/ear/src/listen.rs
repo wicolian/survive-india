@@ -5,6 +5,7 @@ use crate::known::known;
 use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
+use crate::settings::settings;
 use crate::sound::shares;
 use crate::*;
 
@@ -136,7 +137,15 @@ fn about(i: u32, id: u32) -> bool {
 
 /// What all listens but the first gave for word `i`, with their ids.
 fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(u32, WordHeard)> {
-    heard.iter().filter(|r| about(i, r.id)).filter_map(|r| Some((r.id, hear_word(&word.meant, &r.text, plan.lang)?))).collect()
+    let listens: Vec<_> = heard.iter().filter(|r| about(i, r.id)).map(|r| (r, hear_word(&word.meant, &r.text, plan.lang))).collect();
+    // "2" is another way to write "do". When one listen wrote the near word and another
+    // one its number in digits, both heard the same word.
+    let in_digits = |text: &str| {
+        let written = words(text);
+        let [number] = &written[..] else { return None };
+        listens.iter().filter_map(|(_, l)| l.as_ref()).find(|l| l.with.near() && same_number(&[&l.text], &[number], plan.lang) == Some(true))
+    };
+    listens.iter().filter_map(|(r, l)| Some((r.id, l.as_ref().or_else(|| in_digits(&r.text))?.clone()))).collect()
 }
 
 /// The word that the speaker said in place of `word`, when it is a known near word.
@@ -145,10 +154,8 @@ fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(
 /// alone can take the side of the speaker. The others hold a neighbour, and speech to
 /// text repairs a known word to the one that makes sense next to it.
 fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult]) -> Option<WordHeard> {
-    let listens = |alone: bool| {
-        let of_word = heard.iter().filter(move |r| about(i, r.id) && (r.id >= ALONE) == alone);
-        of_word.filter_map(|r| hear_word(&word.meant, &r.text, plan.lang))
-    };
+    let cuts = cuts_of(plan, i, word, heard);
+    let listens = |alone: bool| cuts.iter().filter(move |(id, _)| (*id >= ALONE) == alone).map(|(_, l)| l.clone());
     if listens(true).any(|l| l.with.same()) {
         return None;
     }
@@ -316,13 +323,14 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
 fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
     let aksharas = group(meant);
     let last = aksharas.len().saturating_sub(1) as u32;
+    let tiny = aksharas.len() == 1 && settings(lang).judge_tiny_words;
     let borrowed = borrowed(&aksharas, lang);
     heard.with.near()
         && heard.with.differences.iter().all(|d| match d.kind {
             SlipKind::Double | SlipKind::Length => !borrowed,
             // "biiga" for "beega". The last vowel of a word is grammar, and long
             // words have many spellings.
-            SlipKind::Vowel => d.cost <= 0.35 || d.cost <= 0.5 && d.at != last && aksharas.len() <= SHORT,
+            SlipKind::Vowel => d.cost <= 0.35 || d.cost <= 0.5 && (d.at != last || tiny) && aksharas.len() <= SHORT,
             SlipKind::Other => d.cost <= 0.35,
             _ => d.cost <= 0.5,
         })

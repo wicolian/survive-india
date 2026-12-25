@@ -16,7 +16,11 @@ fn timed(text: &str) -> ProbeResult {
 
 /// Runs the whole loop. `cut` answers the listens to one word.
 fn hear(line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
-    let plan = plan(line, Lang::Kn);
+    hear_in(Lang::Kn, line, whole, cut)
+}
+
+fn hear_in(lang: Lang, line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
+    let plan = plan(line, lang);
     let mut heard = vec![];
     for _round in 0..4 {
         let probes = next(&plan, &heard);
@@ -327,4 +331,33 @@ fn a_second_cut_that_hears_more_than_the_first_still_counts() {
     }
     let w = &report(&plan, &heard).words[2];
     assert_eq!((w.verdict, w.heard.as_str(), w.proof), (Verdict::Slip, "दाम", Some(Proof::Together)));
+}
+
+/// "ghar mein" (in the house) and "ghar main" (house, I). A cut that runs on into the next word may change the length of
+/// the last vowel in Hindi, but not the vowel. The Kannada rule, where the vowel may change too, hid this slip.
+#[test]
+fn a_hindi_word_of_one_syllable_is_judged_by_its_vowel() {
+    let line = "घर में पानी है";
+    let said = |word: &str| hear_in(Lang::Hi, line, line, |i| if i == 1 { word.into() } else { nth(line, i) });
+    let r = said("मैं");
+    assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Slip, "मैं"));
+    assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.verdict == Verdict::Ok), "{r:#?}");
+    assert!(said("में").words.iter().all(|w| w.verdict == Verdict::Ok));
+}
+
+/// Speech-to-text writes the word "do" (two) as "2" when it hears it alone. That listen heard the near word too.
+#[test]
+fn a_near_word_written_in_digits_is_still_that_word() {
+    let plan = plan("तुम तो आओ", Lang::Hi);
+    let verdict = |plain: &str| {
+        let mut heard = vec![timed("तुम तो आओ")];
+        for (id, text) in [(1, "तुम"), (2, "दो आओ"), (102, "दो"), (202, plain)] {
+            heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+        }
+        let w = report(&plan, &heard).words[1].clone();
+        (w.verdict, w.heard)
+    };
+    assert_eq!(verdict("2।"), (Verdict::Slip, "दो".into()));
+    // Another number says nothing about the word.
+    assert_eq!(verdict("3।").0, Verdict::Unsure);
 }

@@ -53,6 +53,14 @@ All listens of one round run at the same time. Each piece gets 0.25 seconds of s
 
 Each word becomes a row of sounds, with rules for each language: the vowel that Hindi does not say, the k and g of Tamil, two words that run together. Two spellings of one sound are the same word. A difference gets a name (`retroflex`, `length`, `double` and so on) and a place in the word.
 
+Some rules help one language and hurt another. Each of these is a setting with a name, in `crates/ear/src/settings.rs`, so you can see which language has which rule. Today only Hindi differs from the rest:
+
+| Setting | Hindi | The others |
+|---|---|---|
+| Where a cut runs on into the next word, the last vowel may be another vowel | No, only its length may change. Else में said as मैं is hidden | Yes. In Kannada "haaLu aagide" is said "haaLaagide" |
+| The vowel of a word of one syllable can be a slip | Yes | No |
+| Before s, a nasal vowel and a vowel with n are one spelling (इंसान, इनसान) | Yes | No |
+
 ## 4. Blame only when listens agree
 
 A `slip` needs all of these:
