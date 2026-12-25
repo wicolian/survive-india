@@ -2,7 +2,7 @@
 //! relays.
 
 use super::net::{Net, Purse, RELAY_TO};
-use super::{broken, hex, refuse, shop};
+use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Book, Limits};
 use crate::contract::{Fail, Failure, TurnOut};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
@@ -128,7 +128,7 @@ impl Play {
             let sound = street.own_voice(&session, line, word, body, now).await;
             let spent = if sound.is_ok() { cost.micros } else { 0 };
             self.state.wait_until(purse.close(spent));
-            return mp3(sound?, "no-store");
+            return priced(mp3(sound?, "no-store")?, spent);
         }
 
         let clip = clip(&body, LONGEST_CLIP)?;
@@ -149,7 +149,7 @@ impl Play {
         self.state.wait_until(purse.close(street.desk.spent().micros));
         let answer = answer?.map_err(broken)?;
         storage.put(SESSION, &session).await.map_err(broken)?;
-        Ok(answer)
+        priced(answer, street.desk.spent().micros)
     }
 
     /// Starts to make the character's sound now, so that it is ready when the app asks for it.
@@ -161,6 +161,12 @@ impl Play {
             let _ = sound(&env, &key, &address).await;
         });
     }
+}
+
+/// What this answer cost at Sarvam, for the people who measure it.
+fn priced(mut r: Response, micros: u64) -> Answer {
+    r.headers_mut().set(RUPEES, &format!("{:.4}", micros as f64 / 1e6)).map_err(broken)?;
+    Ok(r)
 }
 
 fn mp3(bytes: Vec<u8>, cache: &str) -> Answer {
@@ -219,10 +225,11 @@ impl Sounds {
         }
         let made = self.make(&f).await;
         self.making.borrow_mut().remove(&f.hash);
-        mp3(made?, KEEP)
+        let (bytes, cost) = made?;
+        priced(mp3(bytes, KEEP)?, cost)
     }
 
-    async fn make(&self, f: &SoundAsk) -> std::result::Result<Vec<u8>, Failure> {
+    async fn make(&self, f: &SoundAsk) -> std::result::Result<(Vec<u8>, u64), Failure> {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
         let cost = Cost::speak(&sound.text, &sound.model).micros;
@@ -239,7 +246,7 @@ impl Sounds {
         if let Err(e) = kept {
             console_error!("a sound was not kept: {e}");
         }
-        Ok(bytes)
+        Ok((bytes, cost))
     }
 }
 
@@ -347,7 +354,7 @@ impl Ears {
             Err(e) => Err(e),
         };
         self.state.wait_until(purse.close(street.desk.spent().micros));
-        Response::from_json(&out?).map_err(broken)
+        priced(Response::from_json(&out?).map_err(broken)?, street.desk.spent().micros)
     }
 }
 

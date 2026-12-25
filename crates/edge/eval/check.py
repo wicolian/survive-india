@@ -35,7 +35,7 @@ def main():
     a.add_argument("--voices", default="https://api.sarvam.ai")
     a = a.parse_args()
     mock = a.voices.startswith("http://127.")
-    say = lambda text, pace=1.0: Voices(a.voices).say(text, "kn-IN", "chaitra_kn_conversation", pace)
+    say = lambda text, pace=1.0: Voices(a.voices).say(text, "kn-IN", "chaitra_kn_conversation", pace)[0]
 
     def post(path, fields, files=None):
         s, body, _, ms = call(a.edge + path, fields, files or {})
@@ -100,6 +100,7 @@ def main():
     if len(pcm) >= 32000 * 8:
         s, sound, ms = voice(consent="yes")
         check("a voice copy", s == 200 and len(sound) > (0 if mock else 2000), f"{len(sound)} bytes, {ms} ms")
+    print(f"{call.rupees:.2f} rupees at Sarvam, without the voice of the player")
     print("all good" if not bad else f"{bad} failed")
     return bad
 

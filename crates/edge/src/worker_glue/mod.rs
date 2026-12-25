@@ -20,6 +20,8 @@ const LARGEST_CLIP: usize = 400 * 1024;
 /// A passage for /v1/ear.
 const LARGEST_PASSAGE: usize = 1024 * 1024;
 const LARGEST_SAMPLE: usize = 500 * 1024;
+/// The header with the price of an answer. A sound from the store has none.
+pub(crate) const RUPEES: &str = "x-sarvam-rupees";
 
 /// What every request needs. Made once for each isolate.
 ///
@@ -113,6 +115,7 @@ fn open_to_all(r: Response) -> Result<Response> {
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
     h.set("access-control-allow-headers", "content-type")?;
+    h.set("access-control-expose-headers", RUPEES)?;
     h.set("access-control-max-age", "86400")?;
     if h.get("cache-control")?.is_none() {
         h.set("cache-control", "no-store")?;

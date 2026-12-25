@@ -9,12 +9,15 @@ and a slip that nobody heard. Voices are kept on disk, so a second run pays only
 
 Only the standard library. SARVAM_API_KEY is needed for the player's voice, not for the edge.
 """
-import argparse, concurrent.futures, hashlib, json, os, statistics, sys, time, unicodedata, urllib.error, urllib.request, uuid
+import argparse, concurrent.futures, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CACHE = os.path.join(ROOT, ".wrangler", "player-voices")
 SPEAKERS = {"kn-IN": ["chaitra_kn_conversation", "darshan_kn_customer", "chetan_kn_conversation"]}
 TTS_RUPEES = 2.0 / 1000
+
+
+LOCK = threading.Lock()
 
 
 def bare(word):
@@ -40,7 +43,7 @@ class Voices:
                 f.write(whole(data))
             self.rupees += len(text) * TTS_RUPEES * self.base.startswith("https")
         with open(path, "rb") as f:
-            return f.read()
+            return f.read(), os.path.relpath(path, ROOT)
 
 
 def whole(data):
@@ -53,7 +56,7 @@ def whole(data):
 
 
 def call(url, fields=None, files=None, body=None):
-    """Gives (status, bytes, ms to the first byte, ms to the last)."""
+    """Gives (status, bytes, ms to the first byte, ms to the last). The price of the answer is added to `call.rupees`."""
     headers = {}
     if body is not None:
         data, headers = json.dumps(body).encode(), {"content-type": "application/json"}
@@ -74,7 +77,12 @@ def call(url, fields=None, files=None, body=None):
     first = r.read(1)
     t1 = time.monotonic()
     rest = r.read()
+    with LOCK:
+        call.rupees += float(r.headers.get("x-sarvam-rupees") or 0)
     return r.status, first + rest, (t1 - start) * 1000, (time.monotonic() - start) * 1000
+
+
+call.rupees = 0.0
 
 
 class Play:
@@ -119,7 +127,7 @@ class Play:
         while out["stage"] == "talk" and out["turn"] < 14:
             line = self.choose(out)
             text, slipped = self.swap(line["text"])
-            wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
+            wav, self.wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
             s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
             if s != 200:
                 return {"error": f"turn {out['turn']}: {s} {body.decode()[:300]}", "n": self.n}
@@ -144,7 +152,8 @@ class Play:
             if w["verdict"] == "slip" and planted:
                 self.caught += 1
             elif w["verdict"] == "slip":
-                self.blamed.append([w["meant"], w["heard"], text])
+                self.blamed.append({"meant": w["meant"], "heard": w["heard"], "kind": w["slip"]["kind"], "at": [w["start"], w["end"]],
+                                    "line": text, "wav": self.wav, "voice": self.speaker, "pace": self.pace})
             elif w["verdict"] == "unsure" and not planted:
                 self.unsure += 1
 
@@ -179,13 +188,14 @@ def main():
         "won": sum(d["stage"] == "won" for d in good), "lost": sum(d["stage"] == "lost" for d in good),
         "paid": [d["paid"] for d in good if d["paid"]],
         "clean words": add("words"), "blamed by mistake": len(sum((d["blamed"] for d in good), [])), "not sure": add("unsure"),
-        "blamed": sum((d["blamed"] for d in good), []),
+        "blamed": [f"{b['meant']} -> {b['heard']} ({b['kind']}, {b['voice'].split('_')[0]} {b['pace']})" for d in good for b in d["blamed"]],
         "planted slips": add("slips"), "slips heard": add("caught"), "shown in the street": add("shown"),
         "turns": len(turns), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
         "ms, turn answer": {"median": pct([t["turn"] for t in turns], 0.5), "p90": pct([t["turn"] for t in turns], 0.9)},
         "ms, voice first byte after that": {"median": pct([t["voice"] for t in turns], 0.5), "p90": pct([t["voice"] for t in turns], 0.9)},
         "ms, end of speech to first sound": {"median": pct([t["all"] for t in turns], 0.5), "p90": pct([t["all"] for t in turns], 0.9)},
-        "rupees for the player's voice": round(voices.rupees, 2),
+        "rupees at Sarvam for each play": round(call.rupees / len(done), 2),
+        "rupees for the player's voice, in all": round(voices.rupees, 2),
     }
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.out:
