@@ -1,0 +1,85 @@
+{
+  "lang": "kn-IN",
+  "you": {
+    "polite": [
+      {"native": "ನೀವು", "roman": "niivu", "en": "you, with respect"},
+      {"native": "ನಿಮ್ಮ", "roman": "nimma", "en": "your, with respect"},
+      {"native": "ನಿಮಗೆ", "roman": "nimage", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "ನೀನು", "roman": "niinu", "en": "you, as to a child", "level": 1},
+      {"native": "ನಿನ್ನ", "roman": "ninna", "en": "your, as to a child", "level": 1},
+      {"native": "ನಿನಗೆ", "roman": "ninage", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "ನೀನು is fine with a close friend or a child, but a driver or a shopkeeper is an adult you do not know, so ನೀನು talks down to them. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "ಅಣ್ಣ", "roman": "aNNa", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "ಅಕ್ಕ", "roman": "akka", "en": "elder sister, for a woman a little older than you"},
+    {"native": "ಅಮ್ಮ", "roman": "amma", "en": "mother, for an older woman"},
+    {"native": "ಸರ್", "roman": "sar", "en": "sir"},
+    {"native": "ಸಾರ್", "roman": "saar", "en": "sir"},
+    {"native": "ಮೇಡಂ", "roman": "meeDam", "en": "madam"},
+    {"native": "ದಯವಿಟ್ಟು", "roman": "dayaviTTu", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "ಕ್ಷಮಿಸಿ", "roman": "kShamisi", "en": "forgive me"},
+    {"native": "ತಪ್ಪಾಯ್ತು", "roman": "tappaaytu", "en": "it was my mistake"},
+    {"native": "ತಪ್ಪಾಯಿತು", "roman": "tappaayitu", "en": "it was my mistake"}
+  ],
+  "rude": [
+    {"native": "ಏಯ್", "roman": "eey", "en": "hey you", "level": 1},
+    {"native": "ಎಲೋ", "roman": "eloo", "en": "hey you, very rough", "level": 1},
+    {"native": "ಎಲೊ", "roman": "elo", "en": "hey you, very rough", "level": 1},
+    {"native": "ತೊಲಗು", "roman": "tolagu", "en": "go away", "level": 1},
+    {"native": "ಮೂರ್ಖ", "roman": "muurkha", "en": "fool", "level": 2},
+    {"native": "ಕತ್ತೆ", "roman": "katte", "en": "donkey", "level": 2},
+    {"native": "ಕಳ್ಳ", "roman": "kaLLa", "en": "thief", "level": 2},
+    {"native": "ವಂಚಕ", "roman": "vanchaka", "en": "cheat", "level": 2},
+    {"native": "ಮೋಸಗಾರ", "roman": "moosagaara", "en": "cheat", "level": 2},
+    {"native": "ಸುಳ್ಳ", "roman": "suLLa", "en": "liar", "level": 2},
+    {"native": "ಸುಳ್ಳುಗಾರ", "roman": "suLLugaara", "en": "liar", "level": 2}
+  ],
+  "scold": [
+    {"native": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ", "roman": "maryaade koTTu maataaDi", "en": "Speak with respect"},
+    {"native": "ಸರಿಯಾಗಿ ಮಾತಾಡಿ", "roman": "sariyaagi maataaDi", "en": "Speak properly"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/kannada.php",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Kannada_phrasebook",
+    "Kittel = Kittel, Kannada-English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/kittel_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "PreplyPronouns = Preply, https://preply.com/en/blog/kannada-pronouns/",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "Alar = Alar Kannada dictionary, https://alar.ink/dictionary/kannada/english/<word>",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-kannada/<English word>/<English word>-meaning-in-kannada",
+    "ನೀವು: Wiktionary, Omniglot, Wikivoyage",
+    "ನಿಮ್ಮ: Wikivoyage, Omniglot",
+    "ನಿಮಗೆ: Wikivoyage, Omniglot",
+    "ನೀನು: Wiktionary, Kittel, PreplyPronouns",
+    "ನಿನ್ನ: Wiktionary, PreplyPronouns",
+    "ನಿನಗೆ: PreplyPronouns, Tatoeba",
+    "ಅಣ್ಣ: Alar, Kittel, Wiktionary",
+    "ಅಕ್ಕ: Alar, Wiktionary",
+    "ಅಮ್ಮ: Alar, Wiktionary",
+    "ಸರ್ (Wikivoyage writes ಸಾರ್): Alar, Wikivoyage",
+    "ಸಾರ್ (Alar writes ಸರ್): Wikivoyage, Alar",
+    "ಮೇಡಂ: Alar, Wikivoyage",
+    "ದಯವಿಟ್ಟು: Wiktionary, Omniglot",
+    "ಕ್ಷಮಿಸಿ: Wikivoyage, Omniglot",
+    "ತಪ್ಪಾಯ್ತು (Shabdkosh writes ತಪ್ಪಾಯಿತು): Wikivoyage, Shabdkosh",
+    "ತಪ್ಪಾಯಿತು (Wikivoyage writes ತಪ್ಪಾಯ್ತು): Shabdkosh, Wikivoyage",
+    "ಏಯ್: Alar, Wikivoyage",
+    "ಎಲೋ: Alar, Kittel",
+    "ಎಲೊ: Alar, Kittel",
+    "ತೊಲಗು: Alar, Kittel",
+    "ಮೂರ್ಖ: Kittel, Alar, Wiktionary",
+    "ಕತ್ತೆ: Kittel, Alar, Wiktionary",
+    "ಕಳ್ಳ: Kittel, Wikivoyage, Wiktionary",
+    "ವಂಚಕ: Alar, Kittel, Shabdkosh",
+    "ಮೋಸಗಾರ: Alar, Shabdkosh",
+    "ಸುಳ್ಳ: Alar, Shabdkosh",
+    "ಸುಳ್ಳುಗಾರ: Alar, Shabdkosh",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

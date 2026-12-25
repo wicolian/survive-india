@@ -1,0 +1,62 @@
+{
+ "lang": "kn-IN",
+ "you": {
+  "polite": [
+   {
+    "native": "ನೀವು",
+    "roman": "neevu",
+    "en": "you, with respect"
+   }
+  ],
+  "rude": [
+   {
+    "native": "ನೀನು",
+    "roman": "neenu",
+    "en": "you, as to a child",
+    "level": 1
+   }
+  ],
+  "note": ""
+ },
+ "polite": [
+  {
+   "native": "ಅಣ್ಣ",
+   "roman": "anna",
+   "en": "elder brother"
+  },
+  {
+   "native": "ದಯವಿಟ್ಟು",
+   "roman": "dayavittu",
+   "en": "please"
+  }
+ ],
+ "sorry": [
+  {
+   "native": "ಕ್ಷಮಿಸಿ ಅಣ್ಣ",
+   "roman": "kshamisi anna",
+   "en": "sorry, brother"
+  }
+ ],
+ "rude": [
+  {
+   "native": "ಏಯ್",
+   "roman": "ey",
+   "en": "hey you",
+   "level": 1
+  },
+  {
+   "native": "ಮೂರ್ಖ",
+   "roman": "moorkha",
+   "en": "fool",
+   "level": 2
+  }
+ ],
+ "sources": [],
+ "scold": [
+  {
+   "native": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ",
+   "roman": "maryaade kottu maataadi",
+   "en": "Speak with respect"
+  }
+ ]
+}

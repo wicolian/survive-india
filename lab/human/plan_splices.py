@@ -14,11 +14,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WANT = 15  # meetings, so 30 splices
 
 
-def meetings(lang, want=WANT):
+def meetings(lang, want=WANT, rows=None):
+    """`rows`: use these recordings only, already checked (tune.py)."""
     code = corpora.CODES[lang]
     where = collections.defaultdict(lambda: collections.defaultdict(list))
-    for r in corpora.lines(lang):
-        if r["speaker"] and sample.fits(r, lang):
+    for r in corpora.lines(lang) if rows is None else rows:
+        if r["speaker"] and (rows is not None or sample.fits(r, lang)):
             ws = strict.words(r["text"], code)
             for i, w in enumerate(ws):
                 if ws.count(w) == 1:

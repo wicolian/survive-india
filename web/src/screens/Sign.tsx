@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Lang, StreetReading } from "../contract";
 import { LINE, WORD } from "../audio/endpoint";
 import { readingOf, SIGNS, smaller, type SignSample } from "../ear/signs";
@@ -177,8 +177,8 @@ export function Sign() {
         <section>
           <h2>{t("sign.samples")}</h2>
           <ul className="sign-samples">
-            {SIGNS.map((s) => (
-              <li key={s.id}>
+            {SIGNS.map((s, i) => (
+              <li key={s.id} style={{ "--n": i } as CSSProperties}>
                 <button
                   type="button"
                   aria-label={languageName(s.lang, state.ui)}
@@ -230,7 +230,7 @@ function Lines({ items, lang, about, waiting = false }: { items: StreetReading["
       )}
       <ul className="sign-items">
         {shown.map((item, i) => (
-          <li key={i} data-here={i === about || undefined}>
+          <li key={i} data-here={i === about || undefined} style={{ "--n": Math.min(i, 9) } as CSSProperties}>
             <b lang={htmlLang(lang)}>{item.text}</b>
             <span>{item.roman}</span>
             <p>

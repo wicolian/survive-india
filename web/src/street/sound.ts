@@ -7,7 +7,7 @@ type Loop = keyof typeof LOOPS;
 const SHOTS = {
   pop: 0.55, away: 0.35, tick: 0.3, horn1: 0.13, horn2: 0.1, bell: 0.14, metro: 0.2, bus: 0.18, rev: 0.4, arrive: 0.36, win: 0.5,
   lizard: 0.5, tooth: 0.45, rat: 0.45, banana: 0.45, stool: 0.5, milk: 0.5, what: 0.45,
-  tram: 0.16, carrev: 0.4, cararrive: 0.36, cart: 0.4,
+  tram: 0.16, carrev: 0.4, cararrive: 0.36, cart: 0.4, steps: 0.42, steam: 0.26, sorry: 0.4,
   cat: 0.45, tiger: 0.45, cow: 0.45, peacock: 0.38, ghost: 0.42, car: 0.35, splash: 0.45, leaf: 0.45, radio: 0.4, crack: 0.45, clink: 0.42, paper: 0.45,
 } as const;
 export type Shot = keyof typeof SHOTS;

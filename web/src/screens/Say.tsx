@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Lang, SayOut } from "../contract";
 import { LINE, WORD } from "../audio/endpoint";
 import { useEar } from "../ear/useEar";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
+import { EarRule } from "../parts/EarRule";
 import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
 import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
+import { Friend } from "../stage/Friend";
 import { EarSays } from "./EarSays";
 import { PageTop } from "./EarPage";
 
@@ -26,6 +28,20 @@ export function Say() {
   const noMic = wish.noMic || ear.noMic;
   const language = languageName(lang, state.ui);
 
+  const friend = useRef<HTMLDivElement>(null);
+  const [talking, setTalking] = useState(false);
+  const plays = useRef(0);
+  const play = async (sound: string) => {
+    const mine = ++plays.current;
+    setTalking(true);
+    await game.speaker.play(sound, { onLevel: (l) => friend.current?.style.setProperty("--mouth", l.toFixed(2)) });
+    if (mine !== plays.current) return;
+    setTalking(false);
+    friend.current?.style.setProperty("--mouth", "0");
+  };
+  const said = ear.settled ? ear.answer?.report : null;
+  const npc = mic === "listening" ? "listening" : talking ? "talking" : wrong || ear.asks ? "confused" : !said ? "idle" : said.words.every((w) => w.verdict === "ok") ? "happy" : "confused";
+
   const fresh = () => {
     wish.clear();
     ear.clear();
@@ -37,7 +53,7 @@ export function Say() {
     if (!live()) return;
     if (!found.sure) return wish.setWrong(found.advice ?? t("trouble.server.title"));
     setLine(found);
-    if (found.audio) void game.speaker.play(found.audio);
+    if (found.audio) void play(found.audio);
   };
 
   const onFile = (f: File) => (line ? ear.file(f, line.text, lang) : wish.file(f, find));
@@ -54,9 +70,10 @@ export function Say() {
         </>
       )}
       <div className="lab">
+        <Friend lang={lang} npc={npc} at={friend} />
         {line ? (
           <>
-            <SayLine line={line} lang={lang} busy={mic !== "off"} />
+            <SayLine line={line} lang={lang} busy={mic !== "off"} play={play} />
             {ear.answer && (
               <div role="status" className="lab-answer">
                 <EarStrip report={ear.answer.report} open={ear.settled ? ear.open : -1} onOpen={ear.setOpen} ready={ear.settled} />
@@ -67,6 +84,7 @@ export function Say() {
         ) : (
           <>
             <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
+            <EarRule lang={lang} />
             <p className="wish">{t("say.example")}</p>
           </>
         )}

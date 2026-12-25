@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Trap};
+use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, SlipKind, Verdict, WordReport};
 
@@ -11,6 +11,12 @@ const START: i32 = 30;
 const COUNTERS: u32 = 3;
 /// How many insults or empty rounds the character takes.
 const PATIENCE: i32 = 3;
+/// The second line without respect ends the talk.
+const RUDE_LINES: u32 = 2;
+/// In a gentle language the ear is less sure. So it does not stop the talk more often than this in one play.
+const QUESTIONS: u32 = 2;
+/// What an insult costs, and what a kind word is worth in the first counter-offer.
+const STEP: u32 = 10;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -20,6 +26,8 @@ pub enum Mood {
     Annoyed,
     Confused,
     Leaving,
+    /// The player was rude: the character tells them off.
+    Angry,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,11 +80,47 @@ pub struct Game {
     /// Words that were asked for once more and did not count.
     #[serde(default)]
     cleared: Vec<String>,
+    #[serde(default)]
+    respect: Respect,
+    /// See [`Game::gently`].
+    #[serde(default)]
+    gentle: bool,
+    #[serde(default)]
+    questions: u32,
+    /// Only in a gentle play: words that sounded different, and nobody could tell. No blame.
+    #[serde(default)]
+    pub not_sure: Vec<String>,
+}
+
+/// What the character remembers of how the player spoke.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+struct Respect {
+    /// Rude lines that are not forgiven.
+    rude: u32,
+    /// Still hurt: until the player says sorry.
+    hurt: bool,
+    /// A "sorry" gives the chance back once in a play.
+    forgave: bool,
+    /// The player used a kind word of their own.
+    kind: bool,
+    /// Rupees that insults put on the price.
+    more: u32,
 }
 
 /// A slip that counts at once. The other kind is asked for once more.
 fn counts(w: &WordReport) -> bool {
     w.verdict == Verdict::Slip && w.proof != Some(Proof::Alone)
+}
+
+/// The first hearing of a line in a gentle language: every slip is a question, as if only the word cut out alone had it.
+/// A text of one word is the second try, and there the ear's own proof decides.
+pub fn gentle(mut report: Report) -> Report {
+    if report.words.len() > 1 {
+        for w in report.words.iter_mut().filter(|w| w.verdict == Verdict::Slip) {
+            w.proof = Some(Proof::Alone);
+        }
+    }
+    report
 }
 
 /// What the character does now.
@@ -96,9 +140,34 @@ impl Game {
         let game = Game {
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, sprung: vec![],
-            slipped: vec![], asking: None, cleared: vec![],
+            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![],
         };
         (game, act(Move::Greet, None, Mood::Idle))
+    }
+
+    /// For a language where the ear is not proven with real people. The caller gives reports in which no slip counts at the
+    /// first hearing: see [`gentle`]. Here the number of questions has a limit, and what stays open is on the end card.
+    pub fn gently(self, gentle: bool) -> Game {
+        Game { gentle, ..self }
+    }
+
+    /// The player does not answer the question about a word, or nobody could tell. It is never asked again.
+    fn leave_open(&mut self, word: Option<String>) {
+        self.cleared.extend(word.clone());
+        self.open(word);
+    }
+
+    fn open(&mut self, words: impl IntoIterator<Item = String>) {
+        for w in words {
+            if self.gentle && !self.not_sure.contains(&w) {
+                self.not_sure.push(w);
+            }
+        }
+    }
+
+    /// The player was rude and has not said sorry yet.
+    pub fn hurt(&self) -> bool {
+        self.respect.hurt && !self.over()
     }
 
     pub fn over(&self) -> bool {
@@ -111,9 +180,40 @@ impl Game {
 
     /// One line of the player. `ear` is what the strict ear made of it, when they read a line that we know.
     pub fn step(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
+        self.step_in_tone(scene, said, ear, Tone::Plain)
+    }
+
+    /// The same, when the tone of the player's OWN words is known. The caller makes sure that a rude word was heard twice.
+    pub fn step_in_tone(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone) -> Turn {
+        if tone.hurts() && !self.over() {
+            self.turn += 1;
+            let asked = self.asking.take().map(|a| a.word);
+            self.leave_open(asked);
+            if let Some(report) = ear {
+                self.listen(report);
+            }
+            // The character is busy with the insult, and hears nothing else of this line.
+            let turn = self.told_off(scene, tone);
+            return self.close_if_late(turn);
+        }
+        self.respect.kind |= tone == Tone::Polite;
+        let calmed = tone == Tone::Sorry && self.sorry(scene);
+        let mut turn = self.take(scene, said, ear);
+        if calmed && turn.mv == Move::Nudge && self.stage == Stage::Bargain {
+            // "Sorry, brother", and nothing else: the old price is back on the table.
+            turn = act(Move::Counter, Some(self.asked), Mood::Idle);
+        }
+        if tone == Tone::Polite && turn.mood == Mood::Idle && !self.respect.hurt {
+            turn.mood = Mood::Happy;
+        }
+        turn
+    }
+
+    fn take(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
         self.turn += 1;
         // Who speaks on instead of trying again is not asked a second time.
-        self.cleared.extend(self.asking.take().map(|a| a.word));
+        let asked = self.asking.take().map(|a| a.word);
+        self.leave_open(asked);
         if let Some(report) = ear {
             self.listen(report);
             if let Some(i) = self.spring(scene, report) {
@@ -121,9 +221,13 @@ impl Game {
                 return self.close_if_late(misheard(i));
             }
             // In the last turn there is no time to ask.
-            if self.turn < MOST_TURNS {
+            if self.turn < MOST_TURNS && !(self.gentle && self.questions >= QUESTIONS) {
                 self.asking = self.doubt(scene, said, report);
+                self.questions += self.asking.is_some() as u32;
             }
+            let pass = |w: &&WordReport| w.verdict == Verdict::Slip && !counts(w) && !self.cleared.contains(&w.meant) && self.asking() != Some(&w.meant);
+            let passed: Vec<String> = report.words.iter().filter(pass).map(|w| w.meant.clone()).collect();
+            self.open(passed);
             if let Some((i, _)) = self.asking.as_ref().and_then(|a| a.held.as_ref()) {
                 return misheard(*i);
             }
@@ -138,11 +242,52 @@ impl Game {
             Stage::Bargain => self.bargain(scene, said),
             Stage::Won | Stage::Lost => act(Move::Bye, None, Mood::Idle),
         };
-        let turn = self.close_if_late(act);
+        let mut turn = self.close_if_late(act);
         if self.over() {
             self.asking = None;
+        } else if self.respect.hurt && matches!(turn.mood, Mood::Idle | Mood::Happy) {
+            turn.mood = Mood::Annoyed;
         }
         turn
+    }
+
+    /// No respect: the character tells the player off and holds the price. An insult puts one step on it. The second such
+    /// line ends the talk.
+    fn told_off(&mut self, scene: &Scene, tone: Tone) -> Turn {
+        self.respect.rude += 1;
+        self.respect.hurt = true;
+        if self.respect.rude >= RUDE_LINES {
+            return self.lose(Move::NpcLeaves);
+        }
+        let step = if tone == Tone::Angry { STEP } else { 0 };
+        if self.stage != Stage::Bargain {
+            // It goes on the first price.
+            self.respect.more += step;
+            self.stage = Stage::Want;
+            return act(Move::Nudge, None, Mood::Angry);
+        }
+        let before = self.asked;
+        // Never more than an outsider pays: that is the highest price that has words.
+        self.asked = (before + step).min(scene.money.outsider).max(before);
+        self.respect.more += self.asked - before;
+        act(Move::Hold, Some(self.asked), Mood::Angry)
+    }
+
+    /// True when it calmed the character. What the insult cost comes off the price again.
+    fn sorry(&mut self, scene: &Scene) -> bool {
+        if !self.respect.hurt {
+            return false;
+        }
+        self.respect.hurt = false;
+        if !self.respect.forgave {
+            (self.respect.forgave, self.respect.rude) = (true, 0);
+        }
+        let more = std::mem::take(&mut self.respect.more);
+        if self.stage == Stage::Bargain {
+            let lowest = lowest_price(scene.money, self.local).min(self.asked);
+            self.asked = self.asked.saturating_sub(more).max(lowest);
+        }
+        more > 0
     }
 
     /// The one word to ask for once more. A word that the street can show comes first. Never next to a slip that counts:
@@ -168,7 +313,8 @@ impl Game {
     pub fn settle(&mut self, scene: &Scene, heard: Option<&Report>) -> Option<(Asked, Option<Turn>)> {
         let Asking { word, held } = self.asking.take()?;
         let Some(slip) = heard.and_then(|r| r.words.iter().find(|w| counts(w))) else {
-            self.cleared.push(word);
+            let right = heard.is_some_and(|r| r.words.iter().all(|w| w.verdict == Verdict::Ok));
+            if right { self.cleared.push(word) } else { self.leave_open(Some(word)) }
             return Some((Asked::Cleared, held.map(|(_, said)| self.answer(scene, &said))));
         };
         if let Some(s) = &slip.slip {
@@ -193,7 +339,7 @@ impl Game {
         match (said.place, said.act) {
             (Place::Right, a) if a != Act::No && a != Act::Leave => {
                 self.stage = Stage::Bargain;
-                self.asked = first_price(scene.money, self.local);
+                self.asked = (first_price(scene.money, self.local) + self.respect.more).min(scene.money.outsider);
                 act(Move::Quote, Some(self.asked), Mood::Idle)
             }
             (_, Act::Leave) => self.lose(Move::Bye),
@@ -257,6 +403,7 @@ impl Game {
         self.counters += 1;
         // With a bid, meet them half way. With only a "no", come down a third of the way.
         let step = if offer > 0 { (self.asked - offer) / 2 } else { (self.asked - lowest) / 3 };
+        let step = step + if self.counters == 1 && self.respect.kind { STEP } else { 0 };
         self.asked = round(self.asked - step).clamp(lowest, self.asked - 10);
         act(Move::Counter, Some(self.asked), Mood::Idle)
     }
@@ -311,6 +458,9 @@ impl Game {
     /// The player said one word again. A word that slipped before and is right now counts as fixed, and the meter goes up.
     /// Each word does this once in a play. True when it was that time: see [`Game::come_down`].
     pub fn drilled(&mut self, word: &str, right: bool) -> bool {
+        if right {
+            self.not_sure.retain(|w| w != word);
+        }
         if !right || !self.slipped.iter().any(|f| f.meant == word) {
             return false;
         }
@@ -331,6 +481,7 @@ impl Game {
     }
 
     fn fix(&mut self, word: &str) {
+        self.not_sure.retain(|w| w != word);
         if let Some(i) = self.slipped.iter().position(|f| f.meant == word) {
             let fixed = self.slipped.remove(i);
             if !self.fixed.contains(&fixed) {

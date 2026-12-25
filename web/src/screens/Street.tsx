@@ -1,6 +1,7 @@
 import { use, useCallback, useState } from "react";
 import { useGame } from "../game/live";
 import { firstRed } from "../game/store";
+import { owesSorry } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
@@ -28,6 +29,9 @@ export function Street() {
   const who = scene.npc.name;
   const helped = watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
   const line = turn?.say[state.hint];
+  const sorry = owesSorry(turn);
+  // While the character answers, the cue says what the way of speaking did.
+  const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
   const reviewing = mode === "review" && ear !== null;
   const word = ear?.report.words[ear.open];
   // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
@@ -60,7 +64,9 @@ export function Street() {
     if (line && mode !== "over")
       return (
         <div className="hint" key={line.id}>
-          <p className="cue">{t("street.youCanSay")}</p>
+          <p className="cue" data-tone={sorry ? "sorry" : undefined}>
+            {t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
+          </p>
           <p className="say">{line.roman}</p>
           <p className="say-own" lang={lang}>
             {line.text}

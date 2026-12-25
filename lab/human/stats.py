@@ -80,7 +80,7 @@ def tuned_on(lang, source):
 
 
 def all_tuned(lang):
-    return lang not in corpora.SETS and all(tuned_on(lang, s) for s in {c["source"] for c in sample.load(lang)})
+    return lang not in corpora.SETS and all(tuned_on(lang, s) for s in {c["source"] for c in sample.load(lang, texts=False)})
 
 
 def blames(w):

@@ -1,0 +1,44 @@
+import type { Phrase } from "../contract";
+import { useGame } from "../game/live";
+import { lessons } from "../game/tone";
+import { htmlLang, rich, t } from "../i18n";
+
+/** The end of a ride with a rude word in it: the word of respect that was missing. */
+export function Manners() {
+  const { state } = useGame();
+  const { turn, scene } = state;
+  const list = lessons(turn?.manners);
+  if (!list.length || !scene) return null;
+  const lang = htmlLang(scene.lang);
+  const row = (label: string, { text, roman, meaning }: Phrase, tone: "wrong" | "right") => (
+    <div data-tone={tone}>
+      <dt>{label}</dt>
+      <dd>
+        <b>{roman}</b> <span lang={lang}>{text}</span>
+        <small>{meaning}</small>
+      </dd>
+    </div>
+  );
+  return (
+    <div className="slip-card manners">
+      <h2>{t("manners.title")}</h2>
+      {list.map((m) => (
+        <div key={`${m.said?.text}${m.say.text}`}>
+          {!m.said && <p>{t("manners.rude")}</p>}
+          <dl>
+            {m.said && row(t("ear.playYours"), m.said, "wrong")}
+            {row(t("manners.say", { who: scene.npc.name }), m.say, "right")}
+          </dl>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Words that the ear could not tell. They passed, and the player is told so. */
+export function Unsure() {
+  const open = useGame().state.turn?.notSure;
+  if (!open?.length) return null;
+  const words = open.slice(-3).map((w) => w.roman).join(", ");
+  return <p className="note not-sure">{rich("end.unsure", { word: <b>{words}</b> })}</p>;
+}

@@ -16,6 +16,9 @@ fn block(lang: Lang) -> std::ops::RangeInclusive<u32> {
         Lang::Kn => 0x0C80..=0x0CFF,
         Lang::Ml => 0x0D00..=0x0D7F,
         Lang::En => 0x0041..=0x007A,
+        // For the ear only: Sarvam has no voice for it. No letter fits, so no line of a scene and no line of the model is spoken.
+        #[allow(unreachable_patterns)] // Reached when the ear knows more than these eleven.
+        _ => std::ops::RangeInclusive::new(1, 0),
     }
 }
 
@@ -33,10 +36,12 @@ pub enum Refused {
     /// A number that the engine did not give, or the engine's number is missing.
     Number,
     Marks,
+    /// The character never insults the player.
+    Insult,
 }
 
 /// "rupees", as it is said after a number.
-fn rupees(lang: Lang) -> &'static str {
+pub(crate) fn rupees(lang: Lang) -> &'static str {
     match lang {
         Lang::Kn => "ರೂಪಾಯಿ",
         Lang::Hi | Lang::Mr => "रुपये",
@@ -47,7 +52,7 @@ fn rupees(lang: Lang) -> &'static str {
         Lang::Gu => "રૂપિયા",
         Lang::Pa => "ਰੁਪਏ",
         Lang::Od => "ଟଙ୍କା",
-        Lang::En => "rupees",
+        _ => "rupees",
     }
 }
 

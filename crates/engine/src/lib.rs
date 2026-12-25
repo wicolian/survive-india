@@ -9,6 +9,7 @@ mod game;
 mod library;
 mod numbers;
 mod scene;
+mod tone;
 mod understand;
 pub mod voice;
 
@@ -16,4 +17,5 @@ pub use game::*;
 pub use library::*;
 pub use numbers::Numbers;
 pub use scene::*;
+pub use tone::*;
 pub use understand::*;

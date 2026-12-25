@@ -1,0 +1,85 @@
+{
+  "lang": "te-IN",
+  "you": {
+    "polite": [
+      {"native": "మీరు", "roman": "miiru", "en": "you, with respect"},
+      {"native": "మీ", "roman": "mii", "en": "your, with respect"},
+      {"native": "మీకు", "roman": "miiku", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "నువ్వు", "roman": "nuvvu", "en": "you, as to a child", "level": 1},
+      {"native": "నీ", "roman": "nii", "en": "your, as to a child", "level": 1},
+      {"native": "నీకు", "roman": "niiku", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "నువ్వు is fine with a close friend or a child, but a driver or a shopkeeper is an adult you do not know, so నువ్వు talks down to them. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "అన్నా", "roman": "annaa", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "అన్న", "roman": "anna", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "అక్కా", "roman": "akkaa", "en": "elder sister, for a woman a little older than you"},
+    {"native": "అక్క", "roman": "akka", "en": "elder sister, for a woman a little older than you"},
+    {"native": "అమ్మా", "roman": "ammaa", "en": "mother, for an older woman"},
+    {"native": "అయ్యా", "roman": "ayyaa", "en": "sir"},
+    {"native": "గారు", "roman": "gaaru", "en": "a respectful word after a name"},
+    {"native": "అండి", "roman": "aNDi", "en": "a respectful word at the end of what you say"},
+    {"native": "దయచేసి", "roman": "dayacheesi", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "క్షమించండి", "roman": "kShaminchaNDi", "en": "please forgive me"},
+    {"native": "సారీ", "roman": "saarii", "en": "sorry"}
+  ],
+  "rude": [
+    {"native": "ఓరి", "roman": "oori", "en": "hey you", "level": 1},
+    {"native": "పో", "roman": "poo", "en": "go away", "level": 1},
+    {"native": "తొలగు", "roman": "tolagu", "en": "move off", "level": 1},
+    {"native": "దొంగ", "roman": "donga", "en": "thief", "level": 2},
+    {"native": "గాడిద", "roman": "gaaDida", "en": "donkey", "level": 2},
+    {"native": "మూర్ఖుడు", "roman": "muurkhuDu", "en": "fool", "level": 2},
+    {"native": "దద్దమ్మ", "roman": "daddamma", "en": "simpleton", "level": 2},
+    {"native": "తెలివితక్కువ", "roman": "telivitakkuva", "en": "stupid", "level": 2},
+    {"native": "మోసగాడు", "roman": "moosagaaDu", "en": "cheat", "level": 2},
+    {"native": "వంచకుడు", "roman": "vanchakuDu", "en": "swindler", "level": 2}
+  ],
+  "scold": [
+    {"native": "మర్యాదగా మాట్లాడండి", "roman": "maryaadagaa maaTlaaDaNDi", "en": "Speak with respect"},
+    {"native": "సరిగ్గా మాట్లాడండి", "roman": "sariggaa maaTlaaDaNDi", "en": "Speak properly"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Gwynn = Gwynn, Telugu-English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/gwynn_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/telugu.php",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "PreplySlang = Preply, https://preply.com/en/blog/telugu-slang",
+    "Brown = Brown, Telugu-English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/brown_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "PreplySorry = Preply, https://preply.com/en/blog/how-to-say-sorry-in-telugu",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-telugu/<English word>/<English word>-meaning-in-telugu",
+    "మీరు: Wiktionary, Gwynn, Omniglot",
+    "మీ: Wiktionary, Gwynn",
+    "మీకు: Omniglot, Tatoeba",
+    "నువ్వు: Wiktionary, Gwynn",
+    "నీ: Wiktionary, Gwynn",
+    "నీకు (Wiktionary has it in the table of నువ్వు): Wiktionary, Tatoeba",
+    "అన్నా (the calling form of అన్న): PreplySlang, Gwynn",
+    "అన్న: Wiktionary, Gwynn",
+    "అక్కా (the calling form of అక్క): PreplySlang, Gwynn",
+    "అక్క: Wiktionary, Gwynn",
+    "అమ్మా (the calling form of అమ్మ): Gwynn, Wiktionary",
+    "అయ్యా: Gwynn, Wiktionary",
+    "గారు: Gwynn, Brown, Wiktionary",
+    "అండి: Gwynn, Brown",
+    "దయచేసి: Wiktionary, Gwynn, Omniglot",
+    "క్షమించండి: Omniglot, PreplySorry",
+    "సారీ (weak: both pages are from Preply): PreplySorry, PreplySlang",
+    "ఓరి: Gwynn, Brown",
+    "పో: Brown, Wiktionary",
+    "తొలగు: Gwynn, Brown",
+    "దొంగ: Wiktionary, Gwynn, Brown",
+    "గాడిద: Wiktionary, Brown",
+    "మూర్ఖుడు: Gwynn, Shabdkosh",
+    "దద్దమ్మ: Gwynn, Wiktionary",
+    "తెలివితక్కువ: Gwynn, Wiktionary, Tatoeba",
+    "మోసగాడు (Gwynn writes మోసకాడు): Wiktionary, Gwynn",
+    "వంచకుడు (Wiktionary has it as another word for మోసగాడు): Gwynn, Wiktionary",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

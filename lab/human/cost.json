@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 6041,
-  "seconds": 12546.7,
-  "rupees": 127.32
+  "calls": 6421,
+  "seconds": 13313.7,
+  "rupees": 135.26
  },
  "bn-IN": {
   "calls": 358,
@@ -25,14 +25,14 @@
   "rupees": 2.59
  },
  "hi-IN": {
-  "calls": 655,
-  "seconds": 1192.5,
-  "rupees": 12.67
+  "calls": 684,
+  "seconds": 1251.5,
+  "rupees": 13.29
  },
  "hi-IN check": {
-  "calls": 24,
-  "seconds": 20.4,
-  "rupees": 0.2
+  "calls": 26,
+  "seconds": 22.2,
+  "rupees": 0.23
  },
  "hi-IN readnet": {
   "calls": 261,
@@ -45,9 +45,14 @@
   "rupees": 4.38
  },
  "hi-IN splice": {
-  "calls": 130,
-  "seconds": 258.4,
-  "rupees": 2.61
+  "calls": 139,
+  "seconds": 277.5,
+  "rupees": 2.8
+ },
+ "hi-IN tune": {
+  "calls": 18,
+  "seconds": 38.3,
+  "rupees": 0.4
  },
  "kn-IN": {
   "calls": 2847,
@@ -90,14 +95,14 @@
   "rupees": 4.48
  },
  "ml-IN": {
-  "calls": 245,
-  "seconds": 498.0,
-  "rupees": 5.13
+  "calls": 356,
+  "seconds": 729.4,
+  "rupees": 7.55
  },
  "ml-IN check": {
-  "calls": 9,
-  "seconds": 8.7,
-  "rupees": 0.11
+  "calls": 22,
+  "seconds": 21.0,
+  "rupees": 0.25
  },
  "ml-IN right": {
   "calls": 222,
@@ -105,9 +110,19 @@
   "rupees": 4.53
  },
  "ml-IN splice": {
-  "calls": 14,
-  "seconds": 52.3,
-  "rupees": 0.49
+  "calls": 112,
+  "seconds": 271.3,
+  "rupees": 2.77
+ },
+ "mr-IN": {
+  "calls": 240,
+  "seconds": 476.6,
+  "rupees": 4.9
+ },
+ "mr-IN right": {
+  "calls": 240,
+  "seconds": 476.6,
+  "rupees": 4.9
  },
  "ta-IN": {
   "calls": 1596,

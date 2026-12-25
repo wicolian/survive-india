@@ -1,10 +1,10 @@
 //! Whole plays against the mock: the player speaks, the ear listens, the driver answers.
 
-use edge::contract::{Fail, Failure, StageName, TurnOut};
+use edge::contract::{EarState, Fail, Failure, StageName, TurnOut};
 use edge::desk::{clip, Desk, LONGEST_CLIP};
 use edge::play::{Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
-use engine::{Asked, Library};
+use engine::{Asked, Library, Mood, Tone};
 use sarvam::mock::{speech, Fault, Mock};
 use sarvam::wav::Wav;
 use sarvam::{Sarvam, Transport};
@@ -599,4 +599,103 @@ async fn a_call_that_is_sent_again_after_an_error_is_counted_again() {
     // A refusal at the limit costs nothing.
     p.sarvam.net.fault(STT, Fault::Status(429));
     assert_eq!(ask().await, once);
+}
+
+/// A player on a street that knows the words of respect, at the first price.
+async fn at_the_price(mock: Mock) -> Player {
+    let mut p = Player::new(mock);
+    p.library = library().with_manners(&[("kn-IN", include_str!("../../engine/tests/fixtures/tone-kn.json"))]);
+    p.read("greet", None).await;
+    p.read("want", None).await;
+    p
+}
+
+#[tokio::test]
+async fn a_rude_word_makes_him_angry_the_end_card_teaches_the_kind_one_and_sorry_ends_it() {
+    let words = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
+    let seen = words.clone();
+    let mut p = at_the_price(Mock::default().chat(move |b| {
+        if !wants(b, "line") {
+            return json!({"act": "other", "place": "none", "offer": null, "off": null, "tone": "plain", "tone_word": null}).to_string();
+        }
+        *seen.borrow_mut() = b["messages"].to_string();
+        // The driver answers with an insult. That must never leave the server.
+        json!({"line": "ಮೂರ್ಖ, {price} ರೂಪಾಯಿ", "meaning": "Brother, {price} rupees"}).to_string()
+    })).await;
+    let before = p.last.money.asked;
+    let out = p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap().clone();
+    assert_eq!((out.tone, out.mood, out.money.asked), (Some(Tone::Angry), Mood::Angry, before + 10));
+    assert!(!out.npc.text.contains("ಮೂರ್ಖ"), "{}", out.npc.text);
+    assert!(out.npc.text.starts_with("ಮರ್ಯಾದೆ") && out.npc.meaning.contains(&out.money.asked.to_string()), "{:?}", out.npc);
+    assert!(!words.borrow().contains("ಮೂರ್ಖ"), "the model does not see the insult");
+    let lesson = &out.manners[0];
+    assert_eq!((lesson.said.as_ref().unwrap().roman.as_str(), lesson.say.roman.as_str()), ("moorkha", "anna"));
+    assert!(out.receipt.is_none());
+
+    let calm = p.read("sorry", None).await.clone();
+    assert_eq!((calm.tone, calm.mood, calm.money.asked), (Some(Tone::Sorry), Mood::Idle, before));
+    assert!(calm.say.iter().all(|l| l.id != "sorry") && calm.manners.len() == 1);
+}
+
+#[tokio::test]
+async fn a_rude_word_that_only_one_listen_wrote_and_a_slip_of_our_line_cost_nothing() {
+    let mut p = at_the_price(mock()).await;
+    let before = p.last.money.asked;
+    // The second listen writes the kind word.
+    p.sarvam.net.fault(STT, Fault::Slow(0));
+    p.sarvam.net.fault(STT, Fault::Body(r#"{"request_id": "m", "transcript": "ನೀವು ಯಾರು", "language_code": "kn-IN"}"#));
+    let out = p.play(speech("ನೀನು ಯಾರು"), None).await.unwrap().clone();
+    assert_eq!((out.tone, out.money.asked, out.manners.len()), (Some(Tone::Plain), before, 0));
+    // No answer from the second listen is no proof either.
+    p.sarvam.net.fault(STT, Fault::Slow(0));
+    p.sarvam.net.fault(STT, Fault::Status(500));
+    assert_eq!(p.play(speech("ನೀನು ಯಾರು"), None).await.unwrap().tone, Some(Tone::Plain));
+    // The same word twice is one.
+    assert_eq!(p.play(speech("ನೀನು ಯಾರು"), None).await.unwrap().tone, Some(Tone::Rude));
+
+    // Our line, and one word of it slipped to the rude one. That is a slip, and the ear teaches it.
+    let mut p = at_the_price(mock()).await;
+    let line = p.last.say[0].clone();
+    let first = line.text.split_whitespace().next().unwrap().to_string();
+    let out = p.play(speech(&line.text.replacen(&first, "ನೀನು", 1)), Some(&line.id)).await.unwrap();
+    assert_eq!((out.tone, out.manners.len()), (Some(Tone::Plain), 0));
+}
+
+#[tokio::test]
+async fn the_model_may_call_a_line_rude_only_with_a_word_that_is_in_it() {
+    for (word, tone) in [("ಥೂ", Tone::Angry), ("ಕತ್ತೆ", Tone::Plain)] {
+        let mut p = at_the_price(Mock::default().chat(move |b| {
+            if wants(b, "line") {
+                return json!({"line": "ಅಣ್ಣ, {price} ರೂಪಾಯಿ", "meaning": "Brother, {price} rupees"}).to_string();
+            }
+            json!({"act": "other", "place": "none", "offer": null, "off": null, "tone": "angry", "tone_word": word}).to_string()
+        })).await;
+        let out = p.play(speech("ಥೂ ಏನು ಇದು"), None).await.unwrap();
+        assert_eq!(out.tone, Some(tone), "{word}");
+        // The word is not on our list, so the end card does not repeat it.
+        assert!(out.manners.iter().all(|m| m.said.is_none()));
+    }
+}
+
+#[tokio::test]
+async fn in_a_gentle_language_the_lizard_waits_for_the_second_try() {
+    let gentle = r#"{"languages": {"kn-IN": {"state": "gentle"}}}"#;
+    // No forgiving mock: the whole line writes the lizard too. In a strict language that counts at once.
+    let mut p = Player::new(Mock::default().chat(|_| json!({"act": "other", "place": "none", "offer": null, "off": null}).to_string()));
+    p.library = library().with_proof(Some(gentle));
+    (p.session, p.last) = p.street().start(&p.library.scenes[0], "0".repeat(32), "en-IN", NOW);
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().id.clone();
+    let out = p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.clone();
+    assert_eq!((out.scene.ear, out.ear.as_ref().unwrap().state), (EarState::Gentle, EarState::Gentle));
+    assert_eq!(out.ask.as_ref().map(|a| a.word.as_str()), Some("ಹಳ್ಳಿ"));
+    let slip = out.ear.unwrap().words.into_iter().find(|w| w.verdict == Verdict::Slip).unwrap();
+    assert_eq!(slip.proof, Some(strict_ear::Proof::Alone), "the app shows a question, and no blame");
+
+    let mut session = p.session.clone();
+    let wrong = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಲ್ಲಿ"), NOW).await.unwrap();
+    assert_eq!((wrong.asked, wrong.turn.unwrap().misheard.unwrap().prop.as_str()), (Some(Asked::Confirmed), "lizard"));
+    let mut session = p.session.clone();
+    let left = p.street().carry_on(&mut session, NOW).unwrap();
+    assert_eq!(left.not_sure.iter().map(|w| w.word.as_str()).collect::<Vec<_>>(), ["ಹಳ್ಳಿ"]);
 }

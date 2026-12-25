@@ -43,4 +43,7 @@ Nothing loads until the player turns the sound on.
 | `radio.mp3` | 1.8 |  | Old small radio tuning, short crackle and one second of cheerful tinny melody |
 | `crack.mp3` | 0.8 |  | One small mirror crack, glass, short, soft, not violent |
 | `clink.mp3` | 0.7 |  | One steel bowl set down on a steel plate, short bright clink |
+| `steps.mp3` | 1.3 |  | Four quick heavy footsteps in rubber sandals on stone pavement, close, dry, comic hurry, no voice |
+| `steam.mp3` | 1.2 |  | Cartoon steam whistle from a small tea kettle, two short puffs, funny anger, clean, no voice |
+| `sorry.mp3` | 1.1 |  | Soft slow air release, a balloon lets out its last air gently, comic relief, one hit, no voice |
 | `paper.mp3` | 0.8 |  | One quick flip of book pages, close, short |

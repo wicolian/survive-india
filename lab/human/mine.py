@@ -7,7 +7,7 @@ Writes mined-pairs/<lang>-IN.json in the shape of content/pairs, the commonest p
 Nobody has checked the words and the file gives no meanings: that is the work of the content owner.
 """
 import collections, json, math, os, sys
-import corpora, strict
+import corpora, sample, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOST = 200
@@ -45,7 +45,7 @@ def main():
         carrier = {}
         for r in sorted(rows, key=lambda r: (len(r["text"].split()), r["text"])):
             ws = strict.words(r["text"], code)
-            if len(ws) >= 3:
+            if len(ws) >= 3 and not sample.rude(r["text"]):
                 for w in ws:
                     carrier.setdefault(w, r["text"].strip())
         # A word that stands in one line only can be a typing error of the corpus.

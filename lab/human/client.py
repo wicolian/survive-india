@@ -20,7 +20,7 @@ PER_SECOND = 0.49 / 60  # rupees, pay as you go, 25 Dec 2026. Billed by the seco
 CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "180"))
 PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "25"))
 
-_lock = threading.Lock()
+_lock = threading.RLock()  # spent() takes it too, inside _reserve
 _http = threading.local()
 _spent, _read, _open = 0.0, 0, 0.0  # rupees in the ledger, how far it was read, rupees of calls that run now
 
@@ -47,7 +47,8 @@ def spent():
     """Rupees in the ledger. Read again each time, because other runs write to it too."""
     global _spent, _read
     if os.path.exists(LEDGER):
-        with open(LEDGER) as f:
+        # With the lock: two threads that read together counted the same lines twice, and a run stopped too early.
+        with _lock, open(LEDGER) as f:
             f.seek(_read)
             for line in iter(f.readline, ""):
                 if not line.endswith("\n"):

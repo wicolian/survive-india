@@ -1,0 +1,99 @@
+{
+  "lang": "pa-IN",
+  "you": {
+    "polite": [
+      {"native": "ਤੁਸੀਂ", "roman": "tusiin", "en": "you, with respect"},
+      {"native": "ਤੁਹਾਡਾ", "roman": "tuhaaDaa", "en": "your, with respect"},
+      {"native": "ਤੁਹਾਡੀ", "roman": "tuhaaDii", "en": "your, with respect"},
+      {"native": "ਤੁਹਾਡੇ", "roman": "tuhaaDe", "en": "your, with respect"},
+      {"native": "ਤੁਹਾਨੂੰ", "roman": "tuhaanuun", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "ਤੂੰ", "roman": "tuun", "en": "you, as to a child", "level": 1},
+      {"native": "ਤੇਰਾ", "roman": "teraa", "en": "your, as to a child", "level": 1},
+      {"native": "ਤੇਰੀ", "roman": "terii", "en": "your, as to a child", "level": 1},
+      {"native": "ਤੇਰੇ", "roman": "tere", "en": "your, as to a child", "level": 1},
+      {"native": "ਤੈਨੂੰ", "roman": "tainuun", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "ਤੂੰ is fine with a close friend, a child or God, but to a driver or a shopkeeper it shows no respect, so say ਤੁਸੀਂ. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "ਭਾਈ ਸਾਹਿਬ", "roman": "bhaaii saahib", "en": "brother, for a driver or a shopkeeper"},
+    {"native": "ਵੀਰ ਜੀ", "roman": "viir jii", "en": "brother, with respect"},
+    {"native": "ਭੈਣ ਜੀ", "roman": "bhaiN jii", "en": "sister, for a woman"},
+    {"native": "ਜੀ", "roman": "jii", "en": "a respectful word after a name or a yes"},
+    {"native": "ਕਿਰਪਾ ਕਰਕੇ", "roman": "kirpaa karke", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "ਮਾਫ਼ ਕਰਨਾ", "roman": "maaf karnaa", "en": "forgive me"},
+    {"native": "ਮਾਫ ਕਰਨਾ", "roman": "maaph karnaa", "en": "forgive me"},
+    {"native": "ਮਾਫ਼ ਕਰੋ", "roman": "maaf karo", "en": "please forgive me"},
+    {"native": "ਮਾਫ ਕਰੋ", "roman": "maaph karo", "en": "please forgive me"}
+  ],
+  "rude": [
+    {"native": "ਓਏ", "roman": "oe", "en": "hey you", "level": 1},
+    {"native": "ਚੁੱਪ ਕਰ", "roman": "chupp kar", "en": "shut up", "level": 1},
+    {"native": "ਪਰੇ ਹੋ ਜਾ", "roman": "pare ho jaa", "en": "go away", "level": 1},
+    {"native": "ਪਰੇ ਹੋਜਾ", "roman": "pare hojaa", "en": "go away", "level": 1},
+    {"native": "ਮੂਰਖ", "roman": "muurakh", "en": "fool", "level": 2},
+    {"native": "ਬੇਵਕੂਫ਼", "roman": "bevkuuf", "en": "stupid person", "level": 2},
+    {"native": "ਬੇਵਕੂਫ", "roman": "bevkuuph", "en": "stupid person", "level": 2},
+    {"native": "ਉੱਲੂ", "roman": "ulluu", "en": "owl, a stupid person", "level": 2},
+    {"native": "ਗਧਾ", "roman": "gadhaa", "en": "donkey", "level": 2},
+    {"native": "ਖੋਤਾ", "roman": "khotaa", "en": "donkey", "level": 2},
+    {"native": "ਚੋਰ", "roman": "chor", "en": "thief", "level": 2},
+    {"native": "ਠੱਗ", "roman": "Thagg", "en": "cheat", "level": 2},
+    {"native": "ਝੂਠਾ", "roman": "jhuuThaa", "en": "liar", "level": 2},
+    {"native": "ਬਦਮਾਸ਼", "roman": "badmaash", "en": "rascal", "level": 2}
+  ],
+  "scold": [
+    {"native": "ਤਮੀਜ਼ ਨਾਲ ਗੱਲ ਕਰੋ", "roman": "tamiij naal gall karo", "en": "Speak with manners"},
+    {"native": "ਇੱਜ਼ਤ ਨਾਲ ਗੱਲ ਕਰੋ", "roman": "ijjat naal gall karo", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/punjabi.php",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Punjabi_phrasebook",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "Singh = Singh, Panjabi Dictionary, https://dsal.uchicago.edu/cgi-bin/app/singh_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "MSU = Basic Punjabi, Michigan State University, https://openbooks.lib.msu.edu/basicpunjabi/",
+    "PreplySorry = Preply, https://preply.com/en/blog/how-to-say-sorry-in-punjabi",
+    "LingSorry = Ling, https://ling-app.com/blog/sorry-in-punjabi/",
+    "PreplySlang = Preply, https://preply.com/en/blog/punjabi-slang",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-punjabi/<English word>/<English word>-meaning-in-punjabi",
+    "ਤੁਸੀਂ: Wiktionary, Omniglot, Wikivoyage",
+    "ਤੁਹਾਡਾ: Wiktionary, Omniglot",
+    "ਤੁਹਾਡੀ (other ending of ਤੁਹਾਡਾ): Wiktionary, Omniglot",
+    "ਤੁਹਾਡੇ (other ending of ਤੁਹਾਡਾ): Wiktionary, Omniglot",
+    "ਤੁਹਾਨੂੰ: Omniglot, Tatoeba",
+    "ਤੂੰ: Wiktionary, Singh",
+    "ਤੇਰਾ: Wiktionary, Singh",
+    "ਤੇਰੀ (other ending of ਤੇਰਾ): Wiktionary, Singh",
+    "ਤੇਰੇ (other ending of ਤੇਰਾ): Wiktionary, Singh",
+    "ਤੈਨੂੰ: Omniglot, Tatoeba",
+    "ਭਾਈ ਸਾਹਿਬ (Wiktionary has the two words): Omniglot, Wiktionary",
+    "ਵੀਰ ਜੀ (Wiktionary has the two words): MSU, Wiktionary",
+    "ਭੈਣ ਜੀ (both have the two words): Wiktionary, Singh",
+    "ਜੀ: Wiktionary, Omniglot",
+    "ਕਿਰਪਾ ਕਰਕੇ: Wikivoyage, Omniglot",
+    "ਮਾਫ਼ ਕਰਨਾ: PreplySorry, LingSorry",
+    "ਮਾਫ ਕਰਨਾ (guess: ਮਾਫ਼ ਕਰਨਾ without the dot): PreplySorry, LingSorry",
+    "ਮਾਫ਼ ਕਰੋ: Omniglot, PreplySorry, LingSorry",
+    "ਮਾਫ ਕਰੋ (guess: ਮਾਫ਼ ਕਰੋ without the dot): Omniglot, PreplySorry",
+    "ਓਏ: Wiktionary, PreplySlang",
+    "ਚੁੱਪ ਕਰ (Singh has ਚੁੱਪ): Wiktionary, Singh",
+    "ਪਰੇ ਹੋ ਜਾ (Singh has ਪਰੇ): Omniglot, Singh",
+    "ਪਰੇ ਹੋਜਾ (Singh has ਪਰੇ): Omniglot, Singh",
+    "ਮੂਰਖ: Wiktionary, Singh",
+    "ਬੇਵਕੂਫ਼: Wiktionary, Shabdkosh",
+    "ਬੇਵਕੂਫ (guess: ਬੇਵਕੂਫ਼ without the dot): Wiktionary, Shabdkosh",
+    "ਉੱਲੂ: Wiktionary, Singh",
+    "ਗਧਾ: Singh, Shabdkosh",
+    "ਖੋਤਾ: Wiktionary, Shabdkosh",
+    "ਚੋਰ: Wiktionary, Singh",
+    "ਠੱਗ: Wiktionary, Singh",
+    "ਝੂਠਾ: Wiktionary, Singh",
+    "ਬਦਮਾਸ਼: Wiktionary, Shabdkosh",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

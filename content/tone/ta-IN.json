@@ -1,0 +1,85 @@
+{
+  "lang": "ta-IN",
+  "you": {
+    "polite": [
+      {"native": "நீங்கள்", "roman": "niingaL", "en": "you, with respect"},
+      {"native": "நீங்க", "roman": "niinga", "en": "you, with respect"},
+      {"native": "உங்கள்", "roman": "ungaL", "en": "your, with respect"},
+      {"native": "உங்களுக்கு", "roman": "ungaLukku", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "நீ", "roman": "nii", "en": "you, as to a child", "level": 1},
+      {"native": "உன்", "roman": "un", "en": "your, as to a child", "level": 1},
+      {"native": "உனக்கு", "roman": "unakku", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "நீ is fine with a close friend or a child, but a driver or a shopkeeper is an adult you do not know, so நீ talks down to them. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "அண்ணா", "roman": "aNNaa", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "அக்கா", "roman": "akkaa", "en": "elder sister, for a woman a little older than you"},
+    {"native": "அம்மா", "roman": "ammaa", "en": "mother, for an older woman"},
+    {"native": "ஐயா", "roman": "aiyaa", "en": "sir, for an older man"},
+    {"native": "சார்", "roman": "saar", "en": "sir"},
+    {"native": "தயவுசெய்து", "roman": "tayavuseydu", "en": "please"},
+    {"native": "தயவு செய்து", "roman": "tayavu seydu", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "மன்னிக்கவும்", "roman": "mannikkavum", "en": "please forgive me"},
+    {"native": "மன்னிச்சிடுங்க", "roman": "mannicchiDunga", "en": "forgive me, in everyday speech"}
+  ],
+  "rude": [
+    {"native": "டேய்", "roman": "Teey", "en": "hey you", "level": 1},
+    {"native": "போடா", "roman": "pooDaa", "en": "get lost", "level": 1},
+    {"native": "வாயை மூடு", "roman": "vaayai muuDu", "en": "shut your mouth", "level": 1},
+    {"native": "முட்டாள்", "roman": "muTTaaL", "en": "fool", "level": 2},
+    {"native": "மடையன்", "roman": "maDaiyan", "en": "blockhead", "level": 2},
+    {"native": "கழுதை", "roman": "kazhudai", "en": "donkey", "level": 2},
+    {"native": "திருடன்", "roman": "tiruDan", "en": "thief", "level": 2},
+    {"native": "பொய்யன்", "roman": "poyyan", "en": "liar", "level": 2},
+    {"native": "போக்கிரி", "roman": "pookkiri", "en": "rogue", "level": 2}
+  ],
+  "scold": [
+    {"native": "மரியாதையா பேசுங்க", "roman": "mariyaadaiyaa peesunga", "en": "Speak with respect"},
+    {"native": "ஒழுங்கா பேசுங்க", "roman": "ozhungaa peesunga", "en": "Speak properly"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "TamilHonorifics = Wikipedia, https://en.wikipedia.org/wiki/Tamil_honorifics",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/tamil.php",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "TamilLexicon = Tamil Lexicon, University of Madras, https://dsal.uchicago.edu/cgi-bin/app/tamil-lex_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Fabricius = Fabricius, Tamil and English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/fabricius_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "McAlpin = McAlpin, Tamil core vocabulary, https://dsal.uchicago.edu/cgi-bin/app/mcalpin_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "PreplySlang = Preply, https://preply.com/en/blog/tamil-slang",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Tamil_phrasebook",
+    "PreplySorry = Preply, https://preply.com/en/blog/how-to-say-sorry-in-tamil",
+    "BollyMeaning = BollyMeaning, https://www.bollymeaning.com/2012/11/poda-podi-meaning.html",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-tamil/<English word>/<English word>-meaning-in-tamil",
+    "நீங்கள்: Wiktionary, TamilHonorifics, Omniglot",
+    "நீங்க (guess: நீங்கள் as people say it): Wiktionary, TamilHonorifics",
+    "உங்கள்: Wiktionary, Omniglot",
+    "உங்களுக்கு: Wiktionary, Tatoeba",
+    "நீ: Wiktionary, TamilHonorifics, TamilLexicon",
+    "உன்: Wiktionary, Fabricius",
+    "உனக்கு: Wiktionary, Tatoeba",
+    "அண்ணா: Wiktionary, TamilLexicon",
+    "அக்கா: Wiktionary, McAlpin, TamilLexicon",
+    "அம்மா: Wiktionary, TamilLexicon",
+    "ஐயா: Wiktionary, TamilLexicon",
+    "சார்: Wiktionary, PreplySlang",
+    "தயவுசெய்து: Wiktionary, Tatoeba",
+    "தயவு செய்து: Wikivoyage, Wiktionary",
+    "மன்னிக்கவும்: Wikivoyage, PreplySorry, Wiktionary",
+    "மன்னிச்சிடுங்க: Omniglot, Tatoeba",
+    "டேய்: Wiktionary, PreplySlang",
+    "போடா: BollyMeaning, TamilHonorifics",
+    "வாயை மூடு: Wiktionary, Shabdkosh",
+    "முட்டாள்: Wiktionary, TamilLexicon",
+    "மடையன்: Wiktionary, TamilLexicon",
+    "கழுதை: Wiktionary, TamilLexicon",
+    "திருடன்: Wiktionary, TamilLexicon",
+    "பொய்யன்: Wiktionary, TamilLexicon",
+    "போக்கிரி: Fabricius, TamilLexicon",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

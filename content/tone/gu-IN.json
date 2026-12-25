@@ -1,0 +1,83 @@
+{
+  "lang": "gu-IN",
+  "you": {
+    "polite": [
+      {"native": "તમે", "roman": "tame", "en": "you, with respect"},
+      {"native": "તમારું", "roman": "tamaarun", "en": "your, with respect"},
+      {"native": "તમારી", "roman": "tamaari", "en": "your, with respect"},
+      {"native": "તમારો", "roman": "tamaaro", "en": "your, with respect"},
+      {"native": "તમને", "roman": "tamne", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "તું", "roman": "tun", "en": "you, as to a child", "level": 1},
+      {"native": "તારું", "roman": "taarun", "en": "your, as to a child", "level": 1},
+      {"native": "તારી", "roman": "taari", "en": "your, as to a child", "level": 1},
+      {"native": "તારો", "roman": "taaro", "en": "your, as to a child", "level": 1},
+      {"native": "તને", "roman": "tane", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "તું is fine with a close friend, a child or your mother, but to a driver or a shopkeeper it shows no respect, so say તમે. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "ભાઈ", "roman": "bhaai", "en": "brother, for a driver or a shopkeeper"},
+    {"native": "બહેન", "roman": "bahen", "en": "sister, for a woman"},
+    {"native": "બેન", "roman": "ben", "en": "sister, for a woman"},
+    {"native": "કાકા", "roman": "kaakaa", "en": "uncle, for an older man"},
+    {"native": "માસી", "roman": "maasi", "en": "aunt, for an older woman"},
+    {"native": "સાહેબ", "roman": "saaheb", "en": "sir"},
+    {"native": "કૃપા કરીને", "roman": "krupaa karine", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "માફ કરશો", "roman": "maaph karsho", "en": "please forgive me"},
+    {"native": "માફ કરજો", "roman": "maaph karjo", "en": "forgive me"}
+  ],
+  "rude": [
+    {"native": "ચૂપ", "roman": "chup", "en": "be quiet, shut up", "level": 1},
+    {"native": "મૂરખ", "roman": "murakh", "en": "fool", "level": 2},
+    {"native": "મૂર્ખ", "roman": "murkh", "en": "fool", "level": 2},
+    {"native": "ગધેડો", "roman": "gadheDo", "en": "donkey", "level": 2},
+    {"native": "ચોર", "roman": "chor", "en": "thief", "level": 2},
+    {"native": "ઠગ", "roman": "Thag", "en": "swindler", "level": 2},
+    {"native": "બદમાશ", "roman": "badmaash", "en": "rascal", "level": 2}
+  ],
+  "scold": [
+    {"native": "સરખી રીતે વાત કરો", "roman": "sarkhi rite vaat karo", "en": "Speak properly"},
+    {"native": "માનથી વાત કરો", "roman": "maanthi vaat karo", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/gujarati.php",
+    "Wikipedia = Wikipedia, https://en.wikipedia.org/wiki/Gujarati_grammar",
+    "GujaratiLexicon = Gujaratilexicon, shows that the word exists and not what it means, https://www.gujaratilexicon.com/dictionary/gujarati-to-english/<word>",
+    "LingPhrases = Ling, https://ling-app.com/blog/gujarati-phrases/",
+    "iLanguages = iLanguages, https://ilanguages.org/gujarati_phrases.php",
+    "uTalk = uTalk, https://utalk.com/store/gujarati",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-gujarati/<English word>/<English word>-meaning-in-gujarati",
+    "તમે: Wiktionary, Omniglot, Wikipedia",
+    "તમારું: Wiktionary, Omniglot",
+    "તમારી (other ending of તમારું): Wiktionary, Omniglot",
+    "તમારો (other ending of તમારું): Wiktionary, Omniglot",
+    "તમને: Omniglot, Wikipedia",
+    "તું: Wiktionary, Wikipedia",
+    "તારું: Wiktionary, Wikipedia",
+    "તારી (other ending of તારું): Wiktionary, Wikipedia",
+    "તારો (other ending of તારું): Wiktionary, Wikipedia",
+    "તને: Omniglot, Wikipedia",
+    "ભાઈ: Wiktionary, Omniglot",
+    "બહેન: Wiktionary, Omniglot",
+    "બેન (Omniglot writes બહેન): Wiktionary, Omniglot",
+    "કાકા: Wiktionary, GujaratiLexicon",
+    "માસી: Wiktionary, GujaratiLexicon",
+    "સાહેબ: Wiktionary, GujaratiLexicon",
+    "કૃપા કરીને: Omniglot, LingPhrases",
+    "માફ કરશો: iLanguages, uTalk, Shabdkosh",
+    "માફ કરજો: Omniglot, Wiktionary, Shabdkosh",
+    "ચૂપ (weak: Wiktionary names it only under Hindi चुप): Wiktionary, GujaratiLexicon",
+    "મૂરખ: Wiktionary, Shabdkosh",
+    "મૂર્ખ: Wiktionary, Shabdkosh",
+    "ગધેડો: Wiktionary, Shabdkosh",
+    "ચોર: Wiktionary, Shabdkosh",
+    "ઠગ (weak: one dictionary gives the meaning): Shabdkosh, GujaratiLexicon",
+    "બદમાશ (weak: one dictionary gives the meaning): Shabdkosh, GujaratiLexicon",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

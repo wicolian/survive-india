@@ -10,15 +10,19 @@ import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
+import { Flat } from "../stage/Flat";
 
-const WHO = { agent: "landlord-kn", name: "Uma", letter: "ಉ", lang: "kn-IN" } as const;
+const WHO = { agent: "landlord-kn", name: "Uma", lang: "kn-IN" } as const;
 /** For this many lines the meaning is there without a tap. */
 const HELPED = 3;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 type Stage = "board" | "ringing" | "talk" | "after";
 
-/** A phone call about a flat. No face and no hands to read: only the line. */
+/** What she does at her window after her line. */
+const MOODS = { lower: "happy", agree: "happy", hold: "annoyed", again: "confused" } as const;
+
+/** A phone call about a flat. No face to read: only the line, and a shape in a lit window. */
 export function Call() {
   const { game, state } = useGame();
   const [stage, setStage] = useState<Stage>("board");
@@ -37,7 +41,7 @@ export function Call() {
   const hear = async (out: CallOut, live: () => boolean) => {
     if (!out.npc.audio) return;
     setTalking(true);
-    await game.speaker.play(out.npc.audio, { onLevel: (l) => face.current?.style.setProperty("--level", l.toFixed(2)) });
+    await game.speaker.play(out.npc.audio, { onLevel: (l) => face.current?.style.setProperty("--mouth", l.toFixed(2)) });
     if (live()) setTalking(false);
   };
 
@@ -112,6 +116,7 @@ export function Call() {
   if (stage === "board" || stage === "ringing")
     return (
       <main className="play phone" data-stage={stage}>
+        <Flat at={face} npc="idle" mode={stage === "ringing" ? "rings" : "board"} />
         <header className="top on-street">{back}</header>
         <div className="to-let">
           <span className="board">
@@ -148,9 +153,11 @@ export function Call() {
 
   const { npc } = call;
   const helped = meaning || lines < HELPED;
+  const mood = (lines && call.did && call.did in MOODS && MOODS[call.did as keyof typeof MOODS]) || "idle";
   const off = call.asked && call.deposit !== null ? call.asked - call.deposit : 0;
   return (
     <main className="play phone" data-stage="talk">
+      <Flat at={face} npc={mic === "listening" ? "listening" : talking ? "talking" : mood} mode={cut ? "dark" : undefined} />
       <header className="top on-street">
         {back}
         {call.deposit !== null && (
@@ -166,10 +173,7 @@ export function Call() {
         )}
       </header>
       <div className="caption on-street">
-        <div className="caller" ref={face} data-talking={talking || undefined}>
-          <b aria-hidden="true">{WHO.letter}</b>
-          <span>{WHO.name}</span>
-        </div>
+        <span className="caller">{WHO.name}</span>
         <button type="button" key={lines} aria-live="polite" onClick={() => (setMeaning(true), void game.speaker.play(npc.audio))}>
           <span className="caption-line" lang={htmlLang(WHO.lang)}>
             {npc.text}
@@ -267,6 +271,7 @@ function After({ call, again }: { call: CallOut; again: () => void }) {
   const { game, state } = useGame();
   const [review, setReview] = useState<ReviewOut | null>(null);
   const [none, setNone] = useState(false);
+  const flat = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let gone = false;
     game.net.review({ call: call.call, ui: state.ui }).then(
@@ -285,6 +290,7 @@ function After({ call, again }: { call: CallOut; again: () => void }) {
   const language = languageName(call.lang, state.ui);
   return (
     <main className="play phone" data-stage="after">
+      <Flat at={flat} npc={agreed || kept ? "happy" : "leaving"} mode={agreed ? "keys" : kept ? undefined : "dark"} />
       <header className="top on-street">
         <button type="button" className="round" aria-label={t("back")} onClick={closePage}>
           <Icon name="close" />

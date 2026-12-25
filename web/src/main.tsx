@@ -6,6 +6,7 @@ import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
 import "./styles/base.css";
 import "./styles/play.css";
+import "./styles/stage.css";
 import "./styles/page.css";
 
 /** `?watch=1`: a ride that plays by itself, in English. */

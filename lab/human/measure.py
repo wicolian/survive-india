@@ -6,7 +6,7 @@
 
 An answers file holds what speech-to-text wrote for every listen, so report.py needs no key and no audio.
 """
-import argparse, concurrent.futures as cf, json, os, sys, time
+import argparse, concurrent.futures as cf, itertools, json, os, sys, time
 import numpy as np
 import client, corpora, sample, strict
 
@@ -48,18 +48,34 @@ def the_ear(x, line, code, silence=SILENCE, purpose="", only=None):
     raise RuntimeError("the ear asked for a fourth round")
 
 
+def tuning_people(lang):
+    """The people of tune/: never in a test that nobody tuned on. In Kannada they are the people of OpenSLR 79, a set that says it was tuned on."""
+    path = os.path.join(HERE, "tune", lang, "lines.json")
+    if lang == "kn" or not os.path.exists(path):
+        return set()
+    out = set()
+    for name in (path, path.replace("lines.json", "slips.json")):
+        with open(name) as f:
+            out |= {r["speaker"] for r in json.load(f)}
+    return out - {""}
+
+
 def main():
     import stats  # stats needs listens_of from here
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=9999)
+    ap.add_argument("--words", type=int, default=0, help="as many clips as it takes to reach this many words")
     ap.add_argument("--bare", action="store_true")
     ap.add_argument("--cached", action="store_true", help="no calls: only the clips whose listens are all on disk")
     o = ap.parse_args()
     client.cached_only = o.cached
     for lang in o.langs or corpora.CODES:
         code, t = corpora.code_of(lang), time.time()
-        clips = sample.load(lang)[: o.first]
+        clips = [c for c in sample.load(lang) if c["speaker"] not in tuning_people(lang)][: o.first]
+        if o.words:
+            sums = list(itertools.accumulate(len(strict.words(c["text"], code)) for c in clips))
+            clips = clips[: next((i + 1 for i, n in enumerate(sums) if n >= o.words), len(clips))]
         print(lang, corpora.fetch(clips), "clips fetched", flush=True)
 
         def run(c):

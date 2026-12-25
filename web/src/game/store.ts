@@ -4,7 +4,8 @@ import type { Speaker } from "../audio/speaker";
 import { WORD } from "../audio/endpoint";
 import { askOnly, decide, firstOpen, inDoubt } from "../ear/doubt";
 import { NetError, type Failure, type Transport } from "../net/transport";
-import type { NpcState } from "../street/api";
+import { loudness } from "../audio/loud";
+import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
 
 /** Where a new player starts. */
 const FIRST_SCENE = "bengaluru-auto";
@@ -121,7 +122,7 @@ export interface Deps {
   wait(ms: number): Promise<void>;
   onLevel(level: number, ms: number): void;
   onMouth(level: number): void;
-  onStreet(npc: NpcState): void;
+  onStreet(npc: Feel): void;
   buzz(kind: "start" | "stop" | "good" | "slip"): void;
   /** A sound file, or the address of one, as the microphone would give it. */
   clipOf(sound: Blob | string): Promise<Clip>;
@@ -136,6 +137,10 @@ const SLOW_MS = 5000;
 const EAR_MS = 9000;
 /** Time to see what the one more try of a word made of its tiles. */
 const DECIDED_MS = 1100;
+/** Time for the driver to get out and come close, when no tiles fill it. */
+const ANGRY_MS = 900;
+/** Time to see the smile for a polite word. */
+const WARM_MS = 650;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
 /** Seconds kept on each side of a word that is cut from a line. */
@@ -209,6 +214,12 @@ export function createGame(d: Deps, ui: Lang) {
     }
   };
 
+  /** An angry driver stays out until the sorry comes: "idle" and "happy" would send him back to his seat. */
+  const act = (npc: Feel) => {
+    const out = isAngry(state.turn);
+    d.onStreet(out && npc === "idle" ? "angry" : out && npc === "happy" ? "warm" : npc);
+  };
+
   /** Runs a request and says so when it is slow. */
   async function patient<T>(id: number, work: Promise<T>, ms = EAR_MS): Promise<T> {
     const timer = setTimeout(() => id === flow && set({ slow: true }), ms);
@@ -227,7 +238,7 @@ export function createGame(d: Deps, ui: Lang) {
       onOpen: () => {
         if (id !== flow) return;
         d.buzz("start");
-        d.onStreet("listening");
+        act("listening");
         set({ mic: "listening" });
       },
       ...o,
@@ -244,9 +255,9 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   /** The character says the line. Without sound the mouth still moves for the time it takes to read. */
-  async function speak(id: number, line: Line): Promise<void> {
+  async function speak(id: number, line: Line, as: Feel = "talking"): Promise<void> {
     set({ saying: line, tapToHear: false });
-    d.onStreet("talking");
+    act(as);
     if (line.audio) {
       const how = await sound(id, "npc", line.audio, { onLevel: d.onMouth });
       if (id !== flow) return;
@@ -262,7 +273,7 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   const yourTurn = () => {
-    d.onStreet("idle");
+    act("idle");
     set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
@@ -296,6 +307,7 @@ export function createGame(d: Deps, ui: Lang) {
       slips: [],
       cleared: [],
     });
+    voice = 0;
     try {
       const turn = await patient(id, arrive(scene), SLOW_MS);
       if (id !== flow) return;
@@ -307,7 +319,16 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
-  async function sendLine(clip: Clip, line: string | undefined): Promise<void> {
+  /** The level of the player's first line of this ride. The next ones are compared with it. */
+  let voice = 0;
+  async function louder(clip: Clip): Promise<number | undefined> {
+    const now = await loudness(clip.wav).catch(() => 0);
+    if (!now) return undefined;
+    voice ||= now;
+    return Math.round((now / voice) * 100) / 100;
+  }
+
+  async function sendLine(clip: Clip, line: string | undefined, loud?: number): Promise<void> {
     const id = begin();
     const before = state.turn;
     if (!before) return;
@@ -315,15 +336,15 @@ export function createGame(d: Deps, ui: Lang) {
     try {
       const turn = await patient(
         id,
-        d.net.turn({ session: before.session, audio: clip.wav, ...(line ? { line } : {}) }, abort!.signal),
+        d.net.turn({ session: before.session, audio: clip.wav, ...(line ? { line } : {}), ...(loud ? { loud } : {}) }, abort!.signal),
       );
       if (id !== flow) return;
       await answer(id, before, turn, clip);
     } catch (e) {
       if (id !== flow) return;
-      d.onStreet("idle");
+      act("idle");
       if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
-      else trouble(e, () => void sendLine(clip, line));
+      else trouble(e, () => void sendLine(clip, line, loud));
     }
   }
 
@@ -342,7 +363,14 @@ export function createGame(d: Deps, ui: Lang) {
         : null,
     });
     if (report) remember(report, clip);
-    if (turn.mood === "confused") d.onStreet("confused");
+    if (turn.mood === "confused") act("confused");
+    // He gets out at once, before the tiles are done. It takes him a moment to come close.
+    if (isAngry(turn)) {
+      act("angry");
+      if (wasRude(turn)) d.buzz("slip");
+      if (wasRude(turn) && !report) await d.wait(ANGRY_MS);
+      if (id !== flow) return;
+    }
     if (report) {
       await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
       if (id !== flow) return;
@@ -356,21 +384,29 @@ export function createGame(d: Deps, ui: Lang) {
   /** The character answers. Then the ride ends, or a word is open, or the player talks again. */
   async function reply(id: number, before: TurnOut, turn: TurnOut, review: boolean): Promise<void> {
     set({ turn, mode: "npc", saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0 });
-    await speak(id, turn.npc);
+    const as = isAngry(turn) ? "angry" : "talking";
+    const calmed = turn.tone === "sorry" && owesSorry(before);
+    if (calmed || turn.tone === "polite") {
+      // He shows it first: a kind word landed.
+      act(calmed ? "calmed" : "warm");
+      await d.wait(WARM_MS);
+      if (id !== flow) return;
+    }
+    await speak(id, turn.npc, as);
     if (id !== flow) return;
 
     if (turn.stage !== "talk") {
-      d.onStreet(turn.stage === "won" ? "happy" : "leaving");
+      act(turn.stage === "won" ? "happy" : "leaving");
       set({ mode: "over" });
       await d.wait(turn.stage === "won" ? 900 : 1600);
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
       set({ screen: "receipt", again: null, quiet: false });
     } else if (review) {
-      d.onStreet(turn.mood === "confused" ? "confused" : "idle");
+      act(turn.mood === "confused" ? "confused" : "idle");
       set({ mode: "review" });
     } else {
-      d.onStreet(turn.mood ?? "idle");
+      act(isAngry(turn) ? "angry" : (turn.mood ?? "idle"));
       await d.wait(500);
       if (id === flow) yourTurn();
     }
@@ -384,10 +420,11 @@ export function createGame(d: Deps, ui: Lang) {
       if (!clip) return;
       d.buzz("stop");
       if (!clip.spoke) {
-        d.onStreet("idle");
+        act("idle");
         return set({ mic: "off", quiet: true });
       }
-      await sendLine(clip, line);
+      const loud = await louder(clip);
+      if (id === flow) await sendLine(clip, line, loud);
     } catch (e) {
       if (id === flow) trouble(e, () => void talkLine());
     }
@@ -435,7 +472,7 @@ export function createGame(d: Deps, ui: Lang) {
         fixed,
         tries: ear.tries + 1,
       });
-      d.onStreet(good ? "happy" : "idle");
+      act(good ? "happy" : "idle");
       d.buzz(good ? "good" : "slip");
       if (!good) return;
       keep(word, ear.report.lang);
@@ -471,11 +508,11 @@ export function createGame(d: Deps, ui: Lang) {
     if (end === "slip") {
       const slip = { word, report, lang: report.lang, before: { clip: clip! }, fixed: false };
       set({ slips: [...state.slips.filter((s) => s.word.meant !== word.meant), slip] });
-      d.onStreet("confused");
+      act("confused");
       d.buzz("slip");
     } else {
       set({ prop: null });
-      d.onStreet(end === "right" ? "happy" : "idle");
+      act(end === "right" ? "happy" : "idle");
       if (end === "right" && clip) {
         d.buzz("good");
         // The first take, as the street heard it, and the try that was right.
@@ -527,7 +564,7 @@ export function createGame(d: Deps, ui: Lang) {
       d.buzz("stop");
       if (!clip.spoke) {
         if (asking()) return void skipWord();
-        d.onStreet("idle");
+        act("idle");
         return set({ mic: "off", quiet: true });
       }
       await sendWord(clip, at);
@@ -547,7 +584,7 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       const good = report.words.length > 0 && report.words.every((w) => w.verdict === "ok");
       d.buzz(good ? "good" : "slip");
-      d.onStreet(good ? "happy" : "idle");
+      act(good ? "happy" : "idle");
       set({ mic: "off", again: good ? "right" : "not yet" });
       if (!good) return;
       keep(slip.word, slip.lang);
@@ -668,9 +705,9 @@ export function createGame(d: Deps, ui: Lang) {
     const { turn, ear, saying } = state;
     if (what === "npc" && saying?.audio) {
       set({ tapToHear: false });
-      d.onStreet("talking");
+      act(isAngry(turn) ? "angry" : "talking");
       await sound(id, what, saying.audio, { onLevel: d.onMouth });
-      if (id === flow && state.mic === "off") d.onStreet("idle");
+      if (id === flow && state.mic === "off") act("idle");
     }
     const line = turn?.say[state.hint];
     if (what === "hint" && line) {
@@ -830,7 +867,7 @@ export function createGame(d: Deps, ui: Lang) {
     cancelTalk() {
       begin();
       d.onLevel(0, 0);
-      d.onStreet("idle");
+      act("idle");
       set({ mic: "off", slow: false, quiet: false });
     },
     dropTrouble() {

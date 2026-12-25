@@ -74,7 +74,12 @@ export function Stage() {
   useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
 
   return (
-    <div ref={picture} className="stage" data-live={shown} aria-hidden="true">
+    <div ref={picture} className="stage" data-live={shown}
+      data-near={state.screen !== "start" || undefined}
+      data-prop={(!shown && state.prop) || undefined}
+      data-win={(state.screen === "receipt" && state.turn?.stage === "won") || undefined}
+      aria-hidden="true"
+    >
       <Still city={scene?.city} scene={scene?.id} thing={shown ? null : state.prop} />
       <canvas ref={canvas} />
     </div>

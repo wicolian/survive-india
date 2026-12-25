@@ -6,7 +6,7 @@ mod reach;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{lang, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::desk::{lang, speaks, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
@@ -112,7 +112,7 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     if req.method() == Method::Options {
         return open_to_all(Response::empty()?.with_status(204));
     }
-    let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| lang(u).is_some()).unwrap_or_else(|| EN.into());
+    let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| speaks(u).is_some()).unwrap_or_else(|| EN.into());
     let ride = req.headers().get(RIDE)?.filter(|r| is_session(r));
     // When the caller hangs up, the work still ends, and what it did not use is given back.
     let done = Rc::new(Cell::new(None));
@@ -181,7 +181,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
     let address = address(&req, env);
     match (req.method(), path) {
         (Method::Get, "/api/scenes") => {
-            let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui)).collect());
+            let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui, l)).collect());
             (ui, Response::from_json(&all).map_err(broken))
         }
         (Method::Get, p) if p.starts_with(PATH) => {
@@ -269,7 +269,7 @@ async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (Strin
     let Ok(ask) = req.json::<StartAsk>().await else {
         return (ui, Err(Failure::with(Fail::Input, "send { city, scene?, ui }")));
     };
-    let ui = ask.ui.filter(|u| lang(u).is_some()).unwrap_or(ui);
+    let ui = ask.ui.filter(|u| speaks(u).is_some()).unwrap_or(ui);
     let answer = async {
         let library = LIBRARY.with(Rc::clone);
         let scene = library.in_city(&ask.city, ask.scene.as_deref()).ok_or_else(|| Failure::with(Fail::Input, "no such city or scene"))?;
@@ -324,7 +324,7 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
         Ok(f) => f,
         Err(e) => return (ui, Err(e)),
     };
-    let ui = fields.text("ui").filter(|u| lang(u).is_some()).unwrap_or(ui);
+    let ui = fields.text("ui").filter(|u| speaks(u).is_some()).unwrap_or(ui);
     let answer = async {
         let text = fields.need("text")?;
         let words = text.split_whitespace().count();
@@ -373,6 +373,7 @@ async fn turn(mut req: Request, env: &Env, address: &str, what: &str) -> Answer 
         return Err(Failure::with(Fail::Input, "a voice is copied only after a clear yes from its speaker"));
     }
     let (line, word) = (fields.text("line").unwrap_or_default(), fields.text("word").unwrap_or_default());
+    let loud = fields.text("loud").unwrap_or_default();
     let audio = fields.file(name, largest).await?;
-    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("address", address)], audio).await
+    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("loud", &loud), ("address", address)], audio).await
 }

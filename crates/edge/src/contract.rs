@@ -1,7 +1,7 @@
 //! The JSON of `web/src/contract.ts`.
 
 use crate::budget::Full;
-use engine::{Asked, Mood};
+use engine::{Asked, Library, Mood, Tone};
 use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
 use strict_ear::{Lang, Proof, SlipKind, Verdict};
@@ -64,6 +64,20 @@ pub struct EarWord {
     pub sarvam: Option<SarvamReceipt>,
 }
 
+/// How the ear judges a language: see [`Library::strict`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EarState {
+    Strict,
+    Gentle,
+}
+
+impl EarState {
+    pub fn of(library: &Library, lang: Lang) -> EarState {
+        if library.strict(lang) { EarState::Strict } else { EarState::Gentle }
+    }
+}
+
 /// The one word to say once more, alone.
 #[derive(Clone, Debug, Serialize)]
 pub struct Ask {
@@ -75,6 +89,7 @@ pub struct Ask {
 #[serde(rename_all = "camelCase")]
 pub struct EarReport {
     pub lang: Lang,
+    pub state: EarState,
     pub meant: String,
     pub heard: String,
     pub score: u8,
@@ -211,6 +226,7 @@ pub struct SceneInfo {
     pub id: String,
     pub city: String,
     pub lang: Lang,
+    pub ear: EarState,
     pub title: String,
     pub place: String,
     pub goal: String,
@@ -246,9 +262,33 @@ pub struct TurnOut {
     pub stage: StageName,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub receipt: Option<Receipt>,
+    /// How the player said it, in their own words. Not there on answers that hold no line of the player.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tone: Option<Tone>,
+    /// Only in a gentle language: words that sounded different, and nobody could tell.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub not_sure: Vec<Ask>,
+    /// Every rude word of this play so far, and what to say in its place.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub manners: Vec<Manner>,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Manner {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<Phrase>,
+    pub say: Phrase,
+}
+
+/// A word of `content/tone`. The meaning is in English.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Phrase {
+    pub text: String,
+    pub roman: String,
+    pub meaning: String,
 }
 
 /// The `error` names of ApiError.
