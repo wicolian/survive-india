@@ -16,24 +16,45 @@ in a known place. For real people, see [lab/human](../human/REPORT.md). No nativ
 ## The numbers
 
 <!-- numbers: made by measure.py -->
-Run on 2026-12-25. Speech to text `saaras:v4`, voices `bulbul:v4-flash`, ear at commit `7819df9`.
+Run on 2026-12-26. Speech to text `saaras:v4`, voices `bulbul:v4-flash`, ear at commit `7819df9`.
 
 | Language | Pairs | Slips spoken | Dropped | Whole line shows it | Strict ear catches it | Not sure | Caught, pairs in the game | Words said right | False alarms, line | False alarms, ear | Not sure | Listens a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Kannada | 15 | 28 | 2 | 23 of 28 (82%) | 26 of 28 (93%) | 0.0% | 26 of 26 (100%) | 186 | 1.1% | 0.5% | 2.7% | 5.6 |
 | Tamil | 15 | 25 | 5 | 11 of 25 (44%) | 20 of 25 (80%) | 8.0% | 20 of 23 (87%) | 172 | 8.1% | 2.9% | 6.4% | 5.9 |
 | Hindi | 15 | 27 | 3 | 18 of 27 (67%) | 23 of 27 (85%) | 11.1% | 23 of 27 (85%) | 254 | 0.0% | 0.4% | 2.4% | 6.1 |
-| **All** | 45 | 80 | 10 | 52 of 80 (65%) | 69 of 80 (86%) | 6.2% | 69 of 76 (91%) | 612 | 2.6% | 1.1% | 3.6% | 5.9 |
+| Telugu | 15 | 27 | 3 | 25 of 27 (93%) | 18 of 27 (67%) | 29.6% | 18 of 19 (95%) | 188 | 0.0% | 0.0% | 1.1% | 5.2 |
+| Malayalam | 15 | 30 | 0 | 27 of 30 (90%) | 17 of 30 (57%) | 33.3% | 17 of 20 (85%) | 186 | 2.7% | 1.6% | 1.6% | 5.2 |
+| Marathi | 15 | 28 | 2 | 21 of 28 (75%) | 23 of 28 (82%) | 10.7% | 23 of 28 (82%) | 188 | 1.1% | 1.1% | 4.8% | 5.5 |
+| Bengali | 15 | 24 | 5 | 14 of 24 (58%) | 17 of 24 (71%) | 4.2% | 17 of 24 (71%) | 201 | 2.0% | 2.5% | 3.5% | 5.7 |
+| Gujarati | 15 | 28 | 2 | 23 of 28 (82%) | 21 of 28 (75%) | 25.0% | 21 of 22 (95%) | 212 | 0.5% | 0.5% | 1.9% | 5.2 |
+| Punjabi | 15 | 29 | 1 | 23 of 29 (79%) | 24 of 29 (83%) | 10.3% | 24 of 29 (83%) | 220 | 2.7% | 1.8% | 5.0% | 6.4 |
+| Odia | 15 | 26 | 4 | 19 of 26 (73%) | 22 of 26 (85%) | 11.5% | 22 of 24 (92%) | 168 | 2.4% | 0.0% | 5.9% | 5.6 |
+| **All** | 150 | 272 | 27 | 204 of 272 (75%) | 211 of 272 (78%) | 14.7% | 211 of 242 (87%) | 1975 | 1.9% | 1.1% | 3.4% | 5.6 |
 
-On the pairs that were not used to choose the recipe: 28 of 35 (80%) caught, 17 of 35 (49%) by the whole line, 1.7% false alarms on 300 words.
+On the pairs that were not used to choose the recipe: 170 of 227 (75%) caught, 169 of 227 (74%) by the whole line, 1.2% false alarms on 1663 words.
 
 | Kind of slip | Whole line shows it | Strict ear catches it |
 |---|---|---|
-| retroflex | 21 of 38 | 35 of 38 |
-| length | 21 of 29 | 26 of 29 |
-| vowel | 8 of 11 | 6 of 11 |
-| double | 2 of 2 | 2 of 2 |
+| retroflex | 74 of 105 | 93 of 105 |
+| aspiration | 54 of 64 | 58 of 64 |
+| vowel | 31 of 35 | 10 of 35 |
+| length | 23 of 33 | 29 of 33 |
+| double | 10 of 15 | 12 of 15 |
+| nasal | 3 of 8 | 4 of 8 |
+| voicing | 6 of 6 | 5 of 6 |
+| other | 3 of 6 | 0 of 6 |
 <!-- end of numbers -->
+
+**In Telugu, Malayalam and Gujarati the whole line shows more than the ear reports.** Most of those slips change a whole vowel
+("kaaka" and "kaaki", "father's brother" and "his wife"). The ear hears them, but it answers "not sure": a big vowel change is
+often grammar or the listener, so the ear does not blame it by design. Of the 35 vowel slips in
+the table, 10 were caught, 19 were "not sure" (8 Telugu, 8 Malayalam, 2 Gujarati, 1 Tamil) and 6 passed as right.
+The game does not ask for such pairs, see the column "pairs in the game".
+
+**Weak spots.** Bengali has the most false alarms for the ear after Tamil: 3 nasal vowels, 2 with ড় and র, 1 with চ and ছ. One Bengali clip is left
+out, because one of its answers was not kept. In Punjabi most false alarms are one word in two spellings: ਠੰਢ and ਠੰਡ, ਦਰਖ਼ਤ and
+ਦਰੱਖਤ. In Tamil most are the l sounds, see Limits.
 
 **The ear knows these pairs.** Its list of known near words is made from the same `content/pairs` files as this test, and a word on
 the list gets a closer listen. The game asks for the same pairs, so the table says what a player gets. For a slip that is not on the
