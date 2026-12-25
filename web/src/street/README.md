@@ -13,6 +13,12 @@ Everything you see is made by code in this folder. There are no downloaded model
 
 The camera moves so that the person and the thing are both in the picture, on a phone and on a laptop.
 
+## The big moment (the home page)
+
+`big("lizard", "slip")` drops the thing from the sky and makes it as big as the auto. `big("house", "right")` lands it behind the auto, smaller.
+Call `prepareBig([...])` after `ready`, so that the drop does not stop the picture. `after(f)` runs after each picture, and `stream()` gives the
+street sounds: the shared clip uses both.
+
 ## When the player is rude
 
 Comedy, not violence: nobody is hit, nobody has a weapon, nobody is hurt.
