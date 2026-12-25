@@ -1,0 +1,297 @@
+//! The method: which listens to run, and what their answers mean together.
+
+use crate::compare::{compare, Comparison};
+use crate::rivals::rivals;
+use crate::script::{group, words};
+use crate::*;
+
+/// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
+/// most, and nobody says more words than this in that time.
+const MOST_WORDS: usize = 80;
+/// Seconds added at both ends of a cut.
+const PADDING: f32 = 0.06;
+/// The listens of round 1 have ids from 1, one for each word.
+const ROUND_1: u32 = 1;
+const ROUND_2: u32 = 101;
+
+/// Reads a line before any audio exists: its words, and the near words of each.
+pub fn plan(meant: &str, lang: Lang) -> Plan {
+    let words = words(meant)
+        .into_iter()
+        .take(MOST_WORDS)
+        .map(|w| PlanWord { rivals: rivals(&w, lang), meant: w })
+        .collect();
+    Plan { lang, meant: meant.trim().to_string(), words }
+}
+
+/// The listens to run now, from the answers so far. An empty list means done.
+///
+/// A span can end a little after the end of the clip: the caller cuts it there.
+pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
+    if plan.words.is_empty() {
+        return vec![];
+    }
+    let Some(whole) = heard.iter().find(|r| r.id == 0) else {
+        return vec![Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true }];
+    };
+    if heard.iter().any(|r| r.id != 0) {
+        return vec![];
+    }
+    let found = locate(plan, whole);
+    (ROUND_1..)
+        .zip(&found)
+        .filter_map(|(id, f)| {
+            let (start, end) = f.span?;
+            Some(Probe {
+                id,
+                span: Some(((start - PADDING).max(0.0), end + PADDING)),
+                mode: Mode::Verbatim,
+                keyterms: vec![],
+                times: false,
+            })
+        })
+        .collect()
+}
+
+/// Joins all answers into "meant against heard".
+pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
+    let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
+    let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
+    let found = locate(plan, whole);
+    let mut reports = vec![];
+    for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
+        let i = i as u32;
+        let cuts: Vec<Listen> = heard
+            .iter()
+            .filter(|r| r.id == ROUND_1 + i || r.id == ROUND_2 + i)
+            .filter_map(|r| closest(&word.meant, &r.text, plan.lang))
+            .collect();
+        reports.push(judge(word, f, &cuts, plan.lang));
+    }
+    Report { lang: plan.lang, meant: plan.meant.clone(), heard: whole.text.trim().to_string(), score: score(&reports), words: reports }
+}
+
+/// What one listen gave for one word.
+#[derive(Clone, Debug)]
+struct Listen {
+    text: String,
+    with: Comparison,
+}
+
+fn judge(word: &PlanWord, found: &Found, cuts: &[Listen], lang: Lang) -> WordReport {
+    let whole = found.listen.as_ref();
+    let same = |l: &&Listen| l.with.same();
+    let near = |l: &&Listen| l.with.near();
+    let (verdict, by) = match (whole, cuts.first()) {
+        (Some(w), None) if w.with.same() => (Verdict::Ok, Some(w)),
+        (Some(w), None) if w.with.near() => (Verdict::Slip, Some(w)),
+        (Some(w), None) => (Verdict::Unsure, Some(w)),
+        (None, None) => (Verdict::Missing, None),
+        (_, Some(_)) => {
+            if let Some(ok) = cuts.iter().find(same) {
+                // A whole line hides slips. It does not make them up.
+                if whole.is_some_and(|w| w.with.near()) { (Verdict::Unsure, whole) } else { (Verdict::Ok, Some(ok)) }
+            } else if let Some(slip) = cuts.iter().find(near) {
+                (Verdict::Slip, Some(slip))
+            } else if whole.is_some_and(|w| w.with.same()) {
+                // The cut was too rough to read. The line itself was fine.
+                (Verdict::Ok, whole)
+            } else {
+                (Verdict::Unsure, whole.or(cuts.first()))
+            }
+        }
+    };
+    let slip = match (verdict, by) {
+        (Verdict::Slip, Some(l)) => l.with.slip().map(|(kind, at)| Slip {
+            kind,
+            at,
+            rival: word.rivals.iter().any(|r| compare(&r.text, &l.text, lang).same()),
+        }),
+        _ => None,
+    };
+    let aksharas = group(&word.meant)
+        .into_iter()
+        .enumerate()
+        .map(|(i, a)| AksharaReport {
+            text: a.text,
+            ok: match (&slip, verdict) {
+                (Some(s), _) => !s.at.contains(&(i as u32)),
+                (None, v) => v != Verdict::Missing,
+            },
+        })
+        .collect();
+    let (start, end) = found.span.unwrap_or((0.0, 0.0));
+    WordReport {
+        meant: word.meant.clone(),
+        heard: match (verdict, by) {
+            (Verdict::Ok, _) => word.meant.clone(),
+            (_, Some(l)) => l.text.clone(),
+            _ => String::new(),
+        },
+        verdict,
+        start,
+        end,
+        slip,
+        aksharas,
+    }
+}
+
+/// The share of aksharas heard as meant. Words in doubt do not count at all, so
+/// they neither help nor harm. When every word is in doubt the score is 50.
+fn score(words: &[WordReport]) -> u8 {
+    let (mut good, mut all) = (0usize, 0usize);
+    for w in words.iter().filter(|w| w.verdict != Verdict::Unsure) {
+        all += w.aksharas.len();
+        good += w.aksharas.iter().filter(|a| a.ok).count();
+    }
+    match (all, words.is_empty()) {
+        (0, true) => 0,
+        (0, false) => 50,
+        _ => (good * 100 / all) as u8,
+    }
+}
+
+/// Reads one cut. A cut can hold a piece of the word before or after it, so the
+/// run of heard words that is closest to the meant word counts.
+fn closest(meant: &str, heard: &str, lang: Lang) -> Option<Listen> {
+    let tokens = words(heard);
+    let mut best: Option<Listen> = None;
+    for from in 0..tokens.len().min(6) {
+        for to in from + 1..=tokens.len().min(from + 3) {
+            let text = tokens[from..to].concat();
+            let with = compare(meant, &text, lang);
+            if best.as_ref().is_none_or(|b| with.distance < b.with.distance) {
+                best = Some(Listen { text, with });
+            }
+        }
+    }
+    best
+}
+
+/// Where a meant word sits in the whole-line answer.
+#[derive(Clone, Debug, Default)]
+struct Found {
+    listen: Option<Listen>,
+    span: Option<(f32, f32)>,
+}
+
+/// Lines up the meant words with the words of the whole-line answer. Writing
+/// can join two words or split one, so groups of up to 3 are tried on each side.
+fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
+    let lang = plan.lang;
+    let meant: Vec<&str> = plan.words.iter().map(|w| w.meant.as_str()).collect();
+    let mut heard: Vec<(String, Option<(f32, f32)>)> = vec![];
+    if whole.words.is_empty() {
+        heard.extend(words(&whole.text).into_iter().map(|t| (t, None)));
+    }
+    for w in &whole.words {
+        let span = (w.start.is_finite() && w.end.is_finite() && w.end > w.start && w.start >= 0.0).then_some((w.start, w.end));
+        // One timed entry can hold two words ("ಆಟೋ-ರಿಕ್ಷಾ"). They share its time.
+        let parts = words(&w.text);
+        let n = parts.len();
+        for (k, t) in parts.into_iter().enumerate() {
+            let part = span.map(|(s, e)| (s + (e - s) * k as f32 / n as f32, s + (e - s) * (k + 1) as f32 / n as f32));
+            heard.push((t, part));
+        }
+    }
+    heard.truncate(MOST_WORDS * 2);
+    let (n, m) = (meant.len(), heard.len());
+    const SKIP_MEANT: f32 = 0.6;
+    const SKIP_HEARD: f32 = 0.5;
+    const SHAPES: [(usize, usize); 5] = [(1, 1), (2, 1), (1, 2), (3, 1), (1, 3)];
+    let w = m + 1;
+    let mut cost = vec![f32::MAX; (n + 1) * w];
+    let mut from: Vec<(usize, usize)> = vec![(0, 0); (n + 1) * w];
+    let join = |j: usize, b: usize| heard[j..j + b].iter().map(|h| h.0.as_str()).collect::<String>();
+    cost[0] = 0.0;
+    let band = n.abs_diff(m) + 8;
+    for i in 0..=n {
+        for j in 0..=m {
+            let here = cost[i * w + j];
+            if here == f32::MAX || i.abs_diff(j) > band {
+                continue;
+            }
+            let mut offer = |a: usize, b: usize, c: f32| {
+                let k = (i + a) * w + j + b;
+                if here + c < cost[k] - 1e-6 {
+                    cost[k] = here + c;
+                    from[k] = (a, b);
+                }
+            };
+            if i < n {
+                offer(1, 0, SKIP_MEANT);
+            }
+            if j < m {
+                offer(0, 1, SKIP_HEARD);
+            }
+            for (a, b) in SHAPES {
+                if i + a <= n && j + b <= m {
+                    let c = compare(&meant[i..i + a].concat(), &join(j, b), lang).distance.min(1.0);
+                    // Joins must be good, or they swallow a wrong word.
+                    if a + b == 2 || c < 0.34 {
+                        offer(a, b, c * a.max(b) as f32 + 0.05 * (a + b - 2) as f32);
+                    }
+                }
+            }
+        }
+    }
+    let mut found = vec![Found::default(); n];
+    let (mut i, mut j) = (n, m);
+    while i > 0 || j > 0 {
+        let (a, b) = from[i * w + j];
+        if (a, b) == (0, 0) {
+            break;
+        }
+        (i, j) = (i - a, j - b);
+        if a > 0 && b > 0 {
+            let group_words = &meant[i..i + a];
+            let text = join(j, b);
+            let all = compare(&group_words.concat(), &text, lang);
+            let span = match (heard[j].1, heard[j + b - 1].1) {
+                (Some((s, _)), Some((_, e))) if e > s => Some((s, e)),
+                _ => None,
+            };
+            // Share the time and the differences of a joined word by its aksharas.
+            let sizes: Vec<usize> = group_words.iter().map(|w| group(w).len().max(1)).collect();
+            let total: usize = sizes.iter().sum();
+            let mut before = 0;
+            for (k, size) in sizes.iter().enumerate() {
+                let part = if a == 1 { all.clone() } else { share(&all, before as u32, *size as u32) };
+                // A pair with nothing in common only marks the place in the line.
+                found[i + k] = Found {
+                    listen: Some(Listen { text: text.clone(), with: part }),
+                    span: span.map(|(s, e)| {
+                        let at = |x: usize| s + (e - s) * x as f32 / total as f32;
+                        (at(before), at(before + size))
+                    }),
+                };
+                before += size;
+            }
+        }
+    }
+    // A word that was not written, but has room between its neighbours, is
+    // listened to there.
+    for i in 0..n {
+        if found[i].span.is_none() && found[i].listen.is_none() {
+            let left = found[..i].iter().rev().find_map(|f| f.span).map(|s| s.1);
+            let right = found[i + 1..].iter().find_map(|f| f.span).map(|s| s.0);
+            if let (Some(l), Some(r)) = (left, right) {
+                if r - l > 0.15 {
+                    found[i].span = Some((l, r));
+                }
+            }
+        }
+    }
+    found
+}
+
+fn share(all: &Comparison, first: u32, size: u32) -> Comparison {
+    let differences: Vec<_> = all
+        .differences
+        .iter()
+        .filter(|d| (first..first + size).contains(&d.at))
+        .map(|d| Difference { at: d.at - first, ..d.clone() })
+        .collect();
+    let cost = differences.iter().map(|d| d.cost).sum();
+    Comparison { differences, cost, distance: all.distance }
+}

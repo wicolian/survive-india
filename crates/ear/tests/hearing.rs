@@ -1,0 +1,89 @@
+//! The loop a caller runs: plan, listen, report. Written answers stand in
+//! for speech-to-text.
+
+use strict_ear::*;
+
+const LINE: &str = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+
+fn timed(text: &str) -> ProbeResult {
+    let words = text
+        .split_whitespace()
+        .enumerate()
+        .map(|(i, w)| HeardWord { text: w.into(), start: i as f32 * 0.5, end: i as f32 * 0.5 + 0.4 })
+        .collect();
+    ProbeResult { id: 0, text: text.into(), words }
+}
+
+/// Runs the whole loop. `cut` answers the listens to one word.
+fn hear(line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
+    let plan = plan(line, Lang::Kn);
+    let mut heard = vec![];
+    for _round in 0..4 {
+        let probes = next(&plan, &heard);
+        if probes.is_empty() {
+            return report(&plan, &heard);
+        }
+        for p in probes {
+            heard.push(match p.span {
+                None => ProbeResult { id: p.id, ..timed(whole) },
+                Some((start, end)) => {
+                    let word = ((start + end) / 2.0 / 0.5) as usize;
+                    ProbeResult { id: p.id, text: cut(word), words: vec![] }
+                }
+            });
+        }
+    }
+    panic!("the ear asked for more than 3 rounds");
+}
+
+fn nth(line: &str, i: usize) -> String {
+    line.split_whitespace().nth(i).unwrap_or_default().to_string()
+}
+
+#[test]
+fn a_line_said_right_is_all_ok() {
+    let r = hear(LINE, "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.", |i| nth(LINE, i));
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+    assert_eq!(r.score, 100);
+}
+
+#[test]
+fn a_slip_that_the_whole_line_hides_is_found_in_the_word() {
+    let r = hear(LINE, LINE, |i| if i == 1 { "ಹಲ್ಲಿ".into() } else { nth(LINE, i) });
+    let w = &r.words[1];
+    assert_eq!((w.verdict, w.heard.as_str()), (Verdict::Slip, "ಹಲ್ಲಿ"));
+    assert_eq!(w.slip, Some(Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true }));
+    assert_eq!(w.aksharas.iter().map(|a| a.ok).collect::<Vec<_>>(), [true, false]);
+    assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.verdict == Verdict::Ok));
+    assert!(r.score < 100);
+}
+
+#[test]
+fn a_rough_cut_is_never_a_slip() {
+    let r = hear(LINE, LINE, |i| if i == 1 { "ಮತ್ತೆ ಬಾ".into() } else { nth(LINE, i) });
+    assert_ne!(r.words[1].verdict, Verdict::Slip);
+    let silent = hear(LINE, LINE, |_| String::new());
+    assert!(silent.words.iter().all(|w| w.verdict != Verdict::Slip));
+}
+
+#[test]
+fn a_word_that_was_not_said_is_missing_and_the_others_keep_their_place() {
+    let r = hear(LINE, "ನಮ್ಮ ಹಳ್ಳಿ ದೂರ ಇದೆ", |i| nth("ನಮ್ಮ ಹಳ್ಳಿ ದೂರ ಇದೆ", i));
+    let verdicts: Vec<_> = r.words.iter().map(|w| w.verdict).collect();
+    assert_eq!(verdicts, [Verdict::Ok, Verdict::Ok, Verdict::Missing, Verdict::Ok, Verdict::Ok]);
+}
+
+#[test]
+fn words_that_speech_to_text_joins_are_still_two_words() {
+    let line = "ಮೆಜೆಸ್ಟಿಕ್ ಗೆ ಎಷ್ಟು";
+    let r = hear(line, "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಎಷ್ಟು", |_| String::new());
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+    assert!(r.words[0].end <= r.words[1].start + 0.01 && r.words[1].end <= r.words[2].start);
+}
+
+#[test]
+fn an_english_word_written_in_latin_letters_is_ok() {
+    let line = "ಮೆಜೆಸ್ಟಿಕ್ ಎಷ್ಟು";
+    let r = hear(line, "Majestic ಎಷ್ಟು", |i| if i == 0 { "Majestic".into() } else { "ಎಷ್ಟು".into() });
+    assert_eq!(r.words[0].verdict, Verdict::Ok);
+}

@@ -1,0 +1,308 @@
+//! Puts two words side by side, sound by sound, and names what differs.
+
+use crate::script::{read, Class};
+use crate::sound::*;
+use crate::{Lang, SlipKind};
+
+/// One sound that differs.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Difference {
+    pub kind: SlipKind,
+    /// Index of the akshara of the meant word.
+    pub at: u32,
+    /// How far apart the two sounds are. 0.3 is one feature, 1 is another sound.
+    pub cost: f32,
+}
+
+/// How a heard word compares with the meant word.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Comparison {
+    /// What differs, in the order it is said. Empty when the two sound the same.
+    pub differences: Vec<Difference>,
+    /// The sum of all costs, with the free variants that `differences` leaves out.
+    pub cost: f32,
+    /// The cost for each sound of the longer word: 0 is the same, near 1 is
+    /// another word.
+    pub distance: f32,
+}
+
+impl Comparison {
+    /// The two words sound the same, whatever the spelling.
+    pub fn same(&self) -> bool {
+        self.differences.is_empty() && self.distance < 0.34
+    }
+
+    /// The heard word is a near word: one or two sounds are off by a feature or two.
+    pub fn near(&self) -> bool {
+        (1..=2).contains(&self.differences.len()) && self.cost <= 1.25 && self.distance <= 0.34
+    }
+
+    /// The kind that explains most of the difference, and every akshara it touches.
+    pub fn slip(&self) -> Option<(SlipKind, Vec<u32>)> {
+        let main = self.differences.iter().fold(None::<&Difference>, |best, d| match best {
+            Some(b) if b.cost >= d.cost => Some(b),
+            _ => Some(d),
+        })?;
+        let mut at: Vec<u32> = self.differences.iter().map(|d| d.at).collect();
+        at.dedup();
+        Some((main.kind, at))
+    }
+
+    fn unrelated() -> Self {
+        Comparison { differences: vec![Difference { kind: SlipKind::Other, at: 0, cost: 1.0 }], cost: 9.0, distance: 1.0 }
+    }
+}
+
+/// Compares the meant word with the heard word by sound.
+///
+/// Spelling variants of one sound do not count. When one of the two is written
+/// in Latin letters ("Majestic"), only the rough shape can be compared: the
+/// answer is then "the same" or "another word", never a near word.
+pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
+    let same = Comparison { differences: vec![], cost: 0.0, distance: 0.0 };
+    let (a, b) = (phones(meant, lang), phones(heard, lang));
+    if has_foreign(meant) || has_foreign(heard) || a.is_empty() || b.is_empty() {
+        let (x, y) = (shape(meant, lang), shape(heard, lang));
+        return if !x.is_empty() && close_shapes(&x, &y) { same } else { Comparison::unrelated() };
+    }
+    align(&a, &b, lang)
+}
+
+fn has_foreign(s: &str) -> bool {
+    s.chars().any(|c| matches!(read(c).class, Class::Foreign | Class::Digit))
+}
+
+/// Longest word that is compared sound by sound. A real word is far below it.
+const MAX_PHONES: usize = 200;
+
+fn align(a: &[Phone], b: &[Phone], lang: Lang) -> Comparison {
+    let (a, b) = (&a[..a.len().min(MAX_PHONES)], &b[..b.len().min(MAX_PHONES)]);
+    let (n, m) = (a.len(), b.len());
+    let w = m + 1;
+    let mut cost = vec![0f32; (n + 1) * w];
+    for i in 1..=n {
+        cost[i * w] = cost[(i - 1) * w] + gap(a, i - 1, lang).0;
+    }
+    for j in 1..=m {
+        cost[j] = cost[j - 1] + gap(b, j - 1, lang).0;
+    }
+    for i in 1..=n {
+        for j in 1..=m {
+            let swap = cost[(i - 1) * w + j - 1] + swap(a, i - 1, b, j - 1, lang).0;
+            let drop = cost[(i - 1) * w + j] + gap(a, i - 1, lang).0;
+            let add = cost[i * w + j - 1] + gap(b, j - 1, lang).0;
+            cost[i * w + j] = swap.min(drop).min(add);
+        }
+    }
+    // Walk back and collect what differs.
+    let (mut i, mut j) = (n, m);
+    let mut differences = vec![];
+    let close = |x: f32, y: f32| (x - y).abs() < 1e-3;
+    while i > 0 || j > 0 {
+        let here = cost[i * w + j];
+        let (step, kind, at);
+        if i > 0 && j > 0 && close(here, cost[(i - 1) * w + j - 1] + swap(a, i - 1, b, j - 1, lang).0) {
+            (step, kind) = swap(a, i - 1, b, j - 1, lang);
+            at = a[i - 1].at;
+            (i, j) = (i - 1, j - 1);
+        } else if i > 0 && close(here, cost[(i - 1) * w + j] + gap(a, i - 1, lang).0) {
+            (step, kind) = gap(a, i - 1, lang);
+            at = a[i - 1].at;
+            i -= 1;
+        } else {
+            (step, kind) = gap(b, j - 1, lang);
+            at = a[i.saturating_sub(1).min(n - 1)].at;
+            j -= 1;
+        }
+        if let Some(kind) = kind {
+            differences.push(Difference { kind, at, cost: step });
+        }
+    }
+    differences.reverse();
+    let total = cost[n * w + m];
+    Comparison { differences, cost: total, distance: total / n.max(m) as f32 }
+}
+
+type Cost = (f32, Option<SlipKind>);
+
+/// The cost of one sound in the place of another. `None` as the kind: the two
+/// are free variants in this language, and nobody made a slip.
+fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
+    use {Manner::*, Place::*};
+    let (x, y) = (a[i].sound, b[j].sound);
+    if x == y {
+        return (0.0, None);
+    }
+    match (x, y) {
+        (
+            Sound::C { place: p, manner: m, voiced: v, puff: h, long: l },
+            Sound::C { place: q, manner: k, voiced: w, puff: g, long: o },
+        ) => {
+            let mut cost = 0.0;
+            let mut kind = None;
+            let mut add = |c: f32, k: SlipKind| {
+                // The largest feature gives the slip its name.
+                if kind.is_none_or(|(old, _)| c > old) {
+                    kind = Some((c, k));
+                }
+                cost += c;
+            };
+            if m != k {
+                match (m, k) {
+                    (Curl, Lateral) | (Lateral, Curl) => add(0.35, SlipKind::Retroflex),
+                    // A flapped D against D: the spelling is loose, the slip is not real.
+                    (Tap, Stop) | (Stop, Tap) if p == Retroflex && q == Retroflex && v && w => {}
+                    (Tap, Tap) | (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Double),
+                    // ph and f trade places in every Indian language.
+                    (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
+                    (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),
+                    (Nasal, _) | (_, Nasal) => add(0.9, SlipKind::Nasal),
+                    _ => add(1.0, SlipKind::Other),
+                }
+            } else if p != q {
+                let curled = (p == Retroflex) != (q == Retroflex);
+                let front = matches!((p, q), (Dental, _) | (_, Dental));
+                match m {
+                    Sibilant => add(0.3, SlipKind::Sibilant),
+                    Nasal if curled && front => add(0.35, SlipKind::Retroflex),
+                    // Which nasal stands before a stop follows from the stop.
+                    Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
+                    Nasal => add(0.45, SlipKind::Nasal),
+                    Stop | Lateral | Tap if curled && front => add(0.35, SlipKind::Retroflex),
+                    _ => add(1.0, SlipKind::Other),
+                }
+            }
+            if v != w && m == k {
+                add(0.4, SlipKind::Voicing);
+            }
+            if h != g && m == k {
+                add(0.3, SlipKind::Aspiration);
+            }
+            if l != o {
+                add(0.35, SlipKind::Double);
+            }
+            (cost, kind.map(|(_, k)| k))
+        }
+        (
+            Sound::V { q, long, nasal, .. },
+            Sound::V { q: r, long: long_b, nasal: nasal_b, .. },
+        ) => {
+            use Quality::*;
+            let mut cost = 0.0;
+            let mut kind = None;
+            if q != r {
+                let (c, k) = match (q, r) {
+                    // The inherent vowel of Bengali is written with and without its sign.
+                    (Round, O) | (O, Round) if lang == Lang::Bn => (0.1, None),
+                    // Odia and Bengali: the inherent vowel against a is the first
+                    // contrast that an outsider loses.
+                    (Round, A) | (A, Round) => (0.35, Some(SlipKind::Vowel)),
+                    (I, E) | (E, I) | (U, O) | (O, U) => (0.5, Some(SlipKind::Vowel)),
+                    (E, Ai) | (Ai, E) | (O, Au) | (Au, O) | (A, Ai) | (Ai, A) | (A, Au) | (Au, A) => (0.45, Some(SlipKind::Vowel)),
+                    _ => (0.7, Some(SlipKind::Vowel)),
+                };
+                cost += c;
+                kind = k;
+            } else if long != long_b {
+                // The last vowel of a word is often said short.
+                let last = i + 1 == a.len() && j + 1 == b.len();
+                if last && matches!(q, I | U) && !is_dravidian(lang) {
+                    cost += 0.1;
+                } else {
+                    cost += 0.35;
+                    kind = Some(SlipKind::Length);
+                }
+            }
+            if nasal != nasal_b {
+                cost += 0.3;
+                kind = kind.or(Some(SlipKind::Nasal));
+            }
+            (cost, kind)
+        }
+        _ => (2.5, Some(SlipKind::Other)),
+    }
+}
+
+fn stop_follows(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+}
+
+/// The cost of a sound that only one of the two words has.
+fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
+    let last = i + 1 == ps.len();
+    match ps[i].sound {
+        // North Indian spelling keeps vowels that nobody says.
+        Sound::V { inherent: true, .. } if !is_dravidian(lang) && lang != Lang::Od => (0.1, None),
+        // "bas" and "bassu", "maarkeT" and "maarkeTTu".
+        Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
+        Sound::V { .. } => (0.7, Some(SlipKind::Vowel)),
+        // A glide between two vowels, or before the first one, comes by itself.
+        Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),
+        Sound::C { manner: Manner::Nasal, .. } => (0.5, Some(SlipKind::Nasal)),
+        Sound::C { place: Place::Glottal, .. } => (0.6, Some(SlipKind::Aspiration)),
+        _ => (1.0, Some(SlipKind::Other)),
+    }
+}
+
+fn vowel_at(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i).map(|p| p.sound), Some(Sound::V { .. }))
+}
+
+// Rough shapes, for words that one side writes in Latin letters.
+
+/// One letter for each family of consonants. Vowels are left out.
+pub(crate) fn shape(word: &str, lang: Lang) -> Vec<u8> {
+    let mut out: Vec<u8> = vec![];
+    if has_foreign(word) {
+        let low: Vec<char> = word.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();
+        for (i, c) in low.iter().enumerate() {
+            let next = low.get(i + 1);
+            let soft = matches!(next, Some('e' | 'i' | 'y'));
+            let class = match c {
+                'c' if next == Some(&'h') || soft => b's',
+                'k' | 'c' | 'q' | 'x' => b'k',
+                'g' if soft => b's',
+                'g' => b'k',
+                's' | 'z' | 'j' => b's',
+                't' | 'd' => b't',
+                'p' | 'b' | 'f' | 'v' | 'w' => b'p',
+                'm' | 'n' => b'n',
+                'l' => b'l',
+                'r' => b'r',
+                d if d.is_ascii_digit() => *d as u8,
+                _ => continue,
+            };
+            out.push(class);
+        }
+    } else {
+        for p in phones(word, lang) {
+            let Sound::C { place, manner, .. } = p.sound else { continue };
+            out.push(match (manner, place) {
+                (Manner::Sibilant, _) | (Manner::Stop, Place::Palatal) => b's',
+                (Manner::Stop, Place::Velar) => b'k',
+                (Manner::Stop, Place::Retroflex | Place::Dental) => b't',
+                (Manner::Stop | Manner::Fricative | Manner::Glide, Place::Labial) => b'p',
+                (Manner::Nasal, _) => b'n',
+                (Manner::Lateral | Manner::Curl, _) => b'l',
+                (Manner::Tap | Manner::Trill, _) => b'r',
+                _ => continue,
+            });
+        }
+    }
+    out.dedup();
+    out
+}
+
+fn close_shapes(x: &[u8], y: &[u8]) -> bool {
+    let (x, y) = (&x[..x.len().min(MAX_PHONES)], &y[..y.len().min(MAX_PHONES)]);
+    let mut row: Vec<usize> = (0..=y.len()).collect();
+    for (i, a) in x.iter().enumerate() {
+        let mut diag = row[0];
+        row[0] = i + 1;
+        for (j, b) in y.iter().enumerate() {
+            let next = (diag + (a != b) as usize).min(row[j] + 1).min(row[j + 1] + 1);
+            diag = std::mem::replace(&mut row[j + 1], next);
+        }
+    }
+    row[y.len()] * 4 <= x.len().max(y.len())
+}

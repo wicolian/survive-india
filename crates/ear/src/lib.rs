@@ -8,7 +8,9 @@
 //! The crate does no network calls. The caller runs each [`Probe`] against
 //! speech-to-text and gives the text back.
 //!
-//! ```text
+//! ```
+//! use strict_ear::*;
+//! # fn run(p: Probe) -> ProbeResult { ProbeResult { id: p.id, text: "".into(), words: vec![] } }
 //! let plan = plan("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", Lang::Kn);
 //! let mut heard = vec![];
 //! loop {
@@ -18,6 +20,41 @@
 //! }
 //! let report = report(&plan, &heard);
 //! ```
+//!
+//! # The Roman scheme
+//!
+//! [`roman`] writes all languages with one scheme. It aims at a learner who
+//! reads English, not at a scholar.
+//!
+//! | Rule | Example |
+//! |---|---|
+//! | A capital letter: curl the tongue back | `haLLi` village, `halli` lizard; `T D N L Sh` |
+//! | A doubled vowel is long | `haalu` milk, `hallu` tooth; `aa ii uu ee oo` |
+//! | A doubled consonant is held longer | `illi` here, `ili` rat |
+//! | `h` after a consonant is a puff of air | `kha gha tha dha bha` |
+//! | `t d` touch the teeth, softer than in English | `tumbaa` |
+//! | `n` after a vowel in Hindi, Punjabi, Marathi and Gujarati can be a nasal vowel | `main` |
+//! | `zh` is the Tamil and Malayalam curled r | `tamizh` |
+//! | `rr` is the hard r of Malayalam | `marram` tree |
+//! | `R` is the flapped D of Hindi, Punjabi, Bengali and Odia | `laRkaa` |
+//!
+//! Vowel length is written only where the language uses it: Hindi `e` and `o`
+//! have no short partner and get one letter, and so do i and u in Marathi,
+//! Gujarati, Bengali and Odia. Vowels that are written but not said are left
+//! out (Hindi `kamal`, not `kamala`). Tamil letters are written as they sound
+//! in their place (`k` or `g`, `t` or `d`). The spelling follows rules, not a
+//! dictionary, so some words come out a little different from how people say them.
 
 mod api;
+mod compare;
+mod listen;
+mod rivals;
+mod roman;
+mod script;
+mod sound;
+
 pub use api::*;
+pub use compare::{compare, Comparison, Difference};
+pub use listen::{next, plan, report};
+pub use rivals::rivals;
+pub use roman::{aksharas, roman};
