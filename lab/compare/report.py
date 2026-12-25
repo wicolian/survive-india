@@ -148,7 +148,7 @@ def main():
             if right or slips:
                 sets[name][l] = count(right, slips, code)
                 if name == "learners":
-                    for a in {r["accent"] for r in right}:
+                    for a in sorted({r["accent"] for r in right}):
                         accents[a].append(count([r for r in right if r["accent"] == a], [r for r in slips if r["accent"] == a], code))
     total = {k: add(v.values()) for k, v in sets.items() if v}
     use = eleven.used()
