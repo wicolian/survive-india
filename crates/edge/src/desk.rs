@@ -8,7 +8,7 @@ use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Tra
 use serde::Deserialize;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
-use strict_ear::{next, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
+use strict_ear::{next_careful, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
 
 pub const RATE: u32 = 16_000;
 /// One line in the game.
@@ -212,7 +212,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     /// The whole line first. The caller can work with its text while [`Desk::closer`] goes on.
     pub async fn first(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<(strict_ear::Plan, Vec<ProbeResult>), Failure> {
         let plan = plan(meant, lang);
-        let probes = next(&plan, &[]);
+        let probes = next_careful(&plan, &[]);
         if probes.is_empty() {
             return Err(Failure::with(Fail::Input, "the text has no words"));
         }
@@ -234,7 +234,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         // The ear stops by itself after 3 rounds. The limit here is only a belt for the braces.
         for _ in 0..4 {
             // A word that lost a listen stays "not sure", so more listens to it would only make the crowd worse.
-            let (given_up, probes): (Vec<Probe>, Vec<Probe>) = next(plan, &heard).into_iter().partition(|p| touches(&lost, p.span));
+            let (given_up, probes): (Vec<Probe>, Vec<Probe>) = next_careful(plan, &heard).into_iter().partition(|p| touches(&lost, p.span));
             let nothing = |p: &Probe| ProbeResult { id: p.id, text: String::new(), words: vec![] };
             // The ear must know that it asked, or it asks again.
             heard.extend(given_up.iter().map(nothing));

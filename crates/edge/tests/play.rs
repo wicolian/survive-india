@@ -297,10 +297,10 @@ async fn a_listen_gets_a_second_try_and_a_word_that_still_lost_one_is_never_righ
     let p = Player::new(mock());
     let desk = Desk::new(&p.sarvam, &p.library);
     let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
-    // The line, then three listens to two words each. All three fail, two come back at the second try, and the one for the
-    // last two words does not. The listen before it holds the fourth word too.
+    // The line, then three listens to two words each, and one to the village alone. All of them fail, and come back at the
+    // second try, but not the one for the last two words. The listen before it holds the fourth word too.
     let (fine, bad) = (|| Fault::Slow(10), || Fault::Status(400));
-    for fault in [fine(), bad(), bad(), bad(), fine(), fine(), bad()] {
+    for fault in [fine(), bad(), bad(), bad(), bad(), fine(), fine(), bad(), fine()] {
         p.sarvam.net.fault(STT, fault);
     }
     let report = desk.hear(&speech(text), text, strict_ear::Lang::Kn).await.unwrap().report;

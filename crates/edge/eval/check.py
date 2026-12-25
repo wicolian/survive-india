@@ -95,6 +95,12 @@ def main():
     check("the plain text next to it", r.get("plain") and all(w.get("plainRoman") for w in slip), (r.get("plain"), [w.get("plainRoman") for w in slip]))
     check("the ear, a lizard for a village", s == 200 and len(slip) == 1 and slip[0]["meant"] == "ಹಳ್ಳಿ",
           [(w["meantRoman"], w["heardRoman"], w["slip"].get("heardMeaning"), w["slip"]["tip"]) for w in slip] + [f"{ms} ms"])
+    # Bulbul says a line a little differently each time, so a fresh clip passes or fails by luck. In this one, a listen of two
+    # words writes the village, and only the word alone gives the lizard.
+    s, r, ms = ear(LINE, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lizard-chaitra.wav"), "rb").read())
+    slip = [w for w in r.get("words", []) if w["verdict"] == "slip"]
+    check("the ear, a lizard that a pair listen repairs", s == 200 and [w["meant"] for w in slip] == ["ಹಳ್ಳಿ"],
+          [(w["meantRoman"], w["heardRoman"]) for w in slip] + [f"{r.get('sarvam', {}).get('used', [{}])[0].get('calls')} calls, {ms} ms"])
     s, r, ms = ear(PASSAGE, say(PASSAGE))
     marks = [w["verdict"] for w in r.get("words", [])]
     check("the ear, a passage", s == 200 and len(marks) == len(PASSAGE.split()) and marks.count("ok") > len(marks) * 0.7,
