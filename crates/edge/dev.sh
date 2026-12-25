@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the Worker on this machine: crates/edge/dev.sh mock|real [port]
+# Runs the Worker on this machine: crates/edge/dev.sh mock|real [port] [more options for wrangler dev]
 #   mock  a stand-in for Sarvam on port+1. No key and no cost.
 #   real  the real Sarvam, with SARVAM_API_KEY from .dev.vars. It costs money.
 set -euo pipefail
@@ -18,4 +18,4 @@ elif ! grep -q '^SARVAM_API_KEY=' .dev.vars 2>/dev/null; then
   echo "Put SARVAM_API_KEY=... in .dev.vars first" >&2
   exit 1
 fi
-npx --yes wrangler@4.177.0 dev --port "$port" --inspector-port $((port + 2)) --persist-to ".wrangler/$mode" "${vars[@]}"
+npx --yes wrangler@4.177.0 dev --port "$port" --inspector-port $((port + 2)) --persist-to ".wrangler/$mode" "${vars[@]}" "${@:3}"

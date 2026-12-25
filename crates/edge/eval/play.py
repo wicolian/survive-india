@@ -1,0 +1,197 @@
+"""Plays whole scenes against a running edge and counts what it did.
+
+    python3 crates/edge/eval/play.py --plays 20                     # an edge on 127.0.0.1:8820
+    python3 crates/edge/eval/play.py --voices http://127.0.0.1:8821 # the mock makes the player's voice
+
+The player is a Bulbul voice. In half of the plays it says one near word in place of the right one (a trap of the
+scene). So we know what was said, and we can count the two mistakes that matter: a clean word that was called a slip,
+and a slip that nobody heard. Voices are kept on disk, so a second run pays only for what the edge does.
+
+Only the standard library. SARVAM_API_KEY is needed for the player's voice, not for the edge.
+"""
+import argparse, concurrent.futures, hashlib, json, os, statistics, sys, time, unicodedata, urllib.error, urllib.request, uuid
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
+CACHE = os.path.join(ROOT, ".wrangler", "player-voices")
+SPEAKERS = {"kn-IN": ["chaitra_kn_conversation", "darshan_kn_customer", "chetan_kn_conversation"]}
+TTS_RUPEES = 2.0 / 1000
+
+
+def bare(word):
+    """The word without punctuation and joiners."""
+    return "".join(c for c in word if unicodedata.category(c)[0] in "LMN")
+
+
+class Voices:
+    def __init__(self, base):
+        self.base, self.rupees = base, 0.0
+        os.makedirs(CACHE, exist_ok=True)
+
+    def say(self, text, lang, speaker, pace):
+        ask = dict(text=text, language_code=lang, model="bulbul:v4-flash", speaker=speaker, pace=pace,
+                   output_audio_codec="wav", speech_sample_rate=16000)
+        name = hashlib.sha256((self.base + json.dumps(ask, sort_keys=True)).encode()).hexdigest()[:24]
+        path = os.path.join(CACHE, name + ".wav")
+        if not os.path.exists(path):
+            req = urllib.request.Request(self.base + "/text-to-speech/stream", json.dumps(ask).encode(), {
+                "content-type": "application/json", "api-subscription-key": os.environ.get("SARVAM_API_KEY", "mock")})
+            data = urllib.request.urlopen(req, timeout=30).read()
+            with open(path, "wb") as f:
+                f.write(whole(data))
+            self.rupees += len(text) * TTS_RUPEES * self.base.startswith("https")
+        with open(path, "rb") as f:
+            return f.read()
+
+
+def whole(data):
+    """A streamed WAV has a wrong length in its header. This one is right."""
+    at = data.find(b"data")
+    pcm = data[at + 8:]
+    pcm = pcm[: len(pcm) // 2 * 2]
+    size = len(pcm).to_bytes(4, "little")
+    return data[:4] + (at + len(pcm)).to_bytes(4, "little") + data[8:at + 4] + size + pcm
+
+
+def call(url, fields=None, files=None, body=None):
+    """Gives (status, bytes, ms to the first byte, ms to the last)."""
+    headers = {}
+    if body is not None:
+        data, headers = json.dumps(body).encode(), {"content-type": "application/json"}
+    elif fields is not None:
+        b = uuid.uuid4().hex
+        data = b"".join(f'--{b}\r\ncontent-disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
+        for k, v in (files or {}).items():
+            data += f'--{b}\r\ncontent-disposition: form-data; name="{k}"; filename="a.wav"\r\ncontent-type: audio/wav\r\n\r\n'.encode() + v + b"\r\n"
+        data += f"--{b}--\r\n".encode()
+        headers = {"content-type": f"multipart/form-data; boundary={b}"}
+    else:
+        data = None
+    start = time.monotonic()
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=40)
+    except urllib.error.HTTPError as e:
+        r = e
+    first = r.read(1)
+    t1 = time.monotonic()
+    rest = r.read()
+    return r.status, first + rest, (t1 - start) * 1000, (time.monotonic() - start) * 1000
+
+
+class Play:
+    def __init__(self, edge, voices, scene, number, log):
+        self.edge, self.voices, self.scene, self.n, self.log = edge, voices, scene, number, log
+        names = SPEAKERS.get(scene["lang"]) or [scene["npc"]["voice"]["speaker"]]
+        self.speaker = names[number % len(names)]
+        self.pace = [1.0, 0.85, 0.75][number // len(names) % 3]
+        self.trap = scene["traps"][number // 2 % len(scene["traps"])] if number % 2 and scene["traps"] else None
+        self.turns, self.blamed, self.caught, self.slips, self.shown, self.unsure, self.words = [], [], 0, 0, 0, 0, 0
+
+    def swap(self, text):
+        """The line with the near word of this play's trap, when the line holds it."""
+        if not self.trap:
+            return text, None
+        out = []
+        done = None
+        for w in text.split(" "):
+            if not done and bare(w) == bare(self.trap["meant"]):
+                w, done = w.replace(self.trap["meant"], self.trap["heard"]), bare(w)
+            out.append(w)
+        return " ".join(out), done
+
+    def choose(self, out):
+        stage = out["money"]["asked"]
+        lines = out["say"]
+        if self.trap:
+            for l in lines:
+                if self.swap(l["text"])[1]:
+                    return l
+        if stage:
+            good = stage <= out["money"]["fair"] + 30 or out["turn"] > 8
+            want = "yes" if good else "offer"
+            return next((l for l in lines if l["id"].startswith(want)), lines[0])
+        return lines[out["turn"] % len(lines)]
+
+    def run(self):
+        s, body, _, ms = call(self.edge + "/api/start", body={"city": self.scene["city"], "scene": self.scene["id"], "ui": "en-IN"})
+        if s != 200:
+            return {"error": body.decode()[:300], "n": self.n}
+        out = json.loads(body)
+        while out["stage"] == "talk" and out["turn"] < 14:
+            line = self.choose(out)
+            text, slipped = self.swap(line["text"])
+            wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
+            s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
+            if s != 200:
+                return {"error": f"turn {out['turn']}: {s} {body.decode()[:300]}", "n": self.n}
+            out = json.loads(body)
+            s, sound, first_ms, _ = call(self.edge + out["npc"]["audio"])
+            ear = out.get("ear")
+            self.turns.append({"turn": turn_ms, "voice": first_ms, "all": turn_ms + first_ms, "ear": ear["ms"] if ear else None, "sound": s, "bytes": len(sound)})
+            self.judge(text, slipped, ear, out)
+            self.log(f"  play {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
+                     f" ear {[(w['meant'], w['heard'], w['verdict']) for w in ear['words'] if w['verdict'] != 'ok'] if ear else None}"
+                     f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms")
+        return {"n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
+                "blamed": self.blamed, "slips": self.slips, "caught": self.caught, "shown": self.shown, "unsure": self.unsure, "words": self.words,
+                "voice": self.speaker, "pace": self.pace}
+
+    def judge(self, text, slipped, ear, out):
+        self.slips += bool(slipped)
+        self.shown += bool(slipped and out.get("misheard"))
+        for w in ear["words"] if ear else []:
+            planted = bool(slipped) and bare(w["meant"]) == slipped
+            self.words += not planted
+            if w["verdict"] == "slip" and planted:
+                self.caught += 1
+            elif w["verdict"] == "slip":
+                self.blamed.append([w["meant"], w["heard"], text])
+            elif w["verdict"] == "unsure" and not planted:
+                self.unsure += 1
+
+
+def pct(values, p):
+    values = sorted(values)
+    return round(values[min(len(values) - 1, int(p * len(values)))]) if values else None
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--edge", default="http://127.0.0.1:8820")
+    a.add_argument("--voices", default="https://api.sarvam.ai")
+    a.add_argument("--scene", default="bengaluru-auto")
+    a.add_argument("--plays", type=int, default=20)
+    a.add_argument("--from", dest="first", type=int, default=0)
+    a.add_argument("--at-once", type=int, default=1)
+    a.add_argument("--out")
+    a.add_argument("-v", action="store_true")
+    a = a.parse_args()
+    scene = json.load(open(os.path.join(ROOT, "content/scenes", a.scene + ".json"), encoding="utf8"))
+    voices = Voices(a.voices)
+    log = print if a.v else lambda _: None
+    plays = [Play(a.edge, voices, scene, n, log) for n in range(a.first, a.first + a.plays)]
+    with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
+        done = list(pool.map(Play.run, plays))
+    good = [d for d in done if "error" not in d]
+    turns = [t for d in good for t in d["turns"]]
+    add = lambda k: sum(d[k] for d in good)
+    report = {
+        "scene": a.scene, "plays": len(done), "errors": [d for d in done if "error" in d],
+        "won": sum(d["stage"] == "won" for d in good), "lost": sum(d["stage"] == "lost" for d in good),
+        "paid": [d["paid"] for d in good if d["paid"]],
+        "clean words": add("words"), "blamed by mistake": len(sum((d["blamed"] for d in good), [])), "not sure": add("unsure"),
+        "blamed": sum((d["blamed"] for d in good), []),
+        "planted slips": add("slips"), "slips heard": add("caught"), "shown in the street": add("shown"),
+        "turns": len(turns), "silent answers": sum(t["sound"] != 200 or t["bytes"] < 100 for t in turns),
+        "ms, turn answer": {"median": pct([t["turn"] for t in turns], 0.5), "p90": pct([t["turn"] for t in turns], 0.9)},
+        "ms, voice first byte after that": {"median": pct([t["voice"] for t in turns], 0.5), "p90": pct([t["voice"] for t in turns], 0.9)},
+        "ms, end of speech to first sound": {"median": pct([t["all"] for t in turns], 0.5), "p90": pct([t["all"] for t in turns], 0.9)},
+        "rupees for the player's voice": round(voices.rupees, 2),
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+    if a.out:
+        json.dump({"report": report, "plays": done}, open(a.out, "w"), ensure_ascii=False, indent=1)
+    return 1 if report["errors"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

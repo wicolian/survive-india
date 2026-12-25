@@ -1,0 +1,108 @@
+"""One pass over every route of a running edge, good requests and bad ones. Use it after a deploy.
+
+    python3 crates/edge/eval/check.py --edge https://survive-india-next.example.workers.dev
+    python3 crates/edge/eval/check.py --voices http://127.0.0.1:8821      # local, with the mock
+
+Against the real Sarvam one pass costs about 1 rupee.
+"""
+import argparse, json, sys, wave, io, urllib.request
+from play import Voices, call
+
+LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
+SLIP = LINE.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")
+PASSAGE = " ".join([LINE, "ಮನೆ ಹತ್ತಿರ ಒಂದು ದೊಡ್ಡ ಮರ ಇದೆ", "ಬೆಳಗ್ಗೆ ಅಮ್ಮ ಕಾಫಿ ಮಾಡ್ತಾರೆ", "ನಾನು ಬಸ್ ಹತ್ತಿ ಕೆಲಸಕ್ಕೆ ಹೋಗ್ತೀನಿ",
+                    "ಸಂಜೆ ಮಳೆ ಬಂದ್ರೆ ಆಟೋ ಸಿಗಲ್ಲ", "ಆಮೇಲೆ ಮನೆಗೆ ಬಂದು ಊಟ ಮಾಡ್ತೀನಿ"])
+bad = 0
+
+
+def check(name, ok, seen=""):
+    global bad
+    bad += not ok
+    print(("ok   " if ok else "FAIL ") + name + (f"   {seen}" if seen != "" else ""))
+
+
+def wav(samples, rate=16000):
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate)
+        w.writeframes(samples)
+    return b.getvalue()
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--edge", default="http://127.0.0.1:8820")
+    a.add_argument("--voices", default="https://api.sarvam.ai")
+    a = a.parse_args()
+    mock = a.voices.startswith("http://127.")
+    say = lambda text, pace=1.0: Voices(a.voices).say(text, "kn-IN", "chaitra_kn_conversation", pace)
+
+    def post(path, fields, files=None):
+        s, body, _, ms = call(a.edge + path, fields, files or {})
+        return s, json.loads(body) if body[:1] in b"{[" else body, round(ms)
+
+    def refused(name, status, kind, answer):
+        s, body, _ = answer
+        check(name, s == status and body.get("error") == kind and body.get("message"), f"{s} {body}" if s != status else "")
+
+    s, body, _, _ = call(a.edge + "/api/scenes?ui=en-IN")
+    scenes = json.loads(body)
+    check("the scenes", s == 200 and scenes, [x["id"] for x in scenes])
+
+    ear = lambda text, audio, **f: post("/v1/ear", {"text": text, "lang": "kn-IN", "ui": "en-IN", **f}, {"audio": audio})
+    s, r, ms = ear(LINE, say(LINE))
+    check("the ear, a clean line", s == 200 and not [w for w in r["words"] if w["verdict"] == "slip"], f"score {r.get('score')}, {ms} ms")
+    s, r, ms = ear(LINE, say(SLIP))
+    slip = [w for w in r["words"] if w["verdict"] == "slip"]
+    check("the ear, a lizard for a village", s == 200 and len(slip) == 1 and slip[0]["meant"] == "ಹಳ್ಳಿ",
+          [(w["meantRoman"], w["heardRoman"], w["slip"].get("heardMeaning"), w["slip"]["tip"]) for w in slip] + [f"{ms} ms"])
+    s, r, ms = ear(PASSAGE, say(PASSAGE))
+    marks = [w["verdict"] for w in r.get("words", [])]
+    check("the ear, a passage", s == 200 and len(marks) == len(PASSAGE.split()) and marks.count("ok") > len(marks) * 0.7,
+          f"{len(marks)} words, {marks.count('ok')} ok, {marks.count('slip')} slips, {marks.count('unsure')} not sure, {marks.count('missing')} missing, {ms} ms")
+
+    silent, long = wav(bytes(32000)), wav(b"\x10\x20" * 16000 * 13)
+    refused("61 words", 400, "input", ear("ಮನೆ " * 61, silent))
+    refused("no text", 400, "input", ear("", silent))
+    refused("a wrong language", 400, "input", ear(LINE, silent, lang="xx-XX"))
+    refused("silence", 400, "audio", ear(LINE, silent))
+    refused("not a sound", 400, "audio", ear(LINE, b"hello" * 100))
+    refused("another sample rate", 400, "audio", ear(LINE, wav(b"\x10\x20" * 44100, 44100)))
+    refused("a file that is too large", 400, "audio", ear(LINE, wav(b"\x10\x20" * 800000)))
+    r = urllib.request.urlopen(urllib.request.Request(a.edge + "/v1/ear", method="OPTIONS", headers={"origin": "https://example.com"}))
+    check("other sites may call it", r.status == 204 and r.headers["access-control-allow-origin"] == "*")
+
+    refused("a session that does not exist", 410, "gone", post("/api/turn", {"session": "0" * 32}, {"audio": say(LINE)}))
+    s, body, _, _ = call(a.edge + "/api/start", body={"city": "atlantis"})
+    check("a city that does not exist", s == 400)
+    s, body, _, _ = call(a.edge + "/api/start", body={"city": scenes[0]["city"], "ui": "en-IN"})
+    out = json.loads(body)
+    check("a start", s == 200 and out["say"], out["npc"]["text"])
+    line, id = out["say"][-1], out["session"]
+    refused("a clip that is too long", 400, "audio", post("/api/turn", {"session": id}, {"audio": long}))
+    refused("a line that was not offered", 400, "input", post("/api/turn", {"session": id, "line": "yes-1"}, {"audio": say(line["text"])}))
+    s, first, ms = post("/api/turn", {"session": id, "line": line["id"]}, {"audio": say(line["text"])})
+    check("a turn", s == 200 and first["ear"], f"{ms} ms")
+    word = first["ear"]["words"][0]["meant"]
+    s, r, ms = post("/api/drill", {"session": id, "word": word}, {"audio": say(word, 0.85)})
+    check("a drill", s == 200 and r["meant"] == word, f"{r.get('meantRoman')}: {r.get('verdict')}, {ms} ms")
+    refused("a drill of another word", 400, "input", post("/api/drill", {"session": id, "word": "ಆನೆ"}, {"audio": say(word, 0.85)}))
+    for kind in ["audio", "slow"]:
+        s, sound, ms, _ = call(a.edge + first["say"][0][kind])
+        s2, again, ms2, _ = call(a.edge + first["say"][0][kind])
+        check(f"the sound of a line ({kind})", s == s2 == 200 and len(sound) > (0 if mock else 2000) and sound == again, f"{len(sound)} bytes, {ms:.0f} ms, then {ms2:.0f} ms")
+    s, body, _, _ = call(a.edge + first["say"][0]["audio"][:-3] + "AAA")
+    check("a sound link that was changed", s == 400)
+    sample = say(PASSAGE)
+    pcm = sample[sample.find(b"data") + 8:][: 32000 * 12]
+    voice = lambda **f: post("/api/voice", {"session": id, "line": first["say"][0]["id"], **f}, {"sample": wav(pcm)})
+    refused("a voice copy without a yes", 400, "input", voice())
+    if len(pcm) >= 32000 * 8:
+        s, sound, ms = voice(consent="yes")
+        check("a voice copy", s == 200 and len(sound) > (0 if mock else 2000), f"{len(sound)} bytes, {ms} ms")
+    print("all good" if not bad else f"{bad} failed")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())
