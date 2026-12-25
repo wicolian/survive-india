@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Devanagari",
   "otherScripts": ["Tirhuta", "Kaithi"],
-  "notes": ["The paper gives the sounds in Roman letters. The Devanagari spelling is ours.", "Maithili also has its own old script, Tirhuta. Saaras wrote Devanagari.", "Short and long i, and short and long u, are not judged. No pair uses them."],
+  "notes": ["The paper gives the sounds in Roman letters. The Devanagari spelling is ours.", "Maithili also has its own old script, Tirhuta. Saaras wrote Devanagari.", "Short and long i, and short and long u, are not judged. No pair uses them.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. अछि is written aichh and पानि paain, because the short last i is said before the consonant. नहि is written nai. So the Roman line does not follow the letters there."],
   "pairs": [
     {"a": "पार", "b": "फार", "aMeaning": "across", "bMeaning": "ploughshare", "kind": "aspiration", "aCarrier": "नदी पार चलू", "bCarrier": "ई हरक फार अछि", "checked": "model", "sources": ["jha1993"]},
     {"a": "जीब", "b": "जीभ", "aMeaning": "to live", "bMeaning": "tongue", "kind": "aspiration", "aCarrier": "एतय जीब कठिन अछि", "bCarrier": "हमर जीभ जरि गेल", "checked": "model", "sources": ["jha1993"]},
@@ -22,16 +22,16 @@
     {"a": "हार", "b": "हाड़", "aMeaning": "necklace", "bMeaning": "bone", "kind": "retroflex", "aCarrier": "ई सोनाक हार अछि", "bCarrier": "हमर हाड़ टूटि गेल", "checked": "model", "sources": ["jha1993"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "ई कतेक के अछि?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "wikivoyage"]},
-    {"id": "too_much", "text": "ई बड्ड महग अछि।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench"]},
-    {"id": "stop_here", "text": "एतय रोकू।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot"]},
-    {"id": "where_is", "text": "शौचालय कतय अछि?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "thanks", "text": "धन्यवाद!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#5049795"]},
-    {"id": "sorry", "text": "क्षमा करू।", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["omniglot"]},
-    {"id": "not_want", "text": "हमरा नहि चाही।", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "water", "text": "पानि दिअ।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["diarbench"]},
-    {"id": "help", "text": "मदद करू!", "meaning": "Please help!", "line": "respelled", "checked": "model", "sources": ["omniglot"]},
-    {"id": "not_understand", "text": "हम नहि बुझलहुँ।", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["omniglot"]}
+    {"id": "how_much", "text": "ई कतेक के अछि?", "roman": "i katek ke aichh?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "wikivoyage"]},
+    {"id": "too_much", "text": "ई बड्ड महग अछि।", "roman": "i badd mahag aichh.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench", "wikivoyage"]},
+    {"id": "stop_here", "text": "एतय रोकू।", "roman": "etay roku.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot"]},
+    {"id": "where_is", "text": "शौचालय कतय अछि?", "roman": "sauchaalay katay aichh?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
+    {"id": "thanks", "text": "धन्यवाद!", "roman": "dhanyabaad!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#5049795", "omniglot", "wikivoyage"]},
+    {"id": "sorry", "text": "क्षमा करू।", "roman": "chhamaa karu.", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_want", "text": "हमरा नहि चाही।", "roman": "hamraa nai chaahi.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench", "omniglot"]},
+    {"id": "water", "text": "पानि दिअ।", "roman": "paain dia.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["diarbench", "wikivoyage"]},
+    {"id": "help", "text": "मदद करू!", "roman": "madad karu!", "meaning": "Please help!", "line": "respelled", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_understand", "text": "हम नहि बुझलहुँ।", "roman": "ham nai bujhlahun.", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["omniglot"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

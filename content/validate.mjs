@@ -195,7 +195,7 @@ for (const [name, path] of TONES) {
   }
 }
 
-// The 12 languages the ear only hears: Sarvam has no voice for them, so no scene, no tips and no engine reads these files.
+// The 12 languages the ear only hears: Sarvam has no voice for them, so no scene and no tips.
 // What a wrong file costs a player: a pair that the ear counts as one sound, a line that runs the wrong way, or a phrase
 // nobody can trace. "same" lists the letters the ear holds as one sound (lab/bench/OTHER-LANGUAGES.md).
 const DEVA = { block: /[\u0900-\u097f\u200c\u200d]/u, same: [] };
@@ -241,6 +241,8 @@ for (const [name, path] of files("gentle/")) {
     const at = `${path} ${p.id}`;
     need(p.text?.trim() && p.meaning?.trim(), at, "the text or the meaning is empty");
     need(native(p.text), at, "not in the script that Saaras writes, or with a digit");
+    need(/^[a-z][a-z ,.!?]*$/.test(p.roman ?? ""), at, "roman is missing, or has more than small letters a to z and , . ! ?");
+    need(p.roman?.trim().split(/\s+/).length === p.text?.trim().split(/\s+/).length, at, "roman and text do not have the same number of words");
     need(["found", "respelled", "built"].includes(p.line), at, "line is found, respelled or built");
     need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
     traced(p.sources, at);
