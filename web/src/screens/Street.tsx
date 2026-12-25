@@ -123,8 +123,9 @@ export function Street() {
 
       <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
         <div className="sheet-body">{sheet()}</div>
-        {!trouble && mode !== "boarding" && mode !== "over" && (
-          <div className="dock">
+        {!trouble && mode !== "boarding" && (
+          // At the end it stays, so the words and the picture do not jump while he drives off.
+          <div className="dock" data-over={(mode === "over" && turn?.stage === "won") || undefined}>
             {(state.quiet || state.badFile) && (
               <p className="note" role="status">
                 {t(state.badFile ? "file.bad" : "street.quiet")}
@@ -175,7 +176,7 @@ export function Street() {
                     slow={state.slow}
                     onFile={onFile}
                     disabled={mode !== "yours" && !reviewing}
-                    label={state.playing === "voice" ? t("file.voiceSays") : mode === "npc" ? t("street.listen", { who }) : undefined}
+                    label={state.playing === "voice" ? t("file.voiceSays") : mode === "over" ? t("lost.title", { who }) : mode === "npc" ? t("street.listen", { who }) : undefined}
                   />
                 ) : (
                 <TalkButton
@@ -190,7 +191,7 @@ export function Street() {
                       ? t("street.sayAgain", { word: word.meantRoman })
                       : talking
                         ? t("talk.tap")
-                        : t("street.listen", { who })
+                        : t(mode === "over" ? "lost.title" : "street.listen", { who })
                   }
                 />
                 )}

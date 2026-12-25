@@ -175,6 +175,7 @@
 }
 .sheet-body.centre { text-align: center; }
 .dock { flex: none; padding: 0.75rem 1.25rem calc(1rem + var(--safe-b)); }
+.dock[data-over] { visibility: hidden; }
 .stack { display: grid; gap: 0.25rem; }
 .stack.two { gap: 0.625rem; }
 .links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-top: 0.25rem; }
@@ -479,6 +480,12 @@
 .fixed-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
 .fixed-words li { padding: 0.25rem 0.75rem; border-radius: var(--r-tile); color: var(--jasmine); background: var(--auto-green); }
 .fixed-words b { font-size: 1.1875rem; font-weight: 650; }
+
+/* The 3D picture ends at 64%. A lower sheet would leave an empty dark band under it. */
+@media (max-width: 59.98rem) and (min-height: 30.01rem) {
+  .stage[data-live="true"] ~ * .sheet.street { min-height: 34dvh; justify-content: flex-end; }
+  .stage[data-live="true"] ~ * .sheet.street[data-mode="boarding"] { justify-content: center; }
+}
 
 /* A wide window: the sheet stands beside the street like a car door, the street keeps the middle */
 @media (min-width: 60rem) {
