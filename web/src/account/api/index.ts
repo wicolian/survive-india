@@ -18,12 +18,16 @@ export type * from "./types";
 type Account = Extract<Me, { who: "account" }>;
 type SlipList = { v: 1; slips: SlipWord[] };
 
+/** After this a call counts as "offline", so no screen waits for ever. */
+const LATE_MS = 20_000;
+
 async function call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
   let answer: Response;
   try {
     answer = await fetch(`/v1/${path}`, {
       method,
       credentials: "same-origin",
+      signal: AbortSignal.timeout(LATE_MS),
       headers: body === undefined ? undefined : { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

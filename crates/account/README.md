@@ -181,5 +181,46 @@ Not covered:
 | `KEYS_DAILY_RUPEES` | var | `40` when it is missing |
 | `ACCOUNT_SECRET` | secret | 32 random bytes. It hashes addresses. A new one only starts the address counts again: nobody is signed out. |
 
+Without one of the first three or the secret, every account call answers `server` (500), and no key works. The game does
+not need any of them.
+
+```sh
+# Once for each environment. Without --env next: the live site.
+npx wrangler@4.177.0 d1 create survive-india-next                                  # put the id in wrangler.jsonc
+npx wrangler@4.177.0 d1 migrations apply survive-india-next --remote --env next    # again after each new file in migrations/
+openssl rand -hex 32 | npx wrangler@4.177.0 secret put ACCOUNT_SECRET --env next
+```
+
 A passkey belongs to one `RP_ID`. A passkey from staging does not work on the live site, and the other way round. If
 the site gets its own domain later, people must register again, so choose the domain before you invite many people.
+
+## Try it and check it
+
+```sh
+cargo test -p account                                   # the passkey checks, and whole flows on the real SQL in SQLite
+
+crates/account/example-worker/dev.sh                    # a Worker with only these routes, on http://localhost:8895, with a local D1
+crates/account/example-worker/curl-check.sh             # the routes from the outside
+CHROME=/path/to/chrome node crates/account/example-worker/browser-check.mjs
+```
+
+You need Rust with `wasm32-unknown-unknown`, `worker-build`, Node 22, and once `npm ci` in `web/`.
+
+The browser check drives one real Chrome with a virtual authenticator, through the client in `web/src/account/api`:
+register, sign out, sign in, a second device, a copied passkey, keys, delete. Its last output is in
+[`browser-check.txt`](example-worker/browser-check.txt). A virtual authenticator is not a phone: nobody has tried this with
+a real finger on iOS, Android or Windows yet.
+
+## How it is built
+
+| File | What it does |
+|---|---|
+| `src/passkey.rs` | All checks of a passkey answer. No storage, no clock. The signatures are checked by `p256` and `rsa` (RustCrypto). |
+| `src/desk.rs` | Routes, cookies, the `Origin` check, limits, and who is here. |
+| `src/sign_in.rs` | Guests, passkeys, sessions, export, delete. |
+| `src/progress.rs`, `src/day.rs` | Plays, streaks, slip words. |
+| `src/keys.rs` | Developer keys and the money limits. |
+| `src/db.rs` | One small trait: run these SQL statements as one step. |
+| `src/worker.rs` | D1, vars and requests: the only file that knows Cloudflare. |
+
+For the ear, the edge calls two functions: `worker::open_ear` before the work and `EarPass::close` after it.

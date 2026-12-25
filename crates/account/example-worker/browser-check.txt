@@ -21,6 +21,7 @@ ok   usage
 ok   a revoked key 
 ok   a new key needs a fresh sign-in 
 ok   the prompt comes, and it works 
+ok   12 calls at once do not pass the limit together 
 ok   delete needs it too 
 ok   delete 
 ok   the other device is out 
