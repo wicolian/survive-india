@@ -95,7 +95,7 @@ ok      ದೂರ (duura)
 ok      ಇದೆ (ide)
 
 transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.
-score 90 of 100   0.6 s, 6 listens, about 0.10 rupees
+score 90 of 100   0.8 s, 7 listens, about 0.11 rupees
 ```
 
 The [browser example](../../packages/strict-ear/examples/browser) shows the same report on a page, with a microphone button:
