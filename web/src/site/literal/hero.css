@@ -110,10 +110,20 @@
 .reel-bar { height: 0.5rem; margin-top: 1.25rem; border-radius: 0.25rem; background: var(--well); overflow: hidden; }
 .reel-bar i { display: block; height: 100%; background: var(--auto-yellow); transform-origin: 0 50%; animation: reel 8.6s linear both; }
 @keyframes reel { from { transform: scaleX(0); } }
-.film-done { display: grid; grid-template-columns: auto 1fr; gap: 1rem; }
-.film-done :is(video, img) { display: block; width: auto; height: 14rem; aspect-ratio: 9 / 16; border-radius: var(--r-tile); background: var(--night); }
-.film-side { display: grid; align-content: center; gap: 0.5rem; }
-.film-side [hidden] { display: none; }
+/* The finished clip has the whole screen, as large as its shape allows. */
+.film-done { box-sizing: border-box; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(0.75rem + env(safe-area-inset-top, 0px)) var(--gap) calc(0.5rem + var(--safe-b)); border: 0; background: var(--night); color: var(--jasmine); overscroll-behavior: contain; }
+.film-done[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; justify-items: center; gap: 0.625rem; }
+.film-done h2 { font: 650 1.1875rem/1.25 var(--board-type); letter-spacing: 0; }
+.film-done > [data-film] { display: grid; place-items: center; width: 100%; min-height: 0; }
+.film-done :is(video, img) { display: block; min-height: 0; max-width: 100%; height: 100%; aspect-ratio: 9 / 16; object-fit: contain; border-radius: var(--r-card); }
+.film-done p { font-size: 0.875rem; line-height: 1.35; text-align: center; text-wrap: balance; }
+.film-go { display: flex; gap: 0.5rem; width: 100%; max-width: 24rem; }
+.film-go .btn { flex: 1; }
+.film-go .btn:not(.main) { background: rgb(255 249 238 / 0.16); color: var(--jasmine); }
+.film-go [hidden] + .btn:not(.main) { background: var(--auto-yellow); color: var(--meter-black); }
+.film-done :focus-visible { outline: 3px solid var(--jasmine); outline-offset: 2px; }
+.film-go [hidden] { display: none; }
+.film-done .link { min-height: 2.75rem; margin: 0; color: inherit; }
 
 /* What the driver says. It stands on the sheet, and its tail points up to him. */
 .bubble { position: absolute; left: var(--gap); right: var(--gap); bottom: calc(100% + 0.75rem); width: fit-content; max-width: 22rem; margin-inline: auto; padding: 0.625rem 0.9375rem 0.6875rem; border-radius: var(--r-card); background: var(--jasmine); color: var(--meter-black); text-align: center; transform-origin: 50% 0; animation: speak 300ms var(--settle); }

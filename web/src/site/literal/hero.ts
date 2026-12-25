@@ -333,9 +333,9 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
 
 interface Shot { mood: Mood; heard: Line["heard"] | null; thing: string | null; plain: Word; own: AudioBuffer | null }
 let shot: Shot | null = null, reel: Reel | null = null, film: File | null = null;
-const clipFace = $("[data-face-of=clip]"), shown = $("[data-film]");
+const clipFace = $("[data-face-of=clip]"), shown = $("[data-film]"), done = $<HTMLDialogElement>(".film-done");
 
-function clipStep(step: "ask" | "make" | "done") {
+function clipStep(step: "ask" | "make") {
   clipFace.dataset.step = step;
   for (const f of clipFace.querySelectorAll<HTMLElement>("[data-step-of]")) f.hidden = f.dataset.stepOf !== step;
   face("clip");
@@ -375,11 +375,12 @@ async function makeClip(own: boolean) {
   const url = URL.createObjectURL(film), video = film.type.startsWith("video");
   shown.replaceChildren(video ? moving(url) : Object.assign(new Image(), { src: url, alt: shareText() }));
   $("[data-clip-title]").textContent = video ? "Your clip is ready" : "Your picture is ready";
+  $("[data-clip-cue]").textContent = `${video ? "Tap the clip for sound. " : ""}Made on this device, nothing is uploaded.`;
   const save = $<HTMLAnchorElement>("[data-save]");
   save.href = url;
   save.download = film.name;
   $("[data-share]").hidden = !navigator.canShare?.({ files: [film] });
-  clipStep("done");
+  done.showModal();
 }
 /** It runs without sound. A tap starts it again with sound. */
 function moving(src: string) {
@@ -405,7 +406,9 @@ $("[data-next]").onclick = () => { touch(); choose(at + 1); };
 $("[data-clip]").onclick = () => { if (!shot) return; touch(); if (shot?.own) { turn++; clipStep("ask"); } else void makeClip(false); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.onclick = () => { touch(); void makeClip(b.dataset.voice === "own"); };
 $("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };
-$("[data-clip-back]").onclick = () => { touch(); choose(at); };
+$("[data-clip-back]").onclick = () => done.close();
+// Escape and the back gesture of Android close it too.
+done.onclose = () => { shown.replaceChildren(); touch(); choose(at); };
 quiet.onclick = () => { muted = !muted; quiet.setAttribute("aria-pressed", String(muted)); scene.sound(!muted); };
 for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); } catch { /* the game starts in Bengaluru */ } });
 
