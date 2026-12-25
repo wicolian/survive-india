@@ -9,7 +9,7 @@ Survive India is a voice game with a strict ear. You talk to an auto driver, a s
 | | |
 |---|---|
 | **Play now** (no sign-in, no key, phone or laptop) | https://survive-india-next.kelashik.workers.dev |
-| **Watch a ride** (52 seconds, recorded, no microphone) | `/play/?watch=1` on the same address, from the next deploy |
+| **Watch a ride** (52 seconds, recorded, no microphone) | https://survive-india-next.kelashik.workers.dev/play/?watch=1 |
 | **Use the ear in your own app** | [`docs/ear`](docs/ear/index.md), `POST /v1/ear`, packages for [JS](packages/strict-ear), [Python](packages/strict-ear-py) and [MCP](packages/strict-ear-mcp) |
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill. The address above is the staging site; the final address comes here when it is cut over.
@@ -47,21 +47,27 @@ In the game the model only talks. Rust decides the price, the score and the mone
 
 ## Measured
 
-Every number names what it was measured on. The failures are here too.
+Every number names what it was measured on. The weak numbers are here too.
 
-| What | Result | Measured on | Limit |
-|---|---|---|---|
-| Slips that plain speech-to-text hides | 17 of 24 written as the correct word | 24 planted Kannada slips, computer voices, day 1 | One language, one voice set |
-| Planted slips the ear catches, Kannada | 36 of 40, with 0 false alarms in 273 correct words | Computer voices, ear `82d0fa3` | Not real learners |
-| Planted slips the ear catches, Tamil | 16 of 25, with 5 false alarms in 172 correct words | Computer voices, ear `82d0fa3` | **Weak.** Nearly all between ல, ள and ழ |
-| Slips spliced into real Kannada voices | The ear catches 11 of 28 (39%). Plain speech-to-text hides 12 of the 28 | 28 splices, real voices, ear `82d0fa3` | **Not flattering.** 16 of the 28 change only the length of the last vowel, which the ear forgives by rule. Of the other 12 it catches 11 |
-| False alarms on correct speech of real people, first recipe | 7.4% of words, a false alarm in 33% of lines | 57 volunteers, 150 Kannada lines, 753 words ([OpenSLR 79](https://www.openslr.org/79/)), ear `af1e811` | **Too many.** We changed the recipe after this |
-| The same people, new recipe | 1.2% of words, 6.0% of lines | Same set, ear `82d0fa3` | **Not a test:** the rules were chosen with these recordings |
-| A clean test on new people | Running | Kannada speakers the ear has never seen | Table lands in [`lab/human/REPORT.md`](lab/human/REPORT.md) |
-| One check of a 5-word line | 4.9 listens, about 0.11 rupees | Average of 36 real Kannada lines | A 30-word passage is an estimate: about 0.47 rupees |
-| The deployed site, end to end | 26 of 26 checks pass; a turn about 1.0 s; a line check 2.2 to 3.0 s | Staging Worker with real Sarvam, commit `b5afa08`, 25 Dec | Run from one machine in India |
+**On 1,200 words that 126 real people said right, the ear called 1.4% wrong. A letter-by-letter match of the plain transcript calls 14.4% of the same words wrong.** A tutor that blames one right word in seven is of no use. That gap is the reason for the method.
 
-How the real-voice test is made, which people are "used" and which stay clean: [`lab/human/REPORT.md`](lab/human/REPORT.md) and [`lab/human/method.md`](lab/human/method.md).
+| Kannada, 25 December 2026 | Plain Saaras, whole line | Strict ear, commit `34b6deb` |
+|---|---|---|
+| 24 planted slips, computer voices | wrote the **correct** word for 17 (71%): the learner never hears about the slip | caught **11** (46%) |
+| 28 planted slips, spliced into real voices | wrote the **correct** word for 12 (43%) | caught **11** (39%). In 16 of the 28 only the length of the last vowel is wrong, and the ear forgives that by rule. Of the other 12 it caught 11 |
+| 1,200 words that real people said right | 173 (14.4%) differ from the line, letter by letter | called 17 wrong: **1.4%** (95% interval 0.8% to 2.1%). Not sure: 5.4%, and then it blames nobody |
+| 150 lines that real people said right | | 16 lines with a false alarm: **10.7%** (6.0% to 15.8%) |
+
+The limit of this table: one language, Kannada, and 126 people who read aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them. The planted slips are computer voices and spliced clips, not learners. The 24 computer-voice slips are the first set of the project, so the builder of the ear knew them. No learner, phone or street was tested, and no native speaker has checked the words. The table is made by [`lab/proof/make.py`](lab/proof/make.py); the full report is [`lab/human/REPORT.md`](lab/human/REPORT.md), and the method is [`lab/human/method.md`](lab/human/method.md).
+
+What the table says plainly: the ear is careful first. On these two sets it misses more than half of the planted slips, and it almost never blames a right word. Catching more slips at the same care is the work of the next days.
+
+| Also measured | Result | On what |
+|---|---|---|
+| How we got to 1.4% | The first recipe called 7.4% of right words wrong (57 volunteers, [OpenSLR 79](https://www.openslr.org/79/)). We changed it: three listens must agree. Those 57 people are "used" now, so the clean test took 126 new people | Ear `af1e811`, then `34b6deb` |
+| Tamil | **Weak.** In our own runs with computer voices the ear mixes up ல, ள and ழ. The report for it is not in this repo yet, so there is no number here | [`lab/bench/REPORT.md`](lab/bench/REPORT.md), in work |
+| One check of a 5-word line | 4.9 listens on average on real voices. With one slip: 6 listens, about 0.10 rupees, 0.4 s | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate: about 0.47 rupees |
+| The deployed site, end to end | 35 of 36 checks pass. The one that fails is the lizard slip itself: a fresh computer-voice clip of it was not caught. We are finding out why (the recipe, or listens lost when our Sarvam account is busy) | Staging Worker with real Sarvam, commit `63c8191`, 25 Dec |
 
 ## Sarvam at the heart
 
@@ -108,15 +114,16 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 |---|---|
 | The game, 12 scenes in 10 languages, the 3D street | On the staging site |
 | "Try the ear" and `POST /v1/ear` | On the staging site |
-| The recorded ride, plain Saaras next to the strict ear | On `main`, next deploy |
-| Passkey sign-in, saved progress, developer keys | On `main`, next deploy. Not tried on real phones |
-| Landlord call, "Read the street" in parts, "How do I say this" | Works in the Worker on a laptop with real Sarvam. Not in the app yet |
+| The recorded ride, plain Saaras next to the strict ear | On the staging site |
+| Passkey sign-in, saved progress, developer keys | The server part is on the staging site. The pages are in work. Not tried on real phones |
+| Landlord call, "Read the street" in parts, "How do I say this" | The routes answer on the staging site with real Sarvam. Not in the app yet |
 
 ## Limits
 
 - No native speaker has checked the lines, the near words or the tips yet. Review sheets are in [`content/review`](content/review).
 - The tests with planted slips use computer voices or spliced clips. We have no recordings of real adult learners yet.
 - The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those.
+- On the two sets of planted slips in Measured, the ear misses more than half. We chose few false alarms first.
 - Tamil is weak today. Other languages have less proof than Kannada.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
 - The street needs WebGL. A full spoken ride on real phones is not proven yet.
@@ -125,7 +132,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 | Criterion | Where to look |
 |---|---|
-| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 26 checks against a deployed site |
+| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 36 checks against a deployed site |
 | Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
 | Usefulness | The problem above: the slips that speech-to-text hides, and the hard first talks in a new city |
 | Originality | A game with a bargain is not new. An ear that reports "meant against heard" for each word, and a slip you can see on the street, is |
