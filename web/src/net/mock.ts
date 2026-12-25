@@ -257,6 +257,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     if (FAILS.has(o)) throw new NetError(o as Failure, undefined, o === "busy" ? 5 : undefined);
   };
 
+  const tries = (query.get("drill") ?? "ok").split(",");
   let turn = 0;
   let calls = 0;
   let local = 40;
@@ -322,7 +323,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async drill({ word }, signal) {
       await wait(ms, signal);
-      const outcome = (query.get("drill") ?? "ok") as Outcome;
+      const outcome = (tries.length > 1 ? tries.shift() : tries[0]) as Outcome;
       fail(outcome);
       const id = Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(word)) ?? "from-1";
       const found = listen(id, outcome).words.find((w) => w.meant === word)!;

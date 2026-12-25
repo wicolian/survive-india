@@ -1,0 +1,48 @@
+import { expect, it, vi } from "vitest";
+import { mockTransport } from "../net/mock";
+import { keepDiary, type Diary } from "./diary";
+import { createGame, type State } from "./store";
+
+/** What reaches the account of a player: the words they chose to practise, and the price they paid. */
+it("writes a practised word and the finished play, and not a red word that the player passed by", async () => {
+  const nothing = () => {};
+  const game = createGame(
+    {
+      net: mockTransport(new URLSearchParams("ms=0&say=slip,slip,win&drill=slip,ok")),
+      recorder: { record: async () => ({ wav: new Blob(["line"]), seconds: 2, spoke: true }), finish: nothing, cancel: nothing },
+      speaker: { unlock: nothing, stop: nothing, play: async () => "played" },
+      wait: () => new Promise((r) => setTimeout(r, 0)),
+      onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, save: nothing,
+      loadUi: async () => {}, load: () => null,
+    },
+    "en-IN",
+  );
+  const diary = { addPlay: vi.fn<Diary["addPlay"]>(async () => {}), addSlips: vi.fn<Diary["addSlips"]>(async () => {}) };
+  keepDiary(game, diary, () => "play-0001");
+  const until = (ok: (s: State) => boolean) => vi.waitFor(() => expect(ok(game.get())).toBe(true));
+  await game.loadScenes();
+  game.board();
+  await until((s) => s.mode === "yours");
+
+  game.talk();
+  await until((s) => s.mode === "review");
+  game.carryOn();
+  game.talk();
+  await until((s) => s.mode === "review");
+  expect(diary.addSlips).not.toHaveBeenCalled();
+  game.talk();
+  await until((s) => s.ear?.tries === 1 && s.mic === "off");
+  game.talk();
+  await until((s) => s.ear?.fixed.length === 1);
+  expect(diary.addSlips.mock.calls.map(([o]) => [o.slips?.map((s) => s.heardRoman), o.right?.length])).toEqual([
+    [["ilinda"], undefined],
+    [undefined, 1],
+  ]);
+
+  game.carryOn();
+  game.talk();
+  await until((s) => s.screen === "receipt");
+  expect(diary.addPlay).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ id: "play-0001", scene: "bengaluru-auto", won: true, paid: game.get().turn!.receipt!.paid }),
+  );
+});

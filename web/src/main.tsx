@@ -13,6 +13,7 @@ const watching = new URLSearchParams(location.search).get("watch") === "1";
 const ui = watching ? "en-IN" : firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
 const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui), watch: null };
+if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
 void game.loadScenes().then(() => {
   // Canned street only: `?ride` opens the ride at once, to look at one state.
   if (import.meta.env.VITE_TRANSPORT === "mock" && new URLSearchParams(location.search).has("ride")) game.board();
