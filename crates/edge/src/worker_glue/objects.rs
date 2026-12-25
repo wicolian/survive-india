@@ -3,7 +3,7 @@
 
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
-use crate::budget::{Answer as Money, Book, Lane, Limits};
+use crate::budget::{Answer as Money, Book, Full, Lane, Limits};
 use crate::contract::{Fail, Failure};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
@@ -342,15 +342,19 @@ impl DurableObject for Guard {
         let (answer, book) = {
             let mut book = self.book.borrow_mut();
             let book = book.as_mut().ok_or("the book is not open")?;
-            let answer = if path == "/take" {
+            let answer = if path == "/look" {
                 let t: Take = serde_json::from_str(&body)?;
+                serde_json::json!(book.full(&t.address, t.micros, self.limits, now_ms()))
+            } else if path == "/take" {
+                let t: Take = serde_json::from_str(&body)?;
+                let full = book.full(&t.address, t.micros, self.limits, now_ms());
                 let mut lane = self.lane.get();
                 let place = match t.talk {
                     true => lane.enter_a_talk(t.listens, self.limits.listens, now_ms()),
                     false => lane.enter(t.listens, self.limits.listens, now_ms()).map(|wait| (wait, true)),
                 };
                 match place {
-                    None => serde_json::json!([Money::Slow, book.day, 0, true]),
+                    None => serde_json::json!([Money::Slow, book.day, 0, true, None::<Full>]),
                     Some((wait, close)) => {
                         let take = if t.photo { Book::take_photo } else { Book::take };
                         let answer = take(book, &t.address, t.micros, self.limits, now_ms());
@@ -358,7 +362,7 @@ impl DurableObject for Guard {
                         if yes {
                             self.lane.set(lane);
                         }
-                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, close])
+                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }, close, full])
                     }
                 }
             } else {
@@ -374,7 +378,9 @@ impl DurableObject for Guard {
             };
             (answer, book.clone())
         };
-        self.state.storage().put("book", &book).await?;
+        if path != "/look" {
+            self.state.storage().put("book", &book).await?;
+        }
         Response::from_json(&answer)
     }
 }
@@ -454,7 +460,12 @@ impl Ears {
             Err(e) => Err(e),
         };
         self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));
-        priced(Response::from_json(&out?).map_err(broken)?, street.desk.spent().micros)
+        // A failure can cost money too, and a developer's key must pay for it.
+        let out = match out {
+            Ok(out) => Response::from_json(&out),
+            Err(f) => refuse(&f, &ask.ui),
+        };
+        priced(out.map_err(broken)?, street.desk.spent().micros)
     }
 }
 

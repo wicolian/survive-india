@@ -1,4 +1,4 @@
-use crate::budget::Answer;
+use crate::budget::{until_tomorrow, Answer, Full};
 use crate::contract::{Fail, Failure};
 use futures_util::StreamExt;
 use sarvam::{NetError, Request as Out, Response as In, Transport};
@@ -138,10 +138,15 @@ impl Purse {
         Purse::take(env, json!({"address": address, "micros": micros, "listens": 0, "photo": true})).await
     }
 
+    /// Is there room for this much money today? It takes nothing.
+    pub async fn look(env: &Env, address: &str, micros: u64) -> std::result::Result<(), Failure> {
+        let full: Option<Full> = post(&guard(env)?, "look", &json!({"address": address, "micros": micros, "listens": 0})).await.map_err(closed)?;
+        full.map_or(Ok(()), |whose| Err(is_full(whose)))
+    }
+
     async fn take(env: &Env, ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
-        let closed = |e: Error| Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"));
-        let guard = env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)?;
-        let (answer, day, wait, close_listens): (Answer, u64, u32, bool) = post(&guard, "take", &ask).await.map_err(closed)?;
+        let guard = guard(env)?;
+        let (answer, day, wait, close_listens, full): (Answer, u64, u32, bool, Option<Full>) = post(&guard, "take", &ask).await.map_err(closed)?;
         if wait > 0 {
             Delay::from(Duration::from_millis(wait as u64)).await;
         }
@@ -156,7 +161,7 @@ impl Purse {
                 photo: ask["photo"] == true,
                 close_listens,
             }),
-            Answer::Spent => Err(Fail::Budget.into()),
+            Answer::Spent => Err(is_full(full.unwrap_or(Full::Street))),
             Answer::Slow => Err(Fail::Busy.into()),
             Answer::Photo => Err(Fail::Photo.into()),
         }
@@ -172,6 +177,18 @@ impl Purse {
             }
         }
     }
+}
+
+fn closed(e: Error) -> Failure {
+    Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"))
+}
+
+fn is_full(whose: Full) -> Failure {
+    Failure { full: Some((whose, until_tomorrow(Date::now().as_millis()))), ..Fail::Budget.into() }
+}
+
+fn guard(env: &Env) -> std::result::Result<Stub, Failure> {
+    env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)
 }
 
 async fn post<T: serde::de::DeserializeOwned>(guard: &Stub, what: &str, body: &serde_json::Value) -> Result<T> {

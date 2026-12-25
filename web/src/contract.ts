@@ -8,6 +8,9 @@
 // v2  25 Dec  POST /v1/ear takes a passage: up to 60 words, 600 characters, 30 s, 1 MB. ApiError.detail.
 // v3  25 Dec  EarReport.reading: marks for reading aloud. The header x-sarvam-rupees on every answer that cost money.
 // v4  25 Dec  POST /v1/street: read a photo of a sign, with StreetReading and StreetError. "busy" can also mean that too many players speak in this minute: try again after retryAfter.
+// v5  25 Dec  plain and plainRoman on EarReport and EarWord: what plain Saaras wrote for the same clip. ApiError.full: whose limit is
+//             reached, with retryAfter until it opens. /api/start gives "budget" when there is no room for a ride.
+//             GET /v1/open. /v1/ear takes a developer's key: Authorization: Bearer si_ear_...
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -47,11 +50,20 @@ export interface EarWord {
   aksharas: EarAkshara[];
   /** URL: the meant word said slowly by the character. Only in the game, and only for a word worth a drill. */
   audio?: string;
+  /**
+   * What a normal ear wrote for this word: plain Saaras, the whole clip in one listen, with no key terms. For a slip show
+   * `meant`, `plain` and `heard` side by side. When it is missing, show the whole line, EarReport.plain. It can be the
+   * same as `heard`: then plain Saaras wrote the slip too, so do not say that it repaired the word.
+   */
+  plain?: string;
+  plainRoman?: string;
 }
 
 /**
  * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport
  * One line or a passage: up to 60 words, 600 characters, 30 s and 1 MB. Any site may call it (CORS is open).
+ * No key is needed. With a developer's key (Authorization: Bearer si_ear_...) the limits of the key hold in the place of
+ * the limit of the address, and GET /v1/usage shows what it cost. A key that is wrong gives 401 and { error: "key" }.
  */
 export interface EarReport {
   lang: Lang;
@@ -62,6 +74,9 @@ export interface EarReport {
   words: EarWord[];
   /** The same answers, counted the way a teacher marks a passage read aloud. */
   reading?: ReadingMarks;
+  /** What plain Saaras wrote for the whole clip: no key terms, no other hint than the language. */
+  plain?: string;
+  plainRoman?: string;
   ms: number;
 }
 
@@ -187,6 +202,18 @@ export interface StreetError extends Omit<ApiError, "error"> {
   seen?: Lang;
 }
 
+/**
+ * GET /v1/open -> StreetOpen: is there room for one more ride today? It costs nothing. Ask it before you ask for the
+ * microphone. When `open` is false, say so and offer the recorded ride. Never show a sample as if it were live.
+ */
+export interface StreetOpen {
+  open: boolean;
+  /** Whose limit is reached. Missing when the reason is another one. */
+  full?: "street" | "you";
+  /** Seconds until the limits are new: midnight in India. */
+  retryAfter?: number;
+}
+
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
 // POST /api/turn    multipart { session, audio (wav), line? (id of the hint used) }     -> TurnOut
 // POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> EarWord
@@ -202,7 +229,10 @@ export interface ApiError {
   error: "busy" | "budget" | "audio" | "input" | "gone" | "server";
   /** In the player's language, safe to show. */
   message: string;
+  /** Seconds. For "budget": until midnight in India. */
   retryAfter?: number;
+  /** For "budget". street: the money of the day is spent, for everybody. you: this address has used its share. */
+  full?: "street" | "you";
   /** For a developer, in English: what was wrong with the request. Do not show it to a player. */
   detail?: string;
 }

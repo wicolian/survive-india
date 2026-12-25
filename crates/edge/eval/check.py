@@ -5,8 +5,8 @@
 
 Against the real Sarvam one pass costs about 1 rupee.
 """
-import argparse, json, sys, wave, io, urllib.request
-from play import Voices, call, patient
+import argparse, sys, wave, io, urllib.request
+from play import NAME, Voices, call, patient, read
 
 LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
 SLIP = LINE.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")
@@ -39,21 +39,25 @@ def main():
 
     def post(path, fields, files=None):
         s, body, _, ms = patient(a.edge + path, fields, files or {})
-        return s, json.loads(body) if body[:1] in b"{[" else body, round(ms)
+        return s, body if path == "/api/voice" and s == 200 else read(s, body), round(ms)
 
     def refused(name, status, kind, answer):
         s, body, _ = answer
         check(name, s == status and body.get("error") == kind and body.get("message"), f"{s} {body}" if s != status else "")
 
     s, body, _, _ = call(a.edge + "/api/scenes?ui=en-IN")
-    scenes = json.loads(body)
+    scenes = read(s, body)
     check("the scenes", s == 200 and scenes, [x["id"] for x in scenes])
+
+    s, body, _, _ = call(a.edge + "/v1/open")
+    check("the street is open", s == 200 and read(s, body)["open"], read(s, body))
 
     ear = lambda text, audio, **f: post("/v1/ear", {"text": text, "lang": "kn-IN", "ui": "en-IN", **f}, {"audio": audio})
     s, r, ms = ear(LINE, say(LINE))
     check("the ear, a clean line", s == 200 and not [w for w in r["words"] if w["verdict"] == "slip"], f"score {r.get('score')}, {ms} ms")
     s, r, ms = ear(LINE, say(SLIP))
     slip = [w for w in r["words"] if w["verdict"] == "slip"]
+    check("the plain text next to it", r.get("plain") and all(w.get("plainRoman") for w in slip), (r.get("plain"), [w.get("plainRoman") for w in slip]))
     check("the ear, a lizard for a village", s == 200 and len(slip) == 1 and slip[0]["meant"] == "ಹಳ್ಳಿ",
           [(w["meantRoman"], w["heardRoman"], w["slip"].get("heardMeaning"), w["slip"]["tip"]) for w in slip] + [f"{ms} ms"])
     s, r, ms = ear(PASSAGE, say(PASSAGE))
@@ -72,14 +76,14 @@ def main():
     refused("not a sound", 400, "audio", ear(LINE, b"hello" * 100))
     refused("another sample rate", 400, "audio", ear(LINE, wav(b"\x10\x20" * 44100, 44100)))
     refused("a file that is too large", 400, "audio", ear(LINE, wav(b"\x10\x20" * 800000)))
-    r = urllib.request.urlopen(urllib.request.Request(a.edge + "/v1/ear", method="OPTIONS", headers={"origin": "https://example.com"}))
+    r = urllib.request.urlopen(urllib.request.Request(a.edge + "/v1/ear", method="OPTIONS", headers={**NAME, "origin": "https://example.com"}))
     check("other sites may call it", r.status == 204 and r.headers["access-control-allow-origin"] == "*")
 
     refused("a session that does not exist", 410, "gone", post("/api/turn", {"session": "0" * 32}, {"audio": say(LINE)}))
     s, body, _, _ = call(a.edge + "/api/start", body={"city": "atlantis"})
     check("a city that does not exist", s == 400)
     s, body, _, _ = call(a.edge + "/api/start", body={"city": "bengaluru", "ui": "en-IN"})
-    out = json.loads(body)
+    out = read(s, body)
     check("a start", s == 200 and out["say"], out["npc"]["text"])
     line, id = out["say"][-1], out["session"]
     refused("a clip that is too long", 400, "audio", post("/api/turn", {"session": id}, {"audio": long}))

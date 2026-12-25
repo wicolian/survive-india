@@ -34,6 +34,21 @@ pub enum Answer {
     Photo,
 }
 
+/// Whose limit is reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Full {
+    /// The limit for everybody together.
+    Street,
+    /// The limit of this address.
+    You,
+}
+
+/// Seconds until the next day starts in India. Then all limits of the day are new.
+pub fn until_tomorrow(now_ms: u64) -> u32 {
+    ((DAY - (now_ms + INDIA) % DAY) / 1000 + 1) as u32
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Book {
     /// The day in India, counted from 1970.
@@ -70,9 +85,20 @@ impl Book {
         }
     }
 
+    /// Is there no room for this much money? Then whose limit is in the way.
+    pub fn full(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Option<Full> {
+        self.turn_page(now_ms);
+        let own = self.addresses.get(address).map_or(0, |e| e.spent);
+        if self.total + micros > limits.day {
+            Some(Full::Street)
+        } else {
+            (own + micros > limits.address).then_some(Full::You)
+        }
+    }
+
     /// Asks for money before it is spent.
     pub fn take(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
-        self.turn_page(now_ms);
+        let full = self.full(address, micros, limits, now_ms);
         let e = self.addresses.entry(address.to_string()).or_default();
         let minute = now_ms / MINUTE;
         if e.minute != minute {
@@ -81,7 +107,7 @@ impl Book {
         if e.asked >= limits.per_minute {
             return Answer::Slow;
         }
-        if self.total + micros > limits.day || e.spent + micros > limits.address {
+        if full.is_some() {
             return Answer::Spent;
         }
         e.asked += 1;
@@ -191,6 +217,18 @@ mod tests {
         assert_eq!(b.take("b", 40, LIMITS, NOON), Answer::Yes);
         assert_eq!(b.take("c", 1, LIMITS, NOON), Answer::Spent);
         assert_eq!(b.take("c", 1, LIMITS, NOON + DAY), Answer::Yes);
+    }
+
+    /// The app tells a person to come back tomorrow, or that the street is full for everybody. A wrong one is a lie.
+    #[test]
+    fn a_closed_street_says_whose_limit_it_is_and_when_it_opens() {
+        let mut b = Book::default();
+        b.take("a", 55, LIMITS, NOON);
+        assert_eq!((b.full("a", 5, LIMITS, NOON), b.full("a", 6, LIMITS, NOON)), (None, Some(Full::You)));
+        assert_eq!((b.full("b", 45, LIMITS, NOON), b.full("b", 46, LIMITS, NOON)), (None, Some(Full::Street)));
+        let opens = NOON + until_tomorrow(NOON) as u64 * 1000;
+        assert_eq!(b.full("a", 60, LIMITS, opens - 2_000), Some(Full::Street), "a moment before midnight in India");
+        assert_eq!(b.full("a", 60, LIMITS, opens), None);
     }
 
     #[test]

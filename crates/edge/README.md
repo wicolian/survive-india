@@ -7,6 +7,8 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It gives back what was really said, word by word. |
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
+| `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
+| `/v1/account/*`, `/v1/keys`, `/v1/usage` | Sign-in with a passkey, saved progress and developer keys: [`crates/account`](../account). |
 | `GET /api/audio/:key`, `/api/scenes` | The spoken lines, and the list of scenes. |
 
 The shapes are in [`web/src/contract.ts`](../../web/src/contract.ts).
@@ -18,14 +20,18 @@ curl https://<address>/v1/ear -F audio=@me.wav -F "text=ನಮ್ಮ ಹಳ್�
 ```
 
 The WAV is 16-bit PCM, mono, 16 kHz. The text is one line or a passage: up to 60 words, 600 characters, 30 seconds, 1 MB.
-Any site may call it.
+Any site may call it. No key is needed. With a developer's key (`-H "Authorization: Bearer si_ear_..."`) the limits of the key
+hold in the place of the limit of the address.
+
+`heard` is what the strict ear heard. `plain` is what plain Saaras wrote for the same clip: one listen, no key terms, no
+other hint than the language. It is the first listen of the ear, so it costs nothing more.
 
 ## Run it on your machine
 
 You need Rust with the `wasm32-unknown-unknown` target, `worker-build` (`cargo install worker-build`), Node and Python 3.
 
 ```sh
-crates/edge/dev.sh mock          # http://127.0.0.1:8820, with a stand-in for Sarvam on port 8821. No key, no cost.
+crates/edge/dev.sh mock          # http://localhost:8820, with a stand-in for Sarvam on port 8821. No key, no cost.
 crates/edge/dev.sh real          # the same with the real Sarvam. It costs money. Put SARVAM_API_KEY=... in .dev.vars first.
 ```
 
@@ -41,6 +47,7 @@ cargo test -p edge -p engine                                              # no n
 python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 1 rupee)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
+python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model
 ```
 
@@ -65,8 +72,15 @@ are done again.
 ```sh
 (cd web && npm ci && npm run build)
 npx wrangler@4.177.0 deploy --env next                       # staging. Without --env next: live.
-npx wrangler@4.177.0 secret put SARVAM_API_KEY --env next    # once for each environment
+# Once for each environment:
+npx wrangler@4.177.0 secret put SARVAM_API_KEY --env next
+openssl rand -hex 32 | npx wrangler@4.177.0 secret put ACCOUNT_SECRET --env next
+# After the first deploy, and when migrations/ has a new file (live: survive-india, without --env next):
+npx wrangler@4.177.0 d1 migrations apply survive-india-next --remote --env next
 ```
+
+The first deploy makes the database for the accounts. Without the secret or the tables the game and the ear still work, and
+only the sign-in and the keys say `server`.
 
 An unknown path gives `404.html` from `web/dist`. Only `/api/*` and `/v1/*` reach the Worker before the files.
 
@@ -82,7 +96,9 @@ An unknown path gives `404.html` from `web/dist`. Only `/api/*` and `/v1/*` reac
 
 `Guard` takes the worst case before a paid call and gives back what was not used. When the day's money is spent, or when
 the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES` and `DAILY_RUPEES_PER_ADDRESS` in
-`wrangler.jsonc`. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
+`wrangler.jsonc`. A refusal is a `429` with `full`: `street` (the limit of the day, for everybody) or `you` (this address), and
+`retryAfter`, the seconds until midnight in India. No ride starts when there is no room to finish it. A call with a
+developer's key counts against the key, its account, all keys together, and the day. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
 
 ### The minute of Sarvam
 

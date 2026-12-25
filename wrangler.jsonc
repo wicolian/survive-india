@@ -31,7 +31,18 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Play", "Sounds", "Guard", "Ears", "Relay"] }],
   // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
-  "vars": { "DAILY_RUPEES": "150", "DAILY_RUPEES_PER_ADDRESS": "20" },
+  // ACCOUNT_SECRET (32 characters or more) is the other one: the sign-in needs it, the game does not.
+  "vars": {
+    "DAILY_RUPEES": "150",
+    "DAILY_RUPEES_PER_ADDRESS": "20",
+    // A passkey belongs to one address of the web.
+    "RP_ID": "survive-india.kelashik.workers.dev",
+    "ORIGIN": "https://survive-india.kelashik.workers.dev",
+    "ACCOUNT_DAILY_RUPEES": "20",
+    "KEYS_DAILY_RUPEES": "40"
+  },
+  // No id: the first deploy makes the database. After it: `wrangler d1 migrations apply survive-india --remote`.
+  "d1_databases": [{ "binding": "ACCOUNT_DB", "database_name": "survive-india", "migrations_dir": "migrations" }],
 
   "env": {
     // Staging: `wrangler deploy --env next`. Bindings and vars are not inherited, so they are here again.
@@ -46,7 +57,15 @@
           { "name": "RELAY", "class_name": "Relay" }
         ]
       },
-      "vars": { "DAILY_RUPEES": "40", "DAILY_RUPEES_PER_ADDRESS": "20" }
+      "vars": {
+        "DAILY_RUPEES": "40",
+        "DAILY_RUPEES_PER_ADDRESS": "20",
+        "RP_ID": "survive-india-next.kelashik.workers.dev",
+        "ORIGIN": "https://survive-india-next.kelashik.workers.dev",
+        "ACCOUNT_DAILY_RUPEES": "10",
+        "KEYS_DAILY_RUPEES": "15"
+      },
+      "d1_databases": [{ "binding": "ACCOUNT_DB", "database_name": "survive-india-next", "migrations_dir": "migrations" }]
     }
   }
 }

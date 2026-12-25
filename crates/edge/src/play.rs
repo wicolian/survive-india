@@ -349,9 +349,12 @@ impl<'a, T: Transport> Street<'a, T> {
             (w.meant.clone(), w.heard.clone(), pair.map(|p| p.0), heard)
         }))
         .await;
+        // `Report::heard` is the first listen of the ear: the whole clip, and nothing that helps speech-to-text.
+        let line = Some(&report.heard).filter(|l| !l.is_empty());
         let words = report.words.iter().map(|w| {
             let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
             let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
+            let plain = strict_ear::hear_word(&w.meant, &report.heard, lang).filter(|h| h.with.same() || h.with.near()).map(|h| h.text);
             let drill = matches!(w.verdict, Verdict::Slip | Verdict::Unsure | Verdict::Missing);
             EarWord {
                 meant: w.meant.clone(),
@@ -373,9 +376,21 @@ impl<'a, T: Transport> Street<'a, T> {
                 }),
                 aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
+                plain_roman: plain.as_ref().map(|p| roman(p, lang)),
+                plain,
             }
         });
-        EarReport { lang, meant: report.meant.clone(), heard: report.heard.clone(), score: report.score, words: words.collect(), reading: (&report.reading).into(), ms }
+        EarReport {
+            lang,
+            meant: report.meant.clone(),
+            heard: report.heard.clone(),
+            score: report.score,
+            words: words.collect(),
+            reading: (&report.reading).into(),
+            plain: line.cloned(),
+            plain_roman: line.map(|l| roman(l, lang)),
+            ms,
+        }
     }
 }
 

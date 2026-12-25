@@ -4,12 +4,12 @@ mod net;
 mod objects;
 
 use crate::contract::{Fail, Failure};
-use crate::desk::{lang, LONGEST_PASSAGE, MOST_WORDS};
+use crate::desk::{lang, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use crate::street::LARGEST_PHOTO;
 use engine::{Library, EN};
-use net::Net;
+use net::{Net, Purse};
 use sarvam::Sarvam;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -20,7 +20,11 @@ use worker::*;
 const LARGEST_CLIP: usize = 400 * 1024;
 /// A passage for /v1/ear.
 const LARGEST_PASSAGE: usize = 1024 * 1024;
+/// The bytes of one second of sound. The ear takes 16-bit WAV at 16,000 Hz and nothing else.
+const WAV_SECOND: f32 = 32_000.0;
 const LARGEST_SAMPLE: usize = 500 * 1024;
+/// Micros. A ride costs about 0.4 rupees, and each turn holds its worst case for a moment.
+const ROOM_FOR_A_RIDE: u64 = 1_500_000;
 /// The header with the price of an answer. A sound from the store has none.
 pub(crate) const RUPEES: &str = "x-sarvam-rupees";
 
@@ -85,6 +89,10 @@ async fn fetch(req: Request, env: Env, _: Context) -> Result<Response> {
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
         return env.assets("ASSETS")?.fetch_request(req).await;
     }
+    // These answers carry a cookie. They must never get the header that opens them to every site.
+    if account::worker::is_mine(&path) {
+        return account::worker::answer(req, &env).await;
+    }
     if req.method() == Method::Options {
         return open_to_all(Response::empty()?.with_status(204));
     }
@@ -106,7 +114,11 @@ pub(crate) fn refuse(f: &Failure, ui: &str) -> Result<Response> {
         console_error!("server error: {}", f.detail.as_deref().unwrap_or("no detail"));
     }
     let body = LIBRARY.with(|l| f.body(l, ui));
-    Ok(Response::from_json(&body)?.with_status(f.kind.status()))
+    let r = Response::from_json(&body)?.with_status(f.kind.status());
+    if let Some(seconds) = body["retryAfter"].as_u64() {
+        r.headers().set("retry-after", &seconds.to_string())?;
+    }
+    Ok(r)
 }
 
 /// Any site may call the API: there are no cookies and no accounts to protect.
@@ -118,8 +130,8 @@ fn open_to_all(r: Response) -> Result<Response> {
     }
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
-    h.set("access-control-allow-headers", "content-type")?;
-    h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing"))?;
+    h.set("access-control-allow-headers", "content-type, authorization")?;
+    h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing, retry-after"))?;
     h.set("access-control-max-age", "86400")?;
     if h.get("cache-control")?.is_none() {
         h.set("cache-control", "no-store")?;
@@ -145,6 +157,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
             let answer = objects::sound(env, &p[PATH.len()..], &address).await;
             (ui, answer)
         }
+        (Method::Get, "/v1/open") => (ui, open(env, &address).await),
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
         (Method::Post, "/v1/street") => street(req, env, &address, ui).await,
@@ -177,6 +190,22 @@ struct StartAsk {
     ui: Option<String>,
 }
 
+/// GET /v1/open: can the street listen now? The app asks before it asks for the microphone.
+async fn open(env: &Env, address: &str) -> Answer {
+    let (open, full) = match Purse::look(env, address, ROOM_FOR_A_RIDE).await {
+        Ok(()) => (true, None),
+        Err(f) => (false, f.full),
+    };
+    let mut out = serde_json::json!({ "open": open });
+    if let Some((whose, seconds)) = full {
+        out["full"] = serde_json::json!(whose);
+        out["retryAfter"] = seconds.into();
+    }
+    let r = Response::from_json(&out).map_err(broken)?;
+    r.headers().set("cache-control", "no-store").map_err(broken)?;
+    Ok(r)
+}
+
 async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
     let Ok(ask) = req.json::<StartAsk>().await else {
         return (ui, Err(Failure::with(Fail::Input, "send { city, scene?, ui }")));
@@ -185,6 +214,8 @@ async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (Strin
     let answer = async {
         let library = LIBRARY.with(Rc::clone);
         let scene = library.in_city(&ask.city, ask.scene.as_deref()).ok_or_else(|| Failure::with(Fail::Input, "no such city or scene"))?;
+        // Nobody starts a ride that the street cannot finish.
+        Purse::look(env, address, ROOM_FOR_A_RIDE).await?;
         let mut id = [0u8; 16];
         getrandom::fill(&mut id).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
         objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui), ("address", address)], vec![]).await
@@ -226,6 +257,9 @@ impl Fields {
 }
 
 /// POST /v1/ear: the strict ear for everybody.
+///
+/// Without a key the limits of the address hold. A developer's key has its own limits for a day, and stands in the place
+/// of the address. The limit of the day for all of us holds in both cases.
 async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
     let fields = match Fields::read(&mut req, LARGEST_PASSAGE).await {
         Ok(f) => f,
@@ -241,7 +275,25 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
         let code = fields.need("lang")?;
         lang(&code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
         let audio = fields.file("audio", LARGEST_PASSAGE).await?;
-        objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", address)], audio).await
+
+        let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_LISTEN);
+        let worst = worst_case(seconds, words);
+        let pass = match account::worker::open_ear(&req, env, worst).await {
+            Ok(pass) => pass,
+            Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
+        };
+        let who = pass.as_ref().map_or_else(|| address.to_string(), |p| p.who());
+        let answer = objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", &who)], audio).await;
+        if let Some(pass) = pass {
+            let spent = match &answer {
+                // An answer with no price did cost nothing: it was refused before the first listen.
+                Ok(r) => r.headers().get(RUPEES).ok().flatten().and_then(|v| v.parse::<f64>().ok()).map_or(0, |r| (r * 1e6).round() as u64),
+                // Nobody knows what it did cost.
+                Err(_) => worst,
+            };
+            pass.close(if spent > 0 { seconds.into() } else { 0.0 }, spent).await;
+        }
+        answer
     };
     let answer = answer.await;
     (ui, answer)

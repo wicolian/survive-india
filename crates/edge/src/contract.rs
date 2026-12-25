@@ -1,5 +1,6 @@
 //! The JSON of `web/src/contract.ts`.
 
+use crate::budget::Full;
 use engine::Mood;
 use serde::Serialize;
 use strict_ear::{Lang, SlipKind, Verdict};
@@ -38,9 +39,15 @@ pub struct EarWord {
     pub aksharas: Vec<EarAkshara>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audio: Option<String>,
+    /// What plain Saaras wrote for this word: the whole clip in one listen, with no hint but the language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plain_roman: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EarReport {
     pub lang: Lang,
     pub meant: String,
@@ -48,6 +55,10 @@ pub struct EarReport {
     pub score: u8,
     pub words: Vec<EarWord>,
     pub reading: ReadingMarks,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plain_roman: Option<String>,
     pub ms: u32,
 }
 
@@ -220,17 +231,19 @@ pub struct Failure {
     pub detail: Option<String>,
     /// For [`Fail::Words`]: the language whose script is on the photo.
     pub seen: Option<&'static str>,
+    /// For [`Fail::Budget`]: whose limit it is, and the seconds until it opens again.
+    pub full: Option<(Full, u32)>,
 }
 
 impl From<Fail> for Failure {
     fn from(kind: Fail) -> Failure {
-        Failure { kind, detail: None, seen: None }
+        Failure { kind, detail: None, seen: None, full: None }
     }
 }
 
 impl Failure {
     pub fn with(kind: Fail, detail: impl Into<String>) -> Failure {
-        Failure { kind, detail: Some(detail.into()), seen: None }
+        Failure { detail: Some(detail.into()), ..kind.into() }
     }
 
     /// The body of ApiError.
@@ -241,6 +254,10 @@ impl Failure {
         }
         if let Some(lang) = self.seen {
             v["seen"] = lang.into();
+        }
+        if let Some((whose, seconds)) = self.full {
+            v["full"] = serde_json::json!(whose);
+            v["retryAfter"] = seconds.into();
         }
         match self.kind {
             Fail::Busy => v["retryAfter"] = 3.into(),

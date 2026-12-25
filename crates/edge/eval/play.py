@@ -28,6 +28,8 @@ SPEAKERS = {
 TTS_RUPEES = 2.0 / 1000
 
 
+# Cloudflare refuses the name that Python gives itself (403, "error code: 1010").
+NAME = {"user-agent": "survive-india-check/1.0"}
 LOCK = threading.Lock()
 LAST = threading.local()
 
@@ -48,7 +50,7 @@ class Voices:
         name = hashlib.sha256((self.base + json.dumps(ask, sort_keys=True)).encode()).hexdigest()[:24]
         path = os.path.join(CACHE, name + ".wav")
         if not os.path.exists(path):
-            req = urllib.request.Request(self.base + "/text-to-speech/stream", json.dumps(ask).encode(), {
+            req = urllib.request.Request(self.base + "/text-to-speech/stream", json.dumps(ask).encode(), {**NAME,
                 "content-type": "application/json", "api-subscription-key": os.environ.get("SARVAM_API_KEY", "mock")})
             data = urllib.request.urlopen(req, timeout=30).read()
             with open(path, "wb") as f:
@@ -67,7 +69,7 @@ def whole(data):
     return data[:4] + (at + len(pcm)).to_bytes(4, "little") + data[8:at + 4] + size + pcm
 
 
-def call(url, fields=None, files=None, body=None):
+def call(url, fields=None, files=None, body=None, key=None):
     """Gives (status, bytes, ms to the first byte, ms to the last). The price of the answer is added to `call.rupees`."""
     headers = {}
     if body is not None:
@@ -81,16 +83,19 @@ def call(url, fields=None, files=None, body=None):
         headers = {"content-type": f"multipart/form-data; boundary={b}"}
     else:
         data = None
+    if key:
+        headers["authorization"] = f"Bearer {key}"
     start = time.monotonic()
     try:
-        r = urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=40)
+        r = urllib.request.urlopen(urllib.request.Request(url, data, {**NAME, **headers}), timeout=40)
     except urllib.error.HTTPError as e:
         r = e
     first = r.read(1)
     t1 = time.monotonic()
     rest = r.read()
     with LOCK:
-        call.rupees += float(r.headers.get("x-sarvam-rupees") or 0)
+        LAST.rupees = float(r.headers.get("x-sarvam-rupees") or 0)
+        call.rupees += LAST.rupees
     LAST.steps = dict(s.split(";dur=") for s in (r.headers.get("server-timing") or "").split(", ") if ";dur=" in s)
     return r.status, first + rest, (t1 - start) * 1000, (time.monotonic() - start) * 1000
 
@@ -109,6 +114,14 @@ def patient(*ask):
             call.crowded += 1
         time.sleep(4)
     return answer
+
+
+def read(status, body):
+    """The JSON of an answer. When it is something else, says what it is and stops."""
+    try:
+        return json.loads(body)
+    except ValueError:
+        sys.exit(f"This answer is not JSON. Status {status}: {body[:200].decode('utf-8', 'replace')}")
 
 
 class Play:

@@ -130,6 +130,26 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
 }
 
 /// A second voice for the same answer would cost money and time.
+/// The screen shows both side by side. If `plain` ever takes the words of the strict ear, the proof is a lie.
+#[tokio::test]
+async fn the_answer_shows_what_plain_speech_to_text_wrote_and_it_costs_no_extra_listen() {
+    let mut p = Player::new(mock());
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().id.clone();
+    let before = p.sarvam.net.calls(STT).len();
+    let ear = p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.ear.clone().unwrap();
+    let slip = ear.words.iter().find(|w| w.verdict == Verdict::Slip).unwrap();
+    let plain = (slip.plain.as_deref(), slip.plain_roman.as_deref());
+    assert_eq!((slip.heard.as_str(), plain), ("ಹಲ್ಲಿ", (Some("ಹಳ್ಳಿ"), Some("haLLi"))));
+
+    let calls = p.sarvam.net.calls(STT).split_off(before);
+    let whole: Vec<_> = calls.iter().filter(|c| !String::from_utf8_lossy(&c.body).contains("verbatim")).collect();
+    assert!(!String::from_utf8_lossy(&whole[0].body).contains("keyterms"), "no hints");
+    let line = p.sarvam.net.answer(whole[0]).1;
+    let line: Value = serde_json::from_slice(&line).unwrap();
+    assert_eq!(line["transcript"].as_str().unwrap(), ear.plain.unwrap());
+}
+
 #[tokio::test]
 async fn the_voice_that_starts_early_is_the_voice_of_the_answer() {
     let p = Player::new(mock());
