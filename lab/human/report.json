@@ -326,6 +326,167 @@
    "plainTextMismatch": 0.16604,
    "listens": 260,
    "lineList": "17514953b37ff0b9"
+  },
+  "te": {
+   "clips": 40,
+   "speakers": 40,
+   "clipsBySex": {
+    "female": 20,
+    "male": 20
+   },
+   "sources": {
+    "openslr-66": 40
+   },
+   "seconds": 172.6,
+   "words": 195,
+   "slip": 4,
+   "unsure": 15,
+   "missing": 1,
+   "falseAlarm": 0.02051,
+   "falseAlarm95": [
+    0.00493,
+    0.04233
+   ],
+   "falseAlarm95Wilson": [
+    0.00801,
+    0.05155
+   ],
+   "blamed": {
+    "count": 4,
+    "rate": 0.02051,
+    "ci95": [
+     0.00493,
+     0.04233
+    ]
+   },
+   "askedOnceMore": {
+    "count": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.01932
+    ]
+   },
+   "linesBlamed": {
+    "count": 4,
+    "rate": 0.1,
+    "ci95": [
+     0.025,
+     0.2
+    ]
+   },
+   "tunedOn": false,
+   "unsureRate": 0.07692,
+   "unsure95": [
+    0.03627,
+    0.1215
+   ],
+   "clipsWithFalseAlarm95": [
+    0.025,
+    0.2
+   ],
+   "missingRate": 0.00513,
+   "clipsWithFalseAlarm": 4,
+   "clipsWithFalseAlarmRate": 0.1,
+   "falseAlarmBySex": {
+    "female": 0.02105,
+    "male": 0.02
+   },
+   "byKind": {
+    "length": 2,
+    "double": 1,
+    "voicing": 1
+   },
+   "wholeLineOnly": {
+    "slip": 6,
+    "unsure": 6,
+    "missing": 1,
+    "falseAlarm": 0.03077
+   },
+   "plainTextMismatch": 0.24103,
+   "listens": 208,
+   "lineList": "583d17e06b8f0556"
+  },
+  "hi": {
+   "clips": 40,
+   "speakers": 30,
+   "clipsBySex": {
+    "female": 20,
+    "male": 20
+   },
+   "sources": {
+    "common-voice-17": 40
+   },
+   "seconds": 159.8,
+   "words": 220,
+   "slip": 7,
+   "unsure": 20,
+   "missing": 0,
+   "falseAlarm": 0.03182,
+   "falseAlarm95": [
+    0.01245,
+    0.05687
+   ],
+   "falseAlarm95Wilson": [
+    0.0155,
+    0.06421
+   ],
+   "blamed": {
+    "count": 5,
+    "rate": 0.02273,
+    "ci95": [
+     0.00518,
+     0.04464
+    ]
+   },
+   "askedOnceMore": {
+    "count": 2,
+    "rate": 0.00909,
+    "ci95": [
+     0.0,
+     0.0237
+    ]
+   },
+   "linesBlamed": {
+    "count": 5,
+    "rate": 0.125,
+    "ci95": [
+     0.02857,
+     0.23684
+    ]
+   },
+   "tunedOn": false,
+   "unsureRate": 0.09091,
+   "unsure95": [
+    0.05217,
+    0.13659
+   ],
+   "clipsWithFalseAlarm95": [
+    0.06977,
+    0.30556
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 7,
+   "clipsWithFalseAlarmRate": 0.175,
+   "falseAlarmBySex": {
+    "female": 0.02655,
+    "male": 0.03738
+   },
+   "byKind": {
+    "length": 3,
+    "aspiration": 2,
+    "nasal": 1,
+    "vowel": 1
+   },
+   "wholeLineOnly": {
+    "slip": 7,
+    "unsure": 2,
+    "missing": 0,
+    "falseAlarm": 0.03182
+   },
+   "plainTextMismatch": 0.06364,
+   "listens": 243,
+   "lineList": "3c28e24f6ea0227e"
   }
  },
  "plantedSlips": {
@@ -442,23 +603,313 @@
      "plainFixed": 0
     }
    }
+  },
+  "te": {
+   "made": 24,
+   "droppedBeforeListening": 2,
+   "check": {
+    "said": 18,
+    "meant": 1,
+    "broken": 2,
+    "other": 1
+   },
+   "all": {
+    "splices": 20,
+    "speakers": 9,
+    "caught": 12,
+    "askedOnceMore": 0,
+    "unsure": 4,
+    "missing": 0,
+    "passed": 4,
+    "caughtRate": 0.6,
+    "caught95": [
+     0.35,
+     0.84211
+    ],
+    "passedRate": 0.2,
+    "plainFixed": 3,
+    "plainFixedRate": 0.15,
+    "plainShown": 16,
+    "plainFixed95": [
+     0.04545,
+     0.3
+    ]
+   },
+   "heardAlone": {
+    "splices": 18,
+    "speakers": 9,
+    "caught": 11,
+    "askedOnceMore": 0,
+    "unsure": 4,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.61111,
+    "caught95": [
+     0.33333,
+     0.88235
+    ],
+    "passedRate": 0.16667,
+    "plainFixed": 3,
+    "plainFixedRate": 0.16667,
+    "plainShown": 15,
+    "plainFixed95": [
+     0.05263,
+     0.31579
+    ]
+   },
+   "told": {
+    "splices": 18,
+    "speakers": 9,
+    "caught": 12,
+    "askedOnceMore": 0,
+    "unsure": 4,
+    "missing": 0,
+    "passed": 2,
+    "caughtRate": 0.66667,
+    "caught95": [
+     0.38889,
+     0.88889
+    ],
+    "passedRate": 0.11111,
+    "plainFixed": 2,
+    "plainFixedRate": 0.11111,
+    "plainShown": 16,
+    "plainFixed95": [
+     0.0,
+     0.27778
+    ]
+   },
+   "oneWord": {
+    "splices": 2,
+    "speakers": 2,
+    "caught": 0,
+    "askedOnceMore": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 2,
+    "caughtRate": 0.0,
+    "caught95": [
+     0.0,
+     0.65763
+    ],
+    "passedRate": 1.0,
+    "plainFixed": 1,
+    "plainFixedRate": 0.5,
+    "plainShown": 0,
+    "plainFixed95": [
+     0.09453,
+     0.90547
+    ]
+   },
+   "byKind": {
+    "double": {
+     "splices": 4,
+     "caught": 3,
+     "plainFixed": 2
+    },
+    "length": {
+     "splices": 2,
+     "caught": 0,
+     "plainFixed": 1
+    },
+    "nasal": {
+     "splices": 8,
+     "caught": 7,
+     "plainFixed": 0
+    },
+    "other": {
+     "splices": 2,
+     "caught": 0,
+     "plainFixed": 0
+    },
+    "retroflex": {
+     "splices": 2,
+     "caught": 2,
+     "plainFixed": 0
+    },
+    "vowel": {
+     "splices": 2,
+     "caught": 0,
+     "plainFixed": 0
+    }
+   }
+  },
+  "hi": {
+   "made": 24,
+   "droppedBeforeListening": 0,
+   "check": {
+    "said": 17,
+    "meant": 2,
+    "broken": 2,
+    "other": 3
+   },
+   "all": {
+    "splices": 22,
+    "speakers": 5,
+    "caught": 8,
+    "askedOnceMore": 2,
+    "unsure": 6,
+    "missing": 1,
+    "passed": 7,
+    "caughtRate": 0.36364,
+    "caught95": [
+     0.1875,
+     0.53333
+    ],
+    "passedRate": 0.31818,
+    "plainFixed": 15,
+    "plainFixedRate": 0.68182,
+    "plainShown": 6,
+    "plainFixed95": [
+     0.41379,
+     0.86957
+    ]
+   },
+   "heardAlone": {
+    "splices": 17,
+    "speakers": 5,
+    "caught": 7,
+    "askedOnceMore": 2,
+    "unsure": 5,
+    "missing": 1,
+    "passed": 4,
+    "caughtRate": 0.41176,
+    "caught95": [
+     0.1875,
+     0.61111
+    ],
+    "passedRate": 0.23529,
+    "plainFixed": 11,
+    "plainFixedRate": 0.64706,
+    "plainShown": 5,
+    "plainFixed95": [
+     0.41176,
+     0.92308
+    ]
+   },
+   "told": {
+    "splices": 19,
+    "speakers": 4,
+    "caught": 8,
+    "askedOnceMore": 2,
+    "unsure": 6,
+    "missing": 1,
+    "passed": 4,
+    "caughtRate": 0.42105,
+    "caught95": [
+     0.23142,
+     0.63724
+    ],
+    "passedRate": 0.21053,
+    "plainFixed": 13,
+    "plainFixedRate": 0.68421,
+    "plainShown": 5,
+    "plainFixed95": [
+     0.4601,
+     0.84636
+    ]
+   },
+   "oneWord": {
+    "splices": 3,
+    "speakers": 3,
+    "caught": 0,
+    "askedOnceMore": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.0,
+    "caught95": [
+     0.0,
+     0.56151
+    ],
+    "passedRate": 1.0,
+    "plainFixed": 2,
+    "plainFixedRate": 0.66667,
+    "plainShown": 1,
+    "plainFixed95": [
+     0.20765,
+     0.93851
+    ]
+   },
+   "byKind": {
+    "aspiration": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 2
+    },
+    "length": {
+     "splices": 8,
+     "caught": 2,
+     "plainFixed": 5
+    },
+    "nasal": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 2
+    },
+    "retroflex": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 2
+    },
+    "sibilant": {
+     "splices": 2,
+     "caught": 0,
+     "plainFixed": 1
+    },
+    "voicing": {
+     "splices": 4,
+     "caught": 2,
+     "plainFixed": 1
+    },
+    "vowel": {
+     "splices": 2,
+     "caught": 1,
+     "plainFixed": 2
+    }
+   }
   }
  },
  "cost": {
   "all": {
-   "calls": 4884,
-   "seconds": 10266.7,
-   "rupees": 103.86
+   "calls": 5442,
+   "seconds": 11337.8,
+   "rupees": 114.95
+  },
+  "bn-IN": {
+   "calls": 4,
+   "seconds": 16.1,
+   "rupees": 0.15
+  },
+  "bn-IN right": {
+   "calls": 4,
+   "seconds": 16.1,
+   "rupees": 0.15
   },
   "hi-IN": {
-   "calls": 261,
-   "seconds": 507.0,
-   "rupees": 5.48
+   "calls": 655,
+   "seconds": 1192.5,
+   "rupees": 12.67
+  },
+  "hi-IN check": {
+   "calls": 24,
+   "seconds": 20.4,
+   "rupees": 0.2
   },
   "hi-IN readnet": {
    "calls": 261,
    "seconds": 507.0,
    "rupees": 5.48
+  },
+  "hi-IN right": {
+   "calls": 240,
+   "seconds": 406.6,
+   "rupees": 4.38
+  },
+  "hi-IN splice": {
+   "calls": 130,
+   "seconds": 258.4,
+   "rupees": 2.61
   },
   "kn-IN": {
    "calls": 2847,
@@ -521,14 +972,24 @@
    "rupees": 7.36
   },
   "te-IN": {
-   "calls": 180,
-   "seconds": 372.0,
-   "rupees": 3.8
+   "calls": 340,
+   "seconds": 741.5,
+   "rupees": 7.54
+  },
+  "te-IN check": {
+   "calls": 22,
+   "seconds": 21.7,
+   "rupees": 0.25
   },
   "te-IN right": {
-   "calls": 180,
-   "seconds": 372.0,
-   "rupees": 3.8
+   "calls": 207,
+   "seconds": 412.2,
+   "rupees": 4.26
+  },
+  "te-IN splice": {
+   "calls": 111,
+   "seconds": 307.7,
+   "rupees": 3.02
   }
  }
 }

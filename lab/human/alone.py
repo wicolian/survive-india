@@ -97,7 +97,7 @@ def pick(lang):
     for n, c in enumerate(clips):
         c.update(id=re.sub(r"\W+", "_", c["title"][5:-4])[:40] + f"_{n}", source="lingua-libre", half="hidden" if n % 2 else "shown")
         if not os.path.exists(corpora.path_of(c)):
-            corpora._save(c, get(c["sound"], pause=6).content)
+            corpora._save(c, get(c["sound"], pause=30).content)
     with open(FILES) if os.path.exists(FILES) else open(os.devnull) as f:
         total = json.loads(f.read() or "{}")
     total[lang] = clips
