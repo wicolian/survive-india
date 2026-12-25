@@ -110,10 +110,9 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
     use {Manner::*, Place::*};
     match ps[i].sound {
         Sound::V { q, long, nasal, .. } => {
-            // Bodo writes this one "wi": "dwi", water. In Manipuri the vowel before i is said e, and before u it is o.
+            // In Manipuri the vowel before i is said e, and before u it is o.
             let then = ps.get(i + 1).map(|p| p.sound);
             let base = match (q, long) {
-                (Quality::Ai, _) if lang == Lang::Brx => "wi",
                 (Quality::Round, _) if lang == Lang::Mni && matches!(then, Some(Sound::V { q: Quality::I, inherent: false, .. })) => "e",
                 (Quality::Round, _) if lang == Lang::Mni && matches!(then, Some(Sound::V { q: Quality::U, inherent: false, .. })) => "o",
                 (Quality::Round, _) => if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) { "o" } else { "a" },

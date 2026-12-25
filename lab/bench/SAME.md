@@ -30,6 +30,6 @@ Run again when this branch came into main after the Bengali, Hindi and word pair
 languages, 41,599 requests, 0 answers differ.
 
 Run again for the four scripts Ol Chiki, Meetei Mayek, Urdu and Kashmiri (26 Dec 2026): the branch at `76fab19` with eight later languages against
-the branch with twelve, 41,599 requests, 0 answers differ. Also 290,114 made-up requests. In half of them, letters of the four scripts stand inside
-words of the ten languages and English. No verdict differs. The Roman text differs in 819, each time for one reason: a full stop, comma or
+the branch with twelve, 41,599 requests, 0 answers differ. Also 288,486 made-up requests. In half of them, letters of the four scripts stand inside
+words of the ten languages and English. No verdict differs. The Roman text differs in 854, each time for one reason: a full stop, comma or
 question mark of the four scripts is now written as `.`, `,` or `?`.
