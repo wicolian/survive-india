@@ -60,3 +60,6 @@
 ಗಂಟೆ|ಗಂಟು|hour, bell|knot|ಈಗ ಎಷ್ಟು ಗಂಟೆ|ದಾರದಲ್ಲಿ ಗಂಟು ಬಿದ್ದಿದೆ
 ಚಳಿ|ಚಾಳಿ|cold weather ~cold|bad habit|ಇವತ್ತು ತುಂಬಾ ಚಳಿ|ತಡ ಮಾಡುವುದು ಅವನ ಚಾಳಿ
 ಹತ್ತು|ಹೊತ್ತು|ten|time, while ~moment|ಹತ್ತು ನಿಮಿಷ ಕಾಯಿರಿ|ಸ್ವಲ್ಪ ಹೊತ್ತು ಕಾಯಿರಿ
+# real pairs from human speech (lab/human/mined-pairs), with our own lines
+ಸಾಲ|ಸಲ|loan ~debt|time, turn ~times once|ಅವನು ಸಾಲ ಕೊಟ್ಟ|ಇನ್ನೊಂದು ಸಲ ಹೇಳಿ
+ಪಾತ್ರ|ಪತ್ರ|role, part ~character|letter|ಸಿನಿಮಾದಲ್ಲಿ ಅವರ ಪಾತ್ರ ಚೆನ್ನಾಗಿದೆ|ಅಮ್ಮನಿಗೆ ಪತ್ರ ಬರೆದೆ

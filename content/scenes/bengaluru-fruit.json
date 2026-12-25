@@ -1,0 +1,656 @@
+{
+  "id": "bengaluru-fruit",
+  "city": "bengaluru",
+  "lang": "kn-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The banana cart",
+      "place": "A fruit cart in Gandhi Bazaar",
+      "goal": "Buy one kilo of bananas for a fair price."
+    }
+  },
+  "npc": {
+    "id": "savitha",
+    "name": "Savitha",
+    "role": {
+      "en-IN": "fruit seller"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "chaitra_kn_conversation",
+      "pace": 1
+    },
+    "persona": "Savitha pushes a fruit cart through Gandhi Bazaar and knows every regular by the fruit they like. She is quick, warm and proud of her elakki bananas. She likes it when somebody tries to speak Kannada, and she never laughs at a mistake: she answers what she heard, wide eyed, and then helps. She teases about fruit, not about people."
+  },
+  "money": {
+    "outsider": 120,
+    "fair": 80,
+    "floor": 70
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "bananas"
+    },
+    "words": [
+      "ಬಾಳೆಹಣ್ಣು",
+      "ಬಾಳೆ",
+      "ಬಾಳೆಹಣ್ಣಿಗೆ",
+      "banana",
+      "bananas"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "ನಮಸ್ಕಾರ ಅಕ್ಕ",
+      "meaning": {
+        "en-IN": "Hello, sister"
+      },
+      "trains": [
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ನಮಸ್ಕಾರ ಅಕ್ಕ, ವ್ಯಾಪಾರ ಹೇಗಿದೆ?",
+      "meaning": {
+        "en-IN": "Hello sister, how is business?"
+      },
+      "trains": [
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ಅಕ್ಕ, ನಡೆದು ನಡೆದು ಕಾಲು ನೋಯ್ತಿದೆ",
+      "meaning": {
+        "en-IN": "Sister, my leg hurts from all this walking"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ನಮಸ್ಕಾರ ಅಕ್ಕ, ನಾಳೆ ಮನೆಗೆ ನೆಂಟರು ಬರ್ತಾರೆ",
+      "meaning": {
+        "en-IN": "Hello sister, guests are coming home tomorrow"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "ಬಾಳೆಹಣ್ಣು ಬೇಕು",
+      "meaning": {
+        "en-IN": "I want bananas"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ಅಕ್ಕ, ಒಂದು ಕೆಜಿ ಬಾಳೆಹಣ್ಣು ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Sister, give me one kilo of bananas"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ಬಾಳೆಹಣ್ಣು ಬೆಲೆ ಎಷ್ಟು ಅಕ್ಕ?",
+      "meaning": {
+        "en-IN": "What is the price of bananas, sister?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "sibilant"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ನಮ್ಮ ಮಗು ಬಾಳೆಹಣ್ಣು ಕೇಳ್ತಿದೆ, ಒಂದು ಕೆಜಿ ಬೇಕು",
+      "meaning": {
+        "en-IN": "Our child is asking for bananas, I need one kilo"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ಹಾಲು ಬಾಳೆಹಣ್ಣು ಎರಡೂ ಬೇಕು ಅಕ್ಕ",
+      "meaning": {
+        "en-IN": "I need milk and bananas, both, sister"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees",
+        "hi-IN": "{offer} रुपये दे सकते हैं",
+        "ta-IN": "{offer} ரூபாய் தர்றேன்",
+        "te-IN": "నేను {offer} రూపాయలు ఇస్తాను"
+      },
+      "trains": [
+        "retroflex",
+        "length"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ಅಕ್ಕ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ?",
+      "meaning": {
+        "en-IN": "Sister, will you give it for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ಬೆಲೆ ನನಗೆ ಗೊತ್ತು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ",
+      "meaning": {
+        "en-IN": "I know the price, sister, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ",
+      "meaning": {
+        "en-IN": "I need money for vegetables too, sister. Make it {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ಸರಿ, ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Okay, give it to me"
+      },
+      "trains": [
+        "retroflex"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ಆಯ್ತು ಅಕ್ಕ, ಚೀಲದಲ್ಲಿ ಹಾಕಿ",
+      "meaning": {
+        "en-IN": "Done, sister. Put them in the bag"
+      },
+      "trains": [
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ಸರಿ ಅಕ್ಕ, ಕೊಡಿ, ಮಗು ಕಾಯ್ತಿದೆ",
+      "meaning": {
+        "en-IN": "Okay sister, give it to me, the child is waiting"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "ಬೇಡ ಅಕ್ಕ, ತುಂಬಾ ಜಾಸ್ತಿ",
+      "meaning": {
+        "en-IN": "No, sister, that is too much"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "ಅಯ್ಯೋ, ಈ ಬೆಲೆ ತುಂಬಾ ಜಾಸ್ತಿ ಅಕ್ಕ",
+      "meaning": {
+        "en-IN": "Oh no, this price is too high, sister"
+      },
+      "trains": [
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "ಬೇರೆ ಅಂಗಡಿ ನೋಡ್ತೀನಿ",
+      "meaning": {
+        "en-IN": "I will look at another shop"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "ಬಿಡಿ ಅಕ್ಕ, ನಾಳೆ ಬೇರೆ ಅಂಗಡಿಗೆ ಹೋಗ್ತೀನಿ",
+      "meaning": {
+        "en-IN": "Leave it, sister, tomorrow I will go to another shop"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "ಬನ್ನಿ ಬನ್ನಿ! ಇವತ್ತು ಹಣ್ಣು ತುಂಬಾ ಸಿಹಿ",
+        "meaning": {
+          "en-IN": "Come, come! The fruit is very sweet today"
+        }
+      },
+      {
+        "text": "ನಮಸ್ಕಾರ! ಮುಟ್ಟಿ ನೋಡಿ, ಎಲ್ಲಾ ಇವತ್ತಿನ ಹಣ್ಣು",
+        "meaning": {
+          "en-IN": "Hello! Touch and see, all of it is today's fruit"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "ಯಾವ ಹಣ್ಣು ಬೇಕು?",
+        "meaning": {
+          "en-IN": "Which fruit do you want?"
+        }
+      },
+      {
+        "text": "ಹೇಳಿ, ಇವತ್ತು ಏನು ಕೊಡ್ಲಿ?",
+        "meaning": {
+          "en-IN": "Tell me, what shall I give you today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "ಅದು ನನ್ನ ಹತ್ರ ಇಲ್ಲ. ಯಾವ ಹಣ್ಣು ಅಂತ ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "I do not have that. Tell me once more which fruit"
+        }
+      },
+      {
+        "text": "ಅದಾ? ಬಾಳೆಹಣ್ಣು ಅಂದ್ರೆ ಈಗಲೇ ತೂಕ ಹಾಕ್ತೀನಿ",
+        "meaning": {
+          "en-IN": "That? If you say bananas, I weigh them right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "ಬಾಳೆಹಣ್ಣಾ? ಒಂದು ಕೆಜಿ {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "Bananas? One kilo is {price} rupees"
+        }
+      },
+      {
+        "text": "ಏಲಕ್ಕಿ ಬಾಳೆ, ಜೇನಿನ ಹಾಗೆ ಸಿಹಿ! {price} ರೂಪಾಯಿ ಕೊಡಿ",
+        "meaning": {
+          "en-IN": "Elakki bananas, sweet like honey! Give {price} rupees"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "ಕನ್ನಡ ಚೆನ್ನಾಗಿ ಮಾತಾಡ್ತೀರಾ, {price} ರೂಪಾಯಿ ಕೊಡಿ",
+        "meaning": {
+          "en-IN": "You speak Kannada well, give {price} rupees"
+        }
+      },
+      {
+        "text": "ಸರಿ, ನಿಮಗೋಸ್ಕರ {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees",
+          "hi-IN": "ठीक है, आपके लिए, {price} रुपये",
+          "ta-IN": "சரிங்க, உங்களுக்காக {price} ரூபாய்",
+          "te-IN": "సరేనండి, మీకోసం {price} రూపాయలు తీసుకుంటాను"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ, ಹಣ್ಣು ನೋಡಿ ಹೇಗಿದೆ",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. Look how good the fruit is"
+        }
+      },
+      {
+        "text": "ಇಲ್ಲ, {price} ರೂಪಾಯಿ. ಇದೇ ಕೊನೆ ಮಾತು",
+        "meaning": {
+          "en-IN": "No, {price} rupees. That is my last word",
+          "hi-IN": "नहीं, {price} रुपये। यही आखिरी दाम है",
+          "ta-IN": "இல்ல, {price} ரூபாய் தான். இதுதான் கடைசி வார்த்தை",
+          "te-IN": "లేదు, {price} రూపాయలే. ఇదే నా చివరి మాట"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "ಅಷ್ಟಕ್ಕೆ ಸಿಪ್ಪೆ ಮಾತ್ರ ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "That only buys the peel! {price} rupees"
+        }
+      },
+      {
+        "text": "ಅಷ್ಟಕ್ಕೆ ಹಣ್ಣಿನ ವಾಸನೆ ಮಾತ್ರ! {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "That only buys the smell of the fruit! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "ಅಯ್ಯೋ, ನಿಲ್ಲಿ ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ತಗೊಳ್ಳಿ",
+        "meaning": {
+          "en-IN": "Oh, wait, wait! Take it for {price} rupees"
+        }
+      },
+      {
+        "text": "ಕೋಪ ಯಾಕೆ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ ಸಾಕು",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough",
+          "hi-IN": "नाराज़ क्यों होते हो? चलो, {price} रुपये काफी हैं",
+          "ta-IN": "ஏன் கோபப்படுறீங்க? வாங்க, {price} ரூபாய் போதும்",
+          "te-IN": "ఎందుకు కోపం? రండి, {price} రూపాయలు సరిపోతాయి"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ಸರಿ, {price} ರೂಪಾಯಿ. ಒಂದು ಹಣ್ಣು ಜಾಸ್ತಿ ಹಾಕಿದ್ದೀನಿ",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. I put in one extra"
+        }
+      },
+      {
+        "text": "ಆಯ್ತು, {price} ರೂಪಾಯಿ. ಚೀಲ ಕೊಡಿ, ಹಾಕ್ತೀನಿ",
+        "meaning": {
+          "en-IN": "Done, {price} rupees. Give me your bag, I will put them in"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more",
+          "hi-IN": "आपने क्या कहा? एक बार और बता दीजिए",
+          "ta-IN": "என்ன சொன்னீங்க? மறுபடியும் சொல்லுங்க",
+          "te-IN": "ఏమన్నారు? ఒకసారి మళ్ళీ చెప్పండి"
+        }
+      },
+      {
+        "text": "ಈ ಗಾಡಿಗಳ ಸದ್ದಲ್ಲಿ ಕೇಳಿಸ್ಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "I could not hear over the traffic, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ಅದೆಲ್ಲ ಆಮೇಲೆ ಮಾತಾಡೋಣ. ಈಗ ಹಣ್ಣು ಕೊಡ್ಲಾ?",
+        "meaning": {
+          "en-IN": "We will talk about all that later. Shall I give you the fruit now?"
+        }
+      },
+      {
+        "text": "ಕಥೆ ಆಮೇಲೆ ಹೇಳಿ, ಮೊದಲು ಹಣ್ಣಿನ ಮಾತು",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the fruit"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "ಆಗಲ್ಲ ಬಿಡಿ, ನನಗೆ ಬೇರೆ ಗಿರಾಕಿ ಇದ್ದಾರೆ. ಒಳ್ಳೇದಾಗ್ಲಿ",
+        "meaning": {
+          "en-IN": "It will not work, I have other customers. All the best"
+        }
+      },
+      {
+        "text": "ಇವತ್ತು ಬೇಡ ಬಿಡಿ, ನಾನು ಗಾಡಿ ತಗೊಂಡು ಹೊರಟೆ",
+        "meaning": {
+          "en-IN": "Not today, I am moving on with my cart"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ಸರಿ, ನಿಮ್ಮಿಷ್ಟ. ಹುಷಾರಾಗಿ ಹೋಗಿ",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely",
+          "hi-IN": "ठीक है, जैसी आपकी मर्ज़ी। आराम से जाइए",
+          "ta-IN": "சரிங்க, உங்க இஷ்டம். பத்திரமா போங்க",
+          "te-IN": "సరే, మీకు ఇష్టమైనట్టే. జాగ్రత్తగా వెళ్లండి"
+        }
+      },
+      {
+        "text": "ಆಯ್ತು, ಮತ್ತೆ ಸಿಗೋಣ",
+        "meaning": {
+          "en-IN": "Okay, see you again",
+          "hi-IN": "ठीक है, फिर मिलेंगे",
+          "ta-IN": "சரிங்க, அப்புறம் பாத்துக்கலாம்",
+          "te-IN": "సరే, మళ్ళీ కలుద్దాం"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "ಕಾಲು",
+      "heard": "ಕಲ್ಲು",
+      "meaning": {
+        "en-IN": "stone",
+        "hi-IN": "पत्थर",
+        "ta-IN": "கல்",
+        "te-IN": "రాయి"
+      },
+      "prop": "stone",
+      "line": {
+        "text": "ಕಲ್ಲು? ನನ್ನ ಗಾಡೀಲಿ ಹಣ್ಣು ಇದೆ, ಕಲ್ಲು ಇಲ್ಲ!",
+        "meaning": {
+          "en-IN": "A stone? My cart has fruit, not stones!"
+        }
+      }
+    },
+    {
+      "meant": "ಬೇಕು",
+      "heard": "ಬೆಕ್ಕು",
+      "meaning": {
+        "en-IN": "cat",
+        "hi-IN": "बिल्ली",
+        "ta-IN": "பூனை",
+        "te-IN": "పిల్లి"
+      },
+      "prop": "cat",
+      "line": {
+        "text": "ಬೆಕ್ಕಾ? ಬೆಕ್ಕು ಬಾಳೆಹಣ್ಣು ತಿನ್ನಲ್ಲ!",
+        "meaning": {
+          "en-IN": "A cat? Cats do not eat bananas!"
+        }
+      }
+    },
+    {
+      "meant": "ಹಾಲು",
+      "heard": "ಹಲ್ಲು",
+      "meaning": {
+        "en-IN": "tooth",
+        "hi-IN": "दांत",
+        "ta-IN": "பல்",
+        "te-IN": "పన్ను"
+      },
+      "prop": "tooth",
+      "line": {
+        "text": "ಹಲ್ಲು? ಹಲ್ಲು ಇಲ್ಲದಿದ್ರೂ ಬಾಳೆಹಣ್ಣು ತಿನ್ನಬಹುದು!",
+        "meaning": {
+          "en-IN": "A tooth? You can eat a banana even without teeth!"
+        }
+      }
+    },
+    {
+      "meant": "ಬೆಲೆ",
+      "heard": "ಬೆಳೆ",
+      "meaning": {
+        "en-IN": "crop"
+      },
+      "prop": "wheat",
+      "line": {
+        "text": "ಬೆಳೆನಾ? ಬೆಳೆ ಹೊಲದಲ್ಲಿ ಇದೆ, ಇಲ್ಲಿ ಹಣ್ಣು ಮಾತ್ರ!",
+        "meaning": {
+          "en-IN": "A crop? The crop is in the field, here there is only fruit!"
+        }
+      }
+    },
+    {
+      "meant": "ನಾಳೆ",
+      "heard": "ನಾಲೆ",
+      "meaning": {
+        "en-IN": "canal",
+        "hi-IN": "नहर",
+        "ta-IN": "கால்வாய்",
+        "te-IN": "కాలువ"
+      },
+      "prop": "boat",
+      "line": {
+        "text": "ನಾಲೆನಾ? ಗಾಂಧಿ ಬಜಾರ್‌ನಲ್ಲಿ ನಾಲೆ ಎಲ್ಲಿದೆ?",
+        "meaning": {
+          "en-IN": "A canal? Where is there a canal in Gandhi Bazaar?"
+        }
+      }
+    },
+    {
+      "meant": "ಮಗು",
+      "heard": "ನಗು",
+      "meaning": {
+        "en-IN": "laugh"
+      },
+      "prop": "smile",
+      "line": {
+        "text": "ನಗುನಾ? ಸರಿ, ನಕ್ಕೆ! ಹಹಹ! ಈಗ ಹಣ್ಣು ತಗೊಳ್ಳಿ",
+        "meaning": {
+          "en-IN": "A laugh? Okay, I laughed! Ha ha ha! Now take the fruit"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "ಬಾಳೆಹಣ್ಣು",
+    "ಅಕ್ಕ",
+    "ಕೆಜಿ",
+    "ಹಾಲು",
+    "ಬೆಲೆ",
+    "ಮಗು"
+  ]
+}

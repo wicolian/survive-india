@@ -19,6 +19,8 @@ const KINDS = ["retroflex", "length", "double", "aspiration", "voicing", "vowel"
 const ERRORS = ["busy", "budget", "audio", "input", "gone", "server"];
 const PRICED = ["quote", "counter", "hold", "too_low", "call_back", "agree"];
 const MOVES = ["greet", "ask_want", "wrong_want", ...PRICED, "unclear", "nudge", "npc_leaves", "bye"];
+/** A digit in any script. */
+const DIGIT = /\p{Nd}/u;
 const UI = [...Object.keys(LANGS), "en-IN"];
 
 /** Letters and signs of the script of the language, spaces, simple marks, and the danda. Nothing else. */
@@ -89,8 +91,12 @@ for (const [name, path] of files("scenes/")) {
   need(say[s.lang], path, "there is no numbers file for the language");
   for (const [ui, t] of Object.entries(s.strings)) for (const k of ["title", "place", "goal"]) need(t[k]?.trim(), `${path} strings.${ui}`, `${k} is empty`);
   need(s.strings["en-IN"], path, "strings en-IN is missing");
+  // Every price that this scene can speak is a multiple of 10 up to the outsider price. The voice reads digits wrong, so
+  // each one needs its words.
+  for (let p = 10; p <= s.money?.outsider; p += 10) need(say[s.lang]?.[p]?.trim() && !DIGIT.test(say[s.lang][p]), path, `the price ${p} has no number words`);
   const line = (l, slot, at) => {
     const plain = slot ? l.text.replace(slot, "") : l.text;
+    need(!DIGIT.test(plain), at, "holds a digit; write numbers as words");
     need(!slot || l.text.includes(slot), at, `${slot} is missing`);
     need(inScript(plain, s.lang), at, "not in the script of the language, or a mark or a digit that is not allowed");
     need([...l.text].length <= 90, at, "longer than 90 characters");

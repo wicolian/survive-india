@@ -8,13 +8,31 @@
       "title": "The auto to Hall Bazaar",
       "place": "Outside the bus stand",
       "goal": "Get to Hall Bazaar for a fair fare."
+    },
+    "hi-IN": {
+      "title": "हॉल बाज़ार वाला ऑटो",
+      "place": "बस स्टैंड के बाहर",
+      "goal": "सही दाम में हॉल बाज़ार पहुँचिए।"
+    },
+    "ta-IN": {
+      "title": "ஹால் பஜாருக்கு ஆட்டோ",
+      "place": "பஸ் ஸ்டாண்டுக்கு வெளியில",
+      "goal": "நியாயமான கட்டணத்துல ஹால் பஜார் போய்ச் சேரணும்."
+    },
+    "te-IN": {
+      "title": "హాల్ బజార్ కి ఆటో",
+      "place": "బస్ స్టాండ్ బయట",
+      "goal": "సరైన ధరకే హాల్ బజార్ చేరుకోవాలి."
     }
   },
   "npc": {
     "id": "jassi",
     "name": "Jassi",
     "role": {
-      "en-IN": "auto driver"
+      "en-IN": "auto driver",
+      "hi-IN": "ऑटो ड्राइवर",
+      "ta-IN": "ஆட்டோ டிரைவர்",
+      "te-IN": "ఆటో డ్రైవర్"
     },
     "voice": {
       "model": "bulbul:v4-flash",
@@ -30,7 +48,10 @@
   },
   "want": {
     "meaning": {
-      "en-IN": "Hall Bazaar"
+      "en-IN": "Hall Bazaar",
+      "hi-IN": "हॉल बाज़ार",
+      "ta-IN": "ஹால் பஜார்",
+      "te-IN": "హాల్ బజార్"
     },
     "words": [
       "ਬਾਜ਼ਾਰ",
@@ -47,7 +68,10 @@
       "level": 1,
       "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਭਾਜੀ",
       "meaning": {
-        "en-IN": "Hello, brother"
+        "en-IN": "Hello, brother",
+        "hi-IN": "नमस्ते भाई",
+        "ta-IN": "வணக்கம் அண்ணா",
+        "te-IN": "నమస్తే అన్నయ్యా"
       },
       "trains": [
         "length",
@@ -61,7 +85,10 @@
       "level": 2,
       "text": "ਕੀ ਹਾਲ ਚਾਲ ਹੈ ਭਾਜੀ?",
       "meaning": {
-        "en-IN": "How are things, brother?"
+        "en-IN": "How are things, brother?",
+        "hi-IN": "भाई, क्या हाल है?",
+        "ta-IN": "அண்ணா, எப்படி இருக்கீங்க?",
+        "te-IN": "అన్నా, అంతా బాగుందా?"
       },
       "trains": [
         "length",
@@ -75,7 +102,10 @@
       "level": 2,
       "text": "ਭਾਜੀ, ਅੱਜ ਬਹੁਤ ਗਰਮੀ ਹੈ",
       "meaning": {
-        "en-IN": "Brother, it is very hot today"
+        "en-IN": "Brother, it is very hot today",
+        "hi-IN": "भाई, आज बहुत गर्मी है",
+        "ta-IN": "அண்ணா, இன்னைக்கு ரொம்ப வெயிலா இருக்கு",
+        "te-IN": "అన్నయ్యా, ఈరోజు చాలా వేడిగా ఉంది"
       },
       "trains": [
         "length",
@@ -90,7 +120,10 @@
       "level": 3,
       "text": "ਮੇਰਾ ਪਿੰਡ ਬਹੁਤ ਦੂਰ ਹੈ, ਇਹ ਸ਼ਹਿਰ ਨਵਾਂ ਹੈ",
       "meaning": {
-        "en-IN": "My village is very far, this city is new to me"
+        "en-IN": "My village is very far, this city is new to me",
+        "hi-IN": "मेरा गाँव बहुत दूर है, ये शहर मेरे लिए नया है",
+        "ta-IN": "என் ஊர் ரொம்ப தூரம், இந்த ஊர் எனக்கு புதுசு",
+        "te-IN": "మా ఊరు చాలా దూరం, ఈ ఊరు నాకు కొత్త"
       },
       "trains": [
         "retroflex",
@@ -106,7 +139,10 @@
       "level": 1,
       "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਜਾਣਾ ਹੈ",
       "meaning": {
-        "en-IN": "I need to go to Hall Bazaar"
+        "en-IN": "I need to go to Hall Bazaar",
+        "hi-IN": "मुझे हॉल बाज़ार जाना है",
+        "ta-IN": "நான் ஹால் பஜார் போகணும்",
+        "te-IN": "నేను హాల్ బజార్ వెళ్లాలి"
       },
       "trains": [
         "retroflex",
@@ -120,7 +156,10 @@
       "level": 2,
       "text": "ਭਾਜੀ, ਹਾਲ ਬਾਜ਼ਾਰ ਚੱਲੋਗੇ?",
       "meaning": {
-        "en-IN": "Brother, will you go to Hall Bazaar?"
+        "en-IN": "Brother, will you go to Hall Bazaar?",
+        "hi-IN": "भाई, हॉल बाज़ार चलेंगे?",
+        "ta-IN": "அண்ணே, ஹால் பஜார் போவீங்களா?",
+        "te-IN": "అన్నా, మీరు హాల్ బజార్ వెళ్తారా?"
       },
       "trains": [
         "length",
@@ -135,7 +174,10 @@
       "level": 2,
       "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਦਾ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ?",
       "meaning": {
-        "en-IN": "Do you know the way to Hall Bazaar, brother?"
+        "en-IN": "Do you know the way to Hall Bazaar, brother?",
+        "hi-IN": "भाई, हॉल बाज़ार का रास्ता पता है?",
+        "ta-IN": "அண்ணே, ஹால் பஜார் போற வழி உங்களுக்குத் தெரியுமா?",
+        "te-IN": "అన్నా, హాల్ బజార్‌కి దారి తెలుసా?"
       },
       "trains": [
         "length",
@@ -149,7 +191,10 @@
       "level": 3,
       "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਵਿੱਚ ਕੰਮ ਹੈ, ਜਲਦੀ ਚੱਲੋਗੇ?",
       "meaning": {
-        "en-IN": "I have work in Hall Bazaar. Will you go quickly?"
+        "en-IN": "I have work in Hall Bazaar. Will you go quickly?",
+        "hi-IN": "हॉल बाज़ार में काम है। जल्दी चलेंगे?",
+        "ta-IN": "எனக்கு ஹால் பஜார்ல வேலை இருக்கு. கொஞ்சம் சீக்கிரம் போவீங்களா?",
+        "te-IN": "నాకు హాల్ బజార్‌లో పని ఉంది. కొంచెం త్వరగా వెళ్తారా?"
       },
       "trains": [
         "length",
@@ -164,7 +209,10 @@
       "level": 3,
       "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਜਾ ਕੇ ਲੱਸੀ ਪੀਣੀ ਹੈ ਭਾਜੀ",
       "meaning": {
-        "en-IN": "I want to go to Hall Bazaar and drink lassi, brother"
+        "en-IN": "I want to go to Hall Bazaar and drink lassi, brother",
+        "hi-IN": "भाई, हॉल बाज़ार जाकर लस्सी पीनी है",
+        "ta-IN": "அண்ணே, நான் ஹால் பஜார் போய் லஸ்ஸி குடிக்கணும்",
+        "te-IN": "అన్నా, నేను హాల్ బజార్‌కి వెళ్లి లస్సీ తాగాలనుకుంటున్నాను"
       },
       "trains": [
         "retroflex",
@@ -180,7 +228,10 @@
       "level": 1,
       "text": "{offer} ਰੁਪਏ ਲੈ ਲਓ",
       "meaning": {
-        "en-IN": "Take {offer} rupees"
+        "en-IN": "Take {offer} rupees",
+        "hi-IN": "{offer} रुपये ले लो",
+        "ta-IN": "{offer} ரூபாய் வாங்கிக்கோங்க",
+        "te-IN": "{offer} రూపాయలు తీసుకోండి"
       },
       "trains": [
         "length"
@@ -193,7 +244,10 @@
       "level": 2,
       "text": "ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ?",
       "meaning": {
-        "en-IN": "Brother, will you go for {offer} rupees?"
+        "en-IN": "Brother, will you go for {offer} rupees?",
+        "hi-IN": "भाई, {offer} रुपये में चलेंगे?",
+        "ta-IN": "அண்ணே, {offer} ரூபாய்க்கு போவீங்களா?",
+        "te-IN": "అన్నా, {offer} రూపాయలకు వెళ్తారా?"
       },
       "trains": [
         "length",
@@ -208,7 +262,10 @@
       "level": 2,
       "text": "ਮੇਰੀ ਗੱਲ ਸੁਣੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ",
       "meaning": {
-        "en-IN": "Listen to me, brother, take {offer} rupees"
+        "en-IN": "Listen to me, brother, take {offer} rupees",
+        "hi-IN": "मेरी बात सुनो भाई, {offer} रुपये ले लो",
+        "ta-IN": "நான் சொல்றதைக் கேளுங்கண்ணே, {offer} ரூபாய் வாங்கிக்கோங்க",
+        "te-IN": "ఒక్క నిమిషం అన్నా, నా మాట విని {offer} రూపాయలు తీసుకోండి"
       },
       "trains": [
         "retroflex",
@@ -224,7 +281,10 @@
       "level": 3,
       "text": "ਮੈਨੂੰ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ, {offer} ਰੁਪਏ ਲੈ ਲਓ",
       "meaning": {
-        "en-IN": "I know the way, brother, take {offer} rupees"
+        "en-IN": "I know the way, brother, take {offer} rupees",
+        "hi-IN": "भाई, रास्ता मुझे पता है, {offer} रुपये ले लो",
+        "ta-IN": "எனக்கு வழி தெரியும் அண்ணா, {offer} ரூபாய் வாங்கிக்கோங்க",
+        "te-IN": "నాకు దారి తెలుసు అన్నా, {offer} రూపాయలు తీసుకోండి"
       },
       "trains": [
         "length",
@@ -239,7 +299,10 @@
       "level": 3,
       "text": "ਪੱਕਾ ਦੱਸੋ ਭਾਜੀ, {offer} ਰੁਪਏ ਵਿੱਚ ਚੱਲੋਗੇ?",
       "meaning": {
-        "en-IN": "Tell me for sure, brother, will you go for {offer} rupees?"
+        "en-IN": "Tell me for sure, brother, will you go for {offer} rupees?",
+        "hi-IN": "भाई, पक्का बताओ, {offer} रुपये में चलेंगे?",
+        "ta-IN": "அண்ணே, {offer} ரூபாய்க்கு போவீங்களான்னு உறுதியா சொல்லுங்க",
+        "te-IN": "అన్నా, కచ్చితంగా చెప్పండి, {offer} రూపాయలకు వెళ్తారా?"
       },
       "trains": [
         "length",
@@ -254,7 +317,10 @@
       "level": 1,
       "text": "ਠੀਕ ਹੈ, ਚੱਲੋ",
       "meaning": {
-        "en-IN": "Okay, let us go"
+        "en-IN": "Okay, let us go",
+        "hi-IN": "ठीक है, चलिए",
+        "ta-IN": "சரி, போகலாம்",
+        "te-IN": "సరే, పదండి వెళ్దాం"
       },
       "trains": [
         "retroflex",
@@ -270,7 +336,10 @@
       "level": 2,
       "text": "ਠੀਕ ਹੈ ਭਾਜੀ, ਪੱਕਾ, ਚੱਲੋ",
       "meaning": {
-        "en-IN": "Okay brother, it is settled, let us go"
+        "en-IN": "Okay brother, it is settled, let us go",
+        "hi-IN": "ठीक है भैया, बात पक्की, चलिए",
+        "ta-IN": "சரிங்கண்ணே, பேசி முடிச்சாச்சு, போலாம்",
+        "te-IN": "సరే అన్నా, మాట కుదిరింది, వెళ్దాం"
       },
       "trains": [
         "retroflex",
@@ -286,7 +355,10 @@
       "level": 3,
       "text": "ਚੱਲੋ ਠੀਕ ਹੈ, ਮੈਨੂੰ ਬਹੁਤ ਕੰਮ ਹੈ",
       "meaning": {
-        "en-IN": "Okay, let us go, I have a lot of work"
+        "en-IN": "Okay, let us go, I have a lot of work",
+        "hi-IN": "ठीक है, चलिए, मुझे बहुत काम है",
+        "ta-IN": "சரி, போலாம், எனக்கு நிறைய வேலை இருக்கு",
+        "te-IN": "సరే, వెళ్దాం, నాకు చాలా పని ఉంది"
       },
       "trains": [
         "retroflex",
@@ -303,7 +375,10 @@
       "level": 1,
       "text": "ਨਹੀਂ ਭਾਜੀ, ਬਹੁਤ ਜ਼ਿਆਦਾ ਹੈ",
       "meaning": {
-        "en-IN": "No, brother, that is too much"
+        "en-IN": "No, brother, that is too much",
+        "hi-IN": "नहीं भाई, बहुत ज़्यादा है",
+        "ta-IN": "இல்ல அண்ணா, அது ரொம்ப அதிகமா இருக்கு",
+        "te-IN": "వద్దు అన్నా, అది చాలా ఎక్కువ"
       },
       "trains": [
         "length",
@@ -318,7 +393,10 @@
       "level": 3,
       "text": "ਨਹੀਂ ਭਾਜੀ, ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਲੱਸੀ ਵੀ ਆ ਜਾਵੇ",
       "meaning": {
-        "en-IN": "No, brother, for that much I could get a lassi too"
+        "en-IN": "No, brother, for that much I could get a lassi too",
+        "hi-IN": "नहीं भाई, इतने में तो लस्सी भी आ जाएगी",
+        "ta-IN": "இல்லண்ணே, அந்த காசுக்கு லஸ்ஸியும் வாங்கலாம்",
+        "te-IN": "వద్దు అన్నా, అంత డబ్బుకి లస్సీ కూడా వస్తుంది"
       },
       "trains": [
         "length",
@@ -334,7 +412,10 @@
       "level": 1,
       "text": "ਰਹਿਣ ਦਿਓ, ਹੋਰ ਆਟੋ ਦੇਖਦੇ ਹਾਂ",
       "meaning": {
-        "en-IN": "Leave it, we will look for another auto"
+        "en-IN": "Leave it, we will look for another auto",
+        "hi-IN": "रहने दो, हम दूसरा ऑटो देख लेंगे",
+        "ta-IN": "விடுங்க, வேற ஆட்டோ பாத்துக்கலாம்",
+        "te-IN": "సరేలే, ఇంకో ఆటో చూసుకుందాం"
       },
       "trains": [
         "retroflex",
@@ -350,7 +431,10 @@
       "level": 3,
       "text": "ਰਹਿਣ ਦਿਓ ਭਾਜੀ, ਅੱਜ ਪੈਦਲ ਹੀ ਜਾਵਾਂਗੇ",
       "meaning": {
-        "en-IN": "Leave it, brother, today we will walk"
+        "en-IN": "Leave it, brother, today we will walk",
+        "hi-IN": "छोड़ो भैया, आज हम पैदल ही चलेंगे",
+        "ta-IN": "விடுங்கண்ணே, இன்னைக்கு நாங்க நடந்து போறோம்",
+        "te-IN": "సరే అన్నా, ఈరోజు మనం నడుచుకుంటూ వెళ్దాం"
       },
       "trains": [
         "retroflex",
@@ -366,13 +450,19 @@
       {
         "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਆਓ ਆਓ! ਸ਼ਹਿਰ ਵਿੱਚ ਨਵੇਂ ਹੋ?",
         "meaning": {
-          "en-IN": "Hello ji, come, come! Are you new in the city?"
+          "en-IN": "Hello ji, come, come! Are you new in the city?",
+          "hi-IN": "हेलो जी, आओ आओ! क्या आप शहर में नए हैं?",
+          "ta-IN": "வணக்கங்க, வாங்க வாங்க! இந்த ஊருக்கு புதுசா?",
+          "te-IN": "హలో అండి, రండి రండి! మీరు ఈ ఊరికి కొత్తవాళ్ళా?"
         }
       },
       {
         "text": "ਆਓ ਜੀ! ਧੁੱਪ ਵਿੱਚ ਨਾ ਖੜ੍ਹੋ, ਆਟੋ ਵਿੱਚ ਬੈਠੋ",
         "meaning": {
-          "en-IN": "Come ji! Do not stand in the sun, sit in the auto"
+          "en-IN": "Come ji! Do not stand in the sun, sit in the auto",
+          "hi-IN": "आओ जी! धूप में खड़े मत रहो, ऑटो में बैठ जाओ",
+          "ta-IN": "வாங்க! வெயில்ல நிக்காதீங்க, ஆட்டோல உக்காருங்க",
+          "te-IN": "రండి అండి! ఎండలో నిలబడకండి, ఆటోలో కూర్చోండి"
         }
       }
     ],
@@ -380,13 +470,19 @@
       {
         "text": "ਕਿੱਥੇ ਜਾਣਾ ਹੈ ਜੀ?",
         "meaning": {
-          "en-IN": "Where do you need to go ji?"
+          "en-IN": "Where do you need to go ji?",
+          "hi-IN": "आपको कहाँ जाना है जी?",
+          "ta-IN": "நீங்க எங்க போகணுங்க?",
+          "te-IN": "ఎక్కడికి వెళ్లాలి అండి?"
         }
       },
       {
         "text": "ਦੱਸੋ ਜੀ, ਅੱਜ ਸਵਾਰੀ ਕਿੱਥੇ ਦੀ ਹੈ?",
         "meaning": {
-          "en-IN": "Tell me ji, where is the ride today?"
+          "en-IN": "Tell me ji, where is the ride today?",
+          "hi-IN": "बताइए जी, आज कहाँ की सवारी है?",
+          "ta-IN": "சொல்லுங்க, இன்னைக்கு சவாரி எங்க?",
+          "te-IN": "ఎక్కడికి వెళ్లాలి అండి, ఈరోజు ప్రయాణం ఎటువైపు?"
         }
       }
     ],
@@ -394,13 +490,19 @@
       {
         "text": "ਉਸ ਪਾਸੇ ਮੈਂ ਨਹੀਂ ਜਾਂਦਾ। ਕਿੱਥੇ ਜਾਣਾ ਹੈ, ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ",
         "meaning": {
-          "en-IN": "I do not go that way. Tell me once more where to"
+          "en-IN": "I do not go that way. Tell me once more where to",
+          "hi-IN": "मैं उस तरफ नहीं जाता। एक बार और बताओ कहाँ जाना है",
+          "ta-IN": "நான் அந்த பக்கம் போக மாட்டேன். எங்க போகணும்னு திரும்பவும் சொல்லுங்க",
+          "te-IN": "నేను ఆ దారిలో వెళ్లనండి. ఎక్కడికి వెళ్లాలో ఇంకొకసారి చెప్పండి"
         }
       },
       {
         "text": "ਉੱਥੇ? ਹਾਲ ਬਾਜ਼ਾਰ ਕਹੋ ਤਾਂ ਹੁਣੇ ਚੱਲਦੇ ਹਾਂ",
         "meaning": {
-          "en-IN": "There? Say Hall Bazaar and we go right now"
+          "en-IN": "There? Say Hall Bazaar and we go right now",
+          "hi-IN": "वहाँ? हॉल बाज़ार बोलिए और हम अभी चलते हैं",
+          "ta-IN": "அங்கயா? ஹால் பஜார்னு சொல்லுங்க, உடனே போலாம்",
+          "te-IN": "అక్కడికా? హాల్ బజార్ అని చెప్పండి, ఇప్పుడే వెళ్దాం"
         }
       }
     ],
@@ -408,13 +510,19 @@
       {
         "text": "ਹਾਲ ਬਾਜ਼ਾਰ? ਭੀੜ ਦੇਖੋ ਜੀ। {price} ਰੁਪਏ ਲੱਗਣਗੇ",
         "meaning": {
-          "en-IN": "Hall Bazaar? Look at the crowd ji. It will be {price} rupees"
+          "en-IN": "Hall Bazaar? Look at the crowd ji. It will be {price} rupees",
+          "hi-IN": "हॉल बाज़ार? भीड़ देख लीजिए जी। {price} रुपये लगेंगे",
+          "ta-IN": "ஹால் பஜாரா? கூட்டத்தைப் பாருங்க. {price} ரூபாய் ஆகும்",
+          "te-IN": "హాల్ బజార్? జనాలు ఎంత రద్దీగా ఉన్నారో చూడండి. దానికి {price} రూపాయలు అవుతుంది"
         }
       },
       {
         "text": "ਹਾਲ ਬਾਜ਼ਾਰ ਹੀ ਜਾਣਾ ਹੈ? {price} ਰੁਪਏ ਦੇ ਦਿਓ, ਚੱਲੋ",
         "meaning": {
-          "en-IN": "Just Hall Bazaar? Give {price} rupees, let us go"
+          "en-IN": "Just Hall Bazaar? Give {price} rupees, let us go",
+          "hi-IN": "सिर्फ हॉल बाज़ार? {price} रुपये दीजिए, चलिए",
+          "ta-IN": "வெறும் ஹால் பஜாரா? {price} ரூபாய் கொடுங்க, போலாம்",
+          "te-IN": "కేవలం హాల్ బజార్ వరకేనా? {price} రూపాయలు ఇవ్వండి, వెళ్దాం పదండి"
         }
       }
     ],
@@ -422,13 +530,19 @@
       {
         "text": "ਤੁਸੀਂ ਸੋਹਣੀ ਪੰਜਾਬੀ ਬੋਲਦੇ ਹੋ, ਚਲੋ {price} ਰੁਪਏ",
         "meaning": {
-          "en-IN": "You speak lovely Punjabi. Fine, {price} rupees"
+          "en-IN": "You speak lovely Punjabi. Fine, {price} rupees",
+          "hi-IN": "आप बहुत अच्छी पंजाबी बोलते हैं। ठीक है, {price} रुपये",
+          "ta-IN": "நீங்க ரொம்ப அழகா பஞ்சாபி பேசுறீங்க. சரிங்க, {price} ரூபாய்",
+          "te-IN": "మీరు భలే పంజాబీ మాట్లాడుతున్నారు. సరే, {price} రూపాయలు"
         }
       },
       {
         "text": "ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ {price} ਰੁਪਏ",
         "meaning": {
-          "en-IN": "All right ji, for you, {price} rupees"
+          "en-IN": "All right ji, for you, {price} rupees",
+          "hi-IN": "ठीक है जी, आपके लिए {price} रुपये",
+          "ta-IN": "சரிங்க, உங்களுக்காக {price} ரூபாய்",
+          "te-IN": "సరేనండి, మీ కోసం {price} రూపాయలు"
         }
       }
     ],
@@ -436,13 +550,19 @@
       {
         "text": "{price} ਰੁਪਏ ਤੋਂ ਘੱਟ ਨਹੀਂ ਜੀ, ਮੇਰੇ ਆਟੋ ਨੂੰ ਵੀ ਭੁੱਖ ਲੱਗਦੀ ਹੈ",
         "meaning": {
-          "en-IN": "Not less than {price} rupees ji. My auto gets hungry too"
+          "en-IN": "Not less than {price} rupees ji. My auto gets hungry too",
+          "hi-IN": "{price} रुपये से कम नहीं जी। मेरे ऑटो को भी भूख लगती है",
+          "ta-IN": "{price} ரூபாய்க்குக் குறையாதுங்க. என் ஆட்டோவுக்கும் பசி எடுக்கும்",
+          "te-IN": "{price} రూపాయల కంటే తక్కువకు రాదండి. నా ఆటోకి కూడా ఆకలి వేస్తుంది కదా"
         }
       },
       {
         "text": "ਨਹੀਂ ਜੀ, {price} ਰੁਪਏ। ਇਹ ਆਖ਼ਰੀ ਗੱਲ ਹੈ",
         "meaning": {
-          "en-IN": "No ji, {price} rupees. That is my last word"
+          "en-IN": "No ji, {price} rupees. That is my last word",
+          "hi-IN": "नहीं जी, {price} रुपये। यही आखिरी दाम है",
+          "ta-IN": "இல்லைங்க, {price} ரூபாய் தான். இதுதான் கடைசி வார்த்தை",
+          "te-IN": "లేదు అండి, {price} రూపాయలే. ఇదే నా చివరి మాట"
         }
       }
     ],
@@ -450,13 +570,19 @@
       {
         "text": "ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਕੁਲਚਾ ਵੀ ਨਹੀਂ ਆਉਂਦਾ! {price} ਰੁਪਏ",
         "meaning": {
-          "en-IN": "That does not even buy a kulcha! {price} rupees"
+          "en-IN": "That does not even buy a kulcha! {price} rupees",
+          "hi-IN": "इससे तो एक कुलचा भी नहीं आता! {price} रुपये",
+          "ta-IN": "அதுக்கு ஒரு குல்ச்சா கூட வராது! {price} ரூபாய்",
+          "te-IN": "ఆ డబ్బుతో కనీసం ఒక కుల్చా కూడా కొనలేము! {price} రూపాయలు"
         }
       },
       {
         "text": "ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਸਿਰਫ਼ ਹਾਰਨ ਵੱਜੇਗਾ! {price} ਰੁਪਏ",
         "meaning": {
-          "en-IN": "For that, only the horn will work! {price} rupees"
+          "en-IN": "For that, only the horn will work! {price} rupees",
+          "hi-IN": "उतने में तो सिर्फ हॉर्न बजेगा! {price} रुपये",
+          "ta-IN": "அதுக்கு ஹாரன் மட்டும் தான் வேலை செய்யும்! {price} ரூபாய்",
+          "te-IN": "దానికైతే కేవలం హారన్ మాత్రమే పనిచేస్తుంది! {price} రూపాయలు"
         }
       }
     ],
@@ -464,13 +590,19 @@
       {
         "text": "ਓ ਰੁਕੋ ਰੁਕੋ ਜੀ! {price} ਰੁਪਏ ਵਿੱਚ ਆ ਜਾਓ",
         "meaning": {
-          "en-IN": "Oh wait, wait ji! Come for {price} rupees"
+          "en-IN": "Oh wait, wait ji! Come for {price} rupees",
+          "hi-IN": "अरे रुकिए, रुकिए जी! {price} रुपये में आ जाइए",
+          "ta-IN": "அட, இருங்க இருங்க! {price} ரூபாய்க்கு வாங்க",
+          "te-IN": "అయ్యో, ఆగండి ఆగండి! {price} రూపాయలకు రండి"
         }
       },
       {
         "text": "ਗੁੱਸਾ ਕਿਉਂ ਕਰਦੇ ਹੋ? ਆਓ, {price} ਰੁਪਏ ਬਹੁਤ ਨੇ",
         "meaning": {
-          "en-IN": "Why be angry? Come, {price} rupees is enough"
+          "en-IN": "Why be angry? Come, {price} rupees is enough",
+          "hi-IN": "नाराज़ क्यों होते हो? चलो, {price} रुपये काफी हैं",
+          "ta-IN": "ஏன் கோபப்படுறீங்க? வாங்க, {price} ரூபாய் போதும்",
+          "te-IN": "ఎందుకు కోపం? రండి, {price} రూపాయలు సరిపోతాయి"
         }
       }
     ],
@@ -478,13 +610,19 @@
       {
         "text": "ਠੀਕ ਹੈ ਜੀ, {price} ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ",
         "meaning": {
-          "en-IN": "Okay ji, {price} rupees. Sit down, let us go"
+          "en-IN": "Okay ji, {price} rupees. Sit down, let us go",
+          "hi-IN": "ठीक है जी, {price} रुपये। बैठिए, चलिए",
+          "ta-IN": "சரிங்க, {price} ரூபாய். உட்காருங்க, போலாம்",
+          "te-IN": "సరేనండి, {price} రూపాయలు. కూర్చోండి, వెళ్దాం పదండి"
         }
       },
       {
         "text": "ਚਲੋ ਜੀ, {price} ਰੁਪਏ। ਬੈਗ ਅੰਦਰ ਰੱਖ ਲਓ",
         "meaning": {
-          "en-IN": "Done ji, {price} rupees. Put your bag inside"
+          "en-IN": "Done ji, {price} rupees. Put your bag inside",
+          "hi-IN": "पक्का जी, {price} रुपये। अपना बैग अंदर रख दीजिए",
+          "ta-IN": "சரிங்க, {price} ரூபாய். உங்க பையை உள்ள வைங்க",
+          "te-IN": "సరేనండి, {price} రూపాయలు. మీ బ్యాగ్ లోపల పెట్టండి"
         }
       }
     ],
@@ -492,13 +630,19 @@
       {
         "text": "ਕੀ ਕਿਹਾ ਜੀ? ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ",
         "meaning": {
-          "en-IN": "What did you say ji? Say it once more"
+          "en-IN": "What did you say ji? Say it once more",
+          "hi-IN": "क्या कहा जी? एक बार और बोल दीजिए",
+          "ta-IN": "என்னங்க சொன்னீங்க? இன்னொரு தடவ சொல்லுங்க",
+          "te-IN": "ఏమన్నారు అండి? ఇంకొకసారి చెప్పండి"
         }
       },
       {
         "text": "ਹਾਰਨ ਦੇ ਰੌਲੇ ਵਿੱਚ ਸੁਣਿਆ ਨਹੀਂ, ਫਿਰ ਬੋਲੋ",
         "meaning": {
-          "en-IN": "I could not hear over the horns, say it again"
+          "en-IN": "I could not hear over the horns, say it again",
+          "hi-IN": "गाड़ियों के हॉर्न की वजह से सुन नहीं पाया, फिर से बताइए",
+          "ta-IN": "ஹாரன் சத்தத்துல கேக்கல, மறுபடியும் சொல்லுங்க",
+          "te-IN": "హారన్ల మోతలో వినపడలేదు, మళ్ళీ చెప్పండి"
         }
       }
     ],
@@ -506,13 +650,19 @@
       {
         "text": "ਇਹ ਗੱਲਾਂ ਰਾਹ ਵਿੱਚ ਕਰਾਂਗੇ। ਹੁਣ ਚੱਲੀਏ?",
         "meaning": {
-          "en-IN": "We will talk about this on the way. Shall we go now?"
+          "en-IN": "We will talk about this on the way. Shall we go now?",
+          "hi-IN": "इस बारे में रास्ते में बात करेंगे। चलें अब?",
+          "ta-IN": "இதை வழியில பேசிக்கலாம். இப்போ போலாமா?",
+          "te-IN": "దీని గురించి దారిలో మాట్లాడుకుందాం. ఇప్పుడు బయలుదేరుదామా?"
         }
       },
       {
         "text": "ਕਹਾਣੀ ਬਾਅਦ ਵਿੱਚ, ਪਹਿਲਾਂ ਸਵਾਰੀ ਦੀ ਗੱਲ ਕਰੀਏ",
         "meaning": {
-          "en-IN": "The story later, first let us talk about the ride"
+          "en-IN": "The story later, first let us talk about the ride",
+          "hi-IN": "कहानी बाद में, पहले सवारी की बात कर लेते हैं",
+          "ta-IN": "கதை அப்புறம், முதல்ல சவாரி பத்தி பேசலாம்",
+          "te-IN": "కథలు తర్వాత, ముందు ప్రయాణం గురించి మాట్లాడుకుందాం"
         }
       }
     ],
@@ -520,13 +670,19 @@
       {
         "text": "ਨਹੀਂ ਹੋਣਾ ਜੀ, ਮੈਂ ਚੱਲਿਆ। ਖ਼ਿਆਲ ਰੱਖਣਾ",
         "meaning": {
-          "en-IN": "It will not work ji, I am off. Take care"
+          "en-IN": "It will not work ji, I am off. Take care",
+          "hi-IN": "बात नहीं बनेगी जी, मैं चलता हूँ। अपना ख्याल रखिए",
+          "ta-IN": "இது வேலைக்கு ஆகாதுங்க, நான் கிளம்புறேன். பத்திரமா போயிட்டு வாங்க",
+          "te-IN": "ఇది కుదరదండి, నేను వెళ్తున్నాను. జాగ్రత్త"
         }
       },
       {
         "text": "ਅੱਜ ਰਹਿਣ ਦਿਓ ਜੀ, ਮੈਨੂੰ ਹੋਰ ਸਵਾਰੀ ਮਿਲ ਗਈ",
         "meaning": {
-          "en-IN": "Let it be today ji, I have found another ride"
+          "en-IN": "Let it be today ji, I have found another ride",
+          "hi-IN": "आज रहने दीजिए जी, मुझे दूसरी सवारी मिल गई है",
+          "ta-IN": "இன்னைக்கு விடுங்க, எனக்கு வேற சவாரி கிடைச்சிருச்சு",
+          "te-IN": "ఈరోజు వదిలేయండి, నాకు ఇంకో బేరం దొరికింది"
         }
       }
     ],
@@ -534,13 +690,19 @@
       {
         "text": "ਠੀਕ ਹੈ, ਜਿਵੇਂ ਤੁਹਾਡੀ ਮਰਜ਼ੀ। ਧਿਆਨ ਨਾਲ ਜਾਣਾ",
         "meaning": {
-          "en-IN": "Okay, as you like. Go safely"
+          "en-IN": "Okay, as you like. Go safely",
+          "hi-IN": "ठीक है, जैसी आपकी मर्ज़ी। आराम से जाइए",
+          "ta-IN": "சரிங்க, உங்க இஷ்டம். பத்திரமா போங்க",
+          "te-IN": "సరే, మీకు ఇష్టమైనట్టే. జాగ్రత్తగా వెళ్లండి"
         }
       },
       {
         "text": "ਚੰਗਾ ਜੀ, ਫਿਰ ਮਿਲਾਂਗੇ",
         "meaning": {
-          "en-IN": "Okay ji, see you again"
+          "en-IN": "Okay ji, see you again",
+          "hi-IN": "ठीक है जी, फिर मिलेंगे",
+          "ta-IN": "சரிங்க, அப்புறம் பாத்துக்கலாம்",
+          "te-IN": "సరేనండి, మళ్ళీ కలుద్దాం"
         }
       }
     ]
@@ -550,13 +712,19 @@
       "meant": "ਗੱਲ",
       "heard": "ਗਲ",
       "meaning": {
-        "en-IN": "throat"
+        "en-IN": "throat",
+        "hi-IN": "गला",
+        "ta-IN": "தொண்டை",
+        "te-IN": "గొంతు"
       },
       "prop": "scarf",
       "line": {
         "text": "ਗਲ? ਗਲ ਖਰਾਬ ਹੈ? ਗਰਮ ਦੁੱਧ ਪੀਓ ਜੀ!",
         "meaning": {
-          "en-IN": "Throat? Is your throat sore? Drink hot milk ji!"
+          "en-IN": "Throat? Is your throat sore? Drink hot milk ji!",
+          "hi-IN": "गला? आपका गला खराब है क्या? गरम दूध पीजिए जी!",
+          "ta-IN": "தொண்டையா? தொண்டை வலிக்குதா? சூடா பால் குடிங்க!",
+          "te-IN": "గొంతా? గొంతు నొప్పిగా ఉందా అండి? వేడి పాలు తాగండి!"
         }
       }
     },
@@ -564,13 +732,19 @@
       "meant": "ਲੱਸੀ",
       "heard": "ਰੱਸੀ",
       "meaning": {
-        "en-IN": "rope"
+        "en-IN": "rope",
+        "hi-IN": "रस्सी",
+        "ta-IN": "கயிறு",
+        "te-IN": "తాడు"
       },
       "prop": "rope",
       "line": {
         "text": "ਰੱਸੀ? ਰੱਸੀ ਨਾਲ ਕੀ ਬੰਨ੍ਹਣਾ ਹੈ ਜੀ?",
         "meaning": {
-          "en-IN": "A rope? What do you want to tie with a rope ji?"
+          "en-IN": "A rope? What do you want to tie with a rope ji?",
+          "hi-IN": "रस्सी? आप रस्सी से क्या बांधना चाहते हैं जी?",
+          "ta-IN": "கயிறா? எதை கட்ட கயிறு வேணும்னு கேக்குறீங்க?",
+          "te-IN": "తాడా? దేన్ని కట్టడానికి తాడు కావాలంటున్నారు అండి?"
         }
       }
     },
@@ -578,13 +752,19 @@
       "meant": "ਅੱਜ",
       "heard": "ਅੱਗ",
       "meaning": {
-        "en-IN": "fire"
+        "en-IN": "fire",
+        "hi-IN": "आग",
+        "ta-IN": "நெருப்பு",
+        "te-IN": "మంట"
       },
       "prop": "fire",
       "line": {
         "text": "ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ?",
         "meaning": {
-          "en-IN": "Fire?! Where is the fire?"
+          "en-IN": "Fire?! Where is the fire?",
+          "hi-IN": "आग?! कहाँ लगी है आग?",
+          "ta-IN": "நெருப்பா?! எங்க நெருப்பு?",
+          "te-IN": "మంటా?! ఎక్కడ మంట?"
         }
       }
     },
@@ -592,13 +772,19 @@
       "meant": "ਪਿੰਡ",
       "heard": "ਪੰਡ",
       "meaning": {
-        "en-IN": "big bundle"
+        "en-IN": "big bundle",
+        "hi-IN": "बड़ी गठरी",
+        "ta-IN": "பெரிய மூட்டை",
+        "te-IN": "పెద్ద కట్ట"
       },
       "prop": "sack",
       "line": {
         "text": "ਪੰਡ? ਇੰਨੀ ਵੱਡੀ ਪੰਡ ਆਟੋ ਵਿੱਚ ਕਿੱਥੇ ਰੱਖੀਏ?",
         "meaning": {
-          "en-IN": "A bundle? Where do we put such a big bundle in the auto?"
+          "en-IN": "A bundle? Where do we put such a big bundle in the auto?",
+          "hi-IN": "गठरी? इतनी बड़ी गठरी ऑटो में कहाँ रखेंगे?",
+          "ta-IN": "மூட்டையா? இவ்வளவு பெரிய மூட்டையை எப்படி ஆட்டோல வைப்போம்?",
+          "te-IN": "కట్టా? ఇంత పెద్ద కట్టని ఆటోలో ఎక్కడ పెడతామండి?"
         }
       }
     },
@@ -606,13 +792,19 @@
       "meant": "ਰਾਹ",
       "heard": "ਚਾਹ",
       "meaning": {
-        "en-IN": "tea"
+        "en-IN": "tea",
+        "hi-IN": "चाय",
+        "ta-IN": "டீ",
+        "te-IN": "టీ"
       },
       "prop": "tea",
       "line": {
         "text": "ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ!",
         "meaning": {
-          "en-IN": "Tea? Come, let us drink tea first!"
+          "en-IN": "Tea? Come, let us drink tea first!",
+          "hi-IN": "चाय? चलिए पहले चाय पी लेते हैं!",
+          "ta-IN": "டீயா? வாங்க முதல்ல டீ குடிச்சிட்டு போவோம்!",
+          "te-IN": "టీ? రండి, ముందు టీ తాగుదాం!"
         }
       }
     },
@@ -620,13 +812,19 @@
       "meant": "ਕੰਮ",
       "heard": "ਕੰਨ",
       "meaning": {
-        "en-IN": "ear"
+        "en-IN": "ear",
+        "hi-IN": "कान",
+        "ta-IN": "காது",
+        "te-IN": "చెవి"
       },
       "prop": "ear",
       "line": {
         "text": "ਕੰਨ? ਮੇਰੇ ਕੰਨ ਠੀਕ ਨੇ ਜੀ, ਤੁਸੀਂ ਬੋਲੋ!",
         "meaning": {
-          "en-IN": "Ear? My ears are fine ji, you talk!"
+          "en-IN": "Ear? My ears are fine ji, you talk!",
+          "hi-IN": "कान? मेरे कान बिल्कुल ठीक हैं जी, आप बात कीजिए!",
+          "ta-IN": "காதா? என் காது நல்லாத்தான் இருக்கு, நீங்க பேசுங்க!",
+          "te-IN": "చెవి? నా చెవులు బాగున్నాయి అండి, మీరే మాట్లాడండి!"
         }
       }
     },
@@ -634,13 +832,19 @@
       "meant": "ਪੱਕਾ",
       "heard": "ਪੱਖਾ",
       "meaning": {
-        "en-IN": "fan"
+        "en-IN": "fan",
+        "hi-IN": "पंखा",
+        "ta-IN": "ஃபேன்",
+        "te-IN": "ఫ్యాన్"
       },
       "prop": "fan",
       "line": {
         "text": "ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ!",
         "meaning": {
-          "en-IN": "A fan? There is no fan in the auto, the breeze is free!"
+          "en-IN": "A fan? There is no fan in the auto, the breeze is free!",
+          "hi-IN": "पंखा? ऑटो में पंखा नहीं है, हवा मुफ्त है!",
+          "ta-IN": "ஃபேனா? ஆட்டோல ஃபேன் கிடையாது, காத்து இலவசம்!",
+          "te-IN": "ఫ్యాన్? ఆటోలో ఫ్యాన్ ఏం లేదండి, గాలి ఫ్రీగా వస్తుంది!"
         }
       }
     }

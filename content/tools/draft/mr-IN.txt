@@ -61,3 +61,14 @@
 टाळी|थाळी|clap ~applause|plate, set meal ~platter|एका हाताने टाळी वाजत नाही|एक भाजी थाळी द्या
 मान|मन|neck, respect|mind, heart|माझी मान दुखते|माझं मन लागत नाही
 कप|काप|cup|cut ~slice|एक कप चहा द्या|हा दोरा इथून काप
+# real pairs from human speech (lab/human/mined-pairs), with our own lines
+भेट|बेट|meeting, gift ~meet visit|island|उद्या आपली भेट होईल|समुद्रात एक बेट आहे
+बाळ|बळ|baby ~child|strength ~power force|बाळ झोपलं आहे|हातात बळ नाही
+माती|नाती|soil ~mud earth clay|granddaughter, relations ~relationship relation|ही माती काळी आहे|आमची नाती जवळची आहेत
+कडक|खडक|strong, hard, strict ~stiff harsh crisp|rock ~stone|एक कडक चहा द्या|समुद्रात मोठा खडक आहे
+लाड|लाट|pampering ~affection love fondling|wave|आजी नातवाचे लाड करते|समुद्राची मोठी लाट आली
+जमीन|जामीन|land ~ground floor|bail ~surety|आमची गावात जमीन आहे|त्याला जामीन मिळाला
+रस|रास|juice|heap, pile ~zodiac|उसाचा रस द्या|धान्याची रास बघा
+भर|भार|fill ~full|weight, load ~burden|बाटलीत पाणी भर|या पिशवीचा भार जास्त आहे
+वचन|वाचन|promise ~word|reading|त्याने मला वचन दिले|मला वाचन आवडते
+ताक|टाक|buttermilk|put, throw ~drop tank|एक ग्लास ताक द्या|कचरा डब्यात टाक

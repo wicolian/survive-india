@@ -1,0 +1,68 @@
+lang: kn-IN
+title: The jasmine garland
+place: A flower stall in the city market
+goal: Buy a jasmine garland for a friend's wedding, for a fair price.
+npc: Darshan
+role: flower seller
+speaker: darshan_kn_customer
+persona: Darshan has tied garlands since he was a boy and can do it with his eyes shut. He is calm, playful and proud of his work. He likes it when somebody tries to speak Kannada, and he never laughs at a mistake: he answers what he heard, wide eyed, and then helps. He jokes about flowers, not about people.
+# One thick jasmine garland, tied by hand. Our estimate of a price in the wedding season.
+money: 400 220 200
+want: jasmine garland
+words: ಮಲ್ಲಿಗೆ, ಹಾರ, ಹಾರಕ್ಕೆ, garland, jasmine
+keyterms: ಮಲ್ಲಿಗೆ, ಹಾರ, ಹೂವು, ಅಣ್ಣ, ಮದುವೆ, ಮಳೆ
+
+greet-1 1 | ನಮಸ್ಕಾರ ಅಣ್ಣ | Hello, brother
+greet-2 2 | ಅಣ್ಣ, ಹೂವು ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ | Brother, the flowers are very nice
+greet-3 3 | ನಮಸ್ಕಾರ ಅಣ್ಣ, ನಿಮ್ಮ ಹೆಸರು ಏನು? | Hello brother, what is your name?
+greet-4 3 | ಅಣ್ಣ, ಇವತ್ತು ಮಳೆ ಬರುತ್ತಾ? | Brother, will it rain today?
+want-1 1 | ಮಲ್ಲಿಗೆ ಹಾರ ಬೇಕು | I want a jasmine garland
+want-2 2 | ಅಣ್ಣ, ಒಂದು ಮಲ್ಲಿಗೆ ಹಾರ ಕೊಡಿ | Brother, give me one jasmine garland
+want-3 2 | ಅಣ್ಣ, ಬೇಗ ಒಂದು ಹಾರ ಕೊಡಿ | Brother, give me a garland quickly
+want-4 3 | ಸ್ನೇಹಿತರ ಮದುವೆ ಇದೆ, ಮಲ್ಲಿಗೆ ಹೂವು ಬೇಕು | It is my friend's wedding, I need jasmine flowers
+want-5 3 | ದಾರಿ ತುಂಬಾ ದೂರ, ಬೇಗ ಒಂದು ಹಾರ ಕಟ್ಟಿ ಕೊಡಿ | I have a long way to go, tie me a garland quickly
+offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees
+offer-2 2 | ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ? | Brother, will you give it for {offer} rupees?
+offer-3 3 | ಹೂವು ಚಿಕ್ಕದಾಗಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ | The flowers are small, brother, take {offer} rupees
+offer-4 3 | ಮಳೆ ಬರ್ತಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡಿ | The rain is coming, brother, give it for {offer} rupees
+yes-1 1 | ಸರಿ, ಕೊಡಿ | Okay, give it to me
+yes-2 2 | ಆಯ್ತು ಅಣ್ಣ, ಬೇಗ ಕಟ್ಟಿ ಕೊಡಿ | Done, brother. Tie it quickly
+yes-3 3 | ಸರಿ ಅಣ್ಣ, ಹೂವು ಚೀಲದಲ್ಲಿ ಹಾಕಿ | Okay brother, put the flowers in a bag
+no-1 1 | ಬೇಡ ಅಣ್ಣ, ತುಂಬಾ ಜಾಸ್ತಿ | No, brother, that is too much
+no-2 3 | ಅಯ್ಯೋ, ಒಂದು ಹಾರಕ್ಕೆ ತುಂಬಾ ಜಾಸ್ತಿ ಅಣ್ಣ | Oh no, that is too much for one garland, brother
+leave-1 1 | ಬೇರೆ ಅಂಗಡಿ ನೋಡ್ತೀನಿ | I will look at another shop
+leave-2 3 | ಬಿಡಿ ಅಣ್ಣ, ನಮ್ಮ ದಾರಿ ಪಕ್ಕ ಬೇರೆ ಅಂಗಡಿ ಇದೆ | Leave it, brother, there is another shop on my way
+
+greet | ಬನ್ನಿ ಬನ್ನಿ! ತಾಜಾ ಹೂವು, ಈಗ ತಾನೇ ಬಂತು | Come, come! Fresh flowers, they came just now
+greet | ನಮಸ್ಕಾರ! ನನ್ನ ಅಂಗಡಿ ಚಿಕ್ಕದು, ಪರಿಮಳ ದೊಡ್ಡದು | Hello! My shop is small, its scent is big
+ask_want | ಹೇಳಿ, ಯಾವ ಹೂವು ಬೇಕು? | Tell me, which flowers do you want?
+ask_want | ಇವತ್ತು ಏನು ಕಟ್ಟಿ ಕೊಡ್ಲಿ? | What shall I tie for you today?
+wrong_want | ಅದು ನನ್ನ ಹತ್ರ ಇಲ್ಲ. ಏನು ಬೇಕು ಅಂತ ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ | I do not have that. Tell me once more what you want
+wrong_want | ಅದಾ? ಮಲ್ಲಿಗೆ ಹಾರ ಅಂದ್ರೆ ಈಗಲೇ ಕಟ್ತೀನಿ | That? If you say jasmine garland, I tie it right now
+quote | ಮಲ್ಲಿಗೆ ಹಾರನಾ? ಮದುವೆ ಸೀಸನ್, {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ | A jasmine garland? It is wedding season, it will be {price} rupees
+quote | ಇದು ಕೈಯಲ್ಲೇ ಕಟ್ಟಿದ ಹಾರ. {price} ರೂಪಾಯಿ ಕೊಡಿ | This garland is tied by hand. Give {price} rupees
+counter | ನಿಮ್ಮ ಕನ್ನಡ ಕೇಳಿ ಖುಷಿ ಆಯ್ತು, {price} ರೂಪಾಯಿ ಕೊಡಿ | Your Kannada made me happy, give {price} rupees
+counter | ಸರಿ, ನಿಮಗೋಸ್ಕರ {price} ರೂಪಾಯಿ | Fine, for you, {price} rupees
+hold | {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ, ಪರಿಮಳ ನೋಡಿ ಹೇಗಿದೆ | Not less than {price} rupees. See how good the scent is
+hold | ಇಲ್ಲ, {price} ರೂಪಾಯಿ. ಇದೇ ಕೊನೆ ಮಾತು | No, {price} rupees. That is my last word
+too_low | ಅಷ್ಟಕ್ಕೆ ದಾರ ಮಾತ್ರ ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ | That only buys the thread! {price} rupees
+too_low | ಅಷ್ಟಕ್ಕೆ ಒಂದೇ ಒಂದು ಮೊಗ್ಗು ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ | That buys just one bud! {price} rupees
+call_back | ಅಯ್ಯೋ, ನಿಲ್ಲಿ ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ತಗೊಳ್ಳಿ | Oh, wait, wait! Take it for {price} rupees
+call_back | ಕೋಪ ಯಾಕೆ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ ಸಾಕು | Why be angry? Come, {price} rupees is enough
+agree | ಸರಿ, {price} ರೂಪಾಯಿ. ಒಂದು ಗುಲಾಬಿ ಉಚಿತ | Okay, {price} rupees. One rose is free
+agree | ಆಯ್ತು, {price} ರೂಪಾಯಿ. ಎಲೆಯಲ್ಲಿ ಸುತ್ತಿ ಕೊಡ್ತೀನಿ | Done, {price} rupees. I will wrap it in a leaf
+unclear | ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ | What did you say? Say it once more
+unclear | ಮಾರ್ಕೆಟ್ ಸದ್ದಲ್ಲಿ ಕೇಳಿಸ್ಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ | I could not hear over the noise of the market, say it again
+nudge | ಅದೆಲ್ಲ ಆಮೇಲೆ ಮಾತಾಡೋಣ. ಈಗ ಹಾರ ಕಟ್ಟಿ ಕೊಡ್ಲಾ? | We will talk about all that later. Shall I tie the garland now?
+nudge | ಕಥೆ ಆಮೇಲೆ ಹೇಳಿ, ಮೊದಲು ಹೂವಿನ ಮಾತು | The story later, first let us talk about the flowers
+npc_leaves | ಆಗಲ್ಲ ಬಿಡಿ, ನನಗೆ ಬೇರೆ ಗಿರಾಕಿ ಇದ್ದಾರೆ. ಒಳ್ಳೇದಾಗ್ಲಿ | It will not work, I have other customers. All the best
+npc_leaves | ಇವತ್ತು ಬೇಡ ಬಿಡಿ, ಅಂಗಡಿ ಮುಚ್ಚೋ ಹೊತ್ತಾಯ್ತು | Not today, it is time to close the shop
+bye | ಸರಿ, ನಿಮ್ಮಿಷ್ಟ. ಹುಷಾರಾಗಿ ಹೋಗಿ | Okay, as you like. Go safely
+bye | ಆಯ್ತು, ಮತ್ತೆ ಸಿಗೋಣ | Okay, see you again
+
+trap | ಹೂವು | ಹಾವು | snake | snake | ಹಾವಾ?! ಎಲ್ಲಿ ಹಾವು? ನನ್ನ ಬುಟ್ಟಿ ಒಳಗಾ? | A snake?! Where is the snake? Inside my basket?
+trap | ಮಳೆ | ಮೊಳೆ | nail | nail | ಮೊಳೆನಾ? ನಾನು ದಾರದಲ್ಲಿ ಕಟ್ತೀನಿ, ಮೊಳೆ ಹೊಡೆಯಲ್ಲ! | A nail? I tie a garland with thread, I do not hammer nails!
+trap | ದಾರಿ | ದಾರ | thread | thread | ದಾರನಾ? ದಾರ ಹಾರದ ಒಳಗೇ ಇದೆ, ನೋಡಿ! | Thread? The thread is inside the garland, look!
+trap | ಬೇಗ | ಬೀಗ | lock | lock | ಬೀಗನಾ? ಹೂವಿಗೆ ಯಾರು ಬೀಗ ಹಾಕ್ತಾರೆ? | A lock? Who puts a lock on flowers?
+trap | ಬೇರೆ | ಬೇರು | root | root | ಬೇರು? ನಾನು ಹೂವು ಮಾರ್ತೀನಿ, ಬೇರು ಮಣ್ಣಲ್ಲಿ ಇದೆ! | A root? I sell flowers, the root is in the soil!
+trap | ಹೆಸರು | ಕೆಸರು | mud | mud | ಕೆಸರಾ? ಎಲ್ಲಿ ಕೆಸರು? ನನ್ನ ಹೂವು ಕ್ಲೀನ್! | Mud? Where is the mud? My flowers are clean!

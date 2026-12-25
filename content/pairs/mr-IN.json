@@ -42,6 +42,15 @@
     {"a":"जाळे","b":"जाळी","aMeaning":"net, web","bMeaning":"grille, mesh","kind":"vowel","aCarrier":"कोळ्याचे जाळे काढा","bCarrier":"खिडकीला जाळी लावा","checked":"model"},
     {"a":"टाळी","b":"थाळी","aMeaning":"clap","bMeaning":"plate, set meal","kind":"other","aCarrier":"एका हाताने टाळी वाजत नाही","bCarrier":"एक भाजी थाळी द्या","checked":"model"},
     {"a":"मान","b":"मन","aMeaning":"neck, respect","bMeaning":"mind, heart","kind":"length","aCarrier":"माझी मान दुखते","bCarrier":"माझं मन लागत नाही","checked":"model"},
-    {"a":"कप","b":"काप","aMeaning":"cup","bMeaning":"cut","kind":"length","aCarrier":"एक कप चहा द्या","bCarrier":"हा दोरा इथून काप","checked":"model"}
+    {"a":"कप","b":"काप","aMeaning":"cup","bMeaning":"cut","kind":"length","aCarrier":"एक कप चहा द्या","bCarrier":"हा दोरा इथून काप","checked":"model"},
+    {"a":"भेट","b":"बेट","aMeaning":"meeting, gift","bMeaning":"island","kind":"aspiration","aCarrier":"उद्या आपली भेट होईल","bCarrier":"समुद्रात एक बेट आहे","checked":"model"},
+    {"a":"बाळ","b":"बळ","aMeaning":"baby","bMeaning":"strength","kind":"length","aCarrier":"बाळ झोपलं आहे","bCarrier":"हातात बळ नाही","checked":"model"},
+    {"a":"कडक","b":"खडक","aMeaning":"strong, hard, strict","bMeaning":"rock","kind":"aspiration","aCarrier":"एक कडक चहा द्या","bCarrier":"समुद्रात मोठा खडक आहे","checked":"model"},
+    {"a":"लाड","b":"लाट","aMeaning":"pampering","bMeaning":"wave","kind":"voicing","aCarrier":"आजी नातवाचे लाड करते","bCarrier":"समुद्राची मोठी लाट आली","checked":"model"},
+    {"a":"जमीन","b":"जामीन","aMeaning":"land","bMeaning":"bail","kind":"length","aCarrier":"आमची गावात जमीन आहे","bCarrier":"त्याला जामीन मिळाला","checked":"model"},
+    {"a":"रस","b":"रास","aMeaning":"juice","bMeaning":"heap, pile","kind":"length","aCarrier":"उसाचा रस द्या","bCarrier":"धान्याची रास बघा","checked":"model"},
+    {"a":"भर","b":"भार","aMeaning":"fill","bMeaning":"weight, load","kind":"length","aCarrier":"बाटलीत पाणी भर","bCarrier":"या पिशवीचा भार जास्त आहे","checked":"model"},
+    {"a":"वचन","b":"वाचन","aMeaning":"promise","bMeaning":"reading","kind":"length","aCarrier":"त्याने मला वचन दिले","bCarrier":"मला वाचन आवडते","checked":"model"},
+    {"a":"ताक","b":"टाक","aMeaning":"buttermilk","bMeaning":"put, throw","kind":"retroflex","aCarrier":"एक ग्लास ताक द्या","bCarrier":"कचरा डब्यात टाक","checked":"model"}
   ]
 }

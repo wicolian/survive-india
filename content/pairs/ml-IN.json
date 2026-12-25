@@ -45,6 +45,7 @@
     {"a":"പത്രം","b":"പാത്രം","aMeaning":"newspaper","bMeaning":"vessel, pot","kind":"length","aCarrier":"ഇന്നത്തെ പത്രം വന്നോ","bCarrier":"ഈ പാത്രം കഴുകണം","checked":"model"},
     {"a":"ചുക്ക്","b":"ചാക്ക്","aMeaning":"dried ginger","bMeaning":"sack","kind":"vowel","aCarrier":"കാപ്പിയിൽ ചുക്ക് ഇടണം","bCarrier":"ഒരു ചാക്ക് അരി വേണം","checked":"model"},
     {"a":"പാൽ","b":"പല്ല്","aMeaning":"milk","bMeaning":"tooth","kind":"length","aCarrier":"ചായയിൽ പാൽ ഒഴിക്കൂ","bCarrier":"കുഞ്ഞിന് ഒരു പല്ല് വന്നു","checked":"model"},
-    {"a":"കാൽ","b":"കല്ല്","aMeaning":"leg","bMeaning":"stone","kind":"length","aCarrier":"എന്റെ കാൽ വേദനിക്കുന്നു","bCarrier":"ചെരുപ്പിൽ ഒരു കല്ല് കയറി","checked":"model"}
+    {"a":"കാൽ","b":"കല്ല്","aMeaning":"leg","bMeaning":"stone","kind":"length","aCarrier":"എന്റെ കാൽ വേദനിക്കുന്നു","bCarrier":"ചെരുപ്പിൽ ഒരു കല്ല് കയറി","checked":"model"},
+    {"a":"തരം","b":"തരാം","aMeaning":"kind, type","bMeaning":"I will give","kind":"length","aCarrier":"ഇത് ഏത് തരം മാങ്ങയാ","bCarrier":"നാളെ പൈസ തരാം","checked":"model"}
   ]
 }

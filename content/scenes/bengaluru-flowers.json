@@ -1,0 +1,664 @@
+{
+  "id": "bengaluru-flowers",
+  "city": "bengaluru",
+  "lang": "kn-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The jasmine garland",
+      "place": "A flower stall in the city market",
+      "goal": "Buy a jasmine garland for a friend's wedding, for a fair price."
+    }
+  },
+  "npc": {
+    "id": "darshan",
+    "name": "Darshan",
+    "role": {
+      "en-IN": "flower seller"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "darshan_kn_customer",
+      "pace": 1
+    },
+    "persona": "Darshan has tied garlands since he was a boy and can do it with his eyes shut. He is calm, playful and proud of his work. He likes it when somebody tries to speak Kannada, and he never laughs at a mistake: he answers what he heard, wide eyed, and then helps. He jokes about flowers, not about people."
+  },
+  "money": {
+    "outsider": 400,
+    "fair": 220,
+    "floor": 200
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "jasmine garland"
+    },
+    "words": [
+      "ಮಲ್ಲಿಗೆ",
+      "ಹಾರ",
+      "ಹಾರಕ್ಕೆ",
+      "garland",
+      "jasmine"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ",
+      "meaning": {
+        "en-IN": "Hello, brother",
+        "hi-IN": "नमस्ते भाई",
+        "ta-IN": "வணக்கம் அண்ணா",
+        "te-IN": "నమస్తే అన్నయ్యా"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "ಅಣ್ಣ, ಹೂವು ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ",
+      "meaning": {
+        "en-IN": "Brother, the flowers are very nice"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ, ನಿಮ್ಮ ಹೆಸರು ಏನು?",
+      "meaning": {
+        "en-IN": "Hello brother, what is your name?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "ಅಣ್ಣ, ಇವತ್ತು ಮಳೆ ಬರುತ್ತಾ?",
+      "meaning": {
+        "en-IN": "Brother, will it rain today?",
+        "hi-IN": "भाई, आज बारिश होगी क्या?",
+        "ta-IN": "அண்ணே, இன்னைக்கு மழை வருமா?",
+        "te-IN": "అన్నా, ఈరోజు వర్షం పడుతుందా?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "ಮಲ್ಲಿಗೆ ಹಾರ ಬೇಕು",
+      "meaning": {
+        "en-IN": "I want a jasmine garland"
+      },
+      "trains": [
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ಅಣ್ಣ, ಒಂದು ಮಲ್ಲಿಗೆ ಹಾರ ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Brother, give me one jasmine garland"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "ಅಣ್ಣ, ಬೇಗ ಒಂದು ಹಾರ ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Brother, give me a garland quickly"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ಸ್ನೇಹಿತರ ಮದುವೆ ಇದೆ, ಮಲ್ಲಿಗೆ ಹೂವು ಬೇಕು",
+      "meaning": {
+        "en-IN": "It is my friend's wedding, I need jasmine flowers"
+      },
+      "trains": [
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "ದಾರಿ ತುಂಬಾ ದೂರ, ಬೇಗ ಒಂದು ಹಾರ ಕಟ್ಟಿ ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "I have a long way to go, tie me a garland quickly"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees",
+        "hi-IN": "{offer} रुपये दे सकते हैं",
+        "ta-IN": "{offer} ரூபாய் தர்றேன்",
+        "te-IN": "నేను {offer} రూపాయలు ఇస్తాను"
+      },
+      "trains": [
+        "retroflex",
+        "length"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ?",
+      "meaning": {
+        "en-IN": "Brother, will you give it for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ಹೂವು ಚಿಕ್ಕದಾಗಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ",
+      "meaning": {
+        "en-IN": "The flowers are small, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "ಮಳೆ ಬರ್ತಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "The rain is coming, brother, give it for {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ಸರಿ, ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Okay, give it to me"
+      },
+      "trains": [
+        "retroflex"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ಆಯ್ತು ಅಣ್ಣ, ಬೇಗ ಕಟ್ಟಿ ಕೊಡಿ",
+      "meaning": {
+        "en-IN": "Done, brother. Tie it quickly"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ಸರಿ ಅಣ್ಣ, ಹೂವು ಚೀಲದಲ್ಲಿ ಹಾಕಿ",
+      "meaning": {
+        "en-IN": "Okay brother, put the flowers in a bag"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "ಬೇಡ ಅಣ್ಣ, ತುಂಬಾ ಜಾಸ್ತಿ",
+      "meaning": {
+        "en-IN": "No, brother, that is too much",
+        "hi-IN": "नहीं भाई, बहुत ज़्यादा है",
+        "ta-IN": "இல்ல அண்ணா, அது ரொம்ப அதிகமா இருக்கு",
+        "te-IN": "వద్దు అన్నా, అది చాలా ఎక్కువ"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "ಅಯ್ಯೋ, ಒಂದು ಹಾರಕ್ಕೆ ತುಂಬಾ ಜಾಸ್ತಿ ಅಣ್ಣ",
+      "meaning": {
+        "en-IN": "Oh no, that is too much for one garland, brother"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "ಬೇರೆ ಅಂಗಡಿ ನೋಡ್ತೀನಿ",
+      "meaning": {
+        "en-IN": "I will look at another shop"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "ಬಿಡಿ ಅಣ್ಣ, ನಮ್ಮ ದಾರಿ ಪಕ್ಕ ಬೇರೆ ಅಂಗಡಿ ಇದೆ",
+      "meaning": {
+        "en-IN": "Leave it, brother, there is another shop on my way"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "ಬನ್ನಿ ಬನ್ನಿ! ತಾಜಾ ಹೂವು, ಈಗ ತಾನೇ ಬಂತು",
+        "meaning": {
+          "en-IN": "Come, come! Fresh flowers, they came just now"
+        }
+      },
+      {
+        "text": "ನಮಸ್ಕಾರ! ನನ್ನ ಅಂಗಡಿ ಚಿಕ್ಕದು, ಪರಿಮಳ ದೊಡ್ಡದು",
+        "meaning": {
+          "en-IN": "Hello! My shop is small, its scent is big"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "ಹೇಳಿ, ಯಾವ ಹೂವು ಬೇಕು?",
+        "meaning": {
+          "en-IN": "Tell me, which flowers do you want?"
+        }
+      },
+      {
+        "text": "ಇವತ್ತು ಏನು ಕಟ್ಟಿ ಕೊಡ್ಲಿ?",
+        "meaning": {
+          "en-IN": "What shall I tie for you today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "ಅದು ನನ್ನ ಹತ್ರ ಇಲ್ಲ. ಏನು ಬೇಕು ಅಂತ ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "I do not have that. Tell me once more what you want"
+        }
+      },
+      {
+        "text": "ಅದಾ? ಮಲ್ಲಿಗೆ ಹಾರ ಅಂದ್ರೆ ಈಗಲೇ ಕಟ್ತೀನಿ",
+        "meaning": {
+          "en-IN": "That? If you say jasmine garland, I tie it right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "ಮಲ್ಲಿಗೆ ಹಾರನಾ? ಮದುವೆ ಸೀಸನ್, {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+        "meaning": {
+          "en-IN": "A jasmine garland? It is wedding season, it will be {price} rupees"
+        }
+      },
+      {
+        "text": "ಇದು ಕೈಯಲ್ಲೇ ಕಟ್ಟಿದ ಹಾರ. {price} ರೂಪಾಯಿ ಕೊಡಿ",
+        "meaning": {
+          "en-IN": "This garland is tied by hand. Give {price} rupees"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "ನಿಮ್ಮ ಕನ್ನಡ ಕೇಳಿ ಖುಷಿ ಆಯ್ತು, {price} ರೂಪಾಯಿ ಕೊಡಿ",
+        "meaning": {
+          "en-IN": "Your Kannada made me happy, give {price} rupees"
+        }
+      },
+      {
+        "text": "ಸರಿ, ನಿಮಗೋಸ್ಕರ {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees",
+          "hi-IN": "ठीक है, आपके लिए, {price} रुपये",
+          "ta-IN": "சரிங்க, உங்களுக்காக {price} ரூபாய்",
+          "te-IN": "సరేనండి, మీకోసం {price} రూపాయలు తీసుకుంటాను"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ, ಪರಿಮಳ ನೋಡಿ ಹೇಗಿದೆ",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. See how good the scent is"
+        }
+      },
+      {
+        "text": "ಇಲ್ಲ, {price} ರೂಪಾಯಿ. ಇದೇ ಕೊನೆ ಮಾತು",
+        "meaning": {
+          "en-IN": "No, {price} rupees. That is my last word",
+          "hi-IN": "नहीं, {price} रुपये। यही आखिरी दाम है",
+          "ta-IN": "இல்ல, {price} ரூபாய் தான். இதுதான் கடைசி வார்த்தை",
+          "te-IN": "లేదు, {price} రూపాయలే. ఇదే నా చివరి మాట"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "ಅಷ್ಟಕ್ಕೆ ದಾರ ಮಾತ್ರ ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "That only buys the thread! {price} rupees"
+        }
+      },
+      {
+        "text": "ಅಷ್ಟಕ್ಕೆ ಒಂದೇ ಒಂದು ಮೊಗ್ಗು ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ",
+        "meaning": {
+          "en-IN": "That buys just one bud! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "ಅಯ್ಯೋ, ನಿಲ್ಲಿ ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ತಗೊಳ್ಳಿ",
+        "meaning": {
+          "en-IN": "Oh, wait, wait! Take it for {price} rupees"
+        }
+      },
+      {
+        "text": "ಕೋಪ ಯಾಕೆ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ ಸಾಕು",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough",
+          "hi-IN": "नाराज़ क्यों होते हो? चलो, {price} रुपये काफी हैं",
+          "ta-IN": "ஏன் கோபப்படுறீங்க? வாங்க, {price} ரூபாய் போதும்",
+          "te-IN": "ఎందుకు కోపం? రండి, {price} రూపాయలు సరిపోతాయి"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ಸರಿ, {price} ರೂಪಾಯಿ. ಒಂದು ಗುಲಾಬಿ ಉಚಿತ",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. One rose is free"
+        }
+      },
+      {
+        "text": "ಆಯ್ತು, {price} ರೂಪಾಯಿ. ಎಲೆಯಲ್ಲಿ ಸುತ್ತಿ ಕೊಡ್ತೀನಿ",
+        "meaning": {
+          "en-IN": "Done, {price} rupees. I will wrap it in a leaf"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more",
+          "hi-IN": "आपने क्या कहा? एक बार और बता दीजिए",
+          "ta-IN": "என்ன சொன்னீங்க? மறுபடியும் சொல்லுங்க",
+          "te-IN": "ఏమన్నారు? ఒకసారి మళ్ళీ చెప్పండి"
+        }
+      },
+      {
+        "text": "ಮಾರ್ಕೆಟ್ ಸದ್ದಲ್ಲಿ ಕೇಳಿಸ್ಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ",
+        "meaning": {
+          "en-IN": "I could not hear over the noise of the market, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ಅದೆಲ್ಲ ಆಮೇಲೆ ಮಾತಾಡೋಣ. ಈಗ ಹಾರ ಕಟ್ಟಿ ಕೊಡ್ಲಾ?",
+        "meaning": {
+          "en-IN": "We will talk about all that later. Shall I tie the garland now?"
+        }
+      },
+      {
+        "text": "ಕಥೆ ಆಮೇಲೆ ಹೇಳಿ, ಮೊದಲು ಹೂವಿನ ಮಾತು",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the flowers"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "ಆಗಲ್ಲ ಬಿಡಿ, ನನಗೆ ಬೇರೆ ಗಿರಾಕಿ ಇದ್ದಾರೆ. ಒಳ್ಳೇದಾಗ್ಲಿ",
+        "meaning": {
+          "en-IN": "It will not work, I have other customers. All the best"
+        }
+      },
+      {
+        "text": "ಇವತ್ತು ಬೇಡ ಬಿಡಿ, ಅಂಗಡಿ ಮುಚ್ಚೋ ಹೊತ್ತಾಯ್ತು",
+        "meaning": {
+          "en-IN": "Not today, it is time to close the shop"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ಸರಿ, ನಿಮ್ಮಿಷ್ಟ. ಹುಷಾರಾಗಿ ಹೋಗಿ",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely",
+          "hi-IN": "ठीक है, जैसी आपकी मर्ज़ी। आराम से जाइए",
+          "ta-IN": "சரிங்க, உங்க இஷ்டம். பத்திரமா போங்க",
+          "te-IN": "సరే, మీకు ఇష్టమైనట్టే. జాగ్రత్తగా వెళ్లండి"
+        }
+      },
+      {
+        "text": "ಆಯ್ತು, ಮತ್ತೆ ಸಿಗೋಣ",
+        "meaning": {
+          "en-IN": "Okay, see you again",
+          "hi-IN": "ठीक है, फिर मिलेंगे",
+          "ta-IN": "சரிங்க, அப்புறம் பாத்துக்கலாம்",
+          "te-IN": "సరే, మళ్ళీ కలుద్దాం"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "ಹೂವು",
+      "heard": "ಹಾವು",
+      "meaning": {
+        "en-IN": "snake",
+        "hi-IN": "सांप",
+        "ta-IN": "பாம்பு",
+        "te-IN": "పాము"
+      },
+      "prop": "snake",
+      "line": {
+        "text": "ಹಾವಾ?! ಎಲ್ಲಿ ಹಾವು? ನನ್ನ ಬುಟ್ಟಿ ಒಳಗಾ?",
+        "meaning": {
+          "en-IN": "A snake?! Where is the snake? Inside my basket?"
+        }
+      }
+    },
+    {
+      "meant": "ಮಳೆ",
+      "heard": "ಮೊಳೆ",
+      "meaning": {
+        "en-IN": "nail"
+      },
+      "prop": "nail",
+      "line": {
+        "text": "ಮೊಳೆನಾ? ನಾನು ದಾರದಲ್ಲಿ ಕಟ್ತೀನಿ, ಮೊಳೆ ಹೊಡೆಯಲ್ಲ!",
+        "meaning": {
+          "en-IN": "A nail? I tie a garland with thread, I do not hammer nails!"
+        }
+      }
+    },
+    {
+      "meant": "ದಾರಿ",
+      "heard": "ದಾರ",
+      "meaning": {
+        "en-IN": "thread",
+        "hi-IN": "धागा",
+        "ta-IN": "நூல்",
+        "te-IN": "దారం"
+      },
+      "prop": "thread",
+      "line": {
+        "text": "ದಾರನಾ? ದಾರ ಹಾರದ ಒಳಗೇ ಇದೆ, ನೋಡಿ!",
+        "meaning": {
+          "en-IN": "Thread? The thread is inside the garland, look!"
+        }
+      }
+    },
+    {
+      "meant": "ಬೇಗ",
+      "heard": "ಬೀಗ",
+      "meaning": {
+        "en-IN": "lock",
+        "hi-IN": "ताला",
+        "ta-IN": "பூட்டு",
+        "te-IN": "తాళం"
+      },
+      "prop": "lock",
+      "line": {
+        "text": "ಬೀಗನಾ? ಹೂವಿಗೆ ಯಾರು ಬೀಗ ಹಾಕ್ತಾರೆ?",
+        "meaning": {
+          "en-IN": "A lock? Who puts a lock on flowers?"
+        }
+      }
+    },
+    {
+      "meant": "ಬೇರೆ",
+      "heard": "ಬೇರು",
+      "meaning": {
+        "en-IN": "root"
+      },
+      "prop": "root",
+      "line": {
+        "text": "ಬೇರು? ನಾನು ಹೂವು ಮಾರ್ತೀನಿ, ಬೇರು ಮಣ್ಣಲ್ಲಿ ಇದೆ!",
+        "meaning": {
+          "en-IN": "A root? I sell flowers, the root is in the soil!"
+        }
+      }
+    },
+    {
+      "meant": "ಹೆಸರು",
+      "heard": "ಕೆಸರು",
+      "meaning": {
+        "en-IN": "mud"
+      },
+      "prop": "mud",
+      "line": {
+        "text": "ಕೆಸರಾ? ಎಲ್ಲಿ ಕೆಸರು? ನನ್ನ ಹೂವು ಕ್ಲೀನ್!",
+        "meaning": {
+          "en-IN": "Mud? Where is the mud? My flowers are clean!"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "ಮಲ್ಲಿಗೆ",
+    "ಹಾರ",
+    "ಹೂವು",
+    "ಅಣ್ಣ",
+    "ಮದುವೆ",
+    "ಮಳೆ"
+  ]
+}

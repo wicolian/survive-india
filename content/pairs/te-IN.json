@@ -44,10 +44,12 @@
     {"a":"వీపు","b":"వైపు","aMeaning":"back of the body","bMeaning":"side, direction","kind":"vowel","aCarrier":"నా వీపు నొప్పిగా ఉంది","bCarrier":"ఆ వైపు తిరగండి","checked":"model"},
     {"a":"మేక","b":"మేకు","aMeaning":"goat","bMeaning":"nail","kind":"vowel","aCarrier":"ఆ మేక ఆకులు తింటోంది","bCarrier":"టైరులో మేకు దిగింది","checked":"model"},
     {"a":"సంత","b":"సొంత","aMeaning":"weekly market","bMeaning":"one's own","kind":"vowel","aCarrier":"ఈరోజు ఊరిలో సంత ఉంది","bCarrier":"ఇది నా సొంత ఆటో","checked":"model"},
-    {"a":"అంత","b":"అంతా","aMeaning":"that much","bMeaning":"all, everything","kind":"length","aCarrier":"నాకు అంత డబ్బు లేదు","bCarrier":"ఇక్కడ అంతా బాగుంది","checked":"model"},
     {"a":"వంట","b":"పంట","aMeaning":"cooking","bMeaning":"crop","kind":"other","aCarrier":"అమ్మ వంట చాలా బాగుంటుంది","bCarrier":"ఈసారి పంట బాగా పండింది","checked":"model"},
     {"a":"వంద","b":"వంట","aMeaning":"hundred","bMeaning":"cooking","kind":"other","aCarrier":"వంద రూపాయలు తీసుకోండి","bCarrier":"ఈరోజు వంట ఎవరు చేశారు","checked":"model"},
     {"a":"తల","b":"వల","aMeaning":"head","bMeaning":"net","kind":"other","aCarrier":"నాకు తల నొప్పిగా ఉంది","bCarrier":"చేపల కోసం వల వేశారు","checked":"model"},
-    {"a":"ఈగ","b":"ఈత","aMeaning":"fly (insect)","bMeaning":"swimming","kind":"other","aCarrier":"టీలో ఈగ పడింది","bCarrier":"నాకు ఈత రాదు","checked":"model"}
+    {"a":"ఈగ","b":"ఈత","aMeaning":"fly (insect)","bMeaning":"swimming","kind":"other","aCarrier":"టీలో ఈగ పడింది","bCarrier":"నాకు ఈత రాదు","checked":"model"},
+    {"a":"సరి","b":"సారి","aMeaning":"correct, fine","bMeaning":"time, turn","kind":"length","aCarrier":"ఇది సరి అయిన దారి","bCarrier":"ఇంకో సారి చెప్పండి","checked":"model"},
+    {"a":"వారి","b":"వరి","aMeaning":"their","bMeaning":"paddy","kind":"length","aCarrier":"ఇది వారి ఇల్లు","bCarrier":"పొలంలో వరి పండింది","checked":"model"},
+    {"a":"నీటి","b":"నీతి","aMeaning":"of water","bMeaning":"moral, honesty","kind":"retroflex","aCarrier":"నీటి బాటిల్ ఇవ్వండి","bCarrier":"ఈ కథలో నీతి ఉంది","checked":"model"}
   ]
 }

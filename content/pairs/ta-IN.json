@@ -55,6 +55,11 @@
     {"a":"கோலம்","b":"கோளம்","aMeaning":"floor drawing","bMeaning":"sphere","kind":"retroflex","aCarrier":"வாசல்ல அழகான கோலம் போட்டிருக்காங்க","bCarrier":"பூமி ஒரு கோளம்","checked":"model"},
     {"a":"கலம்","b":"களம்","aMeaning":"vessel","bMeaning":"field, ground","kind":"retroflex","aCarrier":"மண் கலம் உடைஞ்சு போச்சு","bCarrier":"நெல் அடிக்கிற களம் காலியா இருக்கு","checked":"model"},
     {"a":"எரி","b":"ஏரி","aMeaning":"burn","bMeaning":"lake","kind":"length","aCarrier":"குப்பையை எரி","bCarrier":"ஊருக்கு வெளிய ஏரி இருக்கு","checked":"model"},
-    {"a":"நிலம்","b":"நீலம்","aMeaning":"land","bMeaning":"blue","kind":"length","aCarrier":"அவருக்கு கொஞ்சம் நிலம் இருக்கு","bCarrier":"அந்த நீலம் கலர் சட்டை காட்டுங்க","checked":"model"}
+    {"a":"நிலம்","b":"நீலம்","aMeaning":"land","bMeaning":"blue","kind":"length","aCarrier":"அவருக்கு கொஞ்சம் நிலம் இருக்கு","bCarrier":"அந்த நீலம் கலர் சட்டை காட்டுங்க","checked":"model"},
+    {"a":"என்","b":"ஏன்","aMeaning":"my","bMeaning":"why","kind":"length","aCarrier":"என் வீடு பக்கத்துல இருக்கு","bCarrier":"நீங்க ஏன் சிரிக்கறீங்க","checked":"model"},
+    {"a":"என்","b":"எண்","aMeaning":"my","bMeaning":"number","kind":"retroflex","aCarrier":"என் பை எங்க","bCarrier":"உங்க வீட்டு எண் என்ன","checked":"model"},
+    {"a":"படம்","b":"பட்டம்","aMeaning":"picture, film","bMeaning":"kite, title","kind":"double","aCarrier":"நேத்து ஒரு படம் பார்த்தேன்","bCarrier":"வானத்துல ஒரு பட்டம் பறக்குது","checked":"model"},
+    {"a":"வெள்ளி","b":"வெளி","aMeaning":"silver, Friday","bMeaning":"outside","kind":"double","aCarrier":"வெள்ளி கொலுசு அழகா இருக்கு","bCarrier":"கதவுக்கு வெளி பக்கம் நில்லுங்க","checked":"model"},
+    {"a":"கலை","b":"காலை","aMeaning":"art","bMeaning":"morning","kind":"length","aCarrier":"நடனம் ஒரு அழகான கலை","bCarrier":"நாளைக்கு காலை வாங்க","checked":"model"}
   ]
 }

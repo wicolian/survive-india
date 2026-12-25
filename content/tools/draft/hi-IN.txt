@@ -101,3 +101,13 @@
 काठ|काट|wood ~wooden|cut|यह काठ का खिलौना है|रस्सी को यहाँ से काट दो
 साठ|साथ|sixty|with, together|साठ रुपये ठीक हैं|हम साथ चलेंगे
 मील|मेल|mile|match, train ~combination|बस स्टैंड दो मील है|कोलकाता मेल कब आएगी
+# real pairs from human speech (lab/human/mined-pairs), with our own lines
+गरीब|करीब|poor|near ~close about|वह गरीब लेकिन खुश है|बाज़ार यहाँ से करीब है
+चल|जल|walk, move ~go let's come|water ~burn|चल जल्दी घर चलते हैं|यह जल बहुत ठंडा है
+सामान|समान|luggage, things ~goods stuff item|equal, same ~similar|मेरा सामान पीछे रख दो|दोनों का दाम समान है
+काला|कला|black|art|मेरा बैग काला है|यह कला बहुत पुरानी है
+बहन|पहन|sister|wear ~put|मेरी बहन दिल्ली में है|ठंड है स्वेटर पहन लो
+चोर|जोर|thief|force, strength ~power loud|चोर भाग गया|थोड़ा जोर लगाओ
+कप|कब|cup|when|एक कप चाय देना|बस कब आएगी
+बदल|बादल|change|cloud|यह नोट बदल दो|आसमान में काला बादल है
+बार|पार|time, turn ~times bar|across ~cross beyond|एक बार फिर बोलो|सड़क पार करो

@@ -8,6 +8,10 @@ What the street says, and the near words that the ear listens for.
 | `pairs/<lang>.json` | Pairs of real words that differ by one sound, with a short street line for each word |
 | `tools/draft/<lang>.txt` | The words before the check. A row that failed stays here and does not reach `pairs/` |
 | `tools/check-pairs.mjs` | The check. `sh content/tools/run.sh kn-IN` |
+| `numbers/<lang>.json` | Every price from 10 to 500 in words. The voice never gets digits |
+| `tips/<ui>.json` | How to make each sound, and the error texts, in one player language |
+| `tools/draft/scenes/`, `tools/draft/ui/` | The scenes as short text files, and the meanings in each player language. `node content/tools/build.mjs` makes `scenes/` and `numbers/` from them |
+| `validate.mjs` | Shape, script, placeholders, trap words, and number words for each price a scene can speak. `node content/validate.mjs` |
 
 ## No native speaker has checked these files yet
 
@@ -35,6 +39,16 @@ Then plain code compares the English that came back with our meaning. A pair sta
 - at least one of the three translations holds our meaning.
 
 The compare step uses the main word of our meaning, and extra words that the draft lists after `~` (for example `meal ~food lunch`). The drafter chose those extra words after a look at failed rows, so the check is not blind to the drafter.
+
+After that, the strict ear itself (`crates/ear`) compares both words. A pair that it hears as the same word is taken out, because the drill could never tell the player apart.
+
+About 30 pairs come from words that a machine mixed up in real recordings of people (`lab/human/mined-pairs`). Most mined pairs were grammar forms or two spellings of one word, so we picked the real ones by hand and wrote our own lines for them.
+
+## Scenes and player languages
+
+- The model wrote the scenes in the local language and in English. `tools/check-scene.mjs` asks `sarvam-105b` what each line means without our English, and we compared the two by eye.
+- Fares and prices are our estimates of a normal day. They are not official fares.
+- `tools/translate-ui.mjs` asks `sarvam-105b` for the meanings in another player language. The model then read all of them and corrected many by hand: about one line in four in Hindi, Telugu and Tamil. No native speaker has read them.
 
 ## What we learned about the check
 

@@ -61,3 +61,5 @@
 വര|വാര|line ~stripe drawing|yard|റോഡിൽ ഒരു വെള്ള വര ഉണ്ട്|വാര
 പാൽ|പല്ല്|milk|tooth ~teeth|ചായയിൽ പാൽ ഒഴിക്കൂ|കുഞ്ഞിന് ഒരു പല്ല് വന്നു
 കാൽ|കല്ല്|leg ~foot|stone|എന്റെ കാൽ വേദനിക്കുന്നു|ചെരുപ്പിൽ ഒരു കല്ല് കയറി
+# real pairs from human speech (lab/human/mined-pairs), with our own lines
+തരം|തരാം|kind, type ~sort|I will give ~give|ഇത് ഏത് തരം മാങ്ങയാ|നാളെ പൈസ തരാം

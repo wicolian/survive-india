@@ -53,6 +53,7 @@
     {"a":"ಹಾಡು","b":"ಆಡು","aMeaning":"song","bMeaning":"goat","kind":"other","aCarrier":"ಈ ಹಾಡು ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ","bCarrier":"ಆಡು ಎಲೆ ತಿನ್ನುತ್ತಿದೆ","checked":"model"},
     {"a":"ನರಿ","b":"ನಾರಿ","aMeaning":"fox","bMeaning":"woman","kind":"length","aCarrier":"ಕಾಡಿನಲ್ಲಿ ನರಿ ಕೂಗುತ್ತೆ","bCarrier":"ಸೀರೆ ಉಟ್ಟ ನಾರಿ ಬಂದಳು","checked":"model"},
     {"a":"ಗಂಟೆ","b":"ಗಂಟು","aMeaning":"hour, bell","bMeaning":"knot","kind":"vowel","aCarrier":"ಈಗ ಎಷ್ಟು ಗಂಟೆ","bCarrier":"ದಾರದಲ್ಲಿ ಗಂಟು ಬಿದ್ದಿದೆ","checked":"model"},
-    {"a":"ಹತ್ತು","b":"ಹೊತ್ತು","aMeaning":"ten","bMeaning":"time, while","kind":"vowel","aCarrier":"ಹತ್ತು ನಿಮಿಷ ಕಾಯಿರಿ","bCarrier":"ಸ್ವಲ್ಪ ಹೊತ್ತು ಕಾಯಿರಿ","checked":"model"}
+    {"a":"ಹತ್ತು","b":"ಹೊತ್ತು","aMeaning":"ten","bMeaning":"time, while","kind":"vowel","aCarrier":"ಹತ್ತು ನಿಮಿಷ ಕಾಯಿರಿ","bCarrier":"ಸ್ವಲ್ಪ ಹೊತ್ತು ಕಾಯಿರಿ","checked":"model"},
+    {"a":"ಪಾತ್ರ","b":"ಪತ್ರ","aMeaning":"role, part","bMeaning":"letter","kind":"length","aCarrier":"ಸಿನಿಮಾದಲ್ಲಿ ಅವರ ಪಾತ್ರ ಚೆನ್ನಾಗಿದೆ","bCarrier":"ಅಮ್ಮನಿಗೆ ಪತ್ರ ಬರೆದೆ","checked":"model"}
   ]
 }

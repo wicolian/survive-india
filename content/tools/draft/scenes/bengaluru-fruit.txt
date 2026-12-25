@@ -1,0 +1,68 @@
+lang: kn-IN
+title: The banana cart
+place: A fruit cart in Gandhi Bazaar
+goal: Buy one kilo of bananas for a fair price.
+npc: Savitha
+role: fruit seller
+speaker: chaitra_kn_conversation
+persona: Savitha pushes a fruit cart through Gandhi Bazaar and knows every regular by the fruit they like. She is quick, warm and proud of her elakki bananas. She likes it when somebody tries to speak Kannada, and she never laughs at a mistake: she answers what she heard, wide eyed, and then helps. She teases about fruit, not about people.
+# One kilo of elakki bananas. Our estimate of December prices.
+money: 120 80 70
+want: bananas
+words: ಬಾಳೆಹಣ್ಣು, ಬಾಳೆ, ಬಾಳೆಹಣ್ಣಿಗೆ, banana, bananas
+keyterms: ಬಾಳೆಹಣ್ಣು, ಅಕ್ಕ, ಕೆಜಿ, ಹಾಲು, ಬೆಲೆ, ಮಗು
+
+greet-1 1 | ನಮಸ್ಕಾರ ಅಕ್ಕ | Hello, sister
+greet-2 2 | ನಮಸ್ಕಾರ ಅಕ್ಕ, ವ್ಯಾಪಾರ ಹೇಗಿದೆ? | Hello sister, how is business?
+greet-3 3 | ಅಕ್ಕ, ನಡೆದು ನಡೆದು ಕಾಲು ನೋಯ್ತಿದೆ | Sister, my leg hurts from all this walking
+greet-4 3 | ನಮಸ್ಕಾರ ಅಕ್ಕ, ನಾಳೆ ಮನೆಗೆ ನೆಂಟರು ಬರ್ತಾರೆ | Hello sister, guests are coming home tomorrow
+want-1 1 | ಬಾಳೆಹಣ್ಣು ಬೇಕು | I want bananas
+want-2 2 | ಅಕ್ಕ, ಒಂದು ಕೆಜಿ ಬಾಳೆಹಣ್ಣು ಕೊಡಿ | Sister, give me one kilo of bananas
+want-3 2 | ಬಾಳೆಹಣ್ಣು ಬೆಲೆ ಎಷ್ಟು ಅಕ್ಕ? | What is the price of bananas, sister?
+want-4 3 | ನಮ್ಮ ಮಗು ಬಾಳೆಹಣ್ಣು ಕೇಳ್ತಿದೆ, ಒಂದು ಕೆಜಿ ಬೇಕು | Our child is asking for bananas, I need one kilo
+want-5 3 | ಹಾಲು ಬಾಳೆಹಣ್ಣು ಎರಡೂ ಬೇಕು ಅಕ್ಕ | I need milk and bananas, both, sister
+offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees
+offer-2 2 | ಅಕ್ಕ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ? | Sister, will you give it for {offer} rupees?
+offer-3 3 | ಬೆಲೆ ನನಗೆ ಗೊತ್ತು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ | I know the price, sister, take {offer} rupees
+offer-4 3 | ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ | I need money for vegetables too, sister. Make it {offer} rupees
+yes-1 1 | ಸರಿ, ಕೊಡಿ | Okay, give it to me
+yes-2 2 | ಆಯ್ತು ಅಕ್ಕ, ಚೀಲದಲ್ಲಿ ಹಾಕಿ | Done, sister. Put them in the bag
+yes-3 3 | ಸರಿ ಅಕ್ಕ, ಕೊಡಿ, ಮಗು ಕಾಯ್ತಿದೆ | Okay sister, give it to me, the child is waiting
+no-1 1 | ಬೇಡ ಅಕ್ಕ, ತುಂಬಾ ಜಾಸ್ತಿ | No, sister, that is too much
+no-2 3 | ಅಯ್ಯೋ, ಈ ಬೆಲೆ ತುಂಬಾ ಜಾಸ್ತಿ ಅಕ್ಕ | Oh no, this price is too high, sister
+leave-1 1 | ಬೇರೆ ಅಂಗಡಿ ನೋಡ್ತೀನಿ | I will look at another shop
+leave-2 3 | ಬಿಡಿ ಅಕ್ಕ, ನಾಳೆ ಬೇರೆ ಅಂಗಡಿಗೆ ಹೋಗ್ತೀನಿ | Leave it, sister, tomorrow I will go to another shop
+
+greet | ಬನ್ನಿ ಬನ್ನಿ! ಇವತ್ತು ಹಣ್ಣು ತುಂಬಾ ಸಿಹಿ | Come, come! The fruit is very sweet today
+greet | ನಮಸ್ಕಾರ! ಮುಟ್ಟಿ ನೋಡಿ, ಎಲ್ಲಾ ಇವತ್ತಿನ ಹಣ್ಣು | Hello! Touch and see, all of it is today's fruit
+ask_want | ಯಾವ ಹಣ್ಣು ಬೇಕು? | Which fruit do you want?
+ask_want | ಹೇಳಿ, ಇವತ್ತು ಏನು ಕೊಡ್ಲಿ? | Tell me, what shall I give you today?
+wrong_want | ಅದು ನನ್ನ ಹತ್ರ ಇಲ್ಲ. ಯಾವ ಹಣ್ಣು ಅಂತ ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ | I do not have that. Tell me once more which fruit
+wrong_want | ಅದಾ? ಬಾಳೆಹಣ್ಣು ಅಂದ್ರೆ ಈಗಲೇ ತೂಕ ಹಾಕ್ತೀನಿ | That? If you say bananas, I weigh them right now
+quote | ಬಾಳೆಹಣ್ಣಾ? ಒಂದು ಕೆಜಿ {price} ರೂಪಾಯಿ | Bananas? One kilo is {price} rupees
+quote | ಏಲಕ್ಕಿ ಬಾಳೆ, ಜೇನಿನ ಹಾಗೆ ಸಿಹಿ! {price} ರೂಪಾಯಿ ಕೊಡಿ | Elakki bananas, sweet like honey! Give {price} rupees
+counter | ಕನ್ನಡ ಚೆನ್ನಾಗಿ ಮಾತಾಡ್ತೀರಾ, {price} ರೂಪಾಯಿ ಕೊಡಿ | You speak Kannada well, give {price} rupees
+counter | ಸರಿ, ನಿಮಗೋಸ್ಕರ {price} ರೂಪಾಯಿ | Fine, for you, {price} rupees
+hold | {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ, ಹಣ್ಣು ನೋಡಿ ಹೇಗಿದೆ | Not less than {price} rupees. Look how good the fruit is
+hold | ಇಲ್ಲ, {price} ರೂಪಾಯಿ. ಇದೇ ಕೊನೆ ಮಾತು | No, {price} rupees. That is my last word
+too_low | ಅಷ್ಟಕ್ಕೆ ಸಿಪ್ಪೆ ಮಾತ್ರ ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ | That only buys the peel! {price} rupees
+too_low | ಅಷ್ಟಕ್ಕೆ ಹಣ್ಣಿನ ವಾಸನೆ ಮಾತ್ರ! {price} ರೂಪಾಯಿ | That only buys the smell of the fruit! {price} rupees
+call_back | ಅಯ್ಯೋ, ನಿಲ್ಲಿ ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ತಗೊಳ್ಳಿ | Oh, wait, wait! Take it for {price} rupees
+call_back | ಕೋಪ ಯಾಕೆ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ ಸಾಕು | Why be angry? Come, {price} rupees is enough
+agree | ಸರಿ, {price} ರೂಪಾಯಿ. ಒಂದು ಹಣ್ಣು ಜಾಸ್ತಿ ಹಾಕಿದ್ದೀನಿ | Okay, {price} rupees. I put in one extra
+agree | ಆಯ್ತು, {price} ರೂಪಾಯಿ. ಚೀಲ ಕೊಡಿ, ಹಾಕ್ತೀನಿ | Done, {price} rupees. Give me your bag, I will put them in
+unclear | ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ | What did you say? Say it once more
+unclear | ಈ ಗಾಡಿಗಳ ಸದ್ದಲ್ಲಿ ಕೇಳಿಸ್ಲಿಲ್ಲ, ಮತ್ತೆ ಹೇಳಿ | I could not hear over the traffic, say it again
+nudge | ಅದೆಲ್ಲ ಆಮೇಲೆ ಮಾತಾಡೋಣ. ಈಗ ಹಣ್ಣು ಕೊಡ್ಲಾ? | We will talk about all that later. Shall I give you the fruit now?
+nudge | ಕಥೆ ಆಮೇಲೆ ಹೇಳಿ, ಮೊದಲು ಹಣ್ಣಿನ ಮಾತು | The story later, first let us talk about the fruit
+npc_leaves | ಆಗಲ್ಲ ಬಿಡಿ, ನನಗೆ ಬೇರೆ ಗಿರಾಕಿ ಇದ್ದಾರೆ. ಒಳ್ಳೇದಾಗ್ಲಿ | It will not work, I have other customers. All the best
+npc_leaves | ಇವತ್ತು ಬೇಡ ಬಿಡಿ, ನಾನು ಗಾಡಿ ತಗೊಂಡು ಹೊರಟೆ | Not today, I am moving on with my cart
+bye | ಸರಿ, ನಿಮ್ಮಿಷ್ಟ. ಹುಷಾರಾಗಿ ಹೋಗಿ | Okay, as you like. Go safely
+bye | ಆಯ್ತು, ಮತ್ತೆ ಸಿಗೋಣ | Okay, see you again
+
+trap | ಕಾಲು | ಕಲ್ಲು | stone | stone | ಕಲ್ಲು? ನನ್ನ ಗಾಡೀಲಿ ಹಣ್ಣು ಇದೆ, ಕಲ್ಲು ಇಲ್ಲ! | A stone? My cart has fruit, not stones!
+trap | ಬೇಕು | ಬೆಕ್ಕು | cat | cat | ಬೆಕ್ಕಾ? ಬೆಕ್ಕು ಬಾಳೆಹಣ್ಣು ತಿನ್ನಲ್ಲ! | A cat? Cats do not eat bananas!
+trap | ಹಾಲು | ಹಲ್ಲು | tooth | tooth | ಹಲ್ಲು? ಹಲ್ಲು ಇಲ್ಲದಿದ್ರೂ ಬಾಳೆಹಣ್ಣು ತಿನ್ನಬಹುದು! | A tooth? You can eat a banana even without teeth!
+trap | ಬೆಲೆ | ಬೆಳೆ | crop | wheat | ಬೆಳೆನಾ? ಬೆಳೆ ಹೊಲದಲ್ಲಿ ಇದೆ, ಇಲ್ಲಿ ಹಣ್ಣು ಮಾತ್ರ! | A crop? The crop is in the field, here there is only fruit!
+trap | ನಾಳೆ | ನಾಲೆ | canal | boat | ನಾಲೆನಾ? ಗಾಂಧಿ ಬಜಾರ್‌ನಲ್ಲಿ ನಾಲೆ ಎಲ್ಲಿದೆ? | A canal? Where is there a canal in Gandhi Bazaar?
+trap | ಮಗು | ನಗು | laugh | smile | ನಗುನಾ? ಸರಿ, ನಕ್ಕೆ! ಹಹಹ! ಈಗ ಹಣ್ಣು ತಗೊಳ್ಳಿ | A laugh? Okay, I laughed! Ha ha ha! Now take the fruit

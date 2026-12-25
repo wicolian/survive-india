@@ -58,8 +58,11 @@
 మల్లె|మళ్ళీ|jasmine|again|మల్లె|మళ్ళీ
 మేక|మేకు|goat|nail|ఆ మేక ఆకులు తింటోంది|టైరులో మేకు దిగింది
 సంత|సొంత|weekly market ~market fair|one's own ~own|ఈరోజు ఊరిలో సంత ఉంది|ఇది నా సొంత ఆటో
-అంత|అంతా|that much ~so|all, everything ~whole|నాకు అంత డబ్బు లేదు|ఇక్కడ అంతా బాగుంది
 వంట|పంట|cooking|crop ~harvest|అమ్మ వంట చాలా బాగుంటుంది|ఈసారి పంట బాగా పండింది
 వంద|వంట|hundred|cooking|వంద రూపాయలు తీసుకోండి|ఈరోజు వంట ఎవరు చేశారు
 తల|వల|head|net|నాకు తల నొప్పిగా ఉంది|చేపల కోసం వల వేశారు
 ఈగ|ఈత|fly (insect)|swimming ~swim|టీలో ఈగ పడింది|నాకు ఈత రాదు
+# real pairs from human speech (lab/human/mined-pairs), with our own lines
+సరి|సారి|correct, fine ~right okay|time, turn ~once|ఇది సరి అయిన దారి|ఇంకో సారి చెప్పండి
+వారి|వరి|their ~of them|paddy ~rice|ఇది వారి ఇల్లు|పొలంలో వరి పండింది
+నీటి|నీతి|of water ~water|moral, honesty ~ethics justice|నీటి బాటిల్ ఇవ్వండి|ఈ కథలో నీతి ఉంది

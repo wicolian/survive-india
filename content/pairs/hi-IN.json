@@ -65,6 +65,13 @@
     {"a":"नाक","b":"नाग","aMeaning":"nose","bMeaning":"cobra","kind":"voicing","aCarrier":"मेरी नाक बह रही है","bCarrier":"झाड़ी में नाग है","checked":"model"},
     {"a":"चूना","b":"छूना","aMeaning":"lime for paan","bMeaning":"to touch","kind":"aspiration","aCarrier":"पान में चूना कम लगाना","bCarrier":"इसे छूना मना है","checked":"model"},
     {"a":"काठ","b":"काट","aMeaning":"wood","bMeaning":"cut","kind":"aspiration","aCarrier":"यह काठ का खिलौना है","bCarrier":"रस्सी को यहाँ से काट दो","checked":"model"},
-    {"a":"साठ","b":"साथ","aMeaning":"sixty","bMeaning":"with, together","kind":"retroflex","aCarrier":"साठ रुपये ठीक हैं","bCarrier":"हम साथ चलेंगे","checked":"model"}
+    {"a":"साठ","b":"साथ","aMeaning":"sixty","bMeaning":"with, together","kind":"retroflex","aCarrier":"साठ रुपये ठीक हैं","bCarrier":"हम साथ चलेंगे","checked":"model"},
+    {"a":"गरीब","b":"करीब","aMeaning":"poor","bMeaning":"near","kind":"voicing","aCarrier":"वह गरीब लेकिन खुश है","bCarrier":"बाज़ार यहाँ से करीब है","checked":"model"},
+    {"a":"चल","b":"जल","aMeaning":"walk, move","bMeaning":"water","kind":"voicing","aCarrier":"चल जल्दी घर चलते हैं","bCarrier":"यह जल बहुत ठंडा है","checked":"model"},
+    {"a":"सामान","b":"समान","aMeaning":"luggage, things","bMeaning":"equal, same","kind":"length","aCarrier":"मेरा सामान पीछे रख दो","bCarrier":"दोनों का दाम समान है","checked":"model"},
+    {"a":"काला","b":"कला","aMeaning":"black","bMeaning":"art","kind":"length","aCarrier":"मेरा बैग काला है","bCarrier":"यह कला बहुत पुरानी है","checked":"model"},
+    {"a":"कप","b":"कब","aMeaning":"cup","bMeaning":"when","kind":"voicing","aCarrier":"एक कप चाय देना","bCarrier":"बस कब आएगी","checked":"model"},
+    {"a":"बदल","b":"बादल","aMeaning":"change","bMeaning":"cloud","kind":"length","aCarrier":"यह नोट बदल दो","bCarrier":"आसमान में काला बादल है","checked":"model"},
+    {"a":"बार","b":"पार","aMeaning":"time, turn","bMeaning":"across","kind":"voicing","aCarrier":"एक बार फिर बोलो","bCarrier":"सड़क पार करो","checked":"model"}
   ]
 }
