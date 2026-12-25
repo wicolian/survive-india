@@ -15,7 +15,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Token Factory | Serves 105B and Prism | **Used**: every chat goes to it | In the lines above |
 | Saaras | The ear. Also: which language did you speak? | **Used**: game, language habit, phone | 0.49 rupees a minute |
 | Bulbul | Says each line; the landlord's voice | **Used**: game, phone | 2 rupees for 1,000 characters |
-| Dictate | How do I say this? | **Used** in `crates/reach`. Not in the app yet | 0.11 to 0.18 rupees a line |
+| Dictate | How do I say this? | **Used**: How do I say this, proven inside the Worker. No screen yet | 0.11 to 0.18 rupees a line |
 | Voice Agents | The landlord, hosted by Sarvam | **Not used**: our key is refused. The call works on the products above | 3.50 rupees a minute |
 | Content Studio | The demo clip in 5 languages | **Not used**: waits for the clip and a yes | About 100 rupees for 30 s |
 | Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
@@ -23,7 +23,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Managed Agents | None | **Not used**: our key is refused | |
 | Mulyankan | None that is honest | **Not used** | |
 
-"Used" means that our Rust code made the call and did the job. The app shows a feature only when the edge has its route: see the end of this file.
+"Used" means that our Rust code made the call and did the job. How it runs inside the Worker, with what came back: [see below](#inside-the-real-worker).
 
 ## Document AI
 
@@ -51,8 +51,8 @@ A product is marked **used** only when a real call from our code did a real job.
   | What to say there | 6.2 and 6.3 |
 
   The first look is a glance, not the lesson: over the kept answers 179 of the 227 words that it showed (79%) are on the sign. The checked lines take its place. A mixed-up menu table shows no first look.
-- **Cost.** A sign: 1.30 to 1.37 rupees, or about 1.87 with the first look. The menu: about 25 s and 2.10 rupees, or 2.60.
-- **When it cannot read.** Each error has a `reason` (`file`, `no_words`, `other_language`, `two_columns`, `silent`, `try_again`) and one line of `advice`, such as "Hold the phone closer to the Kannada column."
+- **Cost.** A sign: 1.30 to 1.37 rupees, or about 1.87 with the first look. The menu: about 25 s and 2.10 rupees, or 2.60. With Tamil meanings it was 32 s and 3.39 rupees: Mayura joined lines, so each line was asked again. A photo has a limit of 700 letters, so the highest price is 5 rupees.
+- **When it cannot read.** Each error has a `reason` (`file`, `no_words`, `other_language`, `two_columns`, `silent`, `try_again`, `closed`) and one line of `advice`, such as "Hold the phone closer to the Kannada column."
 - **Proof.** `cargo run -p reach --example street --features native -- hi-IN en-IN crates/reach/fixtures/photos/toilet-hi.jpg` read "पुरुष" on a wall and gave "पुरुष शौचालय कहाँ है?", "Where is the restroom for men?". Tests on kept real answers: `cargo test -p reach`.
 
 ## Sarvam Prism
@@ -126,7 +126,15 @@ A product is marked **used** only when a real call from our code did a real job.
 - **Status: not used.** `GET https://apps.sarvam.ai/api/app-authoring/v1/orgs/.../deployments` with our key answers `401 Invalid API key format`. Voice Agents has its own keys, and the public API has no "create agent" endpoint. Somebody must sign in once. The 7 steps are in `agents/landlord-kn/README.md`. A call from a web page needs no phone number and no KYC.
 - **What we built instead: the phone rings.** The same landlord on our own key, `Reach::answer_call`. Saaras hears the caller and the language, Prism says what they want, **Rust decides the deposit**, 105B finds the words, Bulbul speaks.
 - **Result.** One call of 6 turns in Kannada. The deposit went from one lakh to 80,000 to 60,000. One turn was in Hindi: the landlord noticed and asked for Kannada. Each answer took 0.87 to 1.16 s, without the voice. Cost: 0.19 rupees, or 1.47 with all voices, the caller's too. The caller is a Bulbul voice, not a person, and no native speaker has checked the lines.
-- **Proof.** `cargo run -p reach --example phone --features native -- agents/landlord-kn first-call`. The transcript is in `agents/landlord-kn/calls`.
+- **Proof.** `cargo run -p reach --example phone --features native -- agents/landlord-kn first-call`. The transcript is in `agents/landlord-kn/calls`. The same call inside the Worker: see below.
+
+**Hosted agent or our own loop?** We have not run the hosted one: its side comes from Sarvam's docs.
+
+1. **Speed.** Better, probably: it listens while you speak, with no upload after each line. Ours answers in 0.5 to 0.6 s after the clip is sent, and then the voice must load.
+2. **Cutting in.** Better: the player can interrupt Uma, as in a real call. In ours the player holds a button and waits for their turn.
+3. **A real phone number.** Better: it can call a real phone. That needs a rented number. Ours lives in the page.
+4. **The money.** Worse: it can ask our server for the sum during the call, but the model then says what it likes. In ours, Rust picks the sum and throws away a line that names another one.
+5. **The price and the lesson.** Worse: 3.50 rupees for each started minute, against about 1.10 for a whole call of ours. We also lose our own check of each line: the language switch, the meaning, the review.
 
 ## Content Studio (dubbing)
 
@@ -179,78 +187,39 @@ A product is marked **used** only when a real call from our code did a real job.
 - **Text analytics.** Removed by Sarvam. The docs list `/text-analytics` as removed.
 - **Call analytics.** Not an endpoint. A recipe in the docs: batch speech-to-text, then 105B. We can do the same job for "how your talk went" with Prism, on the turns that we already have.
 
-## Routes the edge should add
+## Inside the real Worker
 
-Each route is one call to `reach`. `Shop::reach` in the Worker gives the `Reach`. All of them give `Reply { value, cost, ms }`: close the guard with `cost.micros`. Clips are WAV, 30 s at most, as in the game.
+The five routes are in `crates/edge/src/worker_glue/reach.rs`. On 25 Dec we ran the Worker with `wrangler dev`, the real Sarvam and an empty database, in a private copy with the lines that mount the routes. The clips are Bulbul voices, not people. The guard counted **8.25 rupees** for all of it, voices too.
 
-| Route | Call | Take from the guard first |
+| What we ran | What came back | Time | Rupees |
+|---|---|---|---|
+| `/v1/call`, pick up | "ಹಲೋ, ಯಾರು ಮಾತಾಡ್ತಿರೋದು?" with its meaning | 0.03 s | 0 |
+| `/v1/call`, 6 turns | Rent 20,000. Deposit 100,000, then 80,000, then 60,000, agreed. A Hindi turn was noticed and won nothing | 0.47 to 0.62 s each | 0.19, and the voice |
+| The same call, with the deposit changed to 1 | **Refused**: 410 `hung_up`. The real call went on | 0.01 s | 0 |
+| A turn after the end | Refused: 410 `hung_up` | 0.01 s | 0 |
+| `/v1/review` of that call, for a Tamil speaker | 5 of 6 lines in Kannada, all 6 fit, all 6 polite, tip `stay`, from 100,000 to 60,000 | 0.17 s | 0.004 |
+| `/v1/street`, in parts: a menu of 34 lines, Kannada to Tamil | First words at 3.9 s, lines at 23.9 s, meanings at 30.3 s, what to say at 32.2 s | 32.2 s | 3.39 |
+| `/v1/street`, one answer: a road sign in Chennai | 3 lines, "Work is in progress", and 3 things to say | 5.8 s | 1.37 |
+| The same sign in parts, and the phone goes away after the first words at 1.5 s | The reading ended by itself and the guard was free again after 17 s | | in the total |
+| `/v1/say`: "um, tell the driver to stop near the uh near the temple, not the bus stand" | "ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ಅಲ್ಲ, ದಯವಿಟ್ಟು ದೇವಸ್ಥಾನದ ಹತ್ತಿರ ನಿಲ್ಲಿಸಿ.", with two sounds | 1.5 s | 0.18 |
+| `/v1/habit`: Kannada with English words, then Hindi | No switch, then a switch to Hindi | 0.46 and 0.25 s | 0.025 each |
+| A file that is no photo, a silent clip, no language, a wrong agent, 13 turns | 400, each with its reason and advice | | 0 |
+
+What was not perfect: the menu is slow, because Document AI needs 20 s and more for it. One of the three lines to say at the road sign is clumsy: "How to go slowly while doing road work?". Some Tamil meanings of the menu are English words. The live site was not part of this test.
+
+### The routes
+
+| Route | Send | Comes back |
 |---|---|---|
-| `POST /v1/street` (there now, change it to parts) | `read_street_live` | 3 rupees |
-| `POST /v1/say` | `how_do_i_say` | 0.60 rupees |
-| `POST /v1/call` | `answer_call` | 0.60 rupees |
-| `POST /v1/review` | `review` | 0.05 rupees |
-| In a turn, no new route | `which_language`, `notice` | 0.25 rupees |
+| `POST /v1/street?lang=&player=` | The photo, JPEG or PNG, 4 MB at most. `accept: application/x-ndjson` for parts | `glance`, `items`, `items` with meanings, `lesson`. Without that header, the lesson alone |
+| `POST /v1/say` | Form: `audio`, `lang`, `ui` | The line, how it sounds, its meaning, `sure`, two sounds |
+| `POST /v1/call` | Form: `agent`, `ui` to pick up. Then `call`, `audio`, `ui` | The landlord's line, the money, `over`, `turnsLeft`, and the signed `call` for the next turn |
+| `POST /v1/habit` | Form: `audio`, `lang`, `ui` | The language that was spoken, and `switched` |
+| `POST /v1/review` | JSON: `call`, `ui`. Or `lang`, `place`, `turns`, `ui` | Counts, the best turn, one tip, the money |
 
-The amounts in the last column are our estimates for the longest clip, with room to spare.
-
-Errors of `reach` have `reason()` and `advice(lang)`. Send both: `{"error": "two_columns", "advice": "Hold the phone closer to the Kannada column."}`. Show the advice. Never say that the photo or the voice is bad.
-
-### `POST /v1/street`, in parts
-
-Body: the JPEG or PNG file, 4 MB at most, 1,600 pixels wide. Query: `lang` (the street), `player` (the meanings). Answer: `application/x-ndjson`, one JSON object on each line, sent when it is ready.
-
-```json
-{"glance": [{"text": "पुरुष", "roman": "purush"}]}
-{"items": [{"text": "← पुरुष", "roman": "← purush", "meaning": "", "sure": true}]}
-{"items": [{"text": "← पुरुष", "roman": "← purush", "meaning": "← Male", "sure": true}]}
-{"lesson": {"lang": "hi-IN", "place": "toilet", "items": [], "say": [{"text": "पुरुष शौचालय कहाँ है?", "roman": "purush shauchaalay kahaan hai?", "meaning": "Where is the restroom for men?", "about": 0}]}, "ms": 6200}
-```
-
-- `read_street_live(&photo, lang, player, |part| ...)`: write each `Part` to the stream, then the lesson. The last line can be an error in place of the lesson.
-- `glance` can be missing. Show it as "first look", then let the first `items` take its place. The second `items` has the meanings.
-- `sure: false`: show the line as a guess. `about`: the index in `items` that the phrase is about.
-- `place`: `menu`, `shop`, `transport`, `road`, `work`, `toilet`, `place`, `saying` or `notice`.
-- Each `say.text` goes to `/v1/ear` as the line that was meant.
-- A menu can take 30 s. The photo goes to Sarvam: say so next to the button, and do not keep it.
-
-### `POST /v1/say`: how do I say this?
-
-Body: the clip. Query: `lang` (the street), `player`.
-
-```json
-{"heard": "भैया, मैजेस्टिक जाना है, कितना लोगे?", "spoken": "hi-IN", "text": "ಅಣ್ಣಾ, ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗಬೇಕು, ಎಷ್ಟು ಆಗುತ್ತೆ?", "roman": "aNNaa, mejesTik hoogabeeku, eShTu aagutte?", "meaning": "Brother, I want to go to Majestic, how much will it cost?", "sure": true}
-```
-
-- `sure: false`: show it with "We are not sure of this one" and a button to try again.
-- Add the sound links as in `street_out`. Then the player says it, and `/v1/ear` checks it.
-
-### `POST /v1/call`: the phone rings
-
-First answer, with no body and no cost: `Agent::read(include_str!(".../agents/landlord-kn/agent.json"))`, then `agent.pick_up()` gives the `Call`, and `agent.greeting` is the first line to say. After that each turn sends the clip and the last `Call`:
-
-```json
-{"answer": {"heard": {"text": "ಡೆಪಾಸಿಟ್ ಎಷ್ಟು?", "lang": "kn-IN", "sure": 1.0}, "switched": null, "did": "name", "text": "...", "roman": "...", "meaning": "..."},
- "call": {"deposit": 100000, "agreed": false, "switched": 0, "away": false, "talk": [{"caller": true, "text": "..."}]}}
-```
-
-- **Sign the `Call`, or keep it in the session object.** It holds the deposit. Unsigned, a player could write their own price, or put their own words into the landlord's mouth.
-- Stop the call after 12 turns, or when `agreed` is true. The crate sets no limit.
-- `answer.text` goes to Bulbul with `agent.voice`. Link it as you do for a character. `did`: `name`, `lower`, `hold`, `agree`, `switched`, `again` or `talk`.
-- `meaning` can be empty. Then show nothing there.
-- A screen for it: a phone, a name, a timer, the deposit on the table. No face.
-
-### Language habit, inside a turn
-
-- Call `which_language` only when most words of the expected line were not there, or on a free line. A player who says the line well costs nothing more.
-- `spoken.switched(street)` gives the language, or nothing when we are not sure. Put `notice(to, street)` into the character's prompt. Keep it on the turn for the review.
-
-### `POST /v1/review`: how your talk went
-
-Body: `{"place": "an auto stand, the driver asks for a fare", "lang": "kn-IN", "turns": [{"before": "...", "text": "...", "switched": null}]}`. `place` is in English and comes from the scene, not from the player. The last 12 turns count.
-
-```json
-{"turns": [{"fits": true, "polite": true, "switched": null}], "stayed": 5, "fits": 6, "polite": 6, "best": 2, "tip": "stay"}
-```
-
-- `tip`: `stay` (keep to the language of the street), `subject`, `polite` or `none`. The app has the words for each, in each language.
-- It says nothing about the sound of the words. The strict ear does that.
+- **Rust decides the money, and a player cannot change it.** The whole call travels through the phone with a signature (HMAC-SHA256, 30 minutes). One changed letter and it is refused. The test is `a_player_cannot_set_their_own_deposit`.
+- **What the signature does not stop.** A player can send an older `call` again and try that turn a second time, like an undo. They never get below the landlord's lowest price, which is in Rust.
+- **A call has 12 turns.** A person who pays nothing cannot keep it open.
+- **Each error** has a `reason` for the app and one line of `advice` in the player's language. The lines are in `agents/i18n`, in 11 languages. A model checked them by translating them back. No native speaker has.
+- **The guard** takes the highest price before a call to Sarvam, and gives back what was not used. A photo: 5 rupees. A clip: 0.60. A review: 0.05.
+- The photo goes to Sarvam. The app says so next to the button. We do not keep it.
