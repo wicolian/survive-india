@@ -145,6 +145,48 @@ for (const [name, path] of files("scenes/")) {
   need(holding * 2 >= s.hints.length, path, `only ${holding} of ${s.hints.length} hint lines hold a trap word`);
 }
 
+// The words of respect. The engine checks the script, the empty lists and the hint lines (crates/engine/src/tone.rs). Here:
+// what a wrong list costs a player. A slip of a scene must never read as an insult, and each word must name its sources.
+for (const lang of Object.keys(LANGS)) need(existsSync(here(`tone/${lang}.json`)), `tone/${lang}.json`, "is missing");
+for (const [name, path] of files("tone/")) {
+  const d = read(path);
+  if (!d) continue;
+  need(d.lang === name && LANGS[name], path, "lang is not the name of the file");
+  const lists = { "you.polite": d.you?.polite, "you.rude": d.you?.rude, polite: d.polite, sorry: d.sorry, rude: d.rude, scold: d.scold ?? [] };
+  const least = { "you.polite": 1, "you.rude": 1, polite: 5, sorry: 2, rude: 6, scold: 0 };
+  const most = { polite: 8, sorry: 4, rude: 12, scold: 3 };
+  need(/No native speaker has checked/.test(d.you?.note ?? ""), path, "the note does not say that no native speaker has checked the file");
+  const names = new Set((d.sources ?? []).map((s) => s.match(/^(\w+) = .+/)?.[1]).filter(Boolean));
+  const seen = new Set();
+  for (const [list, all] of Object.entries(lists)) {
+    if (!Array.isArray(all)) { need(false, path, `${list} is not a list`); continue; }
+    const count = new Set(all.map((w) => w.en)).size;
+    need(count >= least[list] && count <= (most[list] ?? 99), path, `${list} has ${count} meanings, ${least[list]} to ${most[list] ?? 99} are needed`);
+    for (const w of all) {
+      const at = `${path} ${list} ${w.native}`;
+      const keys = list === "you.rude" || list === "rude" ? ["native", "roman", "en", "level"] : ["native", "roman", "en"];
+      need(Object.keys(w).join() === keys.join(), at, `the fields are not ${keys.join(", ")}`);
+      need(keys.slice(0, 3).every((k) => w[k]?.trim()), at, "a field is empty");
+      need(inScript(w.native ?? "", name) && !/[.,!?\u0964]/.test(w.native), at, "not in the script of the language, or with a mark");
+      need(!seen.has(w.native), at, "is there twice");
+      seen.add(w.native);
+      if (keys[3]) need([1, 2].includes(w.level), at, "level is 1 or 2");
+      if (list === "scold") continue;
+      const from = (d.sources ?? []).find((s) => s.startsWith(`${w.native}: `) || s.startsWith(`${w.native} (`))?.split(": ").pop().split(", ") ?? [];
+      need(new Set(from).size >= 2 && from.every((s) => names.has(s)), at, "does not name two sources of the list");
+    }
+  }
+  const rude = [...(d.you?.rude ?? []), ...(d.rude ?? [])].map((w) => w.native);
+  for (const [, scene] of files("scenes/")) {
+    const s = JSON.parse(readFileSync(here(scene), "utf8"));
+    if (s.lang !== name) continue;
+    const lines = [...s.hints.map((h) => h.text), ...Object.values(s.lines).flat().map((l) => l.text), ...s.traps.flatMap((t) => [t.heard, t.line.text])];
+    // A slip changes one word of a hint line. That line is what the ear writes, so it must not be rude too.
+    for (const t of s.traps) for (const h of s.hints) if (words(h.text).includes(t.meant)) lines.push(words(h.text).map((w) => (w === t.meant ? t.heard : w)).join(" "));
+    for (const r of rude) for (const l of lines) need(!` ${words(l).join(" ")} `.includes(` ${words(r).join(" ")} `), `${path} ${r}`, `is in a line of ${s.id}: ${l}`);
+  }
+}
+
 for (const b of bad) console.log("BAD  " + b);
-console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files.`);
+console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${files("tone/").length} tone files.`);
 process.exit(bad.length ? 1 : 0);

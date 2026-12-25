@@ -1,0 +1,78 @@
+{
+  "lang": "bn-IN",
+  "you": {
+    "polite": [
+      {"native": "আপনি", "roman": "apni", "en": "you, with respect"},
+      {"native": "আপনার", "roman": "apnar", "en": "your, with respect"},
+      {"native": "আপনাকে", "roman": "apnake", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "তুই", "roman": "tui", "en": "you, as to a child", "level": 1},
+      {"native": "তোর", "roman": "tor", "en": "your, as to a child", "level": 1},
+      {"native": "তোকে", "roman": "toke", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "তুই is fine with a close friend or a child, but to a driver or a shopkeeper it shows no respect. তুমি is in the middle, and আপনি is always safe. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "দাদা", "roman": "dada", "en": "elder brother, for a driver or a shopkeeper"},
+    {"native": "দিদি", "roman": "didi", "en": "elder sister, for a woman a little older than you"},
+    {"native": "কাকু", "roman": "kaku", "en": "uncle, for an older man"},
+    {"native": "কাকা", "roman": "kaka", "en": "uncle, for an older man"},
+    {"native": "মাসি", "roman": "mashi", "en": "aunt, for an older woman"},
+    {"native": "দয়া করে", "roman": "doja kore", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "মাফ করবেন", "roman": "maph korben", "en": "please forgive me"},
+    {"native": "ক্ষমা করবেন", "roman": "kshoma korben", "en": "please pardon me"},
+    {"native": "দুঃখিত", "roman": "dukhit", "en": "I am sorry"},
+    {"native": "সরি", "roman": "shori", "en": "sorry"}
+  ],
+  "rude": [
+    {"native": "চুপ কর", "roman": "chup kor", "en": "shut up", "level": 1},
+    {"native": "বোকা", "roman": "boka", "en": "fool", "level": 2},
+    {"native": "গাধা", "roman": "gadha", "en": "donkey", "level": 2},
+    {"native": "চোর", "roman": "chor", "en": "thief", "level": 2},
+    {"native": "মূর্খ", "roman": "murkh", "en": "stupid person", "level": 2},
+    {"native": "মিথ্যুক", "roman": "mithjuk", "en": "liar", "level": 2},
+    {"native": "ঠগ", "roman": "Thog", "en": "swindler", "level": 2},
+    {"native": "প্রতারক", "roman": "protarok", "en": "cheat", "level": 2}
+  ],
+  "scold": [
+    {"native": "ভদ্রভাবে কথা বলুন", "roman": "bhodrobhabe kotha bolun", "en": "Speak politely"},
+    {"native": "সম্মান দিয়ে কথা বলুন", "roman": "shomman dije kotha bolun", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Biswas = Biswas, Samsad Bengali-English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/biswas-bengali_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Bengali_phrasebook",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/bengali.php",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "LingSorry = Ling, https://ling-app.com/blog/sorry-in-bengali/",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-bengali/<English word>/<English word>-meaning-in-bengali",
+    "আপনি: Wiktionary, Biswas, Wikivoyage",
+    "আপনার: Wiktionary, Omniglot",
+    "আপনাকে: Wiktionary, Tatoeba",
+    "তুই: Wiktionary, Biswas",
+    "তোর: Wiktionary, Biswas",
+    "তোকে: Wiktionary, Tatoeba",
+    "দাদা: Biswas, Wikivoyage",
+    "দিদি: Biswas, Wikivoyage, Wiktionary",
+    "কাকু: Biswas, Tatoeba",
+    "কাকা: Biswas, Wikivoyage, Wiktionary",
+    "মাসি: Biswas, Wiktionary",
+    "দয়া করে: Wiktionary, Wikivoyage",
+    "মাফ করবেন: Omniglot, Wiktionary",
+    "ক্ষমা করবেন: LingSorry, Tatoeba",
+    "দুঃখিত: Wiktionary, Wikivoyage, Omniglot",
+    "সরি: Wiktionary, LingSorry",
+    "চুপ কর: Tatoeba, Biswas",
+    "বোকা: Wiktionary, Biswas",
+    "গাধা: Wiktionary, Biswas",
+    "চোর: Wiktionary, Biswas, Wikivoyage",
+    "মূর্খ: Wiktionary, Biswas",
+    "মিথ্যুক: Wiktionary, Biswas",
+    "ঠগ: Biswas, Shabdkosh",
+    "প্রতারক: Biswas, Shabdkosh",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

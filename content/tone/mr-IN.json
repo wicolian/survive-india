@@ -1,0 +1,82 @@
+{
+  "lang": "mr-IN",
+  "you": {
+    "polite": [
+      {"native": "तुम्ही", "roman": "tumhi", "en": "you, with respect"},
+      {"native": "तुमचा", "roman": "tumchaa", "en": "your, with respect"},
+      {"native": "तुमची", "roman": "tumchi", "en": "your, with respect"},
+      {"native": "तुमचे", "roman": "tumche", "en": "your, with respect"},
+      {"native": "तुमचं", "roman": "tumchan", "en": "your, with respect"},
+      {"native": "तुम्हाला", "roman": "tumhaalaa", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "तू", "roman": "tu", "en": "you, as to a child", "level": 1},
+      {"native": "तुझा", "roman": "tujhaa", "en": "your, as to a child", "level": 1},
+      {"native": "तुझी", "roman": "tujhi", "en": "your, as to a child", "level": 1},
+      {"native": "तुझे", "roman": "tujhe", "en": "your, as to a child", "level": 1},
+      {"native": "तुझं", "roman": "tujhan", "en": "your, as to a child", "level": 1},
+      {"native": "तुला", "roman": "tulaa", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "तू is fine with a close friend, a child or your mother, but to a driver or a shopkeeper it shows no respect, so say तुम्ही. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "दादा", "roman": "daadaa", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "ताई", "roman": "taai", "en": "elder sister, for a woman a little older than you"},
+    {"native": "काका", "roman": "kaakaa", "en": "uncle, for an older man"},
+    {"native": "मावशी", "roman": "maavshi", "en": "aunt, for an older woman"},
+    {"native": "साहेब", "roman": "saaheb", "en": "sir"},
+    {"native": "कृपया", "roman": "krupyaa", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "माफ करा", "roman": "maaph karaa", "en": "please forgive me"},
+    {"native": "क्षमा करा", "roman": "kshamaa karaa", "en": "please pardon me"}
+  ],
+  "rude": [
+    {"native": "गप्प बस", "roman": "gapp bas", "en": "sit quiet, shut up", "level": 1},
+    {"native": "मूर्ख", "roman": "murkh", "en": "fool", "level": 2},
+    {"native": "गाढव", "roman": "gaaDhav", "en": "donkey", "level": 2},
+    {"native": "चोर", "roman": "chor", "en": "thief", "level": 2},
+    {"native": "लबाड", "roman": "labaaD", "en": "cheat, liar", "level": 2},
+    {"native": "बावळट", "roman": "baavLaT", "en": "silly person", "level": 2}
+  ],
+  "scold": [
+    {"native": "नीट बोला", "roman": "niT bolaa", "en": "Speak properly"},
+    {"native": "आदराने बोला", "roman": "aadraane bolaa", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Molesworth = Molesworth, Marathi and English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/molesworth_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Wikipedia = Wikipedia, https://en.wikipedia.org/wiki/Marathi_grammar",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/marathi.php",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "Berntsen = Berntsen, Basic Marathi-English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/berntsen_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Marathi_phrasebook",
+    "तुम्ही: Wiktionary, Molesworth",
+    "तुमचा: Molesworth, Wikipedia",
+    "तुमची (other ending of तुमचा): Molesworth, Wikipedia",
+    "तुमचे (other ending of तुमचा): Molesworth, Wikipedia",
+    "तुमचं (guess: तुमचे as people say it): Molesworth, Wikipedia",
+    "तुम्हाला: Omniglot, Tatoeba",
+    "तू: Wiktionary, Molesworth, Berntsen",
+    "तुझा: Molesworth, Wikipedia",
+    "तुझी (other ending of तुझा): Molesworth, Wikipedia",
+    "तुझे (other ending of तुझा): Molesworth, Wikipedia",
+    "तुझं (guess: तुझे as people say it): Molesworth, Wikipedia",
+    "तुला: Wiktionary, Tatoeba",
+    "दादा: Molesworth, Berntsen, Wiktionary",
+    "ताई: Molesworth, Berntsen",
+    "काका: Molesworth, Berntsen, Wiktionary",
+    "मावशी: Berntsen, Wiktionary",
+    "साहेब: Wiktionary, Berntsen",
+    "कृपया: Wikivoyage, Omniglot",
+    "माफ करा: Wikivoyage, Omniglot",
+    "क्षमा करा: Omniglot, Tatoeba",
+    "गप्प बस (Molesworth has गप्प): Tatoeba, Molesworth",
+    "मूर्ख: Wiktionary, Molesworth, Berntsen",
+    "गाढव: Wiktionary, Molesworth, Berntsen",
+    "चोर: Wiktionary, Molesworth, Berntsen",
+    "लबाड: Molesworth, Berntsen, Wiktionary",
+    "बावळट: Wiktionary, Berntsen",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

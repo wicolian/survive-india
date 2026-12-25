@@ -1,0 +1,89 @@
+{
+  "lang": "ml-IN",
+  "you": {
+    "polite": [
+      {"native": "നിങ്ങൾ", "roman": "ninngaL", "en": "you, with respect"},
+      {"native": "നിങ്ങളുടെ", "roman": "ninngaLuTe", "en": "your, with respect"},
+      {"native": "നിങ്ങൾക്ക്", "roman": "ninngaLkku", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "നീ", "roman": "nii", "en": "you, as to a child", "level": 1},
+      {"native": "നിന്റെ", "roman": "ninrre", "en": "your, as to a child", "level": 1},
+      {"native": "നിനക്ക്", "roman": "ninakku", "en": "to you, as to a child", "level": 1}
+    ],
+    "note": "നീ is fine with a close friend or a child, but the police of Kerala were told not to say it to the public. നിങ്ങൾ is safe, and with an elder ചേട്ടാ or സാർ sounds warmer. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "ചേട്ടാ", "roman": "cheeTTaa", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "ചേട്ടൻ", "roman": "cheeTTan", "en": "elder brother, for a driver or a man a little older than you"},
+    {"native": "ചേച്ചി", "roman": "cheecchi", "en": "elder sister, for a woman a little older than you"},
+    {"native": "അമ്മേ", "roman": "ammee", "en": "mother, for an older woman"},
+    {"native": "സാർ", "roman": "saar", "en": "sir"},
+    {"native": "സർ", "roman": "sar", "en": "sir"},
+    {"native": "ദയവായി", "roman": "dayavaayi", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "ക്ഷമിക്കണം", "roman": "kShamikkaNam", "en": "please forgive me"},
+    {"native": "മാപ്പ്", "roman": "maappu", "en": "pardon"},
+    {"native": "സോറി", "roman": "soorri", "en": "sorry"}
+  ],
+  "rude": [
+    {"native": "എടാ", "roman": "eTaa", "en": "hey you", "level": 1},
+    {"native": "പോടാ", "roman": "pooTaa", "en": "get lost", "level": 1},
+    {"native": "വിഡ്ഢി", "roman": "viDDhi", "en": "fool", "level": 2},
+    {"native": "മണ്ടൻ", "roman": "maNTan", "en": "blockhead", "level": 2},
+    {"native": "മടയൻ", "roman": "maTayan", "en": "simpleton", "level": 2},
+    {"native": "കഴുത", "roman": "kazhuta", "en": "donkey", "level": 2},
+    {"native": "കള്ളൻ", "roman": "kaLLan", "en": "thief", "level": 2},
+    {"native": "ചതിയൻ", "roman": "chatiyan", "en": "cheat", "level": 2},
+    {"native": "വഞ്ചകൻ", "roman": "vanchakan", "en": "swindler", "level": 2},
+    {"native": "തെമ്മാടി", "roman": "temmaaTi", "en": "rogue", "level": 2}
+  ],
+  "scold": [
+    {"native": "മര്യാദയ്ക്ക് സംസാരിക്കൂ", "roman": "maryaadaykku samsaarikkuu", "en": "Speak with manners"},
+    {"native": "ബഹുമാനത്തോടെ സംസാരിക്കൂ", "roman": "bahumaanattooTe samsaarikkuu", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/malayalam.php",
+    "Wikivoyage = Wikivoyage phrasebook, https://en.wikivoyage.org/wiki/Malayalam_phrasebook",
+    "Wikipedia = Wikipedia, https://en.wikipedia.org/wiki/Malayalam_grammar",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "Gundert = Gundert, Malayalam and English Dictionary, https://dsal.uchicago.edu/cgi-bin/app/gundert_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Onmanorama = Onmanorama, https://www.onmanorama.com/news/kerala/2021/09/17/thrissur-businessman-complaint-kerala-high-court-order-kerala-police-stop-calling-eda-edi.html",
+    "PreplySlang = Preply, https://preply.com/en/blog/malayalam-slang",
+    "DeccanHerald = Deccan Herald, in Kerala every lady is a chechi, https://www.deccanherald.com/opinion/defining-relationship-2079184",
+    "Shabdkosh = Shabdkosh dictionary, https://www.shabdkosh.com/dictionary/english-malayalam/<English word>/<English word>-meaning-in-malayalam",
+    "NewsMinute = The News Minute on the Kerala High Court and the police, https://www.thenewsminute.com/kerala/don-t-use-eda-edi-kerala-high-court-tells-police-be-polite-154838",
+    "LearnMalayalam = Learn Malayalam grammar, https://sites.google.com/view/learn-malayalam-grammar/addressing-informal",
+    "NewsMinutePoda = The News Minute, \"No more Eda Poda\", https://thenewsminute.com/kerala/no-more-eda-poda-use-only-sirmadam-idukki-police-issues-unique-disciplinary-order-98213",
+    "KeralaKaumudi = Kerala Kaumudi, https://keralakaumudi.com/web-news/en/2024/02/NMAN0469244/1.html",
+    "നിങ്ങൾ: Wiktionary, Omniglot",
+    "നിങ്ങളുടെ: Wikivoyage, Wikipedia",
+    "നിങ്ങൾക്ക്: Wikipedia, Wikivoyage, Tatoeba",
+    "നീ: Wiktionary, Gundert, Onmanorama",
+    "നിന്റെ: Wikipedia, Tatoeba",
+    "നിനക്ക്: Wikipedia, Wikivoyage, Tatoeba",
+    "ചേട്ടാ (the calling form of ചേട്ടൻ): PreplySlang, Wiktionary",
+    "ചേട്ടൻ (Preply writes ചേട്ടാ): Wiktionary, PreplySlang",
+    "ചേച്ചി: Wiktionary, DeccanHerald",
+    "അമ്മേ (the calling form of അമ്മ): Wiktionary, Gundert",
+    "സാർ (Shabdkosh writes സർ): Wiktionary, Shabdkosh",
+    "സർ (Wiktionary writes സാർ): Shabdkosh, Wiktionary",
+    "ദയവായി: Wiktionary, Wikivoyage",
+    "ക്ഷമിക്കണം: Wikivoyage, Omniglot, Shabdkosh",
+    "മാപ്പ് (Gundert writes മാപ്പു): Wiktionary, Gundert",
+    "സോറി: Wiktionary, Shabdkosh",
+    "എടാ: Wiktionary, NewsMinute, LearnMalayalam",
+    "പോടാ: NewsMinutePoda, KeralaKaumudi",
+    "വിഡ്ഢി: Wiktionary, Gundert, Shabdkosh",
+    "മണ്ടൻ: Wiktionary, Shabdkosh",
+    "മടയൻ: Gundert, Shabdkosh",
+    "കഴുത: Wiktionary, Gundert",
+    "കള്ളൻ: Wiktionary, Shabdkosh",
+    "ചതിയൻ: Wiktionary, Shabdkosh",
+    "വഞ്ചകൻ: Wiktionary, Shabdkosh",
+    "തെമ്മാടി: Wiktionary, Gundert",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}

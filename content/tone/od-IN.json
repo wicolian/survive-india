@@ -1,0 +1,70 @@
+{
+  "lang": "od-IN",
+  "you": {
+    "polite": [
+      {"native": "ଆପଣ", "roman": "aapaNa", "en": "you, with respect"},
+      {"native": "ଆପଣଙ୍କ", "roman": "aapaNanka", "en": "your, with respect"},
+      {"native": "ଆପଣଙ୍କୁ", "roman": "aapaNanku", "en": "to you, with respect"}
+    ],
+    "rude": [
+      {"native": "ତୁ", "roman": "tu", "en": "you, as to a child", "level": 1},
+      {"native": "ତୋର", "roman": "tora", "en": "your, as to a child", "level": 1}
+    ],
+    "note": "ତୁ is fine with a close friend or a child, but to a driver or a shopkeeper it shows no respect. ତୁମେ is in the middle, and ଆପଣ is always safe. No native speaker has checked this file yet."
+  },
+  "polite": [
+    {"native": "ଭାଇ", "roman": "bhaai", "en": "brother, for a driver or a shopkeeper"},
+    {"native": "ଭଉଣୀ", "roman": "bhauNi", "en": "sister, for a woman"},
+    {"native": "ମାଉସୀ", "roman": "maausi", "en": "aunt, for an older woman"},
+    {"native": "ବାବୁ", "roman": "baabu", "en": "sir"},
+    {"native": "ଦୟାକରି", "roman": "dayaakari", "en": "please"}
+  ],
+  "sorry": [
+    {"native": "କ୍ଷମା କରିବେ", "roman": "ksamaa karibe", "en": "please forgive me"},
+    {"native": "ଦୁଃଖିତ", "roman": "dukhita", "en": "I am sorry"}
+  ],
+  "rude": [
+    {"native": "ଚୁପ୍", "roman": "chup", "en": "be quiet, shut up", "level": 1},
+    {"native": "ଚୁପ", "roman": "chupa", "en": "be quiet, shut up", "level": 1},
+    {"native": "ମୂର୍ଖ", "roman": "murkha", "en": "fool", "level": 2},
+    {"native": "ବୋକା", "roman": "bokaa", "en": "stupid person", "level": 2},
+    {"native": "ଗଧ", "roman": "gadha", "en": "donkey", "level": 2},
+    {"native": "ଗଧା", "roman": "gadhaa", "en": "donkey", "level": 2},
+    {"native": "ଚୋର", "roman": "chora", "en": "thief", "level": 2},
+    {"native": "ମିଛୁଆ", "roman": "michhuaa", "en": "liar", "level": 2}
+  ],
+  "scold": [
+    {"native": "ଭଦ୍ର ଭାବରେ କଥା ହୁଅନ୍ତୁ", "roman": "bhadra bhaabare kathaa huantu", "en": "Speak politely"},
+    {"native": "ସମ୍ମାନର ସହ କଥା ହୁଅନ୍ତୁ", "roman": "sammaanara saha kathaa huantu", "en": "Speak with respect"}
+  ],
+  "sources": [
+    "Wiktionary = Wiktionary, entry or translation table, https://en.wiktionary.org/wiki/<word>",
+    "Omniglot = Omniglot useful phrases, https://www.omniglot.com/language/phrases/oriya.php",
+    "Praharaj = Praharaj, Purnnachandra Odia Bhashakosha, https://dsal.uchicago.edu/cgi-bin/app/praharaj_query.py?qs=<word>&searchhws=yes&matchtype=exact",
+    "Wikibooks = Wikibooks, https://en.wikibooks.org/wiki/Oriya/Greetings",
+    "iLanguages = iLanguages, https://ilanguages.org/odia_phrases.php",
+    "uTalk = uTalk, https://utalk.com/store/oriya",
+    "Tatoeba = Tatoeba sentences with translation, https://tatoeba.org/en/sentences/search?query=<word>",
+    "ଆପଣ: Wiktionary, Omniglot, Praharaj",
+    "ଆପଣଙ୍କ: Wikibooks, iLanguages",
+    "ଆପଣଙ୍କୁ: Omniglot, iLanguages",
+    "ତୁ: Wiktionary, Praharaj",
+    "ତୋର: Wiktionary, Praharaj",
+    "ଭାଇ: Wiktionary, Praharaj",
+    "ଭଉଣୀ: Wiktionary, Praharaj",
+    "ମାଉସୀ: Wiktionary, Praharaj",
+    "ବାବୁ: Wiktionary, Praharaj",
+    "ଦୟାକରି: Omniglot, Wikibooks, uTalk",
+    "କ୍ଷମା କରିବେ: Omniglot, Wikibooks, uTalk",
+    "ଦୁଃଖିତ: Omniglot, Praharaj",
+    "ଚୁପ୍: Praharaj, Tatoeba",
+    "ଚୁପ (guess: ଚୁପ୍ without the last sign): Praharaj, Tatoeba",
+    "ମୂର୍ଖ: Wiktionary, Praharaj",
+    "ବୋକା: Wiktionary, Praharaj",
+    "ଗଧ: Wiktionary, Praharaj",
+    "ଗଧା: Wiktionary, Praharaj",
+    "ଚୋର: Wiktionary, Praharaj",
+    "ମିଛୁଆ: Wiktionary, Praharaj",
+    "scold: written by a model, no source. A native speaker must read these lines first."
+  ]
+}
