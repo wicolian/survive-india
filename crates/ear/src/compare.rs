@@ -229,7 +229,9 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             // does not hear tones, so such a letter is right against its whole row. The
             // flapped "Rh" of "paRhnaa" is such a letter too.
             let tone = lang == Lang::Doi && m == k && matches!(m, Stop | Tap) && (v && h || w && g);
-            if v != w && m == k && !tone {
+            // Santali shuts off the last stop of a word, and then k and g are one sound.
+            let checked = lang == Lang::Sat && m == Stop && i + 1 == a.len() && j + 1 == b.len();
+            if v != w && m == k && !tone && !checked {
                 add(0.4, SlipKind::Voicing);
             }
             // Many Konkani speakers leave out the puff. In Bodo it only follows the voice.
@@ -326,9 +328,12 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         // Tamil writes the first sound of the next word at the end of this one:
         // "paLLip paaTam". It is not heard as a sound of its own.
         Sound::C { manner: Manner::Stop, voiced: false, .. } if last && i > 0 && lang == Lang::Ta => (0.1, None),
+        // Manipuri has no closed form for the letters r and s. At the end of a word nobody
+        // can see if the inherent vowel is said.
+        Sound::V { inherent: true, .. } if last && i > 0 && lang == Lang::Mni && matches!(ps[i - 1].sound, Sound::C { manner: Manner::Tap | Manner::Sibilant, .. }) => (0.1, None),
         // Two words run together lose the vowel at the seam: "haaLu aagide" is
-        // said "haaLaagide".
-        Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) => (0.15, None),
+        // said "haaLaagide". Santali and Manipuri write "ai" as two vowels, and there it is no seam.
+        Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) && !matches!(lang, Lang::Sat | Lang::Mni) => (0.15, None),
         Sound::V { .. } => (0.7, Some(SlipKind::Vowel)),
         // A glide between two vowels, or before the first one, comes by itself.
         Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),

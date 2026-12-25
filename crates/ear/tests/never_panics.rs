@@ -3,9 +3,9 @@
 
 use strict_ear::*;
 
-const LANGS: [Lang; 19] = [
+const LANGS: [Lang; 21] = [
     Lang::Kn, Lang::Hi, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od, Lang::En,
-    Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd,
+    Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd, Lang::Sat, Lang::Mni,
 ];
 
 /// A small random source, so that a failure can be run again.
@@ -20,7 +20,12 @@ impl Dice {
     }
 
     fn text(&mut self) -> String {
-        let block = 0x0900 + 0x80 * self.roll(9);
+        // The nine shared blocks, Ol Chiki and Meetei Mayek.
+        let block = match self.roll(11) {
+            9 => 0x1C00,
+            10 => 0xAB80,
+            n => 0x0900 + 0x80 * n,
+        };
         let len = self.roll(24);
         (0..len)
             .filter_map(|_| match self.roll(12) {
@@ -49,7 +54,7 @@ impl Dice {
 fn any_text_and_any_answer_give_a_sound_report() {
     let mut d = Dice(0x5EED_1234_5678_9ABC);
     for round in 0..6_000 {
-        let lang = LANGS[d.roll(11) as usize];
+        let lang = LANGS[d.roll(LANGS.len() as u32) as usize];
         let line = d.text();
         let plan = plan(&line, lang);
         let mut heard = vec![];

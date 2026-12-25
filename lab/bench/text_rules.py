@@ -1,4 +1,4 @@
-"""The "one sound" rules of the eight later languages, tried on TEXT only. No sound, no call, no money.
+"""The "one sound" rules of the ten later languages, tried on TEXT only. No sound, no call, no money.
 
     EAR_BIN=... python3 text_rules.py path/to/lab/languages/cache/index.json
 
@@ -14,8 +14,8 @@ def ask(q):
     return [json.loads(x) for x in subprocess.run([ear.BIN], input="\n".join(map(json.dumps, q)) + "\n", capture_output=True, text=True, check=True).stdout.splitlines()]
 
 
-E8='ne kok mai doi brx sa as sd'.split()
-P=re.compile(r"[।॥.,?!\"“”‘:;()\-\u2013\u2014…]+")
+E8='ne kok mai doi brx sa as sd sat mni'.split()
+P=re.compile(r"[।॥.,?!\"“”‘:;()\-\u2013\u2014…᱾᱿꯫_]+")
 pairs=[]; n=collections.Counter()
 for x in json.load(open(sys.argv[1])):
     l=x['lang'].split('-')[0]

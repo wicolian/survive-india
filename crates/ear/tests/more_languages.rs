@@ -1,4 +1,4 @@
-//! Eight languages whose sound rules come from reference pages. The first table
+//! Ten languages whose sound rules come from reference pages. The first table
 //! is the one that protects a speaker: two spellings of one sound are no slip.
 
 use strict_ear::*;
@@ -51,6 +51,18 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::As, "পৰ্য্যটনৰ", "পৰ্যটনৰ", "the old and the new spelling, from a real answer"),
     (Lang::Brx, "बर\u{2BC}", "बर'", "one apostrophe in two codes"),
     (Lang::Doi, "ग\u{2BC}ल", "ग\u{2019}ल", "one apostrophe in two codes"),
+    (Lang::Sat, "ᱱᱤᱛᱳᱜ", "ᱱᱤᱛᱚᱜ", "two letters for o, from a real answer"),
+    (Lang::Sat, "ᱤᱧᱟᱹᱜ", "ᱤᱧᱟᱜ", "the dot is left out, from a real answer"),
+    (Lang::Sat, "ᱠᱞᱟᱩᱰᱤᱭᱚ", "ᱠᱞᱟᱣᱰᱤᱭᱳ", "au with u or with w, from a real answer"),
+    (Lang::Sat, "ᱦᱩᱭᱩᱜᱼᱟ", "ᱦᱩᱭᱩᱜᱟ", "a sign that carries no sound here"),
+    (Lang::Sat, "ᱫᱟᱜ", "ᱫᱟᱠ", "the last stop is shut off, so k and g are one"),
+    (Lang::Sat, "ᱠᱟᱬᱰᱟ", "ᱠᱟᱱᱰᱟ", "one n"),
+    (Lang::Mni, "ꯑꯩ", "ꯑꯏ", "ei with its sign or with two letters"),
+    (Lang::Mni, "ꯂꯥꯢ", "ꯂꯥꯏ", "two letters for i"),
+    (Lang::Mni, "ꯆꯪ", "ꯆꯡ", "two letters for ng"),
+    (Lang::Mni, "ꯑꯣꯛ", "ꯑꯣꯀ꯭", "a closed letter, or an open one with the sign that closes it"),
+    (Lang::Mni, "ꯑꯣꯐꯤꯁ", "ꯑꯣꯐꯤꯁ꯭", "s has no closed form"),
+    (Lang::Mni, "ꯑꯦ", "ꯑꯦ꯬", "the sign for a tone"),
     (Lang::As, "ল\u{2BC}ৰা", "ল\u{2BC}ৰা", "a word is the same as itself"),
 ];
 
@@ -69,6 +81,15 @@ const TWO_SOUNDS: &[(Lang, &str, &str, SlipKind)] = &[
     (Lang::Sa, "धनम्", "दनम्", SlipKind::Aspiration),
     (Lang::Sd, "ॾाढो", "दाढो", SlipKind::Retroflex),
     (Lang::Sd, "खाइ", "काइ", SlipKind::Aspiration),
+    (Lang::Sat, "ᱫᱟᱜ", "ᱰᱟᱜ", SlipKind::Retroflex),
+    (Lang::Sat, "ᱠᱷᱚᱱ", "ᱠᱚᱱ", SlipKind::Aspiration),
+    (Lang::Sat, "ᱜᱟᱛᱮ", "ᱠᱟᱛᱮ", SlipKind::Voicing),
+    (Lang::Sat, "ᱟᱲᱟᱜ", "ᱟᱨᱟᱜ", SlipKind::Retroflex),
+    (Lang::Mni, "ꯈꯥ", "ꯀꯥ", SlipKind::Aspiration),
+    (Lang::Mni, "ꯕꯥ", "ꯄꯥ", SlipKind::Voicing),
+    (Lang::Mni, "ꯃꯤ", "ꯃꯦ", SlipKind::Vowel),
+    (Lang::Mni, "ꯂꯝ", "ꯂꯥꯝ", SlipKind::Vowel),
+    (Lang::Mni, "ꯆꯥꯡ", "ꯆꯥꯟ", SlipKind::Nasal),
 ];
 
 #[test]
@@ -102,6 +123,10 @@ fn a_rule_for_one_sound_does_not_reach_the_next_one() {
         (Lang::Ne, "बाण", "बाट", "an n is no stop"),
         (Lang::As, "কাক্কা", "কাকা", "a double letter counts when no r stands before it"),
         (Lang::Mai, "घोरा", "घोडा", "r is not D: only the flapped D is both"),
+        (Lang::Sat, "ᱠᱟᱛᱮ", "ᱜᱟᱛᱮ", "k and g are one at the end of a word only"),
+        (Lang::Sat, "ᱠᱚᱭ", "ᱠᱤ", "an o before an i is a sound"),
+        (Lang::Mni, "ꯀꯩ", "ꯀꯤ", "ei is not i"),
+        (Lang::Mni, "ꯀꯛ", "ꯀꯀ", "k has a closed form, so an open one holds a vowel"),
         (Lang::Kok, "आंत", "आत", "the nasal inside a word counts, only the one at the end does not"),
         (Lang::Ne, "हुँ", "हु", "the nasal sign at the end counts outside Konkani, Assamese and Dogri"),
     ] {
@@ -120,6 +145,28 @@ fn the_letters_of_sindhi_are_read_in_sindhi_only() {
         assert!(compare("था", &format!("था{letter}"), Lang::Hi).same(), "{letter}");
         assert_eq!(strict_ear::roman(&format!("{letter}ाल"), Lang::Hi), "aal", "{letter}");
         assert_eq!(aksharas(&format!("था{letter}"), Lang::Sd).len(), 2, "{letter}");
+    }
+}
+
+/// A screen marks one written syllable at a time, also where the script writes one letter after the other.
+#[test]
+fn santali_and_manipuri_split_into_syllables() {
+    assert_eq!(aksharas("ᱥᱟᱱᱛᱟᱲᱤ ᱠᱷᱚᱱ᱾", Lang::Sat), ["ᱥᱟ", "ᱱᱛᱟ", "ᱲᱤ", "ᱠᱷᱚ", "ᱱ"]);
+    assert_eq!(aksharas("ꯄ꯭ꯔꯣꯕ꯭ꯂꯦꯝ꯫", Lang::Mni), ["ꯄ꯭ꯔꯣ", "ꯕ꯭ꯂꯦ", "ꯝ"]);
+}
+
+/// A clean line in these scripts is heard as said, and a near word is named in the right place.
+#[test]
+fn a_line_in_santali_or_manipuri_gets_verdicts() {
+    for (lang, line, near, at) in [(Lang::Sat, "ᱱᱚᱸᱰᱮ ᱠᱷᱚᱱ ᱫᱟᱜ", "ᱠᱚᱱ", 0), (Lang::Mni, "ꯑꯩ ꯈꯥ ꯆꯠꯂꯤ", "ꯀꯥ", 0)] {
+        let plan = plan(line, lang);
+        let whole = |text: &str| ProbeResult { id: 0, text: text.into(), words: vec![] };
+        let clean = report(&plan, &[whole(line)]);
+        assert!(clean.words.iter().all(|w| w.verdict == Verdict::Ok), "{lang:?} {clean:?}");
+        let said = line.split(' ').enumerate().map(|(i, w)| if i == 1 { near } else { w }).collect::<Vec<_>>().join(" ");
+        let slip = report(&plan, &[whole(&said)]);
+        assert_eq!(slip.words[1].verdict, Verdict::Slip, "{lang:?} {slip:?}");
+        assert_eq!(slip.words[1].slip.as_ref().unwrap().at, [at], "{lang:?}");
     }
 }
 
@@ -142,6 +189,10 @@ fn roman_text_follows_the_speech() {
         (Lang::Brx, "फंबाय", "phongbay"),
         (Lang::Ne, "हुन्छ", "hunchha"),
         (Lang::Sa, "वनम्", "vanam"),
+        (Lang::Sat, "ᱥᱟᱱᱛᱟᱲᱤ", "santaRi"),
+        (Lang::Sat, "ᱡᱚᱦᱟᱨ", "johar"),
+        (Lang::Mni, "ꯃꯩꯇꯩꯂꯣꯟ", "maitailon"),
+        (Lang::Mni, "ꯋꯥꯍꯩ", "waahai"),
         (Lang::Sa, "वन", "vana"),
     ] {
         assert_eq!(strict_ear::roman(word, lang), latin, "{lang:?} {word}");
@@ -151,9 +202,11 @@ fn roman_text_follows_the_speech() {
 /// A price said in digits is read in every language, also without number words.
 #[test]
 fn digits_are_a_price() {
-    for lang in [Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd] {
+    for lang in [Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd, Lang::Sat, Lang::Mni] {
         assert_eq!(rupees("150", lang), Some(150), "{lang:?}");
     }
+    assert_eq!(rupees("᱑᱕᱐", Lang::Sat), Some(150));
+    assert_eq!(rupees("꯱꯵꯰", Lang::Mni), Some(150));
 }
 
 /// An app can see that a language has no score, without a list of its own. The ten keep the JSON they had.
@@ -170,7 +223,7 @@ fn a_report_says_when_the_language_has_no_score() {
         assert_eq!(answer.get("measured"), None, "{lang:?}");
         assert!(serde_json::from_value::<Report>(answer).unwrap().measured, "{lang:?}: an answer of an older build reads as measured");
     }
-    for lang in [Ne, Kok, Mai, Doi, Brx, Sa, As, Sd, En] {
+    for lang in [Ne, Kok, Mai, Doi, Brx, Sa, As, Sd, Sat, Mni, En] {
         let answer = json(lang);
         assert_eq!(answer["measured"], false, "{lang:?}");
         assert!(!serde_json::from_value::<Report>(answer).unwrap().measured, "{lang:?}");

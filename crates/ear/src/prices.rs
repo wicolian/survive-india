@@ -267,8 +267,8 @@ struct Book {
 impl Book {
     /// The book of a language, made on its first use.
     fn of(lang: Lang) -> &'static Book {
-        // One for each language: `Sd` is the last one in the list.
-        const ALL: usize = Lang::Sd as usize + 1;
+        // One for each language: `Mni` is the last one in the list.
+        const ALL: usize = Lang::Mni as usize + 1;
         static BOOKS: [OnceLock<Book>; ALL] = [const { OnceLock::new() }; ALL];
         BOOKS[lang as usize].get_or_init(|| Book::new(lang))
     }
@@ -555,7 +555,7 @@ fn words_of(lang: Lang) -> Words {
             rupees: "ଟଙ୍କା ଟଙ୍କାରେ ଟଙ୍କାର ଟଙ୍କାକୁ",
             endings: &["re", "ra", "ku"],
         },
-        // No number words yet for the eight languages at the end: digits work, words do not.
-        Lang::En | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd => Words { count: "", more: &[], hundred: "", thousand: "", shifts: &[], rupees: "", endings: &[] },
+        // No number words yet for the ten languages at the end: digits work, words do not.
+        Lang::En | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd | Lang::Sat | Lang::Mni => Words { count: "", more: &[], hundred: "", thousand: "", shifts: &[], rupees: "", endings: &[] },
     }
 }

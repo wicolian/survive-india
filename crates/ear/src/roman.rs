@@ -101,8 +101,8 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
         Sound::V { q, long, nasal, .. } => {
             let base = match (q, long) {
                 (Quality::Round, _) => if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) { "o" } else { "a" },
-                // Bengali has no short partner for this vowel, so one letter is enough.
-                (Quality::A, true) if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) => "a",
+                // Bengali and Santali have no short partner for this vowel, so one letter is enough.
+                (Quality::A, true) if matches!(lang, Lang::Bn | Lang::As | Lang::Brx | Lang::Sat) => "a",
                 // Bodo in Latin letters writes this vowel, said with flat lips, as w.
                 (Quality::O, _) if lang == Lang::Brx => "w",
                 (Quality::A, true) => "aa",
@@ -175,6 +175,7 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Tap, Retroflex, _) if !matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => "R",
                 (Tap | Trill, ..) => "r",
                 (Curl, ..) => "zh",
+                (Glide, Labial, _) if matches!(lang, Lang::Sat | Lang::Mni) => "w",
                 (Glide, Labial, _) => "v",
                 (Glide, ..) => "y",
             };

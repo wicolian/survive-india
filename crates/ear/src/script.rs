@@ -1,6 +1,9 @@
 //! Letters. The Indian scripts sit in Unicode blocks with one shared layout, so
 //! one table of offsets serves all of them. This file turns text into
 //! [`Letter`]s and groups the letters into aksharas (written syllables).
+//!
+//! Two scripts have a layout of their own: Ol Chiki (Santali) and Meetei Mayek
+//! (Manipuri). A small table gives each of their letters its place in the shared one.
 
 use crate::Lang;
 
@@ -10,6 +13,9 @@ pub(crate) const CANDRABINDU: u8 = 0x01;
 pub(crate) const NUKTA: u8 = 0x3C;
 pub(crate) const TIPPI: u8 = 0x70;
 pub(crate) const ADDAK: u8 = 0x71;
+/// The letter of Ol Chiki that puts a puff on the consonant before it. The shared
+/// layout has no such sign, so it gets a place that the layout leaves free.
+pub(crate) const PUFF: u8 = 0x7D;
 
 /// First code point of each script block that the crate reads.
 const BLOCKS: [u32; 9] = [0x0900, 0x0980, 0x0A00, 0x0A80, 0x0B00, 0x0B80, 0x0C00, 0x0C80, 0x0D00];
@@ -30,12 +36,15 @@ pub(crate) fn block_of(lang: Lang) -> Option<u32> {
         Lang::Te => 0x0C00,
         Lang::Kn => 0x0C80,
         Lang::Ml => MALAYALAM,
-        Lang::En => return None,
+        Lang::En | Lang::Sat | Lang::Mni => return None,
     })
 }
 
 /// The letter at `off` in the block of `lang`, if the block has one there.
 pub(crate) fn letter(lang: Lang, off: u8) -> Option<char> {
+    if let Some(table) = own_table(lang) {
+        return table.iter().find(|l| l.1 == off).map(|l| l.0);
+    }
     let block = block_of(lang)?;
     // Letters that the shared layout has and one script does not.
     let gap = match block {
@@ -69,6 +78,55 @@ pub(crate) enum Class {
     /// Zero width joiner, and signs that carry no sound.
     Silent,
     Space,
+}
+
+/// A letter, its place in the shared layout, and what it does.
+type Own = (char, u8, Class);
+
+/// Ol Chiki is an alphabet: every vowel is written, and no consonant holds one.
+/// Two letters for o are one vowel here, and the dot of `ᱟᱹ` is skipped. See
+/// "How it works" for the reason.
+const OL_CHIKI: &[Own] = {
+    use Class::*;
+    &[
+        ('ᱚ', 0x11, Vowel), ('ᱟ', 0x06, Vowel), ('ᱤ', 0x07, Vowel), ('ᱩ', 0x09, Vowel), ('ᱮ', 0x0F, Vowel), ('ᱳ', 0x13, Vowel),
+        ('ᱠ', 0x15, Consonant), ('ᱜ', 0x17, Consonant), ('ᱝ', 0x19, Consonant), ('ᱪ', 0x1A, Consonant), ('ᱡ', 0x1C, Consonant),
+        ('ᱧ', 0x1E, Consonant), ('ᱴ', 0x1F, Consonant), ('ᱰ', 0x21, Consonant), ('ᱬ', 0x23, Consonant), ('ᱛ', 0x24, Consonant),
+        ('ᱫ', 0x26, Consonant), ('ᱱ', 0x28, Consonant), ('ᱯ', 0x2A, Consonant), ('ᱵ', 0x2C, Consonant), ('ᱢ', 0x2E, Consonant),
+        ('ᱭ', 0x2F, Consonant), ('ᱨ', 0x30, Consonant), ('ᱞ', 0x32, Consonant), ('ᱣ', 0x35, Consonant), ('ᱶ', 0x35, Consonant),
+        ('ᱥ', 0x38, Consonant), ('ᱦ', 0x39, Consonant), ('ᱲ', 0x5C, Consonant), ('ᱷ', PUFF, Mark),
+        ('ᱸ', CANDRABINDU, Mark), ('ᱺ', CANDRABINDU, Mark),
+        ('ᱹ', 0, Silent), ('ᱻ', 0, Silent), ('ᱼ', 0, Silent), ('ᱽ', 0, Silent),
+        ('᱾', 0, Space), ('᱿', 0, Space),
+    ]
+};
+
+/// Meetei Mayek works like the other Indian scripts. Eight letters have a second
+/// form for the end of a syllable, which holds no vowel.
+const MEETEI_MAYEK: &[Own] = {
+    use Class::*;
+    &[
+        ('ꯀ', 0x15, Consonant), ('ꯈ', 0x16, Consonant), ('ꯒ', 0x17, Consonant), ('ꯘ', 0x18, Consonant), ('ꯉ', 0x19, Consonant),
+        ('ꯆ', 0x1A, Consonant), ('ꯖ', 0x1C, Consonant), ('ꯓ', 0x1D, Consonant), ('ꯇ', 0x24, Consonant), ('ꯊ', 0x25, Consonant),
+        ('ꯗ', 0x26, Consonant), ('ꯙ', 0x27, Consonant), ('ꯅ', 0x28, Consonant), ('ꯄ', 0x2A, Consonant), ('ꯐ', 0x2B, Consonant),
+        ('ꯕ', 0x2C, Consonant), ('ꯚ', 0x2D, Consonant), ('ꯃ', 0x2E, Consonant), ('ꯌ', 0x2F, Consonant), ('ꯔ', 0x30, Consonant),
+        ('ꯂ', 0x32, Consonant), ('ꯋ', 0x35, Consonant), ('ꯁ', 0x38, Consonant), ('ꯍ', 0x39, Consonant),
+        ('ꯛ', 0x15, Final), ('ꯡ', 0x19, Final), ('ꯠ', 0x24, Final), ('ꯟ', 0x28, Final), ('ꯞ', 0x2A, Final), ('ꯝ', 0x2E, Final), ('ꯜ', 0x32, Final),
+        ('ꯑ', 0x05, Vowel), ('ꯏ', 0x07, Vowel), ('ꯎ', 0x09, Vowel), ('ꯢ', 0x07, Vowel),
+        ('\u{ABE5}', 0x3E, Sign), ('\u{ABE4}', 0x3F, Sign), ('\u{ABE8}', 0x41, Sign), ('\u{ABE6}', 0x47, Sign),
+        ('\u{ABE9}', 0x48, Sign), ('\u{ABE3}', 0x4B, Sign), ('\u{ABE7}', 0x4C, Sign),
+        ('\u{ABEA}', ANUSVARA, Mark), ('\u{ABED}', VIRAMA, Virama),
+        ('\u{ABEC}', 0, Silent), ('꯫', 0, Space),
+    ]
+};
+
+/// The table of a language whose script does not have the shared layout.
+fn own_table(lang: Lang) -> Option<&'static [Own]> {
+    match lang {
+        Lang::Sat => Some(OL_CHIKI),
+        Lang::Mni => Some(MEETEI_MAYEK),
+        _ => None,
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -111,6 +169,14 @@ pub(crate) fn read(ch: char, lang: Lang) -> Letter {
         };
         return make(off, class);
     }
+    if let Some(table) = own_table(lang) {
+        if let Some(&(_, off, class)) = table.iter().find(|l| l.0 == ch) {
+            return make(off, class);
+        }
+        if let Some(digit) = ['᱐', '꯰'].iter().find_map(|zero| cp.checked_sub(*zero as u32).filter(|d| *d < 10)) {
+            return make(0x66 + digit as u8, Class::Digit);
+        }
+    }
     match ch {
         '\u{200C}' => make(0, Class::Break),
         '\u{200D}' | '\u{FEFF}' | '\u{2060}' => make(0, Class::Silent),
@@ -137,6 +203,8 @@ pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
     // `open`: the last akshara can still take a sign. `joined`: it ends in a virama.
     let (mut open, mut joined) = (false, false);
     let mut foreign = false;
+    // In an alphabet a vowel letter stands with the consonant before it.
+    let alphabet = lang == Lang::Sat;
     for ch in text.chars() {
         let l = read(ch, lang);
         let attach = match l.class {
@@ -151,7 +219,8 @@ pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
                 joined = false;
                 continue;
             }
-            Class::Vowel | Class::Final => false,
+            Class::Vowel => alphabet && joined,
+            Class::Final => false,
             Class::Space => {
                 // A comma or a point does not split a number such as "1,500".
                 (open, joined) = (false, false);
@@ -172,7 +241,7 @@ pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
         foreign = matches!(l.class, Class::Foreign | Class::Digit);
         open = !foreign && l.class != Class::Final;
         if l.class != Class::Silent && l.class != Class::Mark {
-            joined = l.class == Class::Virama;
+            joined = l.class == Class::Virama || alphabet && l.class == Class::Consonant;
         }
     }
     out
