@@ -8,7 +8,6 @@ import { useMe, useTask } from "./use";
 import { UsageChart } from "./UsageChart";
 import { onDay, rupees, trouble, type Trouble } from "./words";
 
-const STAND_IN = "si_ear_YOUR_KEY";
 const CLIP = "https://raw.githubusercontent.com/wicolian/survive-india/main/packages/strict-ear/examples/clips/lizard.wav";
 const LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
 const KEYS = 5;
@@ -59,8 +58,8 @@ export function DevelopersPage() {
           </section>
         ) : !mine ? (
           <section className="dev-box">
-            <h2>First, an account</h2>
-            <p>It opens with Face ID or your screen lock. No email, no password, no card. It is the same account that keeps your rides.</p>
+            <h2>Make a Survive India key</h2>
+            <p>Use your account to track calls and set a daily limit. Sign in with your screen lock. No card needed.</p>
             <Door first="save" save="Make an account" onIn={(m: Me) => setMe(m)} />
           </section>
         ) : secret ? (
@@ -75,7 +74,7 @@ export function DevelopersPage() {
             }}
           />
         )}
-        <Call secret={secret} />
+        <Call keyed={!!mine && !!live.length} />
       </div>
       {mine && desk && !wrong && (
         <>
@@ -141,7 +140,7 @@ function Secret({ secret, done }: { secret: string; done: () => void }) {
       <h2 ref={head} tabIndex={-1}>
         Copy your key now
       </h2>
-      <p>We show it this one time, and we do not keep it. The call on this page holds it already.</p>
+      <p>We show it only once. Set SURVIVE_INDIA_KEY on your server before you run the example.</p>
       <code className="dev-key">{secret}</code>
       <div className="keep-acts">
         <Copy text={secret} main>
@@ -174,12 +173,12 @@ function Copy({ text, main, children }: { text: string; main?: boolean; children
 }
 
 /** One paste that works: it gets a clip with a slip in it, and sends it. */
-function Call({ secret }: { secret: string | null }) {
+function Call({ keyed }: { keyed: boolean }) {
   const where = `${location.origin}/v1/ear`;
   const text = [
-    `curl -sLO ${CLIP}`,
-    `curl -s ${where} \\`,
-    `  -H "Authorization: Bearer ${secret ?? STAND_IN}" \\`,
+    `curl -fsSLO ${CLIP} &&`,
+    `curl -sS ${where} \\`,
+    ...(keyed ? ['  -H "Authorization: Bearer ${SURVIVE_INDIA_KEY:?Set SURVIVE_INDIA_KEY first}" \\'] : []),
     "  -F audio=@lizard.wav \\",
     "  -F lang=kn-IN \\",
     `  -F text="${LINE}"`,
@@ -187,7 +186,7 @@ function Call({ secret }: { secret: string | null }) {
   return (
     <figure className="code dev-call">
       <figcaption>
-        <span>{secret ? "Your first call, with your key in it" : "Your first call"}</span>
+        <span>{keyed ? "curl with your Survive India key" : "Guest request, no key"}</span>
         <Copy text={text}>Copy</Copy>
       </figcaption>
       <pre tabIndex={0}>

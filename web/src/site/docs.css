@@ -82,6 +82,16 @@
 .docs-turn [rel="next"] { margin-left: auto; text-align: right; }
 .docs-edit { color: var(--ink-3); font-size: 0.9375rem; }
 
+/* The same choice on Docs and Developers. */
+.ear-ways { display: grid; gap: 1.25rem; margin-top: 1.5rem; padding: 1.25rem; background: var(--well); border-radius: var(--r-card); line-height: 1.45; }
+.ear-ways h2 { margin: 0; font-size: 1.5rem; }
+.ear-ways p { margin-top: 0.5rem; color: var(--ink-2); }
+.ear-ways :is(a, strong) { font-weight: 600; color: var(--ink); }
+.ear-ways code { font: 0.875em/1.4 var(--mono); white-space: nowrap; }
+@media (min-width: 44rem) {
+  .ear-ways { grid-template-columns: 2fr 3fr; gap: 1.5rem; padding: 1.5rem; }
+}
+
 /* Try it */
 .try { margin-top: 2rem; padding: 1.25rem; border-radius: var(--r-card); background: var(--well); line-height: 1.4; }
 .try h2 { margin: 0; font-size: 1.5rem; }

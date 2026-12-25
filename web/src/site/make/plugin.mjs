@@ -110,6 +110,22 @@ const linkFrom = (file) => (href) => {
 const docOf = (file) => markdown(read(path.join(DOCS, file)), linkFrom(file));
 const nameOf = (file) => NAMES[file] ?? docOf(file).title;
 
+/** Both entry points have the same terms. The public budget can change at deployment. */
+const WAYS = `<p>Send a recording and the intended line. Get a verdict for each word.</p>
+<div class="ear-ways">
+  <section>
+    <h2>On your machine</h2>
+    <p><a class="text-link" href="/docs/#local-sdk">Local SDK</a> with <strong>your Sarvam key</strong>. Use strict-ear with JavaScript, Python or MCP.</p>
+    <p>You pay Sarvam. Only Sarvam gets your recording.</p>
+  </section>
+  <section>
+    <h2>On our server</h2>
+    <p><a class="text-link" href="/docs/api/">Hosted API</a> via <code>POST /v1/ear</code>. We pay Sarvam.</p>
+    <p>With <strong>no key</strong>, guests get the same report. Daily budgets apply per address and across the site.</p>
+    <p><a class="text-link" href="/developers/#keys">Your Survive India key</a> lets you track usage and set a daily cap. The same limits still apply.</p>
+  </section>
+</div>`;
+
 /** The API page can send a real clip. It stays hidden without JavaScript. */
 const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice says one word wrong on purpose. The request goes to the real ear.</p>
 <div class="try-pick"><label>Language<select></select></label><label>The line that was meant<select></select></label></div>
@@ -119,6 +135,9 @@ const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 i
 
 function docPage(file) {
   const doc = docOf(file);
+  let body = doc.html;
+  if (file === "index.md") body = body.replace("</h1>", `</h1>${WAYS}`);
+  if (file === "api.md") body = body.replace("<h2", `${TRY}<h2`);
   const order = MENU.flatMap((g) => g.pages);
   const next = order[order.indexOf(file) + 1];
   const before = order[order.indexOf(file) - 1];
@@ -138,7 +157,7 @@ function docPage(file) {
     <details class="docs-pages" open><summary>All pages</summary><nav aria-label="Docs"><ul>${menu}</ul></nav></details>
   </aside>
   <main id="main" class="prose" data-doc="${file}">
-    ${file === "api.md" ? doc.html.replace("<h2", `${TRY}<h2`) : doc.html}
+    ${body}
     <nav class="docs-turn" aria-label="Next and previous page">${before ? `<a href="${urlOf(before)}" rel="prev"><span>Before</span>${esc(nameOf(before))}</a>` : ""}${next ? `<a href="${urlOf(next)}" rel="next"><span>Next</span>${esc(nameOf(next))}</a>` : ""}</nav>
     <p class="docs-edit"><a href="${REPO}/edit/main/docs/ear/${file}">Correct this page on GitHub</a></p>
   </main>
@@ -212,6 +231,7 @@ function fill(html) {
     if (part === "head") return head(attrs(arg));
     if (part === "top") return top(attrs(arg).now);
     if (part === "foot") return foot();
+    if (part === "ways") return WAYS;
     if (part === "doc") return docPage(arg);
     if (part === "start") return startTabs();
     if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
