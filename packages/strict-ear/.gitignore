@@ -1,0 +1,7 @@
+node_modules/
+dist/
+wasm/inline.js
+wasm/inline.d.ts
+*.tgz
+!examples/clips/*.wav
+.wrangler/

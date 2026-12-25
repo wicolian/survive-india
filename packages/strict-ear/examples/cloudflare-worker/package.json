@@ -1,0 +1,8 @@
+{
+  "name": "strict-ear-worker-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "dependencies": { "strict-ear": "file:../.." },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

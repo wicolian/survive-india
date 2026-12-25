@@ -228,6 +228,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
+name = "ear-wasm"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "strict-ear",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "edge"
 version = "0.1.0"
 dependencies = [

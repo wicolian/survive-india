@@ -1,0 +1,1 @@
+{ "name": "strict-ear-node-example", "private": true, "type": "module", "dependencies": { "strict-ear": "file:../.." } }

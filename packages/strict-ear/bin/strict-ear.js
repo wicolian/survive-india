@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// strict-ear check clip.wav "the line" --lang kn-IN
+import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { check, rivals, roman, EarError } from "../dist/index.js";
+
+const HELP = `What was really said, word by word.
+
+  strict-ear check <clip.wav> "<the line>" --lang kn-IN [--json]
+  strict-ear rivals <word> --lang kn-IN [--json]      the near words that a learner may say
+
+check needs one of these:
+  SARVAM_API_KEY    your Sarvam key: the check runs on this machine
+  EAR_ENDPOINT      the URL of an ear, or --endpoint <url>
+
+Languages: kn-IN hi-IN ta-IN te-IN ml-IN mr-IN bn-IN gu-IN pa-IN od-IN en-IN`;
+
+const color = (n, text) => (process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${n}m${text}\x1b[0m` : text);
+const MARK = { ok: color(32, "ok     "), slip: color(31, "slip   "), unsure: color(33, "unsure "), missing: color(31, "missing") };
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { lang: { type: "string", short: "l" }, endpoint: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+  });
+  const [command, first, line] = positionals;
+  if (values.help || !command) return console.log(HELP);
+  if (!values.lang) throw new Error("say which language it is, for example --lang kn-IN");
+
+  if (command === "rivals" && first) {
+    const all = await rivals(first, values.lang);
+    if (values.json) return console.log(JSON.stringify(all, null, 2));
+    for (const r of all) console.log(`${r.kind.padEnd(11)} ${r.text} (${await roman(r.text, values.lang)})`);
+    return;
+  }
+  if (command !== "check" || !first || !line) throw new Error(`this command is not complete.\n\n${HELP}`);
+
+  const endpoint = values.endpoint ?? process.env.EAR_ENDPOINT;
+  const apiKey = process.env.SARVAM_API_KEY;
+  if (!endpoint && !apiKey) throw new Error("set SARVAM_API_KEY to your Sarvam key, or EAR_ENDPOINT to the URL of an ear");
+  const ask = { meant: line, lang: values.lang, audio: await readFile(first) };
+  const report = await check(endpoint ? { ...ask, endpoint } : { ...ask, apiKey });
+  if (values.json) return console.log(JSON.stringify(report, null, 2));
+
+  for (const w of report.words) {
+    const heard = w.verdict === "slip" || w.verdict === "unsure" ? `  heard ${w.heard} (${w.heardRoman})` : "";
+    console.log(`${MARK[w.verdict]} ${w.meant} (${w.meantRoman})${heard}${w.slip ? `  ${w.slip.kind}. ${w.slip.tip}` : ""}`);
+  }
+  const { usage } = report;
+  const cost = usage ? `, ${usage.calls} listens, about ${usage.rupees.toFixed(2)} rupees` : "";
+  console.log(`\nscore ${report.score} of 100   ${(report.ms / 1000).toFixed(1)} s${cost}`);
+}
+
+main().catch((e) => {
+  console.error(`strict-ear: ${e instanceof EarError ? `${e.message} (${e.code})` : e.message}`);
+  process.exitCode = 1;
+});

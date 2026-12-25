@@ -1,0 +1,31 @@
+{
+  "name": "strict-ear",
+  "version": "0.1.0",
+  "description": "What was really said, word by word. A strict listen for 10 Indian languages on top of Sarvam speech-to-text.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/wicolian/survive-india.git", "directory": "packages/strict-ear" },
+  "keywords": ["sarvam", "speech-to-text", "pronunciation", "kannada", "hindi", "tamil", "indic", "language-learning"],
+  "type": "module",
+  "sideEffects": ["./dist/index.js", "./dist/workerd.js"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "workerd": "./dist/workerd.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": { "strict-ear": "bin/strict-ear.js" },
+  "files": ["dist", "wasm", "bin"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/inline.mjs && tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "check": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run check && node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
