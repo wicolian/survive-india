@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { use, useState } from "react";
+import { WatchContext } from "../watch/context";
 import { canMishear } from "../ear/doubt";
 import { pieceName, type RideSlip } from "../game/store";
 import { useGame } from "../game/live";
@@ -82,13 +83,18 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
  *  bill. But the player learned it on this ride, so the end shows it. */
 export function OnceCard() {
   const { state } = useGame();
+  const watching = use(WatchContext);
   const once = state.cleared.at(-1);
   if (!once) return null;
   return (
     <div className="slip-card">
       <div>
-        <h2>{t("once.title")}</h2>
-        <p>{t("once.right")}</p>
+        {watching ? <h2>haLLi was clear on the second try</h2> : (
+          <>
+            <h2>{t("once.title")}</h2>
+            <p>{t("once.right")}</p>
+          </>
+        )}
       </div>
       <Proof word={once.word} report={once.report} />
       <div className="ab">

@@ -1,0 +1,17 @@
+.village {
+  width: min(25rem, 94vw);
+  margin: auto;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--sheet-solid);
+  color: var(--ink);
+  text-align: center;
+}
+.village::backdrop { background: rgb(10 6 12 / 0.6); }
+.village[open] { display: grid; gap: 1rem; }
+.village > div { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.village > div button { flex: 1; padding-inline: 0.625rem; }
+dialog.village button[aria-pressed="true"] { background: var(--board-green); color: var(--board-cream); }
+.village button[aria-pressed="true"]:disabled { opacity: 1; }
+.learned { display: block; text-align: center; color: var(--right); font-weight: 600; }

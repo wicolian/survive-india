@@ -3,7 +3,7 @@ import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
 import { t, type Key } from "../i18n";
 import { openPage } from "../pages";
-import { Icon } from "./Icon";
+import { WatchButton } from "../watch/WatchParts";
 import { Rest } from "./Rest";
 
 /** The microphone is not there. The ride goes on without it, so no person is stuck here. */
@@ -41,12 +41,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
         : `trouble.${code}.body`;
 
   const noMic = NO_MIC.has(code);
-  const watch = (
-    <a className="link" href="?watch=1">
-      <Icon name="play" size={20} />
-      {t("trouble.watch")}
-    </a>
-  );
+  const watch = <WatchButton className="link" />;
   const goOn = (className: string) => (
     <button type="button" className={className} onClick={game.withoutMic}>
       {t("trouble.goOn")}
@@ -109,7 +104,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
             )}
           </div>
         )}
-        {code === "busy" && watch}
+        {(code === "busy" || code === "offline" || (state.screen === "start" && !noMic)) && watch}
         {leave}
       </div>
     </div>

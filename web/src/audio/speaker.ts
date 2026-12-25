@@ -42,8 +42,7 @@ async function envelope(bytes: ArrayBuffer): Promise<Float32Array> {
 }
 
 /** `ride` names the ride that a sound of the server is for. */
-export function createSpeaker(ride: () => string | undefined = () => undefined): Speaker {
-  const el = new Audio();
+export function createSpeaker(ride: () => string | undefined = () => undefined, el = new Audio()): Speaker {
   el.preload = "auto";
   el.setAttribute("playsinline", "");
   let stop: (() => void) | null = null;
@@ -124,14 +123,17 @@ export function createSpeaker(ride: () => string | undefined = () => undefined):
           if (dead || el.paused) return;
           if (o.to !== undefined && el.currentTime >= o.to) return finish("played");
           o.onLevel?.(levels?.[Math.floor(el.currentTime / STEP)] ?? 0);
-          requestAnimationFrame(tick);
+          frame = requestAnimationFrame(tick);
         };
+        let frame = 0;
+        el.onplaying = () => { cancelAnimationFrame(frame); tick(); };
         tick();
       };
       void run();
 
       const how = await result;
       if (stop === halt) {
+        el.onplaying = null;
         stop = null;
         el.pause();
       }

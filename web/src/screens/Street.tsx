@@ -10,6 +10,7 @@ import { useDrop } from "../parts/FilePick";
 import { SayAgain } from "../parts/SayAgain";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
+import { Playback } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
 import { notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
@@ -20,7 +21,13 @@ const HELPED_TURNS = 2;
 export function Street() {
   const { game, state } = useGame();
   const { scene, turn, mode, mic, saying, ear, trouble } = state;
-  const watching = use(WatchContext) !== null;
+  const watch = use(WatchContext);
+  const watching = !!watch;
+  const [paused, setPaused] = useState(false);
+  const pause = (value: boolean) => {
+    watch?.pause(value);
+    setPaused(value);
+  };
   const [opened, setOpened] = useState<string | null>(null);
   const onFile = useCallback((f: File) => void game.useFile(f), [game]);
   useDrop(state.byFile ? onFile : null);
@@ -58,10 +65,10 @@ export function Street() {
             report={ear.report}
             open={reviewing ? ear.open : -1}
             fixed={ear.fixed}
-            onOpen={game.openWord}
+            onOpen={watching ? undefined : game.openWord}
             ready={reviewing}
           />
-          {reviewing && <WordCard ear={ear} who={who} />}
+          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} />}
           {/* First the red words. When they are done, the word that nobody could tell. */}
           {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>
@@ -70,7 +77,7 @@ export function Street() {
       return (
         <div className="hint" key={line.id}>
           <p className="cue" data-tone={sorry ? "sorry" : undefined}>
-            {t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
+            {watching ? "The learner says" : t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
           </p>
           <p className="say">{line.roman}</p>
           <p className="say-own" lang={lang}>
@@ -100,6 +107,7 @@ export function Street() {
             type="button"
             key={saying.id}
             onClick={() => {
+              if (watch) { pause(true); watch.caption(); return; }
               setOpened(saying.id);
               void game.listenTo("npc");
             }}
@@ -123,7 +131,8 @@ export function Street() {
 
       <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
         <div className="sheet-body">{sheet()}</div>
-        {!trouble && mode !== "boarding" && (
+        {watching && mode !== "boarding" && <Playback paused={paused} onPause={pause} />}
+        {!watching && !trouble && mode !== "boarding" && (
           // At the end it stays, so the words and the picture do not jump while he drives off.
           <div className="dock" data-over={(mode === "over" && turn?.stage === "won") || undefined}>
             {(state.quiet || state.badFile) && (

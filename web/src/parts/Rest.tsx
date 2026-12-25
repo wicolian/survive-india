@@ -3,7 +3,7 @@ import type { Resting } from "../ear/rest";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
 import type { Lang } from "../contract";
-import { Icon } from "./Icon";
+import { WatchButton } from "../watch/WatchParts";
 
 /** The clock of the reader, wherever that is. */
 const clock = (seconds: number, ui: Lang) =>
@@ -25,10 +25,7 @@ export function Rest({ full, retryAfter, children }: Resting & { children?: Reac
         </p>
       )}
       <div className="stack">
-        <a className="btn main wide" href="?watch=1">
-          <Icon name="play" size={20} />
-          {t("trouble.budget.watch")}
-        </a>
+        <WatchButton className="btn main wide" label={t("trouble.budget.watch")} />
         {children}
       </div>
     </div>

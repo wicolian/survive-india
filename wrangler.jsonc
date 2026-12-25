@@ -78,10 +78,10 @@
       },
       "vars": {
         // Staging is public too, and the same wallet pays for it. Raise it only for a planned test, and put it back.
-        "DAILY_RUPEES": "5",
-        "DAILY_RUPEES_PER_ADDRESS": "5",
+        "DAILY_RUPEES": "12",
+        "DAILY_RUPEES_PER_ADDRESS": "12",
         // Over all days. When staging says "used up", raise the first of these.
-        "TOTAL_RUPEES": "20",
+        "TOTAL_RUPEES": "40",
         "JUDGE_TOTAL_RUPEES": "5",
         "JUDGE_DAILY_RUPEES_PER_ADDRESS": "5",
         "RP_ID": "survive-next.kelashik.in",
