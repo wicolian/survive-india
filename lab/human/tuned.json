@@ -1,0 +1,7 @@
+{
+ "note": "People whose recordings somebody used to choose the rules of crates/ear. A result on them is not a clean test. Add a line here before you tune on a set.",
+ "tuned": [
+  {"lang": "kn", "source": "openslr-79", "since": "dea6ba2", "why": "Rules chosen on all 57 people"},
+  {"lang": "ta", "source": "openslr-65", "since": "b6e6950", "why": "Rules changed after 49 of these lines were read"}
+ ]
+}

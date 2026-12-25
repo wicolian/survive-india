@@ -5,10 +5,10 @@
 
 ReadNet by the Pratham Education Foundation, CC BY-NC 4.0, no login. Each child reads one known word (the ASER reading test).
 A slip clip: the person who listened wrote another single word. A right clip: the same word, read right by another child.
-The licence does not allow commercial use, and these are children. So this is only a measurement: no sound, no clip id and no text of the
-set goes into the repository, readnet.json holds counts, and the clips go to Sarvam speech-to-text only.
+The licence does not allow commercial use, and these are children. So this is only a measurement: no sound, no clip id and no list of
+the set goes into the repository. readnet.json holds counts and at most 15 single words as examples, and the clips go to Sarvam speech-to-text only.
 """
-import argparse, collections, concurrent.futures as cf, csv, hashlib, json, os, re, subprocess
+import argparse, collections, concurrent.futures as cf, csv, hashlib, json, os, re, subprocess, unicodedata
 import numpy as np
 import requests
 import client, measure, stats, strict
@@ -27,8 +27,24 @@ def get(url, path):
     return path
 
 
+def plain(word):
+    """Marks that people write or leave out for the same sound: the dot under a letter, and the two ways to write a nasal vowel."""
+    return unicodedata.normalize("NFD", word).replace("\u093c", "").replace("\u0901", "\u0902")
+
+
+def steps(a, b):
+    """How many letters or vowel signs to change, add or drop."""
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        last, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (x != y))
+    return row[-1]
+
+
 def choose(lang):
-    """Slips in hash order, one for each child and at most 6 for each word, each with a right clip of the same word. Before any listen."""
+    """Only the person who listened decides what a slip is, not the ear.
+    Slips in hash order, one for each child and at most 6 for each word, each with a right clip of the same word. Before any listen."""
     name, want = SETS[lang]
     code, items = lang + "-IN", collections.defaultdict(list)
     with open(get(PAGE + name, os.path.join(FOLDER, name)), encoding="utf-8-sig") as f:
@@ -44,7 +60,7 @@ def choose(lang):
         right[item] = sorted((r for r in rows if r[2] == word), key=lambda r: order(r[0]))
         for r in rows:
             clean = re.fullmatch(r"[\u0900-\u097f]+", r[2]) and len(strict.words(r[2], code)) == 1
-            if clean and not strict.compare(word, r[2], code)["same"]:
+            if clean and plain(word) != plain(r[2]):
                 slips.append((item, word, r))
     out, kids, used = [], set(), collections.Counter()
     for item, word, r in sorted(slips, key=lambda s: order(s[2][0])):
@@ -57,7 +73,7 @@ def choose(lang):
             continue
         used[item] += 1
         kids |= {r[1], pair[1]}
-        near = strict.compare(word, r[2], code)["distance"] <= 0.34
+        near = steps(plain(word), plain(r[2])) == 1
         out += [dict(url=r[0], word=word, said=r[2], slip=True, near=near), dict(url=pair[0], word=word, said=word, slip=False, near=near)]
     return out
 
@@ -92,6 +108,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cached", action="store_true")
     client.cached_only = ap.parse_args().cached
+    examples = collections.defaultdict(list)
     v = dict(ear=strict.VERSION, note="Real children who learn to read their school language. Counts only.", languages={})
     for lang in SETS:
         clips, rows, lost = choose(lang), [], 0
@@ -106,8 +123,13 @@ def main():
         slips = [r for r in rows if r["slip"]]
         v["languages"][lang] = dict(children=len(rows), lost=lost, slips=count(slips), nearSlips=count([r for r in slips if r["near"]]),
                                     farSlips=count([r for r in slips if not r["near"]]), right=count([r for r in rows if not r["slip"]]))
-        client.write(os.path.join(FOLDER, lang + "-rows.json"), json.dumps(rows, ensure_ascii=False, indent=0).encode())
+        client.write(os.path.join(stats.CLEAN, "readnet", lang + "-rows.json"), json.dumps(rows, ensure_ascii=False, indent=0).encode())
+        for r in rows:
+            k = ("caught" if r["ear"] == "slip" else "missed" if r["ear"] == "ok" else None) if r["slip"] else ("falseAlarms" if r["ear"] == "slip" else None)
+            if k:
+                examples[k].append(dict(lang=lang, card=r["word"], person=r["said"], ear=r["heard"] or r["texts"][0], plain=r["texts"][0].strip(" ।.")))
         print(lang, json.dumps(v["languages"][lang]), f"{client.spent():.1f} rupees", flush=True)
+    v["examples"] = {k: x[:5] for k, x in examples.items()}  # Hindi first, in the order of the test
     client.write(os.path.join(HERE, "readnet.json"), (json.dumps(v, indent=1) + "\n").encode())
 
 

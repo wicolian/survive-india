@@ -1,6 +1,6 @@
 """Counts, rates and intervals for the report. No network, no audio."""
 import collections, json, math, os, random, re
-import corpora, measure, sample, strict
+import client, corpora, measure, sample, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -35,17 +35,37 @@ def rate(k, n):
     return round(k / n, 5) if n else None
 
 
+CLEAN = client.CLEAN
+
+
+def place(lang, folder="answers"):
+    """The answers file of a set. What the ear was tuned on is in the repository. Clean sets are kept apart, in CLEAN,
+    so that nobody tunes on them by accident. The repository gets their totals."""
+    base = HERE if folder == "answers" and all_tuned(lang) else CLEAN
+    return os.path.join(base, folder, f"{corpora.file_of(lang)}.jsonl")
+
+
 def answers(lang, folder="answers"):
-    path = os.path.join(HERE, folder, f"{corpora.CODES[lang]}.jsonl")
+    path = place(lang, folder)
     if not os.path.exists(path):
         return []
     with open(path) as f:
         return [json.loads(x) for x in f]
 
 
+def tuned_on(lang, source):
+    """Did somebody choose rules of the ear with this set? See tuned.json."""
+    with open(os.path.join(HERE, "tuned.json")) as f:
+        return any(t["lang"] == lang.split("-")[0] and t["source"] == source for t in json.load(f)["tuned"])
+
+
+def all_tuned(lang):
+    return lang not in corpora.SETS and all(tuned_on(lang, s) for s in {c["source"] for c in sample.load(lang)})
+
+
 def right(lang, folder="answers", ids=None):
     """The false-alarm test of one language: every word was said right by a person."""
-    code, clips = corpora.CODES[lang], {c["id"]: c for c in sample.load(lang)}
+    code, clips = corpora.code_of(lang), {c["id"]: c for c in sample.load(lang)}
     count, line_only = collections.Counter(), collections.Counter()
     kinds, wrong, speakers, seconds, plain = collections.Counter(), [], {}, 0.0, 0
     bad_clips = 0
@@ -59,11 +79,13 @@ def right(lang, folder="answers", ids=None):
         wrote = set(strict.words(r["heard"][0]["text"], code))
         plain += sum(w["meant"] not in wrote for w in full)
         seconds += r["seconds"]
-        s = speakers.setdefault(c["speaker"] or c["id"], dict(sex=c["sex"], clips=0, words=0, slip=0))
+        s = speakers.setdefault(c["speaker"] or c["id"], dict(sex=c["sex"], source=c["source"], tuned_on=tuned_on(lang, c["source"]), clips=0, words=0, slip=0, unsure=0, blamed=0))
         s["clips"] += 1
         s["words"] += len(full)
         slips = [(i, w) for i, w in enumerate(full) if w["verdict"] == "slip"]
         s["slip"] += len(slips)
+        s["unsure"] += sum(w["verdict"] == "unsure" for w in full)
+        s["blamed"] += bool(slips)
         bad_clips += bool(slips)
         for i, w in slips:
             kinds[w["slip"]["kind"]] += 1
@@ -79,7 +101,9 @@ def right(lang, folder="answers", ids=None):
                sources=dict(collections.Counter(clips[r["id"]]["source"] for r in rows)), seconds=round(seconds, 1), words=n,
                slip=count["slip"], unsure=count["unsure"], missing=count["missing"],
                falseAlarm=rate(count["slip"], n), falseAlarm95=by_group(groups), falseAlarm95Wilson=wilson(count["slip"], n),
-               unsureRate=rate(count["unsure"], n), missingRate=rate(count["missing"], n),
+               tunedOn=any(s["tuned_on"] for s in speakers.values()),
+               unsureRate=rate(count["unsure"], n), unsure95=by_group([(s["unsure"], s["words"]) for s in speakers.values()]),
+               clipsWithFalseAlarm95=by_group([(s["blamed"], s["clips"]) for s in speakers.values()]), missingRate=rate(count["missing"], n),
                clipsWithFalseAlarm=bad_clips, clipsWithFalseAlarmRate=rate(bad_clips, len(rows)),
                falseAlarmBySex={k or "not given": v for k, v in sexes.items()}, byKind=dict(kinds.most_common()),
                wholeLineOnly=dict(slip=line_only["slip"], unsure=line_only["unsure"], missing=line_only["missing"], falseAlarm=rate(line_only["slip"], n)),

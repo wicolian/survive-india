@@ -2,8 +2,8 @@
 
     ./build_ear.sh $(cat EAR_VERSION) && python3 report.py
 """
-import collections, json, os
-import client, corpora, stats, strict
+import collections, hashlib, json, os
+import client, corpora, sample, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLUE, ORANGE, INK, SOFT, GRID, AXIS = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -30,7 +30,7 @@ def load(path):
 def splices(lang):
     """Counts for the planted slips of one language. Gives (numbers, rows with a verdict)."""
     code = corpora.CODES[lang]
-    rows = load(os.path.join(HERE, "splices", code + ".jsonl"))
+    rows = load(os.path.join(stats.CLEAN, "splices", code + ".jsonl"))
     if not rows:
         return None, []
     good = [r for r in rows if "dropped" not in r]
@@ -65,7 +65,7 @@ def cost():
     if rows:
         by = collections.defaultdict(lambda: [0, 0.0, 0.0])
         for r in rows:
-            for key in (r["lang"], "all"):
+            for key in (r["lang"], r["lang"] + " " + (r["purpose"] or "other"), "all"):
                 by[key][0] += 1
                 by[key][1] += r["seconds"]
                 by[key][2] += r["rupees"]
@@ -98,11 +98,11 @@ def chart_false(rows, ear):
     body = grid(y0, y0 + h * len(rows))
     for i, (l, r) in enumerate(rows):
         y, ci = y0 + h * i + h / 2, r["falseAlarm95"]
-        body += (f'<text x="108" y="{y + 4.5}" text-anchor="end">{corpora.NAMES[l]}</text>'
+        body += (f'<text x="108" y="{y + 4.5}" text-anchor="end">{name_of(l)}</text>'
                  f'<line x1="{at(ci[0]):.1f}" x2="{at(ci[1]):.1f}" y1="{y}" y2="{y}" stroke="{BLUE}" stroke-width="2" stroke-linecap="round"/>'
                  f'<circle cx="{at(r["falseAlarm"]):.1f}" cy="{y}" r="6" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>'
                  f'<text x="640" y="{y + 4.5}" text-anchor="end">{pc(r["falseAlarm"])}</text>')
-    svg("false-alarms.svg", "Words said right that the ear called a slip", f"Real people reading aloud. Share of words, line = 95% interval. Ear {ear}.", 660, y0 + h * len(rows) + 36, body)
+    svg("false-alarms.svg", "Words said right that the ear called a slip", f"Real people, none of them used to tune the ear. Share of words, line = 95% interval. Ear {ear}.", 660, y0 + h * len(rows) + 36, body)
 
 
 def chart_slips(rows, ear):
@@ -130,45 +130,88 @@ def table(head, rows):
     return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
 
 
+def name_of(l):
+    return corpora.NAMES[l.split("-")[0]]
+
+
+def each_line(l, r, money):
+    """Calls and rupees for one line, from the calls of this test."""
+    m = money.get(f"{corpora.code_of(l)} {'clean' if l in corpora.SETS else 'right'}")
+    calls = r["listens"] / r["clips"]
+    return [f"{calls:.1f}", f"{calls * m['rupees'] / m['calls']:.2f}" if m else ""]
+
+
+def false_table(rows, money):
+    return table(["Language", "Lines", "People", "Women / men / not given", "Words", "Words called a slip", "95% interval", "Not sure", "95% interval", "Lines with a false alarm", "95% interval", "Listens for a line", "Rupees for a line"],
+                 [[name_of(l), r["clips"], r["speakers"] or "not given", " / ".join(str(r["clipsBySex"].get(k, 0)) for k in ("female", "male", "not given")), r["words"],
+                   f"**{pc(r['falseAlarm'])}** ({r['slip']})", span(r["falseAlarm95"]), pc(r["unsureRate"]), span(r["unsure95"]), f"{pc(r['clipsWithFalseAlarmRate'])} ({r['clipsWithFalseAlarm']})",
+                   span(r["clipsWithFalseAlarm95"]), *each_line(l, r, money)] for l, r in rows])
+
+
+def who_table(right, extra):
+    with open(os.path.join(HERE, "sets.json")) as f:
+        about = json.load(f)
+    rows = []
+    for l, r in right.items():
+        for s, n in r["sources"].items():
+            who = [v for v in r["perSpeaker"].values() if v["source"] == s] if r["perSpeaker"] else []
+            people = "not given" if s == "fleurs" or not who else len(who)
+            rows.append([name_of(l), f"[{about[s]['name']}]({about[s]['link']})", about[s]["licence"], n, people, about[s]["who"], "yes" if stats.tuned_on(l, s) else "no"])
+    return table(["Language", "Set", "Licence", "Lines used", "People used", "Who they are", "Was the ear tuned on them?"], rows + extra)
+
+
 def report(right, planted, money, ear):
-    done = [(l, r) for l, r in right.items() if r]
-    words, slips = sum(r["words"] for _, r in done), sum(r["slip"] for _, r in done)
-    groups = [(s["slip"], s["words"]) for _, r in done for s in (r["perSpeaker"] or {}).values()]
+    clean = [(l, r) for l, r in right.items() if not r["tunedOn"]]
+    tuned = [(l, r) for l, r in right.items() if r["tunedOn"]]
+    done = clean + tuned
     p = [(l, s) for l, s in planted.items() if s]
     sp, ca, fo = (sum(s["all"][k] for _, s in p) for k in ("splices", "caught", "plainForgave")) if p else (0, 0, 0)
+    kids = kids_numbers()
     lines = [f"""# The strict ear on real human voices
 
 Measured on 25 December 2026 with the ear of commit `{ear}` and Sarvam speech-to-text `saaras:v4`.
-All other numbers in this repository come from computer voices. These come from people.
-No native speaker has checked a recording, a word pair or a verdict yet.
+The recordings are of real people. No native speaker has checked a recording, a word pair or a verdict for us yet.
 
 ## Short answer
+"""]
+    for l in corpora.SETS:
+        if l not in right:
+            continue
+        r = right[l]
+        lines.append(f"""- **Fair to people, {name_of(l)}, clean test:** {r['speakers']} people whom nobody tuned the ear on read {r['clips']} lines, {r['words']} words. The ear called {r['slip']} words a slip that were
+  said right: **{pc(r['falseAlarm'])} of words** (95% interval {span(r['falseAlarm95'])}). **{pc(r['clipsWithFalseAlarmRate'])} of lines** had a false alarm ({span(r['clipsWithFalseAlarm95'])}). "Not sure": {pc(r['unsureRate'])} of words ({span(r['unsure95'])}).
+  What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.""")
+    others = [(l, r) for l, r in clean if l not in corpora.SETS]
+    if others:
+        w, s, c, b = (sum(r[k] for _, r in others) for k in ("words", "slip", "clips", "clipsWithFalseAlarm"))
+        lines.append(f"- **{len(others)} other language{'s' * (len(others) != 1)}, also not tuned on:** {s} of {w} words = **{pc(s / w)}**, and {b} of {c} lines = {pc(b / c)}.")
+    if kids:
+        lines.append(kids)
+    if sp:
+        lines.append(f"- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it forgave **{pc(fo / sp, 0)}**. {SPLICED}")
+    lines += ["""
+## Clean sets are kept apart
 
-- **Words said right:** {words} words in {sum(r['clips'] for _, r in done)} recordings, {len(done)} language{"s" * (len(done) != 1)}. The ear called {slips} of them a slip: **{pc(slips / words)}**.
-  Each one is a false alarm, unless the speaker or the text of the set was wrong. We did not remove any.""",
-             f"- **Planted slips:** {sp} splices in {len(p)} languages. The ear caught {ca}: **{pc(ca / sp)}**. The plain transcript of the whole line wrote the right word\n  for {fo} of them, so it forgave **{pc(fo / sp)}**. {SPLICED}" if sp else "",
-             f"""
-## False alarms on real, correct speech (ear `{ear}`)
+A test is clean only when nobody chose a rule of the ear with it. Twice on this day we read the answers and made the ear better with them
+(Kannada OpenSLR 79, then Tamil OpenSLR 65). That is good for the ear, but those people are then no test any more. So we took new people for both languages, and we keep the
+answers, the mistakes and the new line lists of all clean sets **outside this repository**, in a private folder. Here you find totals, tables and kinds of mistake.
+`tuned.json` lists what was tuned on, `speakers.json` has the counts of each person with that mark, and `report.json` has a fingerprint of each line list.
+""", "## Who was tested\n", who_table(right, [["Hindi, Marathi", "[ReadNet](https://huggingface.co/datasets/PrathamOrgAI/ReadNet), Pratham", "CC BY-NC 4.0", "see below", "one line each", "Children of 5 to 16 years who learn to read in school", "no"]] if kids else []),
+              f"""
+## False alarms on correct speech, clean test (ear `{ear}`)
 
 ![False alarms for each language](charts/false-alarms.svg)
+""", false_table(clean, money),
+              """
+A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
+whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
 """]
-    lines.append(table(["Language", "Clips", "Speakers", "Female / male / not given", "Words", "False alarms", "Rate", "95% interval", "Not sure", "Not heard", "Clips with a false alarm"],
-                       [[corpora.NAMES[l], r["clips"], r["speakers"] or "not given", " / ".join(str(r["clipsBySex"].get(k, 0)) for k in ("female", "male", "not given")), r["words"], r["slip"],
-                         f"**{pc(r['falseAlarm'])}**", span(r["falseAlarm95"]), pc(r["unsureRate"]), pc(r["missingRate"]), pc(r["clipsWithFalseAlarmRate"], 0)] for l, r in done]))
-    lines.append("""
-"Not sure" is no accusation: the product asks the player to say the word again. The interval draws whole speakers again, because the words
-of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
-
-What kind of slip the false alarms claim, and what each step does. "Whole line only" is the ear before it listens closer. "Plain text" is the
-share of words that a simple text match calls wrong.
-""")
+    if tuned:
+        lines += [f"## False alarms on the people the ear was tuned on (ear `{ear}`)\n\n**Not a clean test. Do not quote it.** The rules of the ear were chosen with these recordings.\n", false_table(tuned, money)]
     kinds = [k for k, _ in collections.Counter({k: sum(r["byKind"].get(k, 0) for _, r in done) for k in {k for _, r in done for k in r["byKind"]}}).most_common()]
-    lines.append(table(["Language"] + kinds + ["Whole line only", "Plain text"],
-                       [[corpora.NAMES[l]] + [r["byKind"].get(k, 0) for k in kinds] + [pc(r["wholeLineOnly"]["falseAlarm"]), pc(r["plainTextMismatch"])] for l, r in done]))
-    sexes = [(l, r) for l, r in done if len([k for k in r["falseAlarmBySex"] if k != "not given"]) == 2]
-    if sexes:
-        lines += ["\nRate for each sex. The groups are small, so a difference here proves nothing.\n",
-                  table(["Language", "Female", "Male"], [[corpora.NAMES[l], pc(r["falseAlarmBySex"]["female"]), pc(r["falseAlarmBySex"]["male"])] for l, r in sexes])]
+    lines += [f"\n## Which slips the false alarms claim (ear `{ear}`)\n\n\"Whole line only\" is the ear before it listens closer. \"Plain text\" is the share of words that a simple text match calls wrong.\n",
+              table(["Language"] + kinds + ["Whole line only", "Plain text"],
+                    [[name_of(l) + (" (clean)" if l in corpora.SETS else " (tuned on)" if r["tunedOn"] else "")] + [r["byKind"].get(k, 0) for k in kinds] + [pc(r["wholeLineOnly"]["falseAlarm"]), pc(r["plainTextMismatch"])] for l, r in done])]
     if p:
         lines += [f"""
 ## Planted slips in a real voice (ear `{ear}`)
@@ -209,72 +252,119 @@ This holds every call of this folder, also the first Kannada clips that ran on a
     client.write(os.path.join(HERE, "REPORT.md"), ("\n".join(x for x in lines if x) + "\n").encode())
 
 
-def readnet_text():
+def kids_file():
     path = os.path.join(HERE, "readnet.json")
     if not os.path.exists(path):
-        return []
+        return None
     with open(path) as f:
-        v = json.load(f)
-    row = lambda l, name, r: [corpora.NAMES[l], name, r["clips"], f"**{pc(r['earSlip']['rate'], 0)}**", span(r["earSlip"]["ci95"], 0), r["ear"].get("unsure", 0), r["ear"].get("ok", 0),
-                              pc(r["plainWroteTheCardWord"]["rate"], 0), span(r["plainWroteTheCardWord"]["ci95"], 0)]
-    rows = [row(l, name, r[k]) for l, r in v["languages"].items() for k, name in (("nearSlips", "Real slip, a near word"), ("farSlips", "Real slip, a far or cut-off word"), ("right", "Read right")) if r[k]["clips"]]
-    return [f"""
+        return json.load(f)
+
+
+def kids_numbers():
+    v = kids_file()
+    if not v:
+        return ""
+    s, g = ([r[k] for r in v["languages"].values()] for k in ("slips", "right"))
+    n, hit, passed, m, bad = sum(r["clips"] for r in s), sum(r["ear"].get("slip", 0) for r in s), sum(r["plain"].get("ok", 0) for r in s), sum(r["clips"] for r in g), sum(r["ear"].get("slip", 0) for r in g)
+    return (f"- **Real slips by real children, marked by people:** the ear caught {hit} of {n} = **{pc(hit / n, 0)}**. The plain transcript wrote the right word for {passed} of them = {pc(passed / n, 0)}. "
+            f"On the same words read right, the ear gave {bad} false alarms in {m} = {pc(bad / m)}.")
+
+
+def readnet_text():
+    v = kids_file()
+    if not v:
+        return []
+    row = lambda l, name, r: [corpora.NAMES[l], name, r["clips"], f"**{pc(r['earSlip']['rate'], 0)}** ({r['ear'].get('slip', 0)})", span(r["earSlip"]["ci95"], 0), r["ear"].get("ok", 0), r["ear"].get("unsure", 0) + r["ear"].get("missing", 0),
+                              f"{pc(r['plainWroteTheCardWord']['rate'], 0)} ({r['plain'].get('ok', 0)})", span(r["plainWroteTheCardWord"]["ci95"], 0)]
+    rows = [row(l, name, r[k]) for l, r in v["languages"].items() for k, name in (("nearSlips", "Real slip, one letter or vowel sign is off"), ("farSlips", "Real slip, more is off, or half a word")) if r[k]["clips"]]
+    good = [[corpora.NAMES[l], r["right"]["clips"], f"**{pc(r['right']['earSlip']['rate'])}** ({r['right']['ear'].get('slip', 0)})", span(r["right"]["earSlip"]["ci95"]), r["right"]["ear"].get("ok", 0),
+             r["right"]["ear"].get("unsure", 0) + r["right"]["ear"].get("missing", 0)] for l, r in v["languages"].items()]
+    out = [f"""
 ## Real slips by real people (ear `{v['ear']}`)
 
-These are not spliced. Children who learn to read Hindi or Marathi read one word from a card, and a person at the Pratham foundation wrote what each child said (ReadNet).
-A slip is a word that the person wrote down as another word. Each slip has a partner: the same card, read right by another child. One clip for each child.
-They are children who read their school language, not adults who learn a new one, and one word has no sentence that could help speech-to-text to guess.
-""", table(["Language", "What the person wrote", "Clips", "The ear calls it a slip", "95% interval", "Not sure", "Passed as right", "The plain transcript wrote the word on the card", "95% interval"], rows),
-            """
-In the "Read right" rows, "The ear calls it a slip" is a false alarm. The set is CC BY-NC 4.0 and holds children's voices, so this repository has only the counts
-(`readnet.json`). `./run.sh readnet.py` measures them again from the source."""]
+This is the only test where the slip is real and a person says what the truth is. Nothing is spliced.
+**Who:** children of 5 to 16 years who learn to read, in Hindi and Marathi. Each reads one word from a card. People at the Pratham foundation listened and wrote what the child said.
+**Slip:** the person wrote another word than the one on the card. Each slip has a partner: the same card, read right by another child. Each child is in the test once.
+**Not:** adults who learn a new language. And one word alone has no sentence that could lead speech-to-text to guess, so it may forgive less here than in a real line.
+**Source and licence:** [ReadNet, Pratham Education Foundation](https://huggingface.co/datasets/PrathamOrgAI/ReadNet), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The licence allows non-commercial use with credit.
+We only measured, and we publish counts and a few single words. The sound is not in this repository and not in the product. A business that wants to use the set must ask Pratham.
+
+Slips:
+""", table(["Language", "Kind", "Clips", "Caught", "95% interval", "Missed, called right", "Not sure or not heard", "The plain transcript wrote the word on the card", "95% interval"], rows),
+           "\nThe same words, read right:\n", table(["Language", "Clips", "False alarms", "95% interval", "Called right", "Not sure or not heard"], good)]
+    for k, title in (("caught", "Caught"), ("missed", "Missed"), ("falseAlarms", "False alarms")):
+        ex = v.get("examples", {}).get(k, [])
+        if ex:
+            out += [f"\n{title}, the first {len(ex)} in the order of the test:\n", table(["Language", "On the card", "What the person heard", "What the ear heard", "Plain transcript"], [[corpora.NAMES[e["lang"]], e["card"], e["person"], e["ear"], e["plain"]] for e in ex])]
+    return out
 
 
-def findings(wrong, cuts, ear):
+def findings(wrong, ear):
     out = [f"""# What the ear got wrong on real voices, with ear `{ear}`
 
-For the owner of `crates/ear`. Each line gives the clip id, the word in the text, and what the ear heard. `whole line` is the first listen, `closer` holds the
-listens to the word with a neighbour and alone. Clip ids are those of `clips/<lang>.json`. Sentences: see ATTRIBUTION.md for the licence.
+For the owner of `crates/ear`. **Only sets that the ear was already tuned on are listed here.** What the ear got wrong on the clean sets is not in this repository:
+who reads those lines and then changes a rule makes the test worthless. For the clean sets, `REPORT.md` has the kinds of mistake.
+
+Each line gives the clip id, the word in the text, and what the ear heard. `whole line` is the first listen, `closer` holds the listens to the word with a neighbour
+and alone. Clip ids are those of `clips/<lang>.json`. Sentences: see ATTRIBUTION.md for the licence.
 No native speaker has checked these. Some may be real slips of the reader, or errors in the text of the set.
 """]
-    notes = os.path.join(HERE, "findings-notes.md")
-    if os.path.exists(notes):
-        with open(notes) as f:
-            out.append(f.read().strip() + "\n")
-    for l, code in corpora.CODES.items():
-        bad, miss = wrong.get(l) or [], [r for r in cuts.get(l) or [] if r["check"] != "broken" and r["verdict"] != "slip"]
-        if not bad and not miss:
-            continue
-        out.append(f"## {corpora.NAMES[l]}\n")
-        if bad:
-            same = sum(w["heard"] in strict.words(w["wholeLine"], code) for w in bad)
-            out.append(f"False alarms: {len(bad)}. In {same} of them the whole line already had the other word.\n")
+    with open(os.path.join(HERE, "findings-notes.md")) as f:
+        out.append(f.read().strip() + "\n")
+    for l, bad in wrong.items():
+        if stats.all_tuned(l) and bad:
+            same = sum(w["heard"] in strict.words(w["wholeLine"], corpora.code_of(l)) for w in bad)
+            out.append(f"## {name_of(l)}\n\nFalse alarms: {len(bad)}. In {same} of them the whole line already had the other word.\n")
             out.append(table(["Clip", "Text", "Heard", "Kind", "Whole line", "Closer"], [[f"`{w['clip']}`", w["meant"], w["heard"], w["kind"], w["wholeLine"], " / ".join(w["closer"])] for w in bad]) + "\n")
-        if miss:
-            out.append(f"Planted slips that the ear did not call a slip: {len(miss)}. {SPLICED}\n")
-            out.append(table(["Host clip", "Donor clip", "Word replaced", "Word planted", "Verdict", "Alone", "Whole line", "Closer"],
-                             [[f"`{r['host']}`", f"`{r['donor']}`", r["meant"], r["said"], r["verdict"], r["alone"], r["wholeLine"], " / ".join(h["text"] for h in r["heard"][1:])] for r in miss]) + "\n")
     client.write(os.path.join(HERE, "FINDINGS.md"), "\n".join(out).encode())
 
 
+def mark(lang):
+    """A fingerprint of a line list: the ids and texts, in order. Make the list again with mile.py or sample.py and compare."""
+    return hashlib.sha256("\n".join(c["id"] + "\t" + c["text"] for c in sample.load(lang)).encode()).hexdigest()[:16]
+
+
+def recorded(ear):
+    """The totals of the last run, for a reader who does not have the private answers. Only when they come from the same ear."""
+    try:
+        with open(os.path.join(HERE, "report.json")) as f, open(os.path.join(HERE, "speakers.json")) as g:
+            v, people = json.load(f), json.load(g)["languages"]
+    except FileNotFoundError:
+        return {}, {}
+    if v["ear"] != ear:
+        return {}, {}
+    return {l: dict(r, perSpeaker=people.get(l)) for l, r in v["falseAlarms"].items()}, v["plantedSlips"]
+
+
 def main():
-    ear, right, wrong, planted, cuts = strict.VERSION, {}, {}, {}, {}
-    for l in corpora.CODES:
+    ear, right, wrong, planted = strict.VERSION, {}, {}, {}
+    old, old_planted = recorded(ear)
+    for l in [*corpora.SETS, *corpora.CODES]:
         if stats.answers(l):
             right[l], wrong[l] = stats.right(l)
-        planted[l], cuts[l] = splices(l)
+        elif l in old:
+            print(l, "has no answers on this machine: the recorded totals are used again")
+            right[l] = old[l]
+        if l in corpora.CODES:
+            planted[l] = splices(l)[0] or old_planted.get(l)
     money = cost()
-    client.write(os.path.join(HERE, "report.json"), (json.dumps(dict(ear=ear, model="saaras:v4", date="2026-12-25", falseAlarms=right, falseAlarmList=wrong,
+    # Counts only. No line, word or clip id of a clean set goes into the repository.
+    client.write(os.path.join(HERE, "speakers.json"), (json.dumps(dict(ear=ear, note="One line for each person: which set, was the ear tuned on them, and the counts. Common Voice ids are cut short.",
+                 languages={l: r["perSpeaker"] for l, r in right.items() if r["perSpeaker"]}), indent=None).replace("}, ", "},\n ") + "\n").encode())
+    client.write(os.path.join(HERE, "report.json"), (json.dumps(dict(ear=ear, model="saaras:v4", date="2026-12-25",
+                 falseAlarms={l: dict({k: v for k, v in r.items() if k not in ("perSpeaker", "lineList")}, lineList=mark(l) if os.path.exists(sample.path_of(l)) else r["lineList"]) for l, r in right.items()},
                  plantedSlips=dict(note=SPLICED, **{l: s for l, s in planted.items() if s}), cost=money), ensure_ascii=False, indent=1) + "\n").encode())
-    if right:
-        chart_false(list(right.items()), ear)
+    clean = [(l, r) for l, r in right.items() if not r["tunedOn"]]
+    if clean:
+        chart_false(clean, ear)
     if any(planted.values()):
         chart_slips([(l, s) for l, s in planted.items() if s], ear)
     report(right, planted, money, ear)
-    findings(wrong, cuts, ear)
+    findings(wrong, ear)
     for l, r in right.items():
-        s = planted[l]
-        print(corpora.NAMES[l], r["clips"], "clips", r["words"], "words", pc(r["falseAlarm"]), span(r["falseAlarm95"]), f"| caught {pc(s['all']['caughtRate'])} forgiven {pc(s['all']['plainForgaveRate'])} of {s['all']['splices']}" if s else "")
+        s = planted.get(l)
+        print(l, r["clips"], "clips", r["words"], "words", pc(r["falseAlarm"]), span(r["falseAlarm95"]), "lines", pc(r["clipsWithFalseAlarmRate"]), "not sure", pc(r["unsureRate"]),
+              f"| caught {pc(s['all']['caughtRate'])} forgiven {pc(s['all']['plainForgaveRate'])} of {s['all']['splices']}" if s else "")
 
 
 if __name__ == "__main__":

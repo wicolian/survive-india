@@ -13,7 +13,7 @@ Every splice has a listen check: the joined word is cut out again, alone, and wr
 """
 import argparse, concurrent.futures as cf, json, os, sys, time
 import numpy as np
-import client, corpora, measure, plan_splices, strict
+import client, corpora, measure, plan_splices, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RATE = client.RATE
@@ -89,7 +89,7 @@ def main():
     client.cached_only = o.cached
     for lang in o.langs:
         t = time.time()
-        found, _ = plan_splices.meetings(lang, o.meetings)
+        found = plan_splices.load(lang)[: o.meetings]
         corpora.fetch([m[k] for m in found for k in ("one", "two")])
         rows, lost = [], []
         with cf.ThreadPoolExecutor(12) as ex:
@@ -98,7 +98,7 @@ def main():
                     rows.append(job.result())
                 except (RuntimeError, client.OutOfMoney, client.NotCached) as e:
                     lost.append(str(e)[:150])
-        out = os.path.join(HERE, "cache/partial-splices" if o.cached else "splices", f"{corpora.CODES[lang]}.jsonl")
+        out = os.path.join(stats.CLEAN, "partial-splices" if o.cached else "splices", f"{corpora.CODES[lang]}.jsonl")
         client.write(out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode())
         n = lambda k: sum(r.get("check") == k for r in rows)
         print(lang, len(rows), "splices,", len(lost), "lost,", sum("dropped" in r for r in rows), "dropped before,",

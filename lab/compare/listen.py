@@ -1,11 +1,12 @@
 """The same clips through three listeners. Writes answers/<set>-<lang>.jsonl, so that report.py needs no key and no sound.
 
-    ./run.sh listen.py right kn ta     Scribe on the real recordings that ../human tests (whole line)
+    ./run.sh listen.py right kn-clean te    Scribe on the real recordings that ../human tests (whole line)
     ./run.sh listen.py splices kn ta   Scribe on the spliced slips of ../human
     ./run.sh listen.py learners kn ta  Scribe, Saaras and the strict ear on the ElevenLabs voices
     ./run.sh listen.py day1            the same on the Kannada set of the first day (../strict-ear, Bulbul voices)
 
-Saaras and the ear on the real recordings are already in ../human/answers and ../human/splices.
+Saaras and the ear on the real recordings are already done by ../human. Answers on real people stay outside the repository
+with the clean sets of ../human (stats.CLEAN), so that nobody tunes on them. The repository gets the totals.
 --scribe-only leaves the Sarvam listens out.
 """
 import argparse, concurrent.futures as cf, json, os, time
@@ -16,18 +17,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def human_right(lang):
-    code = corpora.CODES[lang]
-    clips = {c["id"]: c for c in sample.load(lang)}
-    first = 150 if lang == "kn" else 60
-    done = {r["id"] for r in stats.answers(lang)} or set(list(clips)[:first])
-    return [dict(id=i, path=corpora.path_of(clips[i])) for i in clips if i in done], code
+    clips = sample.load(lang)
+    done = {r["id"] for r in stats.answers(lang)} or {c["id"] for c in clips[:150 if lang in corpora.SETS else 40]}
+    return [dict(id=c["id"], path=corpora.path_of(c)) for c in clips if c["id"] in done], corpora.code_of(lang)
 
 
 def human_splices(lang):
     code = corpora.CODES[lang]
-    with open(os.path.join(stats.HERE, "splices", code + ".jsonl")) as f:
+    with open(os.path.join(stats.CLEAN, "splices", code + ".jsonl")) as f:
         rows = [json.loads(x) for x in f]
     return [dict(id=r["id"], path=os.path.join(client.CACHE, "splices", lang, r["id"] + ".wav")) for r in rows if "dropped" not in r], code
+
+
+def file_of(name, lang):
+    """Where the answers of a set are."""
+    if name in ("right", "splices"):
+        return os.path.join(stats.CLEAN, "compare", f"{name}-{corpora.file_of(lang)}.jsonl")
+    return os.path.join(HERE, "answers", f"{name}-{corpora.CODES[lang]}.jsonl")
 
 
 def computer(lang):
@@ -72,7 +78,7 @@ def main():
                     good.append(job.result())
                 except (RuntimeError, client.OutOfMoney, client.NotCached, FileNotFoundError) as e:
                     lost.append(str(e)[:150])
-        client.write(os.path.join(HERE, "answers", f"{o.set}-{code}.jsonl"), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in good).encode())
+        client.write(file_of(o.set, lang), "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in good).encode())
         print(o.set, lang, len(good), "clips,", len(lost), "lost,", f"{time.time() - t:.0f} s", eleven.used(), *lost[:2], flush=True)
 
 

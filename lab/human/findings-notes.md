@@ -1,6 +1,6 @@
 ## Patterns, for the owner of the ear
 
-Seen in the Kannada list. The words come from the listens, the reading of them is ours and no native speaker has checked it.
+Seen in the first Kannada list (OpenSLR 79, ear af1e811). Rules 1 and 2 have led to changes in the ear since. The words come from the listens, the reading of them is ours and no native speaker has checked it.
 
 1. **Last vowel `ೂ` against `ು`** (ಇದೂ, ಎಂದೂ, ಇನ್ನೂ, ಸಿಕ್ಕರೂ, ಭಂಡಾರವೂ, ರೇಖೆಗಳೂ and more). The largest group. Speech-to-text writes the short vowel in most listens. The ear
    forgives a short last vowel in the northern languages only.

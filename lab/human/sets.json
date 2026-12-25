@@ -1,0 +1,14 @@
+{
+ "openslr-126": {"name": "IISc-MILE Kannada, OpenSLR 126, test part", "licence": "CC BY 2.0", "link": "https://www.openslr.org/126/", "who": "People in Karnataka who read sentences in a quiet room with a good USB microphone. Age and sex are not given"},
+ "openslr-127": {"name": "IISc-MILE Tamil, OpenSLR 127, training part", "licence": "CC BY 2.0", "link": "https://www.openslr.org/127/", "who": "People in Tamil Nadu and Karnataka who read sentences aloud. Age and sex are not given"},
+ "openslr-79": {"name": "Google crowdsourced Kannada, OpenSLR 79", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/79/", "who": "Volunteers, native speakers, who read sentences aloud"},
+ "openslr-65": {"name": "Google crowdsourced Tamil, OpenSLR 65", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/65/", "who": "Volunteers, native speakers, who read sentences aloud"},
+ "openslr-66": {"name": "Google crowdsourced Telugu, OpenSLR 66", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/66/", "who": "Volunteers, native speakers, who read sentences aloud"},
+ "openslr-63": {"name": "Google crowdsourced Malayalam, OpenSLR 63", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/63/", "who": "Volunteers, native speakers, who read sentences aloud"},
+ "openslr-78": {"name": "Google crowdsourced Gujarati, OpenSLR 78", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/78/", "who": "Volunteers, native speakers, who read sentences aloud"},
+ "openslr-64": {"name": "Google crowdsourced Marathi, OpenSLR 64", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/64/", "who": "Volunteers, native speakers, who read sentences aloud. Women only"},
+ "openslr-37": {"name": "Google Indian Bengali, OpenSLR 37", "licence": "CC BY-SA 4.0", "link": "https://www.openslr.org/37/", "who": "Native speakers from India who read sentences aloud"},
+ "common-voice-17": {"name": "Mozilla Common Voice 17.0", "licence": "CC0 1.0", "link": "https://commonvoice.mozilla.org/", "who": "Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked"},
+ "common-voice-22": {"name": "Mozilla Common Voice 22.0", "licence": "CC0 1.0", "link": "https://commonvoice.mozilla.org/", "who": "Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked"},
+ "fleurs": {"name": "FLEURS", "licence": "CC BY 4.0", "link": "https://huggingface.co/datasets/google/fleurs", "who": "Paid native speakers who read Wikipedia sentences. The set gives no speaker names"}
+}

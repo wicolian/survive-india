@@ -12,6 +12,7 @@ from client import CACHE, RATE, write
 
 INDEX = os.path.join(CACHE, "index")
 CODES = {l: f"{l}-IN" for l in "kn ta te ml mr gu bn hi pa od".split()}
+SETS = {"kn-clean": "kn-IN-clean", "ta-clean": "ta-IN-clean"}  # a second set of a language: its file name
 NAMES = dict(kn="Kannada", ta="Tamil", te="Telugu", ml="Malayalam", mr="Marathi", gu="Gujarati", bn="Bengali",
              hi="Hindi", pa="Punjabi", od="Odia")
 SLR = "https://www.openslr.org/resources"
@@ -178,6 +179,15 @@ def lines(lang):
     if lang in FLEURS:
         out += kept(f"fleurs-{lang}", lambda: fleurs(lang))
     return out
+
+
+def code_of(lang):
+    return CODES[lang.split("-")[0]]
+
+
+def file_of(lang):
+    """The name of the files of a language, or of a second set of it."""
+    return SETS.get(lang) or CODES[lang]
 
 
 def path_of(c):

@@ -32,14 +32,14 @@ RULES = {
 
 
 def main():
-    langs = sys.argv[1:] or [l for l in corpora.CODES if stats.answers(l)]
+    langs = sys.argv[1:] or [l for l in corpora.CODES if stats.all_tuned(l) and stats.answers(l)]
     good, bad = [], []
     for l in langs:
         code, clips = corpora.CODES[l], {c["id"]: c for c in sample.load(l)}
         for r in stats.answers(l):
             line = clips[r["id"]]["text"]
             good += [(w, votes(line, code, r["heard"], i) if w["verdict"] == "slip" else None) for i, w in enumerate(strict.report(line, code, r["heard"])["words"])]
-        path = os.path.join(stats.HERE, "splices", code + ".jsonl")
+        path = os.path.join(stats.CLEAN, "splices", code + ".jsonl")
         if os.path.exists(path):
             with open(path) as f:
                 for r in map(json.loads, f):

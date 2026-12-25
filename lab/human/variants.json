@@ -1,5 +1,5 @@
 {
- "note": "Mined pairs left out of the splices: two spellings or two forms of one word that people say the same, or nearly so. Chosen by a model that read the lists before any result was known. No native speaker has checked them.",
+ "note": "Mined pairs left out of the splices: two spellings or two forms of one word that people say the same, or nearly so. Chosen by a model that read the lists before any result was known. The last two Marathi pairs and the Punjabi pairs were added on 25 Dec 2026, before the splices of these languages were made. No native speaker has checked them.",
  "kn": [
   "ಅಂತಾರಾಷ್ಟ್ರೀಯ/ಅಂತರಾಷ್ಟ್ರೀಯ",
   "ಹಾಗೂ/ಹಾಗು",
@@ -56,7 +56,9 @@
   "केले/केलें",
   "किंवा/किवा",
   "आता/अता",
-  "मी/नी"
+  "मी/नी",
+  "तेथेच/तेथेंच",
+  "सर्वांना/सर्वाना"
  ],
  "gu": [
   "હતા/હતાં",
@@ -79,5 +81,10 @@
   "दे/डे",
   "पेश/पेस"
  ],
- "bn": []
+ "bn": [],
+ "pa": [
+  "ਇੱਕ/ਇਕ",
+  "ਵਿੱਚ/ਵਿਚ",
+  "ਕੁਝ/ਕੁੱਝ"
+ ]
 }

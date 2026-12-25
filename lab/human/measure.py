@@ -49,6 +49,7 @@ def the_ear(x, line, code, silence=SILENCE, purpose="", only=None):
 
 
 def main():
+    import stats  # stats needs listens_of from here
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--first", type=int, default=9999)
@@ -57,13 +58,13 @@ def main():
     o = ap.parse_args()
     client.cached_only = o.cached
     for lang in o.langs or corpora.CODES:
-        code, t = corpora.CODES[lang], time.time()
+        code, t = corpora.code_of(lang), time.time()
         clips = sample.load(lang)[: o.first]
         print(lang, corpora.fetch(clips), "clips fetched", flush=True)
 
         def run(c):
             x = client.read_wav(corpora.path_of(c))
-            heard = the_ear(x, c["text"], code, 0.0 if o.bare else SILENCE, "bare" if o.bare else "right")
+            heard = the_ear(x, c["text"], code, 0.0 if o.bare else SILENCE, "bare" if o.bare else "clean" if lang in corpora.SETS else "right")
             return dict(id=c["id"], seconds=round(len(x) / client.RATE, 2), heard=heard)
         rows, lost = [], []
         with cf.ThreadPoolExecutor(12) as ex:
@@ -72,7 +73,7 @@ def main():
                     rows.append(job.result())
                 except (RuntimeError, client.OutOfMoney, client.NotCached) as e:
                     lost.append(f"{c['id']}: {str(e)[:150]}")
-        out = os.path.join(HERE, "cache/partial" if o.cached else "answers-bare" if o.bare else "answers", f"{code}.jsonl")
+        out = stats.place(lang, "partial" if o.cached else "answers-bare" if o.bare else "answers")
         client.write(out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode())
         print(lang, len(rows), "clips,", len(lost), "lost,", f"{time.time() - t:.0f} s,", f"{client.spent():.2f} rupees in all", *lost[:3], flush=True)
 

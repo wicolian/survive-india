@@ -2,11 +2,15 @@
 
 Each such meeting gives two splices: B in the place of A, and A in the place of B. No audio, no cost.
 Rules: both lines fit sample.py; the word stands once in its line; at most 3 meetings for a pair and 4 for a speaker,
-rare pairs first, so that one common pair does not fill the test.
+rare pairs first, so that one common pair does not fill the test. The ear has no say here: a pair that the ear treats as
+one word stays in the test and counts as a miss. The plan is kept in splice-plan/, so every version of the ear gets the same test.
+
+    python3 plan_splices.py kn ta    write splice-plan/<lang>-IN.json
 """
-import collections, hashlib, sys
+import collections, hashlib, json, os, sys
 import corpora, pairs, sample, strict
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 WANT = 15  # meetings, so 30 splices
 
 
@@ -22,7 +26,7 @@ def meetings(lang, want=WANT):
     h = lambda *x: hashlib.sha256("|".join(x).encode()).hexdigest()
     options = collections.defaultdict(list)
     for p in pairs.load(lang):
-        if p["variant"] or strict.compare(p["a"], p["b"], code)["same"]:
+        if p["variant"]:
             continue
         for s, ws in where.items():
             if p["a"] in ws and p["b"] in ws:
@@ -42,7 +46,15 @@ def meetings(lang, want=WANT):
     return out, options
 
 
+def load(lang):
+    with open(os.path.join(HERE, "splice-plan", f"{corpora.CODES[lang]}.json")) as f:
+        return json.load(f)
+
+
 if __name__ == "__main__":
+    os.makedirs(os.path.join(HERE, "splice-plan"), exist_ok=True)
     for l in sys.argv[1:]:
         m, options = meetings(l)
-        print(l, len(m), "meetings,", len(options), "pairs possible:", " ".join(f"{a}/{b}:{len(v)}{v[0]['list'][0]}{v[0]['kind'][:3]}" for (a, b), v in sorted(options.items(), key=lambda x: -len(x[1]))))
+        with open(os.path.join(HERE, "splice-plan", f"{corpora.CODES[l]}.json"), "w") as f:
+            f.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in m) + "\n]\n")
+        print(l, len(m), "meetings of", len(options), "possible pairs:", " ".join(f"{x['a']}/{x['b']}:{x['kind'][:3]}{'=' if strict.compare(x['a'], x['b'], corpora.CODES[l])['same'] else ''}" for x in m))

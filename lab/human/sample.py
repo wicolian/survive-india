@@ -12,7 +12,7 @@ The rules, fixed before any clip was heard:
     splice.py needs). The rest is in the order of a hash.
 """
 import collections, hashlib, json, os, re, sys
-import corpora, strict
+import client, corpora, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WANT = 150
@@ -88,8 +88,13 @@ def choose(lang):
     return out, len(rows)
 
 
+def path_of(lang):
+    """The line list of a set. The lists that mile.py makes stay in the private folder."""
+    return os.path.join(client.CLEAN if lang in corpora.SETS else HERE, "clips", f"{corpora.file_of(lang)}.json")
+
+
 def load(lang):
-    with open(os.path.join(HERE, "clips", f"{corpora.CODES[lang]}.json")) as f:
+    with open(path_of(lang)) as f:
         return json.load(f)["clips"]
 
 

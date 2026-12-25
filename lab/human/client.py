@@ -12,14 +12,16 @@ CACHE = os.path.join(HERE, "cache")
 LEDGER = os.path.join(CACHE, "ledger.jsonl")
 # All lab processes share one queue, because the account has one limit (150 calls a minute).
 SLOTS = os.path.join(os.path.dirname(HERE), "bench", "cache", "slot-stt")
+# Clean sets are kept apart, outside the repository, so that nobody tunes the ear on them by accident.
+CLEAN = os.path.expanduser(os.environ.get("HUMAN_CLEAN_DIR", "~/.cache/survive-india/proof-clean"))
 RATE = 16000
 PER_SECOND = 0.49 / 60  # rupees, pay as you go, 25 Dec 2026. Billed by the second.
-CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "150"))
+CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "180"))
 PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "90"))
 
 _lock = threading.Lock()
 _http = threading.local()
-_spent = None
+_spent, _read, _open = 0.0, 0, 0.0  # rupees in the ledger, how far it was read, rupees of calls that run now
 
 
 class OutOfMoney(Exception):
@@ -41,27 +43,32 @@ def ledger():
 
 
 def spent():
-    global _spent
-    with _lock:
-        if _spent is None:
-            _spent = sum(e["rupees"] for e in ledger())
-        return _spent
+    """Rupees in the ledger. Read again each time, because other runs write to it too."""
+    global _spent, _read
+    if os.path.exists(LEDGER):
+        with open(LEDGER) as f:
+            f.seek(_read)
+            for line in iter(f.readline, ""):
+                if not line.endswith("\n"):
+                    break
+                _spent += json.loads(line)["rupees"]
+                _read = f.tell()
+    return _spent
 
 
 def _reserve(rupees):
     """Takes the money before the call, so that parallel calls cannot pass the cap together."""
-    global _spent
-    spent()
+    global _open
     with _lock:
-        if _spent + rupees > CAP:
+        if spent() + _open + rupees > CAP:
             raise OutOfMoney(f"{_spent:.2f} rupees spent, the cap is {CAP}")
-        _spent += rupees
+        _open += rupees
 
 
 def _give_back(rupees):
-    global _spent
+    global _open
     with _lock:
-        _spent -= rupees
+        _open -= rupees
 
 
 def _turn():
@@ -142,12 +149,11 @@ def listen(x, lang, mode="transcribe", keyterms=(), times=False, purpose=""):
         _reserve(cost)
         try:
             answer = _send(data, form)
-        except BaseException:
+            write(path, answer)
+            with _lock, open(LEDGER, "a") as f:
+                f.write(json.dumps(dict(lang=lang, purpose=purpose, seconds=round(seconds, 3), rupees=round(cost, 6))) + "\n")
+        finally:
             _give_back(cost)
-            raise
-        write(path, answer)
-        with _lock, open(LEDGER, "a") as f:
-            f.write(json.dumps(dict(lang=lang, purpose=purpose, seconds=round(seconds, 3), rupees=round(cost, 6))) + "\n")
     with open(path, "rb") as f:
         v = json.loads(f.read())
     return {"text": v.get("transcript") or "", "words": [[w["text"], w["start"] or 0.0, w["end"] or 0.0] for w in v.get("words") or []]}
