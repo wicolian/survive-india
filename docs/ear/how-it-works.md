@@ -134,11 +134,11 @@ So `together` is stronger, but it is not certain: most false alarms on real peop
 
 There is no accuracy number on this page on purpose: the recipe still changes, and the report has the number for the recipe of today.
 
-## Eight more languages: heard, not measured
+## Twelve more languages: heard, not measured
 
-The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. **Nobody has scored the ear on
+The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi, Santali, Manipuri, Urdu and Kashmiri. **Nobody has scored the ear on
 them, and no speaker has checked them.** They work when you run the ear yourself. The hosted endpoint does not take them. The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
-on 25 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
+on 25 and 26 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
 treat each slip in these languages as a question, not as a verdict, also when `proof` is `together`. The packages do not do
 that for you, but each report in these languages says `measured: false`. The measured languages are the ones in `lab/human/languages.json`.
 
@@ -154,6 +154,17 @@ What each language does differently from Hindi:
 | Sanskrit | ं at the end and म्. श and ष as in Hindi | nothing more. The last vowel and ः are sounds |
 | Sindhi, in Devanagari | ॻ and ग, ॼ and ज, ॾ and ड, ॿ and ब. श and ष. A double letter and a single one | a short a, i or u at the end of a word |
 | Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ, ড় and ড. Two letters or one after ৰ | short and long i, u, and a nasal sign at the end of a word |
+| Santali, in Ol Chiki | ᱚ and ᱳ. ᱬ and ᱱ. ᱣ and ᱩ, ᱭ and ᱤ after a vowel. At the end of a word ᱜ and ᱠ, and the same for the other stops. ᱲ and ᱨ, because Saaras writes ᱟᱨᱟᱜ for ᱟᱲᱟᱜ | the dot of ᱟᱹ, long vowels |
+| Manipuri, in Meetei Mayek | a closed letter and an open one with ꯭ (ꯛ and ꯀ꯭). ꯩ and ꯏ after a bare consonant, and the same for ꯧ and ꯎ | tones, and the bare vowel after ꯔ or ꯁ at the end of a word |
+| Urdu | ت and ط. س, ص and ث. ز, ذ, ض and ظ. ہ and ح. ک and ق, گ and غ, کھ and خ, پھ and ف. ڑ and ڈ. لئے and لیے. ہ and ا at the end of a word, so شکریہ and شکریا too, but not رویہ and رویا. ہ and ھ after ن, م, ل and ر: منہ and منھ. ی and ے inside a word. ں and ن before a stop. So a word in one piece or in two is one word: کیونکہ and کیوں کہ, بیشک and بے شک. The small alef and ا: رحمٰن and رحمان | ع, a short vowel, and the choice of vowel for و and ی in the middle of a word |
+| Kashmiri | the same letters as Urdu, and چ and ژ | every vowel, and the soft consonants (ؠ, ۍ) |
+
+**Urdu and Kashmiri have a limit that no code can remove.** The Arabic script leaves out short vowels, so "is" and "us" are the same
+letters. In Kashmiri, Saaras writes the vowel marks in another way each time, so the ear judges the consonants only. Roman text in Urdu is
+a rough guide for the same reason: کتاب comes out as "kataab", and شیر is "shiir" for the lion and for the milk.
+The ear still says "not sure", never "slip", for some Urdu words that people write in two ways, such as جاؤ and جاو, or اعلیٰ and اعلا.
+The same for ن and م before ب and پ, as in گنبد and گمبد: the script does not show if a vowel stands between the two letters.
+Everywhere else ن for م is a slip: مگر and نگر.
 
 A nasal before another consonant can be written in many ways. In Nepali and Maithili the sign (ं, ँ) and the letters count as one before every
 consonant: घण्टा and घंटा, सन्सार and संसार, सम्विधान and संविधान. In Bodo and Assamese they count as one before a stop, and before a letter
@@ -172,6 +183,13 @@ for clips of real people, next to the text of the clip. Where one word differs, 
 | Sanskrit | 134 | 7 | 4 | 1 | 2 |
 | Assamese | 257 | 39 | 6 | 21 | 12 |
 | Sindhi | 205 | 23 | 2 | 8 | 13 |
+| Santali | 195 | 24 | 9 | 0 | 15 |
+| Manipuri | 91 | 18 | 0 | 7 | 11 |
+| Urdu | 291 | 7 | 2 | 0 | 5 |
+| Kashmiri | 260 | 53 | 41 | 0 | 12 |
+
+The 7 words of Manipuri are one English sentence that the text has in Meetei Mayek and Saaras wrote in English letters. The rule for
+English words joins them, and every language has that rule.
 
 Of the 21 Assamese words that a Bengali rule joins, 16 differ in no letter that a person can see: they hold the letter য় in one Unicode code or in two.
 
@@ -189,6 +207,9 @@ Open questions. We do not know these, and only a person who speaks the language 
 - **Maithili:** is ष said kh, and य said j?
 - **Bodo:** how is the last vowel of बर' said, and the letter च?
 - **Sindhi:** can a nasal vowel alone change a word? Do short and long i and u change a word?
+- **Santali:** the books have two sounds for ᱚ and ᱳ, and a vowel of its own for ᱟᱹ. Saaras mixes the letters of each pair, so we do not judge them. Nor do we judge ᱲ against ᱨ, for the same reason. This does hide real pairs: ᱫᱟᱞ (to hit) and ᱫᱟᱹᱞ (lentils) are one word for the ear, so it says "right" for both. How many more are there?
+- **Manipuri:** is "ei" said like ꯦ? When is the bare vowel after a last ꯔ or ꯁ said? Roman text writes it each time ("manipura" for ꯃꯅꯤꯄꯨꯔ).
+- **Urdu and Kashmiri:** is it right to let ق pass as ک, and غ as گ? Careful speakers keep them apart. In Kashmiri, is a soft consonant heard well enough to judge it?
 
 The ten measured languages did not change. The old and the new program gave the same answers to 41,599 requests: all that the
 bench had kept, and every word pair of the game, also with the four Sindhi letters put into Hindi, Marathi and English text

@@ -1,5 +1,6 @@
 //! Puts two words side by side, sound by sound, and names what differs.
 
+use crate::arabic;
 use crate::script::{read, Class};
 use crate::settings::settings;
 use crate::sound::*;
@@ -221,6 +222,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Other),
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
+                    // "jamiin" for "zamiin": many people have no z.
+                    (Sibilant, Stop) | (Stop, Sibilant) if matches!(lang, Lang::Ur | Lang::Ks) && matches!((p, q), (Dental, Palatal) | (Palatal, Dental)) && v && w => add(0.4, SlipKind::Sibilant),
                     (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),
                     // Nepali and Maithili say many a written v as b, but not as bh.
                     (Stop, Glide) | (Glide, Stop) if matches!(lang, Lang::Ne | Lang::Mai) && p == Labial && q == Labial && v && w && !h && !g => {}
@@ -240,6 +243,18 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Nasal if matches!(lang, Lang::Ne | Lang::Mai) && (p == Velar || q == Velar) && consonant_follows(a, i) && consonant_follows(b, j) => {}
                     // The flapped D and r are one sound there.
                     Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
+                    // Speech-to-text wrote one for the other for a real speaker of Santali. Nobody has told us yet if they are two sounds.
+                    Tap if lang == Lang::Sat => {}
+                    // Urdu has no letter for a nasal at the place of k, c or T, so that side is the sign ں before
+                    // a stop, and ن is the other way to write it: کیوں کہ and کیونکہ.
+                    Nasal if arabic::reads(lang) && front && (stop_after(a, i, None) && stop_after(b, j, None)) => {
+                        if p == Labial || q == Labial {
+                            // n before b is said m: گنبد. But the script does not show if a vowel stands between
+                            // the two, so this is a doubt and no proof, and at the start of a word a vowel does.
+                            let doubt = i > 0 && j > 0 && stop_after(a, i, Some(Labial)) && stop_after(b, j, Some(Labial));
+                            add(if doubt { 0.55 } else { 0.45 }, SlipKind::Nasal);
+                        }
+                    }
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
                     // Which nasal stands before a stop follows from the stop.
                     Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
@@ -254,7 +269,9 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             // does not hear tones, so such a letter is right against its whole row. The
             // flapped "Rh" of "paRhnaa" is such a letter too.
             let tone = lang == Lang::Doi && m == k && matches!(m, Stop | Tap) && (v && h || w && g);
-            if v != w && m == k && !tone {
+            // Santali shuts off the last stop of a word, and then k and g are one sound.
+            let checked = lang == Lang::Sat && m == Stop && i + 1 == a.len() && j + 1 == b.len();
+            if v != w && m == k && !tone && !checked {
                 add(0.4, SlipKind::Voicing);
             }
             // Many Konkani speakers leave out the puff. In Bodo it only follows the voice.
@@ -272,10 +289,23 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             (cost, kind.map(|(_, k)| k))
         }
         (
-            Sound::V { q, long, nasal, .. },
-            Sound::V { q: r, long: long_b, nasal: nasal_b, .. },
+            Sound::V { q, long, nasal, inherent },
+            Sound::V { q: r, long: long_b, nasal: nasal_b, inherent: inherent_b },
         ) => {
             use Quality::*;
+            // Kashmiri marks its many vowels in many ways, and speech-to-text picks another way each time.
+            if lang == Lang::Ks && nasal == nasal_b {
+                return (0.1, None);
+            }
+            // Inside a word the Urdu letter ی is i and e. Only a word that is written in two parts shows e there: کے لیے and کیلئے.
+            let inside = i + 1 < a.len() && j + 1 < b.len();
+            if lang == Lang::Ur && nasal == nasal_b && inside && matches!((q, r), (I, E) | (E, I)) {
+                return (0.1, None);
+            }
+            // The small alef of Urdu: a long a that most text leaves out.
+            if q == r && nasal == nasal_b && (long && inherent || long_b && inherent_b) {
+                return (0.1, None);
+            }
             let mut cost = 0.0;
             let mut kind = None;
             if q != r {
@@ -322,6 +352,13 @@ fn stop_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
 }
 
+/// The next letter is a stop, at this place in the mouth. Urdu and Kashmiri do not show if a vowel stands
+/// between two consonants, so this looks past a vowel that is not written.
+fn stop_after(ps: &[Phone], i: usize, at: Option<Place>) -> bool {
+    let hidden = matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::V { inherent: true, long: false, .. }));
+    matches!(ps.get(i + 1 + hidden as usize).map(|p| p.sound), Some(Sound::C { place, manner: Manner::Stop, .. }) if at.is_none_or(|x| x == place))
+}
+
 /// A stop, or one of the letters that Bodo and Assamese say as s or z.
 fn hard_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop | Manner::Sibilant, .. }))
@@ -345,6 +382,7 @@ fn added(ps: &[Phone], i: usize, lang: Lang) -> Cost {
 fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
     let last = i + 1 == ps.len();
     match ps[i].sound {
+        Sound::V { nasal: false, .. } if lang == Lang::Ks => (0.1, None),
         // North Indian spelling keeps vowels that nobody says.
         Sound::V { inherent: true, .. } if has_silent_a(lang) => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
@@ -355,14 +393,19 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         // Tamil writes the first sound of the next word at the end of this one:
         // "paLLip paaTam". It is not heard as a sound of its own.
         Sound::C { manner: Manner::Stop, voiced: false, .. } if last && i > 0 && lang == Lang::Ta => (0.1, None),
+        // Manipuri has no closed form for the letters r and s. At the end of a word nobody
+        // can see if the inherent vowel is said.
+        Sound::V { inherent: true, .. } if last && i > 0 && lang == Lang::Mni && matches!(ps[i - 1].sound, Sound::C { manner: Manner::Tap | Manner::Sibilant, .. }) => (0.1, None),
         // Two words run together lose the vowel at the seam: "haaLu aagide" is
-        // said "haaLaagide".
-        Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) => (0.15, None),
+        // said "haaLaagide". Santali and Manipuri write "ai" as two vowels, and there it is no seam.
+        Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) && !matches!(lang, Lang::Sat | Lang::Mni) => (0.15, None),
         Sound::V { .. } => (0.7, Some(SlipKind::Vowel)),
         // A glide between two vowels, or before the first one, comes by itself.
         Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),
         Sound::C { manner: Manner::Nasal, .. } => (0.5, Some(SlipKind::Nasal)),
         // Dogri has no h sound. The letter marks a tone.
+        // Urdu writes "jagah" and says "jaga". The same for the many last h letters of Kashmiri.
+        Sound::C { place: Place::Glottal, .. } if last && i > 0 && matches!(lang, Lang::Ur | Lang::Ks) => (0.1, None),
         Sound::C { place: Place::Glottal, .. } if lang == Lang::Doi => (0.1, None),
         Sound::C { place: Place::Glottal, .. } => (0.6, Some(SlipKind::Aspiration)),
         _ => (1.0, Some(SlipKind::Other)),
