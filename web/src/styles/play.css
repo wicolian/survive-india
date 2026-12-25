@@ -177,11 +177,13 @@
 .sheet-body.centre { text-align: center; }
 .dock { flex: none; padding: 0.75rem 1.25rem calc(1rem + var(--safe-b)); }
 .stack { display: grid; gap: 0.25rem; }
-.links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.5rem; }
-.links .link { flex: 0 1 auto; width: auto; }
+.links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-top: 0.25rem; }
+.links .btn { padding-inline: 1rem; font-size: 1rem; line-height: 1.2; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
 
 .play h1 { white-space: pre-line; font-size: 1.875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
+/* Indic words are longer and taller: one step down keeps the city board on a small phone */
+:root:not(:lang(en)) .play h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
 .play h1.small { font-size: 1.5rem; letter-spacing: -0.015em; }
 .lead { margin-top: 0.5rem; color: var(--ink-2); text-wrap: pretty; }
 .note { font-size: 0.9375rem; color: var(--ink-2); text-align: center; text-wrap: balance; }
@@ -206,10 +208,11 @@
 .cities .board { min-height: 6.25rem; }
 .cities .board b { font-size: 2.375rem; line-height: 1.2; }
 .city-place { font-size: 0.9375rem; line-height: 1.35; color: var(--ink-2); }
-/* The route: one stop for each script, on one line. A tap goes straight there. */
-.route { position: relative; display: flex; margin: 0.5rem -0.5rem 0; }
-.route::before { content: ""; position: absolute; inset: auto calc(50% / 10 + 2px) 0.4375rem; height: 2px; background: var(--well-pressed); }
-.route button { position: relative; flex: 1; min-height: 2.75rem; padding-bottom: 1rem; color: var(--ink-3); }
+/* The route: one stop for each script, on one line that rolls under the finger. A tap goes straight there. */
+.route { position: relative; display: flex; margin: 0.375rem -1.25rem 0; padding-inline: 1.25rem; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); }
+.route::-webkit-scrollbar { display: none; }
+.route button { position: relative; flex: 1 0 3rem; min-height: 3rem; padding-bottom: 1rem; color: var(--ink-2); }
+.route button + button::before { content: ""; position: absolute; inset: auto 50% 0.4375rem -50%; height: 2px; background: var(--well-pressed); }
 .route button::after {
   content: "";
   position: absolute;
@@ -222,7 +225,7 @@
   box-shadow: inset 0 0 0 2px var(--ink-3);
   transition: scale 200ms var(--settle), background 200ms;
 }
-.route b { font-size: 1rem; font-weight: 600; transition: color 200ms; }
+.route b { font-size: 1.1875rem; font-weight: 600; transition: color 200ms; }
 .route [data-here] { color: var(--ink); }
 .route [data-here]::after { scale: 1.4; background: var(--board-green); box-shadow: none; }
 .board {
@@ -382,7 +385,7 @@
 .proof dd { overflow-wrap: anywhere; }
 .proof b { font-weight: 700; }
 /* The meaning stays on the line of its word when there is room, so the card fits a phone. */
-.proof i { display: inline-block; margin-left: 0.25rem; font-size: 0.9375rem; font-style: normal; color: var(--ink-2); }
+.proof i { display: inline-block; font-size: 0.9375rem; font-style: normal; color: var(--ink-2); }
 .proof [data-tone="right"] :is(b, span) { color: var(--right); }
 .proof [data-tone="wrong"] :is(b, span) { color: var(--wrong); }
 .proof [data-tone="unsure"] :is(b, span) { color: var(--unsure); }
@@ -509,7 +512,11 @@
   .dock { position: sticky; bottom: 0; padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
   .play h1 { font-size: 1.5rem; }
   .ab { grid-auto-flow: row; }
-  .play .pair { grid-template-columns: 1fr; gap: 0.25rem; }
+  .play .pair, .links { grid-template-columns: 1fr; gap: 0.25rem; }
+  .top { flex-wrap: wrap; }
+  .proof div, .proof:has([data-tone="unsure"]) div { grid-template-columns: minmax(0, 1fr); }
+  .slip-card { grid-template-columns: minmax(0, 1fr); }
+  .receipt dl div { flex-wrap: wrap; }
 }
 
 /* A label that opens the files */

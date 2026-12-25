@@ -56,7 +56,7 @@ export function Start() {
               {t("start.go")}
             </button>
             <div className="links">
-              <button type="button" className="link" onClick={() => openPage("say")}>
+              <button type="button" className="btn" onClick={() => openPage("say")}>
                 <Icon name="voice" size={20} />
                 {t("start.say")}
               </button>
@@ -83,7 +83,8 @@ function More({ sounds }: { sounds: number }) {
   );
   return (
     <>
-      <button type="button" className="link" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
+      <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
+        <Icon name="grid" size={20} />
         {t("start.more")}
       </button>
       <dialog ref={sheet} className="more" aria-label={t("start.more")} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
@@ -120,6 +121,15 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
     wanted.current = i;
     go(i);
   };
+
+  // The stop of this city stays in the middle of the route too.
+  const route = useRef<HTMLDivElement>(null);
+  const city = scenes[at]?.city;
+  useEffect(() => {
+    const box = route.current;
+    const el = box?.querySelector<HTMLElement>("[data-here]");
+    if (box && el) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior: "smooth" });
+  }, [city]);
 
   // Come back to the city of last time.
   const first = useRef(at);
@@ -200,9 +210,9 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
     </div>
     {/* Every stop at once, for a finger or a mouse. The boards above carry the same choice for the keyboard. */}
     {stops.length > 3 && (
-      <div className="route" aria-hidden="true">
+      <div ref={route} className="route" aria-hidden="true">
         {stops.map(({ s, i }) => (
-          <button key={s.id} type="button" tabIndex={-1} data-here={s.city === scenes[at]?.city || undefined} onClick={() => pick(i)}>
+          <button key={s.id} type="button" tabIndex={-1} data-here={s.city === city || undefined} onClick={() => pick(i)}>
             <b lang={htmlLang(s.lang)}>{(LETTERS as Partial<Record<Lang, string>>)[s.lang]}</b>
           </button>
         ))}

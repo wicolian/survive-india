@@ -26,7 +26,7 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
     <div data-tone={tone}>
       <dt>{label}</dt>
       <dd>
-        {roman && <b>{roman}</b>} <span lang={lang}>{text}</span>
+        {roman && <b>{roman}</b>} <span lang={lang}>{text}</span>{" "}
         {meaning && <i>{meaning}</i>}
       </dd>
     </div>
