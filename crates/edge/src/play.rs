@@ -3,7 +3,7 @@
 use crate::contract::*;
 use crate::desk::{code, Desk, Feel, Label, Worded};
 use crate::sound::{Signer, Sound};
-use engine::{from_hint, pick, understand, Asked, Fixed, Game, Manners, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
+use engine::{from_hint, pick, understand, Asked, Fixed, Game, Library, Manners, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -77,6 +77,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// Opens a scene. It costs nothing: the first line is a fixed one.
     pub fn start(&self, scene: &Scene, id: String, ui: &str, now_ms: u64) -> (Session, TurnOut) {
         let (game, turn) = Game::start(scene);
+        let game = game.gently(!self.desk.library.strict(scene.lang));
         // The id is random, so it can pick the greeting.
         let salt = id.bytes().map(usize::from).sum();
         let npc = self.fixed_line(scene, &turn, ui, salt);
@@ -197,7 +198,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let from = self.desk.now();
         let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
         self.desk.mark("listen", from);
-        let quick = strict_ear::report(&plan, &heard);
+        let quick = self.desk.first_hearing(strict_ear::report(&plan, &heard));
         let transcript = quick.heard.clone();
         let there = quick.words.iter().filter(|w| matches!(w.verdict, Verdict::Ok | Verdict::Slip)).count();
         let clear = there as f32 / quick.words.len().max(1) as f32;
@@ -223,7 +224,7 @@ impl<'a, T: Transport> Street<'a, T> {
 
         let closer = pin!(async {
             let from = self.desk.now();
-            let report = self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await;
+            let report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
             self.desk.mark("ear", from);
             report
         });
@@ -400,7 +401,13 @@ impl<'a, T: Transport> Street<'a, T> {
                 &lines[salt % lines.len()]
             }
         };
-        self.filled(scene, "npc", &spoken.text, pick(&spoken.meaning, ui), PRICE, turn.price)
+        let meaning = pick(&spoken.meaning, ui);
+        let scold = self.desk.library.manners.get(&scene.lang).filter(|_| turn.mood == Mood::Angry).map_or(&[][..], |m| &m.scold);
+        match scold.get(salt % scold.len().max(1)) {
+            // "Speak with respect. Not less than 220 rupees."
+            Some(w) => self.filled(scene, "npc", &format!("{}. {}", w.native, spoken.text), &format!("{}. {meaning}", w.en), PRICE, turn.price),
+            None => self.filled(scene, "npc", &spoken.text, meaning, PRICE, turn.price),
+        }
     }
 
     /// Puts a number in its place: words in the spoken line, digits in the meaning. The voice never gets digits: it read
@@ -452,7 +459,7 @@ impl<'a, T: Transport> Street<'a, T> {
         TurnOut {
             session: session.id.clone(),
             turn: game.turn,
-            scene: scene_info(scene, &session.ui),
+            scene: scene_info(scene, &session.ui, self.desk.library),
             npc: self.line(scene, &session.npc, false),
             say: session.say.iter().map(|l| self.line(scene, l, true)).collect(),
             money: self::money(scene, game),
@@ -475,6 +482,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 turns: game.turn,
             }),
             tone: None,
+            not_sure: game.not_sure.iter().map(|w| Ask { word: w.clone(), roman: roman(w, scene.lang) }).collect(),
             manners: session.manners.iter().map(|l| crate::contract::Manner { said: l.said.as_ref().map(phrase), say: phrase(&l.say) }).collect(),
             sarvam: None,
         }
@@ -532,6 +540,7 @@ impl<'a, T: Transport> Street<'a, T> {
         });
         EarReport {
             lang,
+            state: EarState::of(self.desk.library, lang),
             meant: report.meant.clone(),
             heard: report.heard.clone(),
             score: report.score,
@@ -558,13 +567,14 @@ fn fixed_word(f: &Fixed, lang: Lang) -> FixedWord {
     FixedWord { meant: f.meant.clone(), roman: roman(&f.meant, lang), kind: f.kind }
 }
 
-pub fn scene_info(scene: &Scene, ui: &str) -> SceneInfo {
+pub fn scene_info(scene: &Scene, ui: &str, library: &Library) -> SceneInfo {
     // `en-IN` is always there: the checks of a scene file make sure of it.
     let s = scene.strings.get(ui).unwrap_or_else(|| &scene.strings[engine::EN]);
     SceneInfo {
         id: scene.id.clone(),
         city: scene.city.clone(),
         lang: scene.lang,
+        ear: EarState::of(library, scene.lang),
         title: s.title.clone(),
         place: s.place.clone(),
         goal: s.goal.clone(),

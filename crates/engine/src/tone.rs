@@ -64,6 +64,9 @@ pub struct Manners {
     pub polite: Vec<Word>,
     pub sorry: Vec<Word>,
     pub rude: Vec<Word>,
+    /// What the character says when the player was rude and the model has no good line: "Speak with respect".
+    #[serde(default)]
+    pub scold: Vec<Word>,
 }
 
 /// What the lists found in a line.
@@ -108,7 +111,12 @@ impl Manners {
                 bad.push(format!("{name}: at least one"));
             }
         }
-        let lists = [&self.you.polite, &self.you.rude, &self.polite, &self.sorry, &self.rude];
+        for w in &self.scold {
+            if self.find_rude(&w.native).is_some() {
+                bad.push(format!("{}: he never insults the player back", w.native));
+            }
+        }
+        let lists = [&self.you.polite, &self.you.rude, &self.polite, &self.sorry, &self.rude, &self.scold];
         for w in lists.into_iter().flatten() {
             if !crate::voice::in_script(&w.native, self.lang) {
                 bad.push(format!("{}: not in the script of the language", w.native));

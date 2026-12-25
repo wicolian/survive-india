@@ -601,7 +601,8 @@ impl Ears {
         let since = street.desk.now();
         let out = match patient(|| street.desk.hear(&clip, &ask.text, lang)).await {
             Ok(ear) => {
-                let out = street.ear_out(&ear.report, &ask.ui, ear.ms, None).await;
+                let report = street.desk.first_hearing(ear.report);
+                let out = street.ear_out(&report, &ask.ui, ear.ms, None).await;
                 Ok(EarReport { sarvam: Some(street.desk.receipt(since)), ..out })
             }
             Err(e) => Err(e),

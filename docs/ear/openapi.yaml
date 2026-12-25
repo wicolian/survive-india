@@ -263,6 +263,10 @@ components:
         ms:
           type: integer
           description: Milliseconds that the check took. For a kept answer, what the first check took.
+        state:
+          type: string
+          enum: [strict, gentle]
+          description: How sure the ear is in this language. `strict` means that a test with real people passed, so a slip can count at once. `gentle` means that no such test passed yet, so every slip of a line has the proof `alone`. Send the word again, alone, to be sure.
         lost:
           type: integer
           description: Close listens with no answer, also after a second try. Their words are `unsure`, never `ok`.

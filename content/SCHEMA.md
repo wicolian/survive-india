@@ -162,10 +162,12 @@ The strict ear decides the kind of a slip when a player speaks. `trains` in a hi
   "polite": [{ "native": "ಅಣ್ಣ", "roman": "anna", "en": "elder brother" }],
   "sorry": [{ "native": "ಕ್ಷಮಿಸಿ", "roman": "kshamisi", "en": "sorry" }],
   "rude": [{ "native": "ಮೂರ್ಖ", "roman": "moorkha", "en": "fool", "level": 2 }],
+  "scold": [{ "native": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ", "roman": "maryaade kottu maataadi", "en": "Speak with respect" }],
   "sources": ["..."]
 }
 ```
 
+- `scold` is optional: two or three short lines, no full stop, that the angry character says when the chat model has no good line. No bad word in it.
 - `level` 1: no respect. He gets angry and holds the price. `level` 2: an insult. The price goes up one step too.
 - The FIRST word of `you.polite`, `polite` and `sorry` is the one that the end card teaches and the player can say. Put the best one there.
 - List each form that people say, because "neenu" does not find "neenu" inside a longer word. A phrase of two or three words is fine.

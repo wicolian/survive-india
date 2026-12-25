@@ -22,6 +22,13 @@ fn main() {
         }
         out.push_str("];\n");
     }
+    // How good the ear is in each language, from the tests with real people.
+    let proof = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../lab/human/languages.json");
+    println!("cargo:rerun-if-changed={}", proof.display());
+    match proof.canonicalize() {
+        Ok(p) => out.push_str(&format!("pub static PROOF: Option<&str> = Some(include_str!({p:?}));\n")),
+        Err(_) => out.push_str("pub static PROOF: Option<&str> = None;\n"),
+    }
     println!("cargo:rerun-if-changed={}", content.display());
     println!("cargo:rerun-if-changed=build.rs");
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content.rs"), out).unwrap();

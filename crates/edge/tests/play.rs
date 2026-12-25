@@ -1,6 +1,6 @@
 //! Whole plays against the mock: the player speaks, the ear listens, the driver answers.
 
-use edge::contract::{Fail, Failure, StageName, TurnOut};
+use edge::contract::{EarState, Fail, Failure, StageName, TurnOut};
 use edge::desk::{clip, Desk, LONGEST_CLIP};
 use edge::play::{Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
@@ -626,6 +626,7 @@ async fn a_rude_word_makes_him_angry_the_end_card_teaches_the_kind_one_and_sorry
     let out = p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap().clone();
     assert_eq!((out.tone, out.mood, out.money.asked), (Some(Tone::Angry), Mood::Angry, before + 10));
     assert!(!out.npc.text.contains("ಮೂರ್ಖ"), "{}", out.npc.text);
+    assert!(out.npc.text.starts_with("ಮರ್ಯಾದೆ") && out.npc.meaning.contains(&out.money.asked.to_string()), "{:?}", out.npc);
     assert!(!words.borrow().contains("ಮೂರ್ಖ"), "the model does not see the insult");
     let lesson = &out.manners[0];
     assert_eq!((lesson.said.as_ref().unwrap().roman.as_str(), lesson.say.roman.as_str()), ("moorkha", "anna"));
@@ -674,4 +675,27 @@ async fn the_model_may_call_a_line_rude_only_with_a_word_that_is_in_it() {
         // The word is not on our list, so the end card does not repeat it.
         assert!(out.manners.iter().all(|m| m.said.is_none()));
     }
+}
+
+#[tokio::test]
+async fn in_a_gentle_language_the_lizard_waits_for_the_second_try() {
+    let gentle = r#"{"languages": {"kn-IN": {"state": "gentle"}}}"#;
+    // No forgiving mock: the whole line writes the lizard too. In a strict language that counts at once.
+    let mut p = Player::new(Mock::default().chat(|_| json!({"act": "other", "place": "none", "offer": null, "off": null}).to_string()));
+    p.library = library().with_proof(Some(gentle));
+    (p.session, p.last) = p.street().start(&p.library.scenes[0], "0".repeat(32), "en-IN", NOW);
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().id.clone();
+    let out = p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.clone();
+    assert_eq!((out.scene.ear, out.ear.as_ref().unwrap().state), (EarState::Gentle, EarState::Gentle));
+    assert_eq!(out.ask.as_ref().map(|a| a.word.as_str()), Some("ಹಳ್ಳಿ"));
+    let slip = out.ear.unwrap().words.into_iter().find(|w| w.verdict == Verdict::Slip).unwrap();
+    assert_eq!(slip.proof, Some(strict_ear::Proof::Alone), "the app shows a question, and no blame");
+
+    let mut session = p.session.clone();
+    let wrong = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಲ್ಲಿ"), NOW).await.unwrap();
+    assert_eq!((wrong.asked, wrong.turn.unwrap().misheard.unwrap().prop.as_str()), (Some(Asked::Confirmed), "lizard"));
+    let mut session = p.session.clone();
+    let left = p.street().carry_on(&mut session, NOW).unwrap();
+    assert_eq!(left.not_sure.iter().map(|w| w.word.as_str()).collect::<Vec<_>>(), ["ಹಳ್ಳಿ"]);
 }

@@ -181,7 +181,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
     let address = address(&req, env);
     match (req.method(), path) {
         (Method::Get, "/api/scenes") => {
-            let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui)).collect());
+            let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui, l)).collect());
             (ui, Response::from_json(&all).map_err(broken))
         }
         (Method::Get, p) if p.starts_with(PATH) => {

@@ -385,6 +385,11 @@ impl<'a, T: Transport> Desk<'a, T> {
         Ok(Ear { report, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
     }
 
+    /// What a first hearing of a line may say in this language: in a gentle one, no slip counts yet.
+    pub fn first_hearing(&self, report: Report) -> Report {
+        if self.library.strict(report.lang) { report } else { engine::gentle(report) }
+    }
+
     /// Runs the listens of one round at the same time.
     async fn round(&self, clip: &Wav, lang: Lang, probes: Vec<Probe>, limit: Limit) -> Vec<(Probe, Result<Heard, Error>)> {
         join_all(probes.into_iter().map(|p| async move {

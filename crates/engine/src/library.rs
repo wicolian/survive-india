@@ -66,6 +66,8 @@ pub struct Library {
     pub numbers: HashMap<Lang, Numbers>,
     /// The words of respect, and of no respect.
     pub manners: HashMap<Lang, Manners>,
+    /// `state` of each language in lab/human/languages.json. `None` without the file.
+    proven: Option<HashMap<Lang, bool>>,
     tips: HashMap<String, Tips>,
     /// English meanings of the words that the content worker listed.
     meanings: HashMap<(Lang, String), String>,
@@ -76,7 +78,7 @@ pub struct Library {
 impl Library {
     /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
     pub fn built_in() -> Library {
-        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE)
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF)
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
@@ -137,6 +139,30 @@ impl Library {
         ];
         (lang == Lang::En && EN_WORDS.iter().any(|w| Manners::says(text, w)))
             || self.manners.get(&lang).and_then(|m| m.find_rude(text)).is_some()
+    }
+
+    /// `lab/human/languages.json`, which the tests with real people write.
+    pub fn with_proof(mut self, file: Option<&str>) -> Library {
+        #[derive(Deserialize)]
+        struct Proof {
+            languages: HashMap<Lang, Entry>,
+        }
+        #[derive(Deserialize)]
+        struct Entry {
+            state: String,
+        }
+        match file.map(serde_json::from_str::<Proof>) {
+            Some(Ok(p)) => self.proven = Some(p.languages.into_iter().map(|(lang, e)| (lang, e.state == "strict")).collect()),
+            Some(Err(e)) => self.problems.push(format!("languages.json: {e}")),
+            None => {}
+        }
+        self
+    }
+
+    /// May a slip count at the first hearing? Only where real people proved that the ear blames few right words. A language
+    /// that nobody measured is never strict. Without the file it is Kannada, which passed the test of 25 Dec 2026.
+    pub fn strict(&self, lang: Lang) -> bool {
+        self.proven.as_ref().map_or(lang == Lang::Kn, |p| p.get(&lang).copied().unwrap_or(false))
     }
 
     pub fn scene(&self, id: &str) -> Option<&Scene> {

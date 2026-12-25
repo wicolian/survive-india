@@ -18,6 +18,8 @@
 // v10 25 Dec  /v1/ear takes `fixed=yes` for a sample file of a page. The same clip again gives a kept answer that costs nothing:
 //             SarvamReceipt.cached and .first. Never send it with the voice of a person.
 // v11 25 Dec  HOW the player says it. Mood "angry", TurnOut.tone, TurnOut.manners, and the optional field `loud` on /api/turn.
+// v12 25 Dec  Strict or gentle for each language: SceneInfo.ear, EarReport.state, TurnOut.notSure. In a gentle language a slip
+//             has the proof "alone" at the first hearing, always, and TurnOut.ask comes twice in a ride at most.
 //             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
 //             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
 
@@ -58,7 +60,7 @@ export interface EarWord {
   slip?: EarSlip;
   /**
    * Only for a slip. "together": the whole line, or a listen that holds a neighbour too, also wrote the near word. It can
-   * still be wrong. "alone": only the word cut out alone sounded like it, and a right word said fast can do that too. Ask
+   * still be wrong. "alone": only the word cut out alone sounded like it, and a right word said fast can do that too, or the language is a gentle one. Ask
    * for the word once more, alone, and blame nobody until then: see TurnOut.ask.
    */
   proof?: "together" | "alone";
@@ -84,6 +86,8 @@ export interface EarWord {
  */
 export interface EarReport {
   lang: Lang;
+  /** In a "gentle" language every slip here has the proof "alone". Send that one word again to be sure. */
+  state?: EarState;
   meant: string;
   heard: string;
   /** 0 to 100. */
@@ -163,6 +167,8 @@ export interface SceneInfo {
   id: string;
   city: string;
   lang: Lang;
+  /** Show it where the player picks the language. */
+  ear?: EarState;
   title: string;
   place: string;
   goal: string;
@@ -179,6 +185,12 @@ export type Mood = "idle" | "happy" | "annoyed" | "confused" | "leaving";
  * child. "angry": an insult. Both count only when two listens wrote the word. A slip of our line is never rude.
  */
 export type Tone = "polite" | "plain" | "rude" | "angry" | "sorry";
+
+/**
+ * How the ear judges a language. "strict": tests with real people proved it (lab/human/languages.json), so a slip can count at
+ * once. "gentle": not proven yet, so the ear only asks. The word said once more, alone, decides.
+ */
+export type EarState = "strict" | "gentle";
 
 /** A word of respect. `meaning` is in English. */
 export interface Phrase {
@@ -228,6 +240,11 @@ export interface TurnOut {
    * sorry takes the step off the price again. "polite" makes the first counter-offer 10 rupees better.
    */
   tone?: Tone;
+  /**
+   * Only in a gentle language, for the end card: "We were not sure about these words." They sounded different, and nobody
+   * could tell. It is no blame, and it cost nothing. A word leaves the list when it is said right later.
+   */
+  notSure?: { word: string; roman: string }[];
   /** Every rude word of this play so far, also when it is lost. Missing when there was none. */
   manners?: Manner[];
   sarvam?: SarvamReceipt;
