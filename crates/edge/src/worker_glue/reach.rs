@@ -4,7 +4,7 @@
 use super::net::{Net, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{clip, code, lang, LONGEST_CLIP};
+use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP};
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
 use futures_util::stream::{poll_fn, StreamExt};
@@ -100,7 +100,7 @@ pub fn is_mine(path: &str) -> bool {
 }
 
 pub async fn answer(req: Request, path: &str, env: &Env, address: &str, ui: String) -> (String, Answer) {
-    let mut who = Who { street: Lang::En, player: lang(&ui).unwrap_or(Lang::En) };
+    let mut who = Who { street: Lang::En, player: speaks(&ui).unwrap_or(Lang::En) };
     let done = match path {
         "/v1/street" => street(req, env, address, &mut who).await,
         "/v1/say" => say(req, env, address, &mut who).await,
@@ -148,14 +148,13 @@ fn now_ms() -> u64 {
 }
 
 fn need_lang(value: Option<String>) -> std::result::Result<Lang, Failure> {
-    let known = value.as_deref().and_then(lang).filter(|l| *l != Lang::En);
-    known.ok_or_else(|| Failure::with(Fail::Input, "lang is the language of the street, a code like kn-IN"))
+    street_lang(value.as_deref().unwrap_or_default()).map_err(|why| Failure::with(Fail::Input, why))
 }
 
 /// The form of a clip: `audio`, and `ui` for the player.
 async fn form(req: &mut Request, who: &mut Who) -> std::result::Result<Fields, Failure> {
     let fields = Fields::read(req, LARGEST_CLIP).await?;
-    who.player = fields.text("ui").as_deref().and_then(lang).unwrap_or(who.player);
+    who.player = fields.text("ui").as_deref().and_then(speaks).unwrap_or(who.player);
     Ok(fields)
 }
 
@@ -195,7 +194,7 @@ fn put(belt: &SharedBelt, part: std::result::Result<Value, Trouble>, over: bool)
 /// object on a line. Without it there is one answer at the end.
 async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
     let ask: StreetAsk = req.query().map_err(broken)?;
-    who.player = ask.player.as_deref().and_then(lang).unwrap_or(who.player);
+    who.player = ask.player.as_deref().and_then(speaks).unwrap_or(who.player);
     who.street = need_lang(ask.lang)?;
     let live = req.headers().get("accept").ok().flatten().is_some_and(|a| a.contains("application/x-ndjson"));
     let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
@@ -402,7 +401,7 @@ async fn review(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
         return Err(Failure::with(Fail::Input, "the talk is too long").into());
     }
     let ask: ReviewAsk = req.json().await.map_err(|_| Failure::with(Fail::Input, "send { call, ui } or { lang, place, turns, ui }"))?;
-    who.player = ask.ui.as_deref().and_then(lang).unwrap_or(who.player);
+    who.player = ask.ui.as_deref().and_then(speaks).unwrap_or(who.player);
     let shop = shop(env)?;
     let mut money = None;
     let (place, turns) = match ask.call {

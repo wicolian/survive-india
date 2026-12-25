@@ -67,3 +67,18 @@ fn no_reading_can_turn_a_refusal_or_a_discount_into_a_payment() {
         }
     });
 }
+
+/// The ear learns languages that Sarvam cannot speak. A caller who asks the street for one must get a reason, not a ride
+/// without a voice, and a player who reads such a language gets English.
+#[test]
+fn a_language_without_a_voice_is_for_the_ear_only() {
+    for (it, _) in reach::EAR_ONLY {
+        assert_eq!(edge::desk::street(it), Err(edge::desk::NO_VOICE), "{it}");
+        assert_eq!(edge::desk::speaks(it), None, "{it}");
+        if let Some(lang) = edge::desk::lang(it) {
+            assert_eq!(code(lang), it, "Sarvam gets the wrong language");
+        }
+    }
+    assert!(edge::desk::street("kn-IN").is_ok());
+    assert_ne!(edge::desk::street("xx-IN"), Err(edge::desk::NO_VOICE));
+}

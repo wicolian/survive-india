@@ -30,6 +30,27 @@ pub use wish::Phrase;
 
 use strict_ear::Lang;
 
+/// The ear hears these, and Sarvam has no voice for them yet. So nobody on the street speaks them.
+pub const EAR_ONLY: [(&str, &str); 7] = [
+    ("ne-IN", "Nepali"),
+    ("kok-IN", "Konkani"),
+    ("mai-IN", "Maithili"),
+    ("doi-IN", "Dogri"),
+    ("brx-IN", "Bodo"),
+    ("sa-IN", "Sanskrit"),
+    ("as-IN", "Assamese"),
+];
+
+pub fn ear_only(code: &str) -> bool {
+    EAR_ONLY.iter().any(|(c, _)| *c == code)
+}
+
+/// The code and the name of a language that is for the ear only.
+fn quiet(lang: Lang) -> (&'static str, &'static str) {
+    let is = |code: &str| serde_json::from_value::<Lang>(code.into()).is_ok_and(|l| l == lang);
+    EAR_ONLY.into_iter().find(|(c, _)| is(c)).unwrap_or(("", "an unknown language"))
+}
+
 /// The Sarvam code: "kn-IN".
 pub fn code(lang: Lang) -> &'static str {
     match lang {
@@ -44,12 +65,15 @@ pub fn code(lang: Lang) -> &'static str {
         Lang::Pa => "pa-IN",
         Lang::Od => "od-IN",
         Lang::En => "en-IN",
+        // Reached when the ear knows more languages than the eleven of the street.
+        #[allow(unreachable_patterns)]
+        _ => quiet(lang).0,
     }
 }
 
 /// Sarvam hears more languages than the street speaks.
 fn lang_of(code: &str) -> Option<Lang> {
-    serde_json::from_value(code.into()).ok()
+    if ear_only(code) { None } else { serde_json::from_value(code.into()).ok() }
 }
 
 /// The name in English, for a prompt.
@@ -66,6 +90,8 @@ pub fn name(lang: Lang) -> &'static str {
         Lang::Pa => "Punjabi",
         Lang::Od => "Odia",
         Lang::En => "English",
+        #[allow(unreachable_patterns)] // See `code`.
+        _ => quiet(lang).1,
     }
 }
 

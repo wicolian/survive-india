@@ -11,6 +11,8 @@ use serde_json::json;
 use std::cell::{Cell, RefCell};
 use strict_ear::{next_careful, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
 
+pub use reach::{code, name};
+
 pub const RATE: u32 = 16_000;
 /// One line in the game.
 pub const LONGEST_CLIP: f32 = 12.0;
@@ -554,7 +556,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         let raw: Raw = self.ask(&system, user.to_string(), schema, 160, 0.7, WORDING).await?;
         let (text, meaning) = with_price(raw.line.trim(), raw.meaning.trim(), mv, scene.lang, numbers);
         let own_price = |text: &str, lang: Lang| if names_a_price(text, lang) { Err(Refused::Number) } else { Ok(()) };
-        let shown_in = lang(ui).unwrap_or(Lang::En);
+        let shown_in = speaks(ui).unwrap_or(Lang::En);
         let clean = |text: &str, lang: Lang| if self.library.insults(text, lang) { Err(Refused::Insult) } else { Ok(()) };
         let line = || check(&text, mv, scene.lang, numbers).and_then(|_| own_price(&text, scene.lang)).and_then(|_| clean(&text, scene.lang));
         let shown = || check_meaning(&meaning, mv).and_then(|_| own_price(&meaning, shown_in)).and_then(|_| clean(&meaning, shown_in));
@@ -642,43 +644,26 @@ fn clipped(text: &str, most: usize) -> String {
     text.chars().take(most).collect()
 }
 
-pub fn code(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Kn => "kn-IN",
-        Lang::Hi => "hi-IN",
-        Lang::Ta => "ta-IN",
-        Lang::Te => "te-IN",
-        Lang::Ml => "ml-IN",
-        Lang::Mr => "mr-IN",
-        Lang::Bn => "bn-IN",
-        Lang::Gu => "gu-IN",
-        Lang::Pa => "pa-IN",
-        Lang::Od => "od-IN",
-        Lang::En => "en-IN",
-    }
-}
-
 /// "kn-IN" to the language. Anything else is `None`.
 pub fn lang(code: &str) -> Option<Lang> {
     serde_json::from_value(code.into()).ok()
 }
 
-pub fn name(lang: Lang) -> &'static str {
-    match lang {
-        Lang::Kn => "Kannada",
-        Lang::Hi => "Hindi",
-        Lang::Ta => "Tamil",
-        Lang::Te => "Telugu",
-        Lang::Ml => "Malayalam",
-        Lang::Mr => "Marathi",
-        Lang::Bn => "Bengali",
-        Lang::Gu => "Gujarati",
-        Lang::Pa => "Punjabi",
-        Lang::Od => "Odia",
-        Lang::En => "English",
+pub const NO_VOICE: &str = "This language is for the ear only: Sarvam has no voice for it yet";
+
+/// A language that the street speaks. The ear can know more.
+pub fn speaks(code: &str) -> Option<Lang> {
+    lang(code).filter(|_| !reach::ear_only(code))
+}
+
+/// The language of the street that a caller asks for, or why not.
+pub fn street(code: &str) -> Result<Lang, &'static str> {
+    if reach::ear_only(code) {
+        return Err(NO_VOICE);
     }
+    speaks(code).filter(|l| *l != Lang::En).ok_or("lang is the language of the street, a code like kn-IN")
 }
 
 fn ui_name(ui: &str) -> &'static str {
-    lang(ui).map_or("English", name)
+    speaks(ui).map_or("English", name)
 }

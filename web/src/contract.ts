@@ -22,6 +22,7 @@
 //             has the proof "alone" at the first hearing, always, and TurnOut.ask comes twice in a ride at most.
 //             Two kinds of proof for a slip: EarWord.proof. "alone" is a question and not yet a slip: TurnOut.ask names the word
 //             to say once more, alone. DrillOut.asked and .turn answer it. POST /api/carry-on skips it.
+// v13 25 Dec  Mood has "angry". The comment of TurnOut.tone says when the character is calmed and when he is warm.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -176,9 +177,7 @@ export interface SceneInfo {
 }
 
 /** How the character feels about the last line. It maps to NpcState of the street. */
-export type Mood = "idle" | "happy" | "annoyed" | "confused" | "leaving";
-// v11: the server also sends "angry". It joins this type as soon as NpcState of the street has it, because the app gives
-// one to the other.
+export type Mood = "idle" | "happy" | "annoyed" | "confused" | "angry" | "leaving";
 
 /**
  * How the player spoke, in their OWN words: our line read aloud is "plain". "rude": no respect, for example the "you" for a
@@ -238,6 +237,10 @@ export interface TurnOut {
    * step (10 rupees, and never past the price for an outsider). The second rude line ends the talk: `stage` "lost", `mood`
    * "leaving". Until the player says sorry, `say` starts with a line of the id "sorry", and the character stays annoyed. A
    * sorry takes the step off the price again. "polite" makes the first counter-offer 10 rupees better.
+   *
+   * It is the tone of THIS line only, never of the ride, and only /api/turn has it. So play a moment once, on the answer that
+   * brings it: "polite" is `warm()`. "sorry" is `calmed()`, when the answer before still had the "sorry" line in `say`.
+   * A sorry with nothing to be sorry for is also "sorry", and then nothing happens.
    */
   tone?: Tone;
   /**

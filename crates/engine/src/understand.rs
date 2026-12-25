@@ -411,5 +411,8 @@ fn lexicon(lang: Lang) -> Lexicon {
             leave: &["bye", "leaving", "forget"],
             greet: &["hello", "hi", "hey", "good"],
         },
+        // For the ear only: nobody on the street speaks it. The English words still count.
+        #[allow(unreachable_patterns)] // Reached when the ear knows more than these eleven.
+        _ => Lexicon { no: &[], no_ending: &[], not_a_no: &[], yes: &[], much: &[], less: &[], leave: &[], greet: &[] },
     }
 }

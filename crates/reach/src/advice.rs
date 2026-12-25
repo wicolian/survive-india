@@ -9,7 +9,6 @@ use strict_ear::Lang;
 
 fn file(player: Lang) -> &'static str {
     match player {
-        Lang::En => include_str!("../../../agents/i18n/en.json"),
         Lang::Hi => include_str!("../../../agents/i18n/hi.json"),
         Lang::Kn => include_str!("../../../agents/i18n/kn.json"),
         Lang::Ta => include_str!("../../../agents/i18n/ta.json"),
@@ -20,6 +19,8 @@ fn file(player: Lang) -> &'static str {
         Lang::Gu => include_str!("../../../agents/i18n/gu.json"),
         Lang::Pa => include_str!("../../../agents/i18n/pa.json"),
         Lang::Od => include_str!("../../../agents/i18n/od.json"),
+        // English, and every language that has no file.
+        _ => include_str!("../../../agents/i18n/en.json"),
     }
 }
 

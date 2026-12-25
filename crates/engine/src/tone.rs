@@ -3,6 +3,7 @@
 //! The words of `content/tone/<lang>.json` decide first, so the same line always gets the same answer. The chat model may
 //! only label a line, and a label counts when it names a word of that line. A loud voice alone proves nothing.
 
+use crate::Numbers;
 use serde::{Deserialize, Serialize};
 use strict_ear::Lang;
 
@@ -90,6 +91,22 @@ impl Manners {
         let rude = || self.rude.iter().chain(&self.you.rude);
         let insult = |w: &&Word| w.level == Some(2);
         first(line, rude().filter(insult).map(|w| (Tone::Angry, w))).or_else(|| first(line, rude().map(|w| (Tone::Rude, w))))
+    }
+
+    /// The line without the rude words that can be a number. Hindi "tera" (your) is almost "terah" (13), and "chor" (thief)
+    /// almost "chaar" (4). So a rude "you" next to a price does not count, and no rude word that is one letter from a number.
+    pub fn without_numbers(&self, line: &str, numbers: &Numbers) -> String {
+        let mut text = line.to_string();
+        for a in numbers.find(line).into_iter().rev() {
+            text.replace_range(a.start..a.end, " 0 ");
+        }
+        let words = words(&text);
+        let rupee: String = crate::voice::rupees(self.lang).chars().take(3).collect();
+        let price = |i: usize| words.get(i).is_some_and(|w| w == "0" || w.starts_with(&rupee));
+        let is = |w: &Word, it: &String| self::words(&w.native) == [it.clone()];
+        let doubt = |it| self.you.rude.iter().any(|w| is(w, it)) || self.rude.iter().any(|w| is(w, it)) && numbers.near(it);
+        let keep = words.iter().enumerate().filter(|(i, w)| !(price(i.wrapping_sub(1)) || price(i + 1)) || !doubt(*w));
+        keep.map(|(_, w)| w.as_str()).collect::<Vec<_>>().join(" ")
     }
 
     /// Does the line hold this word, as a whole word?

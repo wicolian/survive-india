@@ -121,3 +121,26 @@ fn a_list_that_would_call_our_own_lines_rude_is_left_out() {
     let lib = Library::read(&scenes, &[("kn-IN", include_str!("fixtures/kn-IN.json"))], &[], &[]).with_manners(&[("kn-IN", &bad)]);
     assert!(lib.manners.is_empty() && lib.problems.iter().any(|p| p.contains("our own line")), "{:?}", lib.problems);
 }
+
+/// Saaras can write "tera" (your) for "terah" (13), and "chor" (thief) for "chaar" (4). A price must never sound like an
+/// insult. The same word in any other place still counts.
+#[test]
+fn a_rude_word_that_can_be_a_number_does_not_count_next_to_a_price() {
+    let lib = Library::built_in();
+    let tone = |lang, line: &str| {
+        let (manners, numbers) = (&lib.manners[&lang], lib.numbers(lang).unwrap());
+        manners.find(&manners.without_numbers(line, numbers)).map(|f| f.tone)
+    };
+    for (lang, line, want) in [
+        (Lang::Hi, "एक सौ तेरा रुपये", None),
+        (Lang::Hi, "भैया, 100 तेरा ले लो", Some(Tone::Polite)),
+        (Lang::Hi, "चोर सौ रुपये", None),
+        (Lang::Pa, "ਚੋਰ ਸੌ ਰੁਪਏ", None),
+        (Lang::Hi, "तेरा मीटर कहाँ है, सौ रुपये दूँगा", Some(Tone::Rude)),
+        (Lang::Hi, "तू चोर है", Some(Tone::Angry)),
+        // No number sounds like this one, so a price next to it does not save it.
+        (Lang::Hi, "अबे सौ रुपये", Some(Tone::Rude)),
+    ] {
+        assert_eq!(tone(lang, line), want, "{line}");
+    }
+}

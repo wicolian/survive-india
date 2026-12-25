@@ -19,6 +19,11 @@ impl Numbers {
         self.say.get(&amount).map(String::as_str)
     }
 
+    /// Is this word at most one letter away from a word of a price?
+    pub fn near(&self, word: &str) -> bool {
+        self.say.values().chain(self.also.values().flatten()).flat_map(|s| s.split_whitespace()).any(|w| one_letter(w, word))
+    }
+
     /// Every amount in a text, in order, with the byte where it starts and ends. It reads digits in any Indian script
     /// ("180", "೧೮೦", "1,500") and the words of the numbers file.
     pub fn find(&self, text: &str) -> Vec<Amount> {
@@ -43,6 +48,14 @@ impl Numbers {
         out.sort_by_key(|a| a.start);
         out
     }
+}
+
+/// The same, or with one letter changed, added or left out.
+fn one_letter(a: &str, b: &str) -> bool {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let front = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let back = a[front..].iter().rev().zip(b[front..].iter().rev()).take_while(|(x, y)| x == y).count();
+    a.len().max(b.len()) - front - back <= 1
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

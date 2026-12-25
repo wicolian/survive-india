@@ -172,7 +172,10 @@ impl<'a, T: Transport> Street<'a, T> {
     /// How the player spoke, in their OWN words. Our lists decide. The model may add a word that the lists do not hold, and
     /// only when that word is in the line. A rude word counts when a second listen writes it too.
     async fn manner(&self, scene: &Scene, clip: &Wav, own: &str, label: Option<&Label>) -> Manner {
-        let list = self.desk.library.manners.get(&scene.lang).and_then(|m| m.find(own));
+        let manners = self.desk.library.manners.get(&scene.lang);
+        let clear = manners.zip(self.desk.library.numbers(scene.lang)).map(|(m, n)| m.without_numbers(own, n));
+        let own = clear.as_deref().unwrap_or(own);
+        let list = manners.and_then(|m| m.find(own));
         let (tone, word, spoken) = match (list, label) {
             (Some(f), _) => (f.tone, Some(f.word.clone()), f.word.native.clone()),
             (None, Some(Label { tone, tone_word: Some(w), .. })) if *tone != Tone::Plain && Manners::says(own, w) => (*tone, None, w.clone()),
