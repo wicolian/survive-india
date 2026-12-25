@@ -16,7 +16,7 @@ def wilson(k, n, z=1.96):
 def by_group(groups):
     """95% interval of a rate when the words of one speaker belong together: draws whole speakers again, 4000 times.
 
-    `groups`: one (hits, words) for each speaker. With no hit at all, the Wilson interval is used.
+    `groups`: one (hits, words) for each speaker. With no hit at all, or when each speaker has the same rate (the range would have no width), the Wilson interval is used.
     """
     k, n = sum(g[0] for g in groups), sum(g[1] for g in groups)
     if not n:
@@ -28,7 +28,7 @@ def by_group(groups):
         pick = rnd.choices(groups, k=len(groups))
         got.append(sum(g[0] for g in pick) / max(1, sum(g[1] for g in pick)))
     got.sort()
-    return [round(got[100], 5), round(got[3899], 5)]
+    return [round(got[100], 5), round(got[3899], 5)] if got[100] < got[3899] else wilson(k, n)
 
 
 def rate(k, n):

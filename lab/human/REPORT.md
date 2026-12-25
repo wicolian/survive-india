@@ -188,7 +188,7 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Tamil (voices the ear was tuned on) | 17 | 7 | **53%** (9) | 26 to 78 | 0 | 2 | 6 | 41% (7) | 14 to 71 | 10 |
 | Telugu | 20 | 9 | **60%** (12) | 35 to 84 | 0 | 4 | 4 | 15% (3) | 5 to 30 | 16 |
 | Malayalam | 21 | 7 | **57%** (12) | 43 to 76 | 0 | 6 | 3 | 33% (7) | 18 to 48 | 14 |
-| Bengali | 20 | 5 | **50%** (10) | 50 to 50 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
+| Bengali | 20 | 5 | **50%** (10) | 30 to 70 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
 | Hindi | 22 | 5 | **36%** (8) | 19 to 53 | 2 | 7 | 7 | 68% (15) | 41 to 87 | 6 |
 
 **Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
@@ -200,7 +200,7 @@ short vowel for both, so blame there would be unfair. These slips stay in the ta
 | Tamil | 13 | **69%** (9) | 47 to 100 | 38% (5) | 4 | 0 | 2 |
 | Telugu | 18 | **67%** (12) | 39 to 89 | 11% (2) | 2 | 0 | 1 |
 | Malayalam | 21 | **57%** (12) | 43 to 76 | 33% (7) | 0 | 0 | 0 |
-| Bengali | 20 | **50%** (10) | 50 to 50 | 35% (7) | 0 | 0 | 0 |
+| Bengali | 20 | **50%** (10) | 30 to 70 | 35% (7) | 0 | 0 | 0 |
 | Hindi | 19 | **42%** (8) | 23 to 64 | 68% (13) | 3 | 0 | 2 |
 
 **Listen check.** After the cut, speech-to-text wrote down the joined word alone. A splice is dropped when that text is empty or far from both words
@@ -265,7 +265,7 @@ counts for each language for each branch. The builder gets counts, and no word a
 | 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
 | 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
 | 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1 | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
-| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 12 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 128 planted slips, 23 end "not sure", 13 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 128 planted slips, 23 end "not sure", 13 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
 
 ## Limits
 
@@ -309,7 +309,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7673 calls, 15735 seconds of sound, about **160 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7697 calls, 15798 seconds of sound, about **161 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -318,7 +318,7 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Tamil | 1705 | 3532.8 | 35.87 |
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
-| Marathi | 261 | 538.1 | 5.47 |
+| Marathi | 285 | 600.6 | 6.07 |
 | Gujarati | 231 | 462.3 | 4.79 |
 | Bengali | 358 | 727.0 | 7.39 |
 | Hindi | 1032 | 1901.2 | 19.92 |
