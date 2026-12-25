@@ -2,9 +2,13 @@
 import * as THREE from "three/webgpu";
 import type { NpcState, StreetLook, StreetOptions } from "./api";
 import { makeAuto } from "./auto";
+import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
 import { applyMood, makeMaterials, makeNoise, shared } from "./materials";
+import { makeProps } from "./props";
+import { makeTraffic } from "./traffic";
+import { PAVE } from "./layout";
 import { loadSignFont } from "./signs";
 
 export interface Stage {
@@ -45,18 +49,20 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   sky.renderOrder = -10;
   scene.add(sky);
 
-  const key = new THREE.DirectionalLight(0xffffff, 2);
-  key.position.set(3.4, 5.4, 4.2);
+  // the street lamp over the player's shoulder: it lights the auto and fades before it reaches the shops
+  const key = new THREE.SpotLight(0xffffff, 2, 13, 0.52, 0.9, 1.1);
+  key.position.set(3.6, 5.6, 4.4);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.4, bottom: -1.8, near: 2, far: 13 });
-  key.shadow.normalBias = 0.018;
-  key.shadow.bias = -0.0006;
+  key.shadow.camera.near = 3;
+  key.shadow.camera.far = 13;
+  key.shadow.normalBias = 0.035;
+  key.shadow.bias = -0.0012;
   key.shadow.radius = 3;
   key.target.position.set(0, 0.8, 0);
   const hemi = new THREE.HemisphereLight();
-  const bulb = new THREE.PointLight(0xffd9a0, 0.8, 2.4, 1.6);
-  bulb.position.set(0.75, 1.45, 0.72);
+  const bulb = new THREE.PointLight(0xffdcb0, 1.5, 3, 1.4);
+  bulb.position.set(1.15, 1.6, 0.95);
   scene.add(key, key.target, hemi);
 
   const auto = makeAuto(mats);
@@ -68,10 +74,18 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
 
   const ground = makeGround(noise, mats, [
     { x: 1.4, z: 1.6, c: 0xffa24a, power: 1.1, size: 3.2 },
-    { x: -6, z: -9, c: 0xff9a3c, power: 1.3, size: 3 },
+    ...LAMPS.map((l) => ({ x: lampHead(l)[0], z: l.z, c: 0xff9a3c, power: 1.5, size: 3.4 })),
+    { x: STALL[0] + 1.2, z: STALL[2], c: 0xffb765, power: 1.3, size: 1.9 },
   ]);
+  const corner = makeCorner(mats);
+  scene.add(corner.group);
+  const traffic = makeTraffic(mats, corner.halos);
+  scene.add(traffic.group);
   scene.add(ground.mesh);
   ground.setMirror(opts.quality !== "low");
+
+  const props = makeProps(mats, [1.13, PAVE, 0.3], 0.66, calm);
+  scene.add(props.group);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   let env: THREE.RenderTarget | null = null;
@@ -79,7 +93,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const v = applyMood(name);
     renderer.toneMappingExposure = v.exposure;
     key.color.set(v.key);
-    key.intensity = v.keyPower;
+    key.intensity = v.keyPower * 9;
     hemi.color.set(v.hemiSky);
     hemi.groundColor.set(v.hemiGround);
     hemi.intensity = v.hemiPower;
@@ -111,7 +125,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const freeW = w * (1 - right), freeH = 1 - bottom;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
-    const wide = 2.12 - zoom * 0.42, high = 2.5 - zoom * 0.42;
+    const wide = 2.12 - zoom * 0.42, high = (tall ? 2.5 : 3.1) - zoom * 0.42;
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH));
     const mid = 1.36 + zoom * 0.05;
     const drift = calm ? 0 : 1;
@@ -149,6 +163,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     zoom += (zoomTo - zoom) * (1 - Math.exp(-dt * 2.4));
     place(time);
     driver.update(time, dt, camera.position, auto.gripLeft, auto.gripRight);
+    props.update(time, dt);
+    traffic.update(time, dt);
+    corner.halos.place(0, auto.root.position.x, 0.74, auto.root.position.z + 1.16, 0.55, 0.7);
     auto.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
     renderer.render(scene, camera);
     if (++frames === 2) painted();
@@ -164,7 +181,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     setScene() {},
     npc(s) { driver.setState(s); zoomTo = s === "listening" || s === "confused" ? 1 : s === "talking" || s === "annoyed" || s === "happy" ? 0.6 : 0; },
     mouth: driver.mouth,
-    prop() {},
+    prop(kind) { driver.attend(props.show(kind) ? props.spot : null); },
     fare: auto.meter.set,
     sound() {},
     look: setLook,

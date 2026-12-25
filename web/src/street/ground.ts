@@ -3,7 +3,8 @@ import * as THREE from "three/webgpu";
 import {
   abs, cameraPosition, color, dot, float, fract, max, min, mix, normalize, positionWorld, pow, reflector, saturate, smoothstep, step, texture, uniform, vec2, vec3, exp, cos, sin,
 } from "three/tsl";
-import { FAR_KERB, KERB, ROAD_MID } from "./layout";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { FAR_KERB, KERB, PAVE, ROAD_MID } from "./layout";
 import { shared, type Materials, type N } from "./materials";
 
 export interface Pool { x: number; z: number; c: number; power: number; size: number }
@@ -102,10 +103,14 @@ export function makeGround(noise: THREE.Texture, mats: Materials, pools: Pool[])
     return m;
   };
 
-  const geo = new THREE.PlaneGeometry(130, 130, 1, 1);
-  geo.rotateX(-Math.PI / 2);
+  // three strips: the road, and a pavement on each side that is one kerb higher
+  const strip = (x0: number, x1: number, y: number) => {
+    const g = new THREE.PlaneGeometry(x1 - x0, 130, 8, 24);
+    g.rotateX(-Math.PI / 2);
+    return g.translate((x0 + x1) / 2, y, -42);
+  };
+  const geo = mergeGeometries([strip(FAR_KERB, KERB, 0), strip(KERB, 60, PAVE), strip(-60, FAR_KERB, PAVE)]);
   const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(geo, build(false));
-  mesh.position.set(-10, 0, -40);
   mesh.receiveShadow = true;
   const target = mirror.target as THREE.Object3D;
   let rich: THREE.Material | null = null;

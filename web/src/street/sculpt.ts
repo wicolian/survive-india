@@ -18,6 +18,11 @@ export function carve(a: number, b: number, k: number): number {
   return -melt(-a, b, k);
 }
 
+/** Where a and b overlap, with a soft edge of width k. */
+export function meet(a: number, b: number, k: number): number {
+  return -melt(-a, -b, k);
+}
+
 export function egg(x: number, y: number, z: number, rx: number, ry: number, rz: number): number {
   const k0 = Math.hypot(x / rx, y / ry, z / rz);
   const k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));

@@ -24,8 +24,8 @@ interface MoodValues {
 export const MOODS: Record<Mood, MoodValues> = {
   dusk: {
     top: 0x14204f, mid: 0x6b4a86, low: 0xf0683a, sun: 0xff9f4f, cloud: 0xff7d5c, sunPower: 1,
-    key: 0xffc48a, keyPower: 2.5, rimPower: 2.6, hemiSky: 0x7f86d8, hemiGround: 0x4a3038, hemiPower: 1.15,
-    lamps: 1, glow: 1, env: 0.75, fog: 0.017, stars: 0.35, exposure: 1.05, wet: 1,
+    key: 0xffc48a, keyPower: 2.5, rimPower: 2.6, hemiSky: 0x7078d0, hemiGround: 0x4a3038, hemiPower: 0.95,
+    lamps: 1, glow: 1, env: 0.75, fog: 0.013, stars: 0.35, exposure: 1.05, wet: 1,
   },
   day: {
     top: 0x3f8fd8, mid: 0x8cc4ee, low: 0xf3e6cc, sun: 0xfff2d0, cloud: 0xffffff, sunPower: 0.4,
@@ -175,7 +175,7 @@ export function makeMaterials(noise: THREE.Texture) {
   const kitLike = (opts: { soft?: boolean; side?: THREE.Side } = {}): THREE.MeshStandardNodeMaterial => {
     const m = new THREE.MeshStandardNodeMaterial({ side: opts.side ?? THREE.FrontSide });
     const dirt: N = texture(noise, positionLocal.xz.add(positionLocal.yy.mul(vec2(0.7, 0.4))).mul(0.55)).g;
-    const base: N = col.mul(mix(float(opts.soft ? 0.94 : 0.8), float(opts.soft ? 1.04 : 1.12), dirt));
+    const base: N = col.mul(mix(float(opts.soft ? 0.94 : 0.86), float(opts.soft ? 1.04 : 1.08), dirt));
     m.colorNode = base;
     m.roughnessNode = saturate(surf.x.add(dirt.sub(0.5).mul(opts.soft ? 0.1 : 0.22)));
     m.metalnessNode = surf.y;

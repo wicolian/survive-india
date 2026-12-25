@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { Kit, dice, type V3 } from "./kit";
 import type { Materials } from "./materials";
-import { ball, block, carve, egg, melt, sculpt } from "./sculpt";
+import { block, carve, egg, meet, melt, sculpt } from "./sculpt";
 import { board, letter, paintSigns, type Sign } from "./signs";
 
 const BLACK = { c: 0x14110f, r: 0.55 };
@@ -38,7 +38,7 @@ function noseShape(x: number, y: number, z: number): number {
   d = melt(d, egg(x, y - 0.64, bend - 0.86, 0.33, 0.33, 0.2), 0.16);
   // the mudguard over the front wheel
   const wheel = Math.hypot(y - WHEEL_R, z - 0.94);
-  d = melt(d, Math.max(wheel - 0.32, Math.abs(x) - 0.125, 0.2 - y), 0.06);
+  d = melt(d, meet(meet(wheel - 0.32, Math.abs(x) - 0.125, 0.05), 0.2 - y, 0.03), 0.09);
   // hollow behind the shield, so there is room for knees and pedals
   d = carve(d, block(x, y - 0.6, bend - 0.5, 0.545, 0.4, 0.2, 0.06), 0.03);
   // room for the wheel
@@ -52,7 +52,7 @@ function tubShape(x: number, y: number, z: number): number {
   // flared arches over the back wheels
   const ax = Math.abs(x) - 0.58;
   const ring = Math.hypot(y - WHEEL_R, z + 0.74);
-  d = melt(d, Math.max(ring - 0.335, Math.abs(ax) - 0.085, 0.2 - y), 0.06);
+  d = melt(d, meet(meet(ring - 0.335, Math.abs(ax) - 0.085, 0.06), 0.2 - y, 0.03), 0.09);
   d = carve(d, Math.max(ring - 0.262, Math.abs(ax) - 0.12), 0.02);
   return d;
 }
@@ -142,7 +142,7 @@ function bodyKit(): THREE.BufferGeometry {
   }
   // headlamp
   k.lathe([[0, -0.03], [0.1, -0.03], [0.118, 0], [0.108, 0.022], [0.096, 0.014]], [0, 0.72, 1.075], CHROME, 28, [Math.PI / 2, 0, 0]);
-  k.lathe([[0.1, 0.004], [0.075, 0.02], [0.04, 0.03], [0, 0.034]], [0, 0.72, 1.075], { c: 0xffedc4, r: 0.12, g: 2.6 }, 24, [Math.PI / 2, 0, 0]);
+  k.lathe([[0.1, 0.004], [0.075, 0.02], [0.04, 0.03], [0, 0.034]], [0, 0.72, 1.075], { c: 0xffedc4, r: 0.12, g: 1.3 }, 24, [Math.PI / 2, 0, 0]);
   for (const s of [-1, 1]) {
     k.ball(0.034, [s * 0.36, 0.86, 0.83], { c: 0xff7a12, r: 0.25, g: 0.9 }, [1, 1, 0.6], 12);
     k.ring(0.034, 0.006, [s * 0.36, 0.86, 0.838], CHROME, undefined, 14);
@@ -360,5 +360,3 @@ function join(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeo
   g.setIndex([...Array.from(a.index!.array), ...Array.from(b.index!.array, (i) => i + na)]);
   return g;
 }
-
-export { ball };

@@ -12,7 +12,7 @@ import {
 import { Kit, dice, type V3 } from "./kit";
 import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
-import { ball, block, carve, egg, limb, melt, sculpt } from "./sculpt";
+import { ball, block, carve, egg, limb, meet, melt, sculpt } from "./sculpt";
 
 const SKIN = 0xa8683f;
 const SKIN_DARK = 0x7d4629;
@@ -90,7 +90,7 @@ function legsShape(x: number, y: number, z: number): number {
   const ax = Math.abs(x);
   let d = limb(ax, y, z, [0.075, 0.0, 0.0], [0.105, 0.005, 0.33], 0.095, 0.074);
   d = melt(d, limb(ax, y, z, [0.105, 0.005, 0.33], [0.1, -0.27, 0.32], 0.074, 0.06), 0.03);
-  d = Math.max(d, -0.262 - y);
+  d = meet(d, -0.262 - y, 0.016);
   return d + 0.003 * Math.sin(y * 70 + z * 60) * (z > 0.2 ? 1 : 0.2);
 }
 
@@ -127,16 +127,16 @@ const hand = (s: "l" | "r", p: V3, f: V3, n: V3): Pose =>
 
 const REST: Pose = {
   yaw: 1.0, lean: 0.03, side: 0, twist: 0, rise: 0, look: 0, awayYaw: 0.75, awayPitch: 0.02, headYaw: 0, headPitch: 0, headRoll: 0, gazeX: 0, gazeY: 0,
-  browL: 0, browR: 0, browTilt: 0, lid: 0.86, squint: 0, smile: 0.25, round: 0, lEar: 0, rGrip: 1, lGrip: 0,
+  browL: 0, browR: 0, browTilt: 0, lid: 0.86, squint: 0, smile: 0.5, round: 0, lEar: 0, rGrip: 1, lGrip: 0,
   ...hand("l", [0.14, 0.095, 0.27], [-0.12, -0.3, 0.95], [0, -1, -0.3]),
   ...hand("r", [-0.14, 0.095, 0.27], [0.12, -0.3, 0.95], [0, -1, -0.3]),
 };
 
 const POSES: Record<NpcState, Pose> = {
-  idle: { look: 0.75 },
+  idle: { look: 0.85 },
   listening: {
     look: 1, lean: 0.27, side: 0.06, twist: -0.18, headYaw: -0.42, headRoll: 0.16, headPitch: 0.02, browL: 0.7, browR: 0.55, browTilt: 0.15, lid: 1, smile: 0.12, lEar: 1,
-    ...hand("l", [0.24, 0.55, 0.05], [-0.15, 1, 0.12], [-0.25, 0.1, 1]),
+    ...hand("l", [0.24, 0.55, 0.05], [-0.22, 1, 0.3], [-0.75, 0.05, 0.75]),
   },
   talking: { look: 1, lean: 0.12, browL: 0.25, browR: 0.25, lid: 0.95, smile: 0.3, ...hand("l", [0.27, 0.29, 0.27], [0.15, 0.55, 0.8], [-0.35, 0.8, -0.35]) },
   happy: {
@@ -219,7 +219,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const top: N = yl.add(h.mul(0.22).mul(s)), low: N = yl.sub(h.mul(pow(s, float(0.6))));
     const e = 0.0014;
     const across: N = smoothstep(1.02, 0.97, abs(q));
-    const inside: N = smoothstep(top.add(e), top.sub(e), p.y).mul(smoothstep(low.sub(e), low.add(e), p.y)).mul(across).mul(frontal);
+    const inside: N = smoothstep(top.add(e), top.sub(e), p.y).mul(smoothstep(low.sub(e), low.add(e), p.y)).mul(across).mul(frontal).mul(smoothstep(0.03, 0.12, uOpen));
     const lipTop: N = top.add(s.mul(0.0075)).add(0.001), lipLow: N = low.sub(pow(s, float(0.7)).mul(0.0125)).sub(0.001);
     const lips: N = smoothstep(lipTop.add(0.002), lipTop.sub(0.001), p.y).mul(smoothstep(lipLow.sub(0.002), lipLow.add(0.001), p.y)).mul(across).mul(frontal);
     c = mix(c, color(0x8a4238), lips.mul(0.85));
@@ -323,7 +323,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   const upperGeo = new Kit()
     .put(sculpt((x, y, z) => {
       let d = limb(x, y, z, [0, 0, 0], [0, -0.13, 0], 0.07, 0.062);
-      return Math.max(d, -0.142 - y) + 0.002 * Math.sin(y * 90 + x * 40);
+      return meet(d, -0.142 - y, 0.016) + 0.002 * Math.sin(y * 90 + x * 40);
     }, [-0.09, -0.16, -0.09], [0.09, 0.09, 0.09], 0.0125), { c: KHAKI, r: 0.86 })
     .put(new THREE.CapsuleGeometry(0.043, UPPER - 0.1, 4, 14), { c: SKIN, r: 0.58 }, [0, -0.145, 0]).build();
   const uppers = new THREE.InstancedMesh(upperGeo, mats.flesh, 2);
@@ -533,7 +533,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     v4.set(now[at.lx]!, now[at.ly]!, now[at.lz]!).applyMatrix4(chestM);
     if (state === "talking") { v4.y += (voice * 0.03 + Math.sin(t * 5.3) * 0.01) * life; v4.z += Math.sin(t * 4.1) * 0.012 * life; }
     const ear = now[at.lEar]!;
-    if (ear > 0.001) { v3.set(0.226, -0.105, -0.004).applyMatrix4(headM); v4.lerp(v3, ear); }
+    if (ear > 0.001) { v3.set(0.222, -0.1, -0.03).applyMatrix4(headM); v4.lerp(v3, ear); }
     const gl = now[at.lGrip]!;
     if (gl > 0.001) { v3.copy(gripL).applyMatrix4(inv); v4.lerp(v3, gl); }
     fingers.set(now[at.lfx]!, now[at.lfy]!, now[at.lfz]!);
