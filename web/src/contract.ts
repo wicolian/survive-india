@@ -6,6 +6,7 @@
 // v1  25 Dec  published by edge. Added: EarWord.audio, Money note (asked is 0 before a price is named), TurnOut.mood,
 //             TurnOut.turnsLeft, Line.slow, `word` on /api/voice, `ui` on /api/scenes, the status codes of ApiError.
 // v2  25 Dec  POST /v1/ear takes a passage: up to 60 words, 600 characters, 30 s, 1 MB. ApiError.detail.
+// v3  25 Dec  EarReport.reading: marks for reading aloud. The header x-sarvam-rupees on every answer that cost money.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -58,7 +59,24 @@ export interface EarReport {
   /** 0 to 100. */
   score: number;
   words: EarWord[];
+  /** The same answers, counted the way a teacher marks a passage read aloud. */
+  reading?: ReadingMarks;
   ms: number;
+}
+
+/** The numbers in the lists are indexes of `words`. */
+export interface ReadingMarks {
+  /** Words read right. A word in doubt counts as right. */
+  correct: number;
+  inDoubt: number[];
+  skipped: number[];
+  changed: number[];
+  /** Said, and not in the text. `at`: how many words of the text come before it. */
+  added: { text: string; at: number; start: number; end: number }[];
+  /** From the start of the first word to the end of the last. */
+  seconds: number;
+  /** The usual measure of reading aloud. 0 when there are no times. */
+  correctPerMinute: number;
 }
 
 export interface Line {

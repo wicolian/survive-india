@@ -4,7 +4,7 @@
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Book, Limits};
-use crate::contract::{Fail, Failure, TurnOut};
+use crate::contract::{Fail, Failure};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
@@ -121,7 +121,9 @@ impl Play {
             storage.put(SESSION, &session).await.map_err(broken)?;
             // A little after its end, so that the last word can still be drilled.
             storage.set_alarm(Duration::from_millis(LIFE_MS + 60_000)).await.map_err(broken)?;
-            self.warm(&out, &f.address);
+            if let Some(link) = &out.npc.audio {
+                self.warm(link, &f.address);
+            }
             return Response::from_json(&out).map_err(broken);
         }
 
@@ -153,9 +155,7 @@ impl Play {
                 let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"))?;
                 Response::from_json(&street.drill(&mut next, word, &clip, now).await?)
             } else {
-                let out = street.turn(&mut next, &clip, line, now).await?;
-                self.warm(&out, &f.address);
-                Response::from_json(&out)
+                Response::from_json(&street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &f.address)).await?)
             };
             Ok((next, answer.map_err(broken)?))
         })
@@ -167,8 +167,8 @@ impl Play {
     }
 
     /// Starts to make the character's sound now, so that it is ready when the app asks for it.
-    fn warm(&self, out: &TurnOut, address: &str) {
-        let Some(key) = out.npc.audio.as_ref().and_then(|a| a.strip_prefix(PATH)).map(String::from) else { return };
+    fn warm(&self, link: &str, address: &str) {
+        let Some(key) = link.strip_prefix(PATH).map(String::from) else { return };
         let (env, address) = (self.env.clone(), address.to_string());
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.

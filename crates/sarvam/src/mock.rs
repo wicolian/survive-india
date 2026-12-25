@@ -1,8 +1,8 @@
 //! A stand-in for Sarvam. It answers in the shapes of the docs and it can hear: [`speech`] writes text into sound, and
 //! the mock's speech-to-text reads it back, also from a piece that was cut out.
 //!
-//! Like the real one, it is forgiving. In a clip of more than one word it writes the word that was meant (see
-//! [`Mock::forgive`]). A word on its own is written as it was said.
+//! Like the real one, it is forgiving. In a clip of a whole line it writes the word that was meant (see
+//! [`Mock::forgive`]). One word, or two words together, are written as they were said.
 
 use crate::wav::Wav;
 use crate::{NetError, Request, Response, Transport};
@@ -158,7 +158,7 @@ impl Mock {
                     return refuse(400, "unknown model");
                 }
                 let mut words = hear(&clip);
-                if words.len() > 1 {
+                if words.len() > 2 {
                     let table = self.forgive.borrow();
                     for w in &mut words {
                         if let Some(fixed) = table.get(&w.0) {

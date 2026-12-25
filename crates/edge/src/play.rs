@@ -66,6 +66,12 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     pub async fn turn(&self, session: &mut Session, clip: &Wav, line: Option<&str>, now_ms: u64) -> Result<TurnOut, Failure> {
+        self.turn_with(session, clip, line, now_ms, |_| ()).await
+    }
+
+    /// `voice` gets the link of the character's answer as soon as its words are known, so its sound can start before the
+    /// rest of the turn is ready.
+    pub async fn turn_with(&self, session: &mut Session, clip: &Wav, line: Option<&str>, now_ms: u64, voice: impl Fn(&str)) -> Result<TurnOut, Failure> {
         let scene = self.scene(session, now_ms)?;
         let line = match line {
             Some(id) => Some(session.say.iter().find(|l| l.id == id).cloned().ok_or_else(|| Failure::with(Fail::Input, "no such line in this turn"))?),
@@ -82,7 +88,12 @@ impl<'a, T: Transport> Street<'a, T> {
         let turn = game.step(scene, &said, report.as_ref());
         let salt = game.turn as usize + session.id.len() + session.started_ms as usize % 7;
         // The character's words and the meanings of the slips do not need each other.
-        let (npc, ear) = join(self.npc_line(scene, &turn, &game, &transcript, &session.ui, salt), async {
+        let answer = async {
+            let npc = self.npc_line(scene, &turn, &game, &transcript, &session.ui, salt).await;
+            voice(&self.link(scene, &npc, false));
+            npc
+        };
+        let (npc, ear) = join(answer, async {
             match &report {
                 Some(r) => Some(self.ear_out(r, &session.ui, ear_ms, Some(scene)).await),
                 None => None,
@@ -203,15 +214,18 @@ impl<'a, T: Transport> Street<'a, T> {
         lines.map(|(h, offer)| self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, offer)).collect()
     }
 
+    fn link(&self, scene: &Scene, line: &Offered, slow: bool) -> String {
+        self.signer.url(&Sound::new(&line.text, code(scene.lang), &scene.npc.voice, slow))
+    }
+
     fn line(&self, scene: &Scene, line: &Offered, slow: bool) -> Line {
-        let link = |slow| self.signer.url(&Sound::new(&line.text, code(scene.lang), &scene.npc.voice, slow));
         Line {
             id: line.id.clone(),
             text: line.text.clone(),
             roman: roman(&line.text, scene.lang),
             meaning: line.meaning.clone(),
-            audio: Some(link(false)),
-            slow: slow.then(|| link(true)),
+            audio: Some(self.link(scene, line, false)),
+            slow: slow.then(|| self.link(scene, line, true)),
         }
     }
 
@@ -285,7 +299,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
             }
         });
-        EarReport { lang, meant: report.meant.clone(), heard: report.heard.clone(), score: report.score, words: words.collect(), ms }
+        EarReport { lang, meant: report.meant.clone(), heard: report.heard.clone(), score: report.score, words: words.collect(), reading: (&report.reading).into(), ms }
     }
 }
 

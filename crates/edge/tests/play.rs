@@ -129,6 +129,18 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
     assert_eq!(fixed, ["haLLi"]);
 }
 
+/// A second voice for the same answer would cost money and time.
+#[tokio::test]
+async fn the_voice_that_starts_early_is_the_voice_of_the_answer() {
+    let p = Player::new(mock());
+    let mut session = p.session.clone();
+    let line = p.last.say[0].clone();
+    let early = std::cell::RefCell::new(Vec::new());
+    let sound = clip(&speech(&line.text).write(), LONGEST_CLIP).unwrap();
+    let out = p.street().turn_with(&mut session, &sound, Some(&line.id), NOW + 1_000, |link| early.borrow_mut().push(link.to_string())).await.unwrap();
+    assert_eq!(early.into_inner(), [out.npc.audio.unwrap()]);
+}
+
 #[tokio::test]
 async fn a_player_who_leaves_twice_loses() {
     let mut p = Player::new(mock());

@@ -47,7 +47,35 @@ pub struct EarReport {
     pub heard: String,
     pub score: u8,
     pub words: Vec<EarWord>,
+    pub reading: ReadingMarks,
     pub ms: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadingMarks {
+    pub correct: u32,
+    pub in_doubt: Vec<u32>,
+    pub skipped: Vec<u32>,
+    pub changed: Vec<u32>,
+    pub added: Vec<strict_ear::AddedWord>,
+    pub seconds: f32,
+    pub correct_per_minute: u32,
+}
+
+impl From<&strict_ear::Reading> for ReadingMarks {
+    fn from(r: &strict_ear::Reading) -> ReadingMarks {
+        let r = r.clone();
+        ReadingMarks {
+            correct: r.correct,
+            in_doubt: r.in_doubt,
+            skipped: r.skipped,
+            changed: r.changed,
+            added: r.added,
+            seconds: r.seconds,
+            correct_per_minute: r.correct_per_minute,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]

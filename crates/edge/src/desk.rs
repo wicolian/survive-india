@@ -67,9 +67,10 @@ pub fn clip(bytes: &[u8], longest: f32) -> Result<Wav, Failure> {
     Ok(wav)
 }
 
-/// The most that listening to a clip can cost: the whole line, each word twice with its padding, and the small chats.
+/// The most that listening to a clip can cost: the whole line, each word twice with a neighbour and twice alone,
+/// the padding of these cuts, and the small chats.
 pub fn worst_case(seconds: f32, words: usize) -> u64 {
-    let listens = Cost::listen(seconds).micros * 3 + Cost::listen(1.0).micros * 2 * words as u64;
+    let listens = Cost::listen(seconds).micros * 5 + Cost::listen(1.0).micros * 3 * words as u64;
     listens + Cost::chat(3_000, 500).micros
 }
 

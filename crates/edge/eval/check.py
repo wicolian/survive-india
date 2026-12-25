@@ -60,6 +60,9 @@ def main():
     marks = [w["verdict"] for w in r.get("words", [])]
     check("the ear, a passage", s == 200 and len(marks) == len(PASSAGE.split()) and marks.count("ok") > len(marks) * 0.7,
           f"{len(marks)} words, {marks.count('ok')} ok, {marks.count('slip')} slips, {marks.count('unsure')} not sure, {marks.count('missing')} missing, {ms} ms")
+    reading = r.get("reading", {})
+    check("the marks for reading aloud", reading.get("seconds", 0) > 0 and reading["correct"] + len(reading["skipped"]) + len(reading["changed"]) == len(marks),
+          reading)
 
     silent, long = wav(bytes(32000)), wav(b"\x10\x20" * 16000 * 13)
     refused("61 words", 400, "input", ear("ಮನೆ " * 61, silent))
