@@ -266,9 +266,58 @@
   "mr-IN": {
    "name": "Marathi",
    "state": "gentle",
-   "measured": false,
-   "why": "No test on real people yet",
-   "clean": null,
+   "measured": true,
+   "why": "244 right words, the rule asks for 500; 4.5% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "common-voice-17",
+      "name": "Mozilla Common Voice 17.0",
+      "licence": "CC0 1.0",
+      "link": "https://commonvoice.mozilla.org/",
+      "lines": 37
+     },
+     {
+      "id": "openslr-64",
+      "name": "Google crowdsourced Marathi, OpenSLR 64",
+      "licence": "CC BY-SA 4.0",
+      "link": "https://www.openslr.org/64/",
+      "lines": 3
+     }
+    ],
+    "people": 35,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 244,
+    "blamedAtOnce": {
+     "count": 11,
+     "rate": 0.04508,
+     "ci95": [
+      0.01293,
+      0.08642
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.0155
+     ]
+    },
+    "notSure": {
+     "count": 15,
+     "rate": 0.06148
+    },
+    "linesBlamedAtOnce": {
+     "count": 7,
+     "rate": 0.175,
+     "ci95": [
+      0.07143,
+      0.3
+     ]
+    }
+   },
    "slips": null
   },
   "gu-IN": {

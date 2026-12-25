@@ -14,9 +14,9 @@ forgiven. The strict ear works with these rules only, and it listens closer to e
 
 | Clips | Listener | Slips caught, by letters | Slips fixed by the listener | False alarms, by letters | Slips caught, by the sound rules | False alarms, by the sound rules |
 |---|---|---|---|---|---|---|
-| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 17.0% (440 of 2587) | 32% (9 of 28) | 4.8% (124 of 2587) |
-| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 17.2% (445 of 2587) | 39% (11 of 28) | 6.0% (155 of 2587) |
-| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 43% (12 of 28) | 2.2% (56 of 2587) |
+| Real people. Slips are spliced clips, not learners | Saaras, whole line | 54% (15 of 28) | 43% (12 of 28) | 16.9% (555 of 3283) | 32% (9 of 28) | 4.8% (159 of 3283) |
+| Real people. Slips are spliced clips, not learners | ElevenLabs Scribe, whole line | 57% (16 of 28) | 39% (11 of 28) | 17.0% (559 of 3283) | 39% (11 of 28) | 5.7% (188 of 3283) |
+| Real people. Slips are spliced clips, not learners | Strict ear | does not use letters | 57% (16 of 28) | does not use letters | 43% (12 of 28) | 2.3% (76 of 3283) |
 | Kannada, day 1. Bulbul voices, not learners | Saaras, whole line | 29% (7 of 24) | 71% (17 of 24) | 16.7% (16 of 96) | 29% (7 of 24) | 0.0% (0 of 96) |
 | Kannada, day 1. Bulbul voices, not learners | ElevenLabs Scribe, whole line | 33% (8 of 24) | 67% (16 of 24) | 20.8% (20 of 96) | 33% (8 of 24) | 3.1% (3 of 96) |
 | Kannada, day 1. Bulbul voices, not learners | Strict ear | does not use letters | 38% (9 of 24) | does not use letters | 58% (14 of 24) | 0.0% (0 of 96) |
@@ -48,6 +48,15 @@ It also drops slips that no listener could hear, so the numbers are higher.
 | Telugu | Saaras, whole line | not tested | not tested | 24.1% (47 of 195) | not tested | 3.1% (6 of 195) |
 | Telugu | ElevenLabs Scribe, whole line | not tested | not tested | 13.8% (27 of 195) | not tested | 3.6% (7 of 195) |
 | Telugu | Strict ear | does not use letters | not tested | does not use letters | not tested | 2.1% (4 of 195) |
+| Malayalam | Saaras, whole line | not tested | not tested | 23.7% (53 of 224) | not tested | 4.9% (11 of 224) |
+| Malayalam | ElevenLabs Scribe, whole line | not tested | not tested | 24.1% (54 of 224) | not tested | 5.4% (12 of 224) |
+| Malayalam | Strict ear | does not use letters | not tested | does not use letters | not tested | 2.7% (6 of 224) |
+| Marathi | Saaras, whole line | not tested | not tested | 14.3% (35 of 244) | not tested | 6.1% (15 of 244) |
+| Marathi | ElevenLabs Scribe, whole line | not tested | not tested | 14.8% (36 of 244) | not tested | 6.1% (15 of 244) |
+| Marathi | Strict ear | does not use letters | not tested | does not use letters | not tested | 4.5% (11 of 244) |
+| Bengali | Saaras, whole line | not tested | not tested | 11.8% (27 of 228) | not tested | 3.9% (9 of 228) |
+| Bengali | ElevenLabs Scribe, whole line | not tested | not tested | 10.5% (24 of 228) | not tested | 2.6% (6 of 228) |
+| Bengali | Strict ear | does not use letters | not tested | does not use letters | not tested | 1.3% (3 of 228) |
 | Hindi | Saaras, whole line | not tested | not tested | 6.4% (14 of 220) | not tested | 3.2% (7 of 220) |
 | Hindi | ElevenLabs Scribe, whole line | not tested | not tested | 7.3% (16 of 220) | not tested | 1.8% (4 of 220) |
 | Hindi | Strict ear | does not use letters | not tested | does not use letters | not tested | 3.2% (7 of 220) |

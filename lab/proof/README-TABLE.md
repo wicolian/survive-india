@@ -19,7 +19,7 @@ The planted slips are computer voices and spliced clips, not learners. The 24 co
 | Tamil | **gentle** | [IISc-MILE Tamil, OpenSLR 127, training part](https://www.openslr.org/127/), CC BY 2.0 | 150 | 972 | **27** (2.8%, 1.7% to 4.0%) | **0** (0.0%, 0.0% to 0.4%) | not measured yet |  |  |  |
 | Telugu | **gentle** | [Google crowdsourced Telugu, OpenSLR 66](https://www.openslr.org/66/), CC BY-SA 4.0 | 40 | 195 | **4** (2.1%, 0.5% to 4.2%) | **0** (0.0%, 0.0% to 1.9%) | 20 | **12** (60%) | 0 (0%) | 3 (15%) |
 | Malayalam | **gentle** | [Google crowdsourced Malayalam, OpenSLR 63](https://www.openslr.org/63/), CC BY-SA 4.0 | 38 | 224 | **6** (2.7%, 0.5% to 5.3%) | **0** (0.0%, 0.0% to 1.7%) | 21 | **12** (57%) | 0 (0%) | 7 (33%) |
-| Marathi | **gentle** | not measured yet |  |  |  |  | not measured yet |  |  |  |
+| Marathi | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0, [Google crowdsourced Marathi, OpenSLR 64](https://www.openslr.org/64/), CC BY-SA 4.0 | 35 | 244 | **11** (4.5%, 1.3% to 8.6%) | **0** (0.0%, 0.0% to 1.6%) | not measured yet |  |  |  |
 | Gujarati | **gentle** | not measured yet |  |  |  |  | not measured yet |  |  |  |
 | Bengali | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0 | 40 | 228 | **2** (0.9%, 0.0% to 2.2%) | **1** (0.4%, 0.0% to 1.3%) | 20 | **10** (50%) | 0 (0%) | 7 (35%) |
 | Hindi | **gentle** | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/), CC0 1.0 | 30 | 220 | **5** (2.3%, 0.5% to 4.5%) | **2** (0.9%, 0.0% to 2.4%) | 22 | **6** (27%) | 2 (9%) | 15 (68%) |
