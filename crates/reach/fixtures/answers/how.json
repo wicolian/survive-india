@@ -1,0 +1,162 @@
+[
+  {
+    "body": {
+      "corrections": [],
+      "degraded": null,
+      "language_code": "en-IN",
+      "model": "dictate-v1-2026-11-11",
+      "request_id": "20261225_4e0c5b3f-b184-48dc-b40b-745dee88b1ac",
+      "text": "ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ಅಲ್ಲ, ದಯವಿಟ್ಟು ದೇವಸ್ಥಾನದ ಹತ್ತಿರ ನಿಲ್ಲಿಸಿ.",
+      "transcript": "um, tell the driver to stop near the uh near the temple, not the bus stand.",
+      "usage": {
+        "audio_duration_s": 6.32,
+        "words": 16
+      }
+    },
+    "path": "v2/dictate"
+  },
+  {
+    "body": {
+      "request_id": "20261225_ca9ba00c-d75a-4e23-aff5-5f718b55407f",
+      "source_language_code": "kn-IN",
+      "translated_text": "Please stop the bus near the temple, not near the station."
+    },
+    "path": "translate"
+  },
+  {
+    "body": {
+      "answers": {
+        "same": {
+          "noul": 0.9060053825378418,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "corrections": [],
+      "degraded": null,
+      "language_code": "en-IN",
+      "model": "dictate-v1-2026-11-11",
+      "request_id": "20261225_08afaeb0-3aeb-44b3-ae8f-7155a2cc90db",
+      "text": "ನಾನು ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಮಾತ್ರ ಕೊಡಬಲ್ಲೆ.",
+      "transcript": "How do I say, uh, I can only pay 120 rupees, not more.",
+      "usage": {
+        "audio_duration_s": 5.44,
+        "words": 13
+      }
+    },
+    "path": "v2/dictate"
+  },
+  {
+    "body": {
+      "request_id": "20261225_2f807f7e-2565-4017-97d4-1e54ab8c5ba9",
+      "source_language_code": "kn-IN",
+      "translated_text": "I can only give one hundred and twenty rupees."
+    },
+    "path": "translate"
+  },
+  {
+    "body": {
+      "answers": {
+        "same": {
+          "noul": 0.6494675278663635,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 75,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "corrections": [],
+      "degraded": null,
+      "language_code": "en-IN",
+      "model": "dictate-v1-2026-11-11",
+      "request_id": "20261225_594d7859-cfc9-451a-9439-1ac1187e15f7",
+      "text": "ಬ್ರದರ್, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಎಷ್ಟು ಆಗುತ್ತೆ?",
+      "transcript": "Brother, how much to go to Majestic?",
+      "usage": {
+        "audio_duration_s": 3.12,
+        "words": 7
+      }
+    },
+    "path": "v2/dictate"
+  },
+  {
+    "body": {
+      "request_id": "20261225_fdb043eb-9c66-4f52-ba7f-606fd9f5ce7a",
+      "source_language_code": "kn-IN",
+      "translated_text": "Brother, how much is it for Majestic?"
+    },
+    "path": "translate"
+  },
+  {
+    "body": {
+      "answers": {
+        "same": {
+          "noul": 0.42770296335220337,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 67,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "corrections": [],
+      "degraded": null,
+      "language_code": "hi-IN",
+      "model": "dictate-v1-2026-11-11",
+      "request_id": "20261225_8d059f2d-9d45-440d-8931-317846bbd577",
+      "text": "ಅಣ್ಣಾ, ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗಬೇಕು, ಎಷ್ಟು ಆಗುತ್ತೆ?",
+      "transcript": "भैया, मैजेस्टिक जाना है, कितना लोगे?",
+      "usage": {
+        "audio_duration_s": 2.24,
+        "words": 6
+      }
+    },
+    "path": "v2/dictate"
+  },
+  {
+    "body": {
+      "request_id": "20261225_56282e3b-ced2-4dec-a970-ba6c25cb12e0",
+      "source_language_code": "kn-IN",
+      "translated_text": "Brother, I want to go to Majestic, how much will it cost?"
+    },
+    "path": "translate"
+  },
+  {
+    "body": {
+      "answers": {
+        "same": {
+          "noul": 0.8392693400382996,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  }
+]

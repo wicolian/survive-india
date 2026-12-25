@@ -29,6 +29,8 @@ pub enum Error {
     NoWords { seen: Option<Lang> },
     /// The reader mixed the scripts of this photo. Another photo, or the same one again, often works.
     Unclear,
+    /// Nobody spoke in this clip.
+    Silent,
     Sarvam(sarvam::Error),
 }
 
@@ -46,6 +48,7 @@ impl Error {
             Error::NoWords { seen: None } => "no_words",
             Error::NoWords { seen: Some(_) } => "other_language",
             Error::Unclear => "two_columns",
+            Error::Silent => "silent",
             Error::Sarvam(_) => "try_again",
         }
     }
@@ -58,7 +61,8 @@ impl Error {
             Error::NoWords { seen: None } => format!("Go closer, so that the {l} words fill the photo."),
             Error::NoWords { seen: Some(s) } => format!("This sign is in {}, not {l}. Read it in {0}?", crate::name(*s)),
             Error::Unclear => format!("Hold the phone closer to the {l} column."),
-            Error::Sarvam(_) => "The reader is busy. Try the same photo again.".into(),
+            Error::Silent => "We heard no words. Hold the button and say it again.".into(),
+            Error::Sarvam(_) => "Sarvam is busy. Try the same thing again.".into(),
         }
     }
 }
@@ -70,6 +74,7 @@ impl fmt::Display for Error {
             Error::NoWords { seen: None } => f.write_str("no words found on this photo"),
             Error::NoWords { seen: Some(l) } => write!(f, "the words on this photo are in another script: {}", crate::name(*l)),
             Error::Unclear => f.write_str("we could not read this photo well enough, try a closer one"),
+            Error::Silent => f.write_str("no words in this clip"),
             Error::Sarvam(e) => e.fmt(f),
         }
     }

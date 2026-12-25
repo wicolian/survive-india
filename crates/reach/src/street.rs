@@ -338,7 +338,7 @@ impl<T: Transport + Get> Reach<T> {
     }
 
     /// Mayura writes everyday words and keeps the lines apart. (`sarvam-translate` adds a title and bullets to a menu.)
-    async fn mayura(&self, text: &str, from: Lang, to: Lang, limit: Limit) -> Result<(String, Cost), Error> {
+    pub(crate) async fn mayura(&self, text: &str, from: Lang, to: Lang, limit: Limit) -> Result<(String, Cost), Error> {
         let body = json!({
             "input": text, "source_language_code": code(from), "target_language_code": code(to),
             "model": "mayura:v1", "mode": "modern-colloquial",
@@ -492,7 +492,7 @@ fn belongs(meaning: &str, line: &str) -> bool {
     numbers(meaning) == numbers(line) && has_words(meaning) == has_words(line)
 }
 
-fn numbers(line: &str) -> Vec<String> {
+pub(crate) fn numbers(line: &str) -> Vec<String> {
     let mut all: Vec<String> =
         line.split(|c: char| !c.is_ascii_digit()).map(|n| n.trim_start_matches('0').to_string()).filter(|n| !n.is_empty()).collect();
     all.sort();

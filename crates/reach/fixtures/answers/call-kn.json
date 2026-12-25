@@ -1,0 +1,644 @@
+[
+  {
+    "body": {
+      "language_code": "kn-IN",
+      "language_probability": 1,
+      "request_id": "20261225_81fc7430-782e-48aa-b54d-d77cccddeec5",
+      "transcript": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?"
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "other",
+          "confidence": 0.9214125424623488,
+          "probabilities": {
+            "lower": 0.008447898551821709,
+            "offer": 0.009184636175632477,
+            "other": 0.9371300339698792,
+            "price": 0.0403716042637825,
+            "yes": 0.004865824710577726
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 186,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ಹೌದು, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆ. ಒಂದು ಬೆಡ್‌ರೂಮ್, ಹಾಲ್ ಮತ್ತೆ ಅಡುಗೆ ಮನೆ ಇದೆ.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798213947,
+      "id": "20261225_5f45e289-24f2-4ed2-806c-216ac603443c",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 24,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 339,
+        "prompt_tokens_details": {
+          "cached_tokens": 224
+        },
+        "total_tokens": 363
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "Yes, the house is for rent. It has one bedroom, a hall, and a kitchen.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214118,
+      "id": "20261225_12a7158d-d04d-4448-8157-c09f1cc67cad",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 21,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 68,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "total_tokens": 89
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "language_code": "kn-IN",
+      "language_probability": 1,
+      "request_id": "20261225_d12b50f8-35ff-4ff2-b317-3cd919396ed7",
+      "transcript": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?"
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "price",
+          "confidence": 0.957488179206848,
+          "probabilities": {
+            "lower": 0.007513096556067467,
+            "offer": 0.008029687218368053,
+            "other": 0.011362443678081036,
+            "price": 0.9659905433654784,
+            "yes": 0.007104254327714443
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 191,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ತಿಂಗಳ ಬಾಡಿಗೆ {rent} ಮತ್ತೆ ಅಡ್ವಾನ್ಸ್ {deposit} ಆಗುತ್ತೆ. ನೀವು ಕನ್ನಡ ಮಾತಾಡೋದು ಕೇಳಿ ಖುಷಿ ಆಯ್ತು.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798213949,
+      "id": "20261225_246197cd-9f77-4771-9dbc-8fe1d5bf3fcd",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 33,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 365,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 398
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "The monthly rent is ₹20000 and the advance is ₹100000. I'm glad to hear you speak Kannada.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214118,
+      "id": "20261225_be4ded6a-fd75-43ea-a8de-c9398e4e21b9",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 33,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 84,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 117
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "language_code": "hi-IN",
+      "language_probability": 1,
+      "request_id": "20261225_b705a5d0-3940-4ffb-b43e-bc6d67e01c59",
+      "transcript": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।"
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "lower",
+          "confidence": 0.8978777229785919,
+          "probabilities": {
+            "lower": 0.9183021783828736,
+            "offer": 0.046320658177137375,
+            "other": 0.015613204799592497,
+            "price": 0.01179968100041151,
+            "yes": 0.007964291609823704
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 203,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ನೀವು ಕನ್ನಡದ ಬದಲು ಹಿಂದಿ ಮಾತಾಡಿದ್ರಿ ನೋಡಿ! ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ, ಆಗಲೇ ದುಡ್ಡಿನ ಬಗ್ಗೆ ಮಾತಾಡ್ತೀನಿ.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798213951,
+      "id": "20261225_2bb7c636-196f-4664-bdf1-f584aec5cbe0",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 32,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 452,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 484
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "You spoke in Hindi instead of Kannada, you see! Speak in Kannada, only then will I talk about the money.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214119,
+      "id": "20261225_807ba4c8-9525-4270-8dfe-8cbb91194b58",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 25,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 76,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 101
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "language_code": "kn-IN",
+      "language_probability": 1,
+      "request_id": "20261225_7818953a-42dd-49b3-9af0-c87a14d11ce1",
+      "transcript": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, 50,000 ಕೊಡ್ತೀನಿ."
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "offer",
+          "confidence": 0.9199800193309784,
+          "probabilities": {
+            "lower": 0.008877069689333439,
+            "offer": 0.9359840154647828,
+            "other": 0.013858284801244736,
+            "price": 0.020624380558729172,
+            "yes": 0.020656190812587735
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 208,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ಸರಿ, ಅಡ್ವಾನ್ಸ್ {deposit} ಆದ್ರೆ ಸಾಕು, ಮನೆ ಖಾಲಿಯಾಗಿದೆ.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214063,
+      "id": "20261225_e25c8c90-b3a0-492d-a0f1-ce261489e47c",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 20,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 488,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "total_tokens": 508
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "Okay, an advance of ₹80000 is enough, the house is empty.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214119,
+      "id": "20261225_5da9761f-0f3b-4a01-92af-3ad10561d216",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 20,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 67,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 87
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "language_code": "kn-IN",
+      "language_probability": 1,
+      "request_id": "20261225_54a1ebf5-b2db-47b7-805f-45542c3b286e",
+      "transcript": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?"
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "other",
+          "confidence": 0.9560267478227616,
+          "probabilities": {
+            "lower": 0.0068535651080310345,
+            "offer": 0.008588102646172047,
+            "other": 0.9648213982582092,
+            "price": 0.011029193177819252,
+            "yes": 0.008707718923687935
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 183,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ದಿನಾ ನೀರು ಬರುತ್ತೆ, ಮೆಟ್ರೋ ಸ್ಟೇಷನ್ ಹತ್ತು ನಿಮಿಷದ ನಡಿಗೆಯಲ್ಲಿದೆ.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214065,
+      "id": "20261225_505fad8b-1b47-464e-9c42-fe33d3cf1eda",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 19,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 483,
+        "prompt_tokens_details": {
+          "cached_tokens": 416
+        },
+        "total_tokens": 502
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "Water comes every day, and the metro station is a 10-minute walk away.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214119,
+      "id": "20261225_383072bb-1057-4b1d-b185-e20d1b5ea2b6",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 20,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 63,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 83
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "language_code": "kn-IN",
+      "language_probability": 1,
+      "request_id": "20261225_f47f09b4-acdd-4cd2-8cae-5acafb3229ba",
+      "transcript": "ಸರಿ ಮೇಡಂ, 60,000 ಕೊಡ್ತೀನಿ."
+    },
+    "path": "speech-to-text"
+  },
+  {
+    "body": {
+      "answers": {
+        "want": {
+          "choice": "offer",
+          "confidence": 0.9445951730012894,
+          "probabilities": {
+            "lower": 0.00796361081302166,
+            "offer": 0.9556761384010316,
+            "other": 0.010252976790070534,
+            "price": 0.009990586899220943,
+            "yes": 0.016116665676236153
+          },
+          "type": "choice"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 194,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "ಸರಿ, ಅಡ್ವಾನ್ಸ್ ಎಂಬತ್ತು ಸಾವಿರ ಆದ್ರೆ ಸಾಕು. ನಾಳೆ ಬಂದು ಮನೆ ನೋಡಿ.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214066,
+      "id": "20261225_9ecf15e9-e205-4f5e-aad3-c3256f7f99ea",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 22,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 483,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "total_tokens": 505
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "content": "Okay, the advance is ₹60000. Come and see the house tomorrow.",
+            "refusal": null,
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1798214119,
+      "id": "20261225_ea7a5ced-f2a3-43a8-b107-270d9ec67933",
+      "model": "sarvam-105b-conversations",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 20,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens": 65,
+        "prompt_tokens_details": {
+          "cached_tokens": 32
+        },
+        "total_tokens": 85
+      }
+    },
+    "path": "v2/chat/completions"
+  },
+  {
+    "body": {
+      "answers": {
+        "fits0": {
+          "noul": 0.9766550064086914,
+          "type": "noul"
+        },
+        "fits1": {
+          "noul": 0.9730984568595886,
+          "type": "noul"
+        },
+        "fits2": {
+          "noul": 0.8117949366569519,
+          "type": "noul"
+        },
+        "fits3": {
+          "noul": 0.9557809233665466,
+          "type": "noul"
+        },
+        "fits4": {
+          "noul": 0.9798417091369628,
+          "type": "noul"
+        },
+        "fits5": {
+          "noul": 0.944601595401764,
+          "type": "noul"
+        },
+        "rude0": {
+          "noul": 0.026619361713528633,
+          "type": "noul"
+        },
+        "rude1": {
+          "noul": 0.027405349537730217,
+          "type": "noul"
+        },
+        "rude2": {
+          "noul": 0.060760606080293655,
+          "type": "noul"
+        },
+        "rude3": {
+          "noul": 0.033086951822042465,
+          "type": "noul"
+        },
+        "rude4": {
+          "noul": 0.02260306291282177,
+          "type": "noul"
+        },
+        "rude5": {
+          "noul": 0.026377486065030094,
+          "type": "noul"
+        }
+      },
+      "model": "sarvam-prism",
+      "usage": {
+        "input_tokens": 863,
+        "output_tokens": 0
+      }
+    },
+    "path": "v2/systemone"
+  }
+]

@@ -8,13 +8,21 @@
 
 mod call;
 mod glance;
+mod habit;
 #[cfg(feature = "native")]
 pub mod native;
+mod phone;
+mod review;
 mod street;
+mod wish;
 
 pub use call::{Error, Get, Reach};
 pub use glance::{written, Look};
+pub use habit::{notice, Spoken};
+pub use phone::{Agent, Answer, Call, Heard, Money, Move, Voice};
+pub use review::{Judged, Review, Said, Tip};
 pub use street::{Item, Lesson, Part, Place, Say};
+pub use wish::Phrase;
 
 use strict_ear::Lang;
 
@@ -33,6 +41,11 @@ pub fn code(lang: Lang) -> &'static str {
         Lang::Od => "od-IN",
         Lang::En => "en-IN",
     }
+}
+
+/// Sarvam hears more languages than the street speaks.
+fn lang_of(code: &str) -> Option<Lang> {
+    serde_json::from_value(code.into()).ok()
 }
 
 /// The name in English, for a prompt.
