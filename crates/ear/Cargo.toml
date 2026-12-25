@@ -1,0 +1,10 @@
+[package]
+name = "strict-ear"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "What was really said: word-by-word listening for Indian languages, on top of any speech-to-text."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

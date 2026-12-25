@@ -1,0 +1,150 @@
+//! The public shape of the crate. Callers (the edge worker, the lab) code to this.
+//! Add fields freely. Do not remove or rename one without telling the lead.
+
+use serde::{Deserialize, Serialize};
+
+/// The languages the ear knows. The names are Sarvam language codes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Lang {
+    #[serde(rename = "kn-IN")] Kn,
+    #[serde(rename = "hi-IN")] Hi,
+    #[serde(rename = "ta-IN")] Ta,
+    #[serde(rename = "te-IN")] Te,
+    #[serde(rename = "ml-IN")] Ml,
+    #[serde(rename = "mr-IN")] Mr,
+    #[serde(rename = "bn-IN")] Bn,
+    #[serde(rename = "gu-IN")] Gu,
+    #[serde(rename = "pa-IN")] Pa,
+    #[serde(rename = "od-IN")] Od,
+    #[serde(rename = "en-IN")] En,
+}
+
+/// How speech-to-text is asked to write what it hears.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode { Transcribe, Verbatim, Translit, Codemix }
+
+/// The kind of slip between the word that was meant and the word that was heard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SlipKind {
+    /// ಳ said as ಲ, ಣ as ನ, ಟ as ತ, ಡ as ದ: the tongue did not curl back.
+    Retroflex,
+    /// A long vowel said short, or a short one said long.
+    Length,
+    /// A doubled consonant said single, or a single one doubled.
+    Double,
+    /// ಖ said as ಕ, ಭ as ಬ: the puff of air is missing or added.
+    Aspiration,
+    /// ಕ said as ಗ, ತ as ದ.
+    Voicing,
+    /// A different vowel.
+    Vowel,
+    /// A different nasal, or a missing one.
+    Nasal,
+    /// ಶ, ಷ and ಸ mixed up.
+    Sibilant,
+    Other,
+}
+
+/// A near word that an outsider can say in place of the meant word.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Rival {
+    pub text: String,
+    pub kind: SlipKind,
+    /// Indexes of the syllables (aksharas) of the meant word that differ.
+    pub at: Vec<u32>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PlanWord {
+    pub meant: String,
+    pub rivals: Vec<Rival>,
+}
+
+/// Made once for a line, before any audio.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Plan {
+    pub lang: Lang,
+    pub meant: String,
+    pub words: Vec<PlanWord>,
+}
+
+/// One listen the caller must run against speech-to-text.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Probe {
+    pub id: u32,
+    /// The part of the audio to send, in seconds. `None` is the whole clip.
+    pub span: Option<(f32, f32)>,
+    pub mode: Mode,
+    /// Words to give speech-to-text as key terms. Empty means none.
+    pub keyterms: Vec<String>,
+    /// Ask for word times in the answer.
+    pub times: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HeardWord {
+    pub text: String,
+    pub start: f32,
+    pub end: f32,
+}
+
+/// What speech-to-text gave back for one probe.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ProbeResult {
+    pub id: u32,
+    pub text: String,
+    /// Empty when the probe did not ask for times.
+    pub words: Vec<HeardWord>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Verdict {
+    /// Heard as meant.
+    Ok,
+    /// Heard as something else, and the listens agree.
+    Slip,
+    /// The listens do not agree. Do not blame the speaker.
+    Unsure,
+    /// Not heard at all.
+    Missing,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Slip {
+    pub kind: SlipKind,
+    pub at: Vec<u32>,
+    /// True when the heard form is one of the plan's rivals, a known near word.
+    pub rival: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct AksharaReport {
+    pub text: String,
+    pub ok: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WordReport {
+    pub meant: String,
+    pub heard: String,
+    pub verdict: Verdict,
+    /// Seconds in the clip. Both 0 when the word was not found.
+    pub start: f32,
+    pub end: f32,
+    pub slip: Option<Slip>,
+    pub aksharas: Vec<AksharaReport>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Report {
+    pub lang: Lang,
+    pub meant: String,
+    /// The whole line as speech-to-text wrote it.
+    pub heard: String,
+    /// 0 to 100. The share of the line that was heard as meant.
+    pub score: u8,
+    pub words: Vec<WordReport>,
+}
