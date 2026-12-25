@@ -100,8 +100,23 @@ def call(url, fields=None, files=None, body=None, key=None, ride=None, sarvam=No
     with LOCK:
         LAST.rupees = float(r.headers.get("x-sarvam-rupees") or 0)
         call.rupees += LAST.rupees
+    LAST.limit = money_limit(r.status, first + rest)
     LAST.steps = dict(s.split(";dur=") for s in (r.headers.get("server-timing") or "").split(", ") if ";dur=" in s)
     return r.status, first + rest, (t1 - start) * 1000, (time.monotonic() - start) * 1000
+
+
+def money_limit(status, body):
+    """When a money limit refused the request: whose limit it was, and when it opens. Else None."""
+    if status != 429:
+        return None
+    try:
+        no = json.loads(body)
+    except ValueError:
+        return None
+    if no.get("error") != "budget":
+        return None
+    whose = {"you": "of this address", "street": "of the day, for everybody"}.get(no.get("full"), "")
+    return f"refused by the money limit {whose}".rstrip() + f", opens in {(no.get('retryAfter') or 0) // 60} min"
 
 
 call.rupees = 0.0

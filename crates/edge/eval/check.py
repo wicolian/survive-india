@@ -3,21 +3,26 @@
     python3 crates/edge/eval/check.py --edge https://survive-india-next.example.workers.dev
     python3 crates/edge/eval/check.py --voices http://127.0.0.1:8821      # local, with the mock
 
-Against the real Sarvam one pass costs about 1 rupee. With --full it does another check, and it disturbs everybody who
+Each line is ok, FAIL or LIMIT. LIMIT: a money limit refused the request, so nothing is known about that route.
+Against the real Sarvam one pass costs about 2 rupees. With --full it does another check, and it disturbs everybody who
 uses the same Sarvam key for a minute.
 """
 import argparse, collections, concurrent.futures, io, os, sys, threading, time, urllib.request, wave
-from play import NAME, Voices, call, patient, read, whole
+from play import LAST, NAME, Voices, call, patient, read, whole
 
 LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
 SLIP = LINE.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")
 PASSAGE = " ".join([LINE, "ಮನೆ ಹತ್ತಿರ ಒಂದು ದೊಡ್ಡ ಮರ ಇದೆ", "ಬೆಳಗ್ಗೆ ಅಮ್ಮ ಕಾಫಿ ಮಾಡ್ತಾರೆ", "ನಾನು ಬಸ್ ಹತ್ತಿ ಕೆಲಸಕ್ಕೆ ಹೋಗ್ತೀನಿ",
                     "ಸಂಜೆ ಮಳೆ ಬಂದ್ರೆ ಆಟೋ ಸಿಗಲ್ಲ", "ಆಮೇಲೆ ಮನೆಗೆ ಬಂದು ಊಟ ಮಾಡ್ತೀನಿ"])
-bad = 0
+bad = limited = 0
 
 
 def check(name, ok, seen=""):
-    global bad
+    """A money limit says nothing about the route, so it is a result of its own."""
+    global bad, limited
+    if not ok and getattr(LAST, "limit", None):
+        limited += 1
+        return print(f"LIMIT {name}   not checked: {LAST.limit}")
     bad += not ok
     print(("ok   " if ok else "FAIL ") + name + (f"   {seen}" if seen != "" else ""))
 
@@ -218,9 +223,23 @@ def main():
     s, body, _, _ = call(a.edge + "/v1/account")
     check("the account route answers", s == 200 and read(s, body)["who"] == "nobody", body[:120])
     print(f"{call.rupees:.2f} rupees at Sarvam, without the voice of the player")
-    print("all good" if not bad else f"{bad} failed")
-    return bad
+    return ended()
+
+
+def ended():
+    left = f"{limited} not checked, because of the money limit" if limited else ""
+    print(", ".join(filter(None, [f"{bad} failed" if bad else "", left])) or "all good")
+    return bad + limited
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    except Exception:
+        # Without a ride the checks after it have nothing to look at.
+        if not getattr(LAST, "limit", None):
+            raise
+        limited += 1
+        print(f"LIMIT the rest   not checked: {LAST.limit}")
+        code = ended()
+    sys.exit(code)
