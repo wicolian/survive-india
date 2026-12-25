@@ -15,6 +15,10 @@ const TIME: u64 = 50_000;
 const LARGEST: usize = 4_000_000;
 const MOST_LINES: usize = 40;
 const LONGEST_LINE: usize = 160;
+/// A page full of text would cost 25 rupees to translate. A full menu has about 400 letters.
+const MOST_TEXT: usize = 700;
+/// The highest price of one photo, in micros: both readers, each line translated twice, and the lines to say.
+pub const WORST_PHOTO: u64 = 5_000_000;
 
 /// What the photo shows. Prism picks one of these, and that decides what is useful to say there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -472,7 +476,13 @@ fn keep(all: &[(String, bool)], lang: Lang) -> Vec<(String, bool)> {
             out.push((line, *sure));
         }
     }
-    out.truncate(MOST_LINES);
+    let mut size = 0;
+    let fits = out.iter().take(MOST_LINES).take_while(|(line, _)| {
+        size += line.chars().count();
+        size <= MOST_TEXT
+    });
+    let fits = fits.count();
+    out.truncate(fits);
     out
 }
 
@@ -549,5 +559,20 @@ fn own_words(say: &mut Vec<String>, lines: &[String], sure: &[bool], lang: Lang)
                 say.push(own);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_full_of_text_stays_inside_the_price_that_the_guard_keeps() {
+        let page: Vec<(String, bool)> = (0..60).map(|i| (format!("{i} {}", "ಕನ್ನಡ ".repeat(20)), true)).collect();
+        let kept = keep(&page, Lang::Kn);
+        let letters: usize = kept.iter().map(|(l, _)| l.chars().count()).sum();
+        let (readers, lines_to_say) = (1_500_000, 500_000);
+        let twice = 2 * Cost::translate(&"ಕ".repeat(letters)).micros;
+        assert!(!kept.is_empty() && readers + twice + lines_to_say <= WORST_PHOTO);
     }
 }

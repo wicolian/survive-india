@@ -6,9 +6,9 @@ use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure};
 use crate::desk::{clip, code, lang, LONGEST_CLIP};
 use crate::sound::{Sound, PATH};
-use crate::street::{street_out, LARGEST_PHOTO, WORST_CASE};
+use crate::street::{street_out, LARGEST_PHOTO};
 use futures_util::stream::{poll_fn, StreamExt};
-use reach::{line, Agent, Call, Said, Seal};
+use reach::{line, Agent, Call, Said, Seal, WORST_PHOTO};
 use sarvam::{Cost, Limit};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -209,10 +209,10 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
     }
     let (shop, who) = (shop(env)?, *who);
     let reach = shop.reach(env);
-    let purse = Purse::open_for_photo(env, address, WORST_CASE).await?;
+    let purse = Purse::open_for_photo(env, address, WORST_PHOTO).await?;
     if !live {
         let read = reach.read_street(&photo, who.street, who.player).await;
-        let spent = settle(purse, &reach, &read, WORST_CASE, 0);
+        let spent = settle(purse, &reach, &read, WORST_PHOTO, 0);
         let read = read?;
         return priced(&street_out(read.value, read.ms, &shop.library, &shop.signer), spent);
     }
@@ -222,7 +222,7 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
     wait_until(async move {
         let tell = |part: reach::Part| put(&out, Ok(json!(part)), false);
         let read = reach.read_street_live(&photo, who.street, who.player, tell).await;
-        let spent = settle(purse, &reach, &read, WORST_CASE, 0);
+        let spent = settle(purse, &reach, &read, WORST_PHOTO, 0);
         let last = read.map_err(Trouble::from).map(|r| {
             let lesson = street_out(r.value, r.ms, &shop.library, &shop.signer);
             json!({"lesson": lesson, "rupees": spent as f64 / 1e6})

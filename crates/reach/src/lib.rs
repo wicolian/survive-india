@@ -25,7 +25,7 @@ pub use habit::{notice, Spoken};
 pub use phone::{Agent, Answer, Call, Heard, Money, Move, Voice};
 pub use review::{Judged, Review, Said, Tip};
 pub use seal::Seal;
-pub use street::{Item, Lesson, Part, Place, Say};
+pub use street::{Item, Lesson, Part, Place, Say, WORST_PHOTO};
 pub use wish::Phrase;
 
 use strict_ear::Lang;
