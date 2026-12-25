@@ -105,6 +105,30 @@ fn a_price_that_the_model_forgot_is_added_and_its_own_number_is_not_hidden() {
     assert_eq!(same, ("ಬನ್ನಿ ಅಣ್ಣ".into(), "Come, brother".into()), "a move without a price stays without one");
 }
 
+/// Seen on staging: the meaning said "sixteen zero rupees" for 160. Digits were refused, and number words only in the line.
+#[test]
+fn a_price_in_words_is_found_in_every_language_and_our_own_lines_have_none() {
+    assert!(voice::names_a_price("Oh, sixteen zero rupees is a good price sir. ₹{price}.", Lang::En));
+    let lib = Library::built_in();
+    for lang in [Lang::Kn, Lang::Hi, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od] {
+        let numbers = lib.numbers(lang).unwrap();
+        for price in (10..=500).step_by(10) {
+            let words = numbers.say(price).unwrap();
+            // As the crate itself puts a price behind a line.
+            let (line, _) = voice::with_price("-", "-", Move::Agree, lang, numbers);
+            let in_rupees = |words: &str| line.replace("{price}", words);
+            assert!(voice::names_a_price(&format!("{{price}}, {}", in_rupees(words)), lang), "{lang:?} {price}: {words}");
+        }
+    }
+    for scene in &lib.scenes {
+        for line in scene.lines.values().flatten() {
+            let english = pick(&line.meaning, EN);
+            assert!(!voice::names_a_price(&line.text, scene.lang), "{}: {}", scene.id, line.text);
+            assert!(!voice::names_a_price(english, Lang::En), "{}: {english}", scene.id);
+        }
+    }
+}
+
 #[test]
 fn a_bad_content_file_is_named_and_the_others_still_play() {
     let good = include_str!("fixtures/bengaluru-auto.json");

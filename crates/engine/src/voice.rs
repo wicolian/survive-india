@@ -87,6 +87,22 @@ pub fn check(text: &str, mv: Move, lang: Lang, numbers: &Numbers) -> Result<(), 
     if !in_script(&rest, lang) { Err(Refused::Script) } else { Ok(()) }
 }
 
+/// Does the model name a price by itself, in the words of this language or in English? It wrote "sixteen zero rupees" for
+/// 160 on 25 Dec, in the meaning, where only digits were looked for.
+///
+/// Outside English a number counts only in front of a word for rupees: many everyday words sound like a number (Punjabi
+/// "dasso" is "tell me", and "das" is 10).
+pub fn names_a_price(text: &str, lang: Lang) -> bool {
+    let text = text.replace(PRICE, " | ");
+    let named = |t: &str| strict_ear::rupees(t, lang).is_some();
+    if lang == Lang::En {
+        return named(&text);
+    }
+    let start: String = rupees(lang).chars().take(3).collect();
+    let words: Vec<&str> = text.split_whitespace().collect();
+    (1..words.len()).any(|i| words[i].starts_with(&start) && named(words[i.saturating_sub(3)..i].join(" ").rsplit('|').next().unwrap_or_default()))
+}
+
 /// The model may talk a little longer than a fixed line.
 const LONGEST: usize = 120;
 

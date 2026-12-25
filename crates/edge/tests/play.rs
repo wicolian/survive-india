@@ -284,6 +284,27 @@ async fn an_answer_that_was_cut_off_is_asked_again() {
     assert!(most(1) > most(0), "the second try has more room");
 }
 
+/// The last line of a ride on staging had the meaning "Oh, sixteen zero rupees is a good price sir". The price was 160.
+#[tokio::test]
+async fn a_price_that_the_model_spells_by_itself_is_never_shown() {
+    let words = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
+    let seen = words.clone();
+    let mut p = Player::new(Mock::default().chat(move |b| {
+        if !wants(b, "line") {
+            return json!({"act": "other", "place": "none", "offer": null, "off": null}).to_string();
+        }
+        *seen.borrow_mut() = b["messages"][1]["content"].as_str().unwrap().into();
+        json!({"line": "ಆಯ್ತು ಅಣ್ಣ, {price} ರೂಪಾಯಿ", "meaning": "Oh, sixteen zero rupees is a good price sir"}).to_string()
+    }));
+    p.read("greet", None).await;
+    p.read("want", None).await;
+    let out = p.read("offer", None).await.clone();
+    let price = out.money.asked.to_string();
+    assert!(out.npc.meaning.contains(&price) && !out.npc.meaning.contains("sixteen"), "{}", out.npc.meaning);
+    // The model does not see the player's number either.
+    assert!(words.borrow().contains("(a price)"), "{}", words.borrow());
+}
+
 #[tokio::test]
 async fn a_word_that_nobody_listened_to_in_time_is_not_sure_and_the_answer_comes_anyway() {
     let mut p = Player::new(mock());

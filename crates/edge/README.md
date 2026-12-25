@@ -51,6 +51,7 @@ python3 crates/edge/eval/check.py                                         # ever
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
+python3 crates/edge/eval/people.py                                        # 1, 3, 5 and 10 people who ride at the same time (6 minutes)
 python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model
 ```
@@ -113,8 +114,9 @@ network (/48) has three times the limit of one address. `REQUESTS_PER_MINUTE` (9
 ### The minute of Sarvam
 
 An account at Sarvam has a number of listens for each minute (`LISTENS_PER_MINUTE`, 150). A line takes about 10, so the guard
-spreads them. When the minute is full, a turn of the game goes on with one listen: its words are then "not sure", and nobody
-waits. `/v1/ear` waits up to 8 s, and then it says `busy` with `retryAfter`. A close listen that Sarvam refuses gets a second try. When it
+spreads them. When the minute is full, a turn of the game does not wait. The whole line goes, and alone each word that has a
+known near word (village and lizard), so the slip that the game is about is still heard. The listens to two words each stay
+away. They count in `lost`, and their words are "not sure". `/v1/ear` waits up to 8 s, and then it says `busy` with `retryAfter`. A close listen that Sarvam refuses gets a second try. When it
 stays lost, its words are `unsure` and `lost` counts it: "ok" always means that every listen to the word came back and agreed.
 `check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
 of our account go at once, and then about 3 more each second.
