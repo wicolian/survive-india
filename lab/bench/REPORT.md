@@ -75,6 +75,31 @@ How to read the table:
 - The check of "really spoken" uses the same speech-to-text as the ear. So "caught" means: of the slips that this
   speech-to-text can hear at all.
 
+## With made-up street noise
+
+One test only: Kannada, computer voices, 8 word pairs, ear `7819df9`, noise 10 dB below the voice. The money for the other
+languages, for a phone line and for a cut end is not spent yet, so there is no number for them.
+
+| The same 8 pairs | Slips caught | Right words blamed | Not sure, right words |
+|---|---|---|---|
+| Quiet | 14 of 14 | 0 of 102 | 5 of 102 |
+| Noise, 10 dB | 13 of 14 | 0 of 102 | 3 of 102 |
+
+An earlier run of the noise row caught 12 of 14: some of its clips had another recording of the same background voices. So
+one slip more or less is chance. The slip that passed in the row above is a long
+vowel for a short one (ಬೀಡಿ for ಬಿಡಿ).
+
+**This is not a real street.** We made the noise in `stress.py`. It has three parts, mixed at these levels:
+
+- a low rumble, 1.0: random numbers, smoothed;
+- a hiss, 0.25: random numbers;
+- four computer voices that talk at the same time, 0.8: Bulbul voices with street lines, two in Hindi, one in Kannada, one in
+  Tamil.
+
+No recording from outside is in it, so there is no licence to name. Each clip gets the same kind of noise. A real street has
+horns, echo and wind, and a real player does not stand close to the microphone. 14 slips are few: read this as "it still works
+in this noise", not as a rate.
+
 ## How we found the recipe
 
 ### 1. Which way to listen to one word?
