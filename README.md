@@ -2,11 +2,11 @@
 
 **Speech to text forgives you. The street does not.**
 
-<img src="web/public/site/share.jpg" width="520" alt="Transcript: village. Street: lizard. Manju finds a lizard beside his auto.">
+<img src="docs/media/lizard.gif" width="300" alt="Someone says: our village is very far away. Speech to text wrote village. The street heard lizard, so a big lizard lands on the auto. The driver says: there is no seat for a lizard in my auto.">
 
-[Play live](https://survive.kelashik.in/play/) or [watch a recorded ride](https://survive.kelashik.in/play/?watch=1).
+You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. Speech to text writes "village" for both, so nobody tells you. This street does.
 
-**Try it in 30 seconds without a mic.** Tap **Watch a ride**, then **Jump to fix**. Hear why Manju has no seat for a lizard. Pause to compare the two sounds. The full ride takes about 45 seconds.
+**[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Say it wrong**. Then try [Can you fool the transcript?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
 In our [Kannada test](lab/proof/README-TABLE.md), the ear caught **12 of 28** slips spliced into real voices. We have no evidence yet that a beginner keeps the sound the next day.
 
