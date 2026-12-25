@@ -153,4 +153,38 @@ pub struct Report {
     /// 0 to 100. The share of the line that was heard as meant.
     pub score: u8,
     pub words: Vec<WordReport>,
+    /// The same answers, counted the way a teacher marks a passage read aloud.
+    #[serde(default)]
+    pub reading: Reading,
+}
+
+/// Marks for reading aloud. The numbers in the lists are indexes of `Report::words`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Reading {
+    /// Words read right. A word in doubt counts as right: the reader gets the benefit.
+    pub correct: u32,
+    /// Words the listens did not agree on. Play these to a person.
+    pub in_doubt: Vec<u32>,
+    /// Words of the text that were not said.
+    pub skipped: Vec<u32>,
+    /// Words that were said as something else.
+    pub changed: Vec<u32>,
+    /// Words that were said and are not in the text. A word said twice is one of these.
+    pub added: Vec<AddedWord>,
+    /// From the start of the first word to the end of the last. 0 when the
+    /// whole-line listen gave no times.
+    pub seconds: f32,
+    /// Words correct per minute, the usual measure of reading aloud. 0 when
+    /// there are no times.
+    pub correct_per_minute: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct AddedWord {
+    pub text: String,
+    /// How many words of the text come before it.
+    pub at: u32,
+    /// Seconds in the clip. Both 0 without times.
+    pub start: f32,
+    pub end: f32,
 }

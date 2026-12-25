@@ -4,6 +4,8 @@
 //! was spoken in each language and the verbatim answer kept (`lab/bench/say_numbers.py`).
 //! Common spoken variants were added by hand. No native speaker has checked them.
 
+use std::sync::OnceLock;
+
 use crate::roman::roman;
 use crate::script::{read, Class};
 use crate::sound::is_dravidian;
@@ -50,7 +52,7 @@ enum Part {
 }
 
 fn numbers(text: &str, lang: Lang) -> Vec<Number> {
-    let book = Book::new(lang);
+    let book = Book::of(lang);
     let mut parts = vec![];
     for token in tokens(text) {
         book.read(&token, &mut parts);
@@ -261,6 +263,12 @@ struct Book {
 }
 
 impl Book {
+    /// The book of a language, made on its first use.
+    fn of(lang: Lang) -> &'static Book {
+        static BOOKS: [OnceLock<Book>; 11] = [const { OnceLock::new() }; 11];
+        BOOKS[lang as usize].get_or_init(|| Book::new(lang))
+    }
+
     fn new(lang: Lang) -> Self {
         let words = words_of(lang);
         let mut entries: Vec<(String, Part)> = vec![];

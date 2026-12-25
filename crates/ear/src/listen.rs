@@ -41,7 +41,7 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
     if heard.iter().any(|r| r.id != 0) {
         return vec![];
     }
-    let found = locate(plan, whole);
+    let found = locate(plan, whole).words;
     (ROUND_1..)
         .zip(&found)
         .filter_map(|(id, f)| {
@@ -61,7 +61,7 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
 pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
     let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
     let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
-    let found = locate(plan, whole);
+    let Located { words: found, added } = locate(plan, whole);
     let mut reports = vec![];
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let i = i as u32;
@@ -72,7 +72,26 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
             .collect();
         reports.push(judge(word, f, &cuts, plan.lang));
     }
-    Report { lang: plan.lang, meant: plan.meant.clone(), heard: whole.text.trim().to_string(), score: score(&reports), words: reports }
+    Report {
+        lang: plan.lang,
+        meant: plan.meant.clone(),
+        heard: whole.text.trim().to_string(),
+        score: score(&reports),
+        reading: reading(&reports, added),
+        words: reports,
+    }
+}
+
+fn reading(words: &[WordReport], added: Vec<AddedWord>) -> Reading {
+    let with = |v: Verdict| (0..).zip(words).filter(|(_, w)| w.verdict == v).map(|(i, _)| i).collect::<Vec<u32>>();
+    let (in_doubt, skipped, changed) = (with(Verdict::Unsure), with(Verdict::Missing), with(Verdict::Slip));
+    let correct = (words.len() - skipped.len() - changed.len()) as u32;
+    let times = || words.iter().map(|w| (w.start, w.end)).chain(added.iter().map(|w| (w.start, w.end))).filter(|t| t.1 > t.0);
+    let first = times().map(|t| t.0).fold(f32::MAX, f32::min);
+    let last = times().map(|t| t.1).fold(0.0, f32::max);
+    let seconds = (last - first).max(0.0);
+    let correct_per_minute = if seconds > 0.0 { (correct as f32 * 60.0 / seconds).round() as u32 } else { 0 };
+    Reading { correct, in_doubt, skipped, changed, added, seconds, correct_per_minute }
 }
 
 /// What one listen gave for one word.
@@ -253,9 +272,16 @@ struct Found {
     span: Option<(f32, f32)>,
 }
 
+struct Located {
+    /// One for each meant word.
+    words: Vec<Found>,
+    /// What was said between them.
+    added: Vec<AddedWord>,
+}
+
 /// Lines up the meant words with the words of the whole-line answer. Writing
 /// can join two words or split one, so groups of up to 3 are tried on each side.
-fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
+fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
     let lang = plan.lang;
     let meant: Vec<&str> = plan.words.iter().map(|w| w.meant.as_str()).collect();
     let mut heard: Vec<(String, Option<(f32, f32)>)> = vec![];
@@ -283,6 +309,8 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
     let join = |j: usize, b: usize| heard[j..j + b].iter().map(|h| h.0.as_str()).collect::<String>();
     cost[0] = 0.0;
     let band = n.abs_diff(m) + 8;
+    let digits_meant: Vec<bool> = meant.iter().map(|w| has_digit(w)).collect();
+    let digits_heard: Vec<bool> = heard.iter().map(|h| has_digit(&h.0)).collect();
     for i in 0..=n {
         for j in 0..=m {
             let here = cost[i * w + j];
@@ -313,7 +341,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
             }
             // A number written in digits stands for all of its words.
             for (a, b) in (1..=MOST_NUMBER_WORDS).flat_map(|k| [(k, 1), (1, k)]) {
-                if i + a <= n && j + b <= m && (has_digit(meant[i]) || has_digit(&heard[j].0)) {
+                if i + a <= n && j + b <= m && digits_meant[i] != digits_heard[j] {
                     let run: Vec<&str> = heard[j..j + b].iter().map(|h| h.0.as_str()).collect();
                     match same_number(&meant[i..i + a], &run, lang) {
                         Some(true) => offer(a, b, 0.02),
@@ -325,6 +353,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
         }
     }
     let mut found = vec![Found::default(); n];
+    let mut added = vec![];
     let heard_run = |j: usize, b: usize| heard[j..j + b].iter().map(|h| h.0.as_str()).collect::<Vec<_>>();
     let (mut i, mut j) = (n, m);
     while i > 0 || j > 0 {
@@ -333,6 +362,10 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
             break;
         }
         (i, j) = (i - a, j - b);
+        if a == 0 {
+            let (start, end) = heard[j].1.unwrap_or((0.0, 0.0));
+            added.push(AddedWord { text: heard[j].0.clone(), at: i as u32, start, end });
+        }
         if a > 0 && b > 0 {
             let group_words = &meant[i..i + a];
             let text = join(j, b);
@@ -375,7 +408,8 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
             }
         }
     }
-    found
+    added.reverse();
+    Located { words: found, added }
 }
 
 fn share(all: &Comparison, first: u32, size: u32) -> Comparison {
