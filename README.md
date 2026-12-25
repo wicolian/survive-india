@@ -194,4 +194,4 @@ Only Kannada and Tamil have 500 right words or more. For the other eight the ran
 
 Before the hackathon I built a private practice prototype of a street voice game. The rule here is that projects start from scratch, so nothing from it is in this repo: no code, no content, no assets. This repo started empty on 25 Dec 2026.
 
-MIT licence.
+MIT licence. Voices, photos, sounds and fonts of other people keep their own: [`CREDITS.md`](CREDITS.md).
