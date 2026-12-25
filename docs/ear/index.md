@@ -128,7 +128,7 @@ The [browser example](../../packages/strict-ear/examples/browser) shows the same
 | Verdict | Meaning | What your app does |
 |---|---|---|
 | `ok` | The word was heard as meant | Nothing |
-| `slip` | A near word was heard, and the listens agree | Show the tip, and ask for this word again |
+| `slip` | A near word was heard, and the listens agree. The word also says its `proof`: `together` or `alone` | `together`: show the tip, and ask for this word again. `alone`: the word passed in the sentence and only sounded like the near word when it was cut out. A right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. See [two kinds of proof](how-it-works.md#two-kinds-of-proof) |
 | `missing` | The word was not heard | Ask for this word again |
 | `unsure` | The listens do not agree, or they failed | Treat it as right. Never show it as a mistake |
 
