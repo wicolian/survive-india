@@ -30,8 +30,10 @@ function inScript(text, lang) {
   return [...text].every((c) => { const p = c.codePointAt(0); return (p >= base && p < base + 0x80) || " .,!?'\u200c\u200d\u0964".includes(c); });
 }
 /** A meaning for the player. Names in Roman letters are fine in every language. */
-const meaning = (m, where) => {
+const meaning = (m, where, uis = []) => {
   need(m && m["en-IN"]?.trim(), where, "the English meaning is missing");
+  // A player who chose a language of the scene must never meet one line in English.
+  for (const ui of uis) need(m?.[ui], where, `the meaning in ${ui} is missing`);
   for (const [ui, t] of Object.entries(m ?? {})) {
     need(UI.includes(ui), where, `unknown language ${ui}`);
     need(t.trim(), where, `the meaning in ${ui} is empty`);
@@ -94,17 +96,18 @@ for (const [name, path] of files("scenes/")) {
   // Every price that this scene can speak is a multiple of 10 up to the outsider price. The voice reads digits wrong, so
   // each one needs its words.
   for (let p = 10; p <= s.money?.outsider; p += 10) need(say[s.lang]?.[p]?.trim() && !DIGIT.test(say[s.lang][p]), path, `the price ${p} has no number words`);
+  const uis = Object.keys(s.strings);
   const line = (l, slot, at) => {
     const plain = slot ? l.text.replace(slot, "") : l.text;
     need(!DIGIT.test(plain), at, "holds a digit; write numbers as words");
     need(!slot || l.text.includes(slot), at, `${slot} is missing`);
     need(inScript(plain, s.lang), at, "not in the script of the language, or a mark or a digit that is not allowed");
     need([...l.text].length <= 90, at, "longer than 90 characters");
-    meaning(l.meaning, at);
+    meaning(l.meaning, at, uis);
     for (const [ui, t] of Object.entries(l.meaning)) need(slot ? t.includes(slot) : !t.includes("{"), at, `the placeholder is wrong in ${ui}`);
   };
-  meaning(s.npc.role, `${path} role`);
-  meaning(s.want?.meaning, `${path} want`);
+  meaning(s.npc.role, `${path} role`, uis);
+  meaning(s.want?.meaning, `${path} want`, uis);
   for (const h of s.hints) {
     line(h, h.says === "offer" ? "{offer}" : "", `${path} ${h.id}`);
     for (const k of h.trains) need(KINDS.includes(k), `${path} ${h.id}`, `unknown slip kind ${k}`);
@@ -119,7 +122,7 @@ for (const [name, path] of files("scenes/")) {
     need(inScript(t.heard, s.lang), at, "heard is in the wrong script");
     need(difference(t.meant, t.heard, s.lang), at, "the two words do not differ by one sound");
     need(/^[a-z_]+$/.test(t.prop), at, "prop is one lower case English word");
-    meaning(t.meaning, at);
+    meaning(t.meaning, at, uis);
     line(t.line, "", at);
   }
   const holding = s.hints.filter((h) => s.traps.some((t) => words(h.text).includes(t.meant))).length;
