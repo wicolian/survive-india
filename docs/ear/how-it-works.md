@@ -61,6 +61,8 @@ A `slip` needs all of these:
 - **No close listen heard the right word.** The whole line often writes the right word, so it does not count against. A word of three syllables or less may have one listen against it, because a learner's slip in a short word is sometimes corrected by speech-to-text.
 - **The change is one that a learner makes.** A learner mixes up `L` and `l`, or a long and a short vowel. A change that comes from speech-to-text and not from a mouth is not a slip. The ear does not judge the length of the last vowel in Kannada, Tamil, Telugu and Malayalam: people shorten it when they speak.
 
+For a word with a known near word, the second rule is different: at least two listens of the word alone wrote the near word, and no listen of the word alone heard the right one. What a listen with a neighbour wrote does not clear the speaker.
+
 There is one more case: another word altogether. If the whole line and two close listens wrote the same other word, and no close listen heard the right one, that is a slip too.
 
 Everything else is `unsure`. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
@@ -73,6 +75,7 @@ A teacher who corrects a right word is worse than one who misses a wrong word. S
 |---|---|
 | Does speech-to-text hide slips? | [lab/strict-ear/RESULTS.md](../../lab/strict-ear/RESULTS.md), the first test, before this recipe existed |
 | How many slips does the ear catch, and how often does it blame a right word? | [lab/bench/REPORT.md](../../lab/bench/REPORT.md), and [the method](../../lab/bench/README.md) |
+| How fair is it to real people? | [lab/human/REPORT.md](../../lab/human/REPORT.md) |
 | What does one check cost, and how long does it take? | [Cost and speed](cost-and-speed.md) |
 
 There is no accuracy number on this page on purpose: the recipe still changes, and the report has the number for the recipe of today.

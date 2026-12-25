@@ -74,7 +74,18 @@ Each listen costs money, and an account may only send so many in a minute. `fewe
 | Each word with both neighbours, then one more | 47 of 59 | 7 of 753 | 5.5 |
 | Each word with one neighbour, then one more | 43 of 59 | 7 of 753 | 4.4 |
 
-We ship the second. The 753 words of real people here (Kannada, 57 speakers) are the ones that we tuned on, so they are not a
+We shipped the second. Then a clip on our own test server showed a hole in it. In the auto ride of the game, 6 words are planted slips. With
+two words in one listen, "our lizard" still came back as "our village". `narrow.py` measured it, with 4 voices for each slip:
+
+| Plan | Slips of the auto ride caught | Right words blamed | Not sure | Calls for a 5-word line, right / with a slip |
+|---|---|---|---|---|
+| Pairs only (`34b6deb`) | 16 of 24 | 0 of 224 | 28 | 4 / 6 |
+| **Pairs, and each word with a known near word alone (`84f7cf2`)** | **21 of 24** | **0 of 224** | **16** | **6.2 / 8.5 in this ride** |
+
+Now the ear ships the second row of this table. In a line without known near words nothing changes. On the real people that we
+tuned on it is still 9 of 753 words. The first row is worked out from stored listens.
+
+The 753 words of real people here (Kannada, 57 speakers) are the ones that we tuned on, so they are not a
 test. They only compare plans.
 
 ## What we tried and left out

@@ -35,6 +35,9 @@ all, how many does the ear report?
 | `stress.py` | Lines said right, made worse: street noise, a phone line, a cut end, one word, English words, names, prices |
 | `replay.py` | Runs the ear again over stored answers of the real people that we tune on (Kannada, OpenSLR 79). No network |
 | `fewer.py` | Smaller plans, on stored answers: what is lost when the ear listens less? |
+| `narrow.py` | Slips that the word next to them hides: which listens find them, and at what price? |
+| `known.py` | Makes the list of known near words in `crates/ear/src/known.txt` from `content/`. `--check` says if the list is old |
+| `guard.py` | A trial, not in the ear: can one more listen, with an edge of each neighbour, save a right word from a false alarm? |
 | `accents.py` | Foreign voices read the lines. How often does the ear blame them? |
 | `tune.py`, `explore.py`, `study.py`, `show.py` | How the recipe was chosen: many ways to listen to one word |
 | `digits.py` | Does the voice say a price right when the text holds digits? Writes [DIGITS.md](DIGITS.md) |

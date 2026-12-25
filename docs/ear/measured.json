@@ -2,18 +2,18 @@
   "rows": {
     "a line of 5 words": {
       "day": "2026-12-25",
-      "ear": "34b6deb",
+      "ear": "84f7cf2",
       "words": 5,
       "runs": 10,
-      "calls": 6,
-      "billedSeconds": 12,
-      "rupees": 0.098,
+      "calls": 7,
+      "billedSeconds": 13,
+      "rupees": 0.106,
       "ms": {
-        "least": 327,
-        "median": 397,
-        "most": 704
+        "least": 367,
+        "median": 466,
+        "most": 900
       },
-      "firstListenMs": 140,
+      "firstListenMs": 151,
       "crowded": 0,
       "differentAnswers": 1
     },
