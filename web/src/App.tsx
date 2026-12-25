@@ -6,6 +6,7 @@ import { End } from "./screens/End";
 import { EarPage } from "./screens/EarPage";
 import { Hello } from "./screens/Hello";
 import { Lend } from "./screens/Lend";
+import { Sign } from "./screens/Sign";
 import { Sounds } from "./screens/Sounds";
 import { Start } from "./screens/Start";
 import { Street } from "./screens/Street";
@@ -56,6 +57,7 @@ export function App() {
       </div>
       {page === "ear" && <EarPage />}
       {page === "sounds" && <Sounds />}
+      {page === "sign" && <Sign />}
     </>
   );
 }

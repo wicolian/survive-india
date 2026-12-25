@@ -143,6 +143,8 @@
 .sheet-body.centre { text-align: center; }
 .dock { flex: none; padding: 0.75rem 1.25rem calc(1rem + var(--safe-b)); }
 .stack { display: grid; gap: 0.25rem; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.5rem; }
+.links .link { flex: 0 1 auto; width: auto; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
 
 .play h1 { white-space: pre-line; font-size: 1.875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }

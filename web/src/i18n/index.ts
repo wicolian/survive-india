@@ -59,3 +59,12 @@ export function rich(key: Key, values: Record<string, ReactNode>): ReactNode {
 
 /** The right tag for text in a script, so that the browser picks the font and a screen reader picks the voice. */
 export const htmlLang = (l: Lang) => (l === "od-IN" ? "or" : l.slice(0, 2));
+
+/** "Kannada" in the language of the reader. */
+export const languageName = (lang: Lang, ui: Lang) => {
+  try {
+    return new Intl.DisplayNames([htmlLang(ui)], { type: "language" }).of(htmlLang(lang)) ?? UI_LANGS[lang];
+  } catch {
+    return UI_LANGS[lang];
+  }
+};

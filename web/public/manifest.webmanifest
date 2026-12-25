@@ -2,7 +2,7 @@
   "name": "Survive India",
   "short_name": "Survive India",
   "description": "Talk to the street out loud. It hears what you really said.",
-  "start_url": "/",
+  "start_url": "/play/",
   "display": "standalone",
   "background_color": "#15101a",
   "theme_color": "#1b1430",

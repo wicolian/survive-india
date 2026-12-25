@@ -102,7 +102,7 @@ export async function shareCard(card: Blob): Promise<Shared> {
   const file = new File([card], "survive-india.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], text: t("start.title"), url: location.origin });
+      await navigator.share({ files: [file], text: t("start.title"), url: `${location.origin}/play/` });
       return "shared";
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return "closed";

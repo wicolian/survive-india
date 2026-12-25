@@ -1,6 +1,6 @@
 /** A canned street, so that every screen and every state can be seen without a server.
  *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
-import type { EarAkshara, EarReport, EarWord, Line, Misheard, Mood, SceneInfo, SlipKind, TurnOut } from "../contract";
+import type { EarAkshara, EarReport, EarWord, Line, Misheard, Mood, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 
@@ -323,6 +323,14 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     async voice() {
       await wait(ms * 2);
       throw new NetError("busy");
+    },
+    async street({ lang }, signal) {
+      await wait(ms * 6, signal);
+      const outcome = query.get("sign");
+      if (outcome === "words" && lang !== "ta-IN") throw new NetError("words", undefined, undefined, "ta-IN");
+      if (outcome && outcome !== "words") throw new NetError(outcome as Failure, undefined, 8);
+      const res = await fetch("/signs/menu-kn.json");
+      return (await res.json()) as StreetReading;
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);

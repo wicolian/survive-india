@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
-import { htmlLang, t, UI_LANGS, uiLangs } from "../i18n";
+import { htmlLang, languageName, t, UI_LANGS, uiLangs } from "../i18n";
 import { openPage } from "../pages";
 import { Board, byRoute, LETTERS } from "../parts/Board";
 import { Icon } from "../parts/Icon";
 import { TroubleCard } from "../parts/TroubleCard";
-
-const languageName = (lang: Lang, ui: Lang) => {
-  try {
-    return new Intl.DisplayNames([htmlLang(ui)], { type: "language" }).of(htmlLang(lang)) ?? UI_LANGS[lang];
-  } catch {
-    return UI_LANGS[lang];
-  }
-};
 
 export function Start() {
   const { game, state } = useGame();
@@ -55,8 +47,13 @@ export function Start() {
             <button type="button" className="btn main wide" disabled={!scene} onClick={game.go}>
               {t("start.go")}
             </button>
-            <div className={sounds.length > 0 ? "pair" : "stack"}>
+            <div className="links">
+              <button type="button" className="link" onClick={() => openPage("sign")}>
+                <Icon name="camera" size={20} />
+                {t("start.sign")}
+              </button>
               <button type="button" className="link" onClick={() => openPage("ear")}>
+                <Icon name="ear" size={20} />
                 {t("start.how")}
               </button>
               {sounds.length > 0 && (

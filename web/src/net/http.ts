@@ -1,19 +1,21 @@
-import type { ApiError, EarReport, EarWord, SceneInfo, TurnOut } from "../contract";
+import type { EarReport, EarWord, SceneInfo, StreetError, StreetReading, TurnOut } from "../contract";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
-const KNOWN = new Set<string>(["busy", "budget", "audio", "input", "gone", "server"]);
+const KNOWN = new Set<string>(["busy", "budget", "audio", "input", "gone", "server", "photo", "words", "unclear"]);
 const LATE_MS = 40_000;
+/** A full menu can take 40 s. */
+const PHOTO_MS = 75_000;
 
 export function httpTransport(base = ""): Transport {
-  async function call(path: string, init: RequestInit = {}, signal?: AbortSignal): Promise<Response> {
+  async function call(path: string, init: RequestInit = {}, signal?: AbortSignal, limit = LATE_MS): Promise<Response> {
     // One controller for both reasons to stop. AbortSignal.any is missing on phones from before 2024.
     const stop = new AbortController();
     let late = false;
     const timer = setTimeout(() => {
       late = true;
       stop.abort();
-    }, LATE_MS);
+    }, limit);
     const cancel = () => stop.abort();
     signal?.addEventListener("abort", cancel);
     let res: Response;
@@ -27,13 +29,13 @@ export function httpTransport(base = ""): Transport {
       signal?.removeEventListener("abort", cancel);
     }
     if (res.ok) return res;
-    const body = (await res.json().catch(() => null)) as Partial<ApiError> | null;
+    const body = (await res.json().catch(() => null)) as Partial<StreetError> | null;
     const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[res.status] ?? "server");
-    throw new NetError(failure, body?.message, body?.retryAfter);
+    throw new NetError(failure, body?.message, body?.retryAfter, body?.seen);
   }
 
-  const json = async <T>(path: string, init?: RequestInit, signal?: AbortSignal) =>
-    (await call(path, init, signal)).json() as Promise<T>;
+  const json = async <T>(path: string, init?: RequestInit, signal?: AbortSignal, limit?: number) =>
+    (await call(path, init, signal, limit)).json() as Promise<T>;
 
   const form = (fields: Record<string, string | Blob | undefined>): RequestInit => {
     const body = new FormData();
@@ -55,6 +57,8 @@ export function httpTransport(base = ""): Transport {
     turn: (a, signal) => json<TurnOut>("/api/turn", form(a), signal),
     drill: (a, signal) => json<EarWord>("/api/drill", form(a), signal),
     voice: async (a) => (await call("/api/voice", form({ ...a, consent: "yes" }))).blob(),
+    street: ({ photo, lang, player }, signal) =>
+      json<StreetReading>(`/v1/street?lang=${lang}&player=${player}`, { method: "POST", headers: { "content-type": photo.type }, body: photo }, signal, PHOTO_MS),
     ear: (a, signal) => json<EarReport>("/v1/ear", form(a), signal),
   };
 }

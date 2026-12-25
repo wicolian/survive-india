@@ -2,21 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>Survive India: the street hears what you really said</title>
-    <meta name="description" content="A voice game for people new to a city in India. Talk to an auto driver out loud, in the local language, and find out what the street really heard." />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1b1430" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1430" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon-180.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <style>html{background:#15101a}</style>
+    <title>Survive India</title>
+    <!-- Until the landing page is here. replace() keeps the back button working, and the old links with # still open. -->
+    <script>location.replace("/play/" + location.search + location.hash)</script>
+    <meta http-equiv="refresh" content="1; url=/play/" />
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <body><a href="/play/">Play</a></body>
 </html>
