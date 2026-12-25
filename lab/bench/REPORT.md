@@ -16,7 +16,32 @@ in a known place. For real people, see [lab/human](../human/REPORT.md). No nativ
 ## The numbers
 
 <!-- numbers: made by measure.py -->
+Run on 2026-12-25. Speech to text `saaras:v4`, voices `bulbul:v4-flash`, ear at commit `84f7cf2`.
+
+| Language | Pairs | Slips spoken | Dropped | Whole line shows it | Strict ear catches it | Not sure | Caught, pairs in the game | Words said right | False alarms, line | False alarms, ear | Not sure | Listens a line |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kannada | 15 | 28 | 2 | 23 of 28 (82%) | 26 of 28 (93%) | 0.0% | 26 of 26 (100%) | 186 | 1.1% | 0.5% | 2.7% | 5.6 |
+| Tamil | 15 | 25 | 5 | 11 of 25 (44%) | 20 of 25 (80%) | 8.0% | 20 of 23 (87%) | 172 | 8.1% | 2.9% | 6.4% | 5.9 |
+| **All** | 30 | 53 | 7 | 34 of 53 (64%) | 46 of 53 (87%) | 3.8% | 46 of 49 (94%) | 358 | 4.5% | 1.7% | 4.5% | 5.8 |
+
+On the pairs that were not used to choose the recipe: 14 of 18 (78%) caught, 9 of 18 (50%) by the whole line, 3.3% false alarms on 122 words.
+
+| Kind of slip | Whole line shows it | Strict ear catches it |
+|---|---|---|
+| retroflex | 21 of 38 | 35 of 38 |
+| length | 6 of 7 | 7 of 7 |
+| vowel | 5 of 6 | 2 of 6 |
+| double | 2 of 2 | 2 of 2 |
 <!-- end of numbers -->
+
+**The ear knows these pairs.** Its list of known near words is made from the same `content/pairs` files as this test, and a word on
+the list gets a closer listen. The game asks for the same pairs, so the table says what a player gets. For a slip that is not on the
+list, expect less. We ran Kannada and Tamil again with the ear from before the list (`34b6deb`):
+
+| Kannada and Tamil together | Caught | False alarms |
+|---|---|---|
+| With the list (`84f7cf2`) | 46 of 53 (87%) | 6 of 358 words (1.7%) |
+| Before the list (`34b6deb`) | 41 of 53 (77%) | 5 of 358 words (1.4%) |
 
 How to read the table:
 
