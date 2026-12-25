@@ -26,6 +26,13 @@
   "hindiCaught": { "value": "8", "commit": "6742e37", "report": "lab/human/REPORT.md" },
   "hindiSlips": { "value": "22", "commit": "6742e37", "report": "lab/human/REPORT.md" },
   "hindiHid": { "value": "15", "commit": "6742e37", "report": "lab/human/REPORT.md" },
+  "strictNames": { "value": "Kannada and Bengali", "commit": "9869f9c", "report": "lab/human/languages.json" },
+  "askingCities": { "value": "eight", "commit": "9869f9c", "report": "lab/human/languages.json" },
+  "bengaliWords": { "value": "503", "commit": "9869f9c", "report": "lab/human/REPORT.md" },
+  "bengaliPeople": { "value": "89", "commit": "9869f9c", "report": "lab/human/REPORT.md" },
+  "bengaliBlamed": { "value": "2", "commit": "9869f9c", "report": "lab/human/REPORT.md" },
+  "bengaliSlips": { "value": "20", "commit": "9869f9c", "report": "lab/human/REPORT.md" },
+  "bengaliCaught": { "value": "10", "commit": "9869f9c", "report": "lab/human/REPORT.md" },
   "earLeast": { "value": "11", "commit": "f02c756", "report": "lab/languages/REPORT.md" },
   "earMost": { "value": "53", "commit": "f02c756", "report": "lab/languages/REPORT.md" },
   "example": { "value": "", "commit": "18d2bdd", "report": "lab/proof/one-slip.json" }

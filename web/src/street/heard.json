@@ -9,6 +9,6 @@
   "delhi-auto": ["tiger","leaf","mirror","peacock","branch","cat","ghost"],
   "hyderabad-auto": ["bandage","rice","book","radio","peanut","thread","car"],
   "kochi-auto": ["mountain","wheat","thermometer","paint","stone","boat","beetle"],
-  "kolkata-taxi": ["ash","tree","bamboo","boat","net","fish","bowl"],
-  "mumbai-auto": ["flower","vine","smoke","tyre","door","horse","sugarcane"]
+  "kolkata-taxi": ["ash","tree","bamboo","boat","net","bowl","fish"],
+  "mumbai-auto": ["flower","vine","smoke","tyre","door","sugarcane","horse"]
 }
