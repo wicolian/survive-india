@@ -63,8 +63,8 @@ bye | আচ্ছা, আবার দেখা হবে | Okay, we will meet 
 
 trap | চাই | ছাই | ash | ash | ছাই? ছাই দিয়ে কী করবেন? বাসন মাজবেন? | Ash? What will you do with ash? Scrub the pots?
 trap | কাছে | গাছে | on the tree | tree | গাছে? টাকা গাছে ধরলে আমি ট্যাক্সি চালাতাম না! | On a tree? If money grew on trees, I would not drive a taxi!
-trap | মাস | মাছ | fish | fish | মাছ? আমার গাড়িতে মাছ উঠবে না, গন্ধ হবে! | Fish? No fish in my car, it will smell!
 trap | বাস | বাঁশ | bamboo | bamboo | এত লম্বা বাঁশ? গাড়ির ছাদে বাঁধতে হবে! | Such a long bamboo? We must tie it on the roof!
 trap | কাল | খাল | canal | boat | খাল? খালে ট্যাক্সি চলে না, নৌকা ডাকুন! | A canal? A taxi cannot run in a canal, call a boat!
-trap | বাড়ি | বাটি | bowl | bowl | বাটি? বাটি নিয়ে কোথায় যাবেন, নেমন্তন্ন আছে? | A bowl? Where are you taking a bowl, to a feast?
 trap | জল | জাল | fishing net | net | জাল? গঙ্গায় মাছ ধরতে যাবেন নাকি? | A net? Are you going fishing in the river?
+trap | মাস | মাছ | fish | fish | মাছ? আমার গাড়িতে মাছ উঠবে না, গন্ধ হবে! | Fish? No fish in my car, it will smell!
+trap | বাড়ি | বাটি | bowl | bowl | বাটি? বাটি নিয়ে কোথায় যাবেন, নেমন্তন্ন আছে? | A bowl? Where are you taking a bowl, to a feast?

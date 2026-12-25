@@ -1,13 +1,14 @@
 // node content/tools/check-ui.mjs [ui...]
 // A second look at texts that Claude wrote by hand and no other model has seen: tips, error texts, the seven rewritten slip
-// lines, the meanings of the two market scenes, and the lines corrected by hand (second-look.json, byHand). sarvam-105b is asked to find faults, not to praise. It changes no file.
+// lines, the meanings of the two market scenes, the new slips, and the lines corrected by hand (second-look.json). sarvam-105b is
+// asked to find faults, not to praise. It changes no file.
 // Real old mistakes are mixed in, so that we know how many faults it misses. Results: cache/faults-<ui>.txt, for a reader.
 import { readFileSync, writeFileSync } from "node:fs";
 import { LANGS } from "./sounds.mjs";
 import { askEach, spend } from "./sarvam.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL("../" + p, import.meta.url), "utf8"));
-const { faults, lines, byHand } = read("tools/draft/second-look.json");
+const { faults, lines, byHand, newSlips } = read("tools/draft/second-look.json");
 const before = spend();
 const en = read("tips/en-IN.json");
 const market = ["bengaluru-fruit", "bengaluru-flowers"].map((id) => read(`scenes/${id}.json`));
@@ -29,7 +30,7 @@ await Promise.all(uis.map(async (ui) => {
     s.traps.forEach((t) => { m(t.meaning, "a word"); m(t.line.meaning, "a seller jokes"); });
   }
   const map = read(`tools/draft/ui/${ui}.json`);
-  for (const want of byHand[ui] ?? []) add(want, map[want], "a line in the game");
+  for (const want of [...newSlips, ...(byHand[ui] ?? [])]) add(want, map[want], "a line in the game");
   const planted = Object.entries(faults[ui] ?? {}).map(([want, text]) => ({ want, text, what: "a text in the app", planted: true }));
   planted.forEach((p, i) => list.splice(Math.floor(((i + 1) * list.length) / (planted.length + 1)), 0, p));
   const got = await askEach(`fault ${ui}`, `You are a strict proofreader and a native ${LANGS[ui].name} speaker. You are paid for each real fault that you find. Answer with JSON only.`, list, 8, (l) => l.want + "|" + l.text,

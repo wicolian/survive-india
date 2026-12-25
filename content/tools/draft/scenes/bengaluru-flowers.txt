@@ -60,9 +60,10 @@ npc_leaves | ಇವತ್ತು ಬೇಡ ಬಿಡಿ, ಅಂಗಡಿ ಮು�
 bye | ಸರಿ, ನಿಮ್ಮಿಷ್ಟ. ಹುಷಾರಾಗಿ ಹೋಗಿ | Okay, as you like. Go safely
 bye | ಆಯ್ತು, ಮತ್ತೆ ಸಿಗೋಣ | Okay, see you again
 
+trap | ಕಟ್ಟಿ | ಕತ್ತಿ | sword | axe | ಕತ್ತಿನಾ?! ಇದು ಹೂವಿನ ಅಂಗಡಿ, ಯುದ್ಧ ಅಲ್ಲ! | A sword?! This is a flower shop, not a battle!
+trap | ಕೊಡಿ | ಕುಡಿ | drink | tea | ಕುಡಿಯೋದಾ? ಹೂವು ಕುಡಿಯಲ್ಲ, ಪರಿಮಳ ನೋಡಿ! | Drink? We do not drink flowers, just enjoy the scent!
+trap | ಹಾಕಿ | ಹಕ್ಕಿ | bird | crow | ಹಕ್ಕಿನಾ? ಹಕ್ಕಿ ಚೀಲದಲ್ಲಿ ಇರಲ್ಲ, ಹಾರಿ ಹೋಗುತ್ತೆ! | A bird? A bird will not stay in a bag, it flies away!
+trap | ಅಣ್ಣ | ಅನ್ನ | cooked rice | rice | ಅನ್ನನಾ? ನಂಗೂ ಹಸಿವು, ಆದ್ರೆ ಇಲ್ಲಿ ಹೂವು ಮಾತ್ರ! | Rice? I am hungry too, but here there are only flowers!
+trap | ಬೇಗ | ಬೀಗ | lock | lock | ಬೀಗನಾ? ಹೂವಿಗೆ ಯಾರು ಬೀಗ ಹಾಕ್ತಾರೆ? | A lock? Who puts a lock on flowers?
 trap | ಹೂವು | ಹಾವು | snake | snake | ಹಾವಾ?! ಎಲ್ಲಿ ಹಾವು? ನನ್ನ ಬುಟ್ಟಿ ಒಳಗಾ? | A snake?! Where is the snake? Inside my basket?
 trap | ಮಳೆ | ಮೊಳೆ | nail | nail | ಮೊಳೆನಾ? ನಾನು ದಾರದಲ್ಲಿ ಕಟ್ತೀನಿ, ಮೊಳೆ ಹೊಡೆಯಲ್ಲ! | A nail? I tie a garland with thread, I do not hammer nails!
-trap | ದಾರಿ | ದಾರ | thread | thread | ದಾರನಾ? ದಾರ ಹಾರದ ಒಳಗೇ ಇದೆ, ನೋಡಿ! | Thread? The thread is inside the garland, look!
-trap | ಬೇಗ | ಬೀಗ | lock | lock | ಬೀಗನಾ? ಹೂವಿಗೆ ಯಾರು ಬೀಗ ಹಾಕ್ತಾರೆ? | A lock? Who puts a lock on flowers?
-trap | ಬೇರೆ | ಬೇರು | root | root | ಬೇರು? ನಾನು ಹೂವು ಮಾರ್ತೀನಿ, ಬೇರು ಮಣ್ಣಲ್ಲಿ ಇದೆ! | A root? I sell flowers, the root is in the soil!
-trap | ಹೆಸರು | ಕೆಸರು | mud | mud | ಕೆಸರಾ? ಎಲ್ಲಿ ಕೆಸರು? ನನ್ನ ಹೂವು ಕ್ಲೀನ್! | Mud? Where is the mud? My flowers are clean!

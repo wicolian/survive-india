@@ -23,7 +23,7 @@ want-4 3 | મારે લો ગાર્ડન જવું છે, મોડ
 want-5 3 | મારે પતંગ લેવા લો ગાર્ડન જવું છે | I need to go to Law Garden to buy a kite
 offer-1 1 | {offer} રૂપિયા આપીશ | I will give {offer} rupees
 offer-2 2 | ભાઈ, {offer} રૂપિયામાં આવશો? | Brother, will you come for {offer} rupees?
-offer-3 2 | મને રસ્તો ખબર છે ભાઈ, {offer} રૂપિયા લો | I know the way, brother, take {offer} rupees
+offer-3 2 | તમારી ગાડી સરસ છે ભાઈ, {offer} રૂપિયા આપીશ | Your auto is nice, brother. I will give {offer} rupees
 offer-4 3 | ડાબી બાજુથી જાઓ તો નજીક છે, {offer} રૂપિયા લો | It is close if you go from the left side, take {offer} rupees
 offer-5 3 | મારે પતંગ પણ લેવી છે ભાઈ, {offer} રૂપિયા રાખો | I have to buy a kite too, brother, keep {offer} rupees
 yes-1 1 | ઠીક છે, ચાલો | Okay, let us go
@@ -31,8 +31,8 @@ yes-2 2 | ઠીક છે ભાઈ, ચાલો, મોડું થાય �
 yes-3 3 | ઠીક છે ચાલો, બહુ વાર થઈ ગઈ | Okay, let us go, it has taken a long time
 no-1 1 | ના ભાઈ, બહુ વધારે છે | No, brother, that is too much
 no-2 3 | ના ભાઈ, એટલું દૂર તો નથી | No, brother, it is not that far
-leave-1 1 | બીજી રિક્ષા જોઉં છું | I will look for another auto
-leave-2 3 | રહેવા દો ભાઈ, તાપ છે તોય પગે જઈશ | Leave it, brother, I will go on foot, even in this heat
+leave-1 1 | બીજી ગાડી જોઉં છું | I will look for another auto
+leave-2 3 | રહેવા દો ભાઈ, પુલ પરથી પગે જઈશ | Leave it, brother, I will walk over the bridge
 
 greet | કેમ છો? આવો આવો! અમદાવાદમાં નવા છો? | How are you? Come, come! Are you new in Ahmedabad?
 greet | આવો! તડકામાં ઊભા ના રહો, રિક્ષામાં બેસો | Come! Do not stand in the sun, sit in the auto
@@ -61,10 +61,10 @@ npc_leaves | આજે રહેવા દો, મારે બીજી સવ�
 bye | ઠીક છે, જેવી તમારી મરજી. સાચવીને જજો | Okay, as you like. Go safely
 bye | ચાલો, ફરી મળીશું | Okay, see you again
 
-trap | મોડું | મોળું | bland, without salt | salt | મોળું? તો થોડું મીઠું નાખો! | Bland? Then add some salt!
+trap | મોડું | મોઢું | face, mouth | mirror | મોઢું? મારા મોઢા પર ફાફડા ચોંટ્યા છે? | My face? Is there fafda stuck on my face?
+trap | ગાડી | ગાદી | cushion | bed | ગાદી? બેસો, મારી સીટ ગાદી જેવી જ છે! | A cushion? Sit down, my seat is as soft as one!
+trap | પુલ | ફૂલ | flower | flower | ફૂલ? મારા માટે? અરે, આભાર! | A flower? For me? Oh, thank you!
+trap | ડાબી | ડબી | small box | box | ડબી? ડબીમાં શું છે, નાસ્તો? | A box? What is in the box, snacks?
 trap | દૂર | દૂધ | milk | milk | દૂધ? દૂધ સવારે મળે, અત્યારે રિક્ષા મળે! | Milk? You get milk in the morning. Now you get an auto!
 trap | પતંગ | પલંગ | bed | bed | પલંગ? મારી રિક્ષામાં પલંગ નહીં માય! | A bed? A bed will not fit in my auto!
 trap | રસ્તો | સસ્તો | cheap | coin | સસ્તો? હું તો આખા શહેરમાં સૌથી સસ્તો છું! | Cheap? I am the cheapest in the whole city!
-trap | ડાબી | ડબી | small box | box | ડબી? ડબીમાં શું છે, નાસ્તો? | A box? What is in the box, snacks?
-trap | વાર | વાળ | hair | comb | વાળ? પહેલાં વાળ કપાવવા જવું છે? | Hair? Do you want to get a haircut first?
-trap | તાપ | સાપ | snake | snake | સાપ?! ક્યાં છે સાપ? મારી સીટ નીચે? | A snake?! Where is the snake? Under my seat?

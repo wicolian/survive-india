@@ -15,7 +15,11 @@ const read = (path) => {
   try { return JSON.parse(text); } catch (e) { need(false, path, e.message); return null; }
 };
 
-const KINDS = ["retroflex", "length", "double", "aspiration", "voicing", "vowel", "nasal", "sibilant", "other"];
+/** The kinds of slip are the ear's. Its table in crates/ear/README.md is the one list. */
+const KINDS = [...readFileSync(here("../crates/ear/README.md"), "utf8").split("### The kinds of slip")[1].split("\n\n").find((p) => p.startsWith("|")).matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]).filter((k) => k !== "kind");
+need(KINDS.length >= 9 && KINDS.includes("other"), "crates/ear/README.md", "the table of the kinds of slip is not there");
+/** What the ear said about each slip of a scene. tools/ask-ear.mjs asks it. */
+const EAR = JSON.parse(readFileSync(here("tools/ear.json"), "utf8"));
 const ERRORS = ["busy", "budget", "audio", "input", "gone", "server"];
 const PRICED = ["quote", "counter", "hold", "too_low", "call_back", "agree"];
 const MOVES = ["greet", "ask_want", "wrong_want", ...PRICED, "unclear", "nudge", "npc_leaves", "bye"];
@@ -54,7 +58,9 @@ for (const [name, path] of files("pairs/")) {
     const at = `${path} ${p.a}/${p.b}`;
     for (const k of ["a", "b", "aMeaning", "bMeaning", "kind", "aCarrier", "bCarrier"]) need(typeof p[k] === "string" && p[k].trim(), at, `${k} is empty`);
     need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
-    need(difference(p.a, p.b, name) === p.kind, at, `kind is ${p.kind}, the sounds say ${difference(p.a, p.b, name)}`);
+    need(KINDS.includes(p.kind), at, `unknown slip kind ${p.kind}`);
+    need(difference(p.a, p.b, name), at, "the two words do not differ by one sound");
+    need(typeof p.ear === "boolean", at, "ear is not true or false; run node content/tools/ask-ear.mjs");
     for (const s of ["a", "b"]) {
       need(inScript(p[s], name) && inScript(p[s + "Carrier"], name), at, "not in the script of the language");
       need(words(p[s + "Carrier"]).includes(p[s]), at, `the line does not hold ${p[s]}`);
@@ -129,6 +135,12 @@ for (const [name, path] of files("scenes/")) {
     meaning(t.meaning, at, uis);
     line(t.line, "", at);
   }
+  // The street reacts only to a slip that the ear can catch. So the first slip must be one, and three in all.
+  const heard = s.traps.map((t) => EAR[name]?.[`${t.meant}/${t.heard}`]);
+  need(!heard.includes(undefined), path, "a slip has no answer from the ear; run node content/tools/ask-ear.mjs");
+  need(heard[0]?.ear, path, `the ear can never catch the main slip ${s.traps[0]?.meant}/${s.traps[0]?.heard}`);
+  const live = heard.filter((h) => h?.ear).length;
+  need(live >= 3, path, `the ear can catch ${live} slips, 3 are needed`);
   const holding = s.hints.filter((h) => s.traps.some((t) => words(h.text).includes(t.meant))).length;
   need(holding * 2 >= s.hints.length, path, `only ${holding} of ${s.hints.length} hint lines hold a trap word`);
 }

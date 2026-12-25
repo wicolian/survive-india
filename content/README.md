@@ -11,7 +11,9 @@ What the street says, and the near words that the ear listens for.
 | `numbers/<lang>.json` | Every price from 10 to 500 in words. The voice never gets digits |
 | `tips/<ui>.json` | How to make each sound, and the error texts, in one player language |
 | `tools/draft/scenes/`, `tools/draft/ui/` | The scenes as short text files, and the meanings in each player language. `node content/tools/build.mjs` makes `scenes/` and `numbers/` from them |
-| `validate.mjs` | Shape, script, placeholders, trap words, and number words for each price a scene can speak. `node content/validate.mjs` |
+| `tools/ask-ear.mjs`, `tools/ear.json` | Asks the ear which near words it can call a slip, and its answers for the scenes |
+| `review/<lang>.md` | One page for a native speaker |
+| `validate.mjs` | Shape, script, placeholders, trap words, slips that the ear can catch, and number words for each price a scene can speak. `node content/validate.mjs` |
 
 ## No native speaker has checked these files yet
 
@@ -42,6 +44,17 @@ The compare step uses the main word of our meaning, and extra words that the dra
 
 After that, the strict ear itself (`crates/ear`) compares both words. A pair that it hears as the same word is taken out, because the drill could never tell the player apart.
 
+## Which slips the ear can catch
+
+The ear is strict about blame. It says "slip" only for a change that a learner makes: one feature of one sound. So `ಹಳ್ಳಿ` as `ಹಲ್ಲಿ` is a slip, and `জল` as `ফল` is not: that is another word. `node content/tools/ask-ear.mjs` plays each pair to the ear (`crates/ear`, no network) and writes the answer:
+
+- `"ear": true` in `pairs/`: the ear can say "you said b" when b was said for a, and the other way round. The kind of slip is the ear's too.
+- `"ear": false`: a word card, or a joke that a character can make. Never show it as "you said".
+
+367 of 533 pairs are `true`. The test is the best case: every close listen writes the near word. It does not say how often speech-to-text hears the slip in a real voice; `lab/bench` measures that.
+
+`tools/ear.json` holds the same answer for each slip of a scene, in the lines of that scene. `validate.mjs` fails when the first slip of a scene is one that the ear cannot catch, and when a scene has fewer than 3 that it can. Run `ask-ear.mjs` again after a change in the ear, in a scene, or in a pair file (`--check` only looks).
+
 About 30 pairs come from words that a machine mixed up in real recordings of people (`lab/human/mined-pairs`). Most mined pairs were grammar forms or two spellings of one word, so we picked the real ones by hand and wrote our own lines for them.
 
 ## Scenes and player languages
@@ -54,7 +67,7 @@ About 30 pairs come from words that a machine mixed up in real recordings of peo
 
 ## The second look, and what nobody has checked
 
-`tools/check-ui.mjs` gives `sarvam-105b` our texts one more time and asks it only to find faults. It covers the tips and error texts, the meanings of the two market scenes, seven slip lines that Claude wrote again, and the lines of Malayalam, Gujarati, Punjabi and Odia that Claude corrected by hand. We mixed 16 real old mistakes into four of the languages. It found 14 of them, so it misses some. It also says "fault" for about half of the good lines, so Claude read each claim and took only the real ones: about 40 lines changed.
+`tools/check-ui.mjs` gives `sarvam-105b` our texts one more time and asks it only to find faults. It covers the tips and error texts, the meanings of the two market scenes, the slip lines that Claude wrote again or new, and the lines of Malayalam, Gujarati, Punjabi and Odia that Claude corrected by hand. We mixed 16 real old mistakes into four of the languages. It found 14 of them, so it misses some. It also says "fault" for about half of the good lines, so Claude read each claim and took only the real ones: about 40 lines changed.
 
 Not checked by a second model:
 

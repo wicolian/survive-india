@@ -61,10 +61,10 @@ npc_leaves | ഇന്ന് വേണ്ട, എനിക്ക് വേറെ
 bye | ശരി, നിങ്ങളുടെ ഇഷ്ടം. സൂക്ഷിച്ച് പോകൂ | Okay, as you like. Go safely
 bye | ശരി, പിന്നെ കാണാം | Okay, see you later
 
-trap | മഴ | മഴു | axe | axe | മഴുവോ?! മഴുവും കൊണ്ട് എന്റെ വണ്ടിയിൽ കയറല്ലേ! | An axe?! Please do not get in my auto with an axe!
-trap | വെള്ളം | വള്ളം | boat | boat | വള്ളമോ? വള്ളം കായലിലാ, ഇത് ഓട്ടോയാ! | A boat? Boats are on the backwater, this is an auto!
+trap | മഴ | മല | mountain | mountain | മലയോ? മല പെയ്താൽ ഞാൻ ഓട്ടോ ഇട്ടിട്ട് ഓടും! | A mountain? If it rains mountains, I leave the auto and run!
+trap | വില | വിള | crop | wheat | വിളയോ? എന്റെ ഓട്ടോയിൽ നെല്ല് വളരില്ല! | A crop? Rice does not grow in my auto!
 trap | പണി | പനി | fever | thermometer | പനിയോ? എന്നാൽ ആദ്യം ഒരു ചുക്കുകാപ്പി കുടിക്കാം! | A fever? Then first let us drink a hot ginger coffee!
-trap | വില | വല | net | net | വലയോ? വല ഫോർട്ട് കൊച്ചിയിൽ ഉണ്ട്, എന്റെ വണ്ടിയിൽ ഇല്ല! | A net? There are nets in Fort Kochi, not in my auto!
 trap | ചായ | ചായം | paint, dye | paint | ചായമോ? എന്റെ ഓട്ടോയ്ക്ക് പുതിയ നിറം വേണോ? | Paint? Does my auto need a new colour?
-trap | വണ്ടി | വണ്ട് | beetle | beetle | വണ്ടോ? എവിടെ വണ്ട്? എനിക്ക് പേടിയാ! | A beetle? Where is the beetle? I am scared!
 trap | കാൽ | കല്ല് | stone | stone | കല്ലോ? ചെരുപ്പിൽ കല്ല് കയറിയോ? | A stone? Did a stone get into your shoe?
+trap | വെള്ളം | വള്ളം | boat | boat | വള്ളമോ? വള്ളം കായലിലാ, ഇത് ഓട്ടോയാ! | A boat? Boats are on the backwater, this is an auto!
+trap | വണ്ടി | വണ്ട് | beetle | beetle | വണ്ടോ? എവിടെ വണ്ട്? എനിക്ക് പേടിയാ! | A beetle? Where is the beetle? I am scared!

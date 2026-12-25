@@ -61,10 +61,10 @@ npc_leaves | ਅੱਜ ਰਹਿਣ ਦਿਓ ਜੀ, ਮੈਨੂੰ ਹੋਰ 
 bye | ਠੀਕ ਹੈ, ਜਿਵੇਂ ਤੁਹਾਡੀ ਮਰਜ਼ੀ। ਧਿਆਨ ਨਾਲ ਜਾਣਾ | Okay, as you like. Go safely
 bye | ਚੰਗਾ ਜੀ, ਫਿਰ ਮਿਲਾਂਗੇ | Okay ji, see you again
 
+trap | ਪਤਾ | ਪੱਤਾ | leaf | leaf | ਪੱਤਾ? ਰਾਹ ਪੱਤੇ 'ਤੇ ਨਹੀਂ ਲਿਖਿਆ ਜੀ, ਮੈਨੂੰ ਪੁੱਛੋ! | A leaf? The way is not written on a leaf ji, ask me!
 trap | ਗੱਲ | ਗਲ | throat | scarf | ਗਲ? ਗਲ ਖਰਾਬ ਹੈ? ਗਰਮ ਦੁੱਧ ਪੀਓ ਜੀ! | Throat? Is your throat sore? Drink hot milk ji!
-trap | ਲੱਸੀ | ਰੱਸੀ | rope | rope | ਰੱਸੀ? ਮੇਰਾ ਆਟੋ ਗਾਂ ਨਹੀਂ ਜੀ, ਭੱਜੇਗਾ ਨਹੀਂ! | A rope? My auto is not a cow ji, it will not run away!
-trap | ਅੱਜ | ਅੱਗ | fire | fire | ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ? | Fire?! Where is the fire?
-trap | ਪਿੰਡ | ਪੰਡ | big bundle | sack | ਪੰਡ? ਇੰਨੀ ਵੱਡੀ ਪੰਡ ਆਟੋ ਵਿੱਚ ਕਿੱਥੇ ਰੱਖੀਏ? | A bundle? Where do we put such a big bundle in the auto?
-trap | ਰਾਹ | ਚਾਹ | tea | tea | ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ! | Tea? Come, let us drink tea first!
 trap | ਕੰਮ | ਕੰਨ | ear | ear | ਕੰਨ? ਮੇਰੇ ਕੰਨ ਠੀਕ ਨੇ ਜੀ, ਤੁਸੀਂ ਬੋਲੋ! | Ear? My ears are fine ji, you talk!
 trap | ਪੱਕਾ | ਪੱਖਾ | fan | fan | ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ! | A fan? There is no fan in the auto, the breeze is free!
+trap | ਲੱਸੀ | ਰੱਸੀ | rope | rope | ਰੱਸੀ? ਮੇਰਾ ਆਟੋ ਗਾਂ ਨਹੀਂ ਜੀ, ਭੱਜੇਗਾ ਨਹੀਂ! | A rope? My auto is not a cow ji, it will not run away!
+trap | ਅੱਜ | ਅੱਗ | fire | fire | ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ? | Fire?! Where is the fire?
+trap | ਰਾਹ | ਚਾਹ | tea | tea | ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ! | Tea? Come, let us drink tea first!

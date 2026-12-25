@@ -60,10 +60,10 @@ npc_leaves | ఈ రోజు వద్దులెండి, నాకు వ�
 bye | సరే, మీ ఇష్టం. జాగ్రత్తగా వెళ్ళండి | Okay, as you like. Go safely
 bye | సరే, మళ్ళీ కలుద్దాం | Okay, see you again
 
+trap | పదండి | పడండి | fall down | bandage | పడాలా? వద్దండి, గట్టిగా పట్టుకోండి! | Fall down? No no, hold on tight!
 trap | అన్న | అన్నం | cooked rice | rice | అన్నమా? హైదరాబాద్‌లో బిర్యానీ అడగాలి! | Rice? In Hyderabad you ask for biryani!
+trap | బండి | బడి | school | book | బడికా? ఈ రోజు సెలవు కదా! | To school? But today is a holiday!
+trap | పాత | పాట | song | radio | పాటా? నేను పాడితే మీరు దిగిపోతారు! | A song? If I sing, you will get out!
 trap | పల్లె | పల్లి | peanut | peanut | పల్లీలా? తినండి, కానీ తొక్కలు ఆటోలో వేయొద్దు! | Peanuts? Eat them, but do not drop the shells in my auto!
 trap | దూరం | దారం | thread | thread | దారమా? నేను డ్రైవర్‌ని, టైలర్‌ని కాదు! | Thread? I am a driver, not a tailor!
-trap | బండి | బడి | school | book | బడికా? ఈ రోజు సెలవు కదా! | To school? But today is a holiday!
-trap | ముందు | మందు | medicine | medicine | మందా? ఇక్కడ అన్నిటికీ ఇరానీ చాయే మందు! | Medicine? Here Irani chai is the cure for everything!
-trap | పాత | పాట | song | radio | పాటా? నేను పాడితే మీరు దిగిపోతారు! | A song? If I sing, you will get out!
 trap | కాలు | కారు | car | car | కారా? కారు ఉంటే ఆటో ఎందుకు? | A car? If you have a car, why take an auto?

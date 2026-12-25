@@ -65,6 +65,6 @@ trap | पूल | फूल | flower | flower | फूल? माझ्या�
 trap | वेळ | वेल | creeper, vine | vine | वेल? कसली वेल? भोपळ्याची की काकडीची? | A vine? What vine? Pumpkin or cucumber?
 trap | दूर | धूर | smoke | smoke | धूर? कुठे धूर? माझी रिक्षा तापली का? | Smoke? Where is the smoke? Is my auto too hot?
 trap | भूक | भोक | hole | tyre | भोक? माझ्या टायरला भोक पडलं की काय?! | A hole? Is there a hole in my tyre?!
-trap | थोडे | घोडे | horses | horse | घोडे? माझ्या रिक्षाला इंजिन आहे, घोडे नाहीत! | Horses? My auto has an engine, not horses!
 trap | दर | दार | door | door | दार? रिक्षाला दार कधीपासून असतं? | A door? Since when does an auto have a door?
+trap | थोडे | घोडे | horses | horse | घोडे? माझ्या रिक्षाला इंजिन आहे, घोडे नाहीत! | Horses? My auto has an engine, not horses!
 trap | ऊन | ऊस | sugarcane | sugarcane | ऊस? थांबा, आधी उसाचा रस पिऊ! | Sugarcane? Wait, first let us drink some sugarcane juice!

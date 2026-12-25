@@ -30,7 +30,7 @@ yes-1 1 | ଠିକ ଅଛି, ଚାଲନ୍ତୁ | Okay, let us go
 yes-2 2 | ଠିକ ଅଛି ଭାଇ, ଟିକେ ଜଲଦି ଚାଲନ୍ତୁ | Okay brother, go a little fast
 yes-3 3 | ହଉ ଭାଇ, ଭୋକ ଲାଗୁଛି, ଚାଲନ୍ତୁ | Okay brother, I am hungry, let us go
 no-1 1 | ନା ଭାଇ, ବହୁତ ବେଶି | No, brother, that is too much
-no-2 3 | ନା ଭାଇ, ଟିକେ କମ କରନ୍ତୁ | No, brother, bring it down a little
+no-2 3 | ନା ଭାଇ, ଦର ଟିକେ କମ କରନ୍ତୁ | No, brother, bring the price down a little
 leave-1 1 | ଅନ୍ୟ ଅଟୋ ଦେଖିବି | I will look for another auto
 leave-2 3 | ଥାଉ ଭାଇ, ମୁଁ ବସ ଧରିବି | Leave it, brother, I will catch a bus
 
@@ -61,10 +61,10 @@ npc_leaves | ଆଜି ଥାଉ, ମୋର ଅନ୍ୟ ଯାତ୍ରୀ ଅ�
 bye | ଠିକ ଅଛି, ଆପଣଙ୍କ ଇଚ୍ଛା। ସାବଧାନରେ ଯାଆନ୍ତୁ | Okay, as you wish. Go safely
 bye | ହଉ, ପୁଣି ଦେଖା ହେବ | Okay, we will meet again
 
+trap | ବାଟ | ବାତ | pain | bandage | ବାତ? ଏତେ ଧୀରେ ଚଲାଇବି, ଗୋଟିଏ ଗାତ ବି ଜଣା ପଡ଼ିବ ନାହିଁ! | Pain? I will drive so gently, you will not feel one pothole!
+trap | ଦର | ଡର | fear | ghost | ଡର? ଡରନ୍ତୁ ନାହିଁ, ମୁଁ ଧୀରେ ଚଲାଏ! | Fear? Do not be afraid, I drive slowly!
 trap | ଖାଲି | କାଲି | tomorrow | calendar | କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା! | Tomorrow? Why tomorrow, let us go today!
-trap | ଟିକେ | ଟିକା | vaccine | syringe | ଟିକା? ମୋତେ ଛୁଞ୍ଚିକୁ ବହୁତ ଡର ଲାଗେ! | A vaccine? I am very scared of needles!
 trap | ବସ | ବାସ | smell | flower | ବାସ? ମୋ ଅଟୋରୁ କିଛି ବାସ ଆସୁନାହିଁ! | A smell? No smell is coming from my auto!
+trap | ଟିକେ | ଟିକା | vaccine | syringe | ଟିକା? ମୋତେ ଛୁଞ୍ଚିକୁ ବହୁତ ଡର ଲାଗେ! | A vaccine? I am very scared of needles!
 trap | ଗରମ | ଗହମ | wheat | wheat | ଗହମ? ତେବେ ରୁଟି କିଏ କରିବ? | Wheat? Then who will make the rotis?
 trap | ଭୋକ | ଲୋକ | people | crowd | ଲୋକ? କେତେ ଲୋକ? ଅଟୋରେ ଏତେ ଜାଗା ନାହିଁ! | People? How many people? There is not that much room in the auto!
-trap | ବାଟ | ବାଡ଼ | fence | fence | ବାଡ଼? ମୋ ଅଟୋ ବାଡ଼ ଡେଇଁ ପାରିବ ନାହିଁ! | A fence? My auto cannot jump over a fence!
-trap | ନୂଆ | କୁଆ | crow | crow | କୁଆ? କୁଆ ତ ଉଡ଼ି ଯାଏ, ଅଟୋ ଦରକାର ନାହିଁ! | A crow? A crow flies, it does not need an auto!

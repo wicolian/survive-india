@@ -65,6 +65,6 @@ trap | बाग | बाघ | tiger | tiger | करोल बाघ?! वह�
 trap | पता | पत्ता | leaf | leaf | पत्ता? कौन सा पत्ता? यहाँ तो बस धूल है! | A leaf? Which leaf? There is only dust here!
 trap | थोड़ा | तोड़ा | broke | mirror | तोड़ा? अरे, मेरे ऑटो का क्या तोड़ दिया?! | Broke? Hey, what did you break in my auto?!
 trap | मोड़ | मोर | peacock | peacock | मोर? इस ट्रैफ़िक में मोर नाचेगा कहाँ? | A peacock? Where will a peacock dance in this traffic?
+trap | दाल | डाल | branch of a tree | branch | डाल? पेड़ की डाल ऑटो में कैसे आएगी? | A branch? How will a tree branch fit in the auto?
 trap | दिल्ली | बिल्ली | cat | cat | बिल्ली? कहाँ है बिल्ली? उसका किराया अलग लगेगा! | A cat? Where is the cat? Its fare is extra!
 trap | भूख | भूत | ghost | ghost | भूत?! मैं रात की सवारी नहीं करता! | A ghost?! I do not take night rides!
-trap | दाल | डाल | branch of a tree | branch | डाल? पेड़ की डाल ऑटो में कैसे आएगी? | A branch? How will a tree branch fit in the auto?

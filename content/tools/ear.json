@@ -1,0 +1,524 @@
+{
+ "ahmedabad-auto": {
+  "મોડું/મોઢું": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 2,
+   "caught": 2
+  },
+  "ગાડી/ગાદી": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "પુલ/ફૂલ": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 1,
+   "caught": 1
+  },
+  "ડાબી/ડબી": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "દૂર/દૂધ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  },
+  "પતંગ/પલંગ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  },
+  "રસ્તો/સસ્તો": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  }
+ },
+ "amritsar-auto": {
+  "ਪਤਾ/ਪੱਤਾ": {
+   "ear": true,
+   "kind": "double",
+   "lines": 2,
+   "caught": 2
+  },
+  "ਗੱਲ/ਗਲ": {
+   "ear": true,
+   "kind": "double",
+   "lines": 1,
+   "caught": 1
+  },
+  "ਕੰਮ/ਕੰਨ": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 2,
+   "caught": 2
+  },
+  "ਪੱਕਾ/ਪੱਖਾ": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 2,
+   "caught": 2
+  },
+  "ਲੱਸੀ/ਰੱਸੀ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  },
+  "ਅੱਜ/ਅੱਗ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  },
+  "ਰਾਹ/ਚਾਹ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "bengaluru-auto": {
+  "ಹಳ್ಳಿ/ಹಲ್ಲಿ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಇಲ್ಲಿ/ಇಲಿ": {
+   "ear": true,
+   "kind": "double",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಅಣ್ಣ/ಅನ್ನ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 12,
+   "caught": 12
+  },
+  "ಬೇಗ/ಬೀಗ": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಬೇಕು/ಬೆಕ್ಕು": {
+   "ear": true,
+   "kind": "length",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಹಾಲು/ಹಲ್ಲು": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "ಮನೆ/ಮಣೆ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  }
+ },
+ "bengaluru-flowers": {
+  "ಕಟ್ಟಿ/ಕತ್ತಿ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಕೊಡಿ/ಕುಡಿ": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 6,
+   "caught": 6
+  },
+  "ಹಾಕಿ/ಹಕ್ಕಿ": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "ಅಣ್ಣ/ಅನ್ನ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 14,
+   "caught": 14
+  },
+  "ಬೇಗ/ಬೀಗ": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 3,
+   "caught": 3
+  },
+  "ಹೂವು/ಹಾವು": {
+   "ear": false,
+   "kind": null,
+   "lines": 4,
+   "caught": 0
+  },
+  "ಮಳೆ/ಮೊಳೆ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "bengaluru-fruit": {
+  "ಕಾಲು/ಕಲ್ಲು": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "ಬೇಕು/ಬೆಕ್ಕು": {
+   "ear": true,
+   "kind": "length",
+   "lines": 4,
+   "caught": 4
+  },
+  "ಹಾಲು/ಹಲ್ಲು": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "ಬೆಲೆ/ಬೆಳೆ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 3,
+   "caught": 3
+  },
+  "ನಾಳೆ/ನಾಲೆ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "ಮಗು/ನಗು": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 2,
+   "caught": 2
+  }
+ },
+ "bhubaneswar-auto": {
+  "ବାଟ/ବାତ": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "ଦର/ଡର": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "ଖାଲି/କାଲି": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 1,
+   "caught": 1
+  },
+  "ବସ/ବାସ": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 2,
+   "caught": 2
+  },
+  "ଟିକେ/ଟିକା": {
+   "ear": false,
+   "kind": null,
+   "lines": 4,
+   "caught": 0
+  },
+  "ଗରମ/ଗହମ": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "ଭୋକ/ଲୋକ": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "chennai-auto": {
+  "வழி/வலி": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 4,
+   "caught": 4
+  },
+  "மழை/மலை": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 3,
+   "caught": 3
+  },
+  "பால்/பல்": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "புளி/புலி": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "காலை/காளை": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "அலை/இலை": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "பசி/பசு": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "delhi-auto": {
+  "बाग/बाघ": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 5,
+   "caught": 5
+  },
+  "पता/पत्ता": {
+   "ear": true,
+   "kind": "double",
+   "lines": 2,
+   "caught": 2
+  },
+  "थोड़ा/तोड़ा": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 4,
+   "caught": 4
+  },
+  "मोड़/मोर": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 3,
+   "caught": 3
+  },
+  "दाल/डाल": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "दिल्ली/बिल्ली": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "भूख/भूत": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "hyderabad-auto": {
+  "పదండి/పడండి": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "అన్న/అన్నం": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 11,
+   "caught": 11
+  },
+  "బండి/బడి": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 3,
+   "caught": 3
+  },
+  "పాత/పాట": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "పల్లె/పల్లి": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "దూరం/దారం": {
+   "ear": false,
+   "kind": null,
+   "lines": 3,
+   "caught": 0
+  },
+  "కాలు/కారు": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "kochi-auto": {
+  "മഴ/മല": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 3,
+   "caught": 3
+  },
+  "വില/വിള": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "പണി/പനി": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 1,
+   "caught": 1
+  },
+  "ചായ/ചായം": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 2,
+   "caught": 2
+  },
+  "കാൽ/കല്ല്": {
+   "ear": true,
+   "kind": "length",
+   "lines": 1,
+   "caught": 1
+  },
+  "വെള്ളം/വള്ളം": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "വണ്ടി/വണ്ട്": {
+   "ear": false,
+   "kind": null,
+   "lines": 3,
+   "caught": 0
+  }
+ },
+ "kolkata-taxi": {
+  "চাই/ছাই": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 2,
+   "caught": 2
+  },
+  "কাছে/গাছে": {
+   "ear": true,
+   "kind": "voicing",
+   "lines": 2,
+   "caught": 2
+  },
+  "বাস/বাঁশ": {
+   "ear": true,
+   "kind": "nasal",
+   "lines": 2,
+   "caught": 2
+  },
+  "কাল/খাল": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 1,
+   "caught": 1
+  },
+  "জল/জাল": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 2,
+   "caught": 2
+  },
+  "মাস/মাছ": {
+   "ear": false,
+   "kind": null,
+   "lines": 1,
+   "caught": 0
+  },
+  "বাড়ি/বাটি": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ },
+ "mumbai-auto": {
+  "पूल/फूल": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 1,
+   "caught": 1
+  },
+  "वेळ/वेल": {
+   "ear": true,
+   "kind": "retroflex",
+   "lines": 2,
+   "caught": 2
+  },
+  "दूर/धूर": {
+   "ear": true,
+   "kind": "aspiration",
+   "lines": 1,
+   "caught": 1
+  },
+  "भूक/भोक": {
+   "ear": true,
+   "kind": "vowel",
+   "lines": 2,
+   "caught": 2
+  },
+  "दर/दार": {
+   "ear": true,
+   "kind": "length",
+   "lines": 2,
+   "caught": 2
+  },
+  "थोडे/घोडे": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  },
+  "ऊन/ऊस": {
+   "ear": false,
+   "kind": null,
+   "lines": 2,
+   "caught": 0
+  }
+ }
+}
