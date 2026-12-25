@@ -39,7 +39,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
   return (
     <div className="trouble" role="alert">
       <h2>{t(`trouble.${code}.title`)}</h2>
-      <p>{(code === "input" || code === "server") && trouble.said ? trouble.said : t(body, { n: left })}</p>
+      <p>{t(body, { n: left })}</p>
       <div className="stack">
         {code === "budget" ? (
           <button type="button" className="btn main wide" onClick={() => openPage("ear")}>

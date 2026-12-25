@@ -53,9 +53,12 @@ export function Hello() {
             </div>
             <div className="dock centre">
               {heard ? (
-                <button type="button" className="btn main wide" onClick={game.afterHello} autoFocus>
-                  {t("hello.go")}
-                </button>
+                <p className="heard">
+                  <span>
+                    <Icon name="check" size={34} />
+                  </span>
+                  {t("hello.coming", { who: scene?.npc.name ?? "" })}
+                </p>
               ) : (
                 <TalkButton mic={mic} onTap={game.talk} max={5000} label={t("hello.tap")} />
               )}

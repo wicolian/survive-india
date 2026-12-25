@@ -48,6 +48,11 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
           </button>
         ))}
       </div>
+      {state.voice === "unasked" && !fixed && word.verdict === "slip" && (
+        <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
+          {t("ear.lend")}
+        </button>
+      )}
     </div>
   );
 }

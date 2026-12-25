@@ -26,7 +26,13 @@ export function App() {
   }, [playing]);
   useEffect(() => {
     const back = () => {
-      if (!history.state && game.get().screen !== "start") game.home();
+      if (history.state) return;
+      const { screen } = game.get();
+      // From the voice question, back is the word it came from.
+      if (screen === "lend") {
+        history.pushState({ ride: true }, "");
+        game.leaveVoice();
+      } else if (screen !== "start") game.home();
     };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);

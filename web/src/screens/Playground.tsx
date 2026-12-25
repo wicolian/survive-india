@@ -91,7 +91,7 @@ export function Playground() {
 
   const say = (e: unknown) => {
     if (e instanceof MicError) setWrong(t(`trouble.${e.problem}.title`));
-    else if (e instanceof NetError) setWrong(e.said ?? t(`trouble.${e.failure}.title`));
+    else if (e instanceof NetError) setWrong(t(`trouble.${e.failure}.title`));
     else if (!(e instanceof DOMException && e.name === "AbortError")) setWrong(t("trouble.server.title"));
   };
 

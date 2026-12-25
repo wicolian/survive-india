@@ -18,20 +18,6 @@ const languageName = (lang: Lang, ui: Lang) => {
 export function Start() {
   const { game, state } = useGame();
   const { scenes, scene, ui, trouble, sounds } = state;
-  const sheet = useRef<HTMLElement>(null);
-
-  // The auto stands on the road that is left above the sheet, on every phone and in every language.
-  useEffect(() => {
-    const el = sheet.current;
-    if (!el) return;
-    const root = document.documentElement.style;
-    const watch = new ResizeObserver(() => root.setProperty("--sheet-h", `${el.offsetHeight}px`));
-    watch.observe(el);
-    return () => {
-      watch.disconnect();
-      root.removeProperty("--sheet-h");
-    };
-  }, []);
 
   return (
     <>
@@ -50,7 +36,7 @@ export function Start() {
           <Icon name="down" size={16} />
         </label>
       </header>
-      <section className="sheet start" ref={sheet}>
+      <section className="sheet start">
         <div className="sheet-body">
           <h1>{t("start.title")}</h1>
           {trouble ? (

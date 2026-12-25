@@ -59,10 +59,10 @@ export function Lend() {
           <div className="dock centre">
             {sample ? (
               <div className="stack">
-                <button type="button" className="btn main wide" onClick={game.board}>
-                  {t("hello.go")}
+                <button type="button" className="btn main wide" onClick={() => game.leaveVoice()}>
+                  {t("lend.go")}
                 </button>
-                <button type="button" className="link" disabled={playing !== null} onClick={() => game.lend(false)}>
+                <button type="button" className="link" disabled={playing !== null} onClick={() => game.leaveVoice(false)}>
                   {t("lend.undo")}
                 </button>
               </div>
@@ -70,7 +70,7 @@ export function Lend() {
               <TalkButton mic={mic} onTap={game.talk} max={12_000} label={t("lend.tap")} />
             ) : (
               <div className="pair">
-                <button type="button" className="btn" onClick={() => game.lend(false)}>
+                <button type="button" className="btn" onClick={() => game.leaveVoice(false)}>
                   {t("lend.no")}
                 </button>
                 <button type="button" className="btn" onClick={() => setAgreed(true)}>

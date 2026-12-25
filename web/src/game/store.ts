@@ -101,6 +101,8 @@ export interface Deps {
 }
 
 const SLOW_MS = 5000;
+/** Time to see that the street heard the hello, before the driver comes. */
+const HELLO_MS = 1100;
 /** Seconds kept on each side of a word that is cut from a line. */
 const PAD = 0.08;
 const needsWork = (w: EarWord) => w.verdict === "slip" || w.verdict === "missing";
@@ -225,6 +227,19 @@ export function createGame(d: Deps, ui: Lang) {
     set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false });
   };
 
+  /** The driver comes while the player still says hello, so nobody waits for him. */
+  let early: { scene: string; ui: Lang; turn: Promise<TurnOut | null> } | null = null;
+  const call = (scene: SceneInfo) => d.net.start({ city: scene.city, scene: scene.id, ui: state.ui });
+  const callEarly = () => {
+    const { scene, ui } = state;
+    if (scene) early = { scene: scene.id, ui, turn: call(scene).catch(() => null) };
+  };
+  async function arrive(scene: SceneInfo): Promise<TurnOut> {
+    const ready = early?.scene === scene.id && early.ui === state.ui ? early.turn : null;
+    early = null;
+    return (await ready) ?? call(scene);
+  }
+
   async function board(): Promise<void> {
     const scene = state.scene;
     if (!scene) return;
@@ -241,7 +256,7 @@ export function createGame(d: Deps, ui: Lang) {
       mic: "off",
     });
     try {
-      const turn = await patient(id, d.net.start({ city: scene.city, scene: scene.id, ui: state.ui }));
+      const turn = await patient(id, arrive(scene));
       if (id !== flow) return;
       set({ turn, mode: "npc" });
       await speak(id, turn.npc);
@@ -411,6 +426,9 @@ export function createGame(d: Deps, ui: Lang) {
       if (!clip) return;
       if (clip.spoke) d.buzz("good");
       set({ mic: "off", hello: clip.spoke ? "heard" : "quiet" });
+      if (!clip.spoke) return;
+      await d.wait(HELLO_MS);
+      if (id === flow) void board();
     } catch (e) {
       if (id === flow) trouble(e, () => void sayHello());
     }
@@ -545,18 +563,22 @@ export function createGame(d: Deps, ui: Lang) {
     /** From the first screen: check the microphone once, then go straight to the street. */
     go() {
       d.speaker.unlock();
-      if (state.hello === "heard") void board();
-      else leave("mic", { hello: "idle" });
+      if (state.hello === "heard") return void board();
+      leave("mic", { hello: "idle" });
+      callEarly();
+      void sayHello();
     },
-    afterHello() {
-      if (state.voice === "unasked") leave("lend");
-      else void board();
-    },
-    lend(yes: boolean) {
-      if (yes) return void lendVoice();
+    /** From a red word: the player can lend the voice, and comes back to the same word. */
+    askVoice() {
       begin();
-      set({ voice: "no", sample: null });
-      void board();
+      set({ screen: "lend", mic: "off", quiet: false, playing: null, trouble: null });
+    },
+    /** Back to the word. With a voice, the word is said in it at once. */
+    leaveVoice(keep = true) {
+      begin();
+      set({ screen: "street", mic: "off", quiet: false, playing: null, trouble: null });
+      if (!keep) set({ voice: "no", sample: null });
+      else if (state.sample) void listenTo("own");
     },
     /** The player takes the yes back, or never gave it. */
     forgetVoice: () => set({ voice: "no", sample: null }),

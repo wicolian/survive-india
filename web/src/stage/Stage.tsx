@@ -54,12 +54,27 @@ export function Stage() {
     return () => watch.disconnect();
   }, [state.screen]);
 
+  // The still picture ends its road where the words begin, on every phone and in every language.
+  const picture = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sheet = document.querySelector<HTMLElement>(".sheet");
+    if (!sheet) return;
+    const look = () => {
+      const words = document.querySelector<HTMLElement>(".caption button") ?? sheet;
+      picture.current?.style.setProperty("--road-end", `${Math.round(words.getBoundingClientRect().top + scrollY)}px`);
+    };
+    look();
+    const watch = new ResizeObserver(look);
+    watch.observe(sheet);
+    return () => watch.disconnect();
+  }, [state.screen, state.mode, state.saying]);
+
   const city = state.scene?.city;
   const shown = live && street.has(city);
   useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
 
   return (
-    <div className="stage" data-live={shown} aria-hidden="true">
+    <div ref={picture} className="stage" data-live={shown} aria-hidden="true">
       <Still city={city} />
       <canvas ref={canvas} />
     </div>
