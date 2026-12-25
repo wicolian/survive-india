@@ -10,15 +10,15 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 LEDGER = os.path.join(CACHE, "ledger.jsonl")
-# All lab processes share one queue, because the account has one limit (150 calls a minute)
-# and the product uses the same account. All lab jobs together stay at 60 a minute.
-SLOTS = os.path.join(os.path.dirname(HERE), "bench", "cache", "slot-stt")
+# All runs of lab/human and lab/compare share this queue: 30 calls a minute. lab/bench has its own 30. The product uses the same account
+# (150 a minute), and it loses listens when the labs take more.
+SLOTS = os.path.join(CACHE, "slot-stt")
 # Clean sets are kept apart, outside the repository, so that nobody tunes the ear on them by accident.
 CLEAN = os.path.expanduser(os.environ.get("HUMAN_CLEAN_DIR", "~/.cache/survive-india/proof-clean"))
 RATE = 16000
 PER_SECOND = 0.49 / 60  # rupees, pay as you go, 25 Dec 2026. Billed by the second.
 CAP = float(os.environ.get("HUMAN_CAP_RUPEES", "180"))
-PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "60"))
+PER_MIN = float(os.environ.get("HUMAN_STT_PER_MIN", "30"))
 
 _lock = threading.Lock()
 _http = threading.local()
@@ -78,7 +78,7 @@ def _turn():
         fcntl.flock(f, fcntl.LOCK_EX)
         f.seek(0)
         now = time.time()
-        at = max(now, min(float(f.read() or 0), now + 120))
+        at = max(now, min(float(f.read() or 0), now + 900))
         f.truncate(0)
         f.write(str(at + 60 / PER_MIN))
     time.sleep(max(0, at - now))
