@@ -342,7 +342,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         owes = !again;
         if (again) return out(LOST, { mood: "leaving", stage: "lost", tone: outcome, say: [] });
         if (outcome === "angry") off -= 10;
-        return aside(out(RUDE, { mood: "angry" as Mood, tone: outcome }));
+        return aside(out(RUDE, { mood: "angry", tone: outcome }));
       }
       if (outcome === "sorry") {
         if (owes && !manners[0]?.said) off += 10;

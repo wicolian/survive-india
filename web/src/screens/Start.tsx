@@ -203,8 +203,7 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
         >
           <Board city={s.city} lang={s.lang} line={scenes[i - 1]?.city === s.city ? s.title : undefined} />
           <span className="city-place">
-            {s.place}
-            <br />
+            <span className="city-spot">{s.place}</span>
             {t("start.meet", { who: s.npc.name, role: s.npc.role })}
           </span>
         </button>
