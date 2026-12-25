@@ -1,0 +1,125 @@
+// node content/validate.mjs
+// Checks the shape and the text of every content file. It needs no network. Run it before each commit.
+// The engine has its own reader with its own rules: cargo run -q -p engine --example check-content
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { LANGS, difference, words } from "./tools/sounds.mjs";
+
+const bad = [];
+const need = (ok, where, what) => { if (!ok) bad.push(`${where}: ${what}`); };
+const here = (p) => new URL(p, import.meta.url);
+const files = (dir) => (existsSync(here(dir)) ? readdirSync(here(dir)).filter((f) => f.endsWith(".json")).map((f) => [f.slice(0, -5), `${dir}${f}`]) : []);
+const read = (path) => {
+  const text = readFileSync(here(path), "utf8");
+  need(text === text.normalize("NFC"), path, "text is not in NFC form");
+  need(!/[\u2013\u2014\u00b7]/.test(text), path, "holds an em dash, an en dash or a middle dot");
+  try { return JSON.parse(text); } catch (e) { need(false, path, e.message); return null; }
+};
+
+const KINDS = ["retroflex", "length", "double", "aspiration", "voicing", "vowel", "nasal", "sibilant", "other"];
+const ERRORS = ["busy", "budget", "audio", "input", "gone", "server"];
+const PRICED = ["quote", "counter", "hold", "too_low", "call_back", "agree"];
+const MOVES = ["greet", "ask_want", "wrong_want", ...PRICED, "unclear", "nudge", "npc_leaves", "bye"];
+const UI = [...Object.keys(LANGS), "en-IN"];
+
+/** Letters and signs of the script of the language, spaces, simple marks, and the danda. Nothing else. */
+function inScript(text, lang) {
+  if (lang === "en-IN") return !/[\u0900-\u0dff]/.test(text);
+  const { base } = LANGS[lang];
+  return [...text].every((c) => { const p = c.codePointAt(0); return (p >= base && p < base + 0x80) || " .,!?'\u200c\u200d\u0964".includes(c); });
+}
+/** A meaning for the player. Names in Roman letters are fine in every language. */
+const meaning = (m, where) => {
+  need(m && m["en-IN"]?.trim(), where, "the English meaning is missing");
+  for (const [ui, t] of Object.entries(m ?? {})) {
+    need(UI.includes(ui), where, `unknown language ${ui}`);
+    need(t.trim(), where, `the meaning in ${ui} is empty`);
+    if (UI.includes(ui)) need(ui === "en-IN" ? inScript(t, ui) : inScript(t.replace(/\{\w+\}|[A-Za-z0-9"]/g, ""), ui), where, `the meaning in ${ui} is in the wrong script`);
+  }
+};
+
+for (const [name, path] of files("pairs/")) {
+  const d = read(path);
+  if (!d) continue;
+  need(d.lang === name && LANGS[name], path, "lang is not the name of the file");
+  need(d.pairs.length >= 40, path, `${d.pairs.length} pairs, 40 are needed`);
+  const seen = new Set();
+  for (const p of d.pairs) {
+    const at = `${path} ${p.a}/${p.b}`;
+    for (const k of ["a", "b", "aMeaning", "bMeaning", "kind", "aCarrier", "bCarrier"]) need(typeof p[k] === "string" && p[k].trim(), at, `${k} is empty`);
+    need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
+    need(difference(p.a, p.b, name) === p.kind, at, `kind is ${p.kind}, the sounds say ${difference(p.a, p.b, name)}`);
+    for (const s of ["a", "b"]) {
+      need(inScript(p[s], name) && inScript(p[s + "Carrier"], name), at, "not in the script of the language");
+      need(words(p[s + "Carrier"]).includes(p[s]), at, `the line does not hold ${p[s]}`);
+    }
+    const key = [p.a, p.b].sort().join();
+    need(!seen.has(key), at, "is there twice");
+    seen.add(key);
+  }
+}
+
+const say = {};
+for (const [name, path] of files("numbers/")) {
+  const d = read(path);
+  if (!d) continue;
+  say[name] = d.say;
+  need(d.lang === name, path, "lang is not the name of the file");
+  const all = Array.from({ length: 50 }, (_, i) => d.say[(i + 1) * 10]);
+  need(all.every((w) => w && inScript(w, name)), path, "a multiple of 10 from 10 to 500 is missing or in the wrong script");
+  need(new Set(all).size === 50, path, "two amounts share one word");
+}
+
+for (const [name, path] of files("tips/")) {
+  const d = read(path);
+  if (!d) continue;
+  need(d.ui === name, path, "ui is not the name of the file");
+  const text = (t, at) => { need(t?.trim(), at, "is empty"); if (t) need(inScript(name === "en-IN" ? t.replace(/[\u0900-\u0dff]/g, "") : t.replace(/\{word\}|[A-Za-z0-9":;()-]/g, "").replace(/[\u0900-\u0dff]/gu, (c) => (c.codePointAt(0) >= LANGS[name].base && c.codePointAt(0) < LANGS[name].base + 0x80 ? c : "")), name), at, "is in the wrong script"); };
+  for (const k of KINDS) text(d.tips?.[k], `${path} tips.${k}`);
+  for (const k of ERRORS) text(d.errors?.[k], `${path} errors.${k}`);
+  for (const [lang, letters] of Object.entries(d.letters ?? {})) for (const [letter, t] of Object.entries(letters)) {
+    need(LANGS[lang] && inScript(letter, lang), `${path} letters.${lang}`, `${letter} is not a letter of the language`);
+    text(t, `${path} letters.${lang}.${letter}`);
+  }
+}
+
+for (const [name, path] of files("scenes/")) {
+  const s = read(path);
+  if (!s) continue;
+  need(s.id === name && name.startsWith(s.city + "-"), path, "id is not the name of the file");
+  need(say[s.lang], path, "there is no numbers file for the language");
+  for (const [ui, t] of Object.entries(s.strings)) for (const k of ["title", "place", "goal"]) need(t[k]?.trim(), `${path} strings.${ui}`, `${k} is empty`);
+  need(s.strings["en-IN"], path, "strings en-IN is missing");
+  const line = (l, slot, at) => {
+    const plain = slot ? l.text.replace(slot, "") : l.text;
+    need(!slot || l.text.includes(slot), at, `${slot} is missing`);
+    need(inScript(plain, s.lang), at, "not in the script of the language, or a mark or a digit that is not allowed");
+    need([...l.text].length <= 90, at, "longer than 90 characters");
+    meaning(l.meaning, at);
+    for (const [ui, t] of Object.entries(l.meaning)) need(slot ? t.includes(slot) : !t.includes("{"), at, `the placeholder is wrong in ${ui}`);
+  };
+  meaning(s.npc.role, `${path} role`);
+  meaning(s.want?.meaning, `${path} want`);
+  for (const h of s.hints) {
+    line(h, h.says === "offer" ? "{offer}" : "", `${path} ${h.id}`);
+    for (const k of h.trains) need(KINDS.includes(k), `${path} ${h.id}`, `unknown slip kind ${k}`);
+  }
+  if (s.kind === "bargain") for (const stage of ["greet", "want", "bargain"]) for (const level of [1, 2, 3]) need(s.hints.some((h) => h.stage === stage && h.level === level), path, `no ${stage} hint of level ${level}`);
+  for (const [move, list] of Object.entries(s.lines)) list.forEach((l, i) => line(l, PRICED.includes(move) ? "{price}" : "", `${path} ${move}[${i}]`));
+  if (s.kind === "bargain") for (const m of MOVES) need(s.lines[m]?.length >= 2, path, `${m} needs two lines`);
+  for (const t of s.traps) {
+    const at = `${path} trap ${t.meant}`;
+    need(s.hints.some((h) => words(h.text).includes(t.meant)), at, "no hint line holds the meant word");
+    need(!s.hints.some((h) => words(h.text).includes(t.heard)), at, "a hint line holds the heard word");
+    need(inScript(t.heard, s.lang), at, "heard is in the wrong script");
+    need(difference(t.meant, t.heard, s.lang), at, "the two words do not differ by one sound");
+    need(/^[a-z_]+$/.test(t.prop), at, "prop is one lower case English word");
+    meaning(t.meaning, at);
+    line(t.line, "", at);
+  }
+  const holding = s.hints.filter((h) => s.traps.some((t) => words(h.text).includes(t.meant))).length;
+  need(holding * 2 >= s.hints.length, path, `only ${holding} of ${s.hints.length} hint lines hold a trap word`);
+}
+
+for (const b of bad) console.log("BAD  " + b);
+console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files.`);
+process.exit(bad.length ? 1 : 0);

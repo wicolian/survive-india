@@ -1,0 +1,95 @@
+{
+  "ui": "en-IN",
+  "tips": {
+    "retroflex": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+    "length": "Hold the long vowel for two beats, and keep a short one quick.",
+    "double": "Stop on the double sound for a moment before you let it go.",
+    "aspiration": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+    "voicing": "Put a finger on your throat: it hums for g, j, d and b, and it is still for k, ch, t and p.",
+    "vowel": "Copy the shape of the mouth first, then say the vowel and do not let it slide.",
+    "nasal": "Let the air go out through your nose, and finish the sound before the next one starts.",
+    "sibilant": "For s, keep your tongue near your teeth. For sh, pull it back and round your lips.",
+    "other": "Listen once more, then say {word} slowly, one part at a time."
+  },
+  "letters": {
+    "kn-IN": {
+      "ಳ": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth.",
+      "ಣ": "Say n with the tip of your tongue curled up to the roof of your mouth.",
+      "ಟ": "Curl your tongue back and tap the roof of your mouth, with no puff of air.",
+      "ಡ": "Curl your tongue back for this d. Your teeth stay out of it.",
+      "ತ": "Touch the back of your top teeth, softer than an English t."
+    },
+    "hi-IN": {
+      "ड़": "Curl your tongue back and flick it down fast, like a quick r and d in one.",
+      "ढ़": "Flick the curled tongue down, and breathe out at the same time.",
+      "त": "Touch the back of your top teeth, softer than an English t.",
+      "ट": "Curl your tongue back and tap the roof of your mouth.",
+      "भ": "Say b and push a puff of air out with it, as one sound.",
+      "घ": "Say g with a puff of air, as in \"big house\" said fast.",
+      "ख": "Say k with a strong puff of air."
+    },
+    "ta-IN": {
+      "ழ": "Curl your tongue back but touch nothing, and let the sound flow, close to an English r.",
+      "ள": "Curl your tongue tip back, touch the roof of your mouth, and say l.",
+      "ல": "Keep your tongue flat behind your top teeth and say l.",
+      "ண": "Say n with the tip of your tongue curled up to the roof of your mouth.",
+      "ட": "Curl your tongue back. Between two vowels it sounds like a soft d.",
+      "ற": "Roll this r a little stronger. Doubled, it sounds close to \"tr\"."
+    },
+    "te-IN": {
+      "ళ": "Curl your tongue tip back and say l from the middle of the mouth.",
+      "ణ": "Say n with the tip of your tongue curled up.",
+      "డ": "Curl your tongue back for this d. Between vowels, make it quick.",
+      "ద": "Touch the back of your top teeth for this soft d.",
+      "ట": "Curl your tongue back and tap the roof of your mouth."
+    },
+    "ml-IN": {
+      "ഴ": "Curl your tongue back but touch nothing, and let the sound flow, close to an English r.",
+      "ള": "Curl your tongue tip back, touch the roof of your mouth, and say l.",
+      "റ": "Roll this r, with a strong tap behind your top teeth.",
+      "ര": "Tap this r once, lightly, near your top teeth.",
+      "ണ": "Say n with the tip of your tongue curled up.",
+      "ങ": "This is the ng of \"singer\", with no hard g after it."
+    },
+    "mr-IN": {
+      "ळ": "Curl your tongue tip back and flick it forward: an l from the middle of the mouth.",
+      "ण": "Say n with the tip of your tongue curled up.",
+      "झ": "In many words this starts like dz with a puff of air.",
+      "ठ": "Curl your tongue back and tap with a strong puff of air."
+    },
+    "bn-IN": {
+      "ড়": "Curl your tongue back and flick it down fast.",
+      "অ": "Round your lips a little, close to the o in \"hot\".",
+      "ভ": "Say b and push a puff of air out with it. It is not a v.",
+      "ঠ": "Curl your tongue back and tap with a strong puff of air.",
+      "ঁ": "Let half of the vowel go through your nose."
+    },
+    "gu-IN": {
+      "ળ": "Curl your tongue tip back and flick it forward: an l from the middle of the mouth.",
+      "ણ": "Say n with the tip of your tongue curled up.",
+      "ધ": "Touch your top teeth, say d, and push a puff of air out with it.",
+      "છ": "Say ch with a strong puff of air."
+    },
+    "pa-IN": {
+      "ੜ": "Curl your tongue back and flick it down fast.",
+      "ਣ": "Say n with the tip of your tongue curled up.",
+      "ਘ": "Start low and let your voice rise. It is a tone, close to a plain k.",
+      "ਭ": "Start low and let your voice rise. It is a tone, close to a plain p.",
+      "ੱ": "Stop on the next consonant for a moment before you let it go."
+    },
+    "od-IN": {
+      "ଳ": "Curl your tongue tip back and say l from the middle of the mouth.",
+      "ଣ": "Say n with the tip of your tongue curled up.",
+      "ଡ଼": "Curl your tongue back and flick it down fast.",
+      "ଅ": "Round your lips a little. Say this vowel at the end of words too."
+    }
+  },
+  "errors": {
+    "busy": "The street is crowded right now. Try again in a moment.",
+    "budget": "The street is closed for today. Come back tomorrow.",
+    "audio": "We could not hear you. Hold the button, speak, then let go.",
+    "input": "Something was missing in that request. Try again.",
+    "gone": "This ride is over. Start a new one.",
+    "server": "Something broke on our side. Try again."
+  }
+}
