@@ -17,6 +17,8 @@ pub(crate) const ADDAK: u8 = 0x71;
 /// The letter of Ol Chiki that puts a puff on the consonant before it. The shared
 /// layout has no such sign, so it gets a place that the layout leaves free.
 pub(crate) const PUFF: u8 = 0x7D;
+/// The small alef that Urdu writes over a consonant: a vowel sign with a free place too.
+pub(crate) const SMALL_ALEF: u8 = 0x7C;
 
 /// First code point of each script block that the crate reads.
 const BLOCKS: [u32; 9] = [0x0900, 0x0980, 0x0A00, 0x0A80, 0x0B00, 0x0B80, 0x0C00, 0x0C80, 0x0D00];

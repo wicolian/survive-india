@@ -1,5 +1,6 @@
 //! Puts two words side by side, sound by sound, and names what differs.
 
+use crate::arabic;
 use crate::script::{read, Class};
 use crate::settings::settings;
 use crate::sound::*;
@@ -242,9 +243,11 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Nasal if matches!(lang, Lang::Ne | Lang::Mai) && (p == Velar || q == Velar) && consonant_follows(a, i) && consonant_follows(b, j) => {}
                     // The flapped D and r are one sound there.
                     Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
+                    // Speech-to-text wrote one for the other for a real speaker of Santali. Nobody has told us yet if they are two sounds.
+                    Tap if lang == Lang::Sat => {}
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
                     // Which nasal stands before a stop follows from the stop.
-                    Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
+                    Nasal if stop_follows(a, i, lang) && stop_follows(b, j, lang) => {}
                     // ಙ and ಞ are never told apart, not even in spelling.
                     Nasal if matches!((p, q), (Velar | Palatal, Velar | Palatal)) => {}
                     Nasal => add(0.45, SlipKind::Nasal),
@@ -276,12 +279,21 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             (cost, kind.map(|(_, k)| k))
         }
         (
-            Sound::V { q, long, nasal, .. },
-            Sound::V { q: r, long: long_b, nasal: nasal_b, .. },
+            Sound::V { q, long, nasal, inherent },
+            Sound::V { q: r, long: long_b, nasal: nasal_b, inherent: inherent_b },
         ) => {
             use Quality::*;
             // Kashmiri marks its many vowels in many ways, and speech-to-text picks another way each time.
             if lang == Lang::Ks && nasal == nasal_b {
+                return (0.1, None);
+            }
+            // Inside a word the Urdu letter ی is i and e. Only a word that is written in two parts shows e there: کے لیے and کیلئے.
+            let inside = i + 1 < a.len() && j + 1 < b.len();
+            if lang == Lang::Ur && nasal == nasal_b && inside && matches!((q, r), (I, E) | (E, I)) {
+                return (0.1, None);
+            }
+            // The small alef of Urdu: a long a that most text leaves out.
+            if q == r && nasal == nasal_b && (long && inherent || long_b && inherent_b) {
                 return (0.1, None);
             }
             let mut cost = 0.0;
@@ -326,8 +338,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
     }
 }
 
-fn stop_follows(ps: &[Phone], i: usize) -> bool {
-    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+/// Urdu and Kashmiri do not show if a vowel stands between two consonants, so there the ear looks past it: کیونکہ.
+fn stop_follows(ps: &[Phone], i: usize, lang: Lang) -> bool {
+    let hidden = arabic::reads(lang) && matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::V { inherent: true, long: false, .. }));
+    matches!(ps.get(i + 1 + hidden as usize).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
 }
 
 /// A stop, or one of the letters that Bodo and Assamese say as s or z.

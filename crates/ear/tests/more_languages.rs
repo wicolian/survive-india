@@ -66,6 +66,7 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Sat, "ᱠᱞᱟᱩᱰᱤᱭᱚ", "ᱠᱞᱟᱣᱰᱤᱭᱳ", "au with u or with w, from a real answer"),
     (Lang::Sat, "ᱦᱩᱭᱩᱜᱼᱟ", "ᱦᱩᱭᱩᱜᱟ", "a sign that carries no sound here"),
     (Lang::Sat, "ᱫᱟᱜ", "ᱫᱟᱠ", "the last stop is shut off, so k and g are one"),
+    (Lang::Sat, "ᱟᱲᱟᱜ", "ᱟᱨᱟᱜ", "two letters for r, from a real answer: nobody has told us yet if they are two sounds"),
     (Lang::Sat, "ᱠᱟᱬᱰᱟ", "ᱠᱟᱱᱰᱟ", "one n"),
     (Lang::Mni, "ꯑꯩ", "ꯑꯏ", "ei with its sign or with two letters"),
     (Lang::Mni, "ꯂꯥꯢ", "ꯂꯥꯏ", "two letters for i"),
@@ -85,9 +86,29 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Ur, "آ\u{654}ئی", "آئی", "a mark that carries no sound"),
     (Lang::Ur, "ا\u{653}ج", "آج", "one letter in two codes"),
     (Lang::Ur, "كيا", "کیا", "Arabic codes for the same letters"),
+    (Lang::Ur, "کیونکہ", "کیوںکہ", "a nasal before a stop, in one word or two"),
+    (Lang::Ur, "چونکہ", "چوںکہ", "a nasal before a stop, in one word or two"),
+    (Lang::Ur, "حالانکہ", "حالاںکہ", "a nasal before a stop, in one word or two"),
+    (Lang::Ur, "چنانچہ", "چناںچہ", "a nasal before a stop, in one word or two"),
+    (Lang::Ur, "تنباکو", "تمباکو", "n before b is said m"),
+    (Lang::Ur, "گنبد", "گمبد", "n before b is said m"),
+    (Lang::Ur, "کیلئے", "کےلیے", "e inside a word is written with the letter for i"),
+    (Lang::Ur, "بیشک", "بےشک", "e inside a word is written with the letter for i"),
+    (Lang::Ur, "بیکار", "بےکار", "e inside a word is written with the letter for i"),
+    (Lang::Ur, "بیچین", "بےچین", "e inside a word is written with the letter for i"),
+    (Lang::Ur, "منہ", "منھ", "two letters for h after n"),
+    (Lang::Ur, "تمہارا", "تمھارا", "two letters for h after m"),
+    (Lang::Ur, "اسح\u{670}ق", "اسحاق", "a small alef is a long a"),
+    (Lang::Ur, "رحم\u{670}ن", "رحمان", "a small alef is a long a"),
+    (Lang::Ur, "رحم\u{670}ن", "رحمن", "most text leaves the small alef out"),
+    (Lang::Ur, "الل\u{651}\u{670}ہ", "اللہ", "most text leaves the small alef out"),
+    (Lang::Ur, "شکریہ", "شکریا", "two spellings of one word"),
+    (Lang::Ks, "خۅدیٚو", "خۅدیو", "a vowel letter of its own"),
+    (Lang::Ks, "قۅدُر", "قۅدر", "a vowel letter of its own"),
     (Lang::Ks, "ہیٚکو", "ہٮ۪کو", "two ways to write a vowel, from a real answer"),
     (Lang::Ks, "گَرِکؠن", "گرِکٮ۪ن", "two ways to write a soft consonant, from a real answer"),
     (Lang::Ks, "مُتلِق", "مُتعلِق", "a letter that nobody says, from a real answer"),
+    (Lang::Ks, "میں", "مین٘", "two ways to write the nasal sign"),
     (Lang::As, "ল\u{2BC}ৰা", "ল\u{2BC}ৰা", "a word is the same as itself"),
 ];
 
@@ -109,7 +130,6 @@ const TWO_SOUNDS: &[(Lang, &str, &str, SlipKind)] = &[
     (Lang::Sat, "ᱫᱟᱜ", "ᱰᱟᱜ", SlipKind::Retroflex),
     (Lang::Sat, "ᱠᱷᱚᱱ", "ᱠᱚᱱ", SlipKind::Aspiration),
     (Lang::Sat, "ᱜᱟᱛᱮ", "ᱠᱟᱛᱮ", SlipKind::Voicing),
-    (Lang::Sat, "ᱟᱲᱟᱜ", "ᱟᱨᱟᱜ", SlipKind::Retroflex),
     (Lang::Mni, "ꯈꯥ", "ꯀꯥ", SlipKind::Aspiration),
     (Lang::Ur, "ڈال", "دال", SlipKind::Retroflex),
     (Lang::Ur, "پڑھ", "پڑ", SlipKind::Aspiration),
@@ -166,6 +186,11 @@ fn a_rule_for_one_sound_does_not_reach_the_next_one() {
         (Lang::Ur, "سوال", "سول", "a w before a vowel, and a long a after it"),
         (Lang::Ur, "بیٹا", "بیٹی", "the last vowel is written"),
         (Lang::Ur, "رات", "بات", "another word"),
+        (Lang::Ur, "کی", "کے", "at the end of a word i and e are two words"),
+        (Lang::Ur, "رویہ", "رویا", "an attitude, and he wept"),
+        (Lang::Ur, "چمن", "چنن", "m and n are two sounds when no stop follows"),
+        (Lang::Ur, "جاں", "جان", "an n at the end of a word is a sound"),
+        (Lang::Ur, "کم", "کام", "only the small alef is free, not a full one"),
         (Lang::Ks, "بَتہٕ", "کَتہٕ", "vowels are free, consonants are not"),
         (Lang::Mni, "ꯀꯛ", "ꯀꯀ", "k has a closed form, so an open one holds a vowel"),
         (Lang::Kok, "आंत", "आत", "the nasal inside a word counts, only the one at the end does not"),
@@ -209,6 +234,33 @@ fn a_line_in_the_other_scripts_gets_verdicts() {
         let slip = report(&plan, &[whole(&said)]);
         assert_eq!(slip.words[1].verdict, Verdict::Slip, "{lang:?} {slip:?}");
         assert_eq!(slip.words[1].slip.as_ref().unwrap().at, [at], "{lang:?}");
+    }
+}
+
+/// Urdu writes many words in one piece or in two: "kyunke" and "kyun ke", "beshak" and "be shak". Every listen writes the other
+/// way. Nobody made a slip.
+#[test]
+fn an_urdu_word_in_one_piece_or_in_two_is_no_slip() {
+    for (one, two) in [("کیونکہ", "کیوں کہ"), ("چونکہ", "چوں کہ"), ("حالانکہ", "حالاں کہ"), ("چنانچہ", "چناں چہ"), ("کیلئے", "کے لیے"), ("بیشک", "بے شک"), ("بیکار", "بے کار"), ("بیچین", "بے چین")] {
+        for (meant, heard) in [(one, two), (two, one)] {
+            let (plan, words) = (plan(&format!("آج {meant} تک"), Lang::Ur), meant.split(' ').count());
+            let time = |i: usize, n: usize| 0.5 + 0.8 * i as f32 / n as f32;
+            let n = heard.split(' ').count();
+            let mut said = vec![HeardWord { text: "آج".into(), start: 0.0, end: 0.5 }];
+            said.extend(heard.split(' ').enumerate().map(|(i, w)| HeardWord { text: w.into(), start: time(i, n), end: time(i + 1, n) }));
+            said.push(HeardWord { text: "تک".into(), start: 1.3, end: 1.8 });
+            let mut answers = vec![ProbeResult { id: 0, text: format!("آج {heard} تک"), words: said }];
+            for _round in 0..2 {
+                let more = next_careful(&plan, &answers).into_iter().map(|p| {
+                    let (a, b) = p.span.unwrap();
+                    let text = format!("{}{heard}{}", if a < 0.3 { "آج " } else { "" }, if b > 1.6 { " تک" } else { "" });
+                    ProbeResult { id: p.id, text, words: vec![] }
+                });
+                answers.extend(more.collect::<Vec<_>>());
+            }
+            let r = report(&plan, &answers);
+            assert!(r.words[1..=words].iter().all(|w| w.verdict != Verdict::Slip), "{meant} heard as {heard}: {:?}", r.words);
+        }
     }
 }
 

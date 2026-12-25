@@ -250,7 +250,10 @@ pub(crate) fn phones_of(aksharas: &[Akshara], lang: Lang) -> Vec<Phone> {
                         off = j;
                         i += 1;
                     }
-                    if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
+                    if off == SMALL_ALEF {
+                        // Long in speech, and mostly not written. `inherent` lets the spelling go free.
+                        out.push(Phone { sound: Sound::V { q: Quality::A, long: true, nasal: false, inherent: true }, at });
+                    } else if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
                         push_consonant(&mut out, consonant(0x30, false, lang), at, false);
                         let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn | Lang::Ne | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd) { Quality::I } else { Quality::U };
                         out.push(Phone { sound: Sound::V { q, long: false, nasal: false, inherent: false }, at });
@@ -356,6 +359,10 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
             }
         }
     }
+}
+
+pub(crate) fn starts_with_stop(word: &str, lang: Lang) -> bool {
+    matches!(phones(word, lang).first().map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
 }
 
 pub(crate) fn starts_with_vowel(word: &str, lang: Lang) -> bool {

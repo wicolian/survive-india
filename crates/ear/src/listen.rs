@@ -6,7 +6,7 @@ use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
 use crate::settings::settings;
-use crate::sound::{shares, starts_with_vowel};
+use crate::sound::{shares, starts_with_stop, starts_with_vowel};
 use crate::*;
 
 /// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
@@ -440,6 +440,8 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
             best = Some((rank, WordHeard { text, with }));
         }
     };
+    // "Kyuun ke" is two words or one, and in one the nasal vowel is written with an n: کیوں کہ, کیونکہ.
+    let nasal_seam = |kept: &str, rest: &str| (lang == Lang::Ur && starts_with_stop(rest, lang)).then(|| kept.strip_suffix('ن').map(|k| format!("{k}ں"))).flatten();
     for from in 0..tokens.len().min(6) {
         for to in from + 1..=tokens.len().min(from + 3) {
             if tokens[from..to].iter().any(written_apart) {
@@ -451,6 +453,9 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
             // Only a longer word can hold a piece of its neighbour.
             if n > size && n <= size + 3 {
                 let joined = |r: std::ops::Range<usize>| parts[r].iter().map(|a| a.text.as_str()).collect::<String>();
+                if let Some(kept) = nasal_seam(&joined(0..n - 1), &joined(n - 1..n)) {
+                    offer(kept, TRIM, false, true);
+                }
                 offer(joined(0..n - 1), TRIM, false, true);
                 offer(joined(1..n), TRIM, true, false);
                 if n > size + 1 {

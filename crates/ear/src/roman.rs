@@ -74,7 +74,7 @@ fn drop_silent_vowels(ps: &mut Vec<Phone>, lang: Lang) {
         return;
     }
     let is_v = |p: &Phone| matches!(p.sound, Sound::V { .. });
-    let silent = |p: &Phone| matches!(p.sound, Sound::V { inherent: true, nasal: false, .. });
+    let silent = |p: &Phone| matches!(p.sound, Sound::V { inherent: true, long: false, nasal: false, .. });
     let vowels = ps.iter().filter(|p| is_v(p)).count();
     // A final cluster ("mitra", "gupt") keeps its vowel in speech only after r, y, v.
     let n = ps.len();
