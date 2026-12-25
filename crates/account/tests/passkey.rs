@@ -242,3 +242,21 @@ fn broken_bytes_never_panic() {
         assert_eq!(create(a), Err(Flaw::Shape));
     }
 }
+
+#[test]
+fn a_key_with_a_heavy_load_is_refused() {
+    use ciborium::{cbor, Value as Cbor};
+    let device = Device::es256(1);
+    // A good key of 4 entries, and more that no passkey needs. We would keep all of it and read it at each sign-in.
+    let key = |more: Vec<(Cbor, Cbor)>| {
+        let good = cbor!({ 1 => 3, 3 => -257, -1 => Cbor::Bytes(vec![0xff; 256]), -2 => Cbor::Bytes(vec![1, 0, 1]) }).unwrap();
+        let mut entries = good.into_map().unwrap();
+        entries.extend(more);
+        create(device.create_from(&b64(CHALLENGE), auth_with(&device, Cbor::Map(entries), &[])))
+    };
+    let extra = |n: i64| (0..n).map(|i| (Cbor::from(1_000 + i), Cbor::from(0))).collect::<Vec<_>>();
+    assert!(key(extra(4)).is_ok());
+    assert_eq!(key(extra(5)), Err(Flaw::Key));
+    assert_eq!(key(extra(9_000)), Err(Flaw::Key));
+    assert_eq!(key(vec![(Cbor::from(1_000), Cbor::Bytes(vec![0; 1_024]))]), Err(Flaw::Key));
+}

@@ -34,10 +34,87 @@ pub struct Ask {
     pub origin: Option<String>,
     pub cookies: Option<String>,
     /// From `Desk::seal`, so that no address is stored.
-    pub address: String,
+    pub address: Sealed,
     pub body: Vec<u8>,
     /// Milliseconds since 1970.
     pub now: i64,
+}
+
+/// Where a request comes from, in names that nobody can turn back into an address.
+#[derive(Clone, Debug, Default)]
+pub struct Sealed {
+    /// An IPv4 address, or an IPv6 /64: one home.
+    home: String,
+    /// The IPv6 /48 around it. One customer can own all of its 65,536 homes.
+    network: Option<String>,
+}
+
+/// A network may do as much as this many homes.
+const HOMES: i64 = 5;
+
+impl Sealed {
+    /// Who is counted for a try from here, the smallest first, when one home may have `most`.
+    pub(crate) fn steps(&self, most: i64) -> Vec<(&str, i64)> {
+        let network = self.network.as_deref().map(|n| (n, most * HOMES));
+        [(self.home.as_str(), most)].into_iter().chain(network).collect()
+    }
+}
+
+/// The counts that one try goes through, in one window. The last one is for the whole site.
+pub(crate) struct Counts {
+    /// The name in the table and the most that it may reach.
+    steps: Vec<(String, i64)>,
+    ends: i64,
+}
+
+impl Counts {
+    pub(crate) fn new(what: &str, whose: &[(&str, i64)], all: i64, window: i64, now: i64) -> Counts {
+        let turn = now / window;
+        let steps = whose.iter().chain([&("all", all)]).map(|(who, most)| (format!("{what}:{turn}:{who}"), *most)).collect();
+        Counts { steps, ends: (turn + 1) * window }
+    }
+
+    /// The first `n` steps for `json_each`: name to limit.
+    fn json(&self, n: usize) -> String {
+        Value::Object(self.steps[..n].iter().map(|(name, most)| (name.clone(), (*most).into())).collect()).to_string()
+    }
+
+    /// All steps, for a statement that looks before it counts.
+    pub(crate) fn all(&self) -> String {
+        self.json(self.steps.len())
+    }
+
+    /// Counts a try, step by step. A step counts only when all steps before it are inside their limits. So the tries
+    /// that one home is refused do not use up the count of its network, or of the whole site.
+    fn count(&self) -> Vec<Sql> {
+        let one = |(i, (name, _)): (usize, &(String, i64))| {
+            sql!(
+                "INSERT INTO limits (name, hits, ends_at) SELECT ?1, 1, ?2
+                 WHERE NOT EXISTS (SELECT 1 FROM json_each(?3) j JOIN limits l ON l.name = j.key WHERE l.hits > j.value)
+                 ON CONFLICT (name) DO UPDATE SET hits = hits + 1 RETURNING hits",
+                name, self.ends, self.json(i)
+            )
+        };
+        self.steps.iter().enumerate().map(one).collect()
+    }
+
+    /// Whether `count` found room. A step that did not count gives no row.
+    fn passed(&self, rows: &[Vec<Row>]) -> bool {
+        self.steps.iter().zip(rows).all(|((_, most), rows)| rows.first().is_some_and(|r| r.num("hits") <= *most))
+    }
+
+    /// Counts what was really made: one more on each step when `made` is the id of a key that exists.
+    pub(crate) fn count_key(&self, made: &str) -> Sql {
+        sql!(
+            "INSERT INTO limits (name, hits, ends_at) SELECT j.key, 1, ?2 FROM json_each(?1) j WHERE EXISTS (SELECT 1 FROM api_keys WHERE id = ?3)
+             ON CONFLICT (name) DO UPDATE SET hits = hits + 1",
+            self.all(), self.ends, made
+        )
+    }
+
+    pub(crate) fn refusal(&self, now: i64) -> Refusal {
+        Refusal { reason: Reason::Limit, detail: None, retry_after: Some((self.ends - now) / 1000 + 1) }
+    }
 }
 
 #[derive(Debug)]
@@ -201,17 +278,20 @@ impl<D: Db> Desk<D> {
     }
 
     /// A name for an address that nobody can turn back. IPv6 homes own a /64, so that is one address.
-    pub fn seal(&self, ip: &str) -> String {
-        let ip = match ip.parse::<std::net::IpAddr>() {
+    pub fn seal(&self, ip: &str) -> Sealed {
+        let (home, network) = match ip.parse::<std::net::IpAddr>() {
             Ok(std::net::IpAddr::V6(v6)) => match v6.to_ipv4_mapped() {
-                Some(v4) => v4.to_string(),
-                None => format!("{:x?}", &v6.segments()[..4]),
+                Some(v4) => (v4.to_string(), None),
+                None => (format!("{:x?}", &v6.segments()[..4]), Some(format!("{:x?}", &v6.segments()[..3]))),
             },
-            _ => ip.to_string(),
+            _ => (ip.to_string(), None),
         };
-        let mut mac = Hmac::<Sha256>::new_from_slice(&self.secret).expect("HMAC takes a key of any length");
-        mac.update(ip.as_bytes());
-        hex(&mac.finalize().into_bytes()[..16])
+        let name = |text: String| {
+            let mut mac = Hmac::<Sha256>::new_from_slice(&self.secret).expect("HMAC takes a key of any length");
+            mac.update(text.as_bytes());
+            hex(&mac.finalize().into_bytes()[..16])
+        };
+        Sealed { home: name(home), network: network.map(name) }
     }
 
     pub async fn answer(&self, ask: &Ask) -> Outcome {
@@ -240,6 +320,7 @@ impl<D: Db> Desk<D> {
             ("POST", "account/slips/forget") => self.forget_slip(ask).await,
             ("GET", "keys") => self.keys(ask).await,
             ("POST", "keys") => self.make_key(ask).await,
+            ("DELETE", "keys") => self.revoke_all_keys(ask).await,
             ("DELETE", p) if p.starts_with("keys/") => self.revoke_key(ask, &p["keys/".len()..]).await,
             ("GET", "usage") => self.usage(ask).await,
             _ => Err(Refusal::with(Reason::NotFound, "no such path")),
@@ -283,22 +364,10 @@ impl<D: Db> Desk<D> {
     }
 
     /// Counts a try. `most` is for one address and `all` for the whole site, in one window.
-    pub(crate) async fn limit(&self, what: &str, whose: &str, (most, all): (i64, i64), window: i64, now: i64) -> Outcome<()> {
-        let turn = now / window;
-        let ends = (turn + 1) * window;
-        let count = |whose: &str| {
-            sql!(
-                "INSERT INTO limits (name, hits, ends_at) VALUES (?1, 1, ?2) ON CONFLICT (name) DO UPDATE SET hits = hits + 1 RETURNING hits",
-                format!("{what}:{turn}:{whose}"),
-                ends
-            )
-        };
-        let rows = self.db.run(vec![count(whose), count("all")]).await?;
-        let hits = |i: usize| rows[i].first().map_or(i64::MAX, |r: &Row| r.num("hits"));
-        if hits(0) > most || hits(1) > all {
-            return Err(Refusal { reason: Reason::Limit, detail: None, retry_after: Some((ends - now) / 1000 + 1) });
-        }
-        Ok(())
+    pub(crate) async fn limit(&self, what: &str, from: &Sealed, (most, all): (i64, i64), window: i64, now: i64) -> Outcome<()> {
+        let counts = Counts::new(what, &from.steps(most), all, window, now);
+        let rows = self.db.run(counts.count()).await?;
+        if counts.passed(&rows) { Ok(()) } else { Err(counts.refusal(now)) }
     }
 
     /// Removes what is over. It runs with each request that adds a guest or a challenge, a part at a time.

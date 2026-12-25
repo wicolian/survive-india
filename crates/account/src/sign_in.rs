@@ -335,6 +335,7 @@ impl<D: Db> Desk<D> {
 
     pub(crate) async fn export(&self, ask: &Ask) -> Outcome {
         let here = self.need(ask).await?;
+        here.needs_proof(ask.now)?;
         let rows = self
             .db
             .run(vec![

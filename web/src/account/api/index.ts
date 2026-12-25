@@ -86,7 +86,7 @@ export const account = {
     }
   },
 
-  /** For save(), remove(), removePasskey() and makeKey(): when the server wants a fresh sign-in, asks for it and tries again. */
+  /** For save(), remove(), removePasskey(), exportData(), makeKey() and revokeAllKeys(): when the server wants a fresh sign-in, asks for it and tries again. */
   async proved<T>(work: () => Promise<T>): Promise<T> {
     try {
       return await work();
@@ -102,8 +102,8 @@ export const account = {
   removePasskey: (id: string) => call<Me>("DELETE", `account/passkeys/${encodeURIComponent(id)}`),
   /** Deletes the player, everything they did, and all keys. */
   remove: () => call<Me>("DELETE", "account"),
-  /** Use it as the link of a plain <a>: the browser saves the file. */
-  exportLink: "/v1/account/export",
+  /** Everything that we hold about this player. An account needs a fresh sign-in, so it is a call and not a link. */
+  exportData: () => call<Record<string, unknown>>("GET", "account/export"),
 
   progress: () => call<Progress>("GET", "account/progress"),
   addPlay: (play: Play) => asPlayer(() => call<Progress>("POST", "account/plays", play)),
@@ -125,5 +125,7 @@ export const account = {
   /** `secret` is the key itself. It comes this one time. */
   makeKey: (name: string, capRupees?: number) => call<{ key: ApiKey; secret: string }>("POST", "keys", { name, capRupees }),
   revokeKey: async (id: string) => (await call<{ keys: ApiKey[] }>("DELETE", `keys/${encodeURIComponent(id)}`)).keys,
+  /** A key works on its own: no sign-out and no removed passkey stops it. This stops all of them at once. */
+  revokeAllKeys: async () => (await call<{ keys: ApiKey[] }>("DELETE", "keys")).keys,
   usage: (days = 30) => call<Usage>("GET", `usage?days=${days}`),
 };

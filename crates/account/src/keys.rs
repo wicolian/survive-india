@@ -10,6 +10,8 @@ use serde_json::{json, Value};
 const PREFIX: &str = "si_ear_";
 /// Keys that work. A revoked key does not count.
 const MOST_KEYS: i64 = 5;
+/// Keys made in one day: by one account, from one address, and by everybody.
+const DAILY_KEYS: (i64, i64, i64) = (20, 100, 2_000);
 const DEFAULT_CAP: i64 = 10_000_000;
 /// Millionths of a rupee.
 const RUPEE: f64 = 1_000_000.0;
@@ -69,7 +71,10 @@ impl<D: Db> Desk<D> {
                 (r * RUPEE).round() as i64
             }
         };
-        self.limit("key", &here.player, (20, 2_000), DAY, ask.now).await?;
+        let (mine, address, all) = DAILY_KEYS;
+        let mut whose = vec![(here.player.as_str(), mine)];
+        whose.extend(ask.address.steps(address));
+        let counts = Counts::new("key", &whose, all, DAY, ask.now);
         let random = hex(&random::<24>()?);
         let secret = format!("{PREFIX}{random}{}", check_of(&random));
         let id = hex(&crate::desk::random::<8>()?);
@@ -77,14 +82,21 @@ impl<D: Db> Desk<D> {
             .db
             .run(vec![
                 sql!("DELETE FROM api_keys WHERE player = ?1 AND revoked_at < ?2", &here.player, ask.now - KEEP_REVOKED),
+                sql!("SELECT COUNT(*) AS live FROM api_keys WHERE player = ?1 AND revoked_at IS NULL", &here.player),
                 sql!(
                     "INSERT INTO api_keys (id, player, hash, name, hint, cap, made_at)
-                     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE (SELECT COUNT(*) FROM api_keys WHERE player = ?2 AND revoked_at IS NULL) < ?8 RETURNING *",
-                    id, &here.player, hash(secret.as_bytes()), name, &secret[..PREFIX.len() + 6], cap, ask.now, MOST_KEYS
+                     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE (SELECT COUNT(*) FROM api_keys WHERE player = ?2 AND revoked_at IS NULL) < ?8
+                     AND NOT EXISTS (SELECT 1 FROM json_each(?9) j JOIN limits l ON l.name = j.key WHERE l.hits >= j.value) RETURNING *",
+                    &id, &here.player, hash(secret.as_bytes()), name, &secret[..PREFIX.len() + 6], cap, ask.now, MOST_KEYS, counts.all()
                 ),
+                // Only a key that was made counts, so nobody can use up the day of others with calls that are refused.
+                counts.count_key(&id),
             ])
             .await?;
-        let made = rows[1].first().ok_or(Reason::Full)?;
+        let Some(made) = rows[2].first() else {
+            let full = rows[1].first().is_some_and(|r| r.num("live") >= MOST_KEYS);
+            return Err(if full { Reason::Full.into() } else { counts.refusal(ask.now) });
+        };
         Ok(Answer::json(json!({ "key": key_json(made), "secret": secret })))
     }
 
@@ -97,6 +109,16 @@ impl<D: Db> Desk<D> {
         if rows[0].is_empty() {
             return Err(Reason::NotFound.into());
         }
+        self.keys_of(&here.player).await
+    }
+
+    /// For a person who lost a device: a key works on its own, so no sign-out and no removed passkey stops it.
+    /// It stops running services, so it needs a fresh sign-in.
+    pub(crate) async fn revoke_all_keys(&self, ask: &Ask) -> Outcome {
+        let here = self.need(ask).await?;
+        here.needs_account()?;
+        here.needs_proof(ask.now)?;
+        self.db.run(vec![sql!("UPDATE api_keys SET revoked_at = ?1 WHERE player = ?2 AND revoked_at IS NULL", ask.now, &here.player)]).await?;
         self.keys_of(&here.player).await
     }
 

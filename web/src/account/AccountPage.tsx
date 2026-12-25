@@ -4,6 +4,7 @@ import { cityName, cityOwnName } from "../parts/Board";
 import { account, type Me, type PasskeyInfo, type Progress, type SlipWord } from "./api";
 import { Dialog } from "./Dialog";
 import { Door } from "./Door";
+import { KeysStay, useLiveKeys, type LiveKeys } from "./KeysStay";
 import { Note } from "./Note";
 import { useMe, useTask } from "./use";
 import { htmlLangOf, languageName, many, onDay, trouble, type Trouble } from "./words";
@@ -33,6 +34,8 @@ export function AccountPage() {
     if (here) load();
     else setMine(null);
   }, [here?.who, here?.since]);
+
+  const keys = useLiveKeys(here?.who === "account");
 
   const leave = (next: Me, said: string) => {
     setMe(next);
@@ -103,8 +106,8 @@ export function AccountPage() {
       )}
       <Words slips={mine.slips} forget={forget} />
       <Rides progress={mine.progress} />
-      {here.who === "account" && <WaysIn me={here} setMe={setMe} say={setNews} />}
-      <MyData me={here} mine={mine} leave={leave} />
+      {here.who === "account" && <WaysIn me={here} keys={keys} setMe={setMe} say={setNews} />}
+      <MyData me={here} mine={mine} keys={keys} leave={leave} />
     </Shell>
   );
 }
@@ -250,7 +253,7 @@ function Rides({ progress }: { progress: Progress }) {
   );
 }
 
-function WaysIn({ me, setMe, say }: { me: Account; setMe: (m: Me) => void; say: (t: string) => void }) {
+function WaysIn({ me, keys, setMe, say }: { me: Account; keys: LiveKeys; setMe: (m: Me) => void; say: (t: string) => void }) {
   const { busy, wrong, run, clear } = useTask();
   const [going, setGoing] = useState<PasskeyInfo | null>(null);
   const alone = me.passkeys.length === 1 && !me.passkeys[0]!.synced;
@@ -277,7 +280,7 @@ function WaysIn({ me, setMe, say }: { me: Account; setMe: (m: Me) => void; say: 
               </p>
             </div>
             {me.passkeys.length > 1 && (
-              <button type="button" className="link" onClick={() => { clear(); setGoing(p); }}>
+              <button type="button" className="link" onClick={() => { clear(); void keys.look(); setGoing(p); }}>
                 Remove<span className="sr"> the one added {onDay(p.addedAt)}</span>
               </button>
             )}
@@ -293,6 +296,7 @@ function WaysIn({ me, setMe, say }: { me: Account; setMe: (m: Me) => void; say: 
       {going && (
         <Dialog title="Remove this way to sign in?" onClose={() => setGoing(null)} locked={busy !== null}>
           <p>It stops at once, and all your other devices are signed out. Your rides and words stay. Your device can ask for your face, finger or screen lock first.</p>
+          <KeysStay keys={keys} busy={busy !== null} run={run} />
           <Note wrong={wrong} />
           <div className="keep-acts wide">
             <button
@@ -319,12 +323,28 @@ function WaysIn({ me, setMe, say }: { me: Account; setMe: (m: Me) => void; say: 
   );
 }
 
-function MyData({ me, mine, leave }: { me: Player; mine: Mine; leave: (next: Me, said: string) => void }) {
+function saveFile(name: string, data: unknown) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+}
+
+function MyData({ me, mine, keys, leave }: { me: Player; mine: Mine; keys: LiveKeys; leave: (next: Me, said: string) => void }) {
   const out = useTask();
   const del = useTask();
   const [sure, setSure] = useState(false);
+  const [everywhere, setEverywhere] = useState(false);
   const guest = me.who === "guest";
   const things = [many(mine.progress.plays, "ride"), many(mine.slips.length, "word")].join(" and ");
+
+  const outOfAll = () =>
+    out.run("all", "load", async () => {
+      const next = await account.signOut({ everywhere: true });
+      setEverywhere(false);
+      leave(next, "You are signed out on all your devices. Your account is safe.");
+    });
 
   return (
     <section className="mine-part">
@@ -333,9 +353,14 @@ function MyData({ me, mine, leave }: { me: Player; mine: Mine; leave: (next: Me,
         We keep your rides and your words as text. We never keep your voice. <a className="text-link" href="/privacy/">What we keep</a>
       </p>
       <div className="keep-acts">
-        <a className="btn" href={account.exportLink} download>
+        <button
+          type="button"
+          className="btn"
+          aria-disabled={out.busy !== null}
+          onClick={() => out.run("file", "export", async () => saveFile("survive-india-my-data.json", await account.proved(() => account.exportData())))}
+        >
           Download my data
-        </a>
+        </button>
         {!guest && (
           <button type="button" className="btn" aria-disabled={out.busy !== null} onClick={() => out.run("out", "load", async () => leave(await account.signOut(), "You are signed out. Your account is safe."))}>
             Sign out
@@ -346,13 +371,33 @@ function MyData({ me, mine, leave }: { me: Player; mine: Mine; leave: (next: Me,
             type="button"
             className="btn"
             aria-disabled={out.busy !== null}
-            onClick={() => out.run("all", "load", async () => leave(await account.signOut({ everywhere: true }), "You are signed out on all your devices. Your account is safe."))}
+            onClick={async () => {
+              // Only a person with keys has something to decide. For all others it stays one tap.
+              if ((await keys.look()) === 0) return outOfAll();
+              out.clear();
+              setEverywhere(true);
+            }}
           >
             Sign out on all devices
           </button>
         )}
       </div>
-      <Note wrong={out.wrong} />
+      {!everywhere && <Note wrong={out.wrong}>{out.busy === "file" && !guest ? "Your device can ask for your face, finger or screen lock first." : null}</Note>}
+      {everywhere && (
+        <Dialog title="Sign out on all devices?" onClose={() => setEverywhere(false)} locked={out.busy !== null}>
+          <p>Each device asks for your face, finger or screen lock the next time. Your rides and words stay.</p>
+          <KeysStay keys={keys} busy={out.busy !== null} run={out.run} />
+          <Note wrong={out.wrong} />
+          <div className="keep-acts wide">
+            <button type="button" className="btn main" aria-disabled={out.busy !== null} onClick={outOfAll}>
+              Sign out on all devices
+            </button>
+            <button type="button" className="btn" disabled={out.busy !== null} onClick={() => setEverywhere(false)}>
+              Stay signed in
+            </button>
+          </div>
+        </Dialog>
+      )}
       <button type="button" className="link mine-delete" onClick={() => { del.clear(); setSure(true); }}>
         {guest ? "Delete my progress" : "Delete my account"}
       </button>

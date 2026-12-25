@@ -1,7 +1,7 @@
 // What the account screens say. One place for each failure, so a person always reads what to do next.
 import { AccountError } from "./api";
 
-export type Doing = "save" | "signIn" | "key" | "remove" | "load";
+export type Doing = "save" | "signIn" | "key" | "revoke" | "remove" | "export" | "load";
 
 export interface Trouble {
   /** "calm": nothing went wrong, the person stopped. Nothing red. */
@@ -17,7 +17,9 @@ const STOPPED: Record<Doing, string> = {
   save: "Nothing was saved yet. Try again when you are ready.",
   signIn: "You are not signed in yet. Try again when you are ready.",
   key: "No key was made. Try again when you are ready.",
+  revoke: "Your keys still work. Nothing was revoked.",
   remove: "Nothing was deleted.",
+  export: "Nothing was downloaded. Try again when you are ready.",
   load: "Try again when you are ready.",
 };
 

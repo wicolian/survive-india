@@ -97,9 +97,16 @@ async function run(send) {
   check("a new key needs a fresh sign-in", await phone.fails(`account.makeKey("two")`), "fresh");
   const second = await phone.run(`account.proved(() => account.makeKey("two"))`);
   check("the prompt comes, and it works", second.key.name, "two");
+  sql("UPDATE sessions SET proved_at = 0");
+  check("an export needs it too", await phone.fails("account.exportData()"), "fresh");
+  check("the export after the prompt", (await phone.run("account.proved(() => account.exportData())")).plays.length, 2);
   // 12 calls at the same moment. The account has 1.25 rupees left and each call takes 1 first, so 1 or 2 can pass.
   const passed = (await phone.run(`Promise.all(Array.from({ length: 12 }, () => ${ear(second.secret)}))`)).filter((s) => s === 200).length;
   check("12 calls at once do not pass the limit together", passed === 1 || passed === 2, true);
+  sql("UPDATE sessions SET proved_at = 0");
+  check("to revoke all keys needs it too", await phone.fails("account.revokeAllKeys()"), "fresh");
+  check("all keys are revoked", (await phone.run("account.proved(() => account.revokeAllKeys())")).filter((k) => !k.revokedAt).length, 0);
+  check("the second key is dead", await phone.run(ear(second.secret)), 401);
   sql("UPDATE sessions SET proved_at = 0");
   check("delete needs it too", await phone.fails("account.remove()"), "fresh");
   check("delete", (await phone.run("account.proved(() => account.remove())")).who, "nobody");

@@ -51,6 +51,9 @@
 .mine-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--seam); }
 .mine-list p { margin-top: 0.125rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; }
 .mine-list code { font: 0.875rem var(--mono); }
+.mine-keys { display: grid; justify-items: start; gap: 0.875rem; padding: 1rem 1.125rem; border-radius: var(--r-card); background: var(--well); }
+.mine-keys:focus { outline: none; }
+.mine-keys b { color: var(--ink); font-weight: 600; }
 .mine-delete { margin: 0.75rem 0 0 -0.75rem; color: var(--wrong); }
 
 .blank { display: block; height: 4.5rem; margin-top: 1rem; border-radius: var(--r-card); background: var(--well); animation: blank 1.4s ease-in-out infinite alternate; }

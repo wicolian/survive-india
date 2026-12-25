@@ -429,3 +429,44 @@ fn a_copy_of_the_database_opens_nothing() {
         assert!(!dump.contains(value.as_str()), "{value} is in the database");
     }
 }
+
+#[test]
+fn one_network_cannot_close_the_door_for_everybody() {
+    // An IPv6 network of a customer (/48) has 65,536 homes (/64). The site takes 10,000 tries in an hour.
+    for path in ["/v1/account/guest", "/v1/account/signin/begin"] {
+        let (desk, _) = desk();
+        let from = |ip: &str| {
+            let mut b = Browser::new(&desk);
+            b.ip = ip.into();
+            b.call("POST", path, NONE).0
+        };
+        for _ in 0..1_000 {
+            from("2001:db8:1:ffff::1");
+        }
+        assert_eq!(from("2001:db8:1:fffe::1"), 200, "{path}: the refused tries of one home do not count for its network");
+        for home in 0..167 {
+            for _ in 0..60 {
+                from(&format!("2001:db8:1:{home:x}::1"));
+            }
+        }
+        for ip in ["2001:db8:2::1", "198.51.100.9"] {
+            assert_eq!(from(ip), 200, "{path} from {ip}");
+        }
+    }
+}
+
+#[test]
+fn an_old_session_cannot_carry_the_data_away() {
+    let (desk, _) = desk();
+    let mut phone = Browser::new(&desk);
+    let mut passkey = Device::es256(1);
+    phone.ok("POST", "/v1/account/guest", NONE);
+    phone.now += 11 * MINUTE;
+    assert_eq!(phone.get("/v1/account/export")["player"]["guest"], true, "a guest has nothing to prove");
+    phone.save(&mut passkey);
+    phone.now += 11 * MINUTE;
+    assert_eq!(phone.no("GET", "/v1/account/export", NONE), "fresh");
+    let options = phone.begin("signin", json!({ "again": true }));
+    phone.ok("POST", "/v1/account/signin/finish", passkey.get(options["challenge"].as_str().unwrap()));
+    assert_eq!(phone.get("/v1/account/export")["player"]["guest"], false);
+}

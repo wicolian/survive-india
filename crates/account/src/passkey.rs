@@ -140,7 +140,7 @@ pub fn register(site: &Site, challenge: &[u8], answer: &Registration) -> Checked
     check_client(site, "webauthn.create", challenge, &client)?;
 
     let object = unb64(&answer.response.attestation_object)?;
-    let object = Map::read(&mut object.as_slice(), true)?;
+    let object = Map::read(&mut object.as_slice(), true, ENTRIES)?;
     let auth_bytes = object.bytes("authData").ok_or(Flaw::Shape)?;
     let auth = AuthData::read(auth_bytes)?;
     auth.check(site)?;
@@ -281,13 +281,17 @@ impl<'a> AuthData<'a> {
             let length = take(&mut rest, 2)?;
             let id = take(&mut rest, usize::from(u16::from_be_bytes([length[0], length[1]])))?;
             let start = rest;
-            Map::read(&mut rest, false)?;
-            Some(Made { id, key: &start[..start.len() - rest.len()] })
+            Map::read(&mut rest, false, KEY_ENTRIES)?;
+            let key = &start[..start.len() - rest.len()];
+            if key.len() > LONGEST_KEY {
+                return Err(Flaw::Key);
+            }
+            Some(Made { id, key })
         } else {
             None
         };
         if flags & HAS_EXTENSIONS != 0 {
-            Map::read(&mut rest, false)?;
+            Map::read(&mut rest, false, ENTRIES)?;
         }
         if !rest.is_empty() {
             return Err(Flaw::Shape);
@@ -327,15 +331,26 @@ fn take<'a>(rest: &mut &'a [u8], n: usize) -> Checked<&'a [u8]> {
     Ok(head)
 }
 
+/// A key has 4 or 5 entries, and the longest one that we take (RSA with 4096 bits) is near 530 bytes. We keep it as it
+/// came, so a longer one is only a load.
+const LONGEST_KEY: usize = 1024;
+const KEY_ENTRIES: (usize, Flaw) = (8, Flaw::Key);
+/// For the other maps. They are not kept.
+const ENTRIES: (usize, Flaw) = (32, Flaw::Shape);
+
 /// A CBOR map with no key twice.
 struct Map(Vec<(Value, Value)>);
 
 impl Map {
-    /// Reads one map and moves `from` behind it. `whole`: nothing may follow.
-    fn read(from: &mut &[u8], whole: bool) -> Checked<Map> {
+    /// Reads one map of at most `most` entries and moves `from` behind it. `whole`: nothing may follow.
+    fn read(from: &mut &[u8], whole: bool, (most, too_many): (usize, Flaw)) -> Checked<Map> {
         let Ok(Value::Map(pairs)) = ciborium::from_reader::<Value, _>(&mut *from) else {
             return Err(Flaw::Shape);
         };
+        // First, because the look for doubles goes through all pairs of entries.
+        if pairs.len() > most {
+            return Err(too_many);
+        }
         let twice = pairs.iter().enumerate().any(|(i, (key, _))| pairs[..i].iter().any(|(k, _)| k == key));
         if twice || (whole && !from.is_empty()) {
             return Err(Flaw::Shape);
@@ -365,7 +380,7 @@ enum PublicKey {
 impl PublicKey {
     /// Reads a COSE key. The numbers are from RFC 9053 and RFC 8230.
     fn read(cose: &[u8]) -> Checked<PublicKey> {
-        let map = Map::read(&mut &cose[..], true)?;
+        let map = Map::read(&mut &cose[..], true, KEY_ENTRIES)?;
         let number = |key: i64| map.get(key).and_then(int);
         match (number(1), number(3)) {
             (Some(2), Some(-7)) => {

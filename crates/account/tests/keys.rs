@@ -113,3 +113,74 @@ fn the_list_of_keys_has_an_end() {
     dev.ok("DELETE", &format!("/v1/keys/{id}"), NONE);
     make(&mut dev, 1.0);
 }
+
+#[test]
+fn one_person_cannot_close_key_making_for_everybody() {
+    let (desk, _) = desk();
+    let honest = |seed: u8, at: i64| {
+        let mut b = Browser::new(&desk);
+        b.ip = "198.51.100.9".into();
+        b.now = at;
+        b.ok("POST", "/v1/account/guest", NONE);
+        b.save(&mut Device::es256(seed));
+        for i in 0..5 {
+            assert_eq!(b.call("POST", "/v1/keys", json!({ "name": "x" })).0, 200, "key {i} of an honest developer");
+        }
+    };
+    // One account asks 2,000 times: that is the number for the whole site.
+    let mut one = developer(&desk, 1);
+    for _ in 0..2_000 {
+        one.call("POST", "/v1/keys", json!({ "name": "x" }));
+    }
+    honest(200, one.now);
+
+    // One address opens all the accounts that it may, and each one makes and revokes all the keys that it may.
+    let all_keys = |b: &mut Browser| {
+        for _ in 0..21 {
+            let (status, made) = b.call("POST", "/v1/keys", json!({ "name": "x" }));
+            if status != 200 {
+                break;
+            }
+            b.ok("DELETE", &format!("/v1/keys/{}", made["key"]["id"].as_str().unwrap()), NONE);
+        }
+    };
+    one.ok("DELETE", "/v1/keys", NONE);
+    all_keys(&mut one);
+    let mut now = one.now;
+    for seed in 2..=100 {
+        now += 2 * MINUTE;
+        let mut b = Browser::new(&desk);
+        b.now = now;
+        b.ok("POST", "/v1/account/guest", NONE);
+        b.save(&mut Device::es256(seed));
+        all_keys(&mut b);
+    }
+    honest(201, now);
+}
+
+#[test]
+fn a_key_outlives_the_passkey_and_the_sessions_until_all_keys_are_revoked() {
+    let (desk, _) = desk();
+    let mut owner = developer(&desk, 1);
+    let mut thief_passkey = Device::es256(2);
+    owner.save(&mut thief_passkey);
+    let mut thief = Browser::new(&desk);
+    thief.sign_in(&thief_passkey);
+    let (_, stolen) = make(&mut thief, 5.0);
+    let (_, second) = make(&mut thief, 5.0);
+
+    owner.ok("DELETE", &format!("/v1/account/passkeys/{}", account::passkey::b64(&thief_passkey.id)), NONE);
+    owner.ok("POST", "/v1/account/signout", json!({ "everywhere": true }));
+    assert!(open(&owner, &stolen, 1).is_ok(), "a service that runs with a key does not stop without a word");
+
+    let mut other = developer(&desk, 3);
+    let (_, theirs) = make(&mut other, 5.0);
+    owner.sign_in(&Device { user: thief_passkey.user.clone(), ..Device::es256(1) });
+    owner.now += 11 * MINUTE;
+    assert_eq!(owner.no("DELETE", "/v1/keys", NONE), "fresh");
+    owner.sign_in(&Device { user: thief_passkey.user.clone(), ..Device::es256(1) });
+    let left = owner.ok("DELETE", "/v1/keys", NONE);
+    assert!(left["keys"].as_array().unwrap().iter().all(|k| k["revokedAt"].is_i64()), "{left}");
+    assert_eq!((refused(&owner, &stolen, 1), refused(&owner, &second, 1)), ("key".into(), "key".into()));
+    assert!(open(&other, &theirs, 1).is_ok(), "the keys of another person stay");
+}

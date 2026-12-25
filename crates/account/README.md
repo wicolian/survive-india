@@ -21,20 +21,21 @@ own page: the `Origin` header is checked. There is no CORS on these routes, on p
 | `PATCH /v1/account` | `{ name }` | `Me`. `name` is 1 to 40 characters, or `null` to remove it. |
 | `POST /v1/account/passkeys/begin` | | `{ publicKey }`: creation options in the JSON form of the WebAuthn standard |
 | `POST /v1/account/passkeys/finish` | `RegistrationResponseJSON` | `Me`. A guest is an account from here on. |
-| `DELETE /v1/account/passkeys/:id` | | `Me`. The last passkey stays. All other devices are signed out. Needs a fresh sign-in. |
+| `DELETE /v1/account/passkeys/:id` | | `Me`. The last passkey stays. All other devices are signed out. API keys still work. Needs a fresh sign-in. |
 | `POST /v1/account/signin/begin` | `{ again?: boolean }` | `{ publicKey }`: request options. `again` asks the person who is signed in to prove it once more. |
 | `POST /v1/account/signin/finish` | `AuthenticationResponseJSON` | `Me`. A guest's plays and slip words move into the account (`merged: true`). |
-| `POST /v1/account/signout` | `{ everywhere?: boolean }` | `Me` with `who: "nobody"`. A guest who signs out is deleted: ask first. |
+| `POST /v1/account/signout` | `{ everywhere?: boolean }` | `Me` with `who: "nobody"`. A guest who signs out is deleted: ask first. API keys still work, also with `everywhere`. |
 | `GET /v1/account/progress` | | `Progress` |
 | `POST /v1/account/plays` | `Play` | `Progress`. The same `id` twice counts once, so a retry is safe. |
 | `GET /v1/account/slips?lang=kn-IN&limit=20` | | `{ v: 1, slips: SlipWord[] }`, the words to practise first come first |
 | `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 20 of each at most. |
 | `POST /v1/account/slips/forget` | `{ lang, meant, heard }` | the same list, without this word |
-| `GET /v1/account/export` | | everything we hold about this player, as a JSON file |
+| `GET /v1/account/export` | | everything we hold about this player, as a JSON file. An account needs a fresh sign-in. |
 | `DELETE /v1/account` | | `Me` with `who: "nobody"`. All rows are gone and all keys stop. An account needs a fresh sign-in. |
 | `GET /v1/keys` | | `{ keys: Key[] }` |
 | `POST /v1/keys` | `{ name, capRupees? }` | `{ key: Key, secret }`. The secret is shown this one time. Accounts only, fresh sign-in. |
 | `DELETE /v1/keys/:id` | | `{ keys: Key[] }`. The key stops at once. |
+| `DELETE /v1/keys` | | `{ keys: Key[] }`. All keys of this account stop at once. Needs a fresh sign-in. |
 | `GET /v1/usage?days=30` | | `Usage` |
 
 "Fresh sign-in" means: the passkey was used in the last 10 minutes. If not, the answer is `fresh` (403). Call
@@ -104,7 +105,7 @@ interface Refusal { error: Reason; message: string; retryAfter?: number; detail?
 | `passkey` | 400 | The answer of the passkey is not valid. `detail` names the check. |
 | `unknown_passkey` | 404 | We do not know this passkey: its account was deleted. |
 | `cloned` | 403 | The counter of the passkey went back. It can be a copy. |
-| `limit` | 429 | Too many tries from this address. `retryAfter` is in seconds. |
+| `limit` | 429 | Too many tries from this address, its network, or in total. `retryAfter` is in seconds. |
 | `full` | 409 | A list is at its limit (10 passkeys, 5 keys). |
 | `not_found` | 404 | No such key, passkey or path. |
 | `server` | 500 | Our fault. |
@@ -136,9 +137,26 @@ In [`migrations/`](../../migrations). Every table with a `player` column loses i
 | `api_keys` | SHA-256 of the key, name, limit | with the player |
 | `key_days` | for each key and day: calls, seconds, rupees | with the player |
 | `key_totals` | rupees of deleted accounts for one day, with no name or id | after 2 days |
-| `limits` | counts for each address (a keyed hash, not the address) | after the hour or day |
+| `limits` | counts for each address and each IPv6 network (a keyed hash, not the address) | after the hour or day |
 
-No sound is stored. No IP address is stored.
+No sound is stored. Our code stores no IP address: the tables hold a keyed hash of it, for an hour or a day. The request
+logs of Cloudflare are a separate thing. They can hold the address of a visitor for some days, and a setting turns them
+off: `observability.logs.invocation_logs` in [`wrangler.jsonc`](../../wrangler.jsonc). Look there before you promise more
+than this.
+
+### Limits
+
+| What | One address | IPv6 network (/48) | Whole site | Window |
+|---|---|---|---|---|
+| guests | 60 | 300 | 10,000 | hour |
+| passkey requests | 60 | 300 | 10,000 | hour |
+| sign-ins | 60 | 300 | 10,000 | hour |
+| plays and slip words saved | 1,200 | 6,000 | 100,000 | hour |
+| new accounts | 100 | 500 | 5,000 | day |
+| keys made (and 20 for one account) | 100 | 500 | 2,000 | day |
+
+One address is one IPv4 address or one IPv6 /64. A try goes from the left to the right and stops at the first limit that
+is reached, so a refused try never uses up the count of other people. For keys, only a key that was made counts.
 
 ### Why the session is a row and not a signed token
 
@@ -157,17 +175,21 @@ is in the table, so a copy of the table opens nobody's session.
 | 5 | Use a copied passkey | A counter that goes back is refused. (Synced passkeys always say 0, so this helps only for device keys.) |
 | 6 | Register a passkey id that belongs to somebody else | The id is unique in the table, and a sign-in checks that the user handle owns it. |
 | 7 | Another site sends a request with our cookie (CSRF), a sister site on `kelashik.workers.dev` too | Exact `Origin` check on each change, `SameSite=Lax`, a `__Host-` cookie, no CORS. |
-| 8 | Steal a session and keep the account | HttpOnly cookie. A new passkey, a new key, or a delete needs the passkey again. "Sign out everywhere" ends the rest. |
+| 8 | Steal a session and keep the account | HttpOnly cookie. A new passkey, a new key, an export, or a delete needs the passkey again. "Sign out everywhere" ends the other sessions, and "Revoke all keys" ends the keys. |
 | 9 | Plant a known cookie before sign-in (fixation) | `__Host-` cookies cannot be set by another host, and each sign-in makes a new session. |
-| 10 | Fill the tables | Limits for each address and for the whole site, a limit on every list and text, old rows are removed. |
+| 10 | Fill the tables | Limits for each address, each IPv6 network and the whole site, a limit on every list, text and public key, old rows are removed. |
 | 11 | Spend our Sarvam money with keys: many calls at once, new keys, new accounts | Money is taken before the call in one SQL step against three limits. A delete keeps the day's total. |
 | 12 | Read a stolen copy of the database | Cookies, keys and challenges are hashes of long random values. Addresses are keyed hashes. |
 
 Not covered:
 
 - A player can send made-up plays. Progress is for the player alone, so never give a prize or a ranking for it.
-- Somebody with very many addresses can use up the hourly count of the whole site. Then nobody can sign in until the next
-  hour, but everybody can still play. A rate rule of Cloudflare in front of the Worker is the tool against that.
+- Somebody with very many addresses (167 of IPv4, or 34 IPv6 networks) can use up the hourly count of the whole site. Then
+  nobody can sign in until the next hour, but everybody can still play. The counts of a day need fewer: 20 addresses or 4
+  networks can close key making until midnight (UTC), and 50 or 10 can do it to new accounts. A rate rule of
+  Cloudflare in front of the Worker is the tool against that.
+- An API key works without a device, so it goes on after its passkey is removed and after "sign out everywhere". That is on
+  purpose: a running service must not stop without a word. The page says it at both steps and offers "Revoke all keys".
 - When the Worker stops in the middle of a call with a key, the money of that call stays taken until midnight in India.
 
 ## What to attack first
