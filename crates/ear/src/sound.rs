@@ -43,7 +43,7 @@ pub(crate) fn has_iu_length(lang: Lang) -> bool {
 /// The language writes an inherent vowel that nobody says, most of all at the end
 /// of a word. Sanskrit says every one.
 pub(crate) fn has_silent_a(lang: Lang) -> bool {
-    !is_dravidian(lang) && !matches!(lang, Lang::Od | Lang::Sa)
+    !is_dravidian(lang) && !matches!(lang, Lang::Od | Lang::Sa | Lang::Sat | Lang::Mni)
 }
 
 /// Letters that have lost their own sound in one language. Speech-to-text writes
@@ -54,7 +54,7 @@ fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
     let table = |off: u8| Some(consonant(off, false, Lang::Hi));
     match (lang, off) {
         // One n. The three s letters are one s.
-        (Lang::Ne | Lang::Mai | Lang::Brx, 0x23) => table(0x28),
+        (Lang::Ne | Lang::Mai | Lang::Brx | Lang::Sat, 0x23) => table(0x28),
         (Lang::Ne | Lang::Mai | Lang::Brx, 0x36 | 0x37) => table(0x38),
         // Sindhi draws air in for g, j, D and b, and has letters for that. Nobody has
         // shown yet that speech-to-text hears the difference, so the ear does not judge it.
@@ -78,6 +78,8 @@ fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
         (Lang::As, 0x2F) if nukta => table(0x2F),
         (Lang::As, 0x1C | 0x1D | 0x2F) | (Lang::Brx, 0x1C | 0x1D) => Some(cons(Dental, Sibilant, true, false)),
         (Lang::As, 0x36..=0x38) => Some(cons(Velar, Fricative, false, false)),
+        // Urdu keeps z apart from j. In the scripts of the other languages the two mix.
+        (Lang::Ur | Lang::Ks, 0x1C) if nukta => Some(cons(Dental, Sibilant, true, false)),
         _ => None,
     }
 }
@@ -157,7 +159,8 @@ fn vowel(off: u8, lang: Lang) -> (Quality, bool) {
     use Quality::*;
     let iu = |long: bool| long && has_iu_length(lang);
     match off {
-        0x05 if matches!(lang, Lang::Bn | Lang::Od | Lang::As | Lang::Brx) => (Round, false),
+        // In Manipuri this vowel and a are two vowels, not a short and a long one.
+        0x05 if matches!(lang, Lang::Bn | Lang::Od | Lang::As | Lang::Brx | Lang::Mni) => (Round, false),
         0x05 => (A, false),
         0x06 | 0x3E => (A, true),
         0x07 | 0x3F | 0x72 => (I, false),
@@ -189,11 +192,15 @@ fn joined_sign(first: u8, second: u8) -> Option<u8> {
 
 /// The sound of a word. English and Latin text gives an empty list.
 pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
+    phones_of(&group(text, lang), lang)
+}
+
+pub(crate) fn phones_of(aksharas: &[Akshara], lang: Lang) -> Vec<Phone> {
     let mut out: Vec<Phone> = vec![];
     // Marks that wait for the sound that follows them.
     let mut nasal_due: Option<(u32, u8)> = None;
     let mut double_due = false;
-    for (at, akshara) in group(text, lang).iter().enumerate() {
+    for (at, akshara) in aksharas.iter().enumerate() {
         let at = at as u32;
         let ls: Vec<Letter> = akshara.letters.iter().copied().filter(|l| l.class != Class::Silent).collect();
         let mut i = 0;
@@ -203,7 +210,10 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                 Class::Consonant | Class::Final => {
                     let nukta = ls.get(i + 1).is_some_and(|n| n.off == NUKTA && n.class == Class::Mark);
                     i += nukta as usize;
-                    let sound = match (l.class, l.off) {
+                    let puffed = ls.get(i + 1).is_some_and(|n| n.off == PUFF && n.class == Class::Mark);
+                    i += puffed as usize;
+                    let mut sound = match (l.class, l.off) {
+                        (Class::Final, off) if lang == Lang::Mni => consonant(off, false, lang),
                         (Class::Final, 0x4E) if matches!(lang, Lang::Bn | Lang::As) => consonant(0x24, false, lang),
                         (Class::Final, 0x4E) => consonant(0x30, false, lang),
                         (Class::Final, 0x54) => consonant(0x2E, false, lang),
@@ -217,16 +227,22 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                         (Class::Final, _) => consonant(0x15, false, lang),
                         (_, off) => consonant(off, nukta, lang),
                     };
+                    if let (true, Sound::C { puff, .. }) = (puffed, &mut sound) {
+                        *puff = true;
+                    }
                     settle_nasal(&mut out, nasal_due.take(), Some(sound), lang);
                     push_consonant(&mut out, sound, at, std::mem::take(&mut double_due));
                     // A consonant with no sign and no virama carries the inherent vowel.
                     let bare = l.class == Class::Consonant
+                        && lang != Lang::Sat
                         && !ls.get(i + 1).is_some_and(|n| matches!(n.class, Class::Sign | Class::Virama));
                     if bare {
                         let (q, long) = vowel(0x05, lang);
                         out.push(Phone { sound: Sound::V { q, long, nasal: false, inherent: true }, at });
                     }
                 }
+                // Manipuri hangs a vowel sign on the letter ꯑ to begin a word with that vowel.
+                Class::Vowel if lang == Lang::Mni && l.off == 0x05 && ls.get(i + 1).is_some_and(|n| n.class == Class::Sign) => {}
                 Class::Vowel | Class::Sign => {
                     settle_nasal(&mut out, nasal_due.take(), None, lang);
                     let mut off = l.off;
@@ -234,10 +250,18 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                         off = j;
                         i += 1;
                     }
-                    if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
+                    if off == SMALL_ALEF {
+                        // Long in speech, and mostly not written. `inherent` lets the spelling go free.
+                        out.push(Phone { sound: Sound::V { q: Quality::A, long: true, nasal: false, inherent: true }, at });
+                    } else if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
                         push_consonant(&mut out, consonant(0x30, false, lang), at, false);
                         let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn | Lang::Ne | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As | Lang::Sd) { Quality::I } else { Quality::U };
                         out.push(Phone { sound: Sound::V { q, long: false, nasal: false, inherent: false }, at });
+                    } else if lang == Lang::Mni && matches!(off, 0x48 | 0x4C) {
+                        // "ei" and "ou" are the inherent vowel and i or u, and can be written as those two.
+                        for q in [Quality::Round, if off == 0x48 { Quality::I } else { Quality::U }] {
+                            out.push(Phone { sound: Sound::V { q, long: false, nasal: false, inherent: false }, at });
+                        }
                     } else {
                         let (q, long) = vowel(off, lang);
                         out.push(Phone { sound: Sound::V { q, long, nasal: false, inherent: false }, at });
@@ -259,7 +283,22 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
         }
     }
     settle_nasal(&mut out, nasal_due, None, lang);
+    if lang == Lang::Sat {
+        glides_to_vowels(&mut out);
+    }
     out
+}
+
+/// Santali writes the end of "au" and "ai" with w and y, or with u and i.
+fn glides_to_vowels(ps: &mut [Phone]) {
+    let vowel_at = |ps: &[Phone], i: usize| matches!(ps.get(i).map(|p| p.sound), Some(Sound::V { .. }));
+    for i in 1..ps.len() {
+        let Sound::C { manner: Manner::Glide, place, .. } = ps[i].sound else { continue };
+        if vowel_at(ps, i - 1) && !vowel_at(ps, i + 1) {
+            let q = if place == Place::Labial { Quality::U } else { Quality::I };
+            ps[i].sound = Sound::V { q, long: false, nasal: false, inherent: false };
+        }
+    }
 }
 
 /// Adds a consonant. The same consonant twice becomes one long consonant.
@@ -286,8 +325,8 @@ fn push_consonant(out: &mut Vec<Phone>, sound: Sound, at: u32, doubled: bool) {
 /// follows, or a nasal vowel in the north, or m in the south.
 fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound>, lang: Lang) {
     let Some((at, mark)) = due else { return };
-    // The dot of Bodo is "ng" everywhere, before a b too: "phongbai".
-    if lang == Lang::Brx && mark == ANUSVARA {
+    // The dot of Bodo and of Manipuri is "ng" everywhere, before a b too: "phongbai".
+    if matches!(lang, Lang::Brx | Lang::Mni) && mark == ANUSVARA {
         out.push(Phone { sound: cons(Place::Velar, Manner::Nasal, true, false), at });
         return;
     }
@@ -320,6 +359,10 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
             }
         }
     }
+}
+
+pub(crate) fn starts_with_stop(word: &str, lang: Lang) -> bool {
+    matches!(phones(word, lang).first().map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
 }
 
 pub(crate) fn starts_with_vowel(word: &str, lang: Lang) -> bool {

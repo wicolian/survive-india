@@ -11,7 +11,7 @@ const MOST: usize = 40;
 ///
 /// These are forms, not dictionary words: most of them mean nothing.
 pub fn rivals(word: &str, lang: Lang) -> Vec<Rival> {
-    if block_of(lang).is_none() || word.chars().count() > 60 {
+    if lang == Lang::En || word.chars().count() > 60 {
         return vec![];
     }
     let ls: Vec<Letter> = word.chars().map(|c| read(c, lang)).collect();

@@ -6,12 +6,12 @@ import { aksharas, check, plan, rivals, roman, type AudioInput, type CheckOption
 import * as z from "zod";
 
 const LANGS = ["kn-IN", "hi-IN", "ta-IN", "te-IN", "ml-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "od-IN", "en-IN",
-  "ne-IN", "kok-IN", "mai-IN", "doi-IN", "brx-IN", "sa-IN", "as-IN", "sd-IN"] as const satisfies readonly Lang[];
+  "ne-IN", "kok-IN", "mai-IN", "doi-IN", "brx-IN", "sa-IN", "as-IN", "sd-IN", "sat-IN", "mni-IN", "ur-IN", "ks-IN"] as const satisfies readonly Lang[];
 const KINDS = ["retroflex", "length", "double", "aspiration", "voicing", "vowel", "nasal", "sibilant", "other"] as const;
 /** 30 seconds of 48 kHz stereo in 32 bits is 11.5 MB. Nothing longer can be checked. */
 const LARGEST = 12_000_000;
 
-const lang = z.enum(LANGS).describe("Language of the line, as a Sarvam code: kn-IN Kannada, hi-IN Hindi, ta-IN Tamil, te-IN Telugu, ml-IN Malayalam, mr-IN Marathi, bn-IN Bengali, gu-IN Gujarati, pa-IN Punjabi, od-IN Odia. New, and nobody has scored the ear on them yet (only with your own key): ne-IN Nepali, kok-IN Konkani, mai-IN Maithili, doi-IN Dogri, brx-IN Bodo, sa-IN Sanskrit, as-IN Assamese, sd-IN Sindhi in Devanagari");
+const lang = z.enum(LANGS).describe("Language of the line, as a Sarvam code: kn-IN Kannada, hi-IN Hindi, ta-IN Tamil, te-IN Telugu, ml-IN Malayalam, mr-IN Marathi, bn-IN Bengali, gu-IN Gujarati, pa-IN Punjabi, od-IN Odia. New, and nobody has scored the ear on them yet (only with your own key): ne-IN Nepali, kok-IN Konkani, mai-IN Maithili, doi-IN Dogri, brx-IN Bodo, sa-IN Sanskrit, as-IN Assamese, sd-IN Sindhi in Devanagari, sat-IN Santali in Ol Chiki, mni-IN Manipuri in Meetei Mayek, ur-IN Urdu, ks-IN Kashmiri");
 const kind = z.enum(KINDS).describe(
   "The sound that differs. retroflex: tongue curled back or not. length: long or short vowel. double: doubled or single consonant. aspiration: puff of air or none. voicing: k or g, t or d. sibilant: s or sh",
 );

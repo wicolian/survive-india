@@ -1,6 +1,6 @@
 //! A Roman spelling that a learner can read. The scheme is in the crate docs.
 
-use crate::script::{group, read, Class};
+use crate::script::{group, group_marks, read, Class};
 use crate::sound::*;
 use crate::Lang;
 
@@ -23,13 +23,24 @@ pub fn roman(text: &str, lang: Lang) -> String {
         if read(ch, lang).class == Class::Space {
             out.push_str(&roman_word(&word, lang));
             word.clear();
-            out.push(if matches!(ch, '।' | '॥') { '.' } else { ch });
+            out.push(stop(ch));
         } else {
             word.push(ch);
         }
     }
     out.push_str(&roman_word(&word, lang));
     out
+}
+
+/// The marks that end or split a sentence, in Latin.
+fn stop(ch: char) -> char {
+    match ch {
+        '।' | '॥' | '᱾' | '᱿' | '꯫' | '۔' => '.',
+        '؟' => '?',
+        '،' => ',',
+        '؛' => ';',
+        _ => ch,
+    }
 }
 
 fn roman_word(word: &str, lang: Lang) -> String {
@@ -41,7 +52,7 @@ fn roman_word(word: &str, lang: Lang) -> String {
             .map(|l| if l.class == Class::Digit { char::from(b'0' + (l.off - 0x66).min(9)) } else { l.ch })
             .collect();
     }
-    let mut ps = phones(word, lang);
+    let mut ps = phones_of(&group_marks(word, lang, true), lang);
     drop_silent_vowels(&mut ps, lang);
     // In Malayalam a word that ends in a bare virama ends in a very short u.
     let short_u = lang == Lang::Ml && word.ends_with('\u{0D4D}');
@@ -63,7 +74,7 @@ fn drop_silent_vowels(ps: &mut Vec<Phone>, lang: Lang) {
         return;
     }
     let is_v = |p: &Phone| matches!(p.sound, Sound::V { .. });
-    let silent = |p: &Phone| matches!(p.sound, Sound::V { inherent: true, nasal: false, .. });
+    let silent = |p: &Phone| matches!(p.sound, Sound::V { inherent: true, long: false, nasal: false, .. });
     let vowels = ps.iter().filter(|p| is_v(p)).count();
     // A final cluster ("mitra", "gupt") keeps its vowel in speech only after r, y, v.
     let n = ps.len();
@@ -99,10 +110,14 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
     use {Manner::*, Place::*};
     match ps[i].sound {
         Sound::V { q, long, nasal, .. } => {
+            // In Manipuri the vowel before i is said e, and before u it is o.
+            let then = ps.get(i + 1).map(|p| p.sound);
             let base = match (q, long) {
+                (Quality::Round, _) if lang == Lang::Mni && matches!(then, Some(Sound::V { q: Quality::I, inherent: false, .. })) => "e",
+                (Quality::Round, _) if lang == Lang::Mni && matches!(then, Some(Sound::V { q: Quality::U, inherent: false, .. })) => "o",
                 (Quality::Round, _) => if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) { "o" } else { "a" },
-                // Bengali has no short partner for this vowel, so one letter is enough.
-                (Quality::A, true) if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) => "a",
+                // Bengali and Santali have no short partner for this vowel, so one letter is enough.
+                (Quality::A, true) if matches!(lang, Lang::Bn | Lang::As | Lang::Brx | Lang::Sat) => "a",
                 // Bodo in Latin letters writes this vowel, said with flat lips, as w.
                 (Quality::O, _) if lang == Lang::Brx => "w",
                 (Quality::A, true) => "aa",
@@ -134,6 +149,8 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
             } else {
                 voiced
             };
+            // Santali holds back the last stop of a word and does not voice it: "dak", water.
+            let voiced = voiced && !(lang == Lang::Sat && manner == Stop && next.is_none());
             if manner == Tap && long && lang == Lang::Ta {
                 return "tr".into();
             }
@@ -163,7 +180,10 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Nasal, Velar, _) if matches!(lang, Lang::Ne | Lang::Mai) && matches!(next, Some(Sound::C { .. })) => "n",
                 (Nasal, Velar, _) => "ng",
                 (Nasal, Palatal, _) if matches!(next, Some(Sound::V { .. })) => "ny",
+                // A nasal before a stop is written n. Santali also ends words in this one: "iny", I.
+                (Nasal, Palatal, _) if lang == Lang::Sat && next.is_none() => "ny",
                 (Nasal, ..) => "n",
+                (Sibilant, Dental, true) if lang == Lang::Brx => "j",
                 (Sibilant, Dental, true) => "z",
                 (Sibilant, Dental, _) => "s",
                 (Sibilant, Retroflex, _) => "Sh",
@@ -176,6 +196,8 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Tap, Retroflex, _) if !matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => "R",
                 (Tap | Trill, ..) => "r",
                 (Curl, ..) => "zh",
+                (Glide, Labial, _) if lang == Lang::Brx && !matches!(next, Some(Sound::V { .. })) => "o",
+                (Glide, Labial, _) if matches!(lang, Lang::Sat | Lang::Mni) => "w",
                 (Glide, Labial, _) => "v",
                 (Glide, ..) => "y",
             };
