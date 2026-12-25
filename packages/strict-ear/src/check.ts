@@ -167,7 +167,10 @@ async function hosted({ endpoint, meant, lang, ui }: Hosted, clip: Clip, line: L
   if (ui) form.set("ui", ui);
   form.set("audio", new Blob([writeWav(clip)], { type: "audio/wav" }), "clip.wav");
   const answer = await send(line, endpoint, { method: "POST", body: form }, { ms: 45_000, tries: 3 }, endpointError);
-  if (!Array.isArray((answer as CheckReport | undefined)?.words)) throw new EarError("server", "the endpoint did not answer with a report. Is the URL right?");
+  if (!Array.isArray((answer as CheckReport | undefined)?.words)) {
+    const began = typeof answer === "string" ? ` Its answer starts with: ${answer}` : "";
+    throw new EarError("server", `the endpoint did not answer with a report. Is the URL right?${began}`);
+  }
   return answer as CheckReport;
 }
 
@@ -175,7 +178,7 @@ function endpointError(status: number, body: unknown, retryAfter?: number): EarE
   const known: EarErrorCode[] = ["audio", "input", "busy", "budget", "server"];
   const said = (body ?? {}) as { error?: unknown; message?: unknown; detail?: unknown; retryAfter?: unknown };
   const code = known.find((k) => k === said.error) ?? (status === 429 ? "busy" : status < 500 ? "input" : "server");
-  const why = [said.detail, said.message].find((t) => typeof t === "string") ?? `the endpoint answered with status ${status}`;
+  const why = [said.detail, said.message].find((t) => typeof t === "string") ?? `the endpoint answered with status ${status}${typeof body === "string" && body ? `: ${body}` : ""}`;
   return new EarError(code, why as string, { status, retryAfter: typeof said.retryAfter === "number" ? said.retryAfter : retryAfter });
 }
 

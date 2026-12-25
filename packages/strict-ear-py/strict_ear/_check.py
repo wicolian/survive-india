@@ -175,7 +175,8 @@ def check(
         try:
             return _typed(found, found["ms"], found.get("usage"))
         except (KeyError, TypeError):
-            raise EarError("server", "the endpoint did not answer with a report. Is the URL right?") from None
+            began = f" Its answer starts with: {found}" if isinstance(found, str) else ""
+            raise EarError("server", f"the endpoint did not answer with a report. Is the URL right?{began}") from None
     usage = {"calls": 0, "seconds": 0, "rupees": 0.0, "lost": 0}
     found = _hear(clip, meant, lang, api_key, sarvam_url.rstrip("/"), parallel, usage)
     return _typed(found, round((time.monotonic() - started) * 1000), usage)
@@ -271,9 +272,10 @@ def _sarvam_error(status, body, retry_after):
 
 
 def _endpoint_error(status, body, retry_after):
+    text = f": {body}" if isinstance(body, str) and body else ""
     body = body if isinstance(body, dict) else {}
     code = body.get("error")
     if code not in ("audio", "input", "busy", "budget", "server"):
         code = "busy" if status == 429 else "input" if status < 500 else "server"
-    why = body.get("detail") or body.get("message") or f"the endpoint answered with status {status}"
+    why = body.get("detail") or body.get("message") or f"the endpoint answered with status {status}{text}"
     return EarError(code, why, status, body.get("retryAfter") or retry_after)

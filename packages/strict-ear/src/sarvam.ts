@@ -67,7 +67,7 @@ export interface Limit {
   tries: number;
 }
 
-/** Sends a request until it works, the tries are used, or the time is over. Gives the JSON of the answer. */
+/** Sends a request until it works, the tries are used, or the time is over. Gives the JSON of the answer, or the start of its text when it is not JSON. */
 export async function send(line: Line, url: string, init: RequestInit, limit: Limit, explain: (status: number, body: unknown, retryAfter?: number) => EarError): Promise<unknown> {
   const over = AbortSignal.timeout(limit.ms);
   const signal = line.signal ? AbortSignal.any([line.signal, over]) : over;
@@ -76,9 +76,13 @@ export async function send(line: Line, url: string, init: RequestInit, limit: Li
     let error: EarError;
     try {
       const answer = await line.fetch(url, { ...init, signal });
-      const body = await answer.json().catch((e) => {
-        if (signal.aborted) throw e;
-      });
+      const text = await answer.text();
+      let body: unknown;
+      try {
+        body = JSON.parse(text);
+      } catch {
+        body = text.slice(0, 400).split(/\s+/).join(" ").trim().slice(0, 120);
+      }
       if (answer.ok) return body;
       const wait = Number(answer.headers.get("retry-after") ?? NaN);
       error = explain(answer.status, body, Number.isFinite(wait) ? wait : undefined);

@@ -106,3 +106,10 @@ test("hosted: an ApiError keeps its name, its reason and its wait", async () => 
   await assert.rejects(ask(400, { error: "audio", message: "We could not hear you.", detail: "the clip is silent" }), refused("audio", /the clip is silent/));
   await assert.rejects(ask(200, { hello: "a page that is not an ear" }), refused("server", /URL/));
 });
+
+test("an answer that is not JSON is shown, with its status", async () => {
+  const ask = (body: string, status: number) =>
+    check({ meant, lang, audio, endpoint: "https://ear.test/v1/ear", fetch: (async () => new Response(body, { status })) as typeof fetch });
+  await assert.rejects(ask("error code: 1010", 403), refused("input", /403: error code: 1010/));
+  await assert.rejects(ask("<html>\n<title>Sign in</title>", 200), refused("server", /<html> <title>Sign in/));
+});

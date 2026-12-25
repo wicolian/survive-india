@@ -8,15 +8,21 @@ import uuid
 
 from ._errors import EarError
 
+#: Some servers refuse the name that urllib gives itself: Cloudflare answers it with 403, "error code: 1010".
+AGENT = "strict-ear-py/0.1.0"
+
 
 def post(url, fields, wav, headers, limit, tries, explain):
-    """Gives the JSON of the answer. ``explain(status, body, retry_after)`` makes the error of a refusal."""
+    """Gives the JSON of the answer, or the start of its text when it is not JSON.
+
+    ``explain(status, body, retry_after)`` makes the error of a refusal.
+    """
     edge = uuid.uuid4().hex
     body = b"".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
     name, data = wav
     body += f'--{edge}\r\nContent-Disposition: form-data; name="{name}"; filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode()
     body += data + f"\r\n--{edge}--\r\n".encode()
-    headers = {"content-type": f"multipart/form-data; boundary={edge}", "user-agent": "strict-ear-python/0.1.0", **headers}
+    headers = {"content-type": f"multipart/form-data; boundary={edge}", "user-agent": AGENT, **headers}
     until = time.monotonic() + limit
     for sent in range(1, tries + 1):
         try:
@@ -41,4 +47,4 @@ def _json(raw):
     try:
         return json.loads(raw)
     except ValueError:
-        return None
+        return " ".join(raw[:400].decode(errors="replace").split())[:120]

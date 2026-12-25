@@ -80,10 +80,10 @@ class Server:
                 audio = form.pop("file", None) or form.pop("audio", None)
                 form = {k: v.decode() for k, v in form.items()}
                 with lock:
-                    self.calls.append({"path": handler.path, "form": form, "audio": audio, "key": handler.headers["api-subscription-key"]})
+                    self.calls.append({"path": handler.path, "form": form, "audio": audio, "key": handler.headers["api-subscription-key"], "agent": handler.headers["user-agent"]})
                     count = len(self.calls)
                 status, body, headers = answer(form, audio, count)
-                body = json.dumps(body).encode()
+                body = body if isinstance(body, bytes) else json.dumps(body).encode()
                 handler.send_response(status)
                 for k, v in {"content-length": len(body), **headers}.items():
                     handler.send_header(k, v)
@@ -183,6 +183,15 @@ class Check(unittest.TestCase):
             self.assertEqual(len(s.calls), 1)
         with Server(lambda *_: (200, {"hello": "a page that is not an ear"}, {})) as s:
             self.refused("server", "URL", lambda: check(wav(speech(SAID)), MEANT, "kn-IN", endpoint=s.url))
+
+    def test_an_answer_that_is_not_json_is_shown(self):
+        ask = lambda s: lambda: check(wav(speech(SAID)), MEANT, "kn-IN", endpoint=s.url)
+        with Server(lambda *_: (403, b"error code: 1010", {})) as s:
+            self.refused("input", "403: error code: 1010", ask(s))
+            # Cloudflare gives that answer to the name of urllib.
+            self.assertRegex(s.calls[0]["agent"], r"^strict-ear-py/\d")
+        with Server(lambda *_: (200, b"<html>\n<title>Sign in</title>", {})) as s:
+            self.refused("server", "<html> <title>Sign in", ask(s))
 
     def test_every_usual_wav_gives_the_same_words(self):
         said = speech(MEANT)

@@ -1,10 +1,13 @@
 // A real MCP client that asks the real Sarvam what a recording says: SARVAM_API_KEY=... npm run demo
+// With EAR_ENDPOINT=<the URL of an ear> it asks that ear, and needs no key.
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const at = (path) => new URL(path, import.meta.url).pathname;
+// The client gives the server only the settings that are named here.
+const env = Object.fromEntries(["SARVAM_API_KEY", "EAR_ENDPOINT"].flatMap((k) => (process.env[k] ? [[k, process.env[k]]] : [])));
 const client = new Client({ name: "demo", version: "1.0.0" });
-await client.connect(new StdioClientTransport({ command: "node", args: [at("../dist/index.js")], env: { SARVAM_API_KEY: process.env.SARVAM_API_KEY ?? "" } }));
+await client.connect(new StdioClientTransport({ command: "node", args: [at("../dist/index.js")], env }));
 console.log("tools:", (await client.listTools()).tools.map((t) => t.name).join(", "));
 
 const calls = [
