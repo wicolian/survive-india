@@ -1,0 +1,180 @@
+/* The street without 3D. One character, moved by the state on the stage. A pose uses `rotate` and `translate`, with a
+   transition. A loop uses `transform` on the group inside. With reduced motion a pose changes at once and nothing loops. */
+:is(.stage, .friend) {
+  --mouth: 0;
+  --near: 8deg; --near-fore: 42deg; --far: 22deg; --far-fore: 42deg;
+  --head: 0deg; --head-x: 0px; --lean: 0deg;
+  --brow: 0px; --brow-l: 0deg; --brow-r: 0deg; --look-x: 0px; --look-y: 0px;
+}
+.still-cam { transform-origin: 590px 590px; scale: 1; transition: scale 1100ms var(--settle); }
+.stage[data-near] .still-cam { scale: 1.55; }
+.stage[data-near] .still-cam[data-wide] { scale: 1.32; }
+.stage[data-near][data-prop] .still-cam { scale: 1.08; transition-duration: 500ms; }
+
+.who { rotate: var(--lean); transition: rotate 380ms var(--settle); }
+.who-loop { animation: who-breathe 3.4s ease-in-out infinite; }
+.who-head { rotate: var(--head); translate: var(--head-x) 0; transition: rotate 380ms var(--settle), translate 380ms var(--settle); }
+.head-loop { animation: glance 7s ease-in-out infinite; }
+.who-arm.near { rotate: var(--near); }
+.who-fore.near { rotate: var(--near-fore); }
+.who-arm.far { rotate: var(--far); }
+.who-fore.far { rotate: var(--far-fore); }
+.who-arm, .who-fore { transition: rotate 420ms var(--settle); }
+.who-brows { translate: 0 var(--brow); }
+.who-brow.left { rotate: var(--brow-l); }
+.who-brow.right { rotate: var(--brow-r); }
+.who-look { translate: var(--look-x) var(--look-y); }
+.who-brows, .who-brow, .who-look { transition: rotate 200ms ease-out, translate 200ms ease-out; }
+.who-eyes { animation: blink 4.7s linear infinite; }
+.who-mouth { scale: 1 var(--mouth); transition: scale 60ms linear; }
+.who-smiling, .who-grin, .who-frown, .who-ask, .who-steam, .who-point { opacity: 0; }
+@keyframes who-breathe { 50% { transform: translateY(1.6px); } }
+@keyframes glance { 0%, 40%, 100% { transform: none; } 48%, 62% { transform: translateX(-2px) rotate(-6deg); } 72%, 86% { transform: translateX(2px) rotate(5deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+
+/* The auto shakes on its engine. He stops the engine to listen. */
+.still-putter { animation: putter 190ms linear infinite; }
+.still-smoke circle { opacity: 0; animation: smoke 2.4s ease-out infinite; }
+.still-smoke circle:nth-child(2) { animation-delay: 0.8s; }
+.still-smoke circle:nth-child(3) { animation-delay: 1.6s; }
+[data-npc="listening"] :is(.still-putter, .still-smoke circle), [data-npc="confused"] .still-putter { animation: none; }
+@keyframes putter { 50% { transform: translateY(1.4px); } }
+@keyframes smoke { from { transform: none; opacity: 0.4; } to { transform: translate(70px, -34px) scale(2.6); opacity: 0; } }
+
+/* The street behind: a bike goes home, a lamp hums, two people wait */
+.still-bike { transform: translateX(1300px); animation: go-home 13s 2s linear infinite; }
+@keyframes go-home { from { transform: translateX(1300px); } 55%, to { transform: translateX(-160px); } }
+.still-lamp { animation: hum 6s linear infinite; }
+@keyframes hum { 0%, 61%, 65%, 68%, 100% { opacity: 1; } 63%, 66% { opacity: 0.72; } }
+.still-moths circle { animation: moth 2.6s ease-in-out infinite; }
+.still-moths circle:nth-child(2) { animation-duration: 3.7s; animation-direction: reverse; }
+@keyframes moth { 25% { transform: translate(16px, 9px); } 50% { transform: translate(3px, 20px); } 75% { transform: translate(-15px, 7px); } }
+.still-folk > g > g { animation: shift 5s ease-in-out infinite; }
+.still-folk > g + g > g { animation-duration: 6.4s; animation-direction: reverse; }
+@keyframes shift { 50% { transform: translateX(3px) rotate(2deg); } }
+.still-goods { transform-origin: 176px 0; animation: sway 4.2s ease-in-out infinite; }
+@keyframes sway { 50% { transform: rotate(0.9deg); } }
+
+/* Listening: he leans out, a hand behind the ear */
+[data-npc="listening"] { --near: -150deg; --near-fore: -73deg; --head: 9deg; --head-x: 3px; --lean: 5deg; --brow: -3px; --look-x: -1px; }
+[data-npc="listening"] .head-loop { animation: nod 2.1s ease-in-out infinite; }
+@keyframes nod { 50% { transform: translateY(2px) rotate(2deg); } }
+
+/* Talking: the mouth follows the voice, the hand counts the words */
+[data-npc="talking"] { --near: 6deg; --near-fore: 104deg; --lean: 3deg; --brow: calc(var(--mouth) * -4px); --head: calc(var(--mouth) * -5deg); }
+[data-npc="talking"] .fore-loop.near { animation: count 820ms ease-in-out infinite; }
+[data-npc="talking"] .who-line { opacity: calc(1 - var(--mouth) * 4); }
+@keyframes count { 40% { transform: rotate(-34deg); } 60% { transform: rotate(-26deg); } }
+
+[data-npc="happy"] { --near: -142deg; --near-fore: -16deg; --head: -5deg; --brow: -4px; }
+[data-npc="happy"] :is(.who-smiling, .who-grin) { opacity: 1; }
+[data-npc="happy"] :is(.who-eyes, .who-line, .who-mouth) { opacity: 0; }
+[data-npc="happy"] .who-loop { animation: hop 620ms var(--settle) 2, who-breathe 3.4s 1.3s ease-in-out infinite; }
+[data-npc="happy"] .fore-loop.near { animation: wave 520ms ease-in-out infinite; }
+@keyframes hop { 40% { transform: translateY(-8px); } 75% { transform: translateY(1px); } }
+@keyframes wave { from, to { transform: rotate(-20deg); } 50% { transform: rotate(26deg); } }
+
+[data-npc="annoyed"] { --near: -62deg; --near-fore: -58deg; --head: 6deg; --lean: -5deg; --brow: 3px; --brow-l: 20deg; --brow-r: -20deg; }
+[data-npc="annoyed"] .who-frown { opacity: 1; }
+[data-npc="annoyed"] :is(.who-line, .who-mouth) { opacity: 0; }
+[data-npc="annoyed"] .head-loop { animation: no 560ms ease-in-out 3; }
+[data-npc="annoyed"] .fore-loop.near { animation: count 700ms ease-in-out 3; }
+[data-npc="annoyed"] .who-steam { animation: steam 900ms ease-out 2; }
+@keyframes no { 25% { transform: translateX(-4px) rotate(-5deg); } 75% { transform: translateX(4px) rotate(5deg); } }
+@keyframes steam { from { opacity: 0.95; transform: none; } to { opacity: 0; transform: translateY(-20px); } }
+
+[data-npc="confused"] { --near: -146deg; --near-fore: -62deg; --head: -13deg; --brow: -3px; --brow-l: -12deg; --brow-r: 10deg; --look-x: -1px; --look-y: -1px; }
+[data-npc="confused"] .who-ask { opacity: 1; animation: ask 520ms var(--settle), bob 1.8s 520ms ease-in-out infinite; }
+[data-npc="confused"] .fore-loop.near { animation: scratch 380ms ease-in-out 5; }
+@keyframes ask { from { transform: translate(-14px, 24px) scale(0.1) rotate(-40deg); } 60% { transform: scale(1.3) rotate(8deg); } }
+@keyframes bob { 50% { transform: translateY(-4px) rotate(6deg); } }
+@keyframes scratch { 50% { transform: rotate(13deg); } }
+
+/* The thing that he heard stands in front of him: he looks at it, at the player, at it again */
+.stage[data-prop] { --head: -11deg; --head-x: -4px; --look-x: -2px; --look-y: 1.600px; --brow: -6px; --brow-l: 0deg; --brow-r: 0deg; --mouth: 0.8; }
+.stage[data-prop] .who-line { opacity: 0; }
+.stage[data-prop] .head-loop { animation: twice 3.6s ease-in-out infinite; }
+@keyframes twice { 0%, 45%, 100% { transform: none; } 55%, 85% { transform: translateX(6px) rotate(15deg); } }
+
+/* The deal: marigold, and the lights blink */
+.petals { display: none; }
+.stage:is([data-win], [data-mode="keys"]) .petals { display: block; }
+.petals ellipse { opacity: 0; animation: petal 2.8s cubic-bezier(0.3, 0.1, 0.6, 1) both; animation-delay: var(--at); }
+@keyframes petal { from { transform: translateY(-420px) rotate(0); opacity: 1; } 88% { opacity: 1; } to { transform: translateY(0) rotate(var(--turn)); opacity: 0.9; } }
+.stage[data-win] .still-beam { animation: beam 260ms ease-in-out 6 alternate; }
+@keyframes beam { to { opacity: 1; transform: scale(1.35); } }
+
+/* No deal: he drives off in a cloud, and the two on the kerb look after him. The next one comes. */
+.still-auto { animation: pull-in 1100ms var(--settle); }
+[data-npc="leaving"] { --near: 14deg; --near-fore: 60deg; --head: -9deg; --look-x: -2px; --brow: 1px; }
+[data-npc="leaving"] .still-auto { translate: -1100px; transition: translate 1500ms 260ms cubic-bezier(0.5, 0, 0.9, 0.5); animation: rev 260ms ease-in; }
+.still-wheel { animation: roll 1100ms var(--settle); }
+[data-npc="leaving"] .still-wheel { animation: roll-off 1500ms 260ms cubic-bezier(0.5, 0, 0.9, 0.5); }
+.still-dust circle { opacity: 0; }
+[data-npc="leaving"] .still-dust circle { animation: dust 1500ms calc(320ms + var(--at)) ease-out; }
+[data-npc="leaving"] .still-folk > g > g { animation: none; transform: rotate(-7deg); transition: transform 500ms 500ms var(--settle); }
+@keyframes pull-in { from { translate: 900px; } }
+@keyframes rev { 50% { transform: rotate(1.4deg); } }
+@keyframes roll { from { transform: rotate(900deg); } }
+@keyframes roll-off { to { transform: rotate(-1100deg); } }
+@keyframes dust { from { opacity: 0.7; transform: scale(0.3); } to { opacity: 0; transform: translate(90px, -46px) scale(2.4); } }
+
+@media (min-width: 60rem) {
+  .still-cam { transform-origin: 900px 590px; }
+  .stage[data-near] .still-cam, .stage[data-near] .still-cam[data-wide] { scale: 1.25; }
+}
+
+/* A page with no street: someone from it stands close by */
+.friend { height: clamp(5.5rem, 14.5dvh, 8.5rem); border-radius: var(--r-card); overflow: hidden; background: var(--night); }
+.friend svg { display: block; width: 100%; height: 100%; }
+
+/* The phone call: a lit window, and a shape against the light */
+.stage.flat { --far: 14deg; --far-fore: 30deg; }
+.flat > svg { transition: filter 900ms; }
+.flat .who-bindi, .flat .who-eyes, .flat .who-brows, .flat .who-line, .flat .who-mouth, .flat .who-frown, .flat .who-grin, .flat .who-smiling { visibility: hidden; }
+.flat:not([data-mode="board"], [data-mode="rings"]) { --near: -150deg; --near-fore: -73deg; }
+.flat .fore-loop.near { animation: none; }
+.flat .flat-light { opacity: calc(0.86 + var(--mouth) * 0.14); transition: opacity 700ms; }
+.flat-fan { animation: fan 900ms linear infinite; }
+@keyframes fan { 50% { transform: scaleX(0.12); } }
+.flat-curtain { transform-origin: 424px 120px; animation: curtain 5s ease-in-out infinite; }
+.flat-curtain.other { transform-origin: 776px 120px; animation-direction: reverse; animation-duration: 5.8s; }
+@keyframes curtain { 50% { transform: skewX(-3deg) scaleX(1.05); } }
+.flat-plant { animation: sway 3.8s ease-in-out infinite; }
+.flat-plant.late { animation-duration: 4.9s; animation-direction: reverse; }
+.flat-neighbour { animation: neighbour 17s linear infinite; }
+.flat-neighbour.late { animation-delay: -8s; }
+@keyframes neighbour { 0%, 46%, 100% { opacity: 0.7; } 48%, 70% { opacity: 0.12; } }
+.flat-phone, .flat-waves, .flat-key { opacity: 0; }
+.flat:is([data-mode="board"], [data-mode="rings"]) .flat-phone { opacity: 1; }
+.flat[data-mode="rings"] .flat-waves { opacity: 1; animation: rings 500ms ease-out infinite; }
+.flat[data-mode="rings"] .flat-bell { animation: bell 100ms linear infinite; }
+.flat[data-mode="rings"] { --head: 14deg; --look-x: 2px; --lean: 7deg; --near: -24deg; --near-fore: -10deg; }
+@keyframes rings { from { opacity: 0; } 40% { opacity: 1; } to { opacity: 0; } }
+@keyframes bell { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+.flat[data-npc="talking"] { --far: 40deg; --far-fore: 74deg; }
+.flat[data-npc="talking"] .fore-loop.far { animation: count-far 820ms ease-in-out infinite; }
+@keyframes count-far { 40% { transform: rotate(34deg); } 60% { transform: rotate(26deg); } }
+.flat[data-npc="happy"] { --far: 142deg; --far-fore: 16deg; }
+.flat[data-npc="happy"] .fore-loop.far { animation: wave 520ms ease-in-out infinite; }
+.flat[data-npc="annoyed"] { --far: 62deg; --far-fore: 58deg; }
+.flat[data-npc="annoyed"] .fore-loop.far { animation: count-far 700ms ease-in-out 3; }
+.flat[data-npc="confused"] { --far: 34deg; --far-fore: 92deg; }
+.flat .who-ask { stroke: #b8322a; }
+.flat .who-steam { fill: #fff; }
+/* No deal: the light goes off */
+.flat[data-mode="dark"] .flat-light { opacity: 0.08; }
+.flat[data-mode="dark"] .flat-who { opacity: 0; transition: opacity 500ms; }
+.flat[data-mode="dark"] .flat-fan { animation: none; }
+.flat[data-mode="keys"] .flat-key { opacity: 1; animation: key-in 700ms 300ms var(--settle) both; }
+.flat[data-mode="keys"] .flat-key-swing { animation: key-swing 1.9s 900ms ease-in-out infinite; }
+@keyframes key-in { from { opacity: 0; translate: 0 -120px; } }
+@keyframes key-swing { 25% { transform: rotate(13deg); } 75% { transform: rotate(-13deg); } }
+
+/* The photo page: it lands on the table like a print, and each sign is lifted out of it */
+.sign-photo { animation: print-in 460ms var(--settle); }
+.sign-wait[role="alert"] { animation: no-page 420ms ease-in-out; }
+.sign-items li { animation: rise 420ms calc(var(--n, 0) * 70ms) var(--settle) backwards; }
+.sign-samples li { animation: rise 420ms calc(var(--n, 0) * 60ms) var(--settle) backwards; }
+@keyframes print-in { from { opacity: 0; scale: 1.12; rotate: -4deg; } }
+@keyframes no-page { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }

@@ -1,4 +1,9 @@
+import type { CSSProperties } from "react";
+import { PEOPLE, Person, type Looks } from "./Person";
 import { Thing } from "./Thing";
+
+/** Marigold: where each petal lands, and when. */
+const PETALS = Array.from({ length: 22 }, (_, i) => ({ x: 392 + ((i * 97) % 430), y: 470 + ((i * 53) % 130), at: (i * 0.137) % 1.6, turn: 180 + ((i * 71) % 420) }));
 
 /** What stands against the last light in each city, and the colour of its air. Drawn for this page. */
 const PLACES: Record<string, { air: string; landmark: string }> = {
@@ -101,6 +106,7 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
         </linearGradient>
       </defs>
 
+      <g className="still-cam" data-wide={city === "kolkata" || undefined}>
       <rect width="1200" height="560" fill="url(#sky)" />
       <rect className="still-air" width="1200" height="560" fill={place.air} />
       {/* left of the lamp, where a narrow phone still shows it */}
@@ -127,34 +133,74 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
 
       <path d="M0 214C240 268 420 262 748 176M0 236c260 46 440 32 748-40M1200 232C1060 214 900 196 748 176" fill="none" stroke="#1a1020" strokeWidth="2.500" />
 
-      <path d="M690 152 540 604h340L720 152Z" fill="url(#cone)" />
+      <g className="still-bike">
+        <path d="M0 506c0-9 7-16 16-16M50 506c0-9 7-16 16-16" fill="none" stroke="#120b14" strokeWidth="5" />
+        <circle cx="12" cy="502" r="10" fill="#120b14" />
+        <circle cx="62" cy="502" r="10" fill="#120b14" />
+        <path d="M10 494 22 476l30 2 14 18-30 4ZM34 478c-2-18 4-28 14-28s12 10 10 28ZM38 440a8 8 0 1 1 16 0 8 8 0 0 1-16 0Z" fill="#1c1120" />
+        <circle cx="8" cy="484" r="30" fill="url(#glow)" />
+      </g>
+      <g className="still-folk" fill="#1b1022">
+        <g transform="translate(418 516)">
+          <g>
+            <circle cy="-66" r="9" />
+            <path d="M-13 0v-38c0-12 5-17 13-17s13 5 13 17V0Z" />
+          </g>
+        </g>
+        <g transform="translate(790 514)">
+          <g>
+            <circle cy="-60" r="8.500" />
+            <path d="M-11 0l3-36c1-10 4-14 8-14s8 4 9 14l6 36Z" />
+          </g>
+        </g>
+      </g>
+
+      <path className="still-lamp" d="M690 152 540 604h340L720 152Z" fill="url(#cone)" />
       <g>
         <path d="M744 160h9v352h-9z" fill="#150d18" />
         <path d="M748 164c-4-20-18-26-44-24" fill="none" stroke="#150d18" strokeWidth="8" />
-        <circle cx="706" cy="148" r="78" fill="url(#glow)" />
+        <circle className="still-lamp" cx="706" cy="148" r="78" fill="url(#glow)" />
         <ellipse cx="704" cy="146" rx="17" ry="7" fill="#fff0cb" />
+        <g className="still-moths" fill="#ffe9bf">
+          <circle cx="690" cy="164" r="2" />
+          <circle cx="722" cy="170" r="1.600" />
+        </g>
       </g>
 
-      <g className="still-auto">
+      <g className="still-dust" fill="#c79a7a">
+        {[720, 660, 600].map((x, i) => (
+          <circle key={x} cx={x} cy={566} r="15" style={{ "--at": `${i * 140}ms`, transformOrigin: `${x}px 566px` } as CSSProperties} />
+        ))}
+      </g>
+      <g key={scene} className="still-auto">
         <g className="still-jolt" data-guest={thing ? true : undefined}>
-          {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto />}
+          {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto looks={PEOPLE[city] ?? PEOPLE.bengaluru!} />}
         </g>
       </g>
       <Thing kind={thing} />
+      <g className="petals" fill="#f79a1e">
+        {PETALS.map(({ x, y, at, turn }) => (
+          <ellipse key={`${x}${y}`} cx={x} cy={y} rx="7" ry="4.500" fill={y % 3 ? undefined : "#ffd04a"} style={{ "--at": `${at}s`, "--turn": `${turn}deg`, transformOrigin: `${x}px ${y}px` } as CSSProperties} />
+        ))}
+      </g>
+      </g>
     </svg>
   );
 }
 
-function Auto() {
+function Auto({ looks }: { looks: Looks }) {
   return (
     <g transform="translate(430 318)">
       <ellipse cx="176" cy="254" rx="190" ry="15" fill="#0b070d" opacity="0.7" />
+      <Smoke x={352} y={206} />
+      <Wheel x={66} y={224} r={28} hub="#8f8478" />
+      <Wheel x={262} y={224} r={28} hub="#8f8478" />
+      <g className="still-putter">
       <path d="M66 126 104 40h204l12 90-16 60H92Z" fill="#170f18" />
       {/* the driver, one hand on the bar */}
-      <path d="M121 98a17 17 0 1 1 34 0 17 17 0 0 1-34 0Zm-9 72c0-34 10-50 30-50 22 0 32 18 32 56Z" fill="#6b4a38" />
-      <path d="M112 172c0-34 10-51 30-51 22 0 32 18 32 58Z" fill="#a9713a" />
-      <path d="m122 134-44 18 4 9 48-12Z" fill="#6b4a38" />
-      <path d="M121 94c2-16 32-18 34-1l-4-3c-9 3-19 3-26 0Z" fill="#1a1114" />
+      <g transform="translate(142 116)">
+        <Person looks={looks} only="far" />
+      </g>
       <path d="M206 120h88v64h-88z" fill="#7a2f2a" />
 
       <path d="M96 36C104 16 118 8 142 8h136c30 0 44 14 46 46l4 74h-24l-6-62c-1-10-6-14-16-14H190l-4 76h-9l1-76h-64L80 128l-12-2Z" fill="url(#hood)" />
@@ -162,16 +208,37 @@ function Auto() {
       <path d="M66 124c-20 10-32 34-34 62 0 14 8 20 20 20l20 4h34c-2-22 4-34 18-34h54c16 0 20-10 20-26v-22h130l4 62c0 10-6 16-16 16h-24a30 30 0 0 0-60 0H104l-38-6Z" fill="url(#tub)" />
       <path d="M36 170c34 6 62 8 88 6M200 150h126" stroke="#f7c51e" strokeWidth="5" fill="none" />
       <circle cx="42" cy="156" r="9" fill="#fff3cf" />
-      <circle cx="42" cy="156" r="56" fill="url(#glow)" opacity="0.75" />
-      <g fill="#0d090d">
-        <circle cx="66" cy="224" r="28" />
-        <circle cx="262" cy="224" r="28" />
-      </g>
-      <g fill="#8f8478">
-        <circle cx="66" cy="224" r="11" />
-        <circle cx="262" cy="224" r="11" />
-      </g>
+      <circle className="still-beam" cx="42" cy="156" r="56" fill="url(#glow)" opacity="0.75" style={{ transformOrigin: "42px 156px" }} />
       <path d="M34 208c4-22 18-32 36-32 16 0 28 10 32 28l-12 2c-4-12-12-18-22-18-12 0-20 8-22 22Z" fill="#14563a" />
+      <g transform="translate(142 116)">
+        <Person looks={looks} only="near" />
+      </g>
+      </g>
+    </g>
+  );
+}
+
+/** Turns when the auto comes and when it leaves. */
+function Wheel({ x, y, r, hub }: { x: number; y: number; r: number; hub: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className="still-wheel">
+        <circle r={r} fill="#0d090d" />
+        <circle r={r * 0.4} fill={hub} />
+        <path d={`M0 ${-r * 0.4}v${r * 0.8}M${-r * 0.4} 0h${r * 0.8}`} stroke="#0d090d" strokeWidth="2.500" />
+      </g>
+    </g>
+  );
+}
+
+function Smoke({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className="still-smoke" fill="#a89a9c">
+        <circle r="7" />
+        <circle r="7" />
+        <circle r="7" />
+      </g>
     </g>
   );
 }
@@ -181,28 +248,23 @@ function Taxi() {
   return (
     <g transform="translate(396 318)">
       <ellipse cx="204" cy="254" rx="230" ry="15" fill="#0b070d" opacity="0.7" />
+      <Smoke x={446} y={210} />
+      <Wheel x={88} y={222} r={30} hub="#c9bfae" />
+      <Wheel x={352} y={222} r={30} hub="#c9bfae" />
+      <g className="still-putter">
       <path d="M128 132 160 70c6-10 14-14 26-14h92c14 0 22 4 30 14l38 60Z" fill="#170f18" />
-      {/* the driver, one hand on the wheel */}
-      <path d="M176 100a15 15 0 1 1 30 0 15 15 0 0 1-30 0Z" fill="#6b4a38" />
-      <path d="M166 150c0-24 8-34 26-34 20 0 30 12 30 34Z" fill="#a9713a" />
-      <path d="m174 128-26 12 4 8 30-8Z" fill="#6b4a38" />
-      <path d="M176 97c2-16 28-18 30-1l-4-3c-8 3-16 3-22 0Z" fill="#1a1114" />
-
       <path d="M16 216c-8-2-10-10-9-22 1-22 8-38 26-46 22-10 54-16 86-18l30-60c8-16 20-24 40-24h92c20 0 34 8 44 22l42 58c30 4 48 14 54 34 5 16 6 34 4 48 0 6-4 8-10 8h-36a34 34 0 0 0-68 0H122a34 34 0 0 0-68 0Zm118-86h98V62h-42c-14 0-22 4-28 14Zm110 0h96l-36-52c-8-12-16-16-30-16h-30Z" fill="url(#hood)" fillRule="evenodd" />
       <path d="M10 184c60-8 330-10 424 0M238 134v76M134 134c-8 24-8 50-4 76" fill="none" stroke="#a66d08" strokeWidth="3" opacity="0.6" />
       <path d="M252 152h18M144 152h16" stroke="#8a5a06" strokeWidth="5" strokeLinecap="round" />
       <path d="M196 46v-12c0-4 2-6 6-6h52c4 0 6 2 6 6v12Z" fill="#fff0cb" />
       <path d="M2 206c0-5 4-8 9-8h34v14H11c-5 0-9-1-9-6ZM400 198h34c5 0 8 3 8 8s-3 6-8 6h-34Z" fill="#c9bfae" />
       <circle cx="26" cy="168" r="11" fill="#fff3cf" />
-      <circle cx="26" cy="168" r="56" fill="url(#glow)" opacity="0.75" />
+      <circle className="still-beam" cx="26" cy="168" r="56" fill="url(#glow)" opacity="0.75" style={{ transformOrigin: "26px 168px" }} />
       <path d="M430 160h8v18h-8z" fill="#b8322a" />
-      <g fill="#0d090d">
-        <circle cx="88" cy="222" r="30" />
-        <circle cx="352" cy="222" r="30" />
+      {/* the driver, out of the window */}
+      <g transform="translate(188 116)">
+        <Person looks={PEOPLE.kolkata!} long={false} />
       </g>
-      <g fill="#c9bfae">
-        <circle cx="88" cy="222" r="14" />
-        <circle cx="352" cy="222" r="14" />
       </g>
     </g>
   );
@@ -215,18 +277,16 @@ function Cart({ kind }: { kind: "fruit" | "flowers" }) {
     <g transform="translate(424 318)">
       <ellipse cx="176" cy="254" rx="196" ry="15" fill="#0b070d" opacity="0.7" />
       <path d="M22 0h7v150h-7zM323 0h7v150h-7z" fill="#5a3a22" />
-      {/* the seller */}
-      <path d="M157 58a19 19 0 1 1 38 0 19 19 0 0 1-38 0Z" fill="#6b4a38" />
-      <path d="M155 55c2-19 38-22 42-1l-5-3c-10 3-22 3-31 0Z" fill="#1a1114" />
-      <path d="M134 152c0-46 12-70 42-70s42 24 42 70Z" fill={kind === "fruit" ? "#2f6f8f" : "#9c3558"} />
-      <path d="M138 112c-14 10-26 20-30 30l12 8 28-18ZM214 112c14 10 26 20 30 30l-12 8-28-18Z" fill="#6b4a38" />
       {/* the cloth roof */}
       <path d="M8-34h336l14 38c-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-6 5-12 7-18 7Z" fill="url(#hood)" />
       <path d="M52-34 42 4c12 10 24 10 36 0l8-38ZM120-34l-6 38c12 10 24 10 36 0l2-38ZM188-34l-2 38c12 10 24 10 36 0l-4-38ZM256-34l2 38c12 10 24 10 36 0l-8-38Z" fill="#1f7d4c" />
       <circle cx="176" cy="22" r="60" fill="url(#glow)" opacity="0.8" />
       <circle cx="176" cy="20" r="6" fill="#fff3cf" />
+      <g transform="translate(176 92)">
+        <Person looks={PEOPLE[kind]!} />
+      </g>
       {kind === "fruit" ? (
-        <g fill="none" strokeLinecap="round">
+        <g className="still-goods" fill="none" strokeLinecap="round">
           {/* hands of bananas: two on hooks, and a pile */}
           <g stroke="#f7c51e" strokeWidth="9">
             <path d="M66 34c-22 8-28 26-24 44M68 34c-12 12-14 30-8 46M72 34c2 16 6 30 18 40M76 34c12 8 24 18 28 32M278 34c-22 8-28 26-24 44M280 34c-12 12-14 30-8 46M284 34c2 16 6 30 18 40M288 34c12 8 24 18 28 32" />
@@ -236,7 +296,7 @@ function Cart({ kind }: { kind: "fruit" | "flowers" }) {
           <path d="M44 128c10 12 28 13 42 4M230 128c10 12 28 13 42 4" stroke="#ffe27a" strokeWidth="3" />
         </g>
       ) : (
-        <g>
+        <g className="still-goods">
           {/* strings of jasmine, and marigold in a basket */}
           {strings.map((x, i) => (
             <path key={x} d={`M${x} 6v${i % 2 ? 72 : 92}`} stroke="#fff6e2" strokeWidth="11" strokeDasharray="0 11" strokeLinecap="round" />
@@ -250,11 +310,14 @@ function Cart({ kind }: { kind: "fruit" | "flowers" }) {
       <path d="M10 142h332l-8 40H18Z" fill="url(#tub)" />
       <path d="M12 150h328" stroke="#f7c51e" strokeWidth="5" />
       <path d="M342 156h44" stroke="#5a3a22" strokeWidth="8" strokeLinecap="round" />
-      <g fill="none" stroke="#0d090d" strokeWidth="8">
-        <circle cx="84" cy="214" r="36" />
-        <circle cx="268" cy="214" r="36" />
-      </g>
-      <path d="M84 178v72M48 214h72M59 189l50 50M109 189l-50 50M268 178v72M232 214h72M243 189l50 50M293 189l-50 50" stroke="#8f8478" strokeWidth="3" />
+      {[84, 268].map((x) => (
+        <g key={x} transform={`translate(${x} 214)`}>
+          <g className="still-wheel">
+            <circle r="36" fill="none" stroke="#0d090d" strokeWidth="8" />
+            <path d="M0-36v72M-36 0h72M-25-25 25 25M25-25-25 25" stroke="#8f8478" strokeWidth="3" />
+          </g>
+        </g>
+      ))}
     </g>
   );
 }

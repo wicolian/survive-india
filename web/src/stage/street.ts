@@ -18,11 +18,14 @@ export const street = {
   },
   npc(state: NpcState) {
     if (state !== now.npc) handle?.npc(state);
-    // The still picture has one move: he drives off, and the next one comes.
+    // The still picture moves by this too: see styles/stage.css.
     document.querySelector(".stage")?.setAttribute("data-npc", state);
     now.npc = state;
   },
-  mouth: (level: number) => handle?.mouth(level),
+  mouth(level: number) {
+    handle?.mouth(level);
+    if (!handle) document.querySelector<HTMLElement>(".stage")?.style.setProperty("--mouth", level.toFixed(2));
+  },
   prop(kind: string | null) {
     if (kind !== now.prop) handle?.prop(kind);
     now.prop = kind;

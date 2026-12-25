@@ -21,9 +21,6 @@
 .still-air { transition: fill 600ms; }
 .still-landmark { animation: horizon 700ms var(--settle); }
 @keyframes horizon { from { translate: 0 90px; opacity: 0; } }
-.still-auto { animation: pull-in 1100ms var(--settle); }
-.stage[data-npc="leaving"] .still-auto { translate: -1100px; transition: translate 1500ms cubic-bezier(0.5, 0, 0.9, 0.5); animation: none; }
-@keyframes pull-in { from { translate: 900px; } }
 
 /* The thing the street heard, when there is no 3D: it lands, wobbles and sits. A right word sends it away. */
 .thing { transform-box: view-box; transform-origin: 418px 606px; }
@@ -542,13 +539,13 @@
 
 /* A phone call in the evening: only a voice */
 .phone { background: radial-gradient(120% 70% at 50% 18%, #4a2a4e, var(--night) 70%); }
-.to-let { grid-row: 2; grid-column: 1; display: grid; place-items: center; padding: 1rem; }
-.to-let .board { min-width: min(18rem, 80vw); min-height: 8rem; rotate: -2deg; animation: rise 500ms var(--settle); }
-.phone[data-stage="ringing"] .to-let .board { animation: tremble 100ms linear 4 alternate, tremble 100ms 600ms linear 4 alternate; }
-@keyframes tremble { from { translate: -2px 0; } to { translate: 2px 0; } }
+.phone > :not(.stage) { position: relative; }
+.to-let { grid-row: 2; grid-column: 1; display: grid; align-content: end; justify-items: center; padding: 0 1rem 1.25rem; }
+.to-let .board { min-width: min(16rem, 72vw); min-height: 6rem; transform-origin: 50% -3rem; animation: rise 500ms var(--settle), to-let 4.4s 500ms ease-in-out infinite; }
+.to-let .board::before { content: ""; position: absolute; inset: -3rem 18% 100%; border: solid #1f1226; border-width: 0 3px; }
+@keyframes to-let { 25% { rotate: 1.6deg; } 75% { rotate: -1.6deg; } }
 .phone .caption { align-items: center; }
-.caller { flex: 1 1 0; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 0.5rem; font-weight: 600; }
-.caller b { --size: clamp(3.5rem, 13vh, 7rem); display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; font-size: calc(var(--size) * 0.46); color: var(--board-cream); background: var(--board-green); box-shadow: 0 0 0 calc(var(--level, 0) * 1.25rem) rgb(242 183 74 / 0.28); transition: box-shadow 90ms linear; }
+.caller { flex: none; padding: 0.25rem 0.875rem; border-radius: 1rem; font-weight: 600; color: var(--jasmine); background: rgb(21 14 24 / 0.6); }
 .side.hang svg { color: var(--jasmine); background: var(--kumkum); rotate: 135deg; }
 .say.heard { font-size: 1.375rem; font-weight: 600; }
 .advice { margin-top: 0.5rem; padding: 0.625rem 0.875rem; border-radius: 0.875rem; font-weight: 600; text-wrap: balance; background: var(--well); }
@@ -563,5 +560,5 @@
 .wish { padding: 1.5rem 0.5rem; font-size: 1.25rem; font-weight: 500; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--ink-2); }
 .say-line { grid-template-columns: minmax(0, 1fr); }
 .lab .say-line .ab-button { min-width: 0; }
-.phone .caption button { width: 100%; background: none; }
+.phone .caption button { width: 100%; padding-top: 1rem; }
 .keep h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
