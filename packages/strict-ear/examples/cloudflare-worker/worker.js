@@ -15,6 +15,8 @@ export default {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/v1/ear") return new Response("POST /v1/ear", { status: 404 });
     try {
       const form = await request.formData();
+      const missing = ["audio", "text", "lang"].filter((name) => !form.get(name));
+      if (missing.length) throw new EarError("input", `the form needs ${missing.join(", ")}. For example: curl URL -F audio=@clip.wav -F lang=kn-IN -F text="the line"`);
       const report = await check({
         meant: form.get("text"),
         lang: form.get("lang"),

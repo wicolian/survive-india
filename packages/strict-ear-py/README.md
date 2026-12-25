@@ -34,6 +34,7 @@ If it stops with an error:
 |---|---|
 | `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
 | `Sarvam refused this key` | Copy the key again |
+| `ensurepip is not available` (Python on Ubuntu) | `sudo apt install python3-venv`, then paste the block again |
 | `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |
 | `over its rate limit` | It already tried 9 times. Wait some seconds, then run it again. [Why](../../docs/ear/cost-and-speed.md#the-rate-limit) |
 

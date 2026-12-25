@@ -12,6 +12,8 @@ Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades wh
 
 You need a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). Paste one block in an empty folder. Nothing is on npm or PyPI yet, so each block takes the package from this repository.
 
+We timed the three blocks on 25 December 2026, each in an empty folder with empty package caches: JavaScript 3 seconds, Python 9 seconds, MCP 6 seconds, from the paste to the report. That was on a server with a fast network, with a key at hand. On a slow network the downloads take longer.
+
 ### JavaScript
 
 Node 22 or newer.
@@ -23,7 +25,7 @@ cd survive-india/packages/strict-ear && npm install
 node bin/strict-ear.js check examples/clips/lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
-In your code:
+In your own project, run `npm install /path/to/survive-india/packages/strict-ear`. Then:
 
 ```js
 import { check } from "strict-ear";
@@ -50,7 +52,7 @@ curl -sLO https://raw.githubusercontent.com/wicolian/survive-india/main/packages
 python -m strict_ear check lizard.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
 ```
 
-In your code:
+In your own code:
 
 ```python
 from strict_ear import check
@@ -96,12 +98,17 @@ transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದ�
 score 90 of 100   0.7 s, 7 listens, about 0.11 rupees
 ```
 
+The [browser example](../../packages/strict-ear/examples/browser) shows the same report on a page, with a microphone button:
+
+![The browser example. Speech-to-text wrote the right line. Under it, the second word is red: you said halli, not haLLi.](browser.png)
+
 ### If it stops with an error
 
 | It says | Do this |
 |---|---|
 | `no key` | `export SARVAM_API_KEY=your-key`, with a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai) |
 | `Sarvam refused this key` | Copy the key again |
+| `ensurepip is not available` (Python on Ubuntu) | `sudo apt install python3-venv`, then paste the block again |
 | `this is not a WAV file` | Paste the `ffmpeg` command that the message shows |
 | `over its rate limit` | It already tried 9 times. Wait some seconds, then run it again. [Why](cost-and-speed.md#the-rate-limit) |
 

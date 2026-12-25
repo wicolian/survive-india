@@ -83,7 +83,7 @@ This example shows one word of five. The numbers in it are examples.
 | `heard` | The whole line as speech-to-text wrote it. It hides slips, as in the example. Read `words` for the truth |
 | `score` | 0 to 100: the share of written syllables that were heard as meant. Words in doubt do not count |
 | `words` | One entry for each word of `text`, in order |
-| `reading` | The same answers, counted the way a teacher marks a passage read aloud |
+| `reading` | The same answers, counted the way a teacher marks a passage read aloud. An older endpoint may not send it |
 | `ms` | Milliseconds that the check took on the server |
 
 ### EarWord
