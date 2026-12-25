@@ -95,3 +95,5 @@
   .gentle-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gentle-honest { margin-top: 2rem; }
 }
+.gentle-says bdi { display: block; }
+.gentle-says bdi[dir="rtl"] { line-height: 2.1; }

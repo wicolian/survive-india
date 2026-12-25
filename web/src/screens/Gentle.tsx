@@ -4,9 +4,9 @@ import { LINE } from "../audio/endpoint";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
-import { EAR_ONLY, EAR_ONLY_LANGS, earOnlyName, inScript, isEarOnly } from "../gentle/languages";
+import { EAR_ONLY, EAR_ONLY_LANGS, inScript, isEarOnly } from "../gentle/languages";
 import { count, wholePhrase } from "../gentle/round";
-import { htmlLang, rich, t } from "../i18n";
+import { htmlLang, languageName, rich, t } from "../i18n";
 import { NetError, type Transport } from "../net/transport";
 import { openPage, swapPage, toGame, usePart } from "../pages";
 import { useDrop } from "../parts/FilePick";
@@ -39,7 +39,7 @@ function Pick() {
           <li key={l}>
             <button type="button" className="board" onClick={() => openPage("gentle", l)}>
               <b {...inScript(l)}>{EAR_ONLY[l].own}</b>
-              <span>{earOnlyName(l, state.ui)}</span>
+              <span>{languageName(l, state.ui)}</span>
             </button>
           </li>
         ))}
@@ -53,7 +53,7 @@ function Round({ lang }: { lang: HeardLang }) {
   const [all, setAll] = useState<HeardLanguage | null>(null);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [turn, setTurn] = useState(0);
-  const language = earOnlyName(lang, state.ui);
+  const language = languageName(lang, state.ui);
 
   useEffect(() => {
     let live = true;

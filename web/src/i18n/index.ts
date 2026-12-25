@@ -1,6 +1,7 @@
 import { Fragment, createElement, type ReactNode } from "react";
 import type { HeardLang, Lang } from "../contract";
 import en from "./en.json";
+import NAMES from "./languages/names.json";
 
 export type Key = Exclude<keyof typeof en, "_note">;
 type Strings = Partial<Record<Key, string>>;
@@ -61,28 +62,7 @@ export function rich(key: Key, values: Record<string, ReactNode>): ReactNode {
 /** The right tag for text in a script, so that the browser picks the font and a screen reader picks the voice. */
 export const htmlLang = (l: Lang | HeardLang) => (l === "od-IN" ? "or" : l.split("-")[0]!);
 
-/** Chrome does not know the names of the languages in Odia: it gives them in English. */
-const IN_ODIA: Record<Lang, string> = {
-  "en-IN": "ଇଂରାଜୀ",
-  "hi-IN": "ହିନ୍ଦୀ",
-  "kn-IN": "କନ୍ନଡ଼",
-  "ta-IN": "ତାମିଲ",
-  "te-IN": "ତେଲୁଗୁ",
-  "ml-IN": "ମାଲାୟାଲମ",
-  "mr-IN": "ମରାଠୀ",
-  "bn-IN": "ବଙ୍ଗଳା",
-  "gu-IN": "ଗୁଜରାଟୀ",
-  "pa-IN": "ପଞ୍ଜାବୀ",
-  "od-IN": "ଓଡ଼ିଆ",
-};
+const two = (l: string) => l.split("-")[0] as keyof typeof NAMES;
 
 /** "Kannada" in the language of the reader. */
-export const languageName = (lang: Lang | HeardLang, ui: Lang): string => {
-  const known = lang as Lang;
-  if (ui === "od-IN" && IN_ODIA[known]) return IN_ODIA[known];
-  try {
-    return new Intl.DisplayNames([htmlLang(ui)], { type: "language" }).of(htmlLang(lang)) ?? UI_LANGS[known];
-  } catch {
-    return UI_LANGS[known];
-  }
-};
+export const languageName = (lang: Lang | HeardLang, ui: Lang): string => NAMES[two(ui)][two(lang)];
