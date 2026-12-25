@@ -31,11 +31,7 @@ fn main() {
     let (mut all, mut total) = ([0; 3], 0);
     let (mut sure, mut unsure) = ([0; 2], [0; 2]);
     for (name, photo) in &photos {
-        let lang = match &name[name.len() - 2..] {
-            "kn" => Lang::Kn,
-            "ta" => Lang::Ta,
-            _ => Lang::Hi,
-        };
+        let lang = lang_of(name);
         let truth: Vec<_> = photo.truth.iter().map(|l| split(l)).collect();
         let words: Vec<&str> = truth.iter().flat_map(|t| t.0.clone()).collect();
         let numbers: Vec<&str> = truth.iter().flat_map(|t| t.1.clone()).collect();
@@ -62,4 +58,33 @@ fn main() {
     println!("\nAll photos: {}, {}, {}", share(all[0], total), share(all[1], total), share(all[2], total));
     println!("Words in lines that Document AI is sure of: {} right", share(sure[0], sure[1]));
     println!("Words in the other lines: {} right", share(unsure[0], unsure[1]));
+
+    // The first look, by the same truth. What it shows and what is not on the sign counts against it.
+    let looks: BTreeMap<String, Vec<Vec<(String, String)>>> = serde_json::from_str(include_str!("../fixtures/glances.json")).unwrap();
+    println!("\n| First look | Words | Right, each of 3 | Shown, each of 3 |\n|---|---|---|---|");
+    let (mut hits, mut shown) = (0, 0);
+    for (name, readings) in &looks {
+        let truth = &photos[name].truth;
+        let words: Vec<&str> = truth.iter().flat_map(|l| split(l).0).collect();
+        let (mut right, mut all) = (vec![], vec![]);
+        for blocks in readings {
+            let blocks: Vec<(&str, &str)> = blocks.iter().map(|(tag, text)| (tag.as_str(), text.as_str())).collect();
+            let lines = reach::written(&blocks, lang_of(name));
+            let read: Vec<&str> = lines.iter().flat_map(|l| split(l).0).collect();
+            let n = found(&words, &read, |a, b| a == b);
+            (hits, shown) = (hits + n, shown + read.len());
+            right.push(n.to_string());
+            all.push(read.len().to_string());
+        }
+        println!("| {name} | {} | {} | {} |", words.len(), right.join(", "), all.join(", "));
+    }
+    println!("\nWords of the first look that are on the sign: {}", share(hits, shown));
+}
+
+fn lang_of(name: &str) -> Lang {
+    match &name[name.len() - 2..] {
+        "kn" => Lang::Kn,
+        "ta" => Lang::Ta,
+        _ => Lang::Hi,
+    }
 }

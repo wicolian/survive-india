@@ -3,9 +3,10 @@
 //! `cargo run -p reach --example street --features native -- kn-IN en-IN photo.jpg...`
 //!
 //! `REACH_CACHE` is the folder for answers. With `REACH_TAPE` set, the answers of each photo are kept there as well, one
-//! file for each photo, for the tests. With `REACH_OFFLINE` set, nothing is bought.
+//! file for each photo, for the tests. With `REACH_OFFLINE` set, nothing is bought. With `REACH_LIVE` set,
+//! each part is printed as soon as it is ready.
 
-use reach::{native::*, Reach};
+use reach::{native::*, Part, Reach};
 use strict_ear::Lang;
 
 #[tokio::main(flavor = "current_thread")]
@@ -20,7 +21,14 @@ async fn main() {
         net.offline = std::env::var("REACH_OFFLINE").is_ok();
         let net = std::rc::Rc::new(net);
         let reach = Reach::new(net.clone(), key().expect("SARVAM_API_KEY"));
-        let answer = reach.read_street(&std::fs::read(path).expect("a photo"), lang, player).await;
+        let photo = std::fs::read(path).expect("a photo");
+        let start = std::time::Instant::now();
+        // What a player would see, and when.
+        let tell = |part: Part| eprintln!("{path} {} ms {}", start.elapsed().as_millis(), serde_json::json!(part));
+        let answer = match std::env::var("REACH_LIVE") {
+            Ok(_) => reach.read_street_live(&photo, lang, player, tell).await,
+            Err(_) => reach.read_street(&photo, lang, player).await,
+        };
         let name = std::path::Path::new(path).file_stem().unwrap().to_string_lossy().into_owned();
         match answer {
             Ok(r) => {

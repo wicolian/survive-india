@@ -1,6 +1,6 @@
 //! `read_street` against real answers of Sarvam, kept in `fixtures/answers`.
 
-use reach::{Error, Get, Lesson, Place, Reach};
+use reach::{Error, Get, Lesson, Part, Place, Reach};
 use sarvam::{NetError, Request, Response, Transport};
 use serde_json::{json, Value};
 use std::cell::{Cell, RefCell};
@@ -162,4 +162,82 @@ async fn a_file_that_is_no_photo_is_never_sent() {
     let answer = Reach::new(net.clone(), "a key").read_street(b"<svg>", Lang::Kn, Lang::En).await;
     assert!(matches!(answer, Err(Error::File(_))));
     assert!(net.asked.borrow().is_empty());
+}
+
+/// Sarvam with its real pace, on a clock that jumps: `parse` and `extract` are ready after so many milliseconds.
+struct Paced {
+    start: tokio::time::Instant,
+    parse: u64,
+    extract: u64,
+}
+
+impl Paced {
+    fn answer(&self, url: &str) -> Response {
+        let body = match url.splitn(4, '/').nth(3).unwrap() {
+            "doc-ai/v1/job/parse" => json!({"job_id": "parse"}),
+            "doc-ai/v1/job/extract" => json!({"job_id": "extract"}),
+            "doc-ai/v1/job/parse/status" => self.status(self.parse),
+            "doc-ai/v1/job/extract/status" => self.status(self.extract),
+            "doc-ai/v1/job/parse/results" => {
+                let blocks = json!([{"layout_tag": "headline", "text": "ಕಾಫಿ ಬಾರ್"}, {"layout_tag": "image", "text": "ಇದು ಒಂದು ಅಂಗಡಿ."}]);
+                json!({"documents": [{"pages": [{"blocks": blocks}]}]})
+            }
+            "doc-ai/v1/job/extract/results" => json!({"result": {"lines": [{"text": "ಕಾಫಿ 8"}]}}),
+            "translate" => json!({"translated_text": "Coffee 8"}),
+            _ => json!({}),
+        };
+        Response::whole(200, body.to_string())
+    }
+
+    fn status(&self, ready: u64) -> Value {
+        json!({"status": if self.now_ms() >= ready { "completed" } else { "running" }})
+    }
+}
+
+impl Transport for Paced {
+    async fn send(&self, r: Request) -> Result<Response, NetError> {
+        Ok(self.answer(&r.url))
+    }
+    fn sleep(&self, ms: u32) -> impl Future<Output = ()> + 'static {
+        tokio::time::sleep(std::time::Duration::from_millis(ms as u64))
+    }
+    fn now_ms(&self) -> u64 {
+        self.start.elapsed().as_millis() as u64
+    }
+}
+
+impl Get for Paced {
+    async fn get(&self, url: &str, _: &[(&'static str, String)]) -> Result<Response, NetError> {
+        Ok(self.answer(url))
+    }
+}
+
+/// What the player sees, and after how many milliseconds.
+async fn watch(parse: u64, extract: u64) -> Vec<(u64, String)> {
+    let start = tokio::time::Instant::now();
+    let seen = RefCell::new(vec![]);
+    let reach = Reach::new(Paced { start, parse, extract }, "a key");
+    let tell = |part: Part| {
+        let text = match part {
+            Part::Glance(looks) => format!("glance {}", looks.iter().map(|l| l.text.as_str()).collect::<Vec<_>>().join("|")),
+            Part::Items(items) => format!("items {}={}", items[0].text, items[0].meaning),
+        };
+        seen.borrow_mut().push((start.elapsed().as_millis() as u64, text));
+    };
+    reach.read_street_live(&[0xFF, 0xD8, 0xFF, 0xE0], Lang::Kn, Lang::En, tell).await.unwrap();
+    seen.into_inner()
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_first_words_come_long_before_the_lesson_and_never_after_it() {
+    let usual = watch(1000, 4000).await;
+    let texts: Vec<&str> = usual.iter().map(|(_, t)| t.as_str()).collect();
+    // The description of the photo is not on the sign.
+    assert_eq!(texts, ["glance ಕಾಫಿ ಬಾರ್", "items ಕಾಫಿ 8=", "items ಕಾಫಿ 8=Coffee 8"]);
+    assert!(usual[0].0 <= 1500, "{usual:?}");
+    assert!((4000..=4500).contains(&usual[1].0), "{usual:?}");
+
+    // A first look that is late would put rough words over the good ones.
+    let late = watch(9000, 2000).await;
+    assert!(late.iter().all(|(_, t)| t.starts_with("items")), "{late:?}");
 }

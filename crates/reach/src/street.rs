@@ -1,11 +1,13 @@
 //! Read the street: a photo of a real sign, menu or board becomes a small lesson.
 
 use crate::call::{form, price, Get};
-use crate::{code, name, script, writes, Error, Reach};
-use futures_util::future::join_all;
+use crate::{code, name, script, writes, Error, Look, Reach};
+use futures_util::future::{join_all, select, Either};
 use sarvam::{Chat, Cost, Limit, Reply, Transport, TALK};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::cell::Cell;
+use std::pin::pin;
 use strict_ear::{aksharas, roman, Lang};
 
 /// A long menu takes Document AI about 20 seconds, a sign about 4.
@@ -123,6 +125,12 @@ pub struct Item {
     pub sure: bool,
 }
 
+impl Item {
+    fn new(text: &str, lang: Lang, sure: bool) -> Item {
+        Item { text: text.into(), roman: roman(text, lang), meaning: String::new(), sure }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Say {
     pub text: String,
@@ -132,14 +140,57 @@ pub struct Say {
     pub about: u32,
 }
 
+/// What is ready before the lesson, in this order. Each one replaces the one before it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Part {
+    /// The first look: some of the words, with no meanings.
+    Glance(Vec<Look>),
+    /// The lines of the lesson. The first time every `meaning` is empty, the second time it is there.
+    Items(Vec<Item>),
+}
+
 impl<T: Transport + Get> Reach<T> {
     /// `photo` is a JPEG or PNG file. `lang` is the language of the street, `player` the language for the meanings.
     pub async fn read_street(&self, photo: &[u8], lang: Lang, player: Lang) -> Result<Reply<Lesson>, Error> {
-        let kind = image_kind(photo)?;
-        if lang == Lang::En {
-            return Err(Error::File("pick the Indian language of the street"));
-        }
-        let start = self.now();
+        let (kind, start) = (image_kind(photo, lang)?, self.now());
+        self.lesson(photo, kind, lang, player, start, &|_| {}).await
+    }
+
+    /// The same lesson, and `tell` gets each [`Part`] as soon as it is ready. The first look costs 0.50 rupees more.
+    pub async fn read_street_live(&self, photo: &[u8], lang: Lang, player: Lang, tell: impl Fn(Part)) -> Result<Reply<Lesson>, Error> {
+        let (kind, start) = (image_kind(photo, lang)?, self.now());
+        let late = Cell::new(false);
+        let told = |part: Part| {
+            late.set(true);
+            tell(part);
+        };
+        let lesson = pin!(self.lesson(photo, kind, lang, player, start, &told));
+        let glance = pin!(self.glance(photo, kind, lang, start + TIME));
+        let mut done = match select(lesson, glance).await {
+            Either::Left((lesson, _)) => lesson?,
+            Either::Right((glance, lesson)) => {
+                match glance {
+                    Ok((looks, _)) if !late.get() && !looks.is_empty() => tell(Part::Glance(looks)),
+                    // The lesson does not need the first look.
+                    _ => {}
+                }
+                lesson.await?
+            }
+        };
+        done.cost += price(500);
+        Ok(done)
+    }
+
+    async fn lesson(
+        &self,
+        photo: &[u8],
+        kind: &str,
+        lang: Lang,
+        player: Lang,
+        start: u64,
+        tell: &impl Fn(Part),
+    ) -> Result<Reply<Lesson>, Error> {
         let until = start + TIME;
 
         let (all, mut cost) = self.lines(photo, kind, lang, until).await?;
@@ -152,10 +203,16 @@ impl<T: Transport + Get> Reach<T> {
             return Err(Error::NoWords { seen: other_script(&all, lang) });
         }
         let (lines, sure): (Vec<String>, Vec<bool>) = lines.into_iter().unzip();
+        let mut items: Vec<Item> = lines.iter().zip(&sure).map(|(t, sure)| Item::new(t, lang, *sure)).collect();
+        tell(Part::Items(items.clone()));
 
         let left = || Limit::new(until.saturating_sub(self.now()).max(1) as u32, 2);
         let (meanings, c) = self.meanings(&lines, lang, player, left()).await?;
         cost += c;
+        for (item, meaning) in items.iter_mut().zip(&meanings) {
+            item.meaning = meaning.clone();
+        }
+        tell(Part::Items(items.clone()));
         let shown: Vec<(&str, &str)> = lines.iter().zip(&meanings).map(|(l, m)| (l.as_str(), m.as_str())).collect();
         // A sign without lines from the model is still a lesson: its own words are worth saying.
         let place = self.place(&shown, left()).await.map(|(place, c)| {
@@ -174,8 +231,6 @@ impl<T: Transport + Get> Reach<T> {
         let (said, c) = self.each_meaning(&say, lang, player, left()).await?;
         cost += c;
 
-        let items = lines.iter().zip(meanings).zip(sure);
-        let items = items.map(|((t, m), sure)| Item { text: t.clone(), roman: roman(t, lang), meaning: m, sure }).collect();
         let say = say.into_iter().zip(said);
         // The line that shares the most words. The first one, when several do.
         let about = |t: &str| (0..lines.len()).rev().max_by_key(|i| shared(t, &lines[*i], lang)).unwrap_or(0) as u32;
@@ -195,7 +250,7 @@ impl<T: Transport + Get> Reach<T> {
             }}},
         }}});
         let fields = [("language", code(lang)), ("output_format", "json"), ("schema", &schema.to_string())];
-        let raw: Value = self.document("extract", &fields, photo, kind, until).await?;
+        let raw: Value = self.document("extract", &fields, photo, kind, 1200, until).await?;
         let Some(lines) = raw["result"]["lines"].as_array() else {
             return Err(sarvam::Error::Shape("a photo answer with no lines".into()).into());
         };
@@ -204,13 +259,14 @@ impl<T: Transport + Get> Reach<T> {
         Ok((lines.collect(), price(1000)))
     }
 
-    /// Starts a job, asks until it is ready, and gives the result.
-    async fn document<V: serde::de::DeserializeOwned>(
+    /// Starts a job, asks until it is ready, and gives the result. `first` is the wait before the first question.
+    pub(crate) async fn document<V: serde::de::DeserializeOwned>(
         &self,
         what: &str,
         fields: &[(&str, &str)],
         photo: &[u8],
         kind: &str,
+        first: u32,
         until: u64,
     ) -> Result<V, Error> {
         #[derive(Deserialize)]
@@ -228,11 +284,11 @@ impl<T: Transport + Get> Reach<T> {
         if !job.job_id.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)) {
             return Err(sarvam::Error::Shape("a job id with odd letters".into()).into());
         }
-        // Few questions: a Worker can make only so many calls for one visitor.
-        let mut wait = 1000;
+        // Often in the first seconds, then less: a long menu takes 25 s, and a Worker counts its calls.
+        let (mut wait, born) = (first, self.now());
         loop {
             self.net.sleep(wait).await;
-            wait = (wait + 300).min(3000);
+            wait = if self.now() < born + 6000 { 400 } else { 1500 };
             let now: Status = self.get(&format!("/doc-ai/v1/job/{}/status", job.job_id), until).await?;
             match now.status.as_str() {
                 "completed" | "partially_completed" => break,
@@ -390,7 +446,10 @@ impl<T: Transport + Get> Reach<T> {
 }
 
 /// The file itself says what it is. A name or a header can be wrong.
-fn image_kind(photo: &[u8]) -> Result<&'static str, Error> {
+fn image_kind(photo: &[u8], lang: Lang) -> Result<&'static str, Error> {
+    if lang == Lang::En {
+        return Err(Error::File("pick the Indian language of the street"));
+    }
     let kind = match photo {
         [0xFF, 0xD8, 0xFF, ..] => "image/jpeg",
         [0x89, b'P', b'N', b'G', ..] => "image/png",

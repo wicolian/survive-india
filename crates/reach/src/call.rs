@@ -38,6 +38,31 @@ impl From<sarvam::Error> for Error {
     }
 }
 
+impl Error {
+    /// A name for the app: it picks the screen and the next action from it.
+    pub fn reason(&self) -> &'static str {
+        match self {
+            Error::File(_) => "file",
+            Error::NoWords { seen: None } => "no_words",
+            Error::NoWords { seen: Some(_) } => "other_language",
+            Error::Unclear => "two_columns",
+            Error::Sarvam(_) => "try_again",
+        }
+    }
+
+    /// One line that helps the person with the phone. `lang` is the language that they asked for.
+    pub fn advice(&self, lang: Lang) -> String {
+        let l = crate::name(lang);
+        match self {
+            Error::File(why) => format!("{}{}.", why[..1].to_uppercase(), &why[1..]),
+            Error::NoWords { seen: None } => format!("Go closer, so that the {l} words fill the photo."),
+            Error::NoWords { seen: Some(s) } => format!("This sign is in {}, not {l}. Read it in {0}?", crate::name(*s)),
+            Error::Unclear => format!("Hold the phone closer to the {l} column."),
+            Error::Sarvam(_) => "The reader is busy. Try the same photo again.".into(),
+        }
+    }
+}
+
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

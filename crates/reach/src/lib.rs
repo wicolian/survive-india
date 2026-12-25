@@ -7,12 +7,14 @@
 //! they are ready, and that needs a GET, so there is one more small trait here: [`Get`].
 
 mod call;
+mod glance;
 #[cfg(feature = "native")]
 pub mod native;
 mod street;
 
 pub use call::{Error, Get, Reach};
-pub use street::{Item, Lesson, Place, Say};
+pub use glance::{written, Look};
+pub use street::{Item, Lesson, Part, Place, Say};
 
 use strict_ear::Lang;
 
