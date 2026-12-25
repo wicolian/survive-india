@@ -37,6 +37,8 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     ready,
     setScene(id) { scene = id; stage?.setScene(id); },
     npc(state) { npc = state; stage?.npc(state); },
+    calmed() { if (npc === "angry") npc = "idle"; stage?.calmed(); },
+    warm() { stage?.warm(); },
     mouth(level) { stage?.mouth(level); },
     prop(kind) { prop = kind; stage?.prop(kind); },
     fare(amount) { fare = amount; stage?.fare(amount); },

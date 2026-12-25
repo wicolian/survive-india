@@ -52,12 +52,13 @@ const group = <T extends string>(title: string, items: readonly T[], first: T | 
   panel.append(set);
 };
 
-const states: NpcState[] = ["idle", "listening", "talking", "happy", "annoyed", "confused", "leaving"];
+const states: NpcState[] = ["idle", "listening", "talking", "happy", "annoyed", "confused", "angry", "leaving"];
 const cities = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar", "bengaluru-fruit", "bengaluru-flowers"];
 const first = query.get("city") ?? "bengaluru";
 street.setScene(first);
 group("City", cities, first, (c) => street.setScene(c));
-group("Driver", states, "idle", (s) => { street.npc(s); talking = s === "talking"; });
+group("Driver", states, "idle", (s) => { street.npc(s); talking = s === "talking" || s === "angry"; });
+group("Then", ["-", "calmed", "warm"], "-", (v) => { if (v === "calmed") { talking = false; street.calmed(); } if (v === "warm") street.warm(); });
 group("Heard", ["nothing", ...PROP_KINDS, "spaceship"], "nothing", (k) => street.prop(k === "nothing" ? null : k));
 group("Meter", ["none", "250", "180", "120", "90"], "none", (n) => street.fare(n === "none" ? null : Number(n)));
 group("Look", ["dusk", "day", "night"] satisfies StreetLook[], "dusk", (l) => street.look(l));

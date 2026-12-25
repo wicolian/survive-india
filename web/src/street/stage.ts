@@ -5,6 +5,7 @@ import { makeAuto, makeMeter, type Ride } from "./auto";
 import { makeCart } from "./cart";
 import { cityOf, heardIn, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
+import { makeCrowd } from "./crowd";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
 import { makeFacades } from "./mirror";
@@ -24,6 +25,8 @@ export interface Stage {
   setScene(id: string): void;
   npc(s: NpcState, atOnce?: boolean): void;
   mouth(l: number): void;
+  calmed(): void;
+  warm(): void;
   prop(kind: string | null): void;
   fare(n: number | null): void;
   sound(on: boolean): void;
@@ -37,6 +40,15 @@ export interface Stage {
 
 const AZ = 0.72; // the camera stands on the pavement, a little in front of the auto
 const FOV = 38;
+/** An angry driver stands here, close to the player, and the camera turns this way to him. */
+const CLOSE = new THREE.Vector3(1.5, 0.69 + PAVE, 1.62), CLOSE_AZ = 0.3;
+/** From his seat, his car or his cart to that place, over the ground. */
+const WALK: Record<City["vehicle"]["kind"], [number, number][]> = {
+  auto: [[0.86, 0.36], [0.98, 0.95]],
+  taxi: [[0.76, 0.12], [1.1, 0.8]],
+  fruit: [[-0.3, -0.36], [-0.34, 0.5], [0.1, 1.22], [0.8, 1.5]],
+  flowers: [[-0.3, -0.36], [-0.34, 0.5], [0.1, 1.22], [0.8, 1.5]],
+};
 
 export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, fail: (why: unknown) => void, wanted: () => string): Promise<Stage> {
   const t0 = performance.now(), marks: string[] = [];
@@ -109,27 +121,37 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const traffic = makeTraffic(mats, corner.halos);
   const sound = makeSound();
   traffic.onTrain = () => sound.play("metro", 0, -0.35);
-  scene.add(traffic.group);
+  const crowd = makeCrowd(mats, calm);
+  scene.add(traffic.group, crowd.group);
   // ---- on his seat, or on his feet beside the car. `aboard` runs from 0 to 1 while he gets in.
   let frames = 0;
+  let state: NpcState = "idle";
   let trip: "here" | "going" | "away" | "coming" = "here", aboard = 1, aboardTo = 1;
+  // `near` runs from 0 to 1 while he walks from there to the player. Only an angry driver does that.
+  let cross = false, near = 0, sigh = 0, steps = 0, close = 0;
+  const walks = Object.fromEntries(Object.entries(WALK).map(([k, p]) => [k, new THREE.CatmullRomCurve3([...p.map(([x, z]) => new THREE.Vector3(x, 0, z)), new THREE.Vector3(CLOSE.x, 0, CLOSE.z)])])) as Record<City["vehicle"]["kind"], THREE.CatmullRomCurve3>;
+  const ground2 = (x: number) => 0.69 + PAVE * Math.max(0, Math.min(1, (x - 0.86) / 0.16)); // the hip of a person who stands on the road, or on the pavement
+  const foot = new THREE.Vector3(), ahead = new THREE.Vector3();
   const seat = (v: 0 | 1) => { aboard = aboardTo = v; settle(); };
   const settle = () => {
-    const out = ride.stand && aboard < 1;
-    if (out) {
+    const root = driver.root;
+    if (aboard < 1) {
       const u = aboard, e = u * u * (3 - 2 * u);
-      if (driver.root.parent !== scene) scene.add(driver.root);
-      driver.root.position.lerpVectors(ride.stand!, ride.seat, e);
+      const [ox, oz] = WALK[city.vehicle.kind][0]!;
+      if (ride.stand) foot.copy(ride.stand); else foot.set(ox, ground2(ox), oz);
+      if (root.parent !== scene) scene.add(root);
+      root.position.lerpVectors(foot, ride.seat, e);
       const hop = Math.sin(Math.PI * u);
-      driver.root.position.y += hop * (ride.walks ? 0.03 : 0.22);
-      driver.root.position.x -= hop * (ride.walks ? 0.2 : 0); // around the corner of the cart
-      driver.root.scale.setScalar(1 - hop * (ride.walks ? 0 : 0.24));
+      root.position.y += hop * (ride.walks ? 0.03 : ride.stand ? 0.22 : 0.1);
+      root.position.x -= hop * (ride.walks ? 0.2 : 0); // around the corner of the cart
+      root.scale.setScalar(1 - hop * (ride.walks ? 0 : ride.stand ? 0.24 : 0.12));
+      if (near > 0) { walks[city.vehicle.kind].getPointAt(near, foot); root.position.set(foot.x, ground2(foot.x), foot.z); }
     } else {
-      if (driver.root.parent !== ride.body) ride.body.add(driver.root);
-      driver.root.position.copy(ride.seat);
-      driver.root.scale.setScalar(1);
+      if (root.parent !== ride.body) ride.body.add(root);
+      root.position.copy(ride.seat);
+      root.scale.setScalar(1);
     }
-    driver.stand(Boolean(ride.walks) || (Boolean(ride.stand) && aboard < 0.5));
+    driver.stand(Boolean(ride.walks) || aboard < 0.5);
   };
   /** The change, in steps: a bus hides the street while they run, one in each frame. */
   const dress = (c: City, showCorner: () => void): (() => void)[] => [() => {
@@ -150,7 +172,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     bulb.intensity = power;
     ride.dress(c);
     shared.shade.value.set(...ride.shade);
-    aboard = 1;
+    near = close = sigh = 0;
+    crowd.clear();
+    traffic.carryOn();
+    if (state !== "angry") { cross = false; driver.cross(false); }
     seat(trip === "here" && ride.stand ? 0 : 1);
     driver.dress(c.driver);
     if (frames > 40) idle();
@@ -213,14 +238,16 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const freeW = w * (1 - right), freeH = 1 - bottom;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
-    const wide = 2.5 - zoom * 0.66 + guest * 0.1, high = (tall ? 2.9 : 3.4) - zoom * 0.62;
+    const face = close * close * (3 - 2 * close);
+    const mixed = (a: number, b: number) => a + (b - a) * face;
+    const wide = mixed(2.5 - zoom * 0.66 + guest * 0.1, 1.14), high = mixed((tall ? 2.9 : 3.4) - zoom * 0.62, tall ? 1.4 : 1.6);
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
     const mid = (tall ? 1.42 : 1.3) - zoom * 0.02;
     const drift = calm ? 0 : 1;
-    const az = AZ + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
+    const az = mixed(AZ, CLOSE_AZ) + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
     const lat = 0.13 + zoom * 0.12 + guest * (tall ? 0.19 : 0.1);
-    aim.set(Math.cos(AZ) * lat, mid, -Math.sin(AZ) * lat);
-    const up = 1.55 - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift;
+    aim.set(mixed(Math.cos(AZ) * lat, CLOSE.x + 0.09), mixed(mid, tall ? 1.36 : 1.3), mixed(-Math.sin(AZ) * lat, CLOSE.z));
+    const up = mixed(1.55, 1.42) - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift; // he is close, and a little taller than you
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
     camera.position.copy(eye);
     camera.up.set(0, 1, 0);
@@ -268,26 +295,53 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   };
 
   // ---- the auto comes and goes
+  let gaitNow = 0, hiss = false, revved = true, angryExit = false;
   let tripAge = 0, speed = 0, roll = 0, wheel = 0;
-  let state: NpcState = "idle";
   let nod = 0, nodSpeed = 0; // the body on its springs
   const START = -24, COME = 2.6, WALK_IN = -10;
   const drive = (dt: number, t: number) => {
     tripAge += dt;
     const r = ride.root;
-    if (aboard !== aboardTo) { aboard = aboardTo ? Math.min(1, aboard + dt / 0.5) : Math.max(0, aboard - dt / 0.5); settle(); }
-    const wait = ride.stand ? 1.05 : 0.75; // time to start the engine
+    // ---- on his feet: out, close to you, and back again
+    const home = ride.stand ? 0 : 1;
+    if (sigh > 0 && (sigh -= dt) <= 0) { cross = false; driver.cross(false); }
+    const out = cross && trip === "here";
+    aboardTo = trip === "here" ? (out || near > 0 ? 0 : home) : trip === "going" ? (near > 0 ? 0 : 1) : 1;
+    const flees = trip === "going" && !calm; // he has had enough: everything is faster
+    const was = aboard, wasNear = near;
+    if (aboard !== aboardTo) aboard = calm ? aboardTo : aboardTo ? Math.min(1, aboard + dt / (flees && !ride.stand ? 0.34 : 0.5)) : Math.max(0, aboard - dt / (out ? 0.36 : 0.5));
+    if (out ? aboard === 0 : near > 0) {
+      const long = walks[city.vehicle.kind].getLength(), v = out ? 2.5 + long * 0.35 : flees ? long * 2 : 1.9;
+      near = calm ? (out ? 1 : 0) : out ? Math.min(1, near + (v * dt) / long * (1.1 - near * near * 0.55)) : Math.max(0, near - (v * dt) / long);
+      steps += Math.abs(near - wasNear) * long * 4.6;
+    }
+    const goes = near !== wasNear && !calm;
+    if (aboard !== was || near !== wasNear) settle();
+    gaitNow += ((goes ? 1 : 0) - gaitNow) * (calm ? 1 : 1 - Math.exp(-dt * 11));
+    let to: number | null = null;
+    if (goes) { walks[city.vehicle.kind].getTangentAt(Math.min(1, near), ahead); to = Math.atan2(ahead.x, ahead.z) + (out ? 0 : Math.PI); }
+    else if (near > 0) to = Math.atan2(camera.position.x - driver.root.position.x, camera.position.z - driver.root.position.z);
+    driver.walk(ride.stand ? Math.min(1, near * 5) : 1 - aboard, to, steps, gaitNow);
+    close += ((out && (!ride.walks || near > 0.45) ? 1 : 0) - close) * (calm ? 1 : 1 - Math.exp(-dt * (out ? 3.4 : 2.6)));
+    // everybody on the street wants to see this
+    if (out && close > 0.7 && hiss !== (hiss = true)) sound.play("steam", 0, 0.1); else if (!out) hiss = false;
+    if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
+    crowd.update(t, dt, driver.root.position);
+    if (trip === "going" && (near > 0 || (!ride.stand && aboard < 1))) tripAge = 0; // first he gets in
+    else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
+    const wait = angryExit ? (ride.stand ? 0.55 : 0.3) : ride.stand ? 1.05 : 0.75; // time to start the engine
     let z = r.position.z, push = 0;
     if (trip === "going") {
       if (tripAge > wait) { const a = 2.6 * Math.min(1, (tripAge - wait) * 2); speed = Math.min(ride.walks ?? 8, speed + a * dt); push = -a; }
       z += speed * dt;
+      if (calm && tripAge > wait) z = 14;
       if (z > 13) { trip = "away"; r.visible = false; }
     } else if (trip === "coming") {
-      const u = Math.min(1, tripAge / COME), k = 1 - (1 - u) ** 2.6, to = (ride.walks ? WALK_IN : START) * (1 - k);
+      const u = calm ? 1 : Math.min(1, tripAge / COME), k = 1 - (1 - u) ** 2.6, to = (ride.walks ? WALK_IN : START) * (1 - k);
       speed = (to - z) / Math.max(dt, 0.001);
       push = 2.4 * u;
       z = to;
-      if (u === 1) { trip = "here"; speed = 0; z = 0; nodSpeed += 0.5; aboardTo = ride.stand ? 0 : 1; driver.setState(state); }
+      if (u === 1) { trip = "here"; speed = 0; z = 0; nodSpeed += 0.5; driver.setState(state); }
     }
     const merge = Math.max(0, Math.min(1, z / 7));
     r.position.set(-0.75 * merge * merge, 0, z);
@@ -305,16 +359,23 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     sound.engine(trip === "away" || ride.walks ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < wait ? 0.25 : 0));
   };
   const npc = (s: NpcState, atOnce = false) => {
-    if (s === state && !atOnce) return;
+    if (s === state && !atOnce && !(s === "angry" && !cross)) return;
     state = s;
     zoomTo = s === "listening" || s === "confused" ? 1 : s === "talking" || s === "annoyed" || s === "happy" ? 0.6 : 0;
-    sound.duck(s === "listening" || s === "talking");
+    sound.duck(s === "listening" || s === "talking" || s === "angry");
+    if (s === "angry") {
+      if (!cross) { sound.play("horn2", 0.1, -0.5, 0.92); sound.play("horn1", 0.75, 0.6); sound.play("horn2", 1.15, -0.2, 1.08); sound.play("steps", 0.4); }
+      cross = true;
+      sigh = 0;
+    } else if (cross && (s === "idle" || s === "happy" || s === "leaving") && sigh <= 0) cross = false;
+    if (s === "leaving") { cross = false; sigh = 0; }
+    driver.cross(cross);
     if (s === "leaving") {
       driver.setState(s);
-      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; aboardTo = 1; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
+      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; revved = false; angryExit = near > 0 || (!ride.stand && aboard < 1); }
       return;
     }
-    if (trip === "going" && ride.root.position.z < 0.05) { trip = "here"; speed = 0; aboardTo = ride.stand ? 0 : 1; } // he changed his mind before he moved
+    if (trip === "going" && ride.root.position.z < 0.05) { trip = "here"; speed = 0; revved = true; } // he changed his mind before he moved
     if (trip === "going" || trip === "away") {
       trip = "coming";
       tripAge = 0;
@@ -324,6 +385,14 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       driver.setState("leaving"); // hands on the bar until he stops
       sound.play(ride.walks ? "cart" : ride.stand ? "cararrive" : "arrive");
     } else if (trip === "here") driver.setState(s);
+  };
+  /** "Sorry" was heard: a long breath out, a wave of the hand, and back to his seat. */
+  const calmed = () => {
+    if (!cross || sigh > 0) return;
+    sigh = calm ? 0.001 : 0.95;
+    driver.sigh();
+    sound.play("sorry", 0.3);
+    if (state === "angry") { state = "idle"; driver.setState("idle"); }
   };
 
   // ---- another city: built in the background, then a bus drives past and it is there
@@ -378,7 +447,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   // WebGPU: colours are finished inside each material, so there is no second full-screen pass
   const direct = opts.backend === "webgl" || !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? null : new THREE.DirectRenderPipeline(renderer);
   /** Build the shaders in the background, in the same form that `paint` will ask for. */
-  const warm = async () => {
+  const compile = async () => {
     const d = direct as unknown as { _update(): void; _contextNode: typeof renderer.contextNode } | null;
     if (!d) return void (await renderer.compileAsync(scene, camera));
     d._update();
@@ -396,7 +465,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     last = ms;
     time += dt;
     judge(real);
-    shared.time.value = time;
+    shared.time.value = calm ? 0 : time;
     zoom += (zoomTo - zoom) * (1 - Math.exp(-dt * 2.4));
     guest += ((shown ? 1 : 0) - guest) * (1 - Math.exp(-dt * 4));
     let swing = 0;
@@ -418,7 +487,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     }
     props.update(time, dt);
     petals.update(dt);
-    traffic.update(time, dt);
+    traffic.update(calm ? 0 : time, calm ? 0 : dt);
     for (let i = 0; i < 2; i++) {
       const l = ride.lamps[i];
       corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), ride.walks ? 0.36 : 0.55, l && ride.root.visible ? 0.7 : 0);
@@ -436,12 +505,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const idle = () => {
     // build the other props while nobody waits for them
     const pause = () => new Promise<void>((r) => { if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 120 }); else setTimeout(r, 24); });
-    void props.prepare(heardIn(city), pause).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
+    void driver.prepare(pause, city.driver).then(() => props.prepare(heardIn(city), pause)).then(() => crowd.prepare(pause)).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
   };
   let paused = false, alive = true, running = false;
   setLook("dusk");
   mark("light, facades");
-  try { await warm(); } catch { /* the first frame compiles instead */ }
+  try { await compile(); } catch { /* the first frame compiles instead */ }
   mark("shaders");
 
   /** Time a few pictures before anybody sees one, and choose the sharpness that this graphics chip can hold. */
@@ -481,6 +550,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     setScene,
     npc,
     mouth: driver.mouth,
+    calmed,
+    warm: driver.warm,
     prop(kind) {
       const old = shown;
       shown = props.show(kind);
@@ -544,7 +615,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     let filmed = 0;
     /** Stop the clock and move it by hand: one frame, as a picture. For films with a steady pace. */
     const step = (ms: number) => { if (!paused) { paused = true; run(); } tick((filmed += ms)); return canvas.toDataURL("image/jpeg", 0.95); };
-    Object.assign(canvas, { lab: { wipe, step, city: () => (ride.walks ? `${city.id}-${city.vehicle.kind}` : city.id), marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
+    Object.assign(canvas, { lab: { wipe, step, city: () => (ride.walks ? `${city.id}-${city.vehicle.kind}` : city.id), marks, renderer, scene, camera, ground, traffic, corner, crowd, near: () => [aboard, near, close], ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
   }
   return stage;
 }

@@ -3,7 +3,7 @@
 import * as THREE from "three/webgpu";
 import type { City } from "./cities";
 import { Kit, dice, recolour, type Look, type V3 } from "./kit";
-import { figure, type Halos } from "./corner";
+import { figure, STALL, type Halos } from "./corner";
 import { FAR_KERB, KERB, PAVE } from "./layout";
 import type { Materials } from "./materials";
 import { letter, makeSigns } from "./signs";
@@ -122,7 +122,7 @@ function train(): THREE.BufferGeometry {
 }
 
 interface Mover { mesh: THREE.InstancedMesh; i: number; lane: 0 | 1; at: number; dx: number; lights: number; wide: number; h: number; long: number; phase: number }
-interface Walker { mesh: THREE.InstancedMesh; i: number; x: number; z: number; v: number; phase: number }
+interface Walker { yaw?: number; stays?: true; mesh: THREE.InstancedMesh; i: number; x: number; z: number; v: number; phase: number }
 
 const FROM = -78, SPAN = 98;
 const LANE_X = [-1.85, -4.75] as const;
@@ -132,6 +132,9 @@ export interface Traffic {
   /** 1: everything. 0: an empty road, people stay. */
   level(v: number): void;
   dress(city: City): void;
+  /** Everybody on foot stops and turns to this place. `null`: they go on. */
+  stare(x: number, z: number): void;
+  carryOn(): void;
   /** Called when a train starts to pass. */
   onTrain: (() => void) | null;
   update(t: number, dt: number): void;
@@ -169,12 +172,18 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
   const man = new Kit(), woman = new Kit();
   figure(man, [0, 0, 0], 0, 0xe8e2d6, 0x39415a);
   figure(woman, [0, 0, 0], 0, 0xf0c060, 0xc83a5a, 0.94, 0x8f5636, true);
-  const men = inst(man.build(), 5, [0xffffff, 0xb0d0ff, 0xffc0a0, 0xc8ffc8, 0xe0d0ff]), women = inst(woman.build(), 4, [0xffffff, 0xa0ffe0, 0xffe080, 0xd0b0ff]);
+  const men = inst(man.build(), 7, [0xffffff, 0xb0d0ff, 0xffc0a0, 0xc8ffc8, 0xe0d0ff, 0xfff0d8, 0x90b8f0]), women = inst(woman.build(), 5, [0xffffff, 0xa0ffe0, 0xffe080, 0xd0b0ff, 0xffd0a0]);
   const walkers: Walker[] = [];
   for (let i = 0; i < 9; i++) {
     const near = i % 4 === 3;
     walkers.push({ mesh: i % 2 ? women : men, i: i >> 1, x: near ? KERB + 1.6 + rnd() * 1.2 : FAR_KERB - 0.95 - rnd() * 0.9, z: near ? -8 - rnd() * 26 : 4 - i * 4.4, v: (rnd() < 0.5 ? -1 : 1) * (0.75 + rnd() * 0.5), phase: rnd() * 6 });
   }
+
+  // the guests of the tea stall: they stand, shift their weight, and turn their heads to anything that is louder than tea
+  ([[men, 5, -0.55, 0.3, 1.35], [men, 6, 1.15, -0.75, -1.9], [women, 4, 0.9, -1.55, -1.1]] as const).forEach(([mesh, i, x, z, yaw], n) =>
+    walkers.push({ mesh, i, x: STALL[0] + x, z: STALL[2] + z, v: 0, phase: n * 2.1, yaw, stays: true }));
+  let eyes: THREE.Vector3 | null = null, stop = 0;
+  const spot = new THREE.Vector3();
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YXZ"), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), gone = new THREE.Vector3(0, 0, 0);
   const front = new THREE.Color(0xfff0d0), back = new THREE.Color(0xff2a14);
@@ -214,20 +223,28 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
     if (seen && !metro.visible) traffic.onTrain?.();
     metro.visible = seen;
 
+    stop += ((eyes ? 1 : 0) - stop) * (1 - Math.exp(-dt * 4));
     for (const w of walkers) {
-      w.z += w.v * dt;
-      if (w.z > 9) w.z = -44;
-      if (w.z < -44) w.z = 9;
-      if (w.x > 0 && w.z > -6) w.z = -44; // never in front of the player
-      const s = t * 6.4 * Math.abs(w.v) + w.phase;
-      q.setFromEuler(e.set(0.04, (w.v > 0 ? 0 : Math.PI) + Math.sin(s) * 0.1, Math.sin(s) * 0.045));
-      w.mesh.setMatrixAt(w.i, m.compose(p.set(w.x, PAVE + Math.abs(Math.cos(s)) * 0.035, w.z), q, one));
+      w.z += w.v * dt * (1 - stop);
+      if (!w.stays) {
+        if (w.z > 9) w.z = -44;
+        if (w.z < -44) w.z = 9;
+        if (w.x > 0 && w.z > -6) w.z = -44; // never in front of the player
+      }
+      const s = (w.phase += 6.4 * Math.abs(w.v) * dt * (1 - stop)), own = w.yaw ?? (w.v > 0 ? 0 : Math.PI);
+      const idle = t * 1.1 + w.x * 3, to = Math.atan2(spot.x - w.x, spot.z - w.z);
+      const turn = Math.atan2(Math.sin(to - own), Math.cos(to - own)) * stop;
+      const going = w.stays ? 0 : 1 - stop, stands = 1 - going;
+      q.setFromEuler(e.set(0.04 * going + 0.07 * stop, own + turn + Math.sin(s) * 0.1 * going + Math.sin(idle * 0.6) * 0.16 * stands * (1 - stop), Math.sin(s) * 0.045 * going + Math.sin(idle) * 0.022 * stands));
+      w.mesh.setMatrixAt(w.i, m.compose(p.set(w.x, PAVE + Math.abs(Math.cos(s)) * 0.035 * going, w.z), q, one));
     }
     men.instanceMatrix.needsUpdate = women.instanceMatrix.needsUpdate = true;
   };
   const traffic: Traffic = {
     group,
     onTrain: null,
+    stare(x, z) { eyes = spot.set(x, 0, z); },
+    carryOn() { eyes = null; },
     dress(city) {
       city.cars.forEach((c, i) => cars.setColorAt(i, new THREE.Color(c)));
       cars.instanceColor!.needsUpdate = true;

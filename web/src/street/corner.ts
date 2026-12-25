@@ -456,9 +456,6 @@ function tea(k: Kit, city: City, signs: Sign[], lamps: BakedLamp[], halo: Glow[]
   for (let i = 0; i < 9; i++) k.put(new THREE.CapsuleGeometry(0.022, 0.12, 3, 6), { c: 0xf5cf3a, r: 0.6, g: 0.15 }, [x + 0.62 + Math.sin(i * 2.1) * 0.045, y0 + 2.08 - i * 0.022, z - 1.0 + Math.cos(i * 2.1) * 0.045], [Math.cos(i * 2.1) * 0.6, 0, -Math.sin(i * 2.1) * 0.6]);
   for (const e of [-0.5, 0.5]) k.ball(0.06, [x + 0.55, y0 + 2.05, z + e], { c: 0xffe2ae, r: 0.4, g: 7 }, [1, 1.25, 1], 10);
   // the man who makes the tea, two who drink it
-  figure(k, [x - 0.55, y0, z + 0.3], 1.35, 0xf4ead4, 0x5a5f70, 0.9);
-  figure(k, [x + 1.15, y0, z - 0.75], -1.9, 0x3a78b0, 0x3a3a44, 1);
-  figure(k, [x + 0.9, y0, z - 1.55], -1.1, 0xe0a83a, 0x2f3a5a, 0.96);
 }
 
 /** A simple person. Good from 8 metres and more. Holds a glass of tea. */

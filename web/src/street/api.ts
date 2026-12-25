@@ -6,8 +6,12 @@
 //
 // Changes (additive only):
 // 25 Dec: the canvas sends a DOM event "street:quality" when `quality` changes while it runs.
+// 25 Dec: the state "angry", calmed(), warm().
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
 
+/** "angry": the driver gets out (a seller comes round the cart), walks close to the player and tells the player off. People
+ *  stop and look. He stays there through "talking", "listening", "annoyed" and "confused", until `calmed()`, "idle" or
+ *  "happy" send him back to his seat. "leaving" sends him back too, and then he drives away: that is every "no deal". */
 export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "angry" | "leaving";
 
 export type StreetLook = "dusk" | "day" | "night";
@@ -28,6 +32,11 @@ export interface StreetHandle {
   npc(state: NpcState): void;
   /** 0 to 1, from the level of the character's voice. Drives the mouth. */
   mouth(level: number): void;
+  /** The player said sorry to an angry driver: he breathes out, waves it off and goes back to his seat. Call it once, then
+   *  go on with `npc("talking")` or any other state. Without an angry driver it does nothing. */
+  calmed(): void;
+  /** The player said a kind word: a nod and a hand on the chest, 1.6 s, on top of any state. Call it once for each time. */
+  warm(): void;
   /** Show a thing the street heard ("lizard", "tooth", "rat"). `null` takes it away. */
   prop(kind: string | null): void;
   /** The number on the fare meter. `null` hides it. */
