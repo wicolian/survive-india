@@ -50,6 +50,7 @@ NOTES = {
     "lab.who": "Name of the listening program.",
     "read.right": "{n} words were read right.",
     "read.changed": "{n} words were read as another word.",
+    "read.added": "{n} words were said that are not in the text.",
     "read.skipped": "{n} words were not read.",
     "numbers.of": "{a} is the small number and {of} is the total: 7 out of 24. Put them in the order that your language needs.",
     "numbers.range": "11 to 14, out of a total of 24. {of} is the total.",

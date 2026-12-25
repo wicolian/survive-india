@@ -4,6 +4,9 @@ import type { Speaker } from "../audio/speaker";
 import { NetError, type Failure, type Transport } from "../net/transport";
 import type { NpcState } from "../street/api";
 
+/** Where a new player starts. */
+const FIRST_CITY = "bengaluru";
+
 /** Where the player is. One at a time, no router. */
 export type Screen = "start" | "mic" | "lend" | "street" | "receipt";
 
@@ -491,7 +494,7 @@ export function createGame(d: Deps, ui: Lang) {
     try {
       const scenes = await d.net.scenes(state.ui);
       const id = state.scene?.id ?? d.load<string>("scene");
-      set({ scenes, scene: scenes.find((s) => s.id === id) ?? scenes[0] ?? null });
+      set({ scenes, scene: scenes.find((s) => s.id === id) ?? scenes.find((s) => s.city === FIRST_CITY) ?? scenes[0] ?? null });
     } catch (e) {
       trouble(e, () => void loadScenes());
     }

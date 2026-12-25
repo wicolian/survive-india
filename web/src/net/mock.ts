@@ -170,49 +170,54 @@ function listen(id: string, outcome: Outcome): EarReport {
 
 const SCENES: SceneInfo[] = [
   {
-    id: "bengaluru-auto",
-    city: "bengaluru",
-    lang: "kn-IN",
-    title: "The auto to Majestic",
-    place: "Outside the metro, Jayanagar",
-    goal: "Get to Majestic for a fair fare.",
+    id: "bengaluru-auto", city: "bengaluru", lang: "kn-IN", title: "The auto to Majestic",
+    place: "Outside the metro, Jayanagar", goal: "Get to Majestic for a fair fare.",
     npc: { id: "manju", name: "Manju", role: "auto driver" },
   },
   {
-    id: "chennai-auto",
-    city: "chennai",
-    lang: "ta-IN",
-    title: "The auto to the beach",
-    place: "Outside Central station",
-    goal: "Get to Marina for a fair fare.",
+    id: "ahmedabad-auto", city: "ahmedabad", lang: "gu-IN", title: "The auto to Law Garden",
+    place: "Outside Kalupur station", goal: "Get to Law Garden for a fair fare.",
+    npc: { id: "bhavesh", name: "Bhavesh", role: "auto driver" },
+  },
+  {
+    id: "amritsar-auto", city: "amritsar", lang: "pa-IN", title: "The auto to Hall Bazaar",
+    place: "Outside the bus stand", goal: "Get to Hall Bazaar for a fair fare.",
+    npc: { id: "jassi", name: "Jassi", role: "auto driver" },
+  },
+  {
+    id: "bhubaneswar-auto", city: "bhubaneswar", lang: "od-IN", title: "The auto to Nandankanan",
+    place: "Outside Bhubaneswar station", goal: "Get to the Nandankanan zoo for a fair fare.",
+    npc: { id: "bapi", name: "Bapi", role: "auto driver" },
+  },
+  {
+    id: "chennai-auto", city: "chennai", lang: "ta-IN", title: "The auto to Marina",
+    place: "Outside Central station", goal: "Get to Marina beach for a fair fare.",
     npc: { id: "selvam", name: "Selvam", role: "auto driver" },
   },
   {
-    id: "hyderabad-auto",
-    city: "hyderabad",
-    lang: "te-IN",
-    title: "The auto to Charminar",
-    place: "Outside the metro, Ameerpet",
-    goal: "Get to Charminar for a fair fare.",
-    npc: { id: "srinu", name: "Srinu", role: "auto driver" },
-  },
-  {
-    id: "delhi-auto",
-    city: "delhi",
-    lang: "hi-IN",
-    title: "The auto to Lajpat Nagar",
-    place: "Outside New Delhi station",
-    goal: "Get to Lajpat Nagar for a fair fare.",
+    id: "delhi-auto", city: "delhi", lang: "hi-IN", title: "The auto to Karol Bagh",
+    place: "Outside New Delhi station", goal: "Get to Karol Bagh for a fair fare.",
     npc: { id: "raju", name: "Raju", role: "auto driver" },
   },
   {
-    id: "kolkata-taxi",
-    city: "kolkata",
-    lang: "bn-IN",
-    title: "The taxi to Gariahat",
-    place: "Outside Howrah station",
-    goal: "Get to Gariahat for a fair fare.",
+    id: "hyderabad-auto", city: "hyderabad", lang: "te-IN", title: "The auto to Charminar",
+    place: "Outside Secunderabad station", goal: "Get to Charminar for a fair fare.",
+    npc: { id: "srinu", name: "Srinu", role: "auto driver" },
+  },
+  {
+    id: "kochi-auto", city: "kochi", lang: "ml-IN", title: "The auto to Fort Kochi",
+    place: "Outside Ernakulam South station", goal: "Get to Fort Kochi for a fair fare.",
+    npc: { id: "biju", name: "Biju", role: "auto driver" },
+  },
+  {
+    id: "kolkata-taxi", city: "kolkata", lang: "bn-IN", title: "The yellow taxi to Gariahat",
+    place: "Outside Howrah station", goal: "Get to Gariahat for a fair fare.",
     npc: { id: "tapan", name: "Tapan", role: "taxi driver" },
+  },
+  {
+    id: "mumbai-auto", city: "mumbai", lang: "mr-IN", title: "The auto to Juhu",
+    place: "Outside Andheri station", goal: "Get to Juhu for a fair fare.",
+    npc: { id: "sachin", name: "Sachin", role: "auto driver" },
   },
 ];
 
@@ -268,7 +273,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     async scenes() {
       await wait(ms / 2);
       if (query.get("scenes")) fail(query.get("scenes") as Outcome);
-      return SCENES.slice(0, Number(query.get("cities") ?? 3));
+      return SCENES.slice(0, Number(query.get("cities") ?? 10));
     },
     async start() {
       await wait();

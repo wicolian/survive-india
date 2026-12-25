@@ -17,6 +17,7 @@
 .stage::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(to top, var(--night), transparent); }
 
 /* The still picture: another city slides up against the sky, and an auto can leave */
+.stage > .still { height: min(100%, max(14rem, (100lvh - var(--sheet-h, 0px)) / 0.655)); transition: height 500ms var(--settle); }
 .still-air { transition: fill 600ms; }
 .still-landmark { animation: horizon 700ms var(--settle); }
 @keyframes horizon { from { translate: 0 90px; opacity: 0; } }
@@ -167,6 +168,25 @@
 .cities .board { min-height: 6.25rem; }
 .cities .board b { font-size: 2.375rem; line-height: 1.2; }
 .city-place { font-size: 0.9375rem; line-height: 1.35; color: var(--ink-2); }
+/* The route: one stop for each script, on one line. A tap goes straight there. */
+.route { position: relative; display: flex; margin: 0.5rem -0.5rem 0; }
+.route::before { content: ""; position: absolute; inset: auto calc(50% / 10 + 2px) 0.4375rem; height: 2px; background: var(--well-pressed); }
+.route button { position: relative; flex: 1; min-height: 2.75rem; padding-bottom: 1rem; color: var(--ink-3); }
+.route button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.1875rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--sheet-solid);
+  box-shadow: inset 0 0 0 2px var(--ink-3);
+  transition: scale 200ms var(--settle), background 200ms;
+}
+.route b { font-size: 1rem; font-weight: 600; transition: color 200ms; }
+.route [data-here] { color: var(--ink); }
+.route [data-here]::after { scale: 1.4; background: var(--board-green); box-shadow: none; }
 .board {
   display: grid;
   justify-items: center;
@@ -355,6 +375,7 @@ button.word-button[aria-pressed="true"] { background: var(--well-pressed); }
 /* A wide window: the sheet stands beside the street like a car door, the street keeps the middle */
 @media (min-width: 60rem) {
   .stage { height: 100%; }
+  .stage > .still { height: 100%; }
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 27rem; padding: 0 1.5rem 1.5rem; column-gap: 1.5rem; }
   .top { grid-column: 1 / -1; padding: 1.25rem 0; }
   .caption { grid-row: 2; grid-column: 1; }
@@ -369,6 +390,7 @@ button.word-button[aria-pressed="true"] { background: var(--well-pressed); }
 /* A phone on its side, or a very short window */
 @media (max-height: 30rem) and (min-width: 40rem) {
   .stage { height: 100%; }
+  .stage > .still { height: 100%; }
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 24rem; }
   .top { grid-column: 1; }
   .caption { grid-row: 2; grid-column: 1; }

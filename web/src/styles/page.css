@@ -130,6 +130,7 @@ body:has(.page) {  background: var(--sheet-solid); }
 .read-back rt { font-size: 0.8125rem; font-weight: 650; text-decoration: none; }
 .read-back [data-verdict="missing"] { color: var(--ink-3); outline: 2px dashed currentColor; outline-offset: -2px; }
 .read-back [data-verdict="unsure"] { color: var(--unsure); text-decoration: underline 2px dotted var(--unsure-line); text-underline-offset: 0.25em; }
+.read-back ins { color: var(--unsure); font-size: 0.8em; text-decoration: none; }
 
 /* A wide window: try it on the left, read why it works on the right */
 @media (min-width: 64em) {

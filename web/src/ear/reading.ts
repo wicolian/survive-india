@@ -10,6 +10,9 @@ export interface Reading {
   unsure: number;
 }
 
+/** Words that were said and are not in the text. `at`: how many words of the text come before each. */
+export const addedTo = (report: EarReport) => report.reading?.added ?? [];
+
 /** A passage is too long to hear every word alone. A word that the whole reading already has as meant stands. */
 export const readRight = (w: EarWord) =>
   w.verdict === "ok" || (w.verdict === "unsure" && !!w.heardRoman && w.heardRoman === w.meantRoman);

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Lang, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
 import { htmlLang, t, UI_LANGS, uiLangs } from "../i18n";
 import { openPage } from "../pages";
-import { Board } from "../parts/Board";
+import { Board, byRoute, LETTERS } from "../parts/Board";
 import { Icon } from "../parts/Icon";
 import { TroubleCard } from "../parts/TroubleCard";
 
@@ -18,6 +18,21 @@ const languageName = (lang: Lang, ui: Lang) => {
 export function Start() {
   const { game, state } = useGame();
   const { scenes, scene, ui, trouble, sounds } = state;
+  const sheet = useRef<HTMLElement>(null);
+
+  // The auto stands on the road that is left above the sheet, on every phone and in every language.
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el) return;
+    const root = document.documentElement.style;
+    const watch = new ResizeObserver(() => root.setProperty("--sheet-h", `${el.offsetHeight}px`));
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      root.removeProperty("--sheet-h");
+    };
+  }, []);
+
   return (
     <>
       <header className="top on-street">
@@ -35,7 +50,7 @@ export function Start() {
           <Icon name="down" size={16} />
         </label>
       </header>
-      <section className="sheet start">
+      <section className="sheet start" ref={sheet}>
         <div className="sheet-body">
           <h1>{t("start.title")}</h1>
           {trouble ? (
@@ -72,7 +87,8 @@ export function Start() {
 }
 
 /** Name boards you pass on a bus. The one in the middle is the city, and the street behind it changes with it. */
-function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo | null; onPick: (s: SceneInfo) => void }) {
+function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo | null; onPick: (s: SceneInfo) => void }) {
+  const scenes = useMemo(() => [...all].sort(byRoute), [all]);
   const rail = useRef<HTMLDivElement>(null);
   const at = Math.max(0, scenes.findIndex((s) => s.id === now?.id));
   const go = (i: number, behavior: ScrollBehavior = "smooth") => {
@@ -121,14 +137,19 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
     };
   }, [scenes, now, onPick]);
 
-  const step = (by: number) => {
-    const i = Math.min(scenes.length - 1, Math.max(0, at + by));
+  const pick = (i: number) => {
     onPick(scenes[i]!);
     send(i);
+  };
+
+  const step = (by: number) => {
+    const i = Math.min(scenes.length - 1, Math.max(0, at + by));
+    pick(i);
     (rail.current?.children[i] as HTMLElement | undefined)?.focus({ preventScroll: true });
   };
 
   return (
+    <>
     <div
       ref={rail}
       className="cities"
@@ -149,10 +170,7 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
           role="radio"
           aria-checked={i === at}
           tabIndex={i === at ? 0 : -1}
-          onClick={() => {
-            onPick(s);
-            send(i);
-          }}
+          onClick={() => pick(i)}
         >
           <Board city={s.city} lang={s.lang} />
           <span className="city-place">
@@ -163,5 +181,16 @@ function Cities({ scenes, now, onPick }: { scenes: SceneInfo[]; now: SceneInfo |
         </button>
       ))}
     </div>
+    {/* Every stop at once, for a finger or a mouse. The boards above carry the same choice for the keyboard. */}
+    {scenes.length > 3 && (
+      <div className="route" aria-hidden="true">
+        {scenes.map((s, i) => (
+          <button key={s.id} type="button" tabIndex={-1} data-here={i === at || undefined} onClick={() => pick(i)}>
+            <b lang={htmlLang(s.lang)}>{(LETTERS as Partial<Record<Lang, string>>)[s.lang]}</b>
+          </button>
+        ))}
+      </div>
+    )}
+    </>
   );
 }

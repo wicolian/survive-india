@@ -29,6 +29,30 @@ const PLACES: Record<string, { air: string; landmark: string }> = {
     air: "rgb(170 90 40 / 0.3)",
     landmark: "M610 470V262h-8v-14h12v-20h30v-16h92v16h30v20h12v14h-8v208ZM652 470h76V340c0-24-18-40-38-46-20 6-38 22-38 46Z",
   },
+  // The Golden Temple: a low ribbed dome between four small ones
+  amritsar: {
+    air: "rgb(200 120 20 / 0.3)",
+    landmark:
+      "M576 470V376h22v-56h204v56h22v94ZM656 320c0-12-14-20-14-38 0-28 32-42 56-48v-20h4v20c24 6 56 20 56 48 0 18-14 26-14 38ZM598 322v-20h5c0-14 8-20 13-22v-12h4v12c5 2 13 8 13 22h5v20ZM762 322v-20h5c0-14 8-20 13-22v-12h4v12c5 2 13 8 13 22h5v20ZM682 470h36v-62c0-12-8-20-18-26-10 6-18 14-18 26Z",
+  },
+  // Two tall minarets over three arches
+  ahmedabad: {
+    air: "rgb(180 80 60 / 0.28)",
+    landmark:
+      "M566 470V344h52V236h-6v-12h8v-42h-4v-8h6c0-12 6-18 10-20v-12h4v12c4 2 10 8 10 20h6v8h-4v42h8v12h-6v108h100V236h-6v-12h8v-42h-4v-8h6c0-12 6-18 10-20v-12h4v12c4 2 10 8 10 20h6v8h-4v42h8v12h-6v108h52v126ZM588 470h46v-60c0-18-10-30-23-38-13 8-23 20-23 38ZM662 470h76v-72c0-24-18-38-38-48-20 10-38 24-38 48ZM766 470h46v-60c0-18-10-30-23-38-13 8-23 20-23 38Z",
+  },
+  // The big nets at the mouth of the harbour, and a palm
+  kochi: {
+    air: "rgb(10 120 110 / 0.3)",
+    landmark:
+      "M812 470 634 236l10-8 188 242ZM826 470l78-172 9 4-70 168ZM640 226l268 74-1 5-267-71ZM636 228c-62 32-96 92-108 172l7 1c14-78 48-134 106-166ZM640 228c42 38 80 98 92 172l-7 1c-14-72-50-130-90-166ZM530 398c52 46 146 46 200 0l-10 30c-52 36-130 36-182 0ZM952 470c6-70 2-130-16-180l9-3c20 52 26 112 21 183ZM940 290c-30-24-62-22-80 6 26-10 52-8 80-1ZM942 288c-14-34-44-46-72-36 28 5 50 16 66 38ZM942 288c6-36 32-54 62-48-24 11-44 26-56 50ZM944 290c28-22 58-18 76 8-24-8-50-9-76-3Z",
+  },
+  // The curved tower of a stone temple, and its stepped hall
+  bhubaneswar: {
+    air: "rgb(150 60 70 / 0.3)",
+    landmark:
+      "M610 470v-72c0-72 10-126 36-160h-10v-15h12c4-13 12-18 20-20v-22h4v22c8 2 16 7 20 20h12v15h-10c26 34 36 88 36 160v72ZM742 470v-72h8v-14h10v-14h10v-14h10v-14h12v-12h14v-14h4v14h14v12h12v14h10v14h10v14h10v14h8v72Z",
+  },
   // Howrah bridge
   kolkata: {
     air: "rgb(150 80 20 / 0.3)",

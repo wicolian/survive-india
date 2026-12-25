@@ -8,18 +8,13 @@ import { SETTLE, type Mic } from "../game/store";
 import { htmlLang, t, UI_LANGS } from "../i18n";
 import { NetError } from "../net/transport";
 import { EarStrip } from "../parts/EarStrip";
+import { LETTERS } from "../parts/Board";
 import { Icon } from "../parts/Icon";
 import { TalkButton } from "../parts/TalkButton";
 import { WordLines } from "../parts/WordLines";
 import { ReadBack } from "./ReadBack";
 
 type Tab = "line" | "read";
-
-/** The first letters of each language's own name, on a tile. */
-const LETTER: [Lang, string][] = [
-  ["kn-IN", "ಕ"], ["hi-IN", "हि"], ["ta-IN", "த"], ["te-IN", "తె"], ["ml-IN", "മ"],
-  ["mr-IN", "म"], ["bn-IN", "বা"], ["gu-IN", "ગુ"], ["pa-IN", "ਪੰ"], ["od-IN", "ଓ"],
-];
 
 /** A reader stops for breath and for a new sentence. The ear takes 30 s at most. */
 const PASSAGE: EndpointOptions = { silenceMs: 2600, patienceMs: 8000, maxMs: 29_000 };
@@ -180,7 +175,7 @@ export function Playground() {
       </div>
 
       <div className="letters" role="radiogroup" aria-label={t("lab.language")}>
-        {LETTER.map(([l, letter]) => (
+        {(Object.entries(LETTERS) as [Lang, string][]).map(([l, letter]) => (
           <button
             key={l}
             type="button"
