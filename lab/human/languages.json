@@ -243,7 +243,25 @@
      ]
     }
    },
-   "slips": null
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 21,
+    "people": 7,
+    "caughtAtOnce": 12,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 12,
+     "rate": 0.57143,
+     "ci95": [
+      0.43478,
+      0.7619
+     ]
+    },
+    "notSure": 6,
+    "missed": 3,
+    "plainSaarasWroteTheRightWord": 7,
+    "earWasTunedOnThesePeople": false
+   }
   },
   "mr-IN": {
    "name": "Marathi",

@@ -22,17 +22,17 @@ SCRIPT = dict(kn="\u0c80-\u0cff", ta="\u0b80-\u0bff", te="\u0c00-\u0c7f", ml="\u
               gu="\u0a80-\u0aff", bn="\u0980-\u09ff", pa="\u0a00-\u0a7f", od="\u0b00-\u0b7f")
 
 
-def fits(r, lang):
+def fits(r, lang, most=None, longest=6.5, votes=2):
     # Letters of the script, the danda, joiners, spaces and plain punctuation.
     if not re.fullmatch(rf"[{SCRIPT[lang]}\u0964\u0965\u200c\u200d\s.,;:!?'\"‘’“”()\-–—…]+", r["text"]):
         return False
     if any(c.isdigit() for c in r["text"]):
         return False
-    if "votes" in r and not (r["votes"][0] >= 2 and r["votes"][1] == 0):
+    if "votes" in r and not (r["votes"][0] >= votes and r["votes"][1] == 0):
         return False
-    if "seconds" in r and not 1.5 <= r["seconds"] <= 6.5:
+    if "seconds" in r and not 1.5 <= r["seconds"] <= longest:
         return False
-    return 3 <= len(strict.words(r["text"], corpora.CODES[lang])) <= MOST_WORDS.get(lang, 7)
+    return 3 <= len(strict.words(r["text"], corpora.CODES[lang])) <= (most or MOST_WORDS.get(lang, 7))
 
 
 def pair_words(lang):

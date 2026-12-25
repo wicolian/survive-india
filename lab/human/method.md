@@ -14,7 +14,12 @@
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
    Pairs that are two spellings of one word are left out (`variants.json`, chosen by a model before the results). The ear has no say in the plan: a pair that the
    ear treats as one word stays in the test and counts as a miss. The plan is in `splice-plan/`.
-6. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
+6. **Tuning sets.** `tune/` has 100 right lines for each language, and slips where one person has both words of a pair. `tune.py` makes them from people who are
+   not in the test, with sentences that are not in the test, and stops if a test person is in the list. `measure.py` leaves those people out when a test grows.
+   The builder of the ear may read all of `tune/`. The word-by-word answers of the tests stay in a private folder, and the builder gets the totals only.
+   The line lists of the tests are public in `clips/`, so this part is a promise and not a lock. Tamil, Telugu and Malayalam are tuned on Common Voice and
+   tested on OpenSLR: the ids cannot be compared. The Gujarati tuning set is FLEURS, which gives no names.
+7. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
 ## Limits
 

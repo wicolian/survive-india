@@ -33,6 +33,10 @@ COMMON_VOICE = {"hi": ("validated", 99999), "mr": ("validated", 99999), "bn": ("
 COMMON_VOICE_22 = {"pa": "pa-IN", "od": "or"}
 CV22 = "https://huggingface.co/datasets/fsicoli/common_voice_22_0/resolve/main"
 FLEURS = {"pa": "pa_in", "od": "or_in"}
+# Only for tune.py: sets that the test of that language does not use. The parts are the splits. "other" clips have less than 2 votes.
+TUNE_CV22 = {"ta": ("ta", ("test",)), "te": ("te", ("dev", "test", "train", "other")), "ml": ("ml", ("test", "other")),
+             "pa": ("pa-IN", ("other",)), "od": ("or", ("other",))}
+TUNE_FLEURS = {"gu": "gu_in"}
 CV_ROWS = "https://datasets-server.huggingface.co/rows?dataset=fixie-ai/common_voice_17_0"
 _http = requests.Session()
 
@@ -144,11 +148,11 @@ def common_voice(lang):
     return rows
 
 
-def common_voice_22(lang):
-    cv, rows = COMMON_VOICE_22[lang], []
+def common_voice_22(cv, splits=("dev", "test", "train")):
+    rows = []
     table = lambda name: csv.DictReader(io.StringIO(get(f"{CV22}/transcript/{cv}/{name}.tsv").content.decode("utf-8")), delimiter="\t", quoting=csv.QUOTE_NONE)
     length = {d["clip"]: int(d["duration[ms]"]) / 1000 for d in table("clip_durations")}
-    for split in ("dev", "test", "train"):
+    for split in splits:
         for d in table(split):
             rows.append(dict(id=d["path"].removesuffix(".mp3"), source="common-voice-22", part=f"{cv}/{split}", file=d["path"],
                              speaker="cv_" + d["client_id"][:12], sex=(d["gender"] or "").split("_")[0], text=d["sentence"],
@@ -156,13 +160,13 @@ def common_voice_22(lang):
     return rows
 
 
-def fleurs(lang):
+def fleurs(name):
     rows = []
     for split in ("dev", "test", "train"):
-        text = get(f"https://huggingface.co/datasets/google/fleurs/resolve/main/data/{FLEURS[lang]}/{split}.tsv").content.decode("utf-8")
+        text = get(f"https://huggingface.co/datasets/google/fleurs/resolve/main/data/{name}/{split}.tsv").content.decode("utf-8")
         for c in csv.reader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE):
             # The set gives no speaker ids.
-            rows.append(dict(id=c[1].removesuffix(".wav"), source="fleurs", part=f"{FLEURS[lang]}/{split}", file=c[1], speaker="",
+            rows.append(dict(id=c[1].removesuffix(".wav"), source="fleurs", part=f"{name}/{split}", file=c[1], speaker="",
                              sex=c[6].lower(), text=c[2], sentence=int(c[0]), seconds=round(int(c[5]) / RATE, 2)))
     return rows
 
@@ -175,9 +179,19 @@ def lines(lang):
     if lang in COMMON_VOICE:
         out += kept(f"cv-{lang}", lambda: common_voice(lang))
     if lang in COMMON_VOICE_22:
-        out += kept(f"cv22-{lang}", lambda: common_voice_22(lang))
+        out += kept(f"cv22-{lang}", lambda: common_voice_22(COMMON_VOICE_22[lang]))
     if lang in FLEURS:
-        out += kept(f"fleurs-{lang}", lambda: fleurs(lang))
+        out += kept(f"fleurs-{lang}", lambda: fleurs(FLEURS[lang]))
+    return out
+
+
+def tune_lines(lang):
+    """More recordings, only for the tuning set of a language."""
+    out = []
+    if lang in TUNE_CV22:
+        out += kept(f"tune-cv22-{lang}", lambda: common_voice_22(*TUNE_CV22[lang]))
+    if lang in TUNE_FLEURS:
+        out += kept(f"tune-fleurs-{lang}", lambda: fleurs(TUNE_FLEURS[lang]))
     return out
 
 
@@ -245,7 +259,7 @@ def fetch(clips):
             tars.setdefault(c["part"], {})[c["file"]] = c
     for part, want in tars.items():
         where, split = part.split("/")
-        packed = where in FLEURS.values()
+        packed = where.endswith("_in")
         url = (f"https://huggingface.co/datasets/google/fleurs/resolve/main/data/{where}/audio/{split}.tar.gz" if packed
                else f"{CV22}/audio/{where}/{split}/{where}_{split}_0.tar")
         r = _http.get(url, stream=True, timeout=90)
