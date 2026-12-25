@@ -7,10 +7,14 @@
 .demo .lead { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
 .demo .small-print { margin-top: 1.25rem; }
 .demo-words { max-width: 34rem; }
+.film { display: grid; justify-items: center; gap: 0.875rem; width: 100%; }
+.film figcaption { color: var(--ink-2); font-size: 0.9375rem; }
 .phone { position: relative; width: min(24.375rem, 100%); aspect-ratio: 390 / 800; border-radius: 3rem; padding: 0.625rem; background: var(--meter-black); }
 .phone picture, .phone iframe { position: absolute; inset: 0.625rem; width: calc(100% - 1.25rem); height: calc(100% - 1.25rem); border: 0; border-radius: 2.375rem; overflow: hidden; background: var(--night); }
+.phone iframe { inset: 0.625rem auto auto 0.625rem; width: 390px; height: calc((100% - 1.25rem) / var(--zoom, 1)); transform: scale(var(--zoom, 1)); transform-origin: 0 0; border-radius: calc(2.375rem / var(--zoom, 1)); }
 .phone img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
 @media (min-width: 60rem) {
   .demo { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; column-gap: clamp(3rem, 8vw, 7rem); }
-  .phone { width: auto; height: min(50rem, calc(100svh - 8rem)); }
+  .film { width: auto; }
+  .phone { width: auto; height: min(50rem, calc(100svh - 10rem)); }
 }

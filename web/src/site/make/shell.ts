@@ -40,13 +40,16 @@ const PLACES = [
   { id: "account", href: "/account/", name: "My progress" },
 ];
 
+// A page with its own yellow button gets a quiet "Play now": one yellow button on a screen.
+const HAS_ITS_OWN = ["docs", "demo", "developers", "account", "lost"];
+
 export function top(now = ""): string {
   const links = PLACES.map((p) => `<li data-place="${p.id}"><a href="${p.href}"${p.id === now ? ' aria-current="page"' : ""}>${p.name}</a></li>`).join("");
   return `<a class="skip" href="#main">Go to the text</a>
     <header class="top on-street">
       <a class="brand" href="/"${now === "home" ? ' aria-current="page"' : ""}><img src="/icon.svg" alt="" width="28" height="28" />Survive India</a>
       <nav aria-label="Site"><ul>${links}</ul></nav>
-      <a class="btn main small" href="/play/">Play now</a>
+      <a class="btn ${HAS_ITS_OWN.includes(now) ? "" : "main "}small" href="/play/">Play now</a>
     </header>`;
 }
 

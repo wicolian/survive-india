@@ -27,7 +27,11 @@ const MENU = [
   { title: "Reference", pages: ["api.md"] },
   { title: "Cookbook", pages: ["cookbook/reading.md", "cookbook/voice-agent.md"] },
 ];
-const NAMES = { "index.md": "Start" };
+const NAMES = {
+  "index.md": "Start",
+  "cookbook/reading.md": "Grade reading aloud",
+  "cookbook/voice-agent.md": "A strict voice bot",
+};
 
 const urlOf = (file) => `/docs/${file === "index.md" ? "" : `${file.replace(/\.md$/, "")}/`}`;
 const read = (file) => readFileSync(file, "utf8");

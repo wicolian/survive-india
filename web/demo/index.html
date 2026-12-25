@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--site:head title="Demo: the street catches a slip | Survive India" description="One sound is wrong, and the driver hears rice. Watch one ride in Bengaluru play by itself, then try it with your own voice." path="/demo/"-->
+    <link rel="stylesheet" href="/src/site/pages.css" />
+  </head>
+  <body>
+    <!--site:top now="demo"-->
+    <main id="main" class="demo">
+      <div class="demo-words">
+        <h1>Hear the street catch a slip</h1>
+        <p class="lead">A learner wants to say "brother" and says "cooked rice". The driver takes the word as it was said. The learner fixes the sound and then pays what a local pays. The ride plays by itself in about 52 seconds, and you need no microphone.</p>
+        <div class="acts">
+          <button type="button" class="btn main" data-watch hidden>Start the ride</button>
+          <a class="btn" href="/play/" data-try>Now you try</a>
+        </div>
+        <noscript><p>The ride needs JavaScript. <a class="text-link" href="/play/?watch=1">Open it on its own page</a>.</p></noscript>
+        <p class="small-print">Turn the sound on. The driver and the learner are computer voices.</p>
+      </div>
+      <figure class="film">
+      <div class="phone">
+        <picture><source srcset="/site/street-phone.avif" type="image/avif" /><img src="/site/street-phone.webp" width="860" height="1000" alt="An auto at the kerb on a Bengaluru street at dusk. The meter says 300 rupees." /></picture>
+      </div>
+      <figcaption>Recorded ride. The answers come from the real server.</figcaption>
+      </figure>
+      <!-- The film goes here: <video controls playsinline preload="none" poster="..." width="1920" height="1080"><source src="..." /><track kind="captions" ... /></video>.
+           Until the file exists there is nothing to show, so there is no empty player. -->
+    </main>
+    <!--site:foot-->
+    <script type="module" src="/src/site/demo.ts"></script>
+  </body>
+</html>

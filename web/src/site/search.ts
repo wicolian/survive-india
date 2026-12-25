@@ -63,7 +63,8 @@ function item(r: (typeof index)[number], words: string[], i: number) {
   const first = Math.max(0, Math.min(...words.map((w) => r.b.indexOf(w)).filter((n) => n >= 0), r.text.length));
   const from = first === r.text.length ? 0 : Math.max(0, r.text.lastIndexOf(" ", Math.max(0, first - 40)));
   const text = document.createElement("span");
-  text.append(...marked(r.text.slice(from, from + 130).trim(), words));
+  const to = r.text.length > from + 130 ? r.text.lastIndexOf(" ", from + 130) : r.text.length;
+  text.append(...marked(`${from ? "..." : ""}${r.text.slice(from, to).trim()}${to < r.text.length ? "..." : ""}`, words));
   a.append(title, text);
   li.append(a);
   return li;

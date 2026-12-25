@@ -1,46 +1,45 @@
 import learners from "virtual:site-learners";
+import type { EarReport } from "../contract";
 import { code } from "./common";
 import { check, type Answer } from "./ear";
 import { line, mark } from "./line";
 
 code();
 
-const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
-const intro = $<HTMLElement>(".hero-intro");
-const panel = $<HTMLElement>(".hear");
-const start = $<HTMLButtonElement>("[data-hear]");
-const picture = $<HTMLImageElement>(".hero-street .heard");
+const slipBox = document.querySelector<HTMLElement>(".slip")!;
+const start = document.querySelector<HTMLButtonElement>("[data-hear]")!;
+const picture = document.querySelector<HTMLImageElement>(".hero-street .heard")!;
 const phone = matchMedia("(max-width: 63.99rem)");
 
 let turn = 0;
+let shown = 0;
 let audio: HTMLAudioElement | null = null;
 
 start.hidden = false;
-start.onclick = () => hear(0);
+start.onclick = () => hear(shown);
 
-/** The clip plays, each word lights up, then the page shows what each listener made of it. */
-async function hear(n: number, again = false) {
+/** The clip plays and each word lights up. Meanwhile the real ear checks the same clip. Then the three tiles say what came out. */
+async function hear(n: number) {
   const mine = ++turn;
   const learner = learners[n]!;
+  shown = n;
   audio?.pause();
   audio = new Audio(learner.audio);
-  picture.removeAttribute("data-on");
 
-  intro.hidden = true;
-  panel.hidden = false;
-  const ask = tag("p", "hear-ask", "Listen to the learner");
   const words = line(learner.report);
-  panel.replaceChildren(ask, words);
-  if (!again) picture.src = learner.picture ? `/site/${learner.picture}${phone.matches ? "-phone" : ""}.webp` : "";
+  slipBox.replaceChildren(words, note("Listen for the wrong word."));
 
   const live = check(learner).catch(() => null);
   const played = await play(audio, (t) => mark(words, learner.report, t));
   if (mine !== turn) return;
-  // The clip is over. The fresh answer is nearly always here by now. If not, the kept one is as good.
-  const answer: Answer = (await Promise.race([live, new Promise<null>((r) => setTimeout(r, 500))])) ?? { report: learner.report, live: false };
-  if (mine !== turn) return;
-  result(n, answer, played);
+  if (played) await Promise.race([live, wait(400)]);
+  // The fresh answer, if it is here within three seconds. If not, the kept one, and the page says so.
+  slipBox.lastElementChild!.textContent = "The strict ear listens to each word.";
+  const answer: Answer = (await Promise.race([live, wait(3000)])) ?? { report: learner.report, live: false };
+  if (mine === turn) show(n, answer, played);
 }
+
+const wait = (ms: number) => new Promise<null>((r) => setTimeout(r, ms, null));
 
 function play(sound: HTMLAudioElement, each: (t: number) => void): Promise<boolean> {
   return new Promise((done) => {
@@ -61,58 +60,60 @@ function play(sound: HTMLAudioElement, each: (t: number) => void): Promise<boole
   });
 }
 
-function result(n: number, { report, live }: Answer, played: boolean) {
-  const slip = report.words.find((w) => w.verdict === "slip");
+const slipOf = (r: EarReport) => r.words.findIndex((w) => w.verdict === "slip");
+
+function show(n: number, { report, live }: Answer, played: boolean) {
   const learner = learners[n]!;
-  if (slip && learner.picture && slip.slip?.heardMeaning === learner.report.words.find((w) => w.verdict === "slip")?.slip?.heardMeaning) {
+  const kept = slipOf(learner.report);
+  const w = report.words[kept] ?? report.words[0]!;
+  const heardWrong = w.verdict === "slip";
+  const known = learner.report.words[kept]!.slip;
+  const meant = { own: w.meant, roman: w.meantRoman, means: w.slip?.meantMeaning ?? known?.meantMeaning };
+  const heard = heardWrong ? { own: w.heard, roman: w.heardRoman, means: w.slip?.heardMeaning } : meant;
+  const repaired = report.heard.includes(w.meant);
+
+  // The thing in the picture is what the street heard. No slip, or no picture of it: the driver just waits.
+  const thing = heardWrong && heard.means === known?.heardMeaning ? learner.picture : null;
+  picture.src = `/site/${thing ?? "street"}${phone.matches ? "-phone" : ""}.webp`;
+  picture.decode().then(() => {
     picture.hidden = false;
-    picture.decode().then(() => (picture.dataset.on = ""), () => {});
-  }
-  const wrote = report.heard.replace(/[.।?!]+$/, "");
-  const forgave = slip && wrote.includes(slip.meant);
-  const say = (roman: string, meaning?: string) => (meaning ? `${roman}, ${meaning}` : roman);
+    picture.dataset.on = "";
+  }, () => {});
 
-  const list = document.createElement("dl");
-  if (slip) {
-    list.append(
-      pair("Speech-to-text wrote", forgave ? say(slip.meantRoman, slip.slip?.meantMeaning) : say(slip.heardRoman, slip.slip?.heardMeaning)),
-      pair("The street heard", say(slip.heardRoman, slip.slip?.heardMeaning), "wrong"),
-    );
-  } else list.append(pair("The street heard", "Every word as it was meant"));
-  list.dataset.late = "";
+  const three = el("dl", "three");
+  three.lang = "en";
+  three.dataset.new = "";
+  const last = tile("The street heard", heard, report.lang);
+  last.dataset.heard = "";
+  last.toggleAttribute("data-same", !heardWrong);
+  three.append(tile("You meant", meant, report.lang), tile("Saaras wrote", repaired || !heardWrong ? meant : heard, report.lang), last);
 
-  const more = tag("div", "hear-more");
-  const again = button("Hear it again", () => hear(n, true));
-  more.append(again, button("Another learner", () => hear((n + 1) % learners.length)));
-  const go = tag("div", "hero-go");
-  const link = Object.assign(document.createElement("a"), { className: "btn main", href: "/play/", textContent: "Now you say it" });
-  go.append(link);
-
-  const ask = !slip ? "The street found no slip this time" : forgave ? "Only one of them noticed" : "This time both of them noticed";
-  const from = live ? `Checked just now in ${(report.ms / 1000).toFixed(1)} seconds.` : "This answer was recorded on 25 December 2026.";
-  panel.replaceChildren(
-    tag("p", "hear-ask", ask),
+  const more = el("div", "slip-more");
+  more.append(link("Hear it again", () => hear(n)), link("Another slip", () => hear((n + 1) % learners.length)));
+  const from = live ? "Checked just now by the real ear." : "The answer was recorded on 25 December 2026.";
+  slipBox.replaceChildren(
     line(report, true),
-    list,
-    ...(slip?.slip?.tip ? [tag("p", "hear-tip", slip.slip.tip)] : []),
-    go,
+    three,
+    ...(heardWrong && w.slip?.tip ? [el("p", "slip-tip", w.slip.tip)] : []),
+    ...(heardWrong ? [] : [el("p", "slip-tip", "This time the ear was not sure, so it blames nobody.")]),
     more,
-    tag("p", "small-print", `${played ? "" : "Your browser did not play the sound. "}The learner is a computer voice. ${from}`),
+    note(`${played ? "" : "Your browser did not play the sound. "}A sample in a computer voice. ${from}`),
   );
+  start.hidden = true;
 }
 
-function tag(name: string, className: string, text = "") {
+function el(name: string, className: string, text = "") {
   return Object.assign(document.createElement(name), { className, textContent: text });
 }
+const note = (text: string) => el("p", "small-print", text);
+const link = (text: string, onclick: () => void) => Object.assign(document.createElement("button"), { type: "button" as const, className: "link", textContent: text, onclick });
 
-function button(text: string, onclick: () => void) {
-  return Object.assign(document.createElement("button"), { type: "button" as const, className: "link", textContent: text, onclick });
-}
-
-function pair(term: string, words: string, tone = "") {
+function tile(title: string, word: { own: string; roman: string; means?: string }, lang: string) {
   const div = document.createElement("div");
-  const dd = Object.assign(document.createElement("dd"), { textContent: words });
-  if (tone) dd.dataset.tone = tone;
-  div.append(Object.assign(document.createElement("dt"), { textContent: term }), dd);
+  const dd = document.createElement("dd");
+  const own = Object.assign(document.createElement("b"), { textContent: word.own, lang: lang.slice(0, 2) });
+  dd.append(own, Object.assign(document.createElement("i"), { textContent: word.roman }));
+  if (word.means) dd.append(Object.assign(document.createElement("span"), { textContent: word.means }));
+  div.append(Object.assign(document.createElement("dt"), { textContent: title }), dd);
   return div;
 }

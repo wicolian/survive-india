@@ -1,11 +1,155 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <title>Survive India</title>
-    <!-- Until the landing page is here. replace() keeps the back button working, and the old links with # still open. -->
-    <script>location.replace("/play/" + location.search + location.hash)</script>
-    <meta http-equiv="refresh" content="1; url=/play/" />
+    <!--site:head title="Speech to text forgives you. The street does not. Survive India" description="The strict ear tells you what you really said, word by word, in 10 Indian languages. Try it on an auto driver in Bengaluru: no sign-in, no key." path="/"-->
+    <link rel="stylesheet" href="/src/site/landing.css" />
+    <!-- Old links to parts of the game. -->
+    <script>if (/^#(ear|sounds|sign)\b/.test(location.hash)) location.replace("/play/" + location.search + location.hash)</script>
   </head>
-  <body><a href="/play/">Play</a></body>
+  <body>
+    <!--site:top now="home"-->
+    <main id="main">
+      <section class="hero">
+        <div class="hero-street">
+          <picture>
+            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.avif" type="image/avif" />
+            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.webp" type="image/webp" />
+            <source srcset="/site/lizard.avif" type="image/avif" />
+            <img src="/site/lizard.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver on a Bengaluru street at dusk looks at a big green lizard that sits next to him." />
+          </picture>
+          <img class="heard" alt="" hidden />
+        </div>
+        <div class="hero-sheet">
+          <h1>Speech to text forgives you. <span>The street does not.</span></h1>
+          <p class="lead">Say a word a little wrong, and speech to text writes the right one. The strict ear hears what you really said. Try it on an auto driver in Bengaluru.</p>
+          <div class="hero-go">
+            <a class="btn main" href="/play/">Play now</a>
+            <button type="button" class="btn" data-hear hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>Hear this slip</button>
+          </div>
+          <div class="slip" aria-live="polite">
+            <dl class="three">
+              <div><dt>You meant</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
+              <div><dt>Saaras wrote</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
+              <div data-heard><dt>The street heard</dt><dd><b lang="kn">ಹಲ್ಲಿ</b><i>halli</i><span>lizard</span></dd></div>
+            </dl>
+            <p class="small-print">A sample in a computer voice, with real answers from Saaras and the strict ear. No sign-in to play.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part">
+        <h2>Nobody tells you what you said</h2>
+        <dl class="people">
+          <div>
+            <dt>You are new in the city</dt>
+            <dd>The auto driver, the shopkeeper and the landlord guess what you mean. They are polite, so nobody corrects you. <a class="text-link" href="/play/">Say it to our driver first</a></dd>
+          </div>
+          <div>
+            <dt>You grade speech</dt>
+            <dd>A child reads one word and says another. The transcript has the right word, so your app or your class gives full marks. <a class="text-link" href="/docs/cookbook/reading/">Grade a reading</a></dd>
+          </div>
+          <div>
+            <dt>You build a voice agent</dt>
+            <dd>Sometimes the caller must say a line exactly: a consent, the name of a village. Ask again for the one word that went wrong. <a class="text-link" href="/docs/cookbook/voice-agent/">Add a strict mode</a></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="part">
+        <h2>Other apps grade the text. We check the sound.</h2>
+        <p>The text that comes back from speech to text is already repaired. An app that grades that text cannot see your slip.</p>
+        <div class="proof">
+          <div>
+            <ul class="clips" aria-hidden="true"><!--site:clips--></ul>
+            <ul class="key">
+              <li><span>In <strong><!--site:n forgiven--> of <!--site:n clips--></strong> clips with a wrong word, Saaras wrote the right word.</span></li>
+              <li><span>In <!--site:n written--> it wrote the word that was said.</span></li>
+            </ul>
+            <p class="small-print">Whole line, Saaras v4, 25 December 2026. Kannada, 8 lines in computer voices. <a class="text-link" href="<!--site:proof forgiven-->">See the test</a></p>
+          </div>
+          <div>
+            <h3>The strict ear takes the sentence away</h3>
+            <p>It listens again to each word with only one neighbour. In a short piece of sound there is no sense to lean on, so Saaras writes what it hears. <a class="text-link" href="/docs/how-it-works/">How it works</a></p>
+            <h3>It blames you only when it is sure</h3>
+            <p>Its close listens must agree on the wrong word. If they do not, the ear says nothing.</p>
+            <!-- The place for one line: how often the strict ear is right on clean recordings of real people, with its limit and its commit (numbers.json). -->
+            <p>How often is the ear itself wrong? That test runs now, on recordings of real people. We give no number before it is done.</p>
+            <div class="hero-go"><a class="btn" href="/play/#ear">Test it with your own voice</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="part">
+        <h2>The proof is a ride you can lose</h2>
+        <ol class="ride">
+          <li>
+            <img src="/site/ride-ask.webp" width="960" height="720" loading="lazy" alt="The driver waits for your answer. The meter says 300 rupees." />
+            <span class="fare">₹300</span>
+            <h3>He asks the price for newcomers</h3>
+            <p>You want to go to Majestic. A local pays 170. So you talk to him, out loud, in Kannada.</p>
+          </li>
+          <li>
+            <img src="/site/ride-stool.webp" width="960" height="720" loading="lazy" alt="The driver looks at a red stool that stands next to him." />
+            <span class="fare">₹300</span>
+            <h3>He hears the word you said</h3>
+            <p>You wanted <em>mane</em>, house. You said <em>maNe</em>, a low stool. Now he has a stool, and you see which sound to fix, and how.</p>
+          </li>
+          <li>
+            <img src="/site/ride-fair.webp" width="960" height="720" loading="lazy" alt="The driver smiles. The meter says 170 rupees." />
+            <span class="fare" data-down>₹170</span>
+            <h3>You pay what a local pays</h3>
+            <p>Say the word again until he hears it. Then talk the price down.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="part">
+        <h2>Ten cities, each in its own language</h2>
+        <ul class="boards">
+          <li><b lang="pa">ਅੰਮ੍ਰਿਤਸਰ</b><span>Amritsar</span></li>
+          <li><b lang="hi">दिल्ली</b><span>Delhi</span></li>
+          <li><b lang="gu">અમદાવાદ</b><span>Ahmedabad</span></li>
+          <li><b lang="mr">मुंबई</b><span>Mumbai</span></li>
+          <li><b lang="te">హైదరాబాద్</b><span>Hyderabad</span></li>
+          <li><b lang="kn">ಬೆಂಗಳೂರು</b><span>Bengaluru</span></li>
+          <li><b lang="ml">കൊച്ചി</b><span>Kochi</span></li>
+          <li><b lang="ta">சென்னை</b><span>Chennai</span></li>
+          <li><b lang="or">ଭୁବନେଶ୍ୱର</b><span>Bhubaneswar</span></li>
+          <li><b lang="bn">কলকাতা</b><span>Kolkata</span></li>
+        </ul>
+        <p class="small-print">An AI wrote the lines and the tips, and programs checked them. No native speaker has checked them yet.</p>
+      </section>
+
+      <section class="part dev">
+        <div>
+          <h2>Put the ear in your own app</h2>
+          <p>Send a recording and the line that the person wanted to say. You get a verdict and a tip for each word.</p>
+          <p>A line of five words takes about <!--site:n checkSeconds--> seconds and <!--site:n checkRupees--> rupees of speech-to-text.</p>
+          <div class="hero-go">
+            <a class="btn" href="/docs/">Read the docs</a>
+            <a class="btn" href="/developers/">Get a key</a>
+          </div>
+        </div>
+        <!--site:start-->
+      </section>
+
+      <section class="part">
+        <h2>The Sarvam products in it</h2>
+        <div class="jobs" tabindex="0" role="region" aria-label="Sarvam products"><table>
+          <thead><tr><th scope="col">Product</th><th scope="col">Its job here</th><th scope="col">Why we need it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Saaras</th><td>Hears the whole line, then the words close up</td><td>The strict ear is made of many short Saaras listens</td></tr>
+            <tr><th scope="row">Bulbul</th><td>Speaks for the driver, and says each line for you to copy</td><td>You learn a sound by ear, not from text</td></tr>
+            <tr><th scope="row">Sarvam 105B</th><td>Finds the driver's words in each language</td><td>You can say anything. Rust code decides about the money</td></tr>
+            <tr><th scope="row">Document AI</th><td>Reads a street sign or a menu in your photo</td><td>Your next line to learn is on the wall in front of you</td></tr>
+            <tr><th scope="row">Sarvam Prism</th><td>Sees what kind of place the photo shows</td><td>It drops lines that nobody would say there</td></tr>
+            <tr><th scope="row">Mayura</th><td>Tells you what the sign means</td><td>It keeps each line and each price apart</td></tr>
+          </tbody>
+        </table></div>
+        <p class="small-print">Each job has its proof and its cost in <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/sarvam-products.md">the list of products</a>, and so do the products that we tried and did not use.</p>
+      </section>
+    </main>
+    <!--site:foot-->
+    <script type="module" src="/src/site/landing.ts"></script>
+  </body>
 </html>

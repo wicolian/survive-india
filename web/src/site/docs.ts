@@ -50,7 +50,8 @@ function tryIt(root: HTMLElement) {
   let sound: HTMLAudioElement | null = null;
   let request = 0;
 
-  for (const l of ["kn-IN", "hi-IN", "ta-IN", "te-IN", "mr-IN"] as Lang[]) langs.add(new Option(UI_LANGS[l], l));
+  const english = new Intl.DisplayNames("en", { type: "language" });
+  for (const l of ["kn-IN", "hi-IN", "ta-IN", "te-IN", "mr-IN"] as Lang[]) langs.add(new Option(`${UI_LANGS[l]} (${english.of(l.slice(0, 2))})`, l));
   const chosen = async () => (await samplesOf(langs.value as Lang))?.lines[Number(lines.value)];
   const fill = async () => {
     out.replaceChildren();
