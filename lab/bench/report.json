@@ -3,7 +3,7 @@
  "made": "2026-12-25",
  "speechToText": "saaras:v4",
  "voicesFrom": "bulbul:v4-flash",
- "ear": "84f7cf2",
+ "ear": "6fee564",
  "checkedByNativeSpeaker": false,
  "languages": [
   {
@@ -22,7 +22,7 @@
    "wordsSaidRight": 186,
    "falseAlarmsByLine": 0.0108,
    "falseAlarmsByEar": 0.0054,
-   "unsureOnRight": 0.0269,
+   "unsureOnRight": 0.0215,
    "missingOnRight": 0.0054,
    "listensPerLine": 5.6
   },
@@ -61,7 +61,7 @@
   "wordsSaidRight": 358,
   "falseAlarmsByLine": 0.0447,
   "falseAlarmsByEar": 0.0168,
-  "unsureOnRight": 0.0447,
+  "unsureOnRight": 0.0419,
   "missingOnRight": 0.0056,
   "listensPerLine": 5.8
  }
