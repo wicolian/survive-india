@@ -210,6 +210,8 @@ function* question(): Slow<THREE.BufferGeometry> {
 
 const MAKE = { lizard, tooth, rat, banana, stool, milk, ...BEASTS, ...THINGS, "?": question } satisfies Record<string, Maker>;
 export type PropKind = keyof typeof MAKE;
+/** The shape of a thing by itself, for the big moment on the home page (literal.ts). */
+export const shapeOf = (kind: PropKind) => (MAKE[kind] as Maker)();
 export const PROP_KINDS = Object.keys(MAKE).filter((k) => k !== "?") as PropKind[];
 
 /** Two milk crates on the pavement: the little stage. */

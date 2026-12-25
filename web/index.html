@@ -3,111 +3,114 @@
   <head>
     <!--site:head title="Speech to text forgives you. The street does not. Survive India" description="The strict ear tells you what you really said, word by word, in 10 Indian languages. Try it on an auto driver in Bengaluru: no sign-in, no key." path="/"-->
     <link rel="stylesheet" href="/src/site/landing.css" />
+    <link rel="stylesheet" href="/src/site/literal/hero.css" />
+    <link rel="stylesheet" href="/src/site/literal/game.css" />
     <!-- Old links to parts of the game. -->
     <script>if (/^#(ear|sounds|sign)\b/.test(location.hash)) location.replace("/play/" + location.search + location.hash)</script>
   </head>
   <body>
     <!--site:top now="home"-->
     <main id="main">
-      <section class="hero">
+      <section class="hero" data-state="idle" data-face="say">
         <div class="hero-street">
           <picture>
-            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.avif" type="image/avif" />
-            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.webp" type="image/webp" />
-            <source srcset="/site/lizard.avif" type="image/avif" />
-            <img src="/site/lizard.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver on a Bengaluru street at dusk looks at a big green lizard that sits next to him." />
+            <source media="(max-width: 63.99rem)" srcset="/site/street-phone.avif" type="image/avif" />
+            <source media="(max-width: 63.99rem)" srcset="/site/street-phone.webp" type="image/webp" />
+            <source srcset="/site/street.avif" type="image/avif" />
+            <img src="/site/street.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver waits in his yellow and green auto on a Bengaluru street at dusk." />
           </picture>
-          <img class="heard" alt="" hidden />
+          <canvas aria-hidden="true"></canvas>
+          <img class="thing" data-thing alt="" hidden />
         </div>
+        <h1>Speech to text forgives you. <span>The street does not.</span></h1>
+        <div class="split" data-split aria-live="polite" hidden>
+          <p data-wrote><span></span><b></b><i></i></p>
+          <p data-heard hidden><span></span><b></b><i></i></p>
+        </div>
+        <button type="button" class="quiet-button" data-quiet aria-pressed="false" aria-label="Sound off" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg></button>
         <div class="hero-sheet">
-          <h1>Speech to text forgives you. <span>The street does not.</span></h1>
-          <p class="lead">You are new in Bengaluru. You mean "village" and you say "lizard". Speech to text writes "village", so no app tells you. Our strict ear checks each word that you really said.</p>
-          <div class="hero-go">
-            <a class="btn main" href="/play/">Play now</a>
-            <button type="button" class="btn" data-hear hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>Hear this slip</button>
+          <p class="bubble" data-bubble aria-live="polite" hidden></p>
+          <div data-face-of="say">
+            <div class="say-top">
+              <h2>Say this to <span data-driver>Manju</span></h2>
+              <div class="pager">
+                <button type="button" class="link" data-back aria-label="The line before"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+                <span><b data-language>Kannada</b> <span data-count>1 of 11</span></span>
+                <button type="button" class="link" data-next aria-label="The next line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+              </div>
+            </div>
+            <ol class="words" data-words lang="kn"><li><b>ನಮ್ಮ</b><i lang="en">namma</i></li><li data-key><b>ಹಳ್ಳಿ</b><i lang="en">haLLi</i></li><li><b>ತುಂಬಾ</b><i lang="en">tumbaa</i></li><li><b>ದೂರ</b><i lang="en">duura</i></li><li><b>ಇದೆ</b><i lang="en">ide</i></li></ol>
+            <p class="means" data-means>Our village is very far away</p>
+            <div class="controls">
+              <button type="button" class="btn" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Say it right</button>
+              <button type="button" class="mic" data-mic aria-label="Say the line with your own voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
+              <button type="button" class="btn" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Say it wrong</button>
+            </div>
+            <p class="small-print" data-note aria-live="polite">Your own voice, or a recorded computer voice.</p>
+            <a class="link" href="/play/?watch=1&amp;go=1">Watch a whole ride</a>
           </div>
-          <p class="free">Try it with no key and no sign-in.</p>
-          <div class="slip" aria-live="polite">
-            <dl class="three">
-              <div><dt>You meant</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
-              <div><dt>Saaras wrote</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
-              <div data-heard><dt>The street heard</dt><dd><b lang="kn">ಹಲ್ಲಿ</b><i>halli</i><span>lizard</span></dd></div>
-            </dl>
-            <p class="small-print">A sample in a computer voice, with real answers from Saaras and the strict ear.</p>
+          <div data-face-of="out" inert>
+            <div class="say-top"><h2 data-title></h2><button type="button" class="link" data-again>Back to the line</button></div>
+            <div class="two"><div><button type="button" class="word" data-word="meant"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div><div><button type="button" class="word" data-word="heard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div></div>
+            <p class="means" data-said></p>
+            <p class="cue" data-cue></p>
+            <div class="out-go">
+              <button type="button" class="btn" data-one><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button>
+              <button type="button" class="btn" data-clip><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg><span>Take a clip</span></button>
+              <a class="btn main" data-ride href="/play/"><span>Ride with <span data-ride-name>Manju</span></span></a>
+            </div>
+            <p class="small-print" data-from></p>
           </div>
-        </div>
-      </section>
-
-      <section class="part">
-        <h2>Nobody tells you what you said</h2>
-        <dl class="people">
-          <div>
-            <dt>You are new in the city</dt>
-            <dd>The auto driver, the shopkeeper and the landlord guess what you mean. They are polite, so nobody corrects you. <a class="text-link" href="/play/">Say it to our driver first</a></dd>
-          </div>
-          <div>
-            <dt>You grade speech</dt>
-            <dd>A child reads one word and says another. The transcript has the right word, so your app or your class gives full marks. <a class="text-link" href="/docs/cookbook/reading/">Grade a reading</a></dd>
-          </div>
-          <div>
-            <dt>You build a voice agent</dt>
-            <dd>Sometimes the caller must say a line exactly: a consent, the name of a village. Ask again for the one word that went wrong. <a class="text-link" href="/docs/cookbook/voice-agent/">Add a strict mode</a></dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="part">
-        <h2>Other apps grade the text. We check the sound.</h2>
-        <p>The text that comes back from speech to text is already repaired. An app that grades that text cannot see your slip.</p>
-        <div class="proof">
-          <div>
-            <ul class="clips" aria-hidden="true"><!--site:clips--></ul>
-            <ul class="key">
-              <li><span>In <strong><!--site:n forgiven--> of <!--site:n clips--></strong> clips with a wrong word, Saaras wrote the right word.</span></li>
-              <li><span>In <!--site:n written--> it wrote the word that was said.</span></li>
-            </ul>
-            <p class="small-print">Whole line, Saaras v4, 25 December 2026. Kannada, 8 lines in computer voices. <a class="text-link" href="<!--site:proof forgiven-->">See the test</a></p>
-          </div>
-          <div>
-            <h3>How the proof works</h3>
-            <p>One example: you mean <b lang="kn">ಇಲ್ಲಿ</b>, here. You say <b lang="kn">ಇಲಿ</b>, rat. <a class="text-link" href="<!--site:proof example-->">All four answers</a>, from a computer voice.</p>
-            <ol class="steps">
-              <li><strong>Hear the whole line.</strong> This is all that a normal app gets.<span class="heard-as">Saaras wrote <b lang="kn">ಇಲ್ಲಿ</b></span></li>
-              <li><strong>Listen again, two words at a time.</strong> A short piece has no sentence to lean on, so Saaras writes what it hears.<span class="heard-as">Three close listens <b lang="kn" data-slip>ಇಲಿ</b> <b lang="kn" data-slip>ಇಲಿ</b> <b lang="kn" data-slip>ಇಲಿ</b></span></li>
-              <li><strong>Blame only when three listens agree</strong>, and only for a change that a learner makes. If not, the ear says "not sure".</li>
-            </ol>
-            <div class="hero-go"><a class="btn" href="/play/#ear">Test it with your own voice</a><a class="btn" href="/docs/how-it-works/">Read the method</a></div>
+          <div data-face-of="clip" inert>
+            <div data-step-of="ask" hidden>
+              <h2>Whose voice goes in the clip?</h2>
+              <div class="out-go"><button type="button" class="btn" data-voice="own">My own voice</button><button type="button" class="btn" data-voice="computer">The computer voice</button></div>
+            </div>
+            <div data-step-of="make" hidden><h2>Making your clip</h2><p class="cue">The street plays the scene once more. It takes 8 seconds.</p><div class="reel-bar"><i></i></div></div>
+            <div data-step-of="done" class="film-done" hidden>
+              <div data-film></div>
+              <div class="film-side"><h2 data-clip-title></h2><button type="button" class="btn main" data-share>Share</button><a class="btn" data-save>Save</a><button type="button" class="link" data-clip-back>Back to the line</button></div>
+            </div>
+            <p class="small-print">Made on this device. Nothing is uploaded.</p>
           </div>
         </div>
       </section>
 
-      <section class="part">
-        <h2>What we measured, and where it fails</h2>
-        <p>On <!--site:n cleanWords--> words that <!--site:n cleanPeople--> real people said right, the ear called <!--site:n cleanWrong--> wrong. A letter-by-letter match of the plain transcript calls <!--site:n textWrong--> of the same words wrong.</p>
-        <dl class="pair">
-          <div data-ear><dt>Strict ear</dt><dd><i style="--n: <!--site:n cleanWrong-->"></i><b><!--site:n cleanWrong--></b></dd></div>
-          <div><dt>Match of the plain transcript</dt><dd><i style="--n: <!--site:n textWrong-->"></i><b><!--site:n textWrong--></b></dd></div>
-        </dl>
-        <p class="small-print">Right words called wrong. One language, Kannada, read aloud in a quiet room. No learners. Nobody tuned the ear on these people. <a class="text-link" href="<!--site:proof cleanWrong-->">Report</a></p>
-        <h3 class="limits">It still misses many of the slips that we planted</h3>
-        <p class="quiet">We chose few wrong blames first. When a word passes in the sentence and sounds wrong only when it is cut out alone, the ear asks for it once more and blames nobody: a right word said fast can sound the same.</p>
-        <div class="jobs results" tabindex="0" role="region" aria-label="More results of our tests"><table>
-          <thead><tr><th scope="col">Result</th><th scope="col">What it is</th><th scope="col">What to know</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><!--site:n plantedCaught--> of <!--site:n clips--></th><td>Planted slips that the ear said at once, in computer voices. For <!--site:n plantedAsked--> more it asked for the word once more. <a class="text-link" href="<!--site:proof plantedCaught-->">Report</a></td><td>The transcript has the right word for <!--site:n forgiven--> of the <!--site:n clips-->. Not a clean test: we built the ear with these slips</td></tr>
-            <tr><th scope="row"><!--site:n cutsCaught--> of <!--site:n cuts--></th><td>Slips that the ear caught, when we cut them into real voices. <a class="text-link" href="<!--site:proof cuts-->">Report</a></td><td>In <!--site:n cutsOneWord--> only the length of the last vowel is wrong, and our rules let that pass. It caught <!--site:n cutsCaught--> of the other <!--site:n cutsTold--></td></tr>
-            <tr><th scope="row"><!--site:n cleanLines--></th><td>Lines with a wrong blame, when <!--site:n cleanPeople--> people read them right. <a class="text-link" href="<!--site:proof cleanLines-->">Report</a></td><td>About one line in nine. One wrong blame is enough to count the line</td></tr><tr><th scope="row"><!--site:n hardBlamed--> of <!--site:n hardWords--></th><td>Right Tamil words with a known near word that the ear blamed. For <!--site:n hardAsked--> more it asked once more. <a class="text-link" href="<!--site:proof hardBlamed-->">Report</a></td><td>These are the hard words. In Kannada: 0 of <!--site:n hardKannada-->. Small sets</td></tr>
-            <tr><th scope="row"><!--site:n falseAlarm--></th><td>Right words that our first recipe called wrong, with <!--site:n people--> other people. <a class="text-link" href="<!--site:proof falseAlarm-->">Report</a></td><td>Too many, so now three listens must agree</td></tr>
-            <tr><th scope="row"><!--site:n tamil--></th><td>Right words called wrong in Tamil, when 150 new people read them. <a class="text-link" href="<!--site:proof tamil-->">Report</a></td><td>Worse than Kannada. 9 of the 27 wrong blames are on curled-tongue sounds, the largest group</td></tr><tr><th scope="row"><!--site:n bengaliBlamed--> of <!--site:n bengaliWords--></th><td>Right words called wrong in Bengali, when <!--site:n bengaliPeople--> people read them. <a class="text-link" href="<!--site:proof bengaliBlamed-->">Report</a></td><td>Better than Kannada. But it caught only <!--site:n bengaliCaught--> of the <!--site:n bengaliSlips--> slips that we planted</td></tr><tr><th scope="row"><!--site:n hindiCaught--> of <!--site:n hindiSlips--></th><td>Planted Hindi slips that the ear caught, in real voices. <a class="text-link" href="<!--site:proof hindiCaught-->">Report</a></td><td>Weak. The plain transcript hid <!--site:n hindiHid--> of the <!--site:n hindiSlips-->. These people recorded at home on a phone or laptop</td></tr>
-          </tbody>
-        </table></div>
-        <h3 class="limits">Limits</h3>
-        <ul class="limits-list">
-          <li>We have no recordings of adults who learn a language yet. The wrong words in our tests are computer voices, or cut in.</li>
-          <li>An AI wrote the lines, the near words and the tips. No native speaker has checked them yet.</li>
-          <li>The whole site can check about 30 lines a minute. When it is full, it says so.</li>
-        </ul>
-        <p class="small-print"><a class="text-link" href="https://github.com/wicolian/survive-india#limits">All limits</a></p>
+      <section class="part fool" data-game>
+        <h2>Can you fool the transcript?</h2>
+        <p>One of these two recordings has a wrong word. Speech to text wrote the same line for both.</p>
+        <p class="same"><span>Speech to text wrote, two times</span><b data-text lang="hi">सड़क पर बैल खड़ा है</b><i data-meaning>There is an ox on the road</i></p>
+        <div class="pair-cards">
+          <div class="pair-card" data-card>
+            <h3>First</h3>
+            <button type="button" class="hear" data-hear aria-label="Play the first recording"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" /></svg></button>
+            <button type="button" class="btn" data-pick>This one is wrong</button>
+            <div data-proof hidden>
+              <button type="button" class="word" data-one-word aria-label="Play only this word"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b data-own></b><span data-en></span></button>
+              <dl>
+                <div><dt>Whole line</dt><dd data-whole></dd></div>
+                <div><dt>Short listens</dt><dd data-short></dd></div>
+                <div><dt>The strict ear</dt><dd data-says></dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="pair-card" data-card>
+            <h3>Second</h3>
+            <button type="button" class="hear" data-hear aria-label="Play the second recording"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" /></svg></button>
+            <button type="button" class="btn" data-pick>This one is wrong</button>
+            <div data-proof hidden>
+              <button type="button" class="word" data-one-word aria-label="Play only this word"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b data-own></b><span data-en></span></button>
+              <dl>
+                <div><dt>Whole line</dt><dd data-whole></dd></div>
+                <div><dt>Short listens</dt><dd data-short></dd></div>
+                <div><dt>The strict ear</dt><dd data-says></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p data-verdict aria-live="polite"></p>
+        <div class="fool-go"><button type="button" class="btn main" data-now>Now you</button><button type="button" class="btn" data-more>Next pair</button></div>
+        <p class="small-print"><span data-round>Pair 1 of 3</span>. Computer voices, with the answers that were kept for them. We listen again to shorter pieces of the same recording. The ear misses slips too: with slips cut into real Kannada voices, it caught <!--site:n cutsCaught--> of <!--site:n cuts-->. <a class="text-link" href="<!--site:proof cuts-->">See what it missed</a></p>
       </section>
 
       <section class="part">
@@ -154,6 +157,42 @@
       </section>
 
       <section class="part">
+        <h2>What the transcript lets pass</h2>
+        <div class="proof">
+          <div>
+            <ul class="clips" aria-hidden="true"><!--site:clips--></ul>
+            <ul class="key">
+              <li><span>In <strong><!--site:n forgiven--> of <!--site:n clips--></strong> clips with a wrong word, Saaras wrote the right word.</span></li>
+              <li><span>In <!--site:n written--> it wrote the word that was said.</span></li>
+            </ul>
+            <p class="small-print">Whole line, Saaras v4, 25 December 2026. Kannada, 8 lines in computer voices. <a class="text-link" href="<!--site:proof forgiven-->">See the test</a></p>
+          </div>
+          <div>
+            <p>That is good for a chat, and bad for a learner. So we listen again to shorter pieces of the same recording. A short piece has no sentence to lean on, and Saaras writes what it hears.</p>
+            <p>When three listens agree on another word, the street acts it out. When they do not, it asks you to say the word once more.</p>
+            <div class="hero-go"><a class="btn" href="/play/#ear">Test it with your own voice</a><a class="btn" href="/docs/how-it-works/">Read the method</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="part">
+        <h2>Where it still fails</h2>
+        <p>On <!--site:n cleanWords--> words that <!--site:n cleanPeople--> real people said right, the ear called <!--site:n cleanWrong--> wrong. A letter-by-letter match of the plain transcript calls <!--site:n textWrong--> of the same words wrong.</p>
+        <dl class="pair">
+          <div data-ear><dt>Strict ear</dt><dd><i style="--n: <!--site:n cleanWrong-->"></i><b><!--site:n cleanWrong--></b></dd></div>
+          <div><dt>Match of the plain transcript</dt><dd><i style="--n: <!--site:n textWrong-->"></i><b><!--site:n textWrong--></b></dd></div>
+        </dl>
+        <p class="small-print">Right words called wrong. One language, Kannada, read aloud in a quiet room. No learners. Nobody tuned the ear on these people. <a class="text-link" href="<!--site:proof cleanWrong-->">Report</a></p>
+        <ul class="limits-list">
+          <li>It misses many slips. It said <!--site:n plantedCaught--> of the <!--site:n clips--> above at once, and for <!--site:n plantedAsked--> more it asked for the word once more. Of <!--site:n cuts--> slips cut into real voices it caught <!--site:n cutsCaught-->. <a class="text-link" href="<!--site:proof cuts-->">Report</a></li>
+          <li>We have no recordings of adults who learn a language yet. The wrong words in our tests are computer voices, or cut in.</li>
+          <li>An AI wrote the lines, the near words and the tips. No native speaker has checked them yet.</li>
+          <li>The whole site can check about 30 lines a minute. When it is full, it says so.</li>
+        </ul>
+        <p class="small-print"><a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/results.md">All results, language by language</a></p>
+      </section>
+
+      <section class="part">
         <h2>22 Indian languages: ten&nbsp;with&nbsp;a&nbsp;driver, twelve&nbsp;by&nbsp;ear</h2>
         <p>Each of the ten cities has a driver who talks back. <!--site:n strictNames--> passed our test with real people, so there a slip counts at once. In the other <!--site:n askingCities--> he asks for the word once more first.</p>
         <ul class="boards">
@@ -186,33 +225,24 @@
         </ul>
       </section>
 
-      <section class="part dev">
-        <div>
-          <h2>Put the ear in your own app</h2>
-          <p>Send a recording and the line that the person wanted to say. You get a verdict and a tip for each word.</p>
-          <p>A line of five words with one slip takes about <!--site:n checkSeconds--> seconds and <!--site:n checkRupees--> rupees of speech-to-text, from a server in Hyderabad. <a class="text-link" href="/docs/cost-and-speed/">Cost and speed</a></p>
-          <div class="hero-go">
-            <a class="btn" href="/docs/">Read the docs</a>
-            <a class="btn" href="/developers/">Get a key</a>
-          </div>
-        </div>
-        <!--site:start-->
-      </section>
-
       <section class="part">
-        <h2>The Sarvam products in it</h2>
-        <div class="jobs" tabindex="0" role="region" aria-label="Sarvam products"><table>
-          <thead><tr><th scope="col">Product</th><th scope="col">Its job here</th><th scope="col">Why we need it</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Saaras</th><td>Hears the whole line, then the words close up</td><td>The strict ear is made of many short Saaras listens</td></tr>
-            <tr><th scope="row">Bulbul</th><td>Speaks for the driver, and says each line for you to copy</td><td>You learn a sound by ear, not from text</td></tr>
-            <tr><th scope="row">Sarvam 105B</th><td>Finds the driver's words in each language</td><td>You can say anything. Rust code decides about the money</td></tr>
-            <tr><th scope="row">Document AI</th><td>Reads a street sign or a menu in your photo</td><td>Your next line to learn is on the wall in front of you</td></tr>
-            <tr><th scope="row">Sarvam Prism</th><td>Sees what kind of place the photo shows</td><td>It drops lines that nobody would say there</td></tr>
-            <tr><th scope="row">Mayura</th><td>Tells you what the sign means</td><td>It keeps each line and each price apart</td></tr>
-          </tbody>
-        </table></div>
-        <p class="small-print">Each job has its proof and its cost in <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/sarvam-products.md">the list of products</a>, and so do the products that we tried and did not use.</p>
+        <h2>Who needs a strict ear</h2>
+        <dl class="people">
+          <div>
+            <dt>You are new in the city</dt>
+            <dd>The auto driver, the shopkeeper and the landlord guess what you mean. They are polite, so nobody corrects you. <a class="text-link" href="/play/">Say it to our driver first</a></dd>
+          </div>
+          <div>
+            <dt>You grade speech</dt>
+            <dd>A child reads one word and says another. The transcript has the right word, so your app or your class gives full marks. <a class="text-link" href="/docs/cookbook/reading/">Grade a reading</a></dd>
+          </div>
+          <div>
+            <dt>You build a voice agent</dt>
+            <dd>Sometimes the caller must say a line exactly: a consent, the name of a village. Ask again for the one word that went wrong. <a class="text-link" href="/docs/cookbook/voice-agent/">Add a strict mode</a></dd>
+          </div>
+        </dl>
+        <div class="hero-go"><a class="btn" href="/docs/">Read the docs</a><a class="btn" href="/developers/">Get a key</a></div>
+        <p class="small-print">Six Sarvam products do the work. Saaras hears you, Bulbul speaks for the driver, Sarvam 105B finds his words, Document AI reads a street sign in your photo, Sarvam Prism sees what kind of place it is, and Mayura tells you what the sign means. <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/sarvam-products.md">Each job with its cost</a></p>
       </section>
     </main>
     <!--site:foot-->

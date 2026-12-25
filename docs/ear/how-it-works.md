@@ -2,6 +2,8 @@
 
 Speech-to-text is built to understand people. In a whole sentence it writes the word that makes sense, also when the speaker said another one. That is right for a transcript, and it hides the slip that a teacher wants to hear.
 
+One example, in a computer voice: the line has ಇಲ್ಲಿ (here), and the speaker says ಇಲಿ (rat). For the whole line Saaras wrote ಇಲ್ಲಿ. For three close listens it wrote ಇಲಿ, ಇಲಿ and ಇಲಿ. [All four answers](../../lab/proof/one-slip.json).
+
 The strict ear uses the same speech-to-text and takes the sentence away. In a short piece of sound there is no sense to lean on, so the model has to write what it hears.
 
 ```mermaid

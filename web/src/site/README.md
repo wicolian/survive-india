@@ -17,3 +17,17 @@
 lesson of Duolingo, the live request box of the Stripe docs, the passkey sheet of iOS. Our own game screens come first.
 
 **Built with** `vite.ts` (a plugin): shared head and footer, docs from `docs/ear`, numbers from `lab`. No word of the docs and no number is typed twice.
+
+## The hero and the game (`literal/`)
+
+You say one line to a driver. Speech to text writes the right word. The street hears the other one, and that thing falls on the auto.
+
+- **`hero.ts`**: the line, the mic, "Say it right" and "Say it wrong", the result. The first run plays by itself, without sound, when the
+  picture is on the screen. It waits at most 4 seconds for the 3D street, then a drawing takes the place of the 3D thing until the 3D one lands.
+- **A recording is always named as one.** The two buttons play a computer voice, and the street uses the answer that the ear gave for that
+  same clip (`lines.json`, made by `scripts/literal.py`). They send no request and cost nothing.
+- **When live voice is closed** (`GET /v1/open`, or a refused `/v1/ear`), the mic plays the recording, and one line says "resting until" or
+  "used up". The visitor is never blamed.
+- **`game.ts`**: "Can you fool the transcript?" Three pairs of recordings with the same text. Its voices and letters load after the first scroll.
+- **`clip.ts`**: a 720 x 1280 clip of 6 to 8 seconds, made in the browser. Nothing is uploaded. The player's own voice goes in only after a yes.
+- **Gentle languages** (all but Kannada and Bengali) say "It sounded like", never "wrong".

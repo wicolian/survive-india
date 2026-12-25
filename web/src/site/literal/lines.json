@@ -1,0 +1,761 @@
+[
+ {
+  "id": "village",
+  "lang": "kn-IN",
+  "scene": "bengaluru-auto",
+  "driver": "Manju",
+  "gentle": false,
+  "words": [
+   {
+    "own": "ನಮ್ಮ",
+    "roman": "namma"
+   },
+   {
+    "own": "ಹಳ್ಳಿ",
+    "roman": "haLLi"
+   },
+   {
+    "own": "ತುಂಬಾ",
+    "roman": "tumbaa"
+   },
+   {
+    "own": "ದೂರ",
+    "roman": "duura"
+   },
+   {
+    "own": "ಇದೆ",
+    "roman": "ide"
+   }
+  ],
+  "at": 1,
+  "en": [
+   "Our ",
+   "village",
+   " is very far away"
+  ],
+  "meant": {
+   "own": "ಹಳ್ಳಿ",
+   "roman": "haLLi",
+   "en": "village"
+  },
+  "heard": {
+   "own": "ಹಲ್ಲಿ",
+   "roman": "halli",
+   "en": "lizard"
+  },
+  "tip": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth.",
+  "wrong": "lizard",
+  "right": "hut",
+  "reply": {
+   "own": "ಹಲ್ಲಿನಾ?! ನನ್ನ ಆಟೋದಲ್ಲಿ ಹಲ್ಲಿಗೆ ಸೀಟ್ ಇಲ್ಲ!",
+   "en": "A lizard?! There is no seat for a lizard in my auto!",
+   "audio": "/watch/6d693d4a2f.mp3"
+  },
+  "yes": {
+   "own": "ಬನ್ನಿ! ಆಟೋ ಖಾಲಿ ಇದೆ, ರಸ್ತೆ ಮಾತ್ರ ಖಾಲಿ ಇಲ್ಲ",
+   "en": "Come! The auto is empty. Only the road is not",
+   "audio": "/watch/092b147e2f.mp3"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.92,
+    "word": [
+     0.383,
+     0.778
+    ],
+    "plain": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ."
+   },
+   "slip": {
+    "seconds": 1.92,
+    "word": [
+     0.399,
+     0.817
+    ],
+    "plain": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ."
+   }
+  }
+ },
+ {
+  "id": "rain",
+  "lang": "ta-IN",
+  "scene": "chennai-auto",
+  "driver": "Selvam",
+  "gentle": true,
+  "words": [
+   {
+    "own": "இன்னைக்கு",
+    "roman": "innaikku"
+   },
+   {
+    "own": "மழை",
+    "roman": "mazhai"
+   },
+   {
+    "own": "வரும்",
+    "roman": "varum"
+   }
+  ],
+  "at": 1,
+  "en": [
+   "It will ",
+   "rain",
+   " today"
+  ],
+  "meant": {
+   "own": "மழை",
+   "roman": "mazhai",
+   "en": "rain"
+  },
+  "heard": {
+   "own": "மலை",
+   "roman": "malai",
+   "en": "mountain"
+  },
+  "tip": "Curl your tongue back but touch nothing, and let the sound flow, close to an English r.",
+  "wrong": "mountain",
+  "right": "rain",
+  "reply": {
+   "own": "மலையா?! கடல் பக்கத்துல ஏது மலை?",
+   "en": "A mountain?! What mountain is there next to the sea?"
+  },
+  "yes": {
+   "own": "வணக்கம், வாங்க வாங்க! ஊருக்கு புதுசா?",
+   "en": "Hello, come, come! New in town?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 2.0,
+    "word": [
+     1.099,
+     1.55
+    ],
+    "plain": "இன்னைக்கு மழை வரும்."
+   },
+   "slip": {
+    "seconds": 1.28,
+    "word": [
+     0.404,
+     0.711
+    ],
+    "plain": "இன்னைக்கு மழை வரும்."
+   }
+  }
+ },
+ {
+  "id": "ox",
+  "lang": "hi-IN",
+  "scene": "delhi-auto",
+  "driver": "Raju",
+  "gentle": true,
+  "words": [
+   {
+    "own": "सड़क",
+    "roman": "saRak"
+   },
+   {
+    "own": "पर",
+    "roman": "par"
+   },
+   {
+    "own": "बैल",
+    "roman": "bail"
+   },
+   {
+    "own": "खड़ा",
+    "roman": "khaRaa"
+   },
+   {
+    "own": "है",
+    "roman": "hai"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "There is an ",
+   "ox",
+   " on the road"
+  ],
+  "meant": {
+   "own": "बैल",
+   "roman": "bail",
+   "en": "ox"
+  },
+  "heard": {
+   "own": "बेल",
+   "roman": "bel",
+   "en": "vine"
+  },
+  "tip": "Copy the shape of the mouth first, then say the vowel and do not let it slide.",
+  "wrong": "vine",
+  "right": "bull",
+  "reply": null,
+  "yes": {
+   "own": "नमस्ते जी, आओ आओ! शहर में नए हो क्या?",
+   "en": "Hello ji, come, come! Are you new in the city?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.36,
+    "word": [
+     0.455,
+     0.788
+    ],
+    "plain": "सड़क पर बैल खड़ा है।"
+   },
+   "slip": {
+    "seconds": 1.6,
+    "word": [
+     0.617,
+     0.967
+    ],
+    "plain": "सड़क पर बैल खड़ा है।"
+   }
+  }
+ },
+ {
+  "id": "person",
+  "lang": "ml-IN",
+  "scene": "kochi-auto",
+  "driver": "Biju",
+  "gentle": true,
+  "words": [
+   {
+    "own": "ഒരു",
+    "roman": "oru"
+   },
+   {
+    "own": "ആൾ",
+    "roman": "aaL"
+   },
+   {
+    "own": "കൂടി",
+    "roman": "kuuTi"
+   },
+   {
+    "own": "കയറാം",
+    "roman": "kayarraam"
+   }
+  ],
+  "at": 1,
+  "en": [
+   "One more ",
+   "person",
+   " can get in"
+  ],
+  "meant": {
+   "own": "ആൾ",
+   "roman": "aaL",
+   "en": "person"
+  },
+  "heard": {
+   "own": "ആൽ",
+   "roman": "aal",
+   "en": "banyan tree"
+  },
+  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "wrong": "tree",
+  "right": "crowd",
+  "reply": null,
+  "yes": {
+   "own": "നമസ്കാരം, വരൂ വരൂ! ഇവിടെ പുതിയ ആളാണോ?",
+   "en": "Hello, come, come! Are you new here?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.2,
+    "word": [
+     0.265,
+     0.501
+    ],
+    "plain": "ഒരാൾ കൂടി കയറാം."
+   },
+   "slip": {
+    "seconds": 1.36,
+    "word": [
+     0.288,
+     0.592
+    ],
+    "plain": "ഒരു ആൾ കൂടി കയറാം."
+   }
+  }
+ },
+ {
+  "id": "milk",
+  "lang": "kn-IN",
+  "scene": "bengaluru-auto",
+  "driver": "Manju",
+  "gentle": false,
+  "words": [
+   {
+    "own": "ಒಂದು",
+    "roman": "ondu"
+   },
+   {
+    "own": "ಲೋಟ",
+    "roman": "looTa"
+   },
+   {
+    "own": "ಹಾಲು",
+    "roman": "haalu"
+   },
+   {
+    "own": "ಕೊಡಿ",
+    "roman": "koDi"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "Give me a glass of ",
+   "milk",
+   ""
+  ],
+  "meant": {
+   "own": "ಹಾಲು",
+   "roman": "haalu",
+   "en": "milk"
+  },
+  "heard": {
+   "own": "ಹಲ್ಲು",
+   "roman": "hallu",
+   "en": "tooth"
+  },
+  "tip": "Hold the long vowel for two beats, and keep a short one quick.",
+  "wrong": "tooth",
+  "right": "milk",
+  "reply": {
+   "own": "ಹಲ್ಲಾ? ಹಾಗಾದ್ರೆ ಮೊದಲು ಡೆಂಟಿಸ್ಟ್ ಹತ್ರ ಹೋಗೋಣ!",
+   "en": "A tooth? Then let us go to the dentist first!"
+  },
+  "yes": {
+   "own": "ಬನ್ನಿ! ಆಟೋ ಖಾಲಿ ಇದೆ, ರಸ್ತೆ ಮಾತ್ರ ಖಾಲಿ ಇಲ್ಲ",
+   "en": "Come! The auto is empty. Only the road is not",
+   "audio": "/watch/092b147e2f.mp3"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.36,
+    "word": [
+     0.62,
+     0.952
+    ],
+    "plain": "ಒಂದು ಲೋಟ ಹಾಲು ಕೊಡಿ."
+   },
+   "slip": {
+    "seconds": 1.68,
+    "word": [
+     0.926,
+     1.274
+    ],
+    "plain": "ಒಂದು ಲೋಟ ಹಲ್ಲು ಕೊಡಿ."
+   }
+  }
+ },
+ {
+  "id": "promise",
+  "lang": "pa-IN",
+  "scene": "amritsar-auto",
+  "driver": "Jassi",
+  "gentle": true,
+  "words": [
+   {
+    "own": "ਮੇਰਾ",
+    "roman": "meraa"
+   },
+   {
+    "own": "ਵਾਅਦਾ",
+    "roman": "vaaadaa"
+   },
+   {
+    "own": "ਪੱਕਾ",
+    "roman": "pakkaa"
+   },
+   {
+    "own": "ਹੈ",
+    "roman": "hai"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "My promise is ",
+   "firm",
+   ""
+  ],
+  "meant": {
+   "own": "ਪੱਕਾ",
+   "roman": "pakkaa",
+   "en": "sure"
+  },
+  "heard": {
+   "own": "ਪੱਖਾ",
+   "roman": "pakkhaa",
+   "en": "fan"
+  },
+  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "wrong": "fan",
+  "right": null,
+  "reply": {
+   "own": "ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ!",
+   "en": "A fan? There is no fan in the auto, the breeze is free!"
+  },
+  "yes": {
+   "own": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਆਓ ਆਓ! ਸ਼ਹਿਰ ਵਿੱਚ ਨਵੇਂ ਹੋ?",
+   "en": "Hello ji, come, come! Are you new in the city?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.36,
+    "word": [
+     0.694,
+     1.017
+    ],
+    "plain": "ਮੇਰਾ ਵਾਅਦਾ ਪੱਕਾ ਹੈ।"
+   },
+   "slip": {
+    "seconds": 1.6,
+    "word": [
+     0.817,
+     1.176
+    ],
+    "plain": "ਮੇਰਾ ਵਾਅਦਾ ਪੱਖਾ ਹੈ।"
+   }
+  }
+ },
+ {
+  "id": "taxi",
+  "lang": "bn-IN",
+  "scene": "kolkata-taxi",
+  "driver": "Tapan",
+  "gentle": false,
+  "words": [
+   {
+    "own": "আমার",
+    "roman": "amar"
+   },
+   {
+    "own": "একটা",
+    "roman": "ekTa"
+   },
+   {
+    "own": "ট্যাক্সি",
+    "roman": "Tjakshi"
+   },
+   {
+    "own": "চাই",
+    "roman": "chai"
+   }
+  ],
+  "at": 3,
+  "en": [
+   "I ",
+   "want",
+   " a taxi"
+  ],
+  "meant": {
+   "own": "চাই",
+   "roman": "chai",
+   "en": "want"
+  },
+  "heard": {
+   "own": "ছাই",
+   "roman": "chhai",
+   "en": "ash"
+  },
+  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "wrong": "ash",
+  "right": "car",
+  "reply": {
+   "own": "ছাই? ছাই দিয়ে কী করবেন? বাসন মাজবেন?",
+   "en": "Ash? What will you do with ash? Scrub the pots?"
+  },
+  "yes": {
+   "own": "আসুন! গাড়ি পুরনো, কিন্তু মন একদম নতুন",
+   "en": "Come! The car is old, but its heart is brand new"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.44,
+    "word": [
+     1.039,
+     1.38
+    ],
+    "plain": "আমার একটা ট্যাক্সি চাই।"
+   },
+   "slip": {
+    "seconds": 2.24,
+    "word": [
+     1.628,
+     2.044
+    ],
+    "plain": "আমার একটা ট্যাক্সি ছাই।"
+   }
+  }
+ },
+ {
+  "id": "bridge",
+  "lang": "mr-IN",
+  "scene": "mumbai-auto",
+  "driver": "Sachin",
+  "gentle": true,
+  "words": [
+   {
+    "own": "पूल",
+    "roman": "pul"
+   },
+   {
+    "own": "ओलांडून",
+    "roman": "olaaNDun"
+   },
+   {
+    "own": "थांबा",
+    "roman": "thaambaa"
+   }
+  ],
+  "at": 0,
+  "en": [
+   "Stop after the ",
+   "bridge",
+   ""
+  ],
+  "meant": {
+   "own": "पूल",
+   "roman": "pul",
+   "en": "bridge"
+  },
+  "heard": {
+   "own": "फूल",
+   "roman": "phul",
+   "en": "flower"
+  },
+  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "wrong": "flower",
+  "right": "bridge",
+  "reply": {
+   "own": "फूल? माझ्यासाठी? अहो, थँक्यू!",
+   "en": "A flower? For me? Oh, thank you!"
+  },
+  "yes": {
+   "own": "नमस्कार, या या! मुंबईत नवीन का?",
+   "en": "Hello, come, come! New in Mumbai?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.6,
+    "word": [
+     0.06,
+     0.368
+    ],
+    "plain": "पूल ओलांडून थांबा।"
+   },
+   "slip": {
+    "seconds": 2.16,
+    "word": [
+     0.062,
+     0.459
+    ],
+    "plain": "फूल ओलांडून थांबा।"
+   }
+  }
+ },
+ {
+  "id": "vehicle",
+  "lang": "gu-IN",
+  "scene": "ahmedabad-auto",
+  "driver": "Bhavesh",
+  "gentle": true,
+  "words": [
+   {
+    "own": "ગાડી",
+    "roman": "gaaDi"
+   },
+   {
+    "own": "અહીં",
+    "roman": "ahin"
+   },
+   {
+    "own": "ઊભી",
+    "roman": "ubhi"
+   },
+   {
+    "own": "રાખો",
+    "roman": "raakho"
+   }
+  ],
+  "at": 0,
+  "en": [
+   "Stop the ",
+   "vehicle",
+   " here"
+  ],
+  "meant": {
+   "own": "ગાડી",
+   "roman": "gaaDi",
+   "en": "vehicle"
+  },
+  "heard": {
+   "own": "ગાદી",
+   "roman": "gaadi",
+   "en": "cushion"
+  },
+  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "wrong": "bed",
+  "right": "car",
+  "reply": {
+   "own": "ગાદી? બેસો, મારી સીટ ગાદી જેવી જ છે!",
+   "en": "A cushion? Sit down, my seat is as soft as one!"
+  },
+  "yes": {
+   "own": "કેમ છો? આવો આવો! અમદાવાદમાં નવા છો?",
+   "en": "How are you? Come, come! Are you new in Ahmedabad?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.52,
+    "word": [
+     0.061,
+     0.46
+    ],
+    "plain": "ગાડી અહીં ઊભી રાખો."
+   },
+   "slip": {
+    "seconds": 2.0,
+    "word": [
+     0.063,
+     0.586
+    ],
+    "plain": "ગાદી અહીં ઊભી રાખો."
+   }
+  }
+ },
+ {
+  "id": "old",
+  "lang": "te-IN",
+  "scene": "hyderabad-auto",
+  "driver": "Srinu",
+  "gentle": true,
+  "words": [
+   {
+    "own": "ఇది",
+    "roman": "idi"
+   },
+   {
+    "own": "పాత",
+    "roman": "paata"
+   },
+   {
+    "own": "బండి",
+    "roman": "baNDi"
+   }
+  ],
+  "at": 1,
+  "en": [
+   "This is an ",
+   "old",
+   " vehicle"
+  ],
+  "meant": {
+   "own": "పాత",
+   "roman": "paata",
+   "en": "old"
+  },
+  "heard": {
+   "own": "పాట",
+   "roman": "paaTa",
+   "en": "song"
+  },
+  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "wrong": "radio",
+  "right": "car",
+  "reply": {
+   "own": "పాటా? నేను పాడితే మీరు దిగిపోతారు!",
+   "en": "A song? If I sing, you will get out!"
+  },
+  "yes": {
+   "own": "రండి! బండి రెడీ, నా చాయ్ కూడా అయిపోయింది",
+   "en": "Come! The auto is ready, and I have finished my tea too"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.52,
+    "word": [
+     0.587,
+     0.942
+    ],
+    "plain": "ఇది పాత బండి."
+   },
+   "slip": {
+    "seconds": 1.28,
+    "word": [
+     0.334,
+     0.675
+    ],
+    "plain": "ఇది పాట బండి."
+   }
+  }
+ },
+ {
+  "id": "empty",
+  "lang": "od-IN",
+  "scene": "bhubaneswar-auto",
+  "driver": "Bapi",
+  "gentle": true,
+  "words": [
+   {
+    "own": "ଅଟୋ",
+    "roman": "aTo"
+   },
+   {
+    "own": "ଖାଲି",
+    "roman": "khaali"
+   },
+   {
+    "own": "ଅଛି",
+    "roman": "achhi"
+   }
+  ],
+  "at": 1,
+  "en": [
+   "The auto is ",
+   "empty",
+   ""
+  ],
+  "meant": {
+   "own": "ଖାଲି",
+   "roman": "khaali",
+   "en": "empty"
+  },
+  "heard": {
+   "own": "କାଲି",
+   "roman": "kaali",
+   "en": "tomorrow"
+  },
+  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "wrong": "calendar",
+  "right": null,
+  "reply": {
+   "own": "କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା!",
+   "en": "Tomorrow? Why tomorrow, let us go today!"
+  },
+  "yes": {
+   "own": "ନମସ୍କାର, ଆସନ୍ତୁ ଆସନ୍ତୁ! ଏଠି ନୂଆ କି?",
+   "en": "Hello, come, come! Are you new here?"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.6,
+    "word": [
+     0.547,
+     0.977
+    ],
+    "plain": "ଅଟୋ ଖାଲି ଅଛି।"
+   },
+   "slip": {
+    "seconds": 1.28,
+    "word": [
+     0.444,
+     0.75
+    ],
+    "plain": "ଅଟୋ କାଲି ଅଛି?"
+   }
+  }
+ }
+]

@@ -17,6 +17,8 @@ export interface Ride {
   /** Body on its springs. The driver sits in here. */
   body: THREE.Group;
   charm: THREE.Group;
+  /** The string of marigolds over the windscreen. */
+  garland?: THREE.Mesh;
   /** Where the driver holds the bar, in body space. */
   gripRight: THREE.Vector3;
   gripLeft: THREE.Vector3;
@@ -168,20 +170,6 @@ function bodyKit(): THREE.BufferGeometry {
   k.pipe([[-0.4, 0.42, 0.93], [-0.24, 0.42, 1.09], [0, 0.42, 1.16], [0.24, 0.42, 1.09], [0.4, 0.42, 0.93]], 0.017, CHROME, 8);
   // wiper
   k.bar([0.05, 1.03, 0.79], [-0.2, 1.42, 0.765], 0.007, BLACK, 5);
-  // marigolds across the top of the windscreen, the way drivers dress an auto for luck
-  const rnd = dice(5);
-  const flower = (x: number, y: number, z: number, s = 1) =>
-    k.ball(0.024 * s, [x, y, z], { c: rnd() < 0.62 ? 0xff8a00 : 0xffc400, r: 0.85 }, [1, 0.82, 1], 7);
-  for (let i = 0; i <= 34; i++) {
-    const u = i / 34, x = -0.54 + 1.08 * u;
-    const swag = Math.abs(Math.sin(u * Math.PI * 3));
-    flower(x, 1.745 - swag * 0.085, 0.63 + 0.085 * Math.sin(u * Math.PI));
-  }
-  for (const x of [-0.54, -0.18, 0.18, 0.54]) {
-    const z = 0.635 + 0.085 * Math.cos((x / 1.08) * Math.PI);
-    for (let i = 0; i < 4; i++) flower(x, 1.71 - i * 0.036, z, 1 - i * 0.08);
-    k.ball(0.014, [x, 1.572, z], { c: 0x2f7a2c, r: 0.8 }, [1, 1.7, 1], 6);
-  }
   // a small steel lamp and jasmine on the shelf
   k.lathe([[0.03, 0], [0.012, 0.012], [0.012, 0.04], [0.032, 0.055]], [-0.24, 0.995, 0.6], { c: 0xd9a63a, r: 0.25, m: 1 }, 12);
   k.ball(0.012, [-0.24, 1.062, 0.6], { c: 0xffb347, r: 0.5, g: 5 }, [0.8, 1.5, 0.8], 8);
@@ -293,6 +281,26 @@ export function makeMeter(kitMat: THREE.Material): Meter {
   return { group, set };
 }
 
+/** The string of marigolds. It has its own mesh, so that it can jump. */
+function garlandKit(): THREE.BufferGeometry {
+  const k = new Kit();
+  // marigolds across the top of the windscreen, the way drivers dress an auto for luck
+  const rnd = dice(5);
+  const flower = (x: number, y: number, z: number, s = 1) =>
+    k.ball(0.024 * s, [x, y, z], { c: rnd() < 0.62 ? 0xff8a00 : 0xffc400, r: 0.85 }, [1, 0.82, 1], 7);
+  for (let i = 0; i <= 34; i++) {
+    const u = i / 34, x = -0.54 + 1.08 * u;
+    const swag = Math.abs(Math.sin(u * Math.PI * 3));
+    flower(x, 1.745 - swag * 0.085, 0.63 + 0.085 * Math.sin(u * Math.PI));
+  }
+  for (const x of [-0.54, -0.18, 0.18, 0.54]) {
+    const z = 0.635 + 0.085 * Math.cos((x / 1.08) * Math.PI);
+    for (let i = 0; i < 4; i++) flower(x, 1.71 - i * 0.036, z, 1 - i * 0.08);
+    k.ball(0.014, [x, 1.572, z], { c: 0x2f7a2c, r: 0.8 }, [1, 1.7, 1], 6);
+  }
+  return k.build();
+}
+
 export function makeAuto(mats: Materials, meter: Meter, signs: Signs): Ride {
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -310,6 +318,8 @@ export function makeAuto(mats: Materials, meter: Meter, signs: Signs): Ride {
   body.add(cast(new THREE.Mesh(hoodShape(), mats.hood)));
   const fittings = cast(new THREE.Mesh(bodyKit(), mats.kit));
   body.add(fittings);
+  const garland = cast(new THREE.Mesh(garlandKit(), mats.kit));
+  body.add(garland);
 
   const wheels = new THREE.InstancedMesh(makeWheel(), mats.kit, 3);
   cast(wheels);
@@ -345,7 +355,7 @@ export function makeAuto(mats: Materials, meter: Meter, signs: Signs): Ride {
   spin(0, 0);
 
   return {
-    root, body, charm, spin,
+    root, body, charm, garland, spin,
     seat: new THREE.Vector3(0.33, 0.655, 0),
     stand: null, lean: null,
     lamps: [[0, 0.74, 1.16]],

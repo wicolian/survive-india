@@ -63,7 +63,7 @@ export const street = {
 
 /** A browser that draws 3D on the processor would freeze the talk button. It keeps the still picture.
  *  `?street=3d` and `?street=still` choose by hand. */
-function canDraw(): boolean {
+export function canDraw(): boolean {
   const wish = new URLSearchParams(location.search).get("street");
   if (wish) return wish === "3d";
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
