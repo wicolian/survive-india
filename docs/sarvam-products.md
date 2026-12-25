@@ -107,7 +107,7 @@ A product is marked **used** only when a real call from our code did a real job.
 
 - **What it is.** 11 languages, 2 rupees for 1,000 characters (`bulbul:v4-flash`).
 - **Status: used** in the game and as the landlord's voice.
-- **Does the strict ear agree with this voice?** 18 lines from "Read the street", 77 words (Kannada, Hindi, Tamil): 71 passed, 1 unsure, **5 called a slip (6%)**: ವಡದ, फास्ट, कहाँ, சாலை, நேரம். The ear would blame a player who copies the teacher on these words. We do not know if the voice or the ear is wrong. No native speaker has listened.
+- **Does the strict ear agree with this voice?** 18 lines from "Read the street", 77 words (Kannada, Hindi, Tamil): 71 passed, 1 unsure, **5 called a slip (6%)**: ವಡದ, फास्ट, कहाँ, சாலை, நேரம். The ear would blame a player who copies the teacher on these words. We do not know if the voice or the ear is wrong. No native speaker has listened. We measured this before the ear got its rule of three listens that agree, and did not repeat it.
 - **Proof.** `cargo run -p reach --example voice --features native -- kn-IN chetan_kn_conversation < lines.txt`. 2.32 rupees for all 18 lines, with the ear.
 - **Pronunciation dictionary: not used.** `POST /text-to-speech/pronunciation-dictionary`, at most 10 for one user. Make one only when we hear a wrong place name.
 
