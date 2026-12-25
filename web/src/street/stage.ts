@@ -431,7 +431,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const idle = () => {
     // build the other props while nobody waits for them
     const pause = () => new Promise<void>((r) => { if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 120 }); else setTimeout(r, 24); });
-    void props.prepare(city.heard, pause).catch(() => { /* a prop that is not ready is built when it is asked for */ });
+    void props.prepare(city.heard, pause).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
   };
   let paused = false, alive = true, running = false;
   setLook("dusk");
@@ -509,7 +509,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       run();
       return { ms: +all.toFixed(1), script: +(script / n).toFixed(1), draws, triangles, size: `${canvas.width}x${canvas.height}` };
     };
-    Object.assign(canvas, { lab: { wipe, city: () => city.id, marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
+    Object.assign(canvas, { lab: { wipe, city: () => (ride.walks ? `${city.id}-${city.vehicle.kind}` : city.id), marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
   }
   return stage;
 }

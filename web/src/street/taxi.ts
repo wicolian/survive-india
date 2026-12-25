@@ -116,8 +116,12 @@ function panes(): THREE.BufferGeometry {
 
 const carving = () => sculpting(shell, [MX - 0.76, 0.18, MZ - 1.72], [MX + 0.76, 1.5, MZ + 1.72], 0.027);
 let clay: THREE.BufferGeometry | null = null;
-/** The body takes the longest. Carve it in the background before the taxi is needed. */
-export async function prepareTaxi(breath: () => Promise<void>): Promise<void> { clay ??= await slowly(carving(), breath); }
+let pace: () => Promise<void>, carved: Promise<void> | null = null;
+/** The body takes the longest. Carve it in the background before the taxi is needed. A second call only sets a new pace. */
+export function prepareTaxi(breath: () => Promise<void>): Promise<void> {
+  pace = breath;
+  return (carved ??= clay ? Promise.resolve() : slowly(carving(), () => pace()).then((g) => { clay ??= g; }));
+}
 
 export function makeTaxi(mats: Materials, meter: Meter, signs: Signs): Ride {
   const root = new THREE.Group(), body = new THREE.Group();
