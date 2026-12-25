@@ -48,6 +48,7 @@ The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 ```sh
 cargo test -p edge -p engine                                              # no network
 python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 2 rupees)
+python3 crates/edge/eval/languages.py                                     # one ride in each of the 10 languages, with kept clips (about 2.4 rupees)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
