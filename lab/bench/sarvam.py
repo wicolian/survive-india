@@ -86,6 +86,8 @@ def _post(kind, url, cost, **kw):
         if r.status_code == 200:
             return r
         if r.status_code in (429, 500, 502, 503, 504):
+            with open(os.path.join(CACHE, "refused.log"), "a") as f:
+                f.write(f"{time.time():.0f} {kind} {r.status_code} {r.headers.get('retry-after')}\n")
             time.sleep(wait)
             wait = min(wait * 2, 40)
             continue

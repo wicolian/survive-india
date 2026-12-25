@@ -60,6 +60,15 @@ impl Comparison {
 /// in Latin letters ("Majestic"), only the rough shape can be compared: the
 /// answer is then "the same" or "another word", never a near word.
 pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
+    compare_seams(meant, heard, lang, false, false)
+}
+
+/// The same for a piece of a longer answer. Words run together when they are
+/// spoken: the last vowel of one melts into the next, and a word that starts with
+/// a vowel takes over the consonant before it ("haaLu aagide", "haaLaagide").
+/// `before` and `after` say on which side the answer went on; there, that melting
+/// is forgiven.
+pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, after: bool) -> Comparison {
     let same = Comparison { differences: vec![], cost: 0.0, distance: 0.0 };
     let (a, b) = (phones(meant, lang), phones(heard, lang));
     if has_foreign(meant) || has_foreign(heard) || a.is_empty() || b.is_empty() {
@@ -71,7 +80,16 @@ pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
         drop_echo_vowel(&mut a, &b);
         drop_echo_vowel(&mut b, &a);
     }
-    align(&a, &b, lang)
+    let is_vowel = |p: Option<&Phone>| matches!(p.map(|p| p.sound), Some(Sound::V { .. }));
+    if before && is_vowel(a.first()) && !is_vowel(b.first()) && b.len() > 1 {
+        b.remove(0);
+    }
+    let mut c = align(&a, &b, lang);
+    let last = a.last().map_or(0, |p| p.at);
+    if after && c.differences.last().is_some_and(|d| d.at == last && matches!(d.kind, SlipKind::Vowel | SlipKind::Length)) {
+        c.cost -= c.differences.pop().map_or(0.0, |d| d.cost);
+    }
+    c
 }
 
 /// The south ends a borrowed word in a consonant or in a short u, as it likes:
@@ -254,6 +272,9 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         Sound::V { inherent: true, .. } if !is_dravidian(lang) && lang != Lang::Od => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
         Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
+        // Two words run together lose the vowel at the seam: "haaLu aagide" is
+        // said "haaLaagide".
+        Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) => (0.15, None),
         Sound::V { .. } => (0.7, Some(SlipKind::Vowel)),
         // A glide between two vowels, or before the first one, comes by itself.
         Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),

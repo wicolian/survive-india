@@ -1,6 +1,6 @@
 //! The method: which listens to run, and what their answers mean together.
 
-use crate::compare::{compare, Comparison};
+use crate::compare::{compare, compare_seams, Comparison};
 use crate::rivals::rivals;
 use crate::script::{group, words};
 use crate::sound::shares;
@@ -178,17 +178,17 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
     const TRIM: f32 = 0.06;
     let tokens = words(heard);
     let mut best: Option<(f32, WordHeard)> = None;
-    let mut offer = |text: String, cost: f32| {
+    let size = group(meant).len();
+    let mut offer = |text: String, cost: f32, before: bool, after: bool| {
         if text.is_empty() {
             return;
         }
-        let with = compare(meant, &text, lang);
+        let with = compare_seams(meant, &text, lang, before, after);
         let rank = with.distance + cost;
         if best.as_ref().is_none_or(|(r, _)| rank < *r) {
             best = Some((rank, WordHeard { text, with }));
         }
     };
-    let size = group(meant).len();
     for from in 0..tokens.len().min(6) {
         for to in from + 1..=tokens.len().min(from + 3) {
             let text = tokens[from..to].concat();
@@ -197,10 +197,13 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
             // Only a longer word can hold a piece of its neighbour.
             if n > size && n <= size + 3 {
                 let joined = |r: std::ops::Range<usize>| parts[r].iter().map(|a| a.text.as_str()).collect::<String>();
-                offer(joined(0..n - 1), TRIM);
-                offer(joined(1..n), TRIM);
+                offer(joined(0..n - 1), TRIM, false, true);
+                offer(joined(1..n), TRIM, true, false);
+                if n > size + 1 {
+                    offer(joined(0..n - 2), 2.0 * TRIM, false, true);
+                }
             }
-            offer(text, 0.0);
+            offer(text, 0.0, false, false);
         }
     }
     best.map(|(_, w)| w)

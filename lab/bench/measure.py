@@ -1,0 +1,146 @@
+"""The bench: runs the ear as it ships, on real speech-to-text, and writes the numbers down.
+
+    python3 measure.py                 all languages with a pair file
+    python3 measure.py kn-IN hi-IN     some of them
+    python3 measure.py --write         also write report.json and the tables of REPORT.md
+
+Every answer is cached, so a second run is free and takes seconds. See README.md for the method.
+"""
+import argparse, concurrent.futures as cf, datetime, glob, json, os
+import numpy as np
+import ear, sarvam
+from explore import cut, slow
+from voices import VOICES
+
+RATE = sarvam.RATE
+CALLS = cf.ThreadPoolExecutor(32)
+NAMES = {"kn-IN": "Kannada", "hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "ml-IN": "Malayalam", "mr-IN": "Marathi",
+         "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi", "od-IN": "Odia"}
+
+
+def the_ear(x, line, lang):
+    """The loop that the edge runs: plan, listen, report. Gives the report, the answers and the number of listens."""
+    plan = ear.plan(line, lang)
+    heard, rounds = [], 0
+    while True:
+        probes = ear.ask(op="next", plan=plan, heard=heard)
+        if not probes:
+            return ear.ask(op="report", plan=plan, heard=heard), heard, len(heard), rounds
+        rounds += 1
+        assert rounds <= 3, "the ear asked for a fourth round"
+
+        def one(p):
+            y = x if p["span"] is None else cut(x, *p["span"])
+            return ear.heard(p["id"], sarvam.listen(y, lang, p["mode"], p["keyterms"], p["times"]))
+        heard += list(CALLS.map(one, probes))
+
+
+def clips(lang, limit, voices):
+    pairs = json.load(open(os.path.join(ear.REPO, "content", "pairs", f"{lang}.json")))["pairs"][:limit]
+    for p in pairs:
+        for meant, said, line in ((p["a"], p["b"], p.get("aCarrier")), (p["b"], p["a"], p.get("bCarrier"))):
+            words = (line or "").split()
+            at = next((i for i, w in enumerate(words) if w.strip(".,?!।") == meant), None)
+            if at is None:
+                continue
+            planted = " ".join(words[:at] + [said] + words[at + 1:])
+            for v in VOICES[lang][:voices]:
+                yield dict(lang=lang, line=line, text=line, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=False)
+                yield dict(lang=lang, line=line, text=planted, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=True)
+
+
+def really_spoken(x, c, w):
+    """Did the voice say the planted word? Five separate listens to the word: one that writes it is enough."""
+    if w["end"] <= w["start"]:
+        return False
+    s, e = w["start"], w["end"]
+    part = lambda a, b: x[max(0, int(a * RATE)): int(b * RATE)]
+    ways = [(cut(x, s - 0.06, e + 0.06), "verbatim"), (cut(x, s - 0.06, e + 0.06), "transcribe"), (cut(x, s - 0.12, e + 0.12), "verbatim"),
+            (cut(x, s, e), "verbatim"), (cut(slow(part(s - 0.06, e + 0.06), 0.8), 0, 99), "verbatim")]
+    for a in CALLS.map(lambda j: sarvam.listen(j[0], c["lang"], j[1]), ways):
+        h = ear.hear(c["said"], a["text"], c["lang"])
+        if h and h["same"]:
+            return True
+    return False
+
+
+def run(c):
+    x = sarvam.speak(c["text"], c["lang"], c["voice"])
+    r, heard, listens, rounds = the_ear(x, c["line"], c["lang"])
+    # What a tutor sees that reads the whole-line transcript: the same report, from the first listen only.
+    line_only = ear.ask(op="report", plan=ear.plan(c["line"], c["lang"]), heard=heard[:1])
+    c.update(report=r["words"], line_words=line_only["words"], listens=listens, rounds=rounds, seconds=len(x) / RATE)
+    if c["slip"]:
+        w = r["words"][c["word"]]
+        spoken = w["verdict"] == "slip" and ear.ask(op="compare", meant=c["said"], heard=w["heard"], lang=c["lang"])["same"]
+        c["spoken"] = spoken or really_spoken(x, c, w)
+    return c
+
+
+def rate(part, whole):
+    return round(part / whole, 4) if whole else None
+
+
+def summary(rows, lang=None):
+    slips = [c for c in rows if c["slip"]]
+    spoken = [c for c in slips if c["spoken"]]
+    at = lambda c, k="report": c[k][c["word"]]["verdict"]
+    # Every word of a clean clip was said right.
+    right = [w for c in rows if not c["slip"] for w in c["report"]]
+    right_line = [w for c in rows if not c["slip"] for w in c["line_words"]]
+    share = lambda ws, v: rate(sum(w["verdict"] == v for w in ws), len(ws))
+    out = dict(lang=lang, name=NAMES.get(lang)) if lang else {}
+    out.update(
+        pairs=len({frozenset((c["meant"], c["said"])) for c in rows}), voices=len({(c["lang"], c["voice"]) for c in rows}),
+        planted=len(slips), dropped=len(slips) - len(spoken), spoken=len(spoken),
+        caughtByLine=rate(sum(at(c, "line_words") == "slip" for c in spoken), len(spoken)),
+        caughtByEar=rate(sum(at(c) == "slip" for c in spoken), len(spoken)),
+        unsureOnSlips=rate(sum(at(c) == "unsure" for c in spoken), len(spoken)),
+        wordsSaidRight=len(right), falseAlarmsByLine=share(right_line, "slip"), falseAlarmsByEar=share(right, "slip"),
+        unsureOnRight=share(right, "unsure"), missingOnRight=share(right, "missing"),
+        listensPerLine=round(float(np.mean([c["listens"] for c in rows])), 1) if rows else None,
+    )
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("langs", nargs="*")
+    ap.add_argument("--pairs", type=int, default=99)
+    ap.add_argument("--voices", type=int, default=2)
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--wrong", action="store_true", help="print each false alarm and each miss")
+    o = ap.parse_args()
+    have = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ear.REPO, "content", "pairs", "*-IN.json"))]
+    langs = o.langs or [l for l in NAMES if l in have]
+    jobs = [c for l in langs for c in clips(l, o.pairs, o.voices)]
+    rows = []
+    with cf.ThreadPoolExecutor(12) as ex:
+        for f in cf.as_completed([ex.submit(run, c) for c in jobs]):
+            try:
+                rows.append(f.result())
+            except (RuntimeError, sarvam.OutOfMoney) as e:
+                print("left out:", str(e)[:200])
+    per = [summary([c for c in rows if c["lang"] == l], l) for l in langs]
+    keys = ["planted", "dropped", "spoken", "caughtByLine", "caughtByEar", "unsureOnSlips", "wordsSaidRight", "falseAlarmsByLine", "falseAlarmsByEar", "unsureOnRight", "missingOnRight", "listensPerLine"]
+    print("lang", *keys)
+    for p in per + [dict(summary(rows), lang="all")]:
+        print(p["lang"], *(p[k] for k in keys))
+    if o.wrong:
+        for c in sorted(rows, key=lambda c: (c["lang"], c["line"], c["voice"], c["slip"])):
+            for i, w in enumerate(c["report"]):
+                if w["verdict"] == "slip" and not (c["slip"] and i == c["word"]):
+                    print("FALSE", c["lang"], c["voice"][:12], w["meant"], "->", w["heard"], w["slip"]["kind"], "|", c["text"])
+            if c["slip"] and c["spoken"] and c["report"][c["word"]]["verdict"] != "slip":
+                print("MISS", c["lang"], c["voice"][:12], c["meant"], "said as", c["said"], c["report"][c["word"]]["verdict"], "|", c["text"])
+    if o.write:
+        report = dict(shape=1, made=datetime.date.today().isoformat(), speechToText="saaras:v4", voicesFrom="bulbul:v4-flash",
+                      checkedByNativeSpeaker=False, languages=per, all=summary(rows))
+        with open(os.path.join(sarvam.HERE, "report.json"), "w") as f:
+            json.dump(report, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    print({k: (v["calls"], round(v["rupees"], 2)) for k, v in sarvam.bill().items()})
+
+
+if __name__ == "__main__":
+    main()

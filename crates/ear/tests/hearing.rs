@@ -99,3 +99,11 @@ fn the_highlight_moves_through_the_word_and_rests_on_long_sounds() {
     let long = &r.words[3].aksharas;
     assert!(long[0].end - long[0].start > long[1].end - long[1].start);
 }
+
+/// "haaLu aagide" is said as one word, "haaLaagide". The speaker did nothing wrong.
+#[test]
+fn two_words_that_run_together_are_no_slip() {
+    let line = "ಮಳೆಯಿಂದ ರಸ್ತೆ ಹಾಳು ಆಗಿದೆ";
+    let r = hear(line, "ಮಳೆಯಿಂದ ರಸ್ತೆ ಹಾಳಾಗಿದೆ.", |i| if i >= 2 { "ಹಾಳಾಗಿದೆ".into() } else { nth(line, i) });
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+}
