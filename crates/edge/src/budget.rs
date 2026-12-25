@@ -116,7 +116,8 @@ impl Lane {
         }
         let (now, step) = (now_ms as f64, Lane::step(per_minute));
         let done_at = self.done_at.max(now) + listens as f64 * step;
-        let at_once = per_minute as f64 / 3.0 * step;
+        // A long passage waits for others, and never for its own length.
+        let at_once = (per_minute as f64 / 3.0).max(listens as f64) * step;
         let wait = (done_at - now - at_once).max(0.0) as u32;
         (wait <= LONGEST_WAIT).then(|| {
             self.done_at = done_at;
@@ -180,6 +181,7 @@ mod tests {
         assert_eq!(starts[0], 0, "an empty street has no queue");
         // A quiet minute later, the longest passage may start soon.
         assert!(lane.enter(61, 150, NOON + 300_000).is_some());
+        assert_eq!(Lane::default().enter(61, 30, NOON), Some(0), "a passage must fit in a narrow lane too");
     }
 
     #[test]

@@ -94,6 +94,19 @@ def call(url, fields=None, files=None, body=None):
 
 
 call.rupees = 0.0
+call.crowded = 0
+
+
+def patient(*ask):
+    """The same as `call`, for a script that has time: a busy edge is asked again. The ms are of the last try."""
+    for _ in range(20):
+        answer = call(*ask)
+        if answer[0] != 503:
+            break
+        with LOCK:
+            call.crowded += 1
+        time.sleep(4)
+    return answer
 
 
 class Play:

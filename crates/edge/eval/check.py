@@ -6,7 +6,7 @@
 Against the real Sarvam one pass costs about 1 rupee.
 """
 import argparse, json, sys, wave, io, urllib.request
-from play import Voices, call
+from play import Voices, call, patient
 
 LINE = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ"
 SLIP = LINE.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")
@@ -38,7 +38,7 @@ def main():
     say = lambda text, pace=1.0: Voices(a.voices).say(text, "kn-IN", "chaitra_kn_conversation", pace)[0]
 
     def post(path, fields, files=None):
-        s, body, _, ms = call(a.edge + path, fields, files or {})
+        s, body, _, ms = patient(a.edge + path, fields, files or {})
         return s, json.loads(body) if body[:1] in b"{[" else body, round(ms)
 
     def refused(name, status, kind, answer):
