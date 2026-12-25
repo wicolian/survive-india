@@ -1,0 +1,176 @@
+//! The bargain as a player meets it.
+
+use engine::*;
+use strict_ear::*;
+
+fn library() -> Library {
+    let scenes = [("bengaluru-auto", include_str!("fixtures/bengaluru-auto.json"))];
+    let numbers = [("kn-IN", include_str!("fixtures/kn-IN.json"))];
+    let lib = Library::read(&scenes, &numbers, &[], &[]);
+    assert!(lib.problems.is_empty(), "{:#?}", lib.problems);
+    lib
+}
+
+fn said(act: Act) -> Said {
+    Said { act, place: if act == Act::Want { Place::Right } else { Place::None }, offer: None, doubt: false }
+}
+
+fn bid(offer: u32) -> Said {
+    Said { offer: Some(offer), ..said(Act::Offer) }
+}
+
+/// A report of words: (meant, heard, verdict).
+fn ear(words: &[(&str, &str, Verdict)]) -> Report {
+    let words = words.iter().map(|(meant, heard, verdict)| WordReport {
+        meant: meant.to_string(), heard: heard.to_string(), verdict: *verdict, start: 0.0, end: 0.0,
+        slip: (*verdict == Verdict::Slip).then(|| Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true }),
+        aksharas: vec![],
+    });
+    Report { lang: Lang::Kn, meant: String::new(), heard: String::new(), score: 0, words: words.collect() }
+}
+
+fn clean() -> Report {
+    ear(&[("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", Verdict::Ok), ("ಅಣ್ಣ", "ಅಣ್ಣ", Verdict::Ok)])
+}
+
+fn rough() -> Report {
+    ear(&[("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", Verdict::Ok), ("ಅಣ್ಣ", "ಅನ್ನ", Verdict::Slip), ("ಬನ್ನಿ", "ಬನಿ", Verdict::Slip)])
+}
+
+/// Greets and names the place, each with this ear report. Gives the game at the first price.
+fn to_the_price(scene: &Scene, ear: &Report) -> Game {
+    let (mut g, hello) = Game::start(scene);
+    assert_eq!((hello.mv, g.asked), (Move::Greet, 0));
+    assert_eq!(g.step(scene, &said(Act::Greet), Some(ear)).mv, Move::AskWant);
+    let quote = g.step(scene, &said(Act::Want), Some(ear));
+    assert_eq!((quote.mv, quote.price), (Move::Quote, Some(g.asked)));
+    g
+}
+
+#[test]
+fn a_person_who_sounds_local_gets_a_lower_price_and_a_doubt_costs_nothing() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let (good, bad) = (to_the_price(s, &clean()), to_the_price(s, &rough()));
+    assert!(good.asked < bad.asked, "{} and {}", good.asked, bad.asked);
+
+    let (mut g, _) = Game::start(s);
+    let before = g.local;
+    let unsure = ear(&[("ಅಣ್ಣ", "ಅನ್ನ", Verdict::Unsure), ("ಬನ್ನಿ", "", Verdict::Missing)]);
+    g.step(s, &said(Act::Greet), Some(&unsure));
+    assert_eq!(g.local, before);
+}
+
+#[test]
+fn a_fair_bid_wins_and_nobody_pays_more_than_the_price_on_the_table() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = to_the_price(s, &clean());
+    let first = g.asked;
+    let counter = g.step(s, &bid(150), None);
+    assert_eq!(counter.mv, Move::Counter);
+    assert!(counter.price.unwrap() < first);
+    let deal = g.step(s, &bid(400), None);
+    assert_eq!((deal.mv, g.stage, g.paid), (Move::Agree, Stage::Won, counter.price));
+    assert_eq!(g.turns_left(), 0);
+}
+
+#[test]
+fn walking_away_works_once() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = to_the_price(s, &clean());
+    let first = g.asked;
+    let back = g.step(s, &said(Act::Leave), None);
+    assert_eq!(back.mv, Move::CallBack);
+    assert!(back.price.unwrap() < first);
+    assert_eq!(g.step(s, &said(Act::Leave), None).mv, Move::Bye);
+    assert_eq!((g.stage, g.paid), (Stage::Lost, None));
+}
+
+#[test]
+fn insults_and_endless_talk_end_the_ride() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = to_the_price(s, &clean());
+    let moves: Vec<Move> = (0..3).map(|_| g.step(s, &bid(20), None).mv).collect();
+    assert_eq!(moves, [Move::TooLow, Move::TooLow, Move::NpcLeaves]);
+    assert_eq!(g.stage, Stage::Lost);
+
+    let (mut g, _) = Game::start(s);
+    let last = (0..MOST_TURNS).map(|_| g.step(s, &said(Act::Other), None)).last().unwrap();
+    assert_eq!((last.mv, g.stage), (Move::NpcLeaves, Stage::Lost));
+}
+
+#[test]
+fn a_trap_word_makes_the_character_react_once_and_costs_no_place_in_the_talk() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let (mut g, _) = Game::start(s);
+    g.step(s, &said(Act::Greet), None);
+    let lizard = ear(&[("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", Verdict::Slip)]);
+    let turn = g.step(s, &said(Act::Want), Some(&lizard));
+    assert_eq!(turn.mv, Move::Misheard);
+    assert_eq!(s.traps[turn.trap.unwrap()].prop, "lizard");
+    assert_eq!((g.stage, g.asked), (Stage::Want, 0));
+    // The same slip again: the talk goes on.
+    assert_eq!(g.step(s, &said(Act::Want), Some(&lizard)).mv, Move::Quote);
+
+    // An unsure ear never springs a trap.
+    let (mut g, _) = Game::start(s);
+    let unsure = ear(&[("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", Verdict::Unsure)]);
+    assert_ne!(g.step(s, &said(Act::Want), Some(&unsure)).mv, Move::Misheard);
+}
+
+#[test]
+fn a_word_that_was_fixed_is_on_the_receipt_once() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = to_the_price(s, &rough());
+    let before = g.local;
+    g.drilled("ಅಣ್ಣ", false);
+    assert!(g.fixed.is_empty());
+    g.drilled("ಅಣ್ಣ", true);
+    g.drilled("ಅಣ್ಣ", true);
+    g.drilled("ನಮಸ್ಕಾರ", true);
+    assert_eq!(g.fixed.iter().map(|f| f.meant.as_str()).collect::<Vec<_>>(), ["ಅಣ್ಣ"]);
+    assert_eq!(g.local, before + 4);
+}
+
+/// Every order of lines keeps the rules of money, and the player always has a line to say.
+#[test]
+fn money_rules_hold_in_every_talk() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let numbers = lib.numbers(s.lang).unwrap();
+    let acts = [
+        said(Act::Greet), said(Act::Want), said(Act::Yes), said(Act::No), said(Act::Less), said(Act::Leave),
+        said(Act::Other), said(Act::Unclear), bid(5), bid(120), bid(155), bid(185), bid(1_000),
+        Said { doubt: true, ..bid(190) },
+    ];
+    let mut seed = 7u32;
+    let mut won = 0;
+    for _ in 0..3_000 {
+        let (mut g, _) = Game::start(s);
+        while !g.over() {
+            assert!(!g.hints(s).is_empty());
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let line = &acts[(seed >> 16) as usize % acts.len()];
+            let report = [None, Some(clean()), Some(rough())][(seed >> 8) as usize % 3].clone();
+            let before = g.asked;
+            let turn = g.step(s, line, report.as_ref());
+            assert!(before == 0 || g.asked <= before, "the price went up");
+            assert_eq!(turn.price.is_some(), turn.mv.has_price());
+            if let Some(p) = turn.price {
+                assert!(numbers.say(p).is_some(), "{p} has no words");
+                assert!(p >= s.money.floor && p <= s.money.outsider, "{p}");
+            }
+            if let Some(paid) = g.paid {
+                won += 1;
+                assert!(paid <= before && matches!(line.act, Act::Yes | Act::Offer) && !(line.doubt), "{line:?}");
+                assert!(line.offer.is_none_or(|o| paid <= o));
+            }
+        }
+    }
+    assert!(won > 100);
+}

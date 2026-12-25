@@ -1,0 +1,192 @@
+//! All content, read once.
+
+use crate::{pick, Numbers, Scene, Words, EN};
+use serde::Deserialize;
+use std::collections::{BTreeMap, HashMap};
+use strict_ear::{Lang, SlipKind};
+
+mod files {
+    include!(concat!(env!("OUT_DIR"), "/content.rs"));
+}
+
+/// `content/tips/<ui>.json`
+#[derive(Clone, Debug, Deserialize)]
+pub struct Tips {
+    pub ui: String,
+    pub tips: BTreeMap<SlipName, String>,
+    pub errors: BTreeMap<String, String>,
+}
+
+type SlipName = String;
+
+#[derive(Clone, Debug, Deserialize)]
+struct PairFile {
+    lang: Lang,
+    pairs: Vec<Pair>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Pair {
+    a: String,
+    b: String,
+    a_meaning: String,
+    b_meaning: String,
+}
+
+/// The error names of the HTTP contract.
+pub const ERRORS: [&str; 6] = ["busy", "budget", "audio", "input", "gone", "server"];
+
+const KINDS: [SlipKind; 9] = [
+    SlipKind::Retroflex, SlipKind::Length, SlipKind::Double, SlipKind::Aspiration, SlipKind::Voicing, SlipKind::Vowel,
+    SlipKind::Nasal, SlipKind::Sibilant, SlipKind::Other,
+];
+
+/// The name of a slip kind in files and in the contract.
+pub fn slip_name(kind: SlipKind) -> &'static str {
+    match kind {
+        SlipKind::Retroflex => "retroflex",
+        SlipKind::Length => "length",
+        SlipKind::Double => "double",
+        SlipKind::Aspiration => "aspiration",
+        SlipKind::Voicing => "voicing",
+        SlipKind::Vowel => "vowel",
+        SlipKind::Nasal => "nasal",
+        SlipKind::Sibilant => "sibilant",
+        SlipKind::Other => "other",
+    }
+}
+
+#[derive(Default)]
+pub struct Library {
+    pub scenes: Vec<Scene>,
+    pub numbers: HashMap<Lang, Numbers>,
+    tips: HashMap<String, Tips>,
+    /// English meanings of the words that the content worker listed.
+    meanings: HashMap<(Lang, String), String>,
+    /// Files that were left out, and why.
+    pub problems: Vec<String>,
+}
+
+impl Library {
+    /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
+    pub fn built_in() -> Library {
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS)
+    }
+
+    pub fn read(scenes: Files, numbers: Files, tips: Files, pairs: Files) -> Library {
+        let mut lib = Library::default();
+        for n in parse::<Numbers>("numbers", numbers, &mut lib.problems) {
+            lib.numbers.insert(n.1.lang, n.1);
+        }
+        for (name, t) in parse::<Tips>("tips", tips, &mut lib.problems) {
+            let missing = KINDS.iter().map(|k| slip_name(*k)).filter(|k| !t.tips.contains_key(*k));
+            let missing: Vec<&str> = missing.chain(ERRORS.into_iter().filter(|e| !t.errors.contains_key(*e))).collect();
+            if !missing.is_empty() {
+                lib.problems.push(format!("tips/{name}: missing {}", missing.join(", ")));
+            }
+            lib.tips.insert(t.ui.clone(), t);
+        }
+        for (_, f) in parse::<PairFile>("pairs", pairs, &mut lib.problems) {
+            for p in f.pairs {
+                lib.meanings.insert((f.lang, p.a), p.a_meaning);
+                lib.meanings.insert((f.lang, p.b), p.b_meaning);
+            }
+        }
+        for (name, s) in parse::<Scene>("scenes", scenes, &mut lib.problems) {
+            let Some(numbers) = lib.numbers.get(&s.lang) else {
+                lib.problems.push(format!("scenes/{name}: no numbers file for its language"));
+                continue;
+            };
+            let mut bad = s.problems(numbers);
+            if s.id != name {
+                bad.push("id: must be the name of the file".into());
+            }
+            if bad.is_empty() {
+                lib.scenes.push(s);
+            } else {
+                lib.problems.extend(bad.iter().map(|b| format!("scenes/{name}: {b}")));
+            }
+        }
+        lib
+    }
+
+    pub fn scene(&self, id: &str) -> Option<&Scene> {
+        self.scenes.iter().find(|s| s.id == id)
+    }
+
+    /// The scene with this name in the city ("auto" or "bengaluru-auto"), or its first one.
+    pub fn in_city(&self, city: &str, scene: Option<&str>) -> Option<&Scene> {
+        let mut here = self.scenes.iter().filter(|s| s.city == city);
+        match scene {
+            Some(name) => here.find(|s| s.id == name || s.id.strip_prefix(city).and_then(|r| r.strip_prefix('-')) == Some(name)),
+            None => here.next(),
+        }
+    }
+
+    pub fn numbers(&self, lang: Lang) -> Option<&Numbers> {
+        self.numbers.get(&lang)
+    }
+
+    /// The English meaning of a listed near word.
+    pub fn meaning(&self, lang: Lang, word: &str) -> Option<&str> {
+        self.meanings.get(&(lang, word.to_string())).map(String::as_str)
+    }
+
+    /// A trap word's meaning in the player's language, from any scene.
+    pub fn trap_meaning(&self, lang: Lang, word: &str, ui: &str) -> Option<&str> {
+        let traps = self.scenes.iter().filter(|s| s.lang == lang).flat_map(|s| &s.traps);
+        let words: Option<&Words> = traps.into_iter().find(|t| t.heard == word).map(|t| &t.meaning);
+        words.filter(|w| w.contains_key(ui) || ui == EN).map(|w| pick(w, ui))
+    }
+
+    /// How to fix the sound, in the player's language when we have it.
+    pub fn tip(&self, kind: SlipKind, ui: &str, word_in_roman: &str) -> String {
+        let name = slip_name(kind);
+        let own = [ui, EN].iter().find_map(|l| self.tips.get(*l)?.tips.get(name));
+        own.map_or(english_tip(kind), String::as_str).replace("{word}", word_in_roman)
+    }
+
+    pub fn error(&self, name: &str, ui: &str) -> String {
+        let own = [ui, EN].iter().find_map(|l| self.tips.get(*l)?.errors.get(name));
+        own.map_or(english_error(name), String::as_str).to_string()
+    }
+}
+
+pub type Files<'a> = &'a [(&'a str, &'a str)];
+
+fn parse<T: for<'a> Deserialize<'a>>(kind: &str, files: Files, problems: &mut Vec<String>) -> Vec<(String, T)> {
+    let mut good = Vec::new();
+    for (name, text) in files {
+        match serde_json::from_str(text) {
+            Ok(v) => good.push((name.to_string(), v)),
+            Err(e) => problems.push(format!("{kind}/{name}: {e}")),
+        }
+    }
+    good
+}
+
+fn english_tip(kind: SlipKind) -> &'static str {
+    match kind {
+        SlipKind::Retroflex => "Curl the tip of your tongue back and touch the roof of your mouth.",
+        SlipKind::Length => "Hold the long vowel for two beats, and keep the short one quick.",
+        SlipKind::Double => "Stop for a moment on the double sound before you let it go.",
+        SlipKind::Aspiration => "Push out a puff of air with the sound.",
+        SlipKind::Voicing => "Feel your throat: it hums for g, d and b, and it is still for k, t and p.",
+        SlipKind::Vowel => "Listen to the vowel again and copy the shape of the mouth.",
+        SlipKind::Nasal => "Let the sound go through your nose.",
+        SlipKind::Sibilant => "Move your tongue back a little for sh, and forward for s.",
+        SlipKind::Other => "Listen once more, then say {word} slowly.",
+    }
+}
+
+fn english_error(name: &str) -> &'static str {
+    match name {
+        "busy" => "The street is crowded. Try again in a moment.",
+        "budget" => "The street is closed for today. Come back tomorrow.",
+        "audio" => "We could not hear you. Hold the button, speak, then let go.",
+        "input" => "Something was missing in that request. Try again.",
+        "gone" => "This ride is over. Start a new one.",
+        _ => "Something broke on our side. Try again.",
+    }
+}

@@ -1,0 +1,25 @@
+//! Puts every content file into the binary.
+
+use std::{env, fs, path::Path};
+
+fn main() {
+    let content = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../content");
+    let mut out = String::new();
+    for kind in ["scenes", "numbers", "tips", "pairs"] {
+        let dir = content.join(kind);
+        println!("cargo:rerun-if-changed={}", dir.display());
+        let mut files: Vec<_> = fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        files.retain(|p| p.extension().is_some_and(|e| e == "json"));
+        files.sort();
+        out.push_str(&format!("pub static {}: &[(&str, &str)] = &[\n", kind.to_uppercase()));
+        for f in files {
+            println!("cargo:rerun-if-changed={}", f.display());
+            let name = f.file_stem().unwrap().to_str().unwrap().to_string();
+            out.push_str(&format!("    ({name:?}, include_str!({:?})),\n", f.canonicalize().unwrap()));
+        }
+        out.push_str("];\n");
+    }
+    println!("cargo:rerun-if-changed={}", content.display());
+    println!("cargo:rerun-if-changed=build.rs");
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content.rs"), out).unwrap();
+}

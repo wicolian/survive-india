@@ -1,0 +1,407 @@
+{
+ "id": "bengaluru-auto",
+ "city": "bengaluru",
+ "lang": "kn-IN",
+ "kind": "bargain",
+ "strings": {
+  "en-IN": {
+   "title": "The auto to Majestic",
+   "place": "Outside the metro, Jayanagar",
+   "goal": "Get to Majestic for a fair fare."
+  },
+  "hi-IN": {
+   "title": "मैजेस्टिक की ऑटो",
+   "place": "मेट्रो के बाहर, जयनगर",
+   "goal": "सही किराए में मैजेस्टिक पहुँचो।"
+  }
+ },
+ "npc": {
+  "id": "manju",
+  "name": "Manju",
+  "role": {
+   "en-IN": "auto driver",
+   "hi-IN": "ऑटो ड्राइवर"
+  },
+  "voice": {
+   "model": "bulbul:v4-flash",
+   "speaker": "chetan_kn_conversation",
+   "pace": 1.0
+  },
+  "persona": "Manju has driven an auto in Bengaluru for twenty years. He is dry and quick, and he likes people who try to speak Kannada. He complains about traffic and petrol. He never shouts."
+ },
+ "money": {
+  "outsider": 300,
+  "fair": 180,
+  "floor": 160
+ },
+ "want": {
+  "meaning": {
+   "en-IN": "Majestic",
+   "hi-IN": "मैजेस्टिक"
+  },
+  "words": [
+   "ಮೆಜೆಸ್ಟಿಕ್",
+   "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ",
+   "Majestic"
+  ]
+ },
+ "hints": [
+  {
+   "id": "greet-1",
+   "stage": "greet",
+   "says": "greet",
+   "level": 1,
+   "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ",
+   "meaning": {
+    "en-IN": "Hello, brother"
+   },
+   "trains": [
+    "retroflex",
+    "double"
+   ]
+  },
+  {
+   "id": "greet-2",
+   "stage": "greet",
+   "says": "greet",
+   "level": 2,
+   "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ, ಬರ್ತೀರಾ",
+   "meaning": {
+    "en-IN": "Hello, brother, will you come"
+   },
+   "trains": []
+  },
+  {
+   "id": "greet-3",
+   "stage": "greet",
+   "says": "greet",
+   "level": 3,
+   "text": "ಏನ್ ಅಣ್ಣ, ಚೆನ್ನಾಗಿದೀರಾ",
+   "meaning": {
+    "en-IN": "Brother, are you well"
+   },
+   "trains": []
+  },
+  {
+   "id": "want-1",
+   "stage": "want",
+   "says": "want",
+   "level": 1,
+   "text": "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು",
+   "meaning": {
+    "en-IN": "I need to go to Majestic"
+   },
+   "trains": []
+  },
+  {
+   "id": "want-2",
+   "stage": "want",
+   "says": "want",
+   "level": 2,
+   "text": "ಇಲ್ಲಿಂದ ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು",
+   "meaning": {
+    "en-IN": "I need to go to Majestic from here"
+   },
+   "trains": [
+    "double"
+   ]
+  },
+  {
+   "id": "want-3",
+   "stage": "want",
+   "says": "want",
+   "level": 3,
+   "text": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಹಿಡಿಯೋಕೆ ಮೆಜೆಸ್ಟಿಕ್ ಹೋಗ್ಬೇಕು",
+   "meaning": {
+    "en-IN": "I need to go to Majestic to catch the bus to our village"
+   },
+   "trains": [
+    "retroflex"
+   ]
+  },
+  {
+   "id": "offer-1",
+   "stage": "bargain",
+   "says": "offer",
+   "level": 1,
+   "text": "{offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+   "meaning": {
+    "en-IN": "I will give {offer} rupees"
+   },
+   "trains": []
+  },
+  {
+   "id": "offer-2",
+   "stage": "bargain",
+   "says": "offer",
+   "level": 2,
+   "text": "ಜಾಸ್ತಿ ಆಯ್ತು, {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+   "meaning": {
+    "en-IN": "That is too much, I will give {offer} rupees"
+   },
+   "trains": []
+  },
+  {
+   "id": "offer-3",
+   "stage": "bargain",
+   "says": "offer",
+   "level": 3,
+   "text": "ನಮ್ಮ ಹಳ್ಳಿ ಜನಕ್ಕೆ {offer} ರೂಪಾಯಿ ಮಾಡಿ",
+   "meaning": {
+    "en-IN": "Make it {offer} rupees for us village people"
+   },
+   "trains": [
+    "retroflex"
+   ]
+  },
+  {
+   "id": "yes-1",
+   "stage": "bargain",
+   "says": "yes",
+   "level": 1,
+   "text": "ಸರಿ, ಹೋಗೋಣ",
+   "meaning": {
+    "en-IN": "Okay, let us go"
+   },
+   "trains": []
+  },
+  {
+   "id": "yes-2",
+   "stage": "bargain",
+   "says": "yes",
+   "level": 2,
+   "text": "ಆಯ್ತು ಅಣ್ಣ, ಹೋಗೋಣ",
+   "meaning": {
+    "en-IN": "Fine, brother, let us go"
+   },
+   "trains": []
+  },
+  {
+   "id": "no-1",
+   "stage": "bargain",
+   "says": "no",
+   "level": 1,
+   "text": "ಅಷ್ಟು ಕೊಡಲ್ಲ",
+   "meaning": {
+    "en-IN": "I will not give that much"
+   },
+   "trains": []
+  },
+  {
+   "id": "leave-1",
+   "stage": "bargain",
+   "says": "leave",
+   "level": 1,
+   "text": "ಬೇಡ ಬಿಡಿ, ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ",
+   "meaning": {
+    "en-IN": "Leave it, I will look for another auto"
+   },
+   "trains": []
+  }
+ ],
+ "lines": {
+  "greet": [
+   {
+    "text": "ನಮಸ್ಕಾರ, ಬನ್ನಿ ಬನ್ನಿ",
+    "meaning": {
+     "en-IN": "Hello, come, come"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ನಮಸ್ಕಾರ, ಬನ್ನಿ ಬನ್ನಿ",
+    "meaning": {
+     "en-IN": "Brother, Hello, come, come"
+    }
+   }
+  ],
+  "ask_want": [
+   {
+    "text": "ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು?",
+    "meaning": {
+     "en-IN": "Where do you need to go?"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು?",
+    "meaning": {
+     "en-IN": "Brother, Where do you need to go?"
+    }
+   }
+  ],
+  "wrong_want": [
+   {
+    "text": "ಆ ಕಡೆ ಹೋಗಲ್ಲ. ಎಲ್ಲಿಗೆ ಅಂತ ಸರಿಯಾಗಿ ಹೇಳಿ",
+    "meaning": {
+     "en-IN": "I do not go that way. Tell me properly where to"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಆ ಕಡೆ ಹೋಗಲ್ಲ. ಎಲ್ಲಿಗೆ ಅಂತ ಸರಿಯಾಗಿ ಹೇಳಿ",
+    "meaning": {
+     "en-IN": "Brother, I do not go that way. Tell me properly where to"
+    }
+   }
+  ],
+  "quote": [
+   {
+    "text": "ಮೆಜೆಸ್ಟಿಕ್ಕಾ? {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "meaning": {
+     "en-IN": "Majestic? It will be {price} rupees"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಮೆಜೆಸ್ಟಿಕ್ಕಾ? {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "meaning": {
+     "en-IN": "Brother, Majestic? It will be {price} rupees"
+    }
+   }
+  ],
+  "counter": [
+   {
+    "text": "ಸರಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ",
+    "meaning": {
+     "en-IN": "Fine, give {price} rupees"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಸರಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ",
+    "meaning": {
+     "en-IN": "Brother, Fine, give {price} rupees"
+    }
+   }
+  ],
+  "hold": [
+   {
+    "text": "ಇಲ್ಲ, {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ",
+    "meaning": {
+     "en-IN": "No, not less than {price} rupees"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಇಲ್ಲ, {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ",
+    "meaning": {
+     "en-IN": "Brother, No, not less than {price} rupees"
+    }
+   }
+  ],
+  "too_low": [
+   {
+    "text": "ಅಷ್ಟಕ್ಕೆ ಪೆಟ್ರೋಲೂ ಬರಲ್ಲ! {price} ರೂಪಾಯಿ",
+    "meaning": {
+     "en-IN": "That does not even buy the petrol! {price} rupees"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಅಷ್ಟಕ್ಕೆ ಪೆಟ್ರೋಲೂ ಬರಲ್ಲ! {price} ರೂಪಾಯಿ",
+    "meaning": {
+     "en-IN": "Brother, That does not even buy the petrol! {price} rupees"
+    }
+   }
+  ],
+  "call_back": [
+   {
+    "text": "ಅಯ್ಯೋ, ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ಬನ್ನಿ",
+    "meaning": {
+     "en-IN": "Oh, wait! Come for {price} rupees"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಅಯ್ಯೋ, ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ಬನ್ನಿ",
+    "meaning": {
+     "en-IN": "Brother, Oh, wait! Come for {price} rupees"
+    }
+   }
+  ],
+  "agree": [
+   {
+    "text": "ಸರಿ, {price} ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ",
+    "meaning": {
+     "en-IN": "Okay, {price} rupees. Sit down"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಸರಿ, {price} ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ",
+    "meaning": {
+     "en-IN": "Brother, Okay, {price} rupees. Sit down"
+    }
+   }
+  ],
+  "unclear": [
+   {
+    "text": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+    "meaning": {
+     "en-IN": "What did you say? Say it once more"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+    "meaning": {
+     "en-IN": "Brother, What did you say? Say it once more"
+    }
+   }
+  ],
+  "nudge": [
+   {
+    "text": "ಅದೆಲ್ಲ ಆಮೇಲೆ. ಈಗ ಹೋಗೋಣ್ವಾ?",
+    "meaning": {
+     "en-IN": "All that later. Shall we go now?"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಅದೆಲ್ಲ ಆಮೇಲೆ. ಈಗ ಹೋಗೋಣ್ವಾ?",
+    "meaning": {
+     "en-IN": "Brother, All that later. Shall we go now?"
+    }
+   }
+  ],
+  "npc_leaves": [
+   {
+    "text": "ಆಗಲ್ಲ ಬಿಡಿ, ನಾನು ಹೊರಟೆ",
+    "meaning": {
+     "en-IN": "Leave it, I am going"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಆಗಲ್ಲ ಬಿಡಿ, ನಾನು ಹೊರಟೆ",
+    "meaning": {
+     "en-IN": "Brother, Leave it, I am going"
+    }
+   }
+  ],
+  "bye": [
+   {
+    "text": "ಸರಿ, ನಿಮ್ಮಿಷ್ಟ",
+    "meaning": {
+     "en-IN": "Okay, as you like"
+    }
+   },
+   {
+    "text": "ಅಣ್ಣ, ಸರಿ, ನಿಮ್ಮಿಷ್ಟ",
+    "meaning": {
+     "en-IN": "Brother, Okay, as you like"
+    }
+   }
+  ]
+ },
+ "traps": [
+  {
+   "meant": "ಹಳ್ಳಿ",
+   "heard": "ಹಲ್ಲಿ",
+   "meaning": {
+    "en-IN": "lizard",
+    "hi-IN": "छिपकली"
+   },
+   "prop": "lizard",
+   "line": {
+    "text": "ಹಲ್ಲಿನಾ? ಎಲ್ಲಿ ಹಲ್ಲಿ?!",
+    "meaning": {
+     "en-IN": "A lizard? Where is the lizard?!"
+    }
+   }
+  }
+ ],
+ "keyterms": [
+  "Majestic",
+  "Jayanagar"
+ ]
+}

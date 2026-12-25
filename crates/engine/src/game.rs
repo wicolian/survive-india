@@ -1,0 +1,307 @@
+//! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
+
+use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Trap};
+use serde::{Deserialize, Serialize};
+use strict_ear::{compare, Report, SlipKind, Verdict};
+
+pub const MOST_TURNS: u32 = 30;
+/// A new face. Not an outsider yet, not a local.
+const START: i32 = 30;
+/// How often the character lowers a price before the last one.
+const COUNTERS: u32 = 3;
+/// How many insults or empty rounds the character takes.
+const PATIENCE: i32 = 3;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mood {
+    Idle,
+    Happy,
+    Annoyed,
+    Confused,
+    Leaving,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Fixed {
+    pub meant: String,
+    pub kind: SlipKind,
+}
+
+/// One scene in play. It holds no text of the character and no sound, so it is small and easy to store.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Game {
+    pub scene: String,
+    pub stage: Stage,
+    pub turn: u32,
+    /// 0 to 100: how local the player sounds so far.
+    pub local: i32,
+    /// The price on the table. 0 before the first one.
+    pub asked: u32,
+    pub paid: Option<u32>,
+    pub fixed: Vec<Fixed>,
+    counters: u32,
+    patience: i32,
+    called_back: bool,
+    last_offer: Option<u32>,
+    /// Trap words that the character already reacted to.
+    sprung: Vec<String>,
+    /// Words that slipped and are not fixed yet.
+    slipped: Vec<Fixed>,
+}
+
+/// What the character does now.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Turn {
+    pub mv: Move,
+    /// The number that belongs in the line, for the moves that have one.
+    pub price: Option<u32>,
+    pub mood: Mood,
+    /// For [`Move::Misheard`]: which trap of the scene.
+    pub trap: Option<usize>,
+}
+
+impl Game {
+    /// The scene opens: the character greets first.
+    pub fn start(scene: &Scene) -> (Game, Turn) {
+        let game = Game {
+            scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
+            fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, sprung: vec![],
+            slipped: vec![],
+        };
+        (game, act(Move::Greet, None, Mood::Idle))
+    }
+
+    pub fn over(&self) -> bool {
+        matches!(self.stage, Stage::Won | Stage::Lost)
+    }
+
+    pub fn turns_left(&self) -> u32 {
+        if self.over() { 0 } else { MOST_TURNS.saturating_sub(self.turn) }
+    }
+
+    /// One line of the player. `ear` is what the strict ear made of it, when they read a line that we know.
+    pub fn step(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
+        self.turn += 1;
+        if let Some(report) = ear {
+            self.listen(report);
+            if let Some(i) = self.spring(scene, report) {
+                // The character is busy with the lizard. The player says it again, and nothing else is lost.
+                return self.close_if_late(Turn { mv: Move::Misheard, price: None, mood: Mood::Confused, trap: Some(i) });
+            }
+        }
+        let act = match self.stage {
+            Stage::Greet | Stage::Want => self.before_the_price(scene, said),
+            Stage::Bargain => self.bargain(scene, said),
+            Stage::Won | Stage::Lost => act(Move::Bye, None, Mood::Idle),
+        };
+        self.close_if_late(act)
+    }
+
+    fn close_if_late(&mut self, now: Turn) -> Turn {
+        if !self.over() && self.turn >= MOST_TURNS {
+            self.stage = Stage::Lost;
+            return act(Move::NpcLeaves, None, Mood::Leaving);
+        }
+        now
+    }
+
+    fn before_the_price(&mut self, scene: &Scene, said: &Said) -> Turn {
+        match (said.place, said.act) {
+            (Place::Right, a) if a != Act::No && a != Act::Leave => {
+                self.stage = Stage::Bargain;
+                self.asked = first_price(scene.money, self.local);
+                act(Move::Quote, Some(self.asked), Mood::Idle)
+            }
+            (_, Act::Leave) => self.lose(Move::Bye),
+            (Place::Other, _) => {
+                self.stage = Stage::Want;
+                act(Move::WrongWant, None, Mood::Confused)
+            }
+            (_, Act::Unclear) => act(Move::Unclear, None, Mood::Confused),
+            (_, Act::Greet) => {
+                self.stage = Stage::Want;
+                act(Move::AskWant, None, Mood::Happy)
+            }
+            _ if self.stage == Stage::Greet => {
+                self.stage = Stage::Want;
+                act(Move::AskWant, None, Mood::Idle)
+            }
+            _ => act(Move::Nudge, None, Mood::Idle),
+        }
+    }
+
+    fn bargain(&mut self, scene: &Scene, said: &Said) -> Turn {
+        let lowest = lowest_price(scene.money, self.local).min(self.asked);
+        match said.act {
+            Act::Yes => self.win(self.asked),
+            Act::Offer => {
+                let offer = said.offer.unwrap_or(self.asked);
+                if said.doubt && offer >= lowest {
+                    // A yes and a no in one line. Say the number back, and let them say yes to it.
+                    self.asked = round(offer).clamp(lowest, self.asked);
+                    return act(Move::Counter, Some(self.asked), Mood::Idle);
+                }
+                let better = self.last_offer.is_none_or(|last| offer > last);
+                self.last_offer = Some(offer);
+                if offer >= lowest {
+                    // Nobody pays more than the price on the table. 185 becomes 180: prices are multiples of 10.
+                    return self.win(offer.min(self.asked) / 10 * 10);
+                }
+                if offer * 5 < scene.money.floor * 3 {
+                    return self.lose_patience(Move::TooLow);
+                }
+                self.lower(lowest, offer, better)
+            }
+            Act::No | Act::Less => self.lower(lowest, 0, false),
+            Act::Leave if !self.called_back && self.asked > lowest => {
+                self.called_back = true;
+                self.asked = round((self.asked + 2 * lowest) / 3).clamp(lowest, self.asked - 10);
+                act(Move::CallBack, Some(self.asked), Mood::Idle)
+            }
+            Act::Leave => self.lose(Move::Bye),
+            Act::Unclear => act(Move::Unclear, None, Mood::Confused),
+            Act::Greet | Act::Want | Act::Other => act(Move::Nudge, None, Mood::Idle),
+        }
+    }
+
+    /// Comes down one step, or stays when it is the last price.
+    fn lower(&mut self, lowest: u32, offer: u32, better: bool) -> Turn {
+        if self.asked <= lowest || self.counters >= COUNTERS {
+            // A better bid is still a talk. The same words again are not.
+            return if better { act(Move::Hold, Some(self.asked), Mood::Idle) } else { self.lose_patience(Move::Hold) };
+        }
+        self.counters += 1;
+        // With a bid, meet them half way. With only a "no", come down a third of the way.
+        let step = if offer > 0 { (self.asked - offer) / 2 } else { (self.asked - lowest) / 3 };
+        self.asked = round(self.asked - step).clamp(lowest, self.asked - 10);
+        act(Move::Counter, Some(self.asked), Mood::Idle)
+    }
+
+    fn lose_patience(&mut self, mv: Move) -> Turn {
+        self.patience -= 1;
+        if self.patience <= 0 {
+            self.lose(Move::NpcLeaves)
+        } else {
+            act(mv, Some(self.asked), Mood::Annoyed)
+        }
+    }
+
+    fn win(&mut self, price: u32) -> Turn {
+        self.stage = Stage::Won;
+        self.asked = price;
+        self.paid = Some(price);
+        act(Move::Agree, Some(price), Mood::Happy)
+    }
+
+    fn lose(&mut self, mv: Move) -> Turn {
+        self.stage = Stage::Lost;
+        act(mv, None, Mood::Leaving)
+    }
+
+    /// The meter. Only words that the ear is sure of count, so a doubt never costs anything.
+    fn listen(&mut self, report: &Report) {
+        let of = |v| report.words.iter().filter(|w| w.verdict == v).count() as i32;
+        let (ok, slips) = (of(Verdict::Ok), of(Verdict::Slip));
+        if ok + slips > 0 {
+            let gain = 14 * ok / (ok + slips) - (5 * slips).min(14);
+            self.local = (self.local + gain).clamp(0, 100);
+        }
+        for w in &report.words {
+            match (w.verdict, &w.slip) {
+                (Verdict::Slip, Some(s)) if !self.slipped.iter().any(|f| f.meant == w.meant) => {
+                    self.slipped.push(Fixed { meant: w.meant.clone(), kind: s.kind });
+                }
+                (Verdict::Ok, _) => self.fix(&w.meant),
+                _ => {}
+            }
+        }
+    }
+
+    /// The player said one word again. A word that slipped before and is right now counts as fixed, and the meter goes up.
+    pub fn drilled(&mut self, word: &str, right: bool) {
+        if right && self.slipped.iter().any(|f| f.meant == word) {
+            self.fix(word);
+            self.local = (self.local + 4).min(100);
+        }
+    }
+
+    fn fix(&mut self, word: &str) {
+        if let Some(i) = self.slipped.iter().position(|f| f.meant == word) {
+            let fixed = self.slipped.remove(i);
+            if !self.fixed.contains(&fixed) {
+                self.fixed.push(fixed);
+            }
+        }
+    }
+
+    /// The first trap that this line fell into. Each one works once.
+    fn spring(&mut self, scene: &Scene, report: &Report) -> Option<usize> {
+        let fell = |t: &Trap| {
+            report.words.iter().any(|w| {
+                w.verdict == Verdict::Slip && w.meant == t.meant && compare(&t.heard, &w.heard, scene.lang).same()
+            })
+        };
+        let i = scene.traps.iter().position(|t| !self.sprung.contains(&t.meant) && fell(t))?;
+        self.sprung.push(scene.traps[i].meant.clone());
+        Some(i)
+    }
+
+    /// Up to three lines that the player can say next, with the price that belongs in an offer. The choice changes from
+    /// turn to turn, and it starts with the easiest line.
+    pub fn hints<'a>(&self, scene: &'a Scene) -> Vec<(&'a Hint, Option<u32>)> {
+        if self.over() {
+            return vec![];
+        }
+        let turn = self.turn as usize;
+        let one = |says: Says, level: Option<u8>, skip: usize| {
+            let fit: Vec<&Hint> =
+                scene.hints.iter().filter(|h| h.says == says && level.is_none_or(|l| h.level == l)).collect();
+            (!fit.is_empty()).then(|| fit[skip % fit.len()])
+        };
+        match self.stage {
+            Stage::Greet | Stage::Want => {
+                let says = if self.stage == Stage::Greet { Says::Greet } else { Says::Want };
+                (1..=3).filter_map(|l| one(says, Some(l), turn)).map(|h| (h, None)).collect()
+            }
+            _ => {
+                let out = if turn % 2 == 0 { Says::Leave } else { Says::No };
+                [(Says::Offer, Some(self.next_bid(scene))), (Says::Yes, None), (out, None)]
+                    .into_iter()
+                    .filter_map(|(says, bid)| Some((one(says, None, turn)?, bid)))
+                    .collect()
+            }
+        }
+    }
+
+    /// A sensible bid: near what a local pays first, then a small step up each time. Never the price on the table.
+    fn next_bid(&self, scene: &Scene) -> u32 {
+        let m = scene.money;
+        let bid = match self.last_offer {
+            None => m.floor,
+            Some(last) => round(last.max(m.floor - m.floor / 4)) + 10,
+        };
+        bid.min(self.asked.saturating_sub(10)).max(10)
+    }
+}
+
+fn act(mv: Move, price: Option<u32>, mood: Mood) -> Turn {
+    Turn { mv, price, mood, trap: None }
+}
+
+/// To the nearest 10. Every price that is said has words in the numbers file.
+fn round(price: u32) -> u32 {
+    (price + 5) / 10 * 10
+}
+
+/// An outsider hears the outsider price, a local hears the fair one, and most people are in between.
+pub fn first_price(m: Prices, local: i32) -> u32 {
+    let far = (100 - local.clamp(0, 100)) as u32;
+    round(m.fair + (m.outsider - m.fair) * far / 100)
+}
+
+/// The least that the character takes from this player. Half of the way that the first price has.
+pub fn lowest_price(m: Prices, local: i32) -> u32 {
+    let far = (100 - local.clamp(0, 100)) as u32;
+    round(m.floor + (m.outsider - m.floor) * far / 200)
+}

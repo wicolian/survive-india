@@ -1,0 +1,107 @@
+//! What the player's words are allowed to mean, and what the character is allowed to say.
+
+use engine::*;
+
+fn library() -> Library {
+    let scenes = [("bengaluru-auto", include_str!("fixtures/bengaluru-auto.json"))];
+    Library::read(&scenes, &[("kn-IN", include_str!("fixtures/kn-IN.json"))], &[], &[])
+}
+
+fn read(act: Act, offer: Option<u32>, off: Option<u32>) -> Reading {
+    Reading { act, place: Place::None, offer, off }
+}
+
+/// The price on the table is 220. The model's reading is wrong on purpose in many rows: Rust must hold the line.
+#[test]
+fn a_wrong_reading_never_spends_the_players_money() {
+    let lib = library();
+    let (s, n) = (&lib.scenes[0], lib.numbers(lib.scenes[0].lang).unwrap());
+    let table = [
+        // A refusal is not a yes, whatever the model says.
+        ("220 ಕೊಡಲ್ಲ", Some(read(Act::Yes, None, None)), Act::No, None),
+        ("220 ಕೊಡಲ್ಲ", Some(read(Act::Offer, Some(220), None)), Act::No, None),
+        ("ಇನ್ನೂರ ಇಪ್ಪತ್ತು ಆಗಲ್ಲ", Some(read(Act::Yes, None, None)), Act::No, None),
+        ("I will not pay 220", Some(read(Act::Offer, Some(220), None)), Act::No, None),
+        ("I won’t pay 220", None, Act::No, None),
+        ("220 ಬೇಡ", None, Act::No, None),
+        // A discount is not a bid.
+        ("50 ಕಡಿಮೆ ಮಾಡಿ", Some(read(Act::Offer, Some(50), None)), Act::Offer, Some(170)),
+        ("50 ರೂಪಾಯಿ ಕಡಿಮೆ ಮಾಡಿ", None, Act::Offer, Some(170)),
+        ("ಕಡಿಮೆ ಮಾಡಿ 50", Some(read(Act::Offer, Some(50), None)), Act::Less, None),
+        ("50 ಕಡಿಮೆ, ಸರಿ", Some(read(Act::Yes, None, None)), Act::Less, None),
+        ("180 ಕ್ಕಿಂತ ಕಡಿಮೆ", Some(read(Act::Less, None, Some(180))), Act::Less, None),
+        // The model made a number up.
+        ("ಸ್ವಲ್ಪ ನೋಡಿ", Some(read(Act::Offer, Some(220), None)), Act::Other, None),
+        // "Okay, 180" is a bid.
+        ("ಸರಿ 180", Some(read(Act::Yes, None, None)), Act::Offer, Some(180)),
+        // Plain ones go through.
+        ("ಸರಿ, ಹೋಗೋಣ", Some(read(Act::Yes, None, None)), Act::Yes, None),
+        ("ಸರಿ, ಹೋಗೋಣ", None, Act::Yes, None),
+        ("ನೂರ ಎಂಬತ್ತು ಕೊಡ್ತೀನಿ", None, Act::Offer, Some(180)),
+        ("ಎಲ್ಲಾ ಸರಿ", None, Act::Yes, None),
+        ("ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ", None, Act::Leave, None),
+        ("   ", Some(read(Act::Yes, None, None)), Act::Unclear, None),
+    ];
+    for (line, reading, act, offer) in table {
+        let got = understand(reading.as_ref(), line, s, n, 220);
+        assert_eq!((got.act, got.offer), (act, offer), "{line} read as {reading:?}");
+    }
+    // "No, I will give 180": a bid, but not one that closes the deal by itself.
+    let got = understand(Some(&read(Act::Offer, Some(180), None)), "ಇಲ್ಲ, 180 ಕೊಡ್ತೀನಿ", s, n, 220);
+    assert!(got.act == Act::Offer && got.doubt);
+}
+
+#[test]
+fn a_hint_that_was_read_well_needs_no_model_and_a_changed_one_does() {
+    let lib = library();
+    let (s, n) = (&lib.scenes[0], lib.numbers(lib.scenes[0].lang).unwrap());
+    let hint = |id: &str| s.hints.iter().find(|h| h.id == id).unwrap();
+    let act = |id, offer, clear, line| from_hint(hint(id), offer, clear, line, s, n).map(|x| (x.act, x.offer));
+    assert_eq!(act("want-1", None, 1.0, "ಮೆಜೆಸ್ಟಿಕ್ಗೆ ಹೋಗ್ಬೇಕು"), Some((Act::Want, None)));
+    assert_eq!(act("want-1", None, 0.6, "ಜಯನಗರ ಹೋಗ್ಬೇಕು"), None);
+    assert_eq!(act("offer-1", Some(160), 1.0, "160 ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ"), Some((Act::Offer, Some(160))));
+    // Their own price in our line.
+    assert_eq!(act("offer-1", Some(160), 0.8, "190 ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ"), Some((Act::Offer, Some(190))));
+    assert_eq!(act("yes-1", None, 1.0, "ಸರಿ ಹೋಗೋಣ"), Some((Act::Yes, None)));
+    assert_eq!(act("yes-1", None, 0.5, "ಸರಿ ಹೋಗಲ್ಲ"), None);
+    assert_eq!(act("yes-1", None, 0.3, "ಸರಿ ಹೋಗೋಣ"), None);
+}
+
+#[test]
+fn the_model_may_word_a_move_but_not_change_it() {
+    let lib = library();
+    let n = lib.numbers(lib.scenes[0].lang).unwrap();
+    let lang = lib.scenes[0].lang;
+    let check = |t: &str, mv| voice::check(t, mv, lang, n);
+    assert_eq!(check("ಅಣ್ಣ, {price} ರೂಪಾಯಿ ಕೊಡಿ", Move::Counter), Ok(()));
+    for (text, mv, why) in [
+        ("ಅಣ್ಣ, 100 ರೂಪಾಯಿ ಕೊಡಿ", Move::Counter, voice::Refused::Number),
+        ("{price} ಅಲ್ಲ, ನೂರು ಕೊಡಿ", Move::Counter, voice::Refused::Number),
+        ("ಸರಿ, {price} ಕೊಡಿ", Move::Unclear, voice::Refused::Number),
+        ("Okay brother, {price} only", Move::Counter, voice::Refused::Script),
+        ("*ನಗುತ್ತಾ* ಬನ್ನಿ", Move::Greet, voice::Refused::Marks),
+        ("", Move::Greet, voice::Refused::Length),
+    ] {
+        assert_eq!(check(text, mv), Err(why), "{text}");
+    }
+    assert_eq!(check(&"ಬನ್ನಿ ".repeat(40), Move::Greet), Err(voice::Refused::Length));
+}
+
+#[test]
+fn a_bad_content_file_is_named_and_the_others_still_play() {
+    let good = include_str!("fixtures/bengaluru-auto.json");
+    let numbers = [("kn-IN", include_str!("fixtures/kn-IN.json"))];
+    let priced = good.replace("ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು?", "220 ಆಗುತ್ತೆ").replace("\"bengaluru-auto\"", "\"bengaluru-x\"");
+    let lib = Library::read(&[("bengaluru-auto", good), ("bengaluru-x", &priced), ("broken", "{")], &numbers, &[], &[]);
+    assert_eq!(lib.scenes.len(), 1);
+    assert!(lib.problems.iter().any(|p| p.contains("bengaluru-x: lines.AskWant[0]: a number is written")), "{:?}", lib.problems);
+    assert!(lib.problems.iter().any(|p| p.starts_with("scenes/broken")));
+    assert_eq!(lib.in_city("bengaluru", Some("auto")).unwrap().id, "bengaluru-auto");
+}
+
+/// The real files of the repo.
+#[test]
+fn every_content_file_is_good() {
+    let lib = Library::built_in();
+    assert!(lib.problems.is_empty(), "{:#?}", lib.problems);
+}

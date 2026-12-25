@@ -1,0 +1,19 @@
+//! The rules of the street. Pure Rust, no network.
+//!
+//! A turn goes through three steps, and the caller runs the model between them:
+//! 1. [`understand`] turns the transcript, and the model's reading of it, into a [`Said`]. Rust has the last word.
+//! 2. [`Game::step`] picks the character's [`Move`] and every number.
+//! 3. [`voice::check`] decides if the model's wording of that move may be spoken. If not, the scene has fixed lines.
+
+mod game;
+mod library;
+mod numbers;
+mod scene;
+mod understand;
+pub mod voice;
+
+pub use game::*;
+pub use library::*;
+pub use numbers::Numbers;
+pub use scene::*;
+pub use understand::*;
