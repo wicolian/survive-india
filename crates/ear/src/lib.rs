@@ -48,6 +48,7 @@
 mod api;
 mod compare;
 mod listen;
+mod prices;
 mod rivals;
 mod roman;
 mod script;
@@ -55,6 +56,7 @@ mod sound;
 
 pub use api::*;
 pub use compare::{compare, Comparison, Difference};
-pub use listen::{next, plan, report};
+pub use prices::rupees;
+pub use listen::{hear_word, next, plan, report, WordHeard};
 pub use rivals::rivals;
 pub use roman::{aksharas, roman};

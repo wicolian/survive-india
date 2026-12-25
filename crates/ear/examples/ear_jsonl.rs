@@ -2,7 +2,8 @@
 //! input, one JSON answer on each line of standard output.
 //!
 //! `{"op":"plan","meant":"...","lang":"kn-IN"}`, and the same way `next`,
-//! `report` (with `plan` and `heard`), `compare` (with `heard`), `rivals`,
+//! `report` (with `plan` and `heard`), `compare` and `hear_word` (with
+//! `heard`), `rivals`,
 //! `roman`, `aksharas` and `rupees`.
 
 use serde_json::{json, Value};
@@ -23,7 +24,12 @@ fn answer(line: &str) -> Result<Value, Box<dyn std::error::Error>> {
             let c = compare(&text("meant"), &text("heard"), lang()?);
             json!({ "same": c.same(), "near": c.near(), "distance": c.distance, "cost": c.cost, "differences": c.differences })
         }
+        "hear_word" => match hear_word(&text("meant"), &text("heard"), lang()?) {
+            Some(w) => json!({ "text": w.text, "same": w.with.same(), "near": w.with.near(), "distance": w.with.distance }),
+            None => Value::Null,
+        },
         "rivals" => json!(rivals(&text("meant"), lang()?)),
+        "rupees" => json!(rupees(&text("meant"), lang()?)),
         "roman" => json!(roman(&text("meant"), lang()?)),
         "aksharas" => json!(aksharas(&text("meant"), lang()?)),
         op => return Err(format!("no such op: {op}").into()),

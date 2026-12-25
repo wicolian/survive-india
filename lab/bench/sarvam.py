@@ -3,7 +3,7 @@
 The cache key is a hash of the request, so a second run costs nothing. The key is
 read from SARVAM_API_KEY. The cache lives in lab/bench/cache, outside git.
 """
-import hashlib, io, json, os, threading, time, wave
+import fcntl, hashlib, io, json, os, threading, time, wave
 import numpy as np
 import requests
 
@@ -20,9 +20,8 @@ CAP = float(os.environ.get("BENCH_CAP_RUPEES", "350"))
 
 _lock = threading.Lock()
 _spent = None
-_next_slot = {"stt": 0.0, "tts": 0.0}
-# Seconds between two calls. The account allows 150 a minute, and others use it too.
-_GAP = {"stt": 60 / float(os.environ.get("BENCH_STT_PER_MIN", "100")), "tts": 60 / float(os.environ.get("BENCH_TTS_PER_MIN", "80"))}
+# Calls a minute. The account allows 150 of each kind, and the other workers use it too.
+_PER_MIN = {"stt": float(os.environ.get("BENCH_STT_PER_MIN", "120")), "tts": float(os.environ.get("BENCH_TTS_PER_MIN", "90"))}
 _http = threading.local()
 
 
@@ -51,10 +50,15 @@ def _pay(kind, units, rupees):
 
 
 def _turn(kind):
-    with _lock:
+    """Waits for a free slot. The next slot is kept in a file, so all lab processes share one limit."""
+    os.makedirs(CACHE, exist_ok=True)
+    with _lock, open(os.path.join(CACHE, f"slot-{kind}"), "a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
         now = time.time()
-        at = max(now, _next_slot[kind])
-        _next_slot[kind] = at + _GAP[kind]
+        at = max(now, min(float(f.read() or 0), now + 120))
+        f.truncate(0)
+        f.write(str(at + 60 / _PER_MIN[kind]))
     time.sleep(max(0, at - now))
 
 

@@ -63,10 +63,10 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
     let mut reports = vec![];
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let i = i as u32;
-        let cuts: Vec<Listen> = heard
+        let cuts: Vec<WordHeard> = heard
             .iter()
             .filter(|r| r.id == ROUND_1 + i || r.id == ROUND_2 + i)
-            .filter_map(|r| closest(&word.meant, &r.text, plan.lang))
+            .filter_map(|r| hear_word(&word.meant, &r.text, plan.lang))
             .collect();
         reports.push(judge(word, f, &cuts, plan.lang));
     }
@@ -74,16 +74,18 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
 }
 
 /// What one listen gave for one word.
-#[derive(Clone, Debug)]
-struct Listen {
-    text: String,
-    with: Comparison,
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct WordHeard {
+    /// The part of the answer that stands for the word.
+    pub text: String,
+    /// How it compares with the meant word.
+    pub with: Comparison,
 }
 
-fn judge(word: &PlanWord, found: &Found, cuts: &[Listen], lang: Lang) -> WordReport {
+fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> WordReport {
     let whole = found.listen.as_ref();
-    let same = |l: &&Listen| l.with.same();
-    let near = |l: &&Listen| l.with.near();
+    let same = |l: &&WordHeard| l.with.same();
+    let near = |l: &&WordHeard| l.with.near();
     let (verdict, by) = match (whole, cuts.first()) {
         (Some(w), None) if w.with.same() => (Verdict::Ok, Some(w)),
         (Some(w), None) if w.with.near() => (Verdict::Slip, Some(w)),
@@ -153,27 +155,48 @@ fn score(words: &[WordReport]) -> u8 {
     }
 }
 
-/// Reads one cut. A cut can hold a piece of the word before or after it, so the
-/// run of heard words that is closest to the meant word counts.
-fn closest(meant: &str, heard: &str, lang: Lang) -> Option<Listen> {
+/// Reads the answer of a listen to one word.
+///
+/// A cut can hold a piece of the word before or after it. So the run of heard
+/// words that is closest to the meant word counts, and one extra akshara at
+/// either end is taken off when that makes the match better. `None`: silence.
+pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
+    // Taking an akshara off must pay for itself: it could be a real difference.
+    const TRIM: f32 = 0.06;
     let tokens = words(heard);
-    let mut best: Option<Listen> = None;
+    let mut best: Option<(f32, WordHeard)> = None;
+    let mut offer = |text: String, cost: f32| {
+        if text.is_empty() {
+            return;
+        }
+        let with = compare(meant, &text, lang);
+        let rank = with.distance + cost;
+        if best.as_ref().is_none_or(|(r, _)| rank < *r) {
+            best = Some((rank, WordHeard { text, with }));
+        }
+    };
+    let size = group(meant).len();
     for from in 0..tokens.len().min(6) {
         for to in from + 1..=tokens.len().min(from + 3) {
             let text = tokens[from..to].concat();
-            let with = compare(meant, &text, lang);
-            if best.as_ref().is_none_or(|b| with.distance < b.with.distance) {
-                best = Some(Listen { text, with });
+            let parts = group(&text);
+            let n = parts.len();
+            // Only a longer word can hold a piece of its neighbour.
+            if n > size && n <= size + 3 {
+                let joined = |r: std::ops::Range<usize>| parts[r].iter().map(|a| a.text.as_str()).collect::<String>();
+                offer(joined(0..n - 1), TRIM);
+                offer(joined(1..n), TRIM);
             }
+            offer(text, 0.0);
         }
     }
-    best
+    best.map(|(_, w)| w)
 }
 
 /// Where a meant word sits in the whole-line answer.
 #[derive(Clone, Debug, Default)]
 struct Found {
-    listen: Option<Listen>,
+    listen: Option<WordHeard>,
     span: Option<(f32, f32)>,
 }
 
@@ -261,7 +284,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
                 let part = if a == 1 { all.clone() } else { share(&all, before as u32, *size as u32) };
                 // A pair with nothing in common only marks the place in the line.
                 found[i + k] = Found {
-                    listen: Some(Listen { text: text.clone(), with: part }),
+                    listen: Some(WordHeard { text: text.clone(), with: part }),
                     span: span.map(|(s, e)| {
                         let at = |x: usize| s + (e - s) * x as f32 / total as f32;
                         (at(before), at(before + size))
