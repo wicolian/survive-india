@@ -148,7 +148,14 @@ for (const [name, path] of files("scenes/")) {
 // The words of respect. The engine checks the script, the empty lists and the hint lines (crates/engine/src/tone.rs). Here:
 // what a wrong list costs a player. A slip of a scene must never read as an insult, and each word must name its sources.
 for (const lang of Object.keys(LANGS)) need(existsSync(here(`tone/${lang}.json`)), `tone/${lang}.json`, "is missing");
-for (const [name, path] of files("tone/")) {
+/** The meanings of all tone files in the languages of the app. The key is the English text, so one changed letter there loses the line here. */
+const MEANT = read("tone/meanings.json")?.texts ?? {};
+const TONES = files("tone/").filter(([name]) => name !== "meanings");
+for (const [en, all] of Object.entries(MEANT)) for (const ui of Object.keys(LANGS)) {
+  const t = all[ui];
+  need(t?.trim() && inScript(t, ui), `tone/meanings.json ${en}`, `${ui} is missing, empty or in the wrong script`);
+}
+for (const [name, path] of TONES) {
   const d = read(path);
   if (!d) continue;
   need(d.lang === name && LANGS[name], path, "lang is not the name of the file");
@@ -168,6 +175,7 @@ for (const [name, path] of files("tone/")) {
       need(Object.keys(w).join() === keys.join(), at, `the fields are not ${keys.join(", ")}`);
       need(keys.slice(0, 3).every((k) => w[k]?.trim()), at, "a field is empty");
       need(inScript(w.native ?? "", name) && !/[.,!?\u0964]/.test(w.native), at, "not in the script of the language, or with a mark");
+      need(MEANT[w.en], at, `tone/meanings.json has no "${w.en}"`);
       need(!seen.has(w.native), at, "is there twice");
       seen.add(w.native);
       if (keys[3]) need([1, 2].includes(w.level), at, "level is 1 or 2");
@@ -240,5 +248,5 @@ for (const [name, path] of files("gentle/")) {
 }
 
 for (const b of bad) console.log("BAD  " + b);
-console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${files("tone/").length} tone files.`);
+console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${TONES.length} tone files.`);
 process.exit(bad.length ? 1 : 0);

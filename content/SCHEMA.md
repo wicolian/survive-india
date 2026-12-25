@@ -176,6 +176,9 @@ The strict ear decides the kind of a slip when a player speaks. `trains` in a hi
 - A file is left out when a list of polite or sorry words is empty, when a word is rude and polite, or when a rude word is in one of our own hint lines.
 - Mild words only. No slur about caste, religion, region, gender, body or disability.
 
+`content/tone/meanings.json`: `{ "note", "texts": { "<the en text, letter for letter>": { "hi-IN": "...", and the nine others } } }`. The meaning of
+each word for a player whose app is not in English. Change an `en` in a tone file and `content/validate.mjs` asks for its line here.
+
 ## Gentle file
 
 `content/gentle/<lang>.json`: Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and
