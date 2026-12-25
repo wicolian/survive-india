@@ -236,9 +236,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
   let level = opts.quality === "low" ? 2 : opts.quality === "high" ? 0 : weak ? 1 : 0;
   const RATIO = [2, 1.6, 1.35, 1.1, 0.85];
+  let most = touch ? 1.5e6 : 2.6e6; // pixels in one picture
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    const budget = (touch ? 1.5e6 : 2.6e6) / (level > 1 ? 1.6 : 1);
+    const budget = most / (level > 1 ? 1.6 : 1);
     renderer.setPixelRatio(Math.min(devicePixelRatio, RATIO[level]!, Math.max(0.75, Math.sqrt(budget / (w * h)))));
     renderer.setSize(w, h, false);
   };
@@ -441,6 +442,24 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   mark("light, facades");
   try { await warm(); } catch { /* the first frame compiles instead */ }
   mark("shaders");
+
+  /** Time two pictures before anybody sees one, and choose the sharpness that this graphics chip can hold. */
+  const probe = async () => {
+    const back = renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } }; gl?: WebGL2RenderingContext };
+    const pixel = new Uint8Array(4);
+    let ms = 1e9;
+    place(0, 0);
+    for (let i = 0; i < 3; i++) {
+      const a = performance.now();
+      paint();
+      if (back.device) await back.device.queue.onSubmittedWorkDone();
+      else if (back.gl) back.gl.readPixels(0, 0, 1, 1, back.gl.RGBA, back.gl.UNSIGNED_BYTE, pixel);
+      if (i) ms = Math.min(ms, performance.now() - a);
+    }
+    mark(`probe ${ms.toFixed(1)} ms`);
+    if (ms > 17) { most = Math.max(4e5, canvas.width * canvas.height * Math.max(0.2, 7 / (ms - 8))); resize(); } // about half of a slow frame does not depend on the size
+  };
+  if (opts.quality !== "high" && opts.quality !== "low" && !document.hidden) try { await probe(); } catch { /* `judge` finds out later */ }
 
   const run = () => {
     const should = alive && !paused && !document.hidden;
