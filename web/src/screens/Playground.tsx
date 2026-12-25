@@ -122,10 +122,10 @@ export function Playground() {
               <div className="word-card">
                 {word ? (
                   <div className="word-lines">
-                    <WordLines word={word} lang={lang} who={t("lab.who")} />
+                    <WordLines word={word} lang={lang} />
                   </div>
                 ) : (
-                  tab === "line" && <p className="word-lines">{t(answer.report.words.some((w) => w.verdict === "unsure") ? "lab.unsure" : "lab.clear")}</p>
+                  tab === "line" && <p className="word-lines">{t(answer.report.words.some((w) => w.verdict === "unsure") ? "lab.fine" : "lab.clear")}</p>
                 )}
                 {answer.clip && (word || tab === "line") && (
                   <button type="button" className="ab-button" data-tone={word?.verdict === "slip" ? "wrong" : "unsure"} disabled={busy} onClick={ear.playWord}>

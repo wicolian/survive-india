@@ -37,7 +37,7 @@ export function ReadBack({ report, open, onOpen }: { report: EarReport; open: nu
             <span key={i}>
               {extra(i)}
               <button type="button" data-verdict={w.verdict} aria-pressed={open === i} onClick={() => onOpen(i)}>
-                {(w.verdict === "slip" || w.verdict === "unsure") && w.heard ? (
+                {w.verdict === "slip" && w.heard ? (
                   <ruby>
                     {w.meant}
                     <rt>{w.heard}</rt>

@@ -63,7 +63,8 @@ const PLACES: Record<string, { air: string; landmark: string }> = {
 
 /** The street as a still picture, drawn by hand: an auto at the kerb, a sodium lamp, the last light.
  *  Shown first on every phone, and kept on phones that cannot run the 3D street. */
-export function Still({ city = "bengaluru" }: { city?: string | undefined }) {
+export function Still({ city = "bengaluru", scene }: { city?: string | undefined; scene?: string | undefined }) {
+  const stall = scene?.match(/-(fruit|flowers)$/)?.[1] as "fruit" | "flowers" | undefined;
   const place = PLACES[city] ?? PLACES.bengaluru!;
   return (
     <svg className="still" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -133,7 +134,7 @@ export function Still({ city = "bengaluru" }: { city?: string | undefined }) {
       </g>
 
       <g className="still-auto">
-        {city === "kolkata" ? <Taxi /> : <Auto />}
+        {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto />}
       </g>
     </svg>
   );
@@ -198,6 +199,57 @@ function Taxi() {
         <circle cx="88" cy="222" r="14" />
         <circle cx="352" cy="222" r="14" />
       </g>
+    </g>
+  );
+}
+
+/** A push cart under one bulb, with the seller behind it: bananas, or strings of jasmine. */
+function Cart({ kind }: { kind: "fruit" | "flowers" }) {
+  const strings = [40, 64, 88, 112, 240, 264, 288, 312];
+  return (
+    <g transform="translate(424 318)">
+      <ellipse cx="176" cy="254" rx="196" ry="15" fill="#0b070d" opacity="0.7" />
+      <path d="M22 0h7v150h-7zM323 0h7v150h-7z" fill="#5a3a22" />
+      {/* the seller */}
+      <path d="M157 58a19 19 0 1 1 38 0 19 19 0 0 1-38 0Z" fill="#6b4a38" />
+      <path d="M155 55c2-19 38-22 42-1l-5-3c-10 3-22 3-31 0Z" fill="#1a1114" />
+      <path d="M134 152c0-46 12-70 42-70s42 24 42 70Z" fill={kind === "fruit" ? "#2f6f8f" : "#9c3558"} />
+      <path d="M138 112c-14 10-26 20-30 30l12 8 28-18ZM214 112c14 10 26 20 30 30l-12 8-28-18Z" fill="#6b4a38" />
+      {/* the cloth roof */}
+      <path d="M8-34h336l14 38c-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-6 5-12 7-18 7Z" fill="url(#hood)" />
+      <path d="M52-34 42 4c12 10 24 10 36 0l8-38ZM120-34l-6 38c12 10 24 10 36 0l2-38ZM188-34l-2 38c12 10 24 10 36 0l-4-38ZM256-34l2 38c12 10 24 10 36 0l-8-38Z" fill="#1f7d4c" />
+      <circle cx="176" cy="22" r="60" fill="url(#glow)" opacity="0.8" />
+      <circle cx="176" cy="20" r="6" fill="#fff3cf" />
+      {kind === "fruit" ? (
+        <g fill="none" strokeLinecap="round">
+          {/* hands of bananas: two on hooks, and a pile */}
+          <g stroke="#f7c51e" strokeWidth="9">
+            <path d="M66 34c-22 8-28 26-24 44M68 34c-12 12-14 30-8 46M72 34c2 16 6 30 18 40M76 34c12 8 24 18 28 32M278 34c-22 8-28 26-24 44M280 34c-12 12-14 30-8 46M284 34c2 16 6 30 18 40M288 34c12 8 24 18 28 32" />
+            <path d="M40 134c10 14 32 16 46 4M60 124c12 14 34 14 46 2M84 134c10 14 32 16 46 4M226 134c10 14 32 16 46 4M246 124c12 14 34 14 46 2M270 134c10 14 32 16 46 4" />
+          </g>
+          <path d="M70 12v24M282 12v24" stroke="#3d2a14" strokeWidth="4" />
+          <path d="M44 128c10 12 28 13 42 4M230 128c10 12 28 13 42 4" stroke="#ffe27a" strokeWidth="3" />
+        </g>
+      ) : (
+        <g>
+          {/* strings of jasmine, and marigold in a basket */}
+          {strings.map((x, i) => (
+            <path key={x} d={`M${x} 6v${i % 2 ? 72 : 92}`} stroke="#fff6e2" strokeWidth="11" strokeDasharray="0 11" strokeLinecap="round" />
+          ))}
+          <path d="M52 144c0-20 16-30 40-30s40 10 40 30Z" fill="#f08a24" />
+          <path d="M222 144c0-20 16-30 40-30s40 10 40 30Z" fill="#fff6e2" />
+          <path d="M68 128h.1M84 120h.1M100 126h.1M116 132h.1" stroke="#ffc061" strokeWidth="9" strokeLinecap="round" />
+        </g>
+      )}
+      {/* the cart */}
+      <path d="M10 142h332l-8 40H18Z" fill="url(#tub)" />
+      <path d="M12 150h328" stroke="#f7c51e" strokeWidth="5" />
+      <path d="M342 156h44" stroke="#5a3a22" strokeWidth="8" strokeLinecap="round" />
+      <g fill="none" stroke="#0d090d" strokeWidth="8">
+        <circle cx="84" cy="214" r="36" />
+        <circle cx="268" cy="214" r="36" />
+      </g>
+      <path d="M84 178v72M48 214h72M59 189l50 50M109 189l-50 50M268 178v72M232 214h72M243 189l50 50M293 189l-50 50" stroke="#8f8478" strokeWidth="3" />
     </g>
   );
 }

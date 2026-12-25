@@ -74,6 +74,8 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
   const scenes = useMemo(() => [...all].sort(byRoute), [all]);
   const rail = useRef<HTMLDivElement>(null);
   const at = Math.max(0, scenes.findIndex((s) => s.id === now?.id));
+  // One stop for each city. The market scenes of a city are the next boards after its first one.
+  const stops = scenes.flatMap((s, i) => (scenes[i - 1]?.city === s.city ? [] : [{ s, i }]));
   const go = (i: number, behavior: ScrollBehavior = "smooth") => {
     const el = rail.current?.children[i] as HTMLElement | undefined;
     const box = rail.current;
@@ -155,7 +157,7 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
           tabIndex={i === at ? 0 : -1}
           onClick={() => pick(i)}
         >
-          <Board city={s.city} lang={s.lang} />
+          <Board city={s.city} lang={s.lang} line={scenes[i - 1]?.city === s.city ? s.title : undefined} />
           <span className="city-place">
             {s.place}
             <br />
@@ -165,10 +167,10 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
       ))}
     </div>
     {/* Every stop at once, for a finger or a mouse. The boards above carry the same choice for the keyboard. */}
-    {scenes.length > 3 && (
+    {stops.length > 3 && (
       <div className="route" aria-hidden="true">
-        {scenes.map((s, i) => (
-          <button key={s.id} type="button" tabIndex={-1} data-here={i === at || undefined} onClick={() => pick(i)}>
+        {stops.map(({ s, i }) => (
+          <button key={s.id} type="button" tabIndex={-1} data-here={s.city === scenes[at]?.city || undefined} onClick={() => pick(i)}>
             <b lang={htmlLang(s.lang)}>{(LETTERS as Partial<Record<Lang, string>>)[s.lang]}</b>
           </button>
         ))}

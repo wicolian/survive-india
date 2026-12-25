@@ -29,8 +29,8 @@ export const byRoute = (a: { city: string }, b: { city: string }) => stop(a.city
 export const cityName = (city: string) => NAMES[city]?.roman ?? city.charAt(0).toUpperCase() + city.slice(1);
 export const cityOwnName = (city: string) => NAMES[city]?.own;
 
-/** A name board, painted by hand: cream letters with a red shade on bus-stop green. */
-export function Board({ city, lang }: { city: string; lang: Lang }) {
+/** A name board, painted by hand: cream letters with a red shade on bus-stop green. `line` replaces the Roman name. */
+export function Board({ city, lang, line }: { city: string; lang: Lang; line?: string | undefined }) {
   const own = cityOwnName(city);
   return (
     <span className="board">
@@ -39,7 +39,7 @@ export function Board({ city, lang }: { city: string; lang: Lang }) {
           {own}
         </b>
       )}
-      <span>{cityName(city)}</span>
+      <span>{line ?? cityName(city)}</span>
     </span>
   );
 }

@@ -45,9 +45,11 @@ export function samplesOf(lang: Lang): Promise<Samples | null> {
   return now;
 }
 
-/** The sample as the microphone would give it. */
-export async function clipOf(lang: Lang, sample: Sample): Promise<Clip> {
-  const res = await fetch(`/samples/${lang}/${sample.audio}`);
+export const clipOf = (lang: Lang, sample: Sample) => clipFrom(`/samples/${lang}/${sample.audio}`);
+
+/** A sound file as the microphone would give it. */
+export async function clipFrom(url: string): Promise<Clip> {
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`sample ${res.status}`);
   const audio = await new OfflineAudioContext(1, 1, 48_000).decodeAudioData(await res.arrayBuffer());
   const samples = await toEarRate(audio.getChannelData(0), audio.sampleRate);

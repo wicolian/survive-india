@@ -4,7 +4,8 @@ import { SETTLE } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
 
-const MARK: Record<EarWord["verdict"], IconName> = { ok: "check", slip: "ear", unsure: "ear", missing: "ear" };
+/** A word in doubt gets no mark: the ear has nothing to say about it. */
+const MARK: Partial<Record<EarWord["verdict"], IconName>> = { ok: "check", slip: "ear", missing: "ear" };
 
 const says = (w: EarWord) => {
   const meant = w.meantRoman;
@@ -27,16 +28,20 @@ interface Props {
   ready?: boolean;
 }
 
-/** The ear strip: the line you said, as painted tiles. Each one settles to green, amber or red.
- *  A red word turns over and shows what the street heard. */
+/** The ear strip: the line you said, as painted tiles. A clear word is painted green. A red word turns over and shows
+ *  what it sounded like. A word in doubt stays unpainted: no colour, no mark, no question. */
 export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
   let n = 0;
   const tiles = report.words.reduce((sum, w) => sum + Math.max(1, w.aksharas.length), 0);
   const flipAt = SETTLE.base + tiles * SETTLE.tile;
   return (
-    <ol className="strip" style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
+    <ol
+      className="strip"
+      data-many={report.words.filter((w) => w.verdict === "slip" || w.verdict === "missing").length > 1 || undefined}
+      style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
       {report.words.map((w, i) => {
         const turned = w.verdict === "slip";
+        const mark = MARK[w.verdict];
         const from = n;
         n += Math.max(1, w.aksharas.length);
         const face = (
@@ -65,9 +70,8 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
               )}
             </span>
             <span className="word-mark" aria-hidden="true">
-              <Icon name={MARK[w.verdict]} size={14} />
+              {mark && <Icon name={mark} size={14} />}
               {turned && w.slip?.heardMeaning}
-              {w.verdict === "unsure" && t("strip.maybe")}
               {w.verdict === "missing" && t("strip.gone")}
             </span>
             <span className="sr">{says(w)}</span>
@@ -76,7 +80,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
         return (
           <li key={i} className="word" data-verdict={w.verdict} data-fixed={fixed.includes(i) || undefined}>
             {onOpen ? (
-              <button type="button" className="word-button" disabled={!ready} aria-pressed={open === i} onClick={() => onOpen(i)}>
+              <button type="button" className="word-button" disabled={!ready || w.verdict === "unsure"} aria-pressed={open === i} onClick={() => onOpen(i)}>
                 {face}
               </button>
             ) : (

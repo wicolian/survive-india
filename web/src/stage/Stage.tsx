@@ -69,13 +69,13 @@ export function Stage() {
     return () => watch.disconnect();
   }, [state.screen, state.mode, state.saying]);
 
-  const city = state.scene?.city;
-  const shown = live && street.has(city);
+  const { scene } = state;
+  const shown = live && street.has(scene?.city);
   useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
 
   return (
     <div ref={picture} className="stage" data-live={shown} aria-hidden="true">
-      <Still city={city} />
+      <Still city={scene?.city} scene={scene?.id} />
       <canvas ref={canvas} />
     </div>
   );

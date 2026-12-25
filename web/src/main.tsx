@@ -1,15 +1,18 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { WatchContext } from "./watch/context";
 import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
 import "./styles/base.css";
 import "./styles/play.css";
 import "./styles/page.css";
 
-const ui = firstUi();
+/** `?watch=1`: a ride that plays by itself, in English. */
+const watching = new URLSearchParams(location.search).get("watch") === "1";
+const ui = watching ? "en-IN" : firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
-const game = openGame(net, ui);
+const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui), watch: null };
 void game.loadScenes().then(() => {
   // Canned street only: `?ride` opens the ride at once, to look at one state.
   if (import.meta.env.VITE_TRANSPORT === "mock" && new URLSearchParams(location.search).has("ride")) game.board();
@@ -18,7 +21,9 @@ void game.loadScenes().then(() => {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <GameContext value={game}>
-      <App />
+      <WatchContext value={watch}>
+        <App />
+      </WatchContext>
     </GameContext>
   </StrictMode>,
 );

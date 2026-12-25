@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import type { Receipt, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
 import { Board } from "../parts/Board";
 import { Icon } from "../parts/Icon";
+import { WatchContext } from "../watch/context";
+import { WatchDock } from "../watch/WatchParts";
 import { paintCard, shareCard } from "./share";
 
 /** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
@@ -27,6 +29,7 @@ export function End() {
 
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { game } = useGame();
+  const watching = use(WatchContext) !== null;
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
   const kept = receipt.outsider - receipt.paid;
@@ -71,25 +74,29 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           )}
         </div>
       </div>
-      <div className="dock stack">
-        <button
-          type="button"
-          className="btn main wide"
-          disabled={!card}
-          onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
-        >
-          <Icon name="share" size={20} />
-          {t(saved ? "won.saved" : "won.share")}
-        </button>
-        <div className="pair">
-          <button type="button" className="link" onClick={game.board}>
-            {t("won.again")}
+      {watching ? (
+        <WatchDock />
+      ) : (
+        <div className="dock stack">
+          <button
+            type="button"
+            className="btn main wide"
+            disabled={!card}
+            onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
+          >
+            <Icon name="share" size={20} />
+            {t(saved ? "won.saved" : "won.share")}
           </button>
-          <button type="button" className="link" onClick={() => openPage("sounds")}>
-            {t("won.sounds")}
-          </button>
+          <div className="pair">
+            <button type="button" className="link" onClick={game.board}>
+              {t("won.again")}
+            </button>
+            <button type="button" className="link" onClick={() => openPage("sounds")}>
+              {t("won.sounds")}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

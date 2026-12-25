@@ -185,6 +185,16 @@ const SCENES: SceneInfo[] = [
     npc: { id: "jassi", name: "Jassi", role: "auto driver" },
   },
   {
+    id: "bengaluru-flowers", city: "bengaluru", lang: "kn-IN", title: "The jasmine garland",
+    place: "A flower stall in the city market", goal: "Buy a jasmine garland for a friend's wedding, for a fair price.",
+    npc: { id: "darshan", name: "Darshan", role: "flower seller" },
+  },
+  {
+    id: "bengaluru-fruit", city: "bengaluru", lang: "kn-IN", title: "The banana cart",
+    place: "A fruit cart in Gandhi Bazaar", goal: "Buy one kilo of bananas for a fair price.",
+    npc: { id: "savitha", name: "Savitha", role: "fruit seller" },
+  },
+  {
     id: "bhubaneswar-auto", city: "bhubaneswar", lang: "od-IN", title: "The auto to Nandankanan",
     place: "Outside Bhubaneswar station", goal: "Get to the Nandankanan zoo for a fair fare.",
     npc: { id: "bapi", name: "Bapi", role: "auto driver" },
@@ -273,7 +283,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     async scenes() {
       await wait(ms / 2);
       if (query.get("scenes")) fail(query.get("scenes") as Outcome);
-      return SCENES.slice(0, Number(query.get("cities") ?? 10));
+      return SCENES.slice(0, Number(query.get("cities") ?? 12));
     },
     async start() {
       await wait();

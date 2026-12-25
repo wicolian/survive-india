@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { use, useEffect, useRef, type ReactNode } from "react";
 import { useGame } from "./game/live";
 import type { Screen } from "./game/store";
 import { usePage } from "./pages";
@@ -11,6 +11,8 @@ import { Sounds } from "./screens/Sounds";
 import { Start } from "./screens/Start";
 import { Street } from "./screens/Street";
 import { Stage } from "./stage/Stage";
+import { WatchContext } from "./watch/context";
+import { WatchStart, WatchTag } from "./watch/WatchParts";
 
 const SCREENS: Record<Screen, () => ReactNode> = { start: Start, mic: Hello, lend: Lend, street: Street, receipt: End };
 
@@ -46,12 +48,14 @@ export function App() {
     else main.current?.focus({ preventScroll: true });
   }, [screen, page]);
 
-  const Now = SCREENS[screen];
+  const watching = use(WatchContext) !== null;
+  const Now = watching && screen === "start" ? WatchStart : SCREENS[screen];
   return (
     <>
       <div hidden={page !== "play"} className="game">
         <Stage />
-        <main ref={main} tabIndex={-1} className="play" data-screen={screen}>
+        <main ref={main} tabIndex={-1} className="play" data-screen={screen} data-watch={watching || undefined}>
+          <WatchTag />
           <Now key={screen} />
         </main>
       </div>

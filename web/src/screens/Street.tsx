@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { useGame } from "../game/live";
 import { firstRed } from "../game/store";
 import { htmlLang, t } from "../i18n";
@@ -7,6 +7,7 @@ import { Icon } from "../parts/Icon";
 import { Meter } from "../parts/Meter";
 import { TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
+import { WatchContext } from "../watch/context";
 import { WordCard } from "./WordCard";
 
 /** For this many turns the meaning is there without a tap. */
@@ -15,12 +16,13 @@ const HELPED_TURNS = 2;
 export function Street() {
   const { game, state } = useGame();
   const { scene, turn, mode, mic, saying, ear, trouble } = state;
+  const watching = use(WatchContext) !== null;
   const [opened, setOpened] = useState<string | null>(null);
   if (!scene) return null;
 
   const lang = htmlLang(scene.lang);
   const who = scene.npc.name;
-  const helped = (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
+  const helped = watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
   const line = turn?.say[state.hint];
   const reviewing = mode === "review" && ear !== null;
   const allGreen = reviewing && firstRed(ear.report.words) < 0;

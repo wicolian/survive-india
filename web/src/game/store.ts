@@ -323,8 +323,7 @@ export function createGame(d: Deps, ui: Lang) {
       set({ mode: "review" });
     } else {
       d.onStreet(turn.mood ?? "idle");
-      // A word that is "not sure" stays amber for a moment. It never stops the player.
-      await d.wait(report?.words.some((w) => w.verdict === "unsure") ? 1400 : 500);
+      await d.wait(500);
       if (id === flow) yourTurn();
     }
   }

@@ -30,7 +30,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
   return (
     <div className="word-card" role="status">
       <div className="word-lines">
-        <WordLines word={word} lang={ear.report.lang} who={who} fixed={fixed} tries={ear.tries} />
+        <WordLines word={word} lang={ear.report.lang} fixed={fixed} tries={ear.tries} />
       </div>
       <div className="ab">
         {buttons.map(({ what, label, tone }) => (

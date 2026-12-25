@@ -8,7 +8,7 @@ import { httpTransport } from "../net/http";
 import type { Transport } from "../net/transport";
 import { pushLevel } from "../stage/level";
 import { street } from "../stage/street";
-import { createGame, type Game, type State } from "./store";
+import { createGame, type Deps, type Game, type State } from "./store";
 
 /** `VITE_TRANSPORT=mock` builds the canned street. Without it the mock is not in the bundle at all. */
 export async function openTransport(): Promise<Transport> {
@@ -43,7 +43,8 @@ export function firstUi(): Lang {
   return kept && uiLangs.includes(kept) ? kept : guessUi();
 }
 
-export function openGame(net: Transport, ui: Lang): Game {
+/** `other` puts something else in the place of a part: a recorded voice for the microphone, for example. */
+export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): Game {
   const game = createGame(
     {
       net,
@@ -59,6 +60,7 @@ export function openGame(net: Transport, ui: Lang): Game {
       },
       loadUi,
       ...storage,
+      ...other,
     },
     ui,
   );
