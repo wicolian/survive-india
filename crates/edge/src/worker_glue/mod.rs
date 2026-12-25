@@ -4,11 +4,11 @@ mod net;
 mod objects;
 
 use crate::contract::{Fail, Failure};
-use crate::desk::{clip, lang, worst_case, Desk};
-use crate::play::{scene_info, Street, LONGEST_TEXT};
+use crate::desk::{lang, LONGEST_PASSAGE, MOST_WORDS};
+use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use engine::{Library, EN};
-use net::{Net, Purse};
+use net::Net;
 use sarvam::Sarvam;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -17,17 +17,33 @@ use std::rc::Rc;
 use worker::*;
 
 const LARGEST_CLIP: usize = 400 * 1024;
+/// A passage for /v1/ear.
+const LARGEST_PASSAGE: usize = 1024 * 1024;
 const LARGEST_SAMPLE: usize = 500 * 1024;
 
 /// What every request needs. Made once for each isolate.
+///
+/// On the free plan the Worker has 10 ms of CPU for a request, and a Durable Object has far more. So the Worker only
+/// reads the form and picks the object, and the content is read before the first request comes.
 pub(crate) struct Shop {
-    pub sarvam: Sarvam<Net>,
-    pub library: Library,
+    key: String,
+    base: String,
+    pub library: Rc<Library>,
     pub signer: Signer,
 }
 
 thread_local! {
     static SHOP: OnceCell<Rc<Shop>> = const { OnceCell::new() };
+    static LIBRARY: Rc<Library> = Rc::new(Library::built_in());
+}
+
+#[event(start)]
+fn read_the_content() {
+    LIBRARY.with(|l| {
+        for p in &l.problems {
+            console_error!("content: {p}");
+        }
+    });
 }
 
 pub(crate) fn shop(env: &Env) -> std::result::Result<Rc<Shop>, Failure> {
@@ -35,10 +51,7 @@ pub(crate) fn shop(env: &Env) -> std::result::Result<Rc<Shop>, Failure> {
         if let Some(shop) = cell.get() {
             return Ok(shop.clone());
         }
-        let library = Library::built_in();
-        for p in &library.problems {
-            console_error!("content: {p}");
-        }
+        let library = LIBRARY.with(Rc::clone);
         // The mock is for a developer's own machine. The key goes to Sarvam and to nobody else.
         let mock = env.var("SARVAM_BASE").ok().map(|v| v.to_string()).filter(|u| u.starts_with("http://127.0.0.1:"));
         let (key, base) = match mock {
@@ -48,13 +61,20 @@ pub(crate) fn shop(env: &Env) -> std::result::Result<Rc<Shop>, Failure> {
                 (key.to_string(), sarvam::SARVAM.to_string())
             }
         };
-        let shop = Rc::new(Shop { signer: Signer::new(&key), sarvam: Sarvam::new(Net, key).at(base), library });
+        let shop = Rc::new(Shop { signer: Signer::new(&key), key, base, library });
         Ok(cell.get_or_init(|| shop).clone())
     })
 }
 
+impl Shop {
+    /// A new client for each request, because the count of its calls is for one request.
+    pub fn sarvam(&self, env: &Env) -> Sarvam<Net> {
+        Sarvam::new(Net::with_relays(env), self.key.clone()).at(self.base.clone())
+    }
+}
+
 #[event(fetch)]
-async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
+async fn fetch(req: Request, env: Env, _: Context) -> Result<Response> {
     let path = req.path();
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
         return env.assets("ASSETS")?.fetch_request(req).await;
@@ -63,10 +83,10 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         return open_to_all(Response::empty()?.with_status(204));
     }
     let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| lang(u).is_some()).unwrap_or_else(|| EN.into());
-    let (ui, answer) = route(req, &path, env.clone(), ctx, ui).await;
+    let (ui, answer) = route(req, &path, &env, ui).await;
     open_to_all(match answer {
         Ok(r) => r,
-        Err(f) => refuse(&f, &env, &ui)?,
+        Err(f) => refuse(&f, &ui)?,
     })
 }
 
@@ -75,22 +95,21 @@ struct Ui {
     ui: Option<String>,
 }
 
-pub(crate) fn refuse(f: &Failure, env: &Env, ui: &str) -> Result<Response> {
+pub(crate) fn refuse(f: &Failure, ui: &str) -> Result<Response> {
     if f.kind == Fail::Server {
         console_error!("server error: {}", f.detail.as_deref().unwrap_or("no detail"));
     }
-    let body = match shop(env) {
-        Ok(shop) => f.body(&shop.library, ui),
-        Err(_) => f.body(&Library::default(), ui),
-    };
+    let body = LIBRARY.with(|l| f.body(l, ui));
     Ok(Response::from_json(&body)?.with_status(f.kind.status()))
 }
 
 /// Any site may call the API: there are no cookies and no accounts to protect.
 fn open_to_all(r: Response) -> Result<Response> {
-    let (builder, body) = r.into_parts();
-    let mut r = builder.body(body);
-    let h = r.headers_mut();
+    // The headers of an answer that came from a Durable Object are locked, so this is a new set.
+    let h = Headers::new();
+    for (name, value) in r.headers() {
+        h.set(&name, &value)?;
+    }
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
     h.set("access-control-allow-headers", "content-type")?;
@@ -98,7 +117,7 @@ fn open_to_all(r: Response) -> Result<Response> {
     if h.get("cache-control")?.is_none() {
         h.set("cache-control", "no-store")?;
     }
-    Ok(r)
+    Ok(r.with_headers(h))
 }
 
 type Answer = std::result::Result<Response, Failure>;
@@ -108,25 +127,22 @@ pub(crate) fn broken(e: Error) -> Failure {
 }
 
 /// Gives back the language of the player too, because the form can hold a better one than the link.
-async fn route(req: Request, path: &str, env: Env, ctx: Context, ui: String) -> (String, Answer) {
-    let address = address(&req, &env);
+async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answer) {
+    let address = address(&req, env);
     match (req.method(), path) {
         (Method::Get, "/api/scenes") => {
-            let answer = shop(&env).and_then(|s| {
-                let all: Vec<_> = s.library.scenes.iter().map(|s| scene_info(s, &ui)).collect();
-                Response::from_json(&all).map_err(broken)
-            });
-            (ui, answer)
+            let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui)).collect());
+            (ui, Response::from_json(&all).map_err(broken))
         }
         (Method::Get, p) if p.starts_with(PATH) => {
-            let answer = objects::sound(&env, &p[PATH.len()..], &address).await;
+            let answer = objects::sound(env, &p[PATH.len()..], &address).await;
             (ui, answer)
         }
-        (Method::Post, "/api/start") => start(req, &env, &address, ui).await,
-        (Method::Post, "/v1/ear") => ear(req, env, ctx, address, ui).await,
-        (Method::Post, "/api/turn") => (ui, turn(req, &env, &address, "turn").await),
-        (Method::Post, "/api/drill") => (ui, turn(req, &env, &address, "drill").await),
-        (Method::Post, "/api/voice") => (ui, turn(req, &env, &address, "voice").await),
+        (Method::Post, "/api/start") => start(req, env, &address, ui).await,
+        (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
+        (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
+        (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
+        (Method::Post, "/api/voice") => (ui, turn(req, env, &address, "voice").await),
         _ => (ui, Err(Failure::with(Fail::Input, "no such path"))),
     }
 }
@@ -159,8 +175,8 @@ async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (Strin
     };
     let ui = ask.ui.filter(|u| lang(u).is_some()).unwrap_or(ui);
     let answer = async {
-        let shop = shop(env)?;
-        let scene = shop.library.in_city(&ask.city, ask.scene.as_deref()).ok_or_else(|| Failure::with(Fail::Input, "no such city or scene"))?;
+        let library = LIBRARY.with(Rc::clone);
+        let scene = library.in_city(&ask.city, ask.scene.as_deref()).ok_or_else(|| Failure::with(Fail::Input, "no such city or scene"))?;
         let mut id = [0u8; 16];
         getrandom::fill(&mut id).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
         objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui), ("address", address)], vec![]).await
@@ -202,30 +218,22 @@ impl Fields {
 }
 
 /// POST /v1/ear: the strict ear for everybody.
-async fn ear(mut req: Request, env: Env, ctx: Context, address: String, ui: String) -> (String, Answer) {
-    let fields = match Fields::read(&mut req, LARGEST_CLIP).await {
+async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+    let fields = match Fields::read(&mut req, LARGEST_PASSAGE).await {
         Ok(f) => f,
         Err(e) => return (ui, Err(e)),
     };
     let ui = fields.text("ui").filter(|u| lang(u).is_some()).unwrap_or(ui);
     let answer = async {
-        let shop = shop(&env)?;
         let text = fields.need("text")?;
-        if text.chars().count() > LONGEST_TEXT {
-            return Err(Failure::with(Fail::Input, format!("the text must be {LONGEST_TEXT} characters or less")));
-        }
-        let lang = lang(&fields.need("lang")?).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
-        let clip = clip(&fields.file("audio", LARGEST_CLIP).await?)?;
         let words = text.split_whitespace().count();
-        let purse = Purse::open(&env, &address, worst_case(clip.seconds(), words)).await?;
-        let street = Street { desk: Desk::new(&shop.sarvam, &shop.library), signer: &shop.signer };
-        let heard = street.desk.hear(&clip, &text, lang).await;
-        let out = match heard {
-            Ok(ear) => Ok(street.ear_out(&ear.report, &ui, ear.ms, None).await),
-            Err(e) => Err(e),
-        };
-        ctx.wait_until(purse.close(street.desk.spent().micros));
-        Response::from_json(&out?).map_err(broken)
+        if text.chars().count() > LONGEST_PASSAGE || words > MOST_WORDS {
+            return Err(Failure::with(Fail::Input, format!("the text must be {MOST_WORDS} words and {LONGEST_PASSAGE} characters or less")));
+        }
+        let code = fields.need("lang")?;
+        lang(&code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
+        let audio = fields.file("audio", LARGEST_PASSAGE).await?;
+        objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", address)], audio).await
     };
     let answer = answer.await;
     (ui, answer)

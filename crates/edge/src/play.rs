@@ -12,7 +12,6 @@ use strict_ear::{roman, Lang, Report, Verdict};
 
 /// A session ends 15 minutes after it starts.
 pub const LIFE_MS: u64 = 15 * 60 * 1000;
-pub const LONGEST_TEXT: usize = 120;
 /// The meanings of this many slips are looked up for one line.
 const MEANINGS: usize = 2;
 

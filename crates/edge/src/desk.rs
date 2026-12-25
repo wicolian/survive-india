@@ -11,7 +11,12 @@ use std::cell::Cell;
 use strict_ear::{next, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
 
 pub const RATE: u32 = 16_000;
+/// One line in the game.
 pub const LONGEST_CLIP: f32 = 12.0;
+/// The most that speech-to-text takes in one call. This and the next two are for /v1/ear.
+pub const LONGEST_LISTEN: f32 = 30.0;
+pub const LONGEST_PASSAGE: usize = 600;
+pub const MOST_WORDS: usize = 60;
 pub const SHORTEST_CLIP: f32 = 0.2;
 /// Below this the clip is a room with nobody in it.
 const SILENCE: f32 = 0.004;
@@ -20,6 +25,9 @@ const SILENCE: f32 = 0.004;
 const WHOLE: Limit = Limit::new(6_000, 3);
 /// One word. When it is late, the word is "not sure".
 const WORD: Limit = Limit::new(1_600, 2);
+/// A word of a passage. Many listens at once can meet the limit for each minute, so there is time to try again.
+const WORD_OF_MANY: Limit = Limit::new(8_000, 4);
+const MANY: usize = 14;
 const READING: Limit = Limit::new(1_500, 1);
 const WORDING: Limit = Limit::new(1_500, 1);
 const MEANING: Limit = Limit::new(1_200, 1);
@@ -45,13 +53,13 @@ pub struct Worded {
 }
 
 /// Reads and checks the clip before any money is spent on it.
-pub fn clip(bytes: &[u8]) -> Result<Wav, Failure> {
+pub fn clip(bytes: &[u8], longest: f32) -> Result<Wav, Failure> {
     let wav = Wav::read(bytes)
         .and_then(|w| w.expect_rate(RATE))
         .map_err(|e| Failure::with(Fail::Audio, e.to_string()))?;
     let seconds = wav.seconds();
-    if !(SHORTEST_CLIP..=LONGEST_CLIP).contains(&seconds) {
-        return Err(Failure::with(Fail::Audio, format!("the clip is {seconds:.1} s, it must be {SHORTEST_CLIP} to {LONGEST_CLIP} s")));
+    if !(SHORTEST_CLIP..=longest).contains(&seconds) {
+        return Err(Failure::with(Fail::Audio, format!("the clip is {seconds:.1} s, it must be {SHORTEST_CLIP} to {longest} s")));
     }
     if wav.peak_level() < SILENCE {
         return Err(Failure::with(Fail::Audio, "the clip is silent"));
@@ -136,7 +144,8 @@ impl<'a, T: Transport> Desk<'a, T> {
             if probes.is_empty() {
                 break;
             }
-            for (probe, answer) in self.round(clip, plan.lang, probes, WORD).await {
+            let limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
+            for (probe, answer) in self.round(clip, plan.lang, probes, limit).await {
                 match answer {
                     Ok(h) => heard.push(result(probe.id, h)),
                     Err(_) => {

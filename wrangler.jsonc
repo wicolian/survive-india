@@ -5,7 +5,8 @@
   "compatibility_date": "2026-12-20",
   "build": {
     "command": "cd crates/edge && worker-build --release",
-    "watch_dir": ["crates/edge/src", "crates/engine/src", "crates/ear/src", "crates/sarvam/src", "content"]
+    // Only this folder: other people edit the rest at the same time. Save a file here to build again.
+    "watch_dir": "crates/edge/src"
   },
   "observability": { "enabled": true },
   "assets": {
@@ -18,10 +19,12 @@
     "bindings": [
       { "name": "PLAY", "class_name": "Play" },
       { "name": "SOUNDS", "class_name": "Sounds" },
-      { "name": "GUARD", "class_name": "Guard" }
+      { "name": "GUARD", "class_name": "Guard" },
+      { "name": "EARS", "class_name": "Ears" },
+      { "name": "RELAY", "class_name": "Relay" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Play", "Sounds", "Guard"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Play", "Sounds", "Guard", "Ears", "Relay"] }],
   // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
   "vars": { "DAILY_RUPEES": "150", "DAILY_RUPEES_PER_ADDRESS": "20" },
 
@@ -33,7 +36,9 @@
         "bindings": [
           { "name": "PLAY", "class_name": "Play" },
           { "name": "SOUNDS", "class_name": "Sounds" },
-          { "name": "GUARD", "class_name": "Guard" }
+          { "name": "GUARD", "class_name": "Guard" },
+          { "name": "EARS", "class_name": "Ears" },
+          { "name": "RELAY", "class_name": "Relay" }
         ]
       },
       "vars": { "DAILY_RUPEES": "40", "DAILY_RUPEES_PER_ADDRESS": "20" }

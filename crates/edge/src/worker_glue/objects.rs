@@ -1,13 +1,14 @@
-//! The three Durable Objects: a play, the spend guard, and the store of spoken lines.
+//! The Durable Objects: a play, the spend guard, the store of spoken lines, the public ear, and the
+//! relays.
 
-use super::net::Purse;
+use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop};
 use crate::budget::{Book, Limits};
 use crate::contract::{Fail, Failure, TurnOut};
-use crate::desk::{clip, worst_case, Desk};
+use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
-use sarvam::{Codec, Cost, Limit, Speak};
+use sarvam::{Codec, Cost, Limit, Speak, Transport};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::cell::{Cell, RefCell};
@@ -74,12 +75,12 @@ impl DurableObject for Play {
 
     async fn fetch(&self, req: Request) -> Result<Response> {
         if self.busy.replace(true) {
-            return refuse(&Fail::Busy.into(), &self.env, engine::EN);
+            return refuse(&Fail::Busy.into(), engine::EN);
         }
         let mut ui = engine::EN.to_string();
         let answer = self.serve(req, &mut ui).await;
         self.busy.set(false);
-        answer.or_else(|f| refuse(&f, &self.env, &ui))
+        answer.or_else(|f| refuse(&f, &ui))
     }
 
     /// The play is over: nothing of it stays.
@@ -95,7 +96,8 @@ impl Play {
     async fn serve(&self, mut req: Request, ui: &mut String) -> Answer {
         let f: Fields = req.query().map_err(broken)?;
         let shop = shop(&self.env)?;
-        let street = Street { desk: Desk::new(&shop.sarvam, &shop.library), signer: &shop.signer };
+        let sarvam = shop.sarvam(&self.env);
+        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let storage = self.state.storage();
         let now = now_ms();
         let path = req.path();
@@ -129,7 +131,7 @@ impl Play {
             return mp3(sound?, "no-store");
         }
 
-        let clip = clip(&body)?;
+        let clip = clip(&body, LONGEST_CLIP)?;
         let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
         let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words)).await?;
         let answer = if path == "/drill" {
@@ -190,7 +192,7 @@ impl DurableObject for Sounds {
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
-        self.serve(req).await.or_else(|f| refuse(&f, &self.env, engine::EN))
+        self.serve(req).await.or_else(|f| refuse(&f, engine::EN))
     }
 }
 
@@ -229,7 +231,7 @@ impl Sounds {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
-        let made = shop.sarvam.speak(speak, Limit::new(8_000, 3)).await;
+        let made = shop.sarvam(&self.env).speak(speak, Limit::new(8_000, 3)).await;
         let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
         self.state.wait_until(purse.close(spent));
         let bytes = made?.value;
@@ -296,5 +298,80 @@ impl DurableObject for Guard {
         };
         self.state.storage().put("book", &book).await?;
         Response::from_json(&answer)
+    }
+}
+
+/// The work of POST /v1/ear. It keeps nothing. There are 16, so that callers do not wait for each other.
+#[durable_object]
+pub struct Ears {
+    state: State,
+    env: Env,
+}
+
+pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>) -> Answer {
+    let mut pick = [0u8; 1];
+    getrandom::fill(&mut pick).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
+    let stub = env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("ear-{}", pick[0] % 16))).map_err(broken)?;
+    ask(stub, format!("https://ears/?{}", query(fields)), audio).await
+}
+
+#[derive(Deserialize)]
+struct EarAsk {
+    text: String,
+    lang: String,
+    ui: String,
+    address: String,
+}
+
+impl DurableObject for Ears {
+    fn new(state: State, env: Env) -> Self {
+        Ears { state, env }
+    }
+
+    async fn fetch(&self, req: Request) -> Result<Response> {
+        let ask: EarAsk = req.query()?;
+        self.serve(req, &ask).await.or_else(|f| refuse(&f, &ask.ui))
+    }
+}
+
+impl Ears {
+    async fn serve(&self, mut req: Request, ask: &EarAsk) -> Answer {
+        let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
+        let lang = lang(&ask.lang).ok_or(Fail::Input)?;
+        let shop = shop(&self.env)?;
+        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), ask.text.split_whitespace().count())).await?;
+        let sarvam = shop.sarvam(&self.env);
+        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let out = match street.desk.hear(&clip, &ask.text, lang).await {
+            Ok(ear) => Ok(street.ear_out(&ear.report, &ask.ui, ear.ms, None).await),
+            Err(e) => Err(e),
+        };
+        self.state.wait_until(purse.close(street.desk.spent().micros));
+        Response::from_json(&out?).map_err(broken)
+    }
+}
+
+/// Makes one call for a request that has used up its own. See [`Net`].
+#[durable_object]
+pub struct Relay {}
+
+impl DurableObject for Relay {
+    fn new(_: State, _: Env) -> Self {
+        Relay {}
+    }
+
+    async fn fetch(&self, mut req: Request) -> Result<Response> {
+        let header = |name: &str| req.headers().get(name).map(Option::unwrap_or_default);
+        let url = header(RELAY_TO)?;
+        let headers = vec![("api-subscription-key", header("api-subscription-key")?), ("content-type", header("content-type")?)];
+        let body = req.bytes().await?;
+        let answer = Net::straight().send(sarvam::Request { url, headers, body }).await.map_err(|e| Error::RustError(e.0))?;
+        let (status, retry_after) = (answer.status, answer.retry_after);
+        let body = answer.read().await.map_err(|e| Error::RustError(e.0))?;
+        let r = Response::from_bytes(body)?.with_status(status);
+        if let Some(s) = retry_after {
+            r.headers().set("retry-after", &s.to_string())?;
+        }
+        Ok(r)
     }
 }

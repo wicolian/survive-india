@@ -5,6 +5,7 @@
 // v0  25 Dec  first sketch by the lead.
 // v1  25 Dec  published by edge. Added: EarWord.audio, Money note (asked is 0 before a price is named), TurnOut.mood,
 //             TurnOut.turnsLeft, Line.slow, `word` on /api/voice, `ui` on /api/scenes, the status codes of ApiError.
+// v2  25 Dec  POST /v1/ear takes a passage: up to 60 words, 600 characters, 30 s, 1 MB. ApiError.detail.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -46,7 +47,10 @@ export interface EarWord {
   audio?: string;
 }
 
-/** POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport */
+/**
+ * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport
+ * One line or a passage: up to 60 words, 600 characters, 30 s and 1 MB. Any site may call it (CORS is open).
+ */
 export interface EarReport {
   lang: Lang;
   meant: string;
@@ -149,4 +153,6 @@ export interface ApiError {
   /** In the player's language, safe to show. */
   message: string;
   retryAfter?: number;
+  /** For a developer, in English: what was wrong with the request. Do not show it to a player. */
+  detail?: string;
 }

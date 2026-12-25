@@ -3,13 +3,35 @@ use crate::contract::{Fail, Failure};
 use futures_util::StreamExt;
 use sarvam::{NetError, Request as Out, Response as In, Transport};
 use serde_json::json;
+use std::cell::Cell;
 use std::future::Future;
 use std::time::Duration;
 use worker::js_sys::Uint8Array;
 use worker::*;
 
 /// The Worker's own way to the internet.
-pub struct Net;
+///
+/// Cloudflare lets one request open 6 connections at the same time and, on the free plan, make 50 calls outside. The ear
+/// asks once for each word. So the first calls go straight out, and the others go through relays: Durable Objects that
+/// make one call each and have limits of their own.
+pub struct Net {
+    relays: Option<ObjectNamespace>,
+    sent: Cell<u32>,
+}
+
+const STRAIGHT: u32 = 5;
+const RELAYS: u32 = 12;
+
+impl Net {
+    pub fn with_relays(env: &Env) -> Net {
+        Net { relays: env.durable_object("RELAY").ok(), sent: Cell::new(0) }
+    }
+
+    /// For a relay itself.
+    pub fn straight() -> Net {
+        Net { relays: None, sent: Cell::new(0) }
+    }
+}
 
 /// Stops the request when nobody waits for it any more.
 struct Stop(Option<AbortController>);
@@ -30,17 +52,21 @@ impl Transport for Net {
             headers.set(name, value).map_err(fail)?;
         }
         let mut init = RequestInit::new();
-        init.with_method(Method::Post).with_headers(headers).with_body(Some(Uint8Array::from(out.body.as_slice()).into()));
+        init.with_method(Method::Post).with_headers(headers.clone()).with_body(Some(Uint8Array::from(out.body.as_slice()).into()));
+        let n = self.sent.replace(self.sent.get() + 1);
+        if let Some(relays) = self.relays.as_ref().filter(|_| n >= STRAIGHT) {
+            headers.set(RELAY_TO, &out.url).map_err(fail)?;
+            let relay = relays.get_by_name(&format!("relay-{}", n % RELAYS)).map_err(fail)?;
+            let request = Request::new_with_init("https://relay/", init.with_headers(headers)).map_err(fail)?;
+            return incoming(relay.fetch_with_request(request).await.map_err(fail)?);
+        }
         let request = Request::new_with_init(&out.url, &init).map_err(fail)?;
         let controller = AbortController::default();
         let signal = controller.signal();
         let mut stop = Stop(Some(controller));
-        let mut answer = Fetch::Request(request).send_with_signal(&signal).await.map_err(fail)?;
+        let answer = Fetch::Request(request).send_with_signal(&signal).await.map_err(fail)?;
         stop.0 = None;
-        let retry_after = answer.headers().get("retry-after").ok().flatten().and_then(|v| v.parse().ok());
-        let status = answer.status_code();
-        let body = answer.stream().map_err(fail)?.map(|b| b.map_err(|e| NetError(e.to_string())));
-        Ok(In { status, retry_after, body: Box::pin(body) })
+        incoming(answer)
     }
 
     fn sleep(&self, ms: u32) -> impl Future<Output = ()> + 'static {
@@ -51,6 +77,16 @@ impl Transport for Net {
         Date::now().as_millis()
     }
 }
+
+fn incoming(mut answer: Response) -> std::result::Result<In, NetError> {
+    let retry_after = answer.headers().get("retry-after").ok().flatten().and_then(|v| v.parse().ok());
+    let status = answer.status_code();
+    let body = answer.stream().map_err(|e| NetError(e.to_string()))?.map(|b| b.map_err(|e| NetError(e.to_string())));
+    Ok(In { status, retry_after, body: Box::pin(body) })
+}
+
+/// The header that tells a relay where to send a call. Relays can only be reached from inside the Worker.
+pub const RELAY_TO: &str = "x-relay-to";
 
 /// Money that was taken from the guard for one request.
 pub struct Purse {

@@ -1,7 +1,7 @@
 //! Whole plays against the mock: the player speaks, the ear listens, the driver answers.
 
 use edge::contract::{Fail, Failure, StageName, TurnOut};
-use edge::desk::{clip, Desk};
+use edge::desk::{clip, Desk, LONGEST_CLIP};
 use edge::play::{Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
 use engine::Library;
@@ -62,7 +62,7 @@ impl Player {
 
     async fn play(&mut self, sound: Wav, line: Option<&str>) -> Result<&TurnOut, Failure> {
         let mut session = self.session.clone();
-        self.last = self.street().turn(&mut session, &clip(&sound.write())?, line, NOW + 1_000).await?;
+        self.last = self.street().turn(&mut session, &clip(&sound.write(), LONGEST_CLIP)?, line, NOW + 1_000).await?;
         self.session = session;
         Ok(&self.last)
     }
@@ -201,7 +201,7 @@ async fn each_error_has_its_name_and_leaves_the_play_as_it_was() {
     for sound in [silent, long, other_rate] {
         assert_eq!(p.play(sound, None).await.unwrap_err().kind, Fail::Audio);
     }
-    assert_eq!(clip(b"not a sound").unwrap_err().kind, Fail::Audio);
+    assert_eq!(clip(b"not a sound", LONGEST_CLIP).unwrap_err().kind, Fail::Audio);
     assert_eq!(p.sarvam.net.calls(STT).len(), calls, "a bad clip costs nothing");
 
     let mut old = p.session.clone();

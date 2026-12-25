@@ -3,7 +3,10 @@
 use std::{env, fs, path::Path};
 
 fn main() {
-    let content = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../content");
+    // SURVIVE_CONTENT plays another folder, for example the example files of the tests.
+    println!("cargo:rerun-if-env-changed=SURVIVE_CONTENT");
+    let own = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../content");
+    let content = env::var("SURVIVE_CONTENT").map_or(own, Into::into);
     let mut out = String::new();
     for kind in ["scenes", "numbers", "tips", "pairs"] {
         let dir = content.join(kind);
