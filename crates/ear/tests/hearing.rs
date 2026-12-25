@@ -147,3 +147,30 @@ fn a_neighbour_that_sounds_like_the_word_does_not_hide_a_slip() {
     let r = hear("ಹಳ್ಳಿ ಹಲ್ಲಿ", "ಹಳ್ಳಿ ಹಲ್ಲಿ", |_| "ಹಲ್ಲಿ".into());
     assert_eq!((r.words[0].verdict, r.words[1].verdict), (Verdict::Slip, Verdict::Ok));
 }
+
+#[test]
+fn a_word_that_lost_its_close_listens_is_in_doubt_and_its_neighbours_are_not() {
+    // The whole line wrote a slip in word 1. Its listens failed: nobody can say if it is real.
+    let plan = plan(LINE, Lang::Kn);
+    let line = "ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    let mut heard = vec![timed(line)];
+    let mut lost = vec![];
+    for round in 0..2 {
+        for p in next(&plan, &heard) {
+            let (from, to) = p.span.unwrap();
+            let holds = |i: usize| (from..to).contains(&(i as f32 * 0.5 + 0.2));
+            let fails = holds(1) || round == 1;
+            if fails {
+                lost.push(p.id);
+            }
+            let text = (0..5).filter(|i| holds(*i)).map(|i| nth(line, i)).collect::<Vec<_>>().join(" ");
+            heard.push(ProbeResult { id: p.id, text: if fails { String::new() } else { text }, words: vec![] });
+        }
+    }
+    let r = report_with_lost(&plan, &heard, &lost);
+    let verdicts: Vec<_> = r.words.iter().map(|w| w.verdict).collect();
+    // Word 0 has only one listen, and it is the one that failed.
+    assert_eq!(verdicts, [Verdict::Unsure, Verdict::Unsure, Verdict::Ok, Verdict::Ok, Verdict::Ok]);
+    assert_eq!((r.score, r.reading.changed.len()), (100, 0));
+    assert!(r.words[1].slip.is_none() && r.words[1].aksharas.iter().all(|a| a.ok));
+}

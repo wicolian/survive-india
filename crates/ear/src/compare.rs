@@ -208,6 +208,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
                     // Which nasal stands before a stop follows from the stop.
                     Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
+                    // ಙ and ಞ are never told apart, not even in spelling.
+                    Nasal if matches!((p, q), (Velar | Palatal, Velar | Palatal)) => {}
                     Nasal => add(0.45, SlipKind::Nasal),
                     Stop | Lateral | Tap if curled && front => add(0.35, SlipKind::Retroflex),
                     _ => add(1.0, SlipKind::Other),
@@ -219,7 +221,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             if h != g && m == k {
                 add(0.3, SlipKind::Aspiration);
             }
-            if l != o {
+            // No word starts with a double sound, and a double r is only a way to spell.
+            if l != o && i > 0 && !matches!(m, Tap | Trill) {
                 add(0.35, SlipKind::Double);
             }
             (cost, kind.map(|(_, k)| k))
@@ -248,8 +251,9 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                 // The last vowel of a word is often said short.
                 let last = i + 1 == a.len() && j + 1 == b.len();
                 // And it is stretched when the speaker calls out or hesitates: "aNNaa!".
-                let stretched = long_b && a[..i].iter().any(|p| matches!(p.sound, Sound::V { .. }));
-                if last && (stretched || matches!(q, I | U) && !is_dravidian(lang)) {
+                // In the south both happen all the time, to native speakers too.
+                let not_first = a[..i].iter().any(|p| matches!(p.sound, Sound::V { .. }));
+                if last && (not_first && (long_b || is_dravidian(lang)) || matches!(q, I | U) && !is_dravidian(lang)) {
                     cost += 0.1;
                 } else {
                     cost += 0.35;

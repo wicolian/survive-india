@@ -23,8 +23,11 @@ A whole sentence tells the model what the word should be. So take the sentence a
 3. **Listen again only to words in doubt:** the word alone, once in `verbatim` mode and once in `transcribe` mode.
 4. **Compare sounds, not letters.** Each word is turned into sounds, with rules for each language (the vowel that Hindi
    does not say, the k and g of Tamil, two words that run together). Two spellings of one sound are the same word.
-5. **Blame only when listens agree.** A slip needs two listens that wrote the same near word. If the listens do
-   not agree, the answer is `unsure`, and an app must not blame the speaker.
+5. **Blame only when listens agree, and only for a slip that learners make.** A slip needs three listens that wrote the
+   same near word, and the change must be one that a learner makes: one feature of a sound is off (see the list of
+   kinds below). In a long word, not one listen may take the side of the speaker. Everything else is `unsure`, and an app
+   must not blame the speaker. We made this rule on recordings of real people, who say many right words in a way that
+   speech-to-text spells another way. The rule gives up some catches to be fair.
 
 What we tried and left out is in [`lab/bench/REPORT.md`](../../lab/bench/REPORT.md), with the numbers.
 
@@ -53,7 +56,8 @@ let report = report(&plan, &heard);
 Three rules for the caller:
 
 - Put **0.25 seconds of silence before and after each cut**. Speech-to-text loses sounds at a hard edge.
-- A listen that failed must be given back with an empty text, or the ear asks for it again.
+- A listen that failed must be given back with an empty text, or the ear asks for it again. Then call
+  `report_with_lost(&plan, &heard, &ids_that_failed)`: a word that lost all of its close listens is `unsure`.
 - Never show `unsure` as a mistake.
 
 ## What is in a report
@@ -65,6 +69,26 @@ Three rules for the caller:
 | `words[].aksharas` | Each syllable with its time, for a highlight that follows the voice |
 | `score` | 0 to 100: the share of syllables heard as meant. Words in doubt do not count |
 | `reading` | For a passage read aloud: words correct per minute, and which words were skipped, changed or added |
+
+### The kinds of slip
+
+These names are part of the interface and do not change. The ear is the source of truth: match your tips to the
+`kind` in the report, not to a list of word pairs.
+
+| `kind` | What was different | Example |
+|---|---|---|
+| `retroflex` | The tongue did not curl back, or did | ಹಳ್ಳಿ `haLLi` as ಹಲ್ಲಿ `halli`; వంట `vanTa` as వంద `vanda` |
+| `length` | A long vowel was said short, or a short one long | कम `kam` as काम `kaam` |
+| `double` | A double consonant was said single, or a single one double | ಇಲ್ಲಿ `illi` as ಇಲಿ `ili` |
+| `aspiration` | The puff of air is missing, or was added | খাল as কাল |
+| `voicing` | k as g, t as d, p as b, or the other way | గాలి as కాలి |
+| `sibilant` | s, sh and Sh were mixed up | |
+| `nasal` | n as m, or a nasal sound is missing | |
+| `vowel` | Another vowel | ಬೇಗ `beega` as ಬೀಗ `biiga` |
+| `other` | Another change. When the whole word is another word, the kind is `other` or the largest change in it | |
+
+When a word has two changes, `kind` names the larger one. A retroflex change that also changes the voice, such as
+వంట and వంద, is `retroflex`.
 
 Other functions: `compare` (how do two words differ in sound), `rivals` (the near words that an outsider can say),
 `rupees` (the price in a spoken line, in number words, digits or English), `roman` (one Roman spelling for all scripts).

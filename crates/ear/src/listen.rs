@@ -3,7 +3,7 @@
 use crate::compare::{compare, compare_seams, Comparison};
 use crate::prices::rupees;
 use crate::rivals::rivals;
-use crate::script::{group, words};
+use crate::script::{group, words, Class};
 use crate::sound::shares;
 use crate::*;
 
@@ -22,9 +22,12 @@ const ALONE_PLAIN: u32 = 201;
 /// Two words with a longer silence between them are not cut together.
 const LONGEST_GAP: f32 = 0.8;
 /// Listens that must tell the same story before a word is called a slip.
-const AGREE: usize = 2;
-/// With more listens than this on the side of the speaker, there is no slip.
-const MOST_AGAINST: usize = 1;
+const AGREE: usize = 3;
+/// Listens that say the word was right settle it, when there is no slip.
+const ENOUGH_RIGHT: usize = 2;
+/// Aksharas in a short word. A longer word has more room for another spelling, so
+/// there not one listen may take the side of the speaker.
+const SHORT: usize = 3;
 
 /// Reads a line before any audio exists: its words, and the near words of each.
 pub fn plan(meant: &str, lang: Lang) -> Plan {
@@ -79,7 +82,7 @@ fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
     let n = found.len();
     let together = |i: usize| -> Option<(f32, f32)> {
         let (a, b) = (found.get(i)?.span?, found.get(i + 1)?.span?);
-        let alike = compare(&plan.words[i].meant, &plan.words[i + 1].meant, plan.lang).distance < 0.5;
+        let alike = compare(&plan.words[i].meant, &plan.words[i + 1].meant, plan.lang).distance < 0.4;
         (b.0 - a.1 < LONGEST_GAP && b.1 > a.0 && !alike).then_some((a.0, b.1))
     };
     (0..n)
@@ -90,11 +93,14 @@ fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
         .collect()
 }
 
+/// Does this listen hold word `i`? Not the first one, which holds all words.
+fn about(i: u32, id: u32) -> bool {
+    [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i].contains(&id) || i > 0 && id == TWO_WORDS + i - 1
+}
+
 /// What all listens but the first gave for word `i`.
 fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<WordHeard> {
-    let before = i.checked_sub(1).map(|i| TWO_WORDS + i);
-    let about_it = |id: u32| id != 0 && (Some(id) == before || [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i].contains(&id));
-    heard.iter().filter(|r| about_it(r.id)).filter_map(|r| hear_word(&word.meant, &r.text, plan.lang)).collect()
+    heard.iter().filter(|r| about(i, r.id)).filter_map(|r| hear_word(&word.meant, &r.text, plan.lang)).collect()
 }
 
 fn in_doubt(found: &Found, cuts: &[WordHeard]) -> bool {
@@ -103,6 +109,15 @@ fn in_doubt(found: &Found, cuts: &[WordHeard]) -> bool {
 
 /// Joins all answers into "meant against heard".
 pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
+    report_with_lost(plan, heard, &[])
+}
+
+/// The same, when some listens failed. `lost` holds their ids. Give them in
+/// `heard` too, with an empty text.
+///
+/// A word that lost all of its close listens is in doubt. The whole line alone
+/// hides slips, so it cannot clear the word, and it must not blame either.
+pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Report {
     let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
     let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
     let Located { words: found, added } = locate(plan, whole);
@@ -110,7 +125,9 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let i = i as u32;
         let cuts = cuts_of(plan, i, word, heard);
-        reports.push(judge(word, f, &cuts, plan.lang));
+        let asked = heard.iter().any(|r| about(i, r.id));
+        let lost = cuts.is_empty() && lost.iter().any(|id| about(i, *id));
+        reports.push(judge(word, f, &cuts, asked, lost, plan.lang));
     }
     Report {
         lang: plan.lang,
@@ -143,7 +160,7 @@ pub struct WordHeard {
     pub with: Comparison,
 }
 
-fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> WordReport {
+fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: bool, lang: Lang) -> WordReport {
     let whole = found.listen.as_ref();
     let same = |l: &&WordHeard| l.with.same();
     let near = |l: &&WordHeard| l.with.near();
@@ -153,19 +170,21 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> Word
     let stories: Vec<&WordHeard> = cuts.iter().chain(whole).filter(near).collect();
     let agree = |a: &WordHeard| stories.iter().filter(|b| compare(&a.text, &b.text, lang).same()).count();
     let story = stories.iter().map(|s| (agree(s), *s)).reduce(|a, b| if b.0 > a.0 { b } else { a });
+    let against = if group(&word.meant).len() <= SHORT { 1 } else { 0 };
     // Another word altogether: the whole line wrote it, and so did the listens.
     let other = whole.filter(|w| {
-        !w.with.same() && !w.with.near() && right == 0 && cuts.iter().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= AGREE
+        w.with.distance >= 0.5 && right == 0 && cuts.iter().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= 2
     });
     let (verdict, by) = match (whole, story) {
+        _ if lost => (Verdict::Unsure, whole),
         (None, _) if cuts.is_empty() => (Verdict::Missing, None),
         (Some(w), _) if cuts.is_empty() && w.with.same() => (Verdict::Ok, Some(w)),
-        // Nobody listened closely. Then the line is all there is.
-        (Some(w), _) if cuts.is_empty() && w.with.near() => (Verdict::Slip, Some(w)),
-        (_, Some((n, s))) if n >= AGREE && right <= MOST_AGAINST => (Verdict::Slip, Some(s)),
+        // The caller stopped after the first listen. Then the line is all there is.
+        (Some(w), _) if !asked && w.with.near() => (Verdict::Slip, Some(w)),
+        (_, Some((n, s))) if n >= AGREE && right <= against && to_blame(&word.meant, s, lang) => (Verdict::Slip, Some(s)),
         _ if other.is_some() => (Verdict::Slip, other),
         (_, None) if right > 0 => (Verdict::Ok, None),
-        _ if right >= AGREE => (Verdict::Ok, None),
+        _ if right >= ENOUGH_RIGHT => (Verdict::Ok, None),
         (_, Some((_, s))) => (Verdict::Unsure, Some(s)),
         _ => (Verdict::Unsure, cuts.first().or(whole)),
     };
@@ -214,6 +233,27 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> Word
         slip,
         aksharas,
     }
+}
+
+/// Only a change that a learner makes is held against the speaker: one feature of a
+/// sound is off. Other small changes happen too, but they come from spelling, from
+/// the cut, or from the listener. Those are "not sure".
+fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
+    let aksharas = group(meant);
+    let last = aksharas.len().saturating_sub(1) as u32;
+    // Kannada and Telugu words end in a vowel. One that does not comes from
+    // English, and nobody agrees on its long and double sounds: "Tenis", "Tennis".
+    let borrowed = matches!(lang, Lang::Kn | Lang::Te)
+        && aksharas.last().is_some_and(|a| a.letters.last().is_some_and(|l| l.class == Class::Virama));
+    heard.with.near()
+        && heard.with.differences.iter().all(|d| match d.kind {
+            SlipKind::Double | SlipKind::Length => !borrowed,
+            // "biiga" for "beega". The last vowel of a word is grammar, and long
+            // words have many spellings.
+            SlipKind::Vowel => d.cost <= 0.35 || d.cost <= 0.5 && d.at != last && aksharas.len() <= SHORT,
+            SlipKind::Other => d.cost <= 0.35,
+            _ => d.cost <= 0.5,
+        })
 }
 
 /// The share of aksharas heard as meant. Words in doubt do not count at all, so
