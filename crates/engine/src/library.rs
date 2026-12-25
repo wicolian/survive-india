@@ -1,6 +1,6 @@
 //! All content, read once.
 
-use crate::{pick, Manners, Numbers, Scene, Words, EN};
+use crate::{pick, tone::Word, Manners, Numbers, Scene, Words, EN};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use strict_ear::{Lang, SlipKind};
@@ -66,6 +66,8 @@ pub struct Library {
     pub numbers: HashMap<Lang, Numbers>,
     /// The words of respect, and of no respect.
     pub manners: HashMap<Lang, Manners>,
+    /// `content/tone/meanings.json`: the English meaning of a word of respect, and the same in the player's languages.
+    word_meanings: HashMap<String, Words>,
     /// `state` of each language in lab/human/languages.json. `None` without the file.
     proven: Option<HashMap<Lang, bool>>,
     tips: HashMap<String, Tips>,
@@ -83,7 +85,15 @@ impl Library {
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
     pub fn with_manners(mut self, files: Files) -> Library {
-        for (name, m) in parse::<Manners>("tone", files, &mut self.problems) {
+        #[derive(Deserialize)]
+        struct Meanings {
+            texts: HashMap<String, Words>,
+        }
+        let (meanings, lists): (Vec<_>, Vec<_>) = files.iter().copied().partition(|(name, _)| *name == "meanings");
+        for (_, m) in parse::<Meanings>("tone", &meanings, &mut self.problems) {
+            self.word_meanings.extend(m.texts);
+        }
+        for (name, m) in parse::<Manners>("tone", &lists, &mut self.problems) {
             let hints = self.scenes.iter().filter(|s| s.lang == m.lang).flat_map(|s| &s.hints);
             let bad = m.problems(&hints.map(|h| h.text.as_str()).collect::<Vec<_>>());
             if bad.is_empty() {
@@ -180,6 +190,12 @@ impl Library {
 
     pub fn numbers(&self, lang: Lang) -> Option<&Numbers> {
         self.numbers.get(&lang)
+    }
+
+    /// What a word of respect means, in the player's language when we have it, else in English.
+    pub fn word_meaning<'a>(&'a self, word: &'a Word, ui: &str) -> &'a str {
+        let own = self.word_meanings.get(&word.en).and_then(|w| w.get(ui));
+        own.filter(|m| !m.trim().is_empty()).map_or(&word.en, |m| m)
     }
 
     /// The English meaning of a listed near word.

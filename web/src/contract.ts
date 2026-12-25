@@ -25,6 +25,7 @@
 // v13 25 Dec  Mood has "angry". The comment of TurnOut.tone says when the character is calmed and when he is warm.
 // v14 26 Dec  `sarvam` on /v1/street, /v1/say, /v1/call (each turn), /v1/review and /v1/habit too, and the product "Dictate".
 //             /v1/say, /v1/call, /v1/street, /v1/review and /v1/habit refuse a language that Sarvam can hear and not speak.
+// v15 26 Dec  Phrase.meaning, and the meaning of the line that says sorry, are in the language of the app. No new field.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -193,7 +194,7 @@ export type Tone = "polite" | "plain" | "rude" | "angry" | "sorry";
  */
 export type EarState = "strict" | "gentle";
 
-/** A word of respect. `meaning` is in English. */
+/** A word of respect. `meaning` is in the language of the app, or in English when we do not have it. */
 export interface Phrase {
   text: string;
   roman: string;

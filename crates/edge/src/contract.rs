@@ -283,7 +283,7 @@ pub struct Manner {
     pub say: Phrase,
 }
 
-/// A word of `content/tone`. The meaning is in English.
+/// A word of `content/tone`. The meaning is in the player's language, or in English when we do not have it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Phrase {
     pub text: String,
