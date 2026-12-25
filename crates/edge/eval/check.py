@@ -107,6 +107,25 @@ def main():
     if len(pcm) >= 32000 * 8:
         s, sound, ms = voice(consent="yes")
         check("a voice copy", s == 200 and len(sound) > (0 if mock else 2000), f"{len(sound)} bytes, {ms} ms")
+
+    s, r, ms = post("/v1/say", {"lang": "kn-IN", "ui": "en-IN"}, {"audio": say(LINE)})
+    check("how do I say this", s == 200 and r["text"] and r["audio"], f"{r.get('text')} = {r.get('meaning')}, {ms} ms" if s == 200 else r)
+    s, r, ms = post("/v1/habit", {"lang": "ta-IN", "ui": "en-IN"}, {"audio": say(LINE)})
+    check("which language was it", s == 200 and (mock or r["switched"] == "kn-IN"), f"{r.get('switched')}: {r.get('advice')}, {ms} ms")
+    s, r, ms = post("/v1/call", {"agent": "landlord-kn", "ui": "en-IN"})
+    check("the landlady picks up", s == 200 and r["npc"]["audio"] and r["rent"] is None, f"{r['npc'].get('meaning')}, {ms} ms" if s == 200 else r)
+    if s == 200:
+        held = r["call"]
+        s, r, ms = post("/v1/call", {"call": held, "ui": "en-IN"}, {"audio": say("ನಮಸ್ಕಾರ, ಮನೆ ಬಾಡಿಗೆ ಎಷ್ಟು?")})
+        check("a turn of the call", s == 200 and r["npc"]["text"] and r["turnsLeft"] < 12, f"{r['npc'].get('meaning')} rent {r.get('rent')}, {ms} ms" if s == 200 else r)
+        refused("a call that was changed", 410, "gone", post("/v1/call", {"call": held[:-4] + "AAAA", "ui": "en-IN"}, {"audio": say(LINE)}))
+        s, body, _, ms = call(a.edge + "/v1/review", body={"call": r["call"] if s == 200 else held, "ui": "en-IN"})
+        r = read(s, body)
+        check("how the call went", s == 200 and len(r["turns"]) == 1 and r["advice"], f"{r.get('advice')}, {ms:.0f} ms" if s == 200 else r)
+    s, body, _, _ = call(a.edge + "/v1/street?lang=kn-IN&player=en-IN", body={"no": "photo"})
+    check("a photo that is no photo", s == 400 and read(s, body)["reason"] == "file", read(s, body).get("advice"))
+    s, body, _, _ = call(a.edge + "/v1/account")
+    check("the account route answers", s == 200 and read(s, body)["who"] == "nobody", body[:120])
     print(f"{call.rupees:.2f} rupees at Sarvam, without the voice of the player")
     print("all good" if not bad else f"{bad} failed")
     return bad

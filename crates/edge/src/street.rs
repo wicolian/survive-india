@@ -8,8 +8,6 @@ use engine::Library;
 use reach::{Item, Lesson, Place};
 use serde::Serialize;
 
-/// What the guard keeps for one photo, in micros. A sign costs about 1.3 rupees and a full menu about 2.1.
-pub const WORST_CASE: u64 = 3_000_000;
 pub const LARGEST_PHOTO: usize = 4_000_000;
 
 #[derive(Clone, Debug, Serialize)]

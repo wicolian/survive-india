@@ -2,12 +2,12 @@
 
 mod net;
 mod objects;
+mod reach;
 
 use crate::contract::{Fail, Failure};
 use crate::desk::{lang, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
-use crate::street::LARGEST_PHOTO;
 use engine::{Library, EN};
 use net::{Net, Purse};
 use sarvam::Sarvam;
@@ -121,7 +121,7 @@ pub(crate) fn refuse(f: &Failure, ui: &str) -> Result<Response> {
     Ok(r)
 }
 
-/// Any site may call the API: there are no cookies and no accounts to protect.
+/// Any site may call these routes: none of them reads a cookie. The routes of the account do, and they never come here.
 fn open_to_all(r: Response) -> Result<Response> {
     // The headers of an answer that came from a Durable Object are locked, so this is a new set.
     let h = Headers::new();
@@ -160,7 +160,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         (Method::Get, "/v1/open") => (ui, open(env, &address).await),
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
-        (Method::Post, "/v1/street") => street(req, env, &address, ui).await,
+        (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &address, ui).await,
         (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
         (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
         (Method::Post, "/api/voice") => (ui, turn(req, env, &address, "voice").await),
@@ -294,35 +294,6 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
             pass.close(if spent > 0 { seconds.into() } else { 0.0 }, spent).await;
         }
         answer
-    };
-    let answer = answer.await;
-    (ui, answer)
-}
-
-#[derive(Deserialize)]
-struct StreetAsk {
-    lang: String,
-    player: Option<String>,
-}
-
-/// POST /v1/street: the body is the photo itself.
-async fn street(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
-    let Ok(ask) = req.query::<StreetAsk>() else {
-        return (ui, Err(Failure::with(Fail::Input, "the link needs ?lang=kn-IN&player=en-IN")));
-    };
-    let ui = ask.player.filter(|p| lang(p).is_some()).unwrap_or(ui);
-    let answer = async {
-        lang(&ask.lang).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
-        let too_large = || Failure::with(Fail::Input, "the photo must be smaller than 4 MB: make it 1,600 pixels wide");
-        let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
-        if size.is_some_and(|s| s > LARGEST_PHOTO) {
-            return Err(too_large());
-        }
-        let photo = req.bytes().await.map_err(broken)?;
-        if photo.len() > LARGEST_PHOTO {
-            return Err(too_large());
-        }
-        objects::ask_street(env, &[("lang", &ask.lang), ("ui", &ui), ("address", address)], photo).await
     };
     let answer = answer.await;
     (ui, answer)

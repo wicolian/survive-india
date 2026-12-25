@@ -11,6 +11,7 @@
 // v5  25 Dec  plain and plainRoman on EarReport and EarWord: what plain Saaras wrote for the same clip. ApiError.full: whose limit is
 //             reached, with retryAfter until it opens. /api/start gives "budget" when there is no room for a ride.
 //             GET /v1/open. /v1/ear takes a developer's key: Authorization: Bearer si_ear_...
+// v6  25 Dec  /v1/say, /v1/call, /v1/review and /v1/habit. /v1/street in parts. `reason` and `advice` on the errors of these five.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -212,6 +213,94 @@ export interface StreetOpen {
   full?: "street" | "you";
   /** Seconds until the limits are new: midnight in India. */
   retryAfter?: number;
+}
+
+/**
+ * With the header `accept: application/x-ndjson`, /v1/street sends its parts as they are ready, one JSON object on each
+ * line: a first look (it can be missing), the lines, the lines again with meanings, and at the end the lesson. A line can
+ * be a StreetError with status 200, because the first parts are gone already: look for `error` on each line.
+ */
+export type StreetPart =
+  | { glance: { text: string; roman: string }[] }
+  | { items: StreetReading["items"] }
+  | { lesson: StreetReading; rupees: number };
+
+/** The errors of /v1/street, /v1/say, /v1/call, /v1/review and /v1/habit have two more fields. */
+export interface AdviceError extends StreetError {
+  /** For the choice of the button. */
+  reason:
+    | "file" | "no_words" | "other_language" | "two_columns" | "one_photo" | "silent" | "clip" | "try_again" | "closed"
+    | "hung_up" | "app";
+  /** One line in the player's language. Show it. */
+  advice: string;
+}
+
+/** POST /v1/say  multipart { audio, lang, ui }  ->  SayOut: "How do I say this?", in the player's own words. */
+export interface SayOut {
+  heard: string;
+  spoken: Lang;
+  text: string;
+  roman: string;
+  meaning: string;
+  /** false: then `reason` is "not_sure", and `advice` asks for other words. */
+  sure: boolean;
+  audio?: string;
+  slow?: string;
+  reason?: "not_sure";
+  advice?: string;
+  ms: number;
+}
+
+/**
+ * POST /v1/call  multipart  ->  CallOut: a phone call with the landlady.
+ * Pick up: { agent: "landlord-kn", ui }. Each turn: { call, audio, ui }, with `call` from the last answer, unchanged.
+ */
+export interface CallOut {
+  call: string;
+  name: string;
+  lang: Lang;
+  /** `audio` is the spoken line. `meaning` can be empty: then show nothing. */
+  npc: { text: string; roman: string; meaning?: string | null; audio: string };
+  /** null until she names them. */
+  rent: number | null;
+  asked: number | null;
+  deposit: number | null;
+  agreed: boolean;
+  over: boolean;
+  turnsLeft: number;
+  /** The rest is there after a turn, and not at the pick-up. */
+  heard?: { text: string; lang: Lang | null; sure: number };
+  /** The language that the player went over to. */
+  switched?: Lang | null;
+  did?: "name" | "lower" | "hold" | "agree" | "switched" | "again" | "talk";
+  advice?: string;
+  ms?: number;
+}
+
+/** POST /v1/review  json { call, ui } or { lang, place, turns: { before, text, switched? }[], ui }  ->  ReviewOut */
+export interface ReviewOut {
+  turns: { text: string; fits: boolean; polite: boolean; switched: Lang | null }[];
+  /** Counts out of `turns.length`. */
+  stayed: number;
+  fits: number;
+  polite: number;
+  /** An index in `turns`. */
+  best: number | null;
+  tip: string;
+  advice: string;
+  money: { asked: number; deposit: number; agreed: boolean } | null;
+  ms: number;
+}
+
+/** POST /v1/habit  multipart { audio, lang, ui }  ->  HabitOut: which language did the player speak? */
+export interface HabitOut {
+  text: string;
+  lang: Lang | null;
+  sure: number;
+  switched: Lang | null;
+  reason?: "switched";
+  advice?: string;
+  ms: number;
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut

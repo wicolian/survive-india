@@ -8,7 +8,6 @@ use crate::contract::{Fail, Failure};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
-use crate::street::{street_out, WORST_CASE};
 use sarvam::{Codec, Cost, Limit, Speak, Transport};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -402,11 +401,6 @@ pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>) -> Answ
     ask(any_ear(env)?, format!("https://ears/?{}", query(fields)), audio).await
 }
 
-/// The same objects read photos.
-pub async fn ask_street(env: &Env, fields: &[(&str, &str)], photo: Vec<u8>) -> Answer {
-    ask(any_ear(env)?, format!("https://ears/street?{}", query(fields)), photo).await
-}
-
 #[derive(Deserialize)]
 struct EarAsk {
     #[serde(default)]
@@ -423,30 +417,11 @@ impl DurableObject for Ears {
 
     async fn fetch(&self, req: Request) -> Result<Response> {
         let ask: EarAsk = req.query()?;
-        let street = req.path() == "/street";
-        let answer = if street { self.street(req, &ask).await } else { self.serve(req, &ask).await };
-        answer.or_else(|f| refuse(&f, &ask.ui))
+        self.serve(req, &ask).await.or_else(|f| refuse(&f, &ask.ui))
     }
 }
 
 impl Ears {
-    async fn street(&self, mut req: Request, ask: &EarAsk) -> Answer {
-        let photo = req.bytes().await.map_err(broken)?;
-        let (of_street, of_player) = (lang(&ask.lang).ok_or(Fail::Input)?, lang(&ask.ui).ok_or(Fail::Input)?);
-        let shop = shop(&self.env)?;
-        let purse = Purse::open_for_photo(&self.env, &ask.address, WORST_CASE).await?;
-        let read = shop.reach(&self.env).read_street(&photo, of_street, of_player).await;
-        let spent = match &read {
-            Ok(r) => r.cost.micros,
-            Err(reach::Error::File(_)) => 0,
-            // The failure does not say what it cost, so the guard keeps all of it.
-            Err(_) => WORST_CASE,
-        };
-        self.state.wait_until(purse.close(spent, 0));
-        let read = read?;
-        priced(Response::from_json(&street_out(read.value, read.ms, &shop.library, &shop.signer)).map_err(broken)?, spent)
-    }
-
     async fn serve(&self, mut req: Request, ask: &EarAsk) -> Answer {
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
         let lang = lang(&ask.lang).ok_or(Fail::Input)?;
