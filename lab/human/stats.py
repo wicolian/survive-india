@@ -131,8 +131,12 @@ def right(lang, folder="answers", ids=None):
     sexes = {x: rate(sum(s["slip"] for s in speakers.values() if s["sex"] == x), sum(s["words"] for s in speakers.values() if s["sex"] == x))
              for x in sorted({s["sex"] for s in speakers.values()})}
     proof = lambda key: dict(count=(k := sum(s[key] for s in speakers.values())), rate=rate(k, n), ci95=by_group([(s[key], s["words"]) for s in speakers.values()]))
+    # Languages that mix two sets: the same counts for each set.
+    by_set = {x: {k: sum(s[k] for s in speakers.values() if s["source"] == x) for k in ("clips", "words", "strong", "asked", "unsure", "linesStrong")} for x in sorted({s["source"] for s in speakers.values()})}
     out = dict(clips=len(rows), speakers=len({clips[r["id"]]["speaker"] for r in rows} - {""}) or None, noName=sum(not clips[r["id"]]["speaker"] for r in rows),
                clipsBySex=dict(collections.Counter(clips[r["id"]]["sex"] or "not given" for r in rows)),
+               bySet={x: dict(lines=v["clips"], words=v["words"], blamed=v["strong"], blamed95=by_group([(s["strong"], s["words"]) for s in speakers.values() if s["source"] == x]),
+                              askedOnceMore=v["asked"], unsure=v["unsure"], linesBlamed=v["linesStrong"]) for x, v in by_set.items()},
                sources=dict(collections.Counter(clips[r["id"]]["source"] for r in rows)), seconds=round(seconds, 1), words=n,
                slip=count["slip"], unsure=count["unsure"], missing=count["missing"],
                falseAlarm=rate(count["slip"], n), falseAlarm95=by_group(groups), falseAlarm95Wilson=wilson(count["slip"], n),

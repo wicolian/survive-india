@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 7281,
-  "seconds": 14906.1,
-  "rupees": 151.83
+  "calls": 7317,
+  "seconds": 14988.5,
+  "rupees": 152.65
  },
  "bn-IN": {
   "calls": 358,
@@ -135,14 +135,14 @@
   "rupees": 4.9
  },
  "od-IN": {
-  "calls": 4,
-  "seconds": 16.1,
-  "rupees": 0.15
+  "calls": 40,
+  "seconds": 98.5,
+  "rupees": 0.96
  },
  "od-IN right": {
-  "calls": 4,
-  "seconds": 16.1,
-  "rupees": 0.15
+  "calls": 40,
+  "seconds": 98.5,
+  "rupees": 0.96
  },
  "pa-IN": {
   "calls": 286,

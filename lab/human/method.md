@@ -31,6 +31,8 @@
 - In the Tamil MILE set, two number pairs stand under two different prefixes. So 150 speaker codes can be 148 people.
 - A splice has the wrong word in a real voice, but the melody of the sentence does not fit, and the seams can help or hurt the ear.
 - Common Voice sentences and voices may be in the training data of a speech-to-text model. We cannot check that.
+- Nobody of us checked the text of the Common Voice lines of the Punjabi test. Two volunteers voted for each line, and that is all. So some of the wrong
+  blames there can be mistakes in the text or by the reader, and we cannot say how many.
 - Punjabi and Odia come mostly from Common Voice with few women, and from FLEURS with no speaker names. OpenSLR 64 (Marathi) has women only, so the
   Marathi men come from Common Voice.
 

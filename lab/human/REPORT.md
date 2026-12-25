@@ -129,6 +129,16 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 | Punjabi | 40 | 27 and 10 lines with no name | 14 / 13 / 13 | 265 | **5.3%** (14) | 3.1 to 7.6 | 12 | 2 | 9.1% | 5.3 to 13.1 | 32.5% (13) | 18.9 to 45.2 | 7.2 | 0.13 |
 
+**Languages that mix two sets, set by set:**
+
+| Language | Set | Lines | Words | Blamed at once | 95% interval | Asked once more | Not sure | Lines with a blame |
+|---|---|---|---|---|---|---|---|---|
+| Marathi | Mozilla Common Voice 17.0 | 37 | 226 | **4.9%** (11) | 1.4 to 9.4 | 0 | 12 | 7 |
+| Marathi | Google crowdsourced Marathi, OpenSLR 64 | 3 | 18 | **0.0%** (0) | 0.0 to 17.6 | 0 | 3 | 0 |
+| Punjabi | Mozilla Common Voice 22.0 | 30 | 195 | **5.6%** (11) | 3.0 to 8.5 | 1 | 22 | 10 |
+| Punjabi | FLEURS | 10 | 70 | **1.4%** (1) | 0.0 to 4.3 | 1 | 2 | 1 |
+
+
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
 
@@ -145,19 +155,19 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | aspiration | retroflex | vowel | other | voicing | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 1 | 2 | 0 | 0 | 0 | 1 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 0 | 9 | 2 | 2 | 1 | 0 | 5.9% | 21.2% |
-| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 3.1% | 24.1% |
-| Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 2 | 0 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Gujarati | 2 | 0 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Kannada (clean) | 6 | 7 | 1 | 0 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
+| Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
+| Marathi | 4 | 1 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
-| Punjabi | 4 | 2 | 4 | 1 | 0 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Kannada (tuned on) | 7 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Hindi | 3 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -243,6 +253,8 @@ By kind of slip, all languages together (spliced clips, not learners):
 - In the Tamil MILE set, two number pairs stand under two different prefixes. So 150 speaker codes can be 148 people.
 - A splice has the wrong word in a real voice, but the melody of the sentence does not fit, and the seams can help or hurt the ear.
 - Common Voice sentences and voices may be in the training data of a speech-to-text model. We cannot check that.
+- Nobody of us checked the text of the Common Voice lines of the Punjabi test. Two volunteers voted for each line, and that is all. So some of the wrong
+  blames there can be mistakes in the text or by the reader, and we cannot say how many.
 - Punjabi and Odia come mostly from Common Voice with few women, and from FLEURS with no speaker names. OpenSLR 64 (Marathi) has women only, so the
   Marathi men come from Common Voice.
 
@@ -274,7 +286,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7281 calls, 14906 seconds of sound, about **152 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7317 calls, 14988 seconds of sound, about **153 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -288,4 +300,4 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Bengali | 358 | 727.0 | 7.39 |
 | Hindi | 1023 | 1893.0 | 19.82 |
 | Punjabi | 286 | 472.5 | 5.11 |
-| Odia | 4 | 16.1 | 0.15 |
+| Odia | 40 | 98.5 | 0.96 |
