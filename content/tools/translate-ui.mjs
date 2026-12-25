@@ -31,7 +31,7 @@ await Promise.all(process.argv.slice(2).map(async (ui) => {
   let bad = 0;
   for (const [t, a] of got) {
     // The model likes to repeat our note in brackets, and to change one placeholder for the other.
-    let text = a?.text?.normalize("NFC").replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/^\([^)]*\)\s*/, "").trim();
+    let text = a?.text?.normalize("NFC").replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/^\([^)]*\)\s*|\s*\([^)]*\)$/g, "").trim();
     if (text && !t.en.endsWith(".")) text = text.replace(/[.\u0964]+$/, "");
     if (text && slots(text).split(",").length === 1 && slots(t.en)) text = text.replace(/\{\w+\}/, () => slots(t.en));
     if (text && slots(text) === slots(t.en)) map[t.en] = text; else { bad++; console.log(ui, "no good answer:", t.en, "=>", text); }
