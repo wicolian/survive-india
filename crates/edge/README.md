@@ -122,6 +122,28 @@ stays lost, its words are `unsure` and `lost` counts it: "ok" always means that 
 `check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
 of our account go at once, and then about 3 more each second.
 
+How many people can ride at the same time depends on the plan at Sarvam. `LISTENS_PER_MINUTE` must be the number of the plan.
+These are the numbers of the plans in Sarvam's documents, read on 25 Dec 2026:
+
+| Plan | Requests a minute |
+|---|---|
+| Pay as you go (ours) | 150 |
+| Pro | 200 |
+| Growth | 1,000 |
+| Business | 4,000 |
+
+And this is what a ride is like with 150, from `people.py` on 25 Dec 2026. **Sarvam was a mock here**, with the same limit
+of listens. It shows the pacing of our server, and not the ear. Each person waits for the driver and then speaks.
+
+| People at once | Turns | Listens lost | Right words "not sure" | Right words blamed | Slips heard | First sound, median and worst |
+|---|---|---|---|---|---|---|
+| 1 | 4 | 0 | 0 of 17 | 0 | none planted | 0.35 and 0.56 s |
+| 5 | 22 | 9 | 17 of 105 | 0 | 2 of 2 | 0.37 and 0.55 s |
+| 10 | 43 | 98 | 135 of 185 | 0 | 6 of 11 | 0.73 and 3.84 s |
+
+So about 5 people at once is what this plan holds. With 10, still nobody is blamed for a right word, but the ear misses slips and
+is often "not sure". The runs are small, and nobody measured the larger plans.
+
 One caller cannot close the lane for the others. An address (for IPv6 its /48) that asks for more than half of the lane is
 "loud": a part of the lane is closed for it, so that quiet callers go first. The part is larger while it has several calls
 open at the same time. When nobody else speaks, a loud caller still gets the whole pace, so a class or an office behind one
