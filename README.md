@@ -9,7 +9,7 @@ Survive India is a voice game with a strict ear. You talk to an auto driver, a s
 | | |
 |---|---|
 | **Play now** (no sign-in, no key, phone or laptop) | https://survive-india-next.kelashik.workers.dev |
-| **Watch a ride** (about a minute, recorded, no microphone) | https://survive-india-next.kelashik.workers.dev/play/?watch=1 |
+| **Watch a ride** (about 70 seconds, recorded, no microphone) | https://survive-india-next.kelashik.workers.dev/play/?watch=1 |
 | **Use the ear in your own app** | [`docs/ear`](docs/ear/index.md), `POST /v1/ear`, packages for [JS](packages/strict-ear), [Python](packages/strict-ear-py) and [MCP](packages/strict-ear-mcp) |
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill. The address above is the staging site; the final address comes here when it is cut over.
