@@ -3,9 +3,10 @@
 use crate::script::{read, Class};
 use crate::sound::*;
 use crate::{Lang, SlipKind};
+use serde::Serialize;
 
 /// One sound that differs.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Difference {
     pub kind: SlipKind,
     /// Index of the akshara of the meant word.
@@ -15,7 +16,7 @@ pub struct Difference {
 }
 
 /// How a heard word compares with the meant word.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Comparison {
     /// What differs, in the order it is said. Empty when the two sound the same.
     pub differences: Vec<Difference>,
@@ -65,7 +66,25 @@ pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
         let (x, y) = (shape(meant, lang), shape(heard, lang));
         return if !x.is_empty() && close_shapes(&x, &y) { same } else { Comparison::unrelated() };
     }
+    let (mut a, mut b) = (a, b);
+    if is_dravidian(lang) {
+        drop_echo_vowel(&mut a, &b);
+        drop_echo_vowel(&mut b, &a);
+    }
     align(&a, &b, lang)
+}
+
+/// The south ends a borrowed word in a consonant or in a short u, as it likes:
+/// "bas" and "bassu" are one word. Takes the ending off `long` when `short`
+/// ends in the bare consonant.
+fn drop_echo_vowel(long: &mut Vec<Phone>, short: &[Phone]) {
+    let bare = matches!(short.last().map(|p| p.sound), Some(Sound::C { manner, .. }) if manner != Manner::Nasal);
+    if bare && long.len() > 2 && matches!(long.last().map(|p| p.sound), Some(Sound::V { q: Quality::U, long: false, .. })) {
+        long.pop();
+        if let Some(Phone { sound: Sound::C { long, .. }, .. }) = long.last_mut() {
+            *long = false;
+        }
+    }
 }
 
 fn has_foreign(s: &str) -> bool {
@@ -152,7 +171,7 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     (Curl, Lateral) | (Lateral, Curl) => add(0.35, SlipKind::Retroflex),
                     // A flapped D against D: the spelling is loose, the slip is not real.
                     (Tap, Stop) | (Stop, Tap) if p == Retroflex && q == Retroflex && v && w => {}
-                    (Tap, Tap) | (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Double),
+                    (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Other),
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
                     (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),

@@ -174,12 +174,16 @@ pub(crate) fn group(text: &str) -> Vec<Akshara> {
     out
 }
 
+/// Letters of a word that the ear reads. No real word is this long, and without a
+/// limit one bad line could keep the caller busy for seconds.
+const LONGEST_WORD: usize = 64;
+
 /// Splits a line into words. Drops punctuation at the ends, and words that hold
 /// no letter and no digit.
 pub(crate) fn words(line: &str) -> Vec<String> {
     line.split(|c: char| c.is_whitespace() || matches!(c, '।' | '॥' | '-' | '/' | '…' | '\u{2013}' | '\u{2014}'))
         .map(|w| w.trim_matches(|c| read(c).class == Class::Space || matches!(c, '\u{200C}' | '\u{200D}' | '\u{FEFF}')))
+        .map(|w| w.chars().take(LONGEST_WORD).collect::<String>())
         .filter(|w| !group(w).is_empty())
-        .map(str::to_string)
         .collect()
 }

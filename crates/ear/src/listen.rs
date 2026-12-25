@@ -27,6 +27,8 @@ pub fn plan(meant: &str, lang: Lang) -> Plan {
 /// The listens to run now, from the answers so far. An empty list means done.
 ///
 /// A span can end a little after the end of the clip: the caller cuts it there.
+/// A listen that failed counts as heard with an empty text. Give it back that
+/// way, or the ear asks for it again.
 pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
     if plan.words.is_empty() {
         return vec![];
