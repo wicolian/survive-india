@@ -11,7 +11,7 @@ import client, corpora
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULE = dict(rightWords=500, people=20, blamedAtOnce=0.02)
 NOTE = ("Real people who read lines aloud. Nobody tuned the ear on them. The planted slips are spliced clips, not learners. "
-        "No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range.")
+        "No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range. The rule looks at the rate only, not at the range.")
 
 
 def entry(lang, report, sets):
@@ -23,7 +23,8 @@ def entry(lang, report, sets):
                                   (f"{clean['speakers'] or 'no'} people with a name in the set, the rule asks for {RULE['people']}", (clean["speakers"] or 0) < RULE["people"]),
                                   (f"{100 * clean['blamed']['rate']:.1f}% of the right words blamed at once, the rule allows {100 * RULE['blamedAtOnce']:.1f}%",
                                    clean["blamed"]["count"] > RULE["blamedAtOnce"] * clean["words"])) if bad]
-        out.update(state="gentle" if short else "strict", why="; ".join(short) or "The clean test passes the rule")
+        out.update(state="gentle" if short else "strict", why="; ".join(short) or "The clean test passes the rule. The rule looks at the rate only: the top of its 95% range is "
+                   + f"{100 * clean['blamed']['ci95'][1]:.1f}%")
         out["clean"] = dict(sets=[dict(id=s, name=sets[s]["name"], licence=sets[s]["licence"], link=sets[s]["link"], lines=n) for s, n in clean["sources"].items()],
                             people=clean["speakers"], linesWithNoName=clean.get("noName", 0), lines=clean["clips"], rightWords=clean["words"],
                             blamedAtOnce=clean["blamed"], askedOnceMore=clean["askedOnceMore"],
