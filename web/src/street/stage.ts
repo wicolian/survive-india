@@ -201,7 +201,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const big = makeLiteral(mats, calm, {
     beat(n, kind, mood, at) {
       if (n === 0) {
-        driver.attend(big.spot);
+        if (mood === "slip") driver.attend(big.spot); // when you are right he looks at you
         for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; smoke.puff(at.x + Math.cos(a) * 0.7, (mood === "slip" ? big.roof.y - 0.12 : PAVE) + 0.05, at.z + Math.sin(a) * 0.8, 0.7); }
         if (!calm) { // the auto goes down on its springs, and everything on it that is loose jumps
           nodSpeed += mood === "slip" ? -1.15 : 0.55;
@@ -365,7 +365,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     close += ((out && (!ride.walks || near > 0.45) ? 1 : 0) - close) * (calm ? 1 : 1 - Math.exp(-dt * (out ? 3.4 : 2.6)));
     // everybody on the street wants to see this
     if (out && close > 0.7 && hiss !== (hiss = true)) sound.play("steam", 0, 0.1); else if (!out) hiss = false;
-    if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (big.on) { crowd.call(true); traffic.stare(big.spot.x, big.spot.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
+    if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (big.slip) { crowd.call(true); traffic.stare(big.spot.x, big.spot.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
     crowd.update(t, dt, driver.root.position);
     if (trip === "going" && (near > 0 || (!ride.stand && aboard < 1))) tripAge = 0; // first he gets in
     else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? (angryExit ? 0.45 : 0.9) : 0); }

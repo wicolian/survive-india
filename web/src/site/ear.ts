@@ -47,8 +47,9 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
   const res = await fetch("/v1/ear", { method: "POST", body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {
-    const why = json ? ((await res.json().catch(() => null)) as { reason?: string; error?: string } | null) : null;
-    throw new EarError(res.status, why?.reason ?? why?.error ?? "");
+    const why = json ? ((await res.json().catch(() => null)) as { reason?: string; error?: string | { code?: string; reason?: string } } | null) : null;
+    const said = typeof why?.error === "object" ? (why.error.reason ?? why.error.code) : why?.error;
+    throw new EarError(res.status, why?.reason ?? said ?? "");
   }
   if (!json) throw new EarError(res.status, "");
   const report = (await res.json()) as EarReport;

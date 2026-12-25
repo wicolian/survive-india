@@ -11,11 +11,11 @@ import { now as atOnce, slowly } from "./sculpt";
 
 export type BigMood = "slip" | "right";
 
-/** Where the right thing lands. A slip lands on the roof, and the stage knows how high that is. */
-const LAND: V3 = [1.42, PAVE, 0.2];
+/** Where the right thing lands: on the pavement behind the auto, so that he stays in the picture. A slip lands on the roof, and the stage knows how high that is. */
+const LAND: V3 = [1.2, PAVE, -1.45];
 const FALL = 0.46, FIRST = 0.95, SECOND = 1.55; // seconds after the call: it lands, it grows, it grows again
 /** Metres, after each beat: as high as the auto itself at the end. A small tooth is a tooth. A tooth like that is a joke. */
-const SIZE: Record<BigMood, [number, number, number]> = { slip: [0.66, 1.1, 1.55], right: [0.62, 1, 1.24] };
+const SIZE: Record<BigMood, [number, number, number]> = { slip: [0.66, 1.1, 1.55], right: [0.7, 1.1, 1.42] };
 
 export interface Literal {
   group: THREE.Group;
@@ -35,6 +35,8 @@ export interface Literal {
   /** Metres that the camera shakes, in this frame. */
   shake: number;
   on: boolean;
+  /** On the roof now: a slip. */
+  slip: boolean;
   drop(kind: string | null, mood?: BigMood): void;
   update(t: number, dt: number): void;
   prepare(kinds: readonly string[], breath: () => Promise<void>): Promise<void>;
@@ -105,18 +107,19 @@ export function makeLiteral(mats: Materials, calm: boolean, news: LiteralNews): 
     size = target = calm ? SIZE[how][2] : SIZE[how][0];
     speed = squash = squashSpeed = jolt = 0;
     big.on = true;
+    big.slip = how === "slip";
     if (calm) { news.beat(0, name, mood, big.spot); beats = 3; }
   };
   const end = () => {
     if (it) it.visible = false;
     it = null;
-    big.on = false;
+    big.on = big.slip = false;
     leaving = -1;
     if (after) { const [k, m] = after; after = null; start(k, m); } else news.gone();
   };
 
   const big: Literal = {
-    group, on: false, room: 0, shake: 0, sag: 0,
+    group, on: false, slip: false, room: 0, shake: 0, sag: 0,
     spot: new THREE.Vector3(...LAND), roof: new THREE.Vector3(0, 1.86, -0.15), edge: 0, him: new THREE.Vector3(), you: new THREE.Vector3(),
     drop(kind, how = "slip") {
       after = kind ? [kind, how] : null;

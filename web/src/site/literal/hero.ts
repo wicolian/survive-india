@@ -105,7 +105,7 @@ function choose(n: number) {
   line = lines[at]!;
   hero.dataset.state = "idle";
   split.hidden = true;
-  say(null);
+  speak(null);
   scene.drop(null);
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
@@ -119,7 +119,7 @@ function choose(n: number) {
   if (n !== 0 || touched) for (const m of ["right", "slip"] as const) void warmUp(clip(line, m)).catch(() => {});
 }
 
-function say(reply: { own: string; en: string } | null) {
+function speak(reply: { own: string; en: string } | null) {
   bubble.hidden = reply === null;
   if (reply) bubble.replaceChildren(...(reply.own ? [el("b", reply.own, tongue(line))] : []), el("span", reply.en));
 }
@@ -148,7 +148,7 @@ async function happen(mine: number, heard: Line["heard"] | null, thing: string |
   // Right: he asks you in. A slip that he has no line for: he asks the word back.
   const known = !heard ? line.yes : heard === line.heard ? line.reply : null;
   const reply = known ?? { own: `${heard!.own}?`, en: `${heard!.en.charAt(0).toUpperCase()}${heard!.en.slice(1)}?` };
-  say(reply);
+  speak(reply);
   scene.npc("talking");
   if (aloud && !muted && "audio" in reply && reply.audio) await play(reply.audio, { each: (_, l) => scene.mouth(l) });
   else {
@@ -164,7 +164,7 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   const mine = ++turn;
   hush();
   split.hidden = true;
-  say(null);
+  speak(null);
   scene.drop(null);
   write();
   face("say");
@@ -236,7 +236,7 @@ async function listen(only: boolean) {
   const recorder = createRecorder();
   face("say");
   write();
-  say(null);
+  speak(null);
   scene.drop(null);
   scene.sound(false);
   scene.npc("listening");
@@ -340,4 +340,10 @@ void loaded.then(async () => {
   for (const m of ["right", "slip"] as const) void warmUp(clip(line, m)).catch(() => {});
   if (!touched && !document.hidden && scrollY < innerHeight / 2) void recorded("slip", false, "", ready);
 });
-export { hero };
+/** From another part of the page: this line, on this street, ready for the mic. */
+export function say(id: string) {
+  touch();
+  choose(Math.max(0, lines.findIndex((l) => l.id === id)));
+  hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  mic.focus({ preventScroll: true });
+}

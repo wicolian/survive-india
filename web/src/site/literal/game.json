@@ -1,0 +1,154 @@
+[
+ {
+  "id": "ox",
+  "lang": "hi-IN",
+  "en": [
+   "There is an ",
+   "ox",
+   " on the road"
+  ],
+  "meant": {
+   "own": "बैल",
+   "roman": "bail",
+   "en": "ox"
+  },
+  "heard": {
+   "own": "बेल",
+   "roman": "bel",
+   "en": "vine"
+  },
+  "line": "ox",
+  "clips": {
+   "right": {
+    "seconds": 1.36,
+    "word": [
+     0.455,
+     0.788
+    ],
+    "whole": "सड़क पर बैल खड़ा है।",
+    "short": [
+     "पर बैल खड़ा है",
+     "पर बैल खड़ा"
+    ],
+    "verdict": "ok"
+   },
+   "slip": {
+    "seconds": 1.6,
+    "word": [
+     0.617,
+     0.967
+    ],
+    "whole": "सड़क पर बैल खड़ा है।",
+    "short": [
+     "बेल खड़ा है",
+     "बेल",
+     "बेल",
+     "बेल"
+    ],
+    "verdict": "slip"
+   }
+  }
+ },
+ {
+  "id": "rain",
+  "lang": "ta-IN",
+  "en": [
+   "It will ",
+   "rain",
+   " today"
+  ],
+  "meant": {
+   "own": "மழை",
+   "roman": "mazhai",
+   "en": "rain"
+  },
+  "heard": {
+   "own": "மலை",
+   "roman": "malai",
+   "en": "hill"
+  },
+  "line": "rain",
+  "clips": {
+   "right": {
+    "seconds": 2.0,
+    "word": [
+     1.099,
+     1.55
+    ],
+    "whole": "இன்னைக்கு மழை வரும்.",
+    "short": [
+     "இன்னைக்கு மழை வந்து",
+     "மழை வரும்",
+     "மழை வரும்"
+    ],
+    "verdict": "ok"
+   },
+   "slip": {
+    "seconds": 1.28,
+    "word": [
+     0.404,
+     0.711
+    ],
+    "whole": "இன்னைக்கு மழை வரும்.",
+    "short": [
+     "இன்னைக்கு மழை",
+     "மலை வரும்",
+     "மலை",
+     "மலை",
+     "மலை"
+    ],
+    "verdict": "slip"
+   }
+  }
+ },
+ {
+  "id": "water",
+  "lang": "hi-IN",
+  "en": [
+   "Please drink the cold ",
+   "water",
+   ""
+  ],
+  "meant": {
+   "own": "जल",
+   "roman": "jal",
+   "en": "water"
+  },
+  "heard": {
+   "own": "जाल",
+   "roman": "jaal",
+   "en": "net"
+  },
+  "line": null,
+  "clips": {
+   "right": {
+    "seconds": 1.52,
+    "word": [
+     0.38,
+     0.623
+    ],
+    "whole": "ठंडा जल पी लीजिए।",
+    "short": [
+     "ठंडा जल पी",
+     "जल"
+    ],
+    "verdict": "ok"
+   },
+   "slip": {
+    "seconds": 1.6,
+    "word": [
+     0.378,
+     0.644
+    ],
+    "whole": "ठंडा जल पी लीजिए।",
+    "short": [
+     "ठंडा जाल पी",
+     "जााल",
+     "जाल",
+     "जााल"
+    ],
+    "verdict": "unsure"
+   }
+  }
+ }
+]

@@ -1,4 +1,5 @@
-"""Makes the lines of the literal street on the home page: web/public/literal/*.mp3 and web/src/site/literal/lines.json
+"""Makes the lines of the literal street on the home page: web/public/literal/*.mp3 and web/src/site/literal/lines.json,
+and the pairs of the game "Can you fool the transcript?": web/src/site/literal/game.json
 
   EAR_BIN=target/release/examples/ear_jsonl python3 web/scripts/literal.py [folder of lab/bench with its cache]
 
@@ -35,6 +36,13 @@ LINES = [
 VOICED = {"village": "/watch/6d693d4a2f.mp3"}
 # He asks you in when you said it right. It is one of his own greetings. The street is at dusk, so not the ones about the sun.
 YES = {"bengaluru-auto": (1, "/watch/092b147e2f.mp3"), "kolkata-taxi": (1, None), "hyderabad-auto": (1, None)}
+
+# The game: speech to text wrote the same line for both clips. In the last pair the ear is not sure about the wrong word.
+GAME = [
+    ("ox", "hi-IN", "बैल", "बेल", "rahul_hi_conversational", "There is an {ox} on the road", "slip"),
+    ("rain", "ta-IN", "மழை", "மலை", "arun_ta_customer", "It will {rain} today", "slip"),
+    ("water", "hi-IN", "जल", "जाल", "amit_hi_conversational", "Please drink the cold {water}", "unsure"),
+]
 
 
 def load(path):
@@ -93,12 +101,38 @@ def one(id, scene, meant, heard, voice, en, wrong, right):
     }
 
 
+def pair_of_clips(id, lang, meant, heard, voice, en, verdict):
+    pair = next(p for p in load(f"content/pairs/{lang}.json")["pairs"] if {p["a"], p["b"]} == {meant, heard})
+    a, b = ("a", "b") if pair["a"] == meant else ("b", "a")
+    text = pair[a + "Carrier"]
+    at = text.split().index(meant)
+    clips = {}
+    for name, spoken, want in (("right", text, "ok"), ("slip", " ".join([*text.split()[:at], heard, *text.split()[at + 1:]]), verdict)):
+        x = sarvam.speak(spoken, lang, voice)
+        report, listens, *_ = measure.the_ear(x, text, lang)
+        w = report["words"][at]
+        assert w["verdict"] == want and all(o["verdict"] == "ok" for i, o in enumerate(report["words"]) if i != at), (id, name)
+        assert meant in listens[0]["text"], (id, name, "the whole line shows the slip")
+        path = f"web/public/literal/{id}-{name}.mp3"
+        if not any(id == l[0] for l in LINES):
+            mp3(x, os.path.join(REPO, path))
+        # The short listens to this word. The ones to the other words say nothing about it.
+        short = [l["text"].strip(" .।") for l in listens[1:] if l["id"] >= 100 or meant in l["text"] or heard in l["text"]]
+        clips[name] = {"seconds": round(len(x) / 16000, 2), "word": [round(w["start"], 3), round(w["end"], 3)], "whole": listens[0]["text"], "short": short, "verdict": want}
+    meaning = lambda k: pair[k + "Meaning"].split(",")[0]
+    return {"id": id, "lang": lang, "en": en.replace("}", "{").split("{"), "meant": {"own": meant, "roman": roman(meant, lang), "en": meaning(a)},
+            "heard": {"own": heard, "roman": roman(heard, lang), "en": meaning(b)}, "line": id if any(id == l[0] for l in LINES) else None, "clips": clips}
+
+
 if __name__ == "__main__":
     os.makedirs(os.path.join(REPO, "web/public/literal"), exist_ok=True)
     os.makedirs(os.path.join(REPO, "web/src/site/literal"), exist_ok=True)
     out = [one(*x) for x in LINES]
     with open(os.path.join(REPO, "web/src/site/literal/lines.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    with open(os.path.join(REPO, "web/src/site/literal/game.json"), "w", encoding="utf-8") as f:
+        json.dump([pair_of_clips(*x) for x in GAME], f, ensure_ascii=False, indent=1)
         f.write("\n")
     for x in out:
         print(x["lang"], "gentle" if x["gentle"] else "strict", " ".join(w["roman"] for w in x["words"]), "|", x["meant"]["en"], ">", x["heard"]["en"], "| plain:", x["clips"]["slip"]["plain"], "|", x["tip"])
