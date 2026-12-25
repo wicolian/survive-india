@@ -17,7 +17,7 @@ pub enum Lang {
     #[serde(rename = "pa-IN")] Pa,
     #[serde(rename = "od-IN")] Od,
     #[serde(rename = "en-IN")] En,
-    // These ten came later. Their sound rules come from reference pages, and
+    // These twelve came later. Their sound rules come from reference pages, and
     // no speaker has checked them.
     #[serde(rename = "ne-IN")] Ne,
     #[serde(rename = "kok-IN")] Kok,
@@ -29,6 +29,8 @@ pub enum Lang {
     #[serde(rename = "sd-IN")] Sd,
     #[serde(rename = "sat-IN")] Sat,
     #[serde(rename = "mni-IN")] Mni,
+    #[serde(rename = "ur-IN")] Ur,
+    #[serde(rename = "ks-IN")] Ks,
 }
 
 impl Lang {

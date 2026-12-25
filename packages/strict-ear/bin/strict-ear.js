@@ -14,7 +14,7 @@ check needs one of these:
   EAR_ENDPOINT      the URL of an ear, or --endpoint <url>
 
 Languages: kn-IN hi-IN ta-IN te-IN ml-IN mr-IN bn-IN gu-IN pa-IN od-IN en-IN
-New, not measured yet: ne-IN kok-IN mai-IN doi-IN brx-IN sa-IN as-IN sd-IN sat-IN mni-IN`;
+New, not measured yet: ne-IN kok-IN mai-IN doi-IN brx-IN sa-IN as-IN sd-IN sat-IN mni-IN ur-IN ks-IN`;
 
 const color = (n, text) => (process.stdout.isTTY && !process.env.NO_COLOR ? `\x1b[${n}m${text}\x1b[0m` : text);
 const MARK = { ok: color(32, "ok     "), slip: color(31, "slip   "), unsure: color(33, "unsure "), missing: color(31, "missing") };

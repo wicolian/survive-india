@@ -45,6 +45,7 @@
 //! in their place (`k` or `g`, `t` or `d`). The spelling follows rules, not a
 //! dictionary, so some words come out a little different from how people say them.
 
+mod arabic;
 mod api;
 mod compare;
 mod known;

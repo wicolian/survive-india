@@ -3,9 +3,9 @@
 
 use strict_ear::*;
 
-const LANGS: [Lang; 21] = [
+const LANGS: [Lang; 23] = [
     Lang::Kn, Lang::Hi, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od, Lang::En,
-    Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd, Lang::Sat, Lang::Mni,
+    Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As, Lang::Sd, Lang::Sat, Lang::Mni, Lang::Ur, Lang::Ks,
 ];
 
 /// A small random source, so that a failure can be run again.
@@ -20,10 +20,12 @@ impl Dice {
     }
 
     fn text(&mut self) -> String {
-        // The nine shared blocks, Ol Chiki and Meetei Mayek.
-        let block = match self.roll(11) {
+        // The nine shared blocks, Ol Chiki, Meetei Mayek and Arabic.
+        let block = match self.roll(13) {
             9 => 0x1C00,
             10 => 0xAB80,
+            11 => 0x0600,
+            12 => 0x0680,
             n => 0x0900 + 0x80 * n,
         };
         let len = self.roll(24);

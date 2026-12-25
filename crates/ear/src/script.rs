@@ -4,8 +4,9 @@
 //!
 //! Two scripts have a layout of their own: Ol Chiki (Santali) and Meetei Mayek
 //! (Manipuri). A small table gives each of their letters its place in the shared one.
+//! The Arabic script has a reader in `arabic.rs`.
 
-use crate::Lang;
+use crate::{arabic, Lang};
 
 pub(crate) const VIRAMA: u8 = 0x4D;
 pub(crate) const ANUSVARA: u8 = 0x02;
@@ -36,12 +37,15 @@ pub(crate) fn block_of(lang: Lang) -> Option<u32> {
         Lang::Te => 0x0C00,
         Lang::Kn => 0x0C80,
         Lang::Ml => MALAYALAM,
-        Lang::En | Lang::Sat | Lang::Mni => return None,
+        Lang::En | Lang::Sat | Lang::Mni | Lang::Ur | Lang::Ks => return None,
     })
 }
 
 /// The letter at `off` in the block of `lang`, if the block has one there.
 pub(crate) fn letter(lang: Lang, off: u8) -> Option<char> {
+    if arabic::reads(lang) {
+        return arabic::letter(lang, off);
+    }
     if let Some(table) = own_table(lang) {
         return table.iter().find(|l| l.1 == off).map(|l| l.0);
     }
@@ -169,6 +173,9 @@ pub(crate) fn read(ch: char, lang: Lang) -> Letter {
         };
         return make(off, class);
     }
+    if let Some(l) = arabic::reads(lang).then(|| arabic::read(ch, lang)).flatten() {
+        return l;
+    }
     if let Some(table) = own_table(lang) {
         if let Some(&(_, off, class)) = table.iter().find(|l| l.0 == ch) {
             return make(off, class);
@@ -205,8 +212,13 @@ pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
     let mut foreign = false;
     // In an alphabet a vowel letter stands with the consonant before it.
     let alphabet = lang == Lang::Sat;
-    for ch in text.chars() {
-        let l = read(ch, lang);
+    let letters: Vec<Letter> = if arabic::reads(lang) {
+        arabic::letters(text, lang, |ch| read(ch, lang))
+    } else {
+        text.chars().map(|ch| read(ch, lang)).collect()
+    };
+    for l in letters {
+        let ch = l.ch;
         let attach = match l.class {
             Class::Consonant => joined,
             Class::Sign | Class::Virama | Class::Mark => open,

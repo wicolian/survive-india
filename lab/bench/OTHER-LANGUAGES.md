@@ -1,6 +1,6 @@
 # The 12 other languages: what stops the ear
 
-Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. **Since 26 Dec 2026 the ear hears ten of them: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi, Santali and Manipuri. Nobody has scored the ear on them** (see [how it works](../../docs/ear/how-it-works.md)). It does not know Urdu and Kashmiri yet. The rest of this page is the list from before that work, with the scripts filled in after a test. It comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
+Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. **Since 26 Dec 2026 the ear hears all of them. Nobody has scored the ear on them** (see [how it works](../../docs/ear/how-it-works.md)). The rest of this page is the list from before that work, with the scripts filled in after a test. It comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
 
 ## What happens today
 
@@ -42,9 +42,9 @@ So a new code alone is enough for no language with a new script.
 | Assamese | Bengali | চ and ছ are one sound, শ ষ স are one sound, dental and retroflex letters are one sound: none of them may be a slip | small |
 | Manipuri | Meetei Mayek (measured) | A table | middle, done |
 | Santali | Ol Chiki (measured) | A table of letters, and a swap table | middle, done |
-| Urdu | Arabic (measured) | A new reader | large |
+| Urdu | Arabic (measured) | A new reader | large, done |
 | Sindhi | Devanagari (measured: Saaras v4 wrote it for all 20 clips of real people. ॻ is in 5 of the answers, ॾ in 6, ॿ in 2, ॼ in none) | Four letters that Hindi does not have | small, done |
-| Kashmiri | Arabic, with most short vowels written (measured) | The Urdu reader and its vowel marks | large |
+| Kashmiri | Arabic, with most short vowels written (measured) | The Urdu reader. Its vowel marks are not judged | large, done |
 
 The Sarvam pages that we read name the languages, not the scripts. "Measured" means: we sent clips of real people to Saaras v4 and looked at the letters that came back (`lab/languages/REPORT.md`).
 

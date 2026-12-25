@@ -3,12 +3,12 @@
 /**
  * The languages the ear knows. The names are Sarvam language codes.
  *
- * The last ten are new: their sound rules come from reference pages. Nobody has scored the
+ * The last twelve are new: their sound rules come from reference pages. Nobody has scored the
  * ear on them, and no speaker has checked them. The hosted endpoint does not take them.
  */
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN"
-  | "ne-IN" | "kok-IN" | "mai-IN" | "doi-IN" | "brx-IN" | "sa-IN" | "as-IN" | "sd-IN" | "sat-IN" | "mni-IN";
+  | "ne-IN" | "kok-IN" | "mai-IN" | "doi-IN" | "brx-IN" | "sa-IN" | "as-IN" | "sd-IN" | "sat-IN" | "mni-IN" | "ur-IN" | "ks-IN";
 
 /** How speech-to-text is asked to write what it hears. */
 export type Mode = "transcribe" | "verbatim" | "translit" | "codemix";

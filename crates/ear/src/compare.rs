@@ -198,6 +198,8 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     (Tap, Trill) | (Trill, Tap) => add(0.3, SlipKind::Other),
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
+                    // "jamiin" for "zamiin": many people have no z.
+                    (Sibilant, Stop) | (Stop, Sibilant) if matches!(lang, Lang::Ur | Lang::Ks) && matches!((p, q), (Dental, Palatal) | (Palatal, Dental)) && v && w => add(0.4, SlipKind::Sibilant),
                     (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),
                     // Nepali and Maithili say many a written v as b, but not as bh.
                     (Stop, Glide) | (Glide, Stop) if matches!(lang, Lang::Ne | Lang::Mai) && p == Labial && q == Labial && v && w && !h && !g => {}
@@ -253,6 +255,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             Sound::V { q: r, long: long_b, nasal: nasal_b, .. },
         ) => {
             use Quality::*;
+            // Kashmiri marks its many vowels in many ways, and speech-to-text picks another way each time.
+            if lang == Lang::Ks && nasal == nasal_b {
+                return (0.1, None);
+            }
             let mut cost = 0.0;
             let mut kind = None;
             if q != r {
@@ -318,6 +324,7 @@ fn added(ps: &[Phone], i: usize, lang: Lang) -> Cost {
 fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
     let last = i + 1 == ps.len();
     match ps[i].sound {
+        Sound::V { nasal: false, .. } if lang == Lang::Ks => (0.1, None),
         // North Indian spelling keeps vowels that nobody says.
         Sound::V { inherent: true, .. } if has_silent_a(lang) => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
@@ -339,6 +346,8 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),
         Sound::C { manner: Manner::Nasal, .. } => (0.5, Some(SlipKind::Nasal)),
         // Dogri has no h sound. The letter marks a tone.
+        // Urdu writes "jagah" and says "jaga". The same for the many last h letters of Kashmiri.
+        Sound::C { place: Place::Glottal, .. } if last && i > 0 && matches!(lang, Lang::Ur | Lang::Ks) => (0.1, None),
         Sound::C { place: Place::Glottal, .. } if lang == Lang::Doi => (0.1, None),
         Sound::C { place: Place::Glottal, .. } => (0.6, Some(SlipKind::Aspiration)),
         _ => (1.0, Some(SlipKind::Other)),

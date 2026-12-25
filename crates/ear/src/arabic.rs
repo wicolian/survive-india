@@ -1,0 +1,203 @@
+//! Urdu and Kashmiri. The Arabic script writes no short vowel, and three of its
+//! letters are a vowel or a consonant by their place in the word. This file reads
+//! a word from left to right in the order it is said, and gives each letter its
+//! place in the shared layout, so that the rest of the crate needs no second road.
+//!
+//! What the letters do not show, the ear cannot judge: "is" and "us" are one word
+//! here, and so are "sher" (lion) and "shiir" (milk), both شیر.
+
+use crate::script::{Class, Letter, CANDRABINDU, PUFF};
+use crate::Lang;
+
+pub(crate) fn reads(lang: Lang) -> bool {
+    matches!(lang, Lang::Ur | Lang::Ks)
+}
+
+/// What a letter is before anybody looks at its neighbours.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Consonant(u8),
+    /// ا: a long a inside a word, the seat of a short vowel at the start.
+    Alif,
+    /// آ
+    LongAlif,
+    /// ع: nobody says it. It makes the vowel beside it long.
+    Ain,
+    /// و and ی: w and y, or the vowels o, u and i, e.
+    Waw,
+    Yeh,
+    /// ے, and the letters of Kashmiri that are vowels only.
+    Vowel(u8),
+    /// ئ: a step between two vowels.
+    Hamza,
+    /// ہ: an h, or a vowel at the end of a word.
+    Heh,
+    Puff,
+    Nasal,
+    Silent,
+    Digit(u8),
+}
+
+fn kind(ch: char, lang: Lang) -> Option<Kind> {
+    use Kind::*;
+    let ks = lang == Lang::Ks;
+    Some(match ch {
+        'ک' | 'ك' => Consonant(0x15),
+        'ق' => Consonant(0x58),
+        'خ' => Consonant(0x59),
+        'گ' => Consonant(0x17),
+        'غ' => Consonant(0x5A),
+        'چ' => Consonant(0x1A),
+        // Kashmiri says ts. The shared table has no such sound, and ch is the nearest one.
+        'ژ' if ks => Consonant(0x1A),
+        'ج' => Consonant(0x1C),
+        // Four letters for z, three for s, two for t, two for h: one sound each.
+        'ز' | 'ذ' | 'ض' | 'ظ' | 'ژ' => Consonant(0x5B),
+        'س' | 'ص' | 'ث' => Consonant(0x38),
+        'ت' | 'ط' => Consonant(0x24),
+        'ح' => Consonant(0x39),
+        'ٹ' => Consonant(0x1F),
+        'ڈ' => Consonant(0x21),
+        'ڑ' => Consonant(0x5C),
+        'د' => Consonant(0x26),
+        'ن' => Consonant(0x28),
+        'پ' => Consonant(0x2A),
+        'ف' => Consonant(0x5E),
+        'ب' => Consonant(0x2C),
+        'م' => Consonant(0x2E),
+        'ر' => Consonant(0x30),
+        'ل' => Consonant(0x32),
+        'ش' => Consonant(0x36),
+        'ا' | 'أ' | 'إ' | 'ٱ' => Alif,
+        'آ' => LongAlif,
+        'ع' => Ain,
+        'و' => Waw,
+        'ی' | 'ي' | 'ى' => Yeh,
+        'ے' | 'ۓ' => Vowel(0x47),
+        'ؤ' => Vowel(0x4B),
+        'ئ' => Hamza,
+        'ہ' | 'ه' | 'ۂ' | 'ۀ' | 'ۃ' | 'ة' => Heh,
+        'ھ' => Puff,
+        'ں' => Nasal,
+        'ٲ' | 'ٳ' if ks => Vowel(0x3E),
+        'ۄ' | 'ۆ' if ks => Vowel(0x4B),
+        'ٮ' if ks => Vowel(0x47),
+        // The last two make the consonant before them soft in Kashmiri.
+        'ء' | 'ـ' | 'ؠ' | 'ۍ' => Silent,
+        // The marks for short vowels, for a double letter and for no vowel. Most text leaves them out.
+        '\u{0610}'..='\u{061A}' | '\u{064B}'..='\u{065F}' | '\u{0670}' | '\u{06D6}'..='\u{06ED}' => Silent,
+        '۰'..='۹' => Digit(ch as u8 - 0xF0),
+        '٠'..='٩' => Digit(ch as u8 - 0x60),
+        _ => return None,
+    })
+}
+
+/// One letter alone, for a caller that only asks if it is a letter of the language.
+pub(crate) fn read(ch: char, lang: Lang) -> Option<Letter> {
+    let make = |off, class| Some(Letter { ch, off, class });
+    match kind(ch, lang)? {
+        Kind::Consonant(off) => make(off, Class::Consonant),
+        Kind::Alif | Kind::Ain => make(0x05, Class::Vowel),
+        Kind::LongAlif => make(0x06, Class::Vowel),
+        Kind::Waw => make(0x35, Class::Consonant),
+        Kind::Yeh | Kind::Hamza => make(0x2F, Class::Consonant),
+        Kind::Vowel(off) => make(off - 0x38, Class::Vowel),
+        Kind::Heh => make(0x39, Class::Consonant),
+        Kind::Puff => make(PUFF, Class::Mark),
+        Kind::Nasal => make(CANDRABINDU, Class::Mark),
+        Kind::Silent => make(0, Class::Silent),
+        Kind::Digit(d) => make(0x66 + d, Class::Digit),
+    }
+}
+
+/// The letter of Urdu for a place in the shared layout, for near words.
+pub(crate) fn letter(lang: Lang, off: u8) -> Option<char> {
+    "کگچجٹڈتدنپبمرلسشاآ".chars().find(|c| read(*c, lang).is_some_and(|l| l.off == off))
+}
+
+/// All letters of a text, each with the sound it has in its place.
+pub(crate) fn letters(text: &str, lang: Lang, plain: impl Fn(char) -> Letter) -> Vec<Letter> {
+    use Kind::*;
+    let chars: Vec<char> = text.chars().collect();
+    // آ, ئ and ؤ can come as a letter and a mark.
+    let kind_at = |i: usize| match (kind(*chars.get(i)?, lang)?, chars.get(i + 1)) {
+        (Alif, Some('\u{0653}')) => Some(LongAlif),
+        (Yeh, Some('\u{0654}')) if lang == Lang::Ur => Some(Hamza),
+        (Waw, Some('\u{0654}')) if lang == Lang::Ur => Some(Vowel(0x4B)),
+        (k, _) => Some(k),
+    };
+    // The next letter of the same word that has a sound, and the place it is in.
+    let next = |i: usize| (i + 1..chars.len()).map(|j| (j, kind_at(j))).find(|(_, k)| *k != Some(Silent)).unwrap_or((chars.len(), None));
+    let is_vowel_letter = |k: Option<Kind>| matches!(k, Some(Alif | LongAlif | Waw | Yeh | Vowel(_)));
+    /// The sound just before a letter.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Before { Start, Consonant, Vowel }
+    let mut before = Before::Start;
+    let mut consonants = 0;
+    // The place of a letter that the one before it has already spoken for.
+    let mut spoken = None;
+    let mut out: Vec<Letter> = vec![];
+    for (i, &ch) in chars.iter().enumerate() {
+        let Some(k) = kind_at(i) else {
+            let l = plain(ch);
+            if l.class != Class::Silent {
+                (before, consonants) = (Before::Start, 0);
+            }
+            out.push(l);
+            continue;
+        };
+        let (j, after) = next(i);
+        // Signs sit 0x38 above the vowel letters.
+        let vowel = |sign: u8| if before == Before::Consonant { (sign, Class::Sign) } else { (sign - 0x38, Class::Vowel) };
+        // In و and ی the place decides: at the start, before a vowel, and after a vowel they are w and y.
+        let glide = |off: u8, sign: u8| {
+            if before != Before::Consonant || is_vowel_letter(after) { (off, Class::Consonant) } else { vowel(sign) }
+        };
+        let (off, class) = match k {
+            _ if spoken == Some(i) => (0, Class::Silent),
+            Consonant(off) => (off, Class::Consonant),
+            Alif | Ain if before == Before::Start => {
+                // ایک, اور and عید: the first letter is only the seat of the second. عام is said like آم.
+                let two = match after {
+                    Some(Yeh) if !is_vowel_letter(next(j).1) => Some(0x08),
+                    Some(Waw) if !is_vowel_letter(next(j).1) => Some(0x13),
+                    Some(Vowel(sign)) => Some(sign - 0x38),
+                    Some(Alif) if k == Ain => Some(0x06),
+                    _ => None,
+                };
+                spoken = two.map(|_| j);
+                (two.unwrap_or(0x05), Class::Vowel)
+            }
+            Alif | LongAlif => vowel(0x3E),
+            // بعد is "baad", and معاف is "maaf".
+            Ain if before == Before::Consonant && !is_vowel_letter(after) => vowel(0x3E),
+            Ain => (0, Class::Silent),
+            Waw => glide(0x35, 0x4B),
+            // کیئے and کیے are one word.
+            Yeh if before == Before::Consonant && after == Some(Hamza) => (0, Class::Silent),
+            Yeh => glide(0x2F, 0x40),
+            Vowel(sign) => vowel(sign),
+            Hamza => (0x2F, Class::Consonant),
+            // بچہ is said like بچا. The short words have a vowel of their own: "ke" and "ye", "vo", "na".
+            Heh if after.is_none() && before == Before::Consonant => match out.iter().rev().find(|l| l.class == Class::Consonant).map(|l| l.off) {
+                _ if consonants > 1 => vowel(0x3E),
+                Some(0x15 | 0x2F) => vowel(0x47),
+                Some(0x35) => vowel(0x4B),
+                _ => (0x05, Class::Sign),
+            },
+            Heh => (0x39, Class::Consonant),
+            Puff => (PUFF, Class::Mark),
+            Nasal => (CANDRABINDU, Class::Mark),
+            Silent => (0, Class::Silent),
+            Digit(d) => (0x66 + d, Class::Digit),
+        };
+        match class {
+            Class::Consonant => (before, consonants) = (Before::Consonant, consonants + 1),
+            Class::Vowel | Class::Sign => before = Before::Vowel,
+            Class::Digit => before = Before::Start,
+            _ => {}
+        }
+        out.push(Letter { ch, off, class });
+    }
+    out
+}

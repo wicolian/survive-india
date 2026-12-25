@@ -30,6 +30,8 @@ fn code(lang: Lang) -> &'static str {
         Lang::Sd => "sd-IN",
         Lang::Sat => "sat-IN",
         Lang::Mni => "mni-IN",
+        Lang::Ur => "ur-IN",
+        Lang::Ks => "ks-IN",
     }
 }
 

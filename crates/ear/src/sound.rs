@@ -78,6 +78,8 @@ fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
         (Lang::As, 0x2F) if nukta => table(0x2F),
         (Lang::As, 0x1C | 0x1D | 0x2F) | (Lang::Brx, 0x1C | 0x1D) => Some(cons(Dental, Sibilant, true, false)),
         (Lang::As, 0x36..=0x38) => Some(cons(Velar, Fricative, false, false)),
+        // Urdu keeps z apart from j. In the scripts of the other languages the two mix.
+        (Lang::Ur | Lang::Ks, 0x1C) if nukta => Some(cons(Dental, Sibilant, true, false)),
         _ => None,
     }
 }

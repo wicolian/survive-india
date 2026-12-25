@@ -1,6 +1,6 @@
 # The old and the new ear on every kept request, 26 Dec 2026
 
-Old: ear 7819df9. New: this branch with ten more languages, after the fixes of two reviews and with the `measured` field. Made by `same.py` from the
+Old: ear 7819df9. New: this branch with twelve more languages, after the fixes of two reviews and with the `measured` field. Made by `same.py` from the
 kept answers of the whole table (`measure.py`, 10 languages, 15 pairs) and of the tuning sets (`replay.py --tamil`), and from
 all word pairs in `content/pairs`. It also puts the four letters that only Sindhi has into Hindi, Marathi and English text.
 The first bracket counts requests by kind, the second counts the words of all reports by verdict.

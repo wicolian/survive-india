@@ -2,8 +2,8 @@
 
 What was really said, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
 
-Ten more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi (in Devanagari), Santali (in Ol Chiki) and Manipuri (in Meetei Mayek). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
-Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these ten.
+Twelve more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi (in Devanagari), Santali (in Ol Chiki), Manipuri (in Meetei Mayek), Urdu and Kashmiri. **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
+Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these twelve.
 They work when you run the ear yourself. The hosted endpoint does not take them.
 `report.measured` is `False` for them, and `True` for the ten. English has no score either, so it has the same mark.
 
