@@ -1387,23 +1387,94 @@
   ]
  },
  "plantedSlips": {
-  "note": "These are spliced clips, not learners."
+  "note": "These are spliced clips, not learners.",
+  "kn": {
+   "made": 24,
+   "droppedBeforeListening": 4,
+   "check": {
+    "said": 17,
+    "meant": 2,
+    "broken": 1
+   },
+   "all": {
+    "splices": 19,
+    "speakers": 10,
+    "caught": 16,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 3,
+    "caughtRate": 0.84211,
+    "caught95": [
+     0.7,
+     1.0
+    ],
+    "passedRate": 0.15789,
+    "plainForgave": 5,
+    "plainForgaveRate": 0.26316,
+    "plainForgave95": [
+     0.05556,
+     0.47368
+    ]
+   },
+   "heardAlone": {
+    "splices": 17,
+    "speakers": 10,
+    "caught": 16,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 1,
+    "caughtRate": 0.94118,
+    "caught95": [
+     0.82353,
+     1.0
+    ],
+    "passedRate": 0.05882,
+    "plainForgave": 3,
+    "plainForgaveRate": 0.17647,
+    "plainForgave95": [
+     0.0,
+     0.35714
+    ]
+   },
+   "byKind": {
+    "length": {
+     "splices": 8,
+     "caught": 5,
+     "plainForgave": 5
+    },
+    "nasal": {
+     "splices": 6,
+     "caught": 6,
+     "plainForgave": 0
+    },
+    "voicing": {
+     "splices": 5,
+     "caught": 5,
+     "plainForgave": 0
+    }
+   }
+  }
  },
  "cost": {
   "all": {
-   "calls": 1196,
-   "seconds": 2606.5,
-   "rupees": 26.2
+   "calls": 1509,
+   "seconds": 3244.1,
+   "rupees": 32.79
   },
   "hi-IN": {
-   "calls": 45,
-   "seconds": 91.2,
-   "rupees": 0.99
+   "calls": 116,
+   "seconds": 235.2,
+   "rupees": 2.52
   },
   "kn-IN": {
-   "calls": 1151,
-   "seconds": 2515.3,
-   "rupees": 25.21
+   "calls": 1179,
+   "seconds": 2554.6,
+   "rupees": 25.64
+  },
+  "ta-IN": {
+   "calls": 214,
+   "seconds": 454.3,
+   "rupees": 4.63
   }
  }
 }

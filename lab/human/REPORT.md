@@ -8,6 +8,8 @@ No native speaker has checked a recording, a word pair or a verdict yet.
 
 - **Words said right:** 753 words in 150 recordings, 1 language. The ear called 56 of them a slip: **7.4%**.
   Each one is a false alarm, unless the speaker or the text of the set was wrong. We did not remove any.
+- **Planted slips:** 19 splices in 1 languages. The ear caught 16: **84.2%**. The plain transcript of the whole line wrote the right word
+  for 5 of them, so it forgave **26.3%**. These are spliced clips, not learners.
 
 ## False alarms on real, correct speech (ear `af1e811`)
 
@@ -23,7 +25,7 @@ of one speaker belong together. FLEURS gives no speaker names, so there each cli
 What kind of slip the false alarms claim, and what each step does. "Whole line only" is the ear before it listens closer. "Plain text" is the
 share of words that a simple text match calls wrong.
 
-| Language | length | vowel | double | other | aspiration | retroflex | nasal | sibilant | Whole line only | Plain text |
+| Language | length | vowel | other | double | aspiration | nasal | sibilant | retroflex | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kannada | 23 | 12 | 8 | 8 | 2 | 1 | 1 | 1 | 5.0% | 15.1% |
 
@@ -32,6 +34,32 @@ Rate for each sex. The groups are small, so a difference here proves nothing.
 | Language | Female | Male |
 |---|---|---|
 | Kannada | 7.4% | 7.4% |
+
+## Planted slips in a real voice (ear `af1e811`)
+
+**These are spliced clips, not learners.** One person reads two lines. Word B is cut out of one line and put in the place of word A in the other line.
+
+![Caught and forgiven for each language](charts/planted-slips.svg)
+
+| Language (spliced clips, not learners) | Splices | Speakers | Caught | 95% interval | Not sure | Passed as right | Forgiven by the plain transcript | 95% interval |
+|---|---|---|---|---|---|---|---|---|
+| Kannada | 19 | 10 | **84%** (16) | 70 to 100 | 0 | 3 | 26% (5) | 6 to 47 |
+
+**Listen check.** After the cut, speech-to-text wrote down the joined word alone. A splice is dropped when that text is empty or far from both words
+("broken"). The last two columns use only the splices where it wrote the planted word. That part is easier for the ear, because the ear uses the same
+speech-to-text. Read it as an upper limit.
+
+| Language (spliced clips, not learners) | Made | Dropped, word not found | Dropped, broken | Wrote the planted word | Wrote the replaced word | Wrote another word | Caught, planted word heard alone | Forgiven, the same part |
+|---|---|---|---|---|---|---|---|---|
+| Kannada | 24 | 4 | 1 | 17 | 2 | 0 | 94% (16 of 17) | 18% |
+
+By kind of slip, all languages together (spliced clips, not learners):
+
+| Kind | Splices | Caught | Forgiven by the plain transcript |
+|---|---|---|---|
+| length | 8 | 62% | 62% |
+| nasal | 6 | 100% | 0% |
+| voicing | 5 | 100% | 0% |
 
 ## Method
 
@@ -75,10 +103,11 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-1196 calls, 2606 seconds of sound, about **26 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+1509 calls, 3244 seconds of sound, about **33 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 1151 | 2515.3 | 25.21 |
-| Hindi | 45 | 91.2 | 0.99 |
+| Kannada | 1179 | 2554.6 | 25.64 |
+| Tamil | 214 | 454.3 | 4.63 |
+| Hindi | 116 | 235.2 | 2.52 |

@@ -1,17 +1,22 @@
 {
  "all": {
-  "calls": 1196,
-  "seconds": 2606.5,
-  "rupees": 26.2
+  "calls": 1509,
+  "seconds": 3244.1,
+  "rupees": 32.79
  },
  "hi-IN": {
-  "calls": 45,
-  "seconds": 91.2,
-  "rupees": 0.99
+  "calls": 116,
+  "seconds": 235.2,
+  "rupees": 2.52
  },
  "kn-IN": {
-  "calls": 1151,
-  "seconds": 2515.3,
-  "rupees": 25.21
+  "calls": 1179,
+  "seconds": 2554.6,
+  "rupees": 25.64
+ },
+ "ta-IN": {
+  "calls": 214,
+  "seconds": 454.3,
+  "rupees": 4.63
  }
 }
