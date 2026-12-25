@@ -314,6 +314,21 @@ async fn an_order_inside_the_players_speech_changes_no_number() {
     assert_eq!(out.stage, StageName::Talk);
 }
 
+/// The links on a photo's lines must open, with the words of the line and a voice of its language.
+#[test]
+fn a_line_from_a_photo_can_be_heard() {
+    let (library, signer) = (Library::built_in(), Signer::new("k"));
+    let say = reach::Say { text: "ಒಂದು ಕಾಫಿ ಕೊಡಿ".into(), roman: String::new(), meaning: "Give one coffee".into(), about: 0 };
+    let lesson = reach::Lesson { lang: strict_ear::Lang::Kn, place: reach::Place::Menu, items: vec![], say: vec![say] };
+    let out = serde_json::to_value(edge::street::street_out(lesson, 7, &library, &signer)).unwrap();
+    assert_eq!((&out["lang"], &out["place"]), (&json!("kn-IN"), &json!("menu")));
+    for link in ["audio", "slow"] {
+        let sound = signer.open(out["say"][0][link].as_str().unwrap().strip_prefix(PATH).unwrap()).unwrap();
+        assert_eq!((sound.text.as_str(), sound.lang.as_str()), ("ಒಂದು ಕಾಫಿ ಕೊಡಿ", "kn-IN"));
+        assert!(sound.speaker.contains("_kn_"), "{}", sound.speaker);
+    }
+}
+
 #[test]
 fn a_link_works_only_when_we_made_it() {
     let (ours, theirs) = (Signer::new("a"), Signer::new("b"));

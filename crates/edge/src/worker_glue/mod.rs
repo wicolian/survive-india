@@ -7,6 +7,7 @@ use crate::contract::{Fail, Failure};
 use crate::desk::{lang, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
+use crate::street::LARGEST_PHOTO;
 use engine::{Library, EN};
 use net::Net;
 use sarvam::Sarvam;
@@ -25,8 +26,7 @@ pub(crate) const RUPEES: &str = "x-sarvam-rupees";
 
 /// What every request needs. Made once for each isolate.
 ///
-/// On the free plan the Worker has 10 ms of CPU for a request, and a Durable Object has far more. So the Worker only
-/// reads the form and picks the object, and the content is read before the first request comes.
+/// The content is read before the first request comes, so no player waits for it.
 pub(crate) struct Shop {
     key: String,
     base: String,
@@ -72,6 +72,10 @@ impl Shop {
     /// A new client for each request, because the count of its calls is for one request.
     pub fn sarvam(&self, env: &Env) -> Sarvam<Net> {
         Sarvam::new(Net::with_relays(env), self.key.clone()).at(self.base.clone())
+    }
+
+    pub fn reach(&self, env: &Env) -> reach::Reach<Net> {
+        reach::Reach::new(Net::with_relays(env), self.key.clone()).at(&self.base)
     }
 }
 
@@ -143,6 +147,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         }
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
+        (Method::Post, "/v1/street") => street(req, env, &address, ui).await,
         (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
         (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
         (Method::Post, "/api/voice") => (ui, turn(req, env, &address, "voice").await),
@@ -237,6 +242,35 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
         lang(&code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
         let audio = fields.file("audio", LARGEST_PASSAGE).await?;
         objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", address)], audio).await
+    };
+    let answer = answer.await;
+    (ui, answer)
+}
+
+#[derive(Deserialize)]
+struct StreetAsk {
+    lang: String,
+    player: Option<String>,
+}
+
+/// POST /v1/street: the body is the photo itself.
+async fn street(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+    let Ok(ask) = req.query::<StreetAsk>() else {
+        return (ui, Err(Failure::with(Fail::Input, "the link needs ?lang=kn-IN&player=en-IN")));
+    };
+    let ui = ask.player.filter(|p| lang(p).is_some()).unwrap_or(ui);
+    let answer = async {
+        lang(&ask.lang).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
+        let too_large = || Failure::with(Fail::Input, "the photo must be smaller than 4 MB: make it 1,600 pixels wide");
+        let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
+        if size.is_some_and(|s| s > LARGEST_PHOTO) {
+            return Err(too_large());
+        }
+        let photo = req.bytes().await.map_err(broken)?;
+        if photo.len() > LARGEST_PHOTO {
+            return Err(too_large());
+        }
+        objects::ask_street(env, &[("lang", &ask.lang), ("ui", &ui), ("address", address)], photo).await
     };
     let answer = answer.await;
     (ui, answer)

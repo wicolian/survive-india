@@ -7,6 +7,7 @@
 //             TurnOut.turnsLeft, Line.slow, `word` on /api/voice, `ui` on /api/scenes, the status codes of ApiError.
 // v2  25 Dec  POST /v1/ear takes a passage: up to 60 words, 600 characters, 30 s, 1 MB. ApiError.detail.
 // v3  25 Dec  EarReport.reading: marks for reading aloud. The header x-sarvam-rupees on every answer that cost money.
+// v4  25 Dec  POST /v1/street: read a photo of a sign, with StreetReading and StreetError. "busy" can also mean that too many players speak in this minute: try again after retryAfter.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -153,6 +154,37 @@ export interface TurnOut {
   turnsLeft?: number;
   stage: "talk" | "won" | "lost";
   receipt?: Receipt;
+}
+
+export type StreetPlace = "menu" | "shop" | "transport" | "road" | "work" | "toilet" | "place" | "saying" | "notice";
+
+/**
+ * POST /v1/street?lang=kn-IN&player=en-IN  body: the JPEG or PNG file itself, 4 MB at most  ->  StreetReading
+ * `lang` is the language of the street, `player` the language of the meanings. Make the photo 1,600 pixels wide first.
+ * A sign takes about 6 to 9 s and a full menu up to 30 s. There is one answer, at the end: show "reading the sign" from
+ * the moment you send the photo.
+ */
+export interface StreetReading {
+  lang: Lang;
+  place: StreetPlace;
+  /** The lines on the photo, from top to bottom. `sure: false`: show the line as a guess. */
+  items: { text: string; roman: string; meaning: string; sure: boolean }[];
+  /**
+   * Up to 3 lines to say there. `about` is the index in `items` of the line that it is about. Play `audio` or `slow`,
+   * then send the player's voice with `text` to /v1/ear.
+   */
+  say: { text: string; roman: string; meaning: string; about: number; audio?: string; slow?: string }[];
+  ms: number;
+}
+
+/**
+ * /v1/street has three more errors. photo, 429: one photo at a time, the next one after `retryAfter`. words, 422: no
+ * words in the script of the street. unclear, 422: try a closer photo.
+ */
+export interface StreetError extends Omit<ApiError, "error"> {
+  error: ApiError["error"] | "photo" | "words" | "unclear";
+  /** For "words": the language whose script is on the photo. Offer to read it in that language. */
+  seen?: Lang;
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut

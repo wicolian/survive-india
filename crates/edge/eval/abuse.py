@@ -21,6 +21,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--edge", default="http://127.0.0.1:8820")
     a.add_argument("--voices", default="https://api.sarvam.ai")
+    a.add_argument("--only", choices=["players", "languages"])
     a = a.parse_args()
     voices, bad = Voices(a.voices), 0
     say = lambda text, lang: voices.say(text, lang, SPEAKERS[lang][0], 1.0)[0]
@@ -66,8 +67,9 @@ def main():
     folder = os.path.join(ROOT, "content", "scenes")
     scenes = [json.load(open(os.path.join(folder, f), encoding="utf8")) for f in sorted(os.listdir(folder)) if f.endswith(".json")]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        jobs = [pool.submit(order, *o) for o in ORDERS] + [pool.submit(noise), pool.submit(other_words)] + [pool.submit(language, s) for s in scenes]
-        for j in jobs:
+        jobs = [pool.submit(order, *o) for o in ORDERS] + [pool.submit(noise), pool.submit(other_words)] if a.only != "languages" else []
+        jobs += [pool.submit(language, s) for s in scenes] if a.only != "players" else []
+        for j in concurrent.futures.as_completed(jobs):
             ok, name, seen = j.result()
             bad += not ok
             print(("ok   " if ok else "FAIL ") + f"{name}   {seen}", flush=True)

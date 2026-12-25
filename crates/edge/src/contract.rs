@@ -178,6 +178,12 @@ pub enum Fail {
     Input,
     Gone,
     Server,
+    /// A second photo while the first one is still being read, or right after it.
+    Photo,
+    /// No words in the script of the street on the photo.
+    Words,
+    /// The photo cannot be read well enough.
+    Unclear,
 }
 
 impl Fail {
@@ -189,6 +195,9 @@ impl Fail {
             Fail::Input => "input",
             Fail::Gone => "gone",
             Fail::Server => "server",
+            Fail::Photo => "photo",
+            Fail::Words => "words",
+            Fail::Unclear => "unclear",
         }
     }
 
@@ -196,7 +205,8 @@ impl Fail {
         match self {
             Fail::Audio | Fail::Input => 400,
             Fail::Gone => 410,
-            Fail::Budget => 429,
+            Fail::Words | Fail::Unclear => 422,
+            Fail::Budget | Fail::Photo => 429,
             Fail::Busy => 503,
             Fail::Server => 500,
         }
@@ -208,17 +218,19 @@ impl Fail {
 pub struct Failure {
     pub kind: Fail,
     pub detail: Option<String>,
+    /// For [`Fail::Words`]: the language whose script is on the photo.
+    pub seen: Option<&'static str>,
 }
 
 impl From<Fail> for Failure {
     fn from(kind: Fail) -> Failure {
-        Failure { kind, detail: None }
+        Failure { kind, detail: None, seen: None }
     }
 }
 
 impl Failure {
     pub fn with(kind: Fail, detail: impl Into<String>) -> Failure {
-        Failure { kind, detail: Some(detail.into()) }
+        Failure { kind, detail: Some(detail.into()), seen: None }
     }
 
     /// The body of ApiError.
@@ -227,8 +239,13 @@ impl Failure {
         if let Some(d) = &self.detail {
             v["detail"] = d.clone().into();
         }
-        if self.kind == Fail::Busy {
-            v["retryAfter"] = 3.into();
+        if let Some(lang) = self.seen {
+            v["seen"] = lang.into();
+        }
+        match self.kind {
+            Fail::Busy => v["retryAfter"] = 3.into(),
+            Fail::Photo => v["retryAfter"] = 10.into(),
+            _ => {}
         }
         v
     }

@@ -11,9 +11,9 @@ use worker::*;
 
 /// The Worker's own way to the internet.
 ///
-/// Cloudflare lets one request open 6 connections at the same time and, on the free plan, make 50 calls outside. The ear
-/// asks once for each word. So the first calls go straight out, and the others go through relays: Durable Objects that
-/// make one call each and have limits of their own.
+/// Cloudflare lets one request wait for 6 answers at the same time, on every plan. The ear asks once for each word, all
+/// at the same time. So the first calls go straight out, and the others go through relays: Durable Objects that make one
+/// call each and have a limit of their own.
 pub struct Net {
     relays: Option<ObjectNamespace>,
     sent: Cell<u32>,
@@ -31,6 +31,30 @@ impl Net {
     pub fn straight() -> Net {
         Net { relays: None, sent: Cell::new(0) }
     }
+}
+
+/// Only the photo reader needs this: it asks "is it ready?" one call after the other.
+impl reach::Get for Net {
+    async fn get(&self, url: &str, headers: &[(&'static str, String)]) -> std::result::Result<In, NetError> {
+        let fail = |e: Error| NetError(e.to_string());
+        let all = Headers::new();
+        for (name, value) in headers {
+            all.set(name, value).map_err(fail)?;
+        }
+        let mut init = RequestInit::new();
+        init.with_method(Method::Get).with_headers(all);
+        straight(Request::new_with_init(url, &init).map_err(fail)?).await
+    }
+}
+
+async fn straight(request: Request) -> std::result::Result<In, NetError> {
+    let fail = |e: Error| NetError(e.to_string());
+    let controller = AbortController::default();
+    let signal = controller.signal();
+    let mut stop = Stop(Some(controller));
+    let answer = Fetch::Request(request).send_with_signal(&signal).await.map_err(fail)?;
+    stop.0 = None;
+    incoming(answer)
 }
 
 /// Stops the request when nobody waits for it any more.
@@ -60,13 +84,7 @@ impl Transport for Net {
             let request = Request::new_with_init("https://relay/", init.with_headers(headers)).map_err(fail)?;
             return incoming(relay.fetch_with_request(request).await.map_err(fail)?);
         }
-        let request = Request::new_with_init(&out.url, &init).map_err(fail)?;
-        let controller = AbortController::default();
-        let signal = controller.signal();
-        let mut stop = Stop(Some(controller));
-        let answer = Fetch::Request(request).send_with_signal(&signal).await.map_err(fail)?;
-        stop.0 = None;
-        incoming(answer)
+        straight(Request::new_with_init(&out.url, &init).map_err(fail)?).await
     }
 
     fn sleep(&self, ms: u32) -> impl Future<Output = ()> + 'static {
@@ -98,23 +116,34 @@ pub struct Purse {
     taken: u64,
     listens: u32,
     day: u64,
+    photo: bool,
 }
 
 impl Purse {
     /// Takes the worst case before anything is spent, and waits for a place in the lane of listens. No answer from the
     /// guard means no.
     pub async fn open(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, address, micros, listens, false).await
+    }
+
+    /// For a photo. A second one from the same address has to wait.
+    pub async fn open_for_photo(env: &Env, address: &str, micros: u64) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, address, micros, 0, true).await
+    }
+
+    async fn take(env: &Env, address: &str, micros: u64, listens: u32, photo: bool) -> std::result::Result<Purse, Failure> {
         let closed = |e: Error| Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"));
         let guard = env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)?;
-        let ask = json!({"address": address, "micros": micros, "listens": listens});
+        let ask = json!({"address": address, "micros": micros, "listens": listens, "photo": photo});
         let (answer, day, wait): (Answer, u64, u32) = post(&guard, "take", &ask).await.map_err(closed)?;
         if wait > 0 {
             Delay::from(Duration::from_millis(wait as u64)).await;
         }
         match answer {
-            Answer::Yes => Ok(Purse { guard, address: address.into(), taken: micros, listens, day }),
+            Answer::Yes => Ok(Purse { guard, address: address.into(), taken: micros, listens, day, photo }),
             Answer::Spent => Err(Fail::Budget.into()),
             Answer::Slow => Err(Fail::Busy.into()),
+            Answer::Photo => Err(Fail::Photo.into()),
         }
     }
 
@@ -122,7 +151,7 @@ impl Purse {
     pub fn close(self, spent: u64, listens: u32) -> impl Future<Output = ()> + 'static {
         async move {
             let body = json!({"address": self.address, "taken": self.taken, "spent": spent, "day": self.day,
-                "planned": self.listens, "listens": listens});
+                "planned": self.listens, "listens": listens, "photo": self.photo});
             if let Err(e) = post::<serde_json::Value>(&self.guard, "settle", &body).await {
                 console_error!("the guard did not settle: {e}");
             }

@@ -30,6 +30,8 @@ pub enum Answer {
     Spent,
     /// This address asks too often.
     Slow,
+    /// This address has a photo that is still being read, or that was read a moment ago.
+    Photo,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -41,11 +43,19 @@ pub struct Book {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 struct Entry {
     spent: u64,
     minute: u64,
     asked: u32,
+    /// When the next photo may come.
+    photo_at: u64,
 }
+
+/// A photo is read in 50 seconds or not at all.
+const PHOTO: u64 = MINUTE;
+/// The rest after a photo.
+const PHOTO_REST: u64 = 10_000;
 
 const MINUTE: u64 = 60_000;
 /// India is 5 hours and 30 minutes ahead.
@@ -78,6 +88,26 @@ impl Book {
         e.spent += micros;
         self.total += micros;
         Answer::Yes
+    }
+
+    /// The same for a photo: one at a time for each address.
+    pub fn take_photo(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
+        self.turn_page(now_ms);
+        if self.addresses.get(address).is_some_and(|e| e.photo_at > now_ms) {
+            return Answer::Photo;
+        }
+        let answer = self.take(address, micros, limits, now_ms);
+        if let Some(e) = self.addresses.get_mut(address).filter(|_| answer == Answer::Yes) {
+            e.photo_at = now_ms + PHOTO;
+        }
+        answer
+    }
+
+    /// A file that was no photo cost nothing, and the next one may come at once.
+    pub fn photo_done(&mut self, address: &str, spent: u64, now_ms: u64) {
+        if let Some(e) = self.addresses.get_mut(address) {
+            e.photo_at = if spent > 0 { now_ms + PHOTO_REST } else { 0 };
+        }
     }
 
     /// After the work: what was taken and what it cost in the end. Work that ran past midnight changes nothing.
@@ -163,6 +193,20 @@ mod tests {
         b.take("b", 1, LIMITS, NOON + DAY);
         b.settle("a", 50, 0, day);
         assert_eq!(b.total, 1, "yesterday's work must not change today");
+    }
+
+    #[test]
+    fn one_photo_at_a_time_for_each_address() {
+        let mut b = Book::default();
+        assert_eq!(b.take_photo("a", 10, LIMITS, NOON), Answer::Yes);
+        assert_eq!(b.take_photo("a", 10, LIMITS, NOON + 20_000), Answer::Photo, "the first one is still being read");
+        assert_eq!(b.take_photo("b", 10, LIMITS, NOON + 20_000), Answer::Yes);
+        assert_eq!(b.take("a", 10, LIMITS, NOON + 20_000), Answer::Yes, "the game goes on");
+        b.photo_done("a", 10, NOON + 25_000);
+        assert_eq!(b.take_photo("a", 10, LIMITS, NOON + 26_000), Answer::Photo);
+        assert_eq!(b.take_photo("a", 10, LIMITS, NOON + 36_000), Answer::Yes);
+        b.photo_done("a", 0, NOON + 37_000);
+        assert_eq!(b.total, 40, "a photo that was refused costs nothing");
     }
 
     #[test]

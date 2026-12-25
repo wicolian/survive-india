@@ -5,6 +5,7 @@ pub mod contract;
 pub mod desk;
 pub mod play;
 pub mod sound;
+pub mod street;
 
 #[cfg(target_arch = "wasm32")]
 mod worker_glue;
