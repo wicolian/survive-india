@@ -271,7 +271,7 @@ def report(right, planted, money, ear):
     kids = kids_numbers()
     lines = [f"""# The strict ear on real human voices
 
-Measured on 25 December 2026 with the ear of commit `{ear}` and Sarvam speech-to-text `saaras:v4`.
+Measured on 25 and 26 December 2026 with the ear of commit `{ear}` and Sarvam speech-to-text `saaras:v4`.
 The recordings are of real people. No native speaker has checked a recording, a word pair or a verdict for us yet.
 
 ## Short answer
@@ -487,7 +487,7 @@ def main():
     # Counts only. No line, word or clip id of a clean set goes into the repository.
     client.write(os.path.join(HERE, "speakers.json"), (json.dumps(dict(ear=ear, note="One line for each person: which set, was the ear tuned on them, and the counts. Common Voice ids are cut short.",
                  languages={l: r["perSpeaker"] for l, r in right.items() if r["perSpeaker"]}), indent=None).replace("}, ", "},\n ") + "\n").encode())
-    client.write(os.path.join(HERE, "report.json"), (json.dumps(dict(ear=ear, model="saaras:v4", date="2026-12-25",
+    client.write(os.path.join(HERE, "report.json"), (json.dumps(dict(ear=ear, model="saaras:v4", date="2026-12-26",
                  falseAlarms={l: dict({k: v for k, v in r.items() if k not in ("perSpeaker", "lineList")}, lineList=mark(l) if stats.answers(l) else r["lineList"]) for l, r in right.items()},
                  plantedSlips=dict(note=SPLICED, **{l: s for l, s in planted.items() if s}), cost=money), ensure_ascii=False, indent=1) + "\n").encode())
     clean = [(l, r) for l, r in right.items() if not r["tunedOn"]]

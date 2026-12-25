@@ -213,6 +213,49 @@
      "unsure": 1
     }
    }
+  },
+  "1e2964f": {
+   "clips": 56,
+   "speakers": 51,
+   "words": 57,
+   "differentWords": 23,
+   "blamed": {
+    "count": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.06314
+    ]
+   },
+   "askedOnceMore": {
+    "count": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.06314
+    ]
+   },
+   "unsure": {
+    "count": 2,
+    "rate": 0.03509,
+    "ci95": [
+     0.0,
+     0.09091
+    ]
+   },
+   "missing": 0,
+   "ok": 55,
+   "listens": 183,
+   "halves": {
+    "shown": {
+     "ok": 27,
+     "unsure": 1
+    },
+    "hidden": {
+     "ok": 28,
+     "unsure": 1
+    }
+   }
   }
  },
  "ta": {
@@ -399,6 +442,53 @@
    }
   },
   "7819df9": {
+   "clips": 80,
+   "speakers": 75,
+   "words": 81,
+   "differentWords": 26,
+   "blamed": {
+    "count": 2,
+    "rate": 0.02469,
+    "ci95": [
+     0.0,
+     0.06329
+    ]
+   },
+   "askedOnceMore": {
+    "count": 2,
+    "rate": 0.02469,
+    "ci95": [
+     0.0,
+     0.06329
+    ]
+   },
+   "unsure": {
+    "count": 7,
+    "rate": 0.08642,
+    "ci95": [
+     0.03659,
+     0.14634
+    ]
+   },
+   "missing": 0,
+   "ok": 70,
+   "listens": 289,
+   "halves": {
+    "shown": {
+     "ok": 35,
+     "unsure": 3,
+     "asked": 1,
+     "slip": 1
+    },
+    "hidden": {
+     "ok": 35,
+     "asked": 1,
+     "unsure": 4,
+     "slip": 1
+    }
+   }
+  },
+  "1e2964f": {
    "clips": 80,
    "speakers": 75,
    "words": 81,

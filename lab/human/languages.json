@@ -1,7 +1,7 @@
 {
- "ear": "7819df9",
+ "ear": "1e2964f",
  "model": "saaras:v4",
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "rule": {
   "rightWords": 500,
   "people": 20,
@@ -84,7 +84,7 @@
    "oneWord": {
     "measured": true,
     "proven": true,
-    "ear": "7819df9",
+    "ear": "1e2964f",
     "words": 60,
     "people": 11,
     "passRate": {
@@ -171,7 +171,7 @@
    "oneWord": {
     "measured": true,
     "proven": false,
-    "ear": "7819df9",
+    "ear": "1e2964f",
     "words": 60,
     "people": 2,
     "passRate": {
@@ -240,17 +240,17 @@
     "kind": "spliced clips, not learners",
     "planted": 20,
     "people": 9,
-    "caughtAtOnce": 12,
+    "caughtAtOnce": 15,
     "askedOnceMore": 0,
     "caughtOrAsked": {
-     "count": 12,
-     "rate": 0.6,
+     "count": 15,
+     "rate": 0.75,
      "ci95": [
-      0.35,
-      0.84211
+      0.57895,
+      0.94444
      ]
     },
-    "notSure": 4,
+    "notSure": 1,
     "missed": 4,
     "plainSaarasWroteTheRightWord": 3,
     "earWasTunedOnThesePeople": false
@@ -485,9 +485,9 @@
   },
   "bn-IN": {
    "name": "Bengali",
-   "state": "gentle",
+   "state": "strict",
    "measured": true,
-   "why": "228 right words, the rule asks for 500",
+   "why": "The clean test passes the rule. The rule looks at the rate only: the top of its 95% range is 1.0%",
    "clean": {
     "sets": [
      {
@@ -495,39 +495,39 @@
       "name": "Mozilla Common Voice 17.0",
       "licence": "CC0 1.0",
       "link": "https://commonvoice.mozilla.org/",
-      "lines": 40
+      "lines": 89
      }
     ],
-    "people": 40,
+    "people": 89,
     "linesWithNoName": 0,
-    "lines": 40,
-    "rightWords": 228,
+    "lines": 89,
+    "rightWords": 503,
     "blamedAtOnce": {
      "count": 2,
-     "rate": 0.00877,
+     "rate": 0.00398,
      "ci95": [
       0.0,
-      0.02242
+      0.01012
      ]
     },
     "askedOnceMore": {
      "count": 1,
-     "rate": 0.00439,
+     "rate": 0.00199,
      "ci95": [
       0.0,
-      0.01345
+      0.00613
      ]
     },
     "notSure": {
-     "count": 21,
-     "rate": 0.09211
+     "count": 40,
+     "rate": 0.07952
     },
     "linesBlamedAtOnce": {
      "count": 2,
-     "rate": 0.05,
+     "rate": 0.02247,
      "ci95": [
       0.0,
-      0.125
+      0.05618
      ]
     }
    },
@@ -559,7 +559,7 @@
    "name": "Hindi",
    "state": "gentle",
    "measured": true,
-   "why": "220 right words, the rule asks for 500; 2.3% of the right words blamed at once, the rule allows 2.0%",
+   "why": "220 right words, the rule asks for 500",
    "clean": {
     "sets": [
      {
@@ -575,31 +575,31 @@
     "lines": 40,
     "rightWords": 220,
     "blamedAtOnce": {
-     "count": 5,
-     "rate": 0.02273,
+     "count": 3,
+     "rate": 0.01364,
      "ci95": [
-      0.00518,
-      0.04464
+      0.0,
+      0.03158
      ]
     },
     "askedOnceMore": {
-     "count": 2,
-     "rate": 0.00909,
+     "count": 5,
+     "rate": 0.02273,
      "ci95": [
-      0.0,
-      0.0237
+      0.00543,
+      0.04245
      ]
     },
     "notSure": {
-     "count": 20,
-     "rate": 0.09091
+     "count": 21,
+     "rate": 0.09545
     },
     "linesBlamedAtOnce": {
-     "count": 5,
-     "rate": 0.125,
+     "count": 3,
+     "rate": 0.075,
      "ci95": [
-      0.02857,
-      0.23684
+      0.0,
+      0.16667
      ]
     }
    },

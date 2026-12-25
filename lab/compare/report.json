@@ -1,5 +1,5 @@
 {
- "ear": "7819df9",
+ "ear": "1e2964f",
  "saaras": "saaras:v4",
  "scribe": "scribe_v3",
  "voices": "eleven_v4",
@@ -18,10 +18,10 @@
     "fixed": 16,
     "proved fixed": 10,
     "words": 4033,
-    "false": 103,
+    "false": 104,
     "clips": 620,
-    "clips blamed": 90,
-    "false, asked once more": 5
+    "clips blamed": 91,
+    "false, asked once more": 8
    },
    "saaras": {
     "slips": 28,
@@ -41,9 +41,9 @@
     "told neither": 1,
     "false by letters": 667,
     "words": 4033,
-    "false": 208,
+    "false": 204,
     "clips": 620,
-    "clips blamed": 165
+    "clips blamed": 163
    },
    "scribe": {
     "slips": 28,
@@ -404,10 +404,10 @@
     "saaras": {
      "false by letters": 27,
      "words": 228,
-     "false": 9,
+     "false": 6,
      "false, asked once more": 0,
      "clips": 40,
-     "clips blamed": 7
+     "clips blamed": 6
     },
     "scribe": {
      "false by letters": 24,
@@ -421,18 +421,18 @@
    "hi": {
     "ear": {
      "words": 220,
-     "false": 7,
-     "false, asked once more": 2,
+     "false": 8,
+     "false, asked once more": 5,
      "clips": 40,
-     "clips blamed": 7
+     "clips blamed": 8
     },
     "saaras": {
      "false by letters": 14,
      "words": 220,
-     "false": 7,
+     "false": 6,
      "false, asked once more": 0,
      "clips": 40,
-     "clips blamed": 7
+     "clips blamed": 6
     },
     "scribe": {
      "false by letters": 16,
