@@ -92,6 +92,11 @@ impl Shop {
 async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let path = req.path();
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
+        if let Some(home) = home(&req, &env) {
+            // Nobody keeps it: the home can change.
+            let to = Headers::from_iter([("location", home.as_str()), ("cache-control", "no-store")]);
+            return Ok(Response::empty()?.with_status(302).with_headers(to));
+        }
         return env.assets("ASSETS")?.fetch_request(req).await;
     }
     // These answers carry a cookie. They must never get the header that opens them to every site.
@@ -133,6 +138,14 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         Ok(r) => r,
         Err(f) => refuse(&f, &ui)?,
     })
+}
+
+/// The address of this page at the home of the site, when it was opened somewhere else. A Worker without the secret of the front
+/// door cannot tell its requests from others. Then it moves nothing, because every page would go round for ever.
+fn home(req: &Request, env: &Env) -> Option<String> {
+    let home = env.var("HOME").ok()?.to_string();
+    let page = matches!(req.method(), Method::Get | Method::Head) && account::worker::round_the_front_door(req, env);
+    page.then(|| crate::home::moved(&home, req.url().ok()?.as_str())).flatten()
 }
 
 #[derive(Deserialize)]
@@ -206,7 +219,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
 /// Who asks, for the spend guard. These are hashes, so no address is stored. IPv6 homes own a /64, so that is one address,
 /// and the /48 around it is a second name with a limit of its own.
 fn address(req: &Request, env: &Env) -> String {
-    let ip = req.headers().get("cf-connecting-ip").ok().flatten().unwrap_or_else(|| "none".into());
+    let ip = account::worker::visitor(req, env);
     let salt = env.secret("SARVAM_API_KEY").map(|s| s.to_string()).unwrap_or_default();
     let hash = |name: String| hex(&Sha256::new().chain_update(&salt).chain_update(name).finalize()[..8]);
     match ip.parse::<std::net::IpAddr>() {

@@ -19,7 +19,12 @@
     "not_found_handling": "404-page",
     // `/docs` goes to `/docs/`, which is `docs/index.html`. An unknown path gets `404.html`.
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/api/*", "/v1/*"]
+    // The pages are here because of HOME: a page that is opened on workers.dev goes to the home of the site. Files are not here.
+    "run_worker_first": [
+      "/api/*", "/v1/*",
+      "/", "/play", "/play/", "/docs", "/docs/*", "/demo", "/demo/", "/developers", "/developers/",
+      "/signs", "/signs/", "/account", "/account/", "/privacy", "/privacy/"
+    ]
   },
   "durable_objects": {
     "bindings": [
@@ -37,9 +42,11 @@
     // One wallet pays for the live site, staging and the lab. 60 rupees are about 65 rides a day. More when the wallet has more.
     "DAILY_RUPEES": "60",
     "DAILY_RUPEES_PER_ADDRESS": "20",
-    // A passkey belongs to one address of the web.
-    "RP_ID": "survive-india.kelashik.workers.dev",
-    "ORIGIN": "https://survive-india.kelashik.workers.dev",
+    // A passkey belongs to one address of the web. HOME is where a page that is opened on workers.dev goes. It needs the
+    // secret FRONT_DOOR_SECRET, and a front door that passes requests through. With a redirect there, the two would loop.
+    "RP_ID": "survive.kelashik.in",
+    "ORIGIN": "https://survive.kelashik.in",
+    "HOME": "https://survive.kelashik.in",
     "ACCOUNT_DAILY_RUPEES": "10",
     "KEYS_DAILY_RUPEES": "15"
   },
@@ -65,8 +72,9 @@
         "DAILY_RUPEES": "60",
         // The team tests from one address. 30 rupees of the day are always left for somebody on another one.
         "DAILY_RUPEES_PER_ADDRESS": "30",
-        "RP_ID": "survive-india-next.kelashik.workers.dev",
-        "ORIGIN": "https://survive-india-next.kelashik.workers.dev",
+        "RP_ID": "survive-next.kelashik.in",
+        "ORIGIN": "https://survive-next.kelashik.in",
+        "HOME": "https://survive-next.kelashik.in",
         "ACCOUNT_DAILY_RUPEES": "10",
         "KEYS_DAILY_RUPEES": "15"
       },

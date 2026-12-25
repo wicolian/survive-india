@@ -214,6 +214,7 @@ Not covered:
 | `ORIGIN` | var | `https://` and the same name |
 | `ACCOUNT_DAILY_RUPEES` | var | `20` when it is missing |
 | `KEYS_DAILY_RUPEES` | var | `40` when it is missing |
+| `FRONT_DOOR_SECRET` | secret | May be missing. See "A front door" in [crates/edge](../edge/README.md). |
 | `ACCOUNT_SECRET` | secret | 32 random bytes. It hashes addresses. A new one only starts the address counts again: nobody is signed out. |
 
 Without one of the first three or the secret, every account call answers `server` (500), and no key works. The game does

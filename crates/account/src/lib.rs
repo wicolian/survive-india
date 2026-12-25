@@ -3,6 +3,7 @@
 mod day;
 pub mod db;
 pub mod desk;
+pub mod door;
 mod keys;
 pub mod passkey;
 mod progress;
