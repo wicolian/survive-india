@@ -142,7 +142,7 @@ def more(lang):
     """Only the listens that the ear in EAR_BIN wants and that are not kept yet. They are added to the kept ones. EAR_VERSION plays no part."""
     code, texts = corpora.CODES[lang], {c["id"]: c for c in read(lang, "lines.json")}
     rows, slips, n = read(lang, "answers.jsonl"), read(lang, "slip-answers.jsonl"), 0
-    for r in rows + [r for r in slips if "dropped" not in r]:
+    for r in rows + [r for r in slips if "dropped" not in r and r["check"] != "broken"]:
         planted = "line" in r
         line = r["line"] if planted else texts[r["id"]]["text"]
         path_ = os.path.join(client.CACHE, "splices", lang, r["id"] + ".wav") if planted else corpora.path_of(texts[r["id"]])
