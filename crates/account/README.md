@@ -170,6 +170,19 @@ Not covered:
   hour, but everybody can still play. A rate rule of Cloudflare in front of the Worker is the tool against that.
 - When the Worker stops in the middle of a call with a key, the money of that call stays taken until midnight in India.
 
+## What to attack first
+
+1. **An answer used again.** Record one `signin/finish` body. Send it twice, send it from another browser, send it to
+   `passkeys/finish`, send it after five minutes.
+2. **The money of a key.** Send many `/v1/ear` calls at the same moment with one key. Then revoke the key, make a new one,
+   delete the account, make a new account, and look if any of these gives new money.
+3. **A neighbour site.** Put a page on another `*.kelashik.workers.dev` address and make it post to `/v1/account/*`
+   with the player's cookie.
+4. **A strange public key.** Register with a broken CBOR map, a point that is not on the curve, an RSA key of 1024 or
+   16384 bits, a second `alg`. The answer must be a plain refusal, never a 500.
+5. **The hourly counts.** Come from many addresses and use up the count of the whole site. This one works: see "Not
+   covered". Play must go on when it does.
+
 ## Set up
 
 | Name | Kind | Value |
