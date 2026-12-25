@@ -22,7 +22,6 @@ _lock = threading.Lock()
 _spent = None
 # Calls a minute. The account allows 150 of each kind, and the other workers use it too.
 _PER_MIN = {"stt": float(os.environ.get("BENCH_STT_PER_MIN", "120")), "tts": float(os.environ.get("BENCH_TTS_PER_MIN", "90"))}
-_http = threading.local()
 
 
 class OutOfMoney(Exception):
@@ -72,14 +71,15 @@ def _path(kind, key, ext):
 def _post(kind, url, cost, **kw):
     if spent() + cost > CAP:
         raise OutOfMoney(f"{spent():.2f} rupees spent, the cap is {CAP}")
-    if not hasattr(_http, "s"):
-        _http.s = requests.Session()
     wait = 2
     for attempt in range(7):
         _turn(kind)
         try:
-            r = _http.s.post(BASE + url, headers={"api-subscription-key": os.environ["SARVAM_API_KEY"]}, timeout=60, **kw)
-        except requests.RequestException:
+            # A new connection each time: one that waited for its turn is often closed by then.
+            r = requests.post(BASE + url, headers={"api-subscription-key": os.environ["SARVAM_API_KEY"]}, timeout=60, **kw)
+        except requests.RequestException as e:
+            with open(os.path.join(CACHE, "refused.log"), "a") as f:
+                f.write(f"{time.time():.0f} {kind} {type(e).__name__}\n")
             time.sleep(wait)
             wait *= 2
             continue

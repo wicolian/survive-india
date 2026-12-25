@@ -12,9 +12,19 @@ use crate::*;
 const MOST_WORDS: usize = 80;
 /// Seconds added at both ends of a cut.
 const PADDING: f32 = 0.06;
-/// The listens of round 1 have ids from 1, one for each word.
-const ROUND_1: u32 = 1;
-const ROUND_2: u32 = 101;
+/// Listen 0 is the whole line. After it, `ROUND + i` belongs to word `i`.
+/// Round 1: word `i` with the word after it. So most words are heard twice, each
+/// time with another neighbour, for about one listen a word.
+const TWO_WORDS: u32 = 1;
+/// Round 2, only for a word in doubt: the word alone, written in two ways.
+const ALONE: u32 = 101;
+const ALONE_PLAIN: u32 = 201;
+/// Two words with a longer silence between them are not cut together.
+const LONGEST_GAP: f32 = 0.8;
+/// Listens that must tell the same story before a word is called a slip.
+const AGREE: usize = 2;
+/// With more listens than this on the side of the speaker, there is no slip.
+const MOST_AGAINST: usize = 1;
 
 /// Reads a line before any audio exists: its words, and the near words of each.
 pub fn plan(meant: &str, lang: Lang) -> Plan {
@@ -38,23 +48,57 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
     let Some(whole) = heard.iter().find(|r| r.id == 0) else {
         return vec![Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true }];
     };
-    if heard.iter().any(|r| r.id != 0) {
+    let found = locate(plan, whole).words;
+    let probe = |id: u32, (start, end): (f32, f32), mode: Mode| Probe {
+        id,
+        span: Some(((start - PADDING).max(0.0), end + PADDING)),
+        mode,
+        keyterms: vec![],
+        times: false,
+    };
+    let asked = |round: u32| heard.iter().any(|r| (round..round + 100).contains(&r.id));
+    if !asked(TWO_WORDS) {
+        let two = windows(plan, &found);
+        return (TWO_WORDS..).zip(two).filter_map(|(id, span)| Some(probe(id, span?, Mode::Verbatim))).collect();
+    }
+    if asked(ALONE) {
         return vec![];
     }
-    let found = locate(plan, whole).words;
-    (ROUND_1..)
-        .zip(&found)
-        .filter_map(|(id, f)| {
-            let (start, end) = f.span?;
-            Some(Probe {
-                id,
-                span: Some(((start - PADDING).max(0.0), end + PADDING)),
-                mode: Mode::Verbatim,
-                keyterms: vec![],
-                times: false,
-            })
+    (0..)
+        .zip(plan.words.iter().zip(&found))
+        .filter(|(i, (word, f))| in_doubt(f, &cuts_of(plan, *i, word, heard)))
+        .filter_map(|(i, (_, f))| Some((i, f.span?)))
+        .flat_map(|(i, span)| [probe(ALONE + i, span, Mode::Verbatim), probe(ALONE_PLAIN + i, span, Mode::Transcribe)])
+        .collect()
+}
+
+/// The part of the clip for each listen of round 1. A word that has no neighbour
+/// close by, or a neighbour that sounds like it, is cut alone. A `None` at the
+/// end of a line, or after a pair that covers both words, saves a listen.
+fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
+    let n = found.len();
+    let together = |i: usize| -> Option<(f32, f32)> {
+        let (a, b) = (found.get(i)?.span?, found.get(i + 1)?.span?);
+        let alike = compare(&plan.words[i].meant, &plan.words[i + 1].meant, plan.lang).distance < 0.5;
+        (b.0 - a.1 < LONGEST_GAP && b.1 > a.0 && !alike).then_some((a.0, b.1))
+    };
+    (0..n)
+        .map(|i| {
+            let before = i.checked_sub(1).and_then(together);
+            together(i).or(if before.is_some() { None } else { found[i].span })
         })
         .collect()
+}
+
+/// What all listens but the first gave for word `i`.
+fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<WordHeard> {
+    let before = i.checked_sub(1).map(|i| TWO_WORDS + i);
+    let about_it = |id: u32| id != 0 && (Some(id) == before || [TWO_WORDS + i, ALONE + i, ALONE_PLAIN + i].contains(&id));
+    heard.iter().filter(|r| about_it(r.id)).filter_map(|r| hear_word(&word.meant, &r.text, plan.lang)).collect()
+}
+
+fn in_doubt(found: &Found, cuts: &[WordHeard]) -> bool {
+    cuts.is_empty() || !cuts.iter().all(|c| c.with.same()) || found.listen.as_ref().is_some_and(|w| w.with.near())
 }
 
 /// Joins all answers into "meant against heard".
@@ -65,11 +109,7 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
     let mut reports = vec![];
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let i = i as u32;
-        let cuts: Vec<WordHeard> = heard
-            .iter()
-            .filter(|r| r.id == ROUND_1 + i || r.id == ROUND_2 + i)
-            .filter_map(|r| hear_word(&word.meant, &r.text, plan.lang))
-            .collect();
+        let cuts = cuts_of(plan, i, word, heard);
         reports.push(judge(word, f, &cuts, plan.lang));
     }
     Report {
@@ -107,24 +147,22 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], lang: Lang) -> Word
     let whole = found.listen.as_ref();
     let same = |l: &&WordHeard| l.with.same();
     let near = |l: &&WordHeard| l.with.near();
-    let (verdict, by) = match (whole, cuts.first()) {
-        (Some(w), None) if w.with.same() => (Verdict::Ok, Some(w)),
-        (Some(w), None) if w.with.near() => (Verdict::Slip, Some(w)),
-        (Some(w), None) => (Verdict::Unsure, Some(w)),
-        (None, None) => (Verdict::Missing, None),
-        (_, Some(_)) => {
-            if let Some(ok) = cuts.iter().find(same) {
-                // A whole line hides slips. It does not make them up.
-                if whole.is_some_and(|w| w.with.near()) { (Verdict::Unsure, whole) } else { (Verdict::Ok, Some(ok)) }
-            } else if let Some(slip) = cuts.iter().find(near) {
-                (Verdict::Slip, Some(slip))
-            } else if whole.is_some_and(|w| w.with.same()) {
-                // The cut was too rough to read. The line itself was fine.
-                (Verdict::Ok, whole)
-            } else {
-                (Verdict::Unsure, whole.or(cuts.first()))
-            }
-        }
+    let right = cuts.iter().filter(same).count();
+    // The near word that most listens wrote. The whole line has a vote here: it
+    // hides slips, but it does not make them up.
+    let stories: Vec<&WordHeard> = cuts.iter().chain(whole).filter(near).collect();
+    let agree = |a: &WordHeard| stories.iter().filter(|b| compare(&a.text, &b.text, lang).same()).count();
+    let story = stories.iter().map(|s| (agree(s), *s)).reduce(|a, b| if b.0 > a.0 { b } else { a });
+    let (verdict, by) = match (whole, story) {
+        (None, _) if cuts.is_empty() => (Verdict::Missing, None),
+        (Some(w), _) if cuts.is_empty() && w.with.same() => (Verdict::Ok, Some(w)),
+        // Nobody listened closely. Then the line is all there is.
+        (Some(w), _) if cuts.is_empty() && w.with.near() => (Verdict::Slip, Some(w)),
+        (_, Some((n, s))) if n >= AGREE && right <= MOST_AGAINST => (Verdict::Slip, Some(s)),
+        (_, None) if right > 0 => (Verdict::Ok, None),
+        _ if right >= AGREE => (Verdict::Ok, None),
+        (_, Some((_, s))) => (Verdict::Unsure, Some(s)),
+        _ => (Verdict::Unsure, cuts.first().or(whole)),
     };
     let slip = match (verdict, by) {
         (Verdict::Slip, Some(l)) => l.with.slip().map(|(kind, at)| Slip {
@@ -241,7 +279,9 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
             offer(text, 0.0, false, false);
         }
     }
-    best.map(|(_, w)| w)
+    // The word can be hidden in the digits. Then the other words say nothing about it.
+    let hidden = tokens.iter().any(written_apart);
+    best.map(|(_, w)| w).filter(|w| !hidden || w.with.same() || w.with.near())
 }
 
 /// The longest number in words: "two thousand five hundred and sixty".

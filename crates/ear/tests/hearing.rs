@@ -26,9 +26,12 @@ fn hear(line: &str, whole: &str, cut: impl Fn(usize) -> String) -> Report {
         for p in probes {
             heard.push(match p.span {
                 None => ProbeResult { id: p.id, ..timed(whole) },
+                // A cut can hold more than one word: all that lie inside it are heard.
                 Some((start, end)) => {
-                    let word = ((start + end) / 2.0 / 0.5) as usize;
-                    ProbeResult { id: p.id, text: cut(word), words: vec![] }
+                    let words = (0..line.split_whitespace().count().max(whole.split_whitespace().count()))
+                        .filter(|w| (start..end).contains(&(*w as f32 * 0.5 + 0.2)))
+                        .map(&cut);
+                    ProbeResult { id: p.id, text: words.collect::<Vec<_>>().join(" "), words: vec![] }
                 }
             });
         }
@@ -111,15 +114,36 @@ fn two_words_that_run_together_are_no_slip() {
 #[test]
 fn a_price_written_in_digits_is_no_slip() {
     let line = "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ";
-    let digits = |i| if i < 2 { "160".to_string() } else { nth(line, i) };
-    let r = hear(line, "160 ರೂಪಾಯಿ ಕೊಡಿ", digits);
+    let r = hear(line, "160 ರೂಪಾಯಿ ಕೊಡಿ", |i| nth("160 ರೂಪಾಯಿ ಕೊಡಿ", i));
     assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
     // Another number: we cannot tell how each word was said.
-    let r = hear(line, "180 ರೂಪಾಯಿ ಕೊಡಿ", |i| if i < 2 { "180".into() } else { nth(line, i) });
+    let r = hear(line, "180 ರೂಪಾಯಿ ಕೊಡಿ", |i| nth("180 ರೂಪಾಯಿ ಕೊಡಿ", i));
     let v: Vec<_> = r.words.iter().map(|w| w.verdict).collect();
     assert_eq!(v, [Verdict::Unsure, Verdict::Unsure, Verdict::Ok, Verdict::Ok]);
     // The line itself can hold the digits.
     let line = "160 ರೂಪಾಯಿ ಕೊಡಿ";
-    let r = hear(line, "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ", |_| "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ".into());
+    let said = "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ";
+    let r = hear(line, said, |i| nth(said, i));
     assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+}
+
+#[test]
+fn one_listen_alone_never_makes_a_slip() {
+    // The windows that hold the word hear a slip. The word alone is heard right, twice.
+    let plan = plan(LINE, Lang::Kn);
+    let mut heard = vec![timed(LINE)];
+    for (round, answer) in [("two words", "ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ"), ("alone", LINE)] {
+        let probes = next(&plan, &heard);
+        assert!(!probes.is_empty(), "{round}");
+        heard.extend(probes.into_iter().map(|p| ProbeResult { id: p.id, text: answer.into(), words: vec![] }));
+    }
+    assert!(next(&plan, &heard).is_empty(), "two rounds of narrow listens are the most");
+    assert_eq!(report(&plan, &heard).words[1].verdict, Verdict::Ok);
+}
+
+#[test]
+fn a_neighbour_that_sounds_like_the_word_does_not_hide_a_slip() {
+    // A drill line: both words sit next to each other, and the speaker said the second one twice.
+    let r = hear("ಹಳ್ಳಿ ಹಲ್ಲಿ", "ಹಳ್ಳಿ ಹಲ್ಲಿ", |_| "ಹಲ್ಲಿ".into());
+    assert_eq!((r.words[0].verdict, r.words[1].verdict), (Verdict::Slip, Verdict::Ok));
 }

@@ -1,13 +1,13 @@
 """Hears every word of every clip in a few ways, so that recipes can be compared without new calls.
 
     python3 tune.py kn-IN hi-IN --pairs 12          collect (cached) and compare the recipes
-    python3 tune.py kn-IN --wrong pair+slow          print the false alarms and misses of one recipe
+    python3 tune.py kn-IN --wrong "pairs+one 2"          print the false alarms and misses of one recipe
 
 The first pairs of each file tune the recipe. measure.py reports on all pairs, and on the unseen ones alone.
 """
 import argparse, concurrent.futures as cf, json, os
 import ear, sarvam
-from explore import cut, slow
+from explore import cut
 from measure import clips, CALLS, RATE
 
 HERE = sarvam.HERE
@@ -21,21 +21,16 @@ def collect(c):
     n, spans = len(located), [(w["start"], w["end"]) if w["end"] > w["start"] else None for w in located]
     waiting = {}
 
-    def ask(name, i, a, b, pad=0.06, mode="verbatim", tempo=None):
-        y = cut(x, max(0, a - pad), b + pad)
-        if tempo:
-            y = cut(slow(x[max(0, int((a - pad) * RATE)): int((b + pad) * RATE)], tempo), 0, 99)
-        waiting[(name, i)] = CALLS.submit(sarvam.listen, y, lang, mode)
+    def ask(name, i, a, b, pad=0.06, mode="verbatim"):
+        waiting[(name, i)] = CALLS.submit(sarvam.listen, cut(x, max(0, a - pad), b + pad), lang, mode)
     for i, s in enumerate(spans):
         if s is None:
             continue
         ask("one", i, *s)
         ask("wide", i, *s, pad=0.12)
         ask("one_t", i, *s, mode="transcribe")
-        ask("slow", i, *s, tempo=0.8)
         if i + 1 < n and spans[i + 1]:
             ask("pair", i, s[0], spans[i + 1][1])
-            ask("pair_slow", i, s[0], spans[i + 1][1], tempo=0.8)
     c["words"] = [dict(meant=w["meant"], line=w["verdict"], heard_line=w["heard"], listens={}) for w in located]
     for (name, i), f in waiting.items():
         text = f.result()["text"]
@@ -84,25 +79,26 @@ def recipe(first, second, need, most_same):
     return judge
 
 
+T = ["one_t"]
 RECIPES = {
     "line": lambda w, l: (w["line"], 0),
     "one": recipe(ONE, [], 1, 0),
-    "one+slow,wide 2": recipe(ONE, ["slow", "wide"], 2, 1),
+    "one+wide 2": recipe(ONE, ["wide"], 2, 1),
+    "one+wide,t 2": recipe(ONE, ["wide", "one_t"], 2, 1),
     "one+pairs 2": recipe(ONE, PAIR, 2, 1),
-    "one+pairs 2/0": recipe(ONE, PAIR, 2, 0),
     "pairs 1": recipe(PAIR, [], 1, 1),
     "pairs 2": recipe(PAIR, [], 2, 0),
     "pairs+one 2": recipe(PAIR, ONE, 2, 1),
     "pairs+one 2/0": recipe(PAIR, ONE, 2, 0),
-    "pairs+slow 2": recipe(PAIR, ["slow"], 2, 1),
-    "pairs+one,slow 2": recipe(PAIR, ["one", "slow"], 2, 2),
-    "pairs+one,slow 2/1": recipe(PAIR, ["one", "slow"], 2, 1),
-    "pairs+one,slow 3": recipe(PAIR, ["one", "slow"], 3, 1),
-    "pairs+slowpairs 2/1": recipe(PAIR, ["<pair_slow", "pair_slow>"], 2, 1),
-    "pairs+slowpairs 3/1": recipe(PAIR, ["<pair_slow", "pair_slow>"], 3, 1),
-    "pairs+all 3/2": recipe(PAIR, ["one", "slow", "<pair_slow", "pair_slow>"], 3, 2),
+    "pairs+t 2": recipe(PAIR, T, 2, 1),
+    "pairs+one,t 2": recipe(PAIR, ONE + T, 2, 2),
+    "pairs+one,t 2/1": recipe(PAIR, ONE + T, 2, 1),
+    "pairs+one,t 3": recipe(PAIR, ONE + T, 3, 1),
+    "pairs+one,wide 2/1": recipe(PAIR, ONE + ["wide"], 2, 1),
+    "pairs+one,wide 3": recipe(PAIR, ONE + ["wide"], 3, 1),
+    "pairs+all 3/2": recipe(PAIR, ONE + T + ["wide"], 3, 2),
 }
-ALL = ["one", "wide", "one_t", "slow", "<pair", "pair>", "<pair_slow", "pair_slow>"]
+ALL = ["one", "wide", "one_t", "<pair", "pair>"]
 
 
 def main():
