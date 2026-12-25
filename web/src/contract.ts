@@ -3,6 +3,8 @@
 //
 // Log
 // v0  25 Dec  first sketch by the lead.
+// v1  25 Dec  published by edge. Added: EarWord.audio, Money note (asked is 0 before a price is named), TurnOut.mood,
+//             TurnOut.turnsLeft, Line.slow, `word` on /api/voice, `ui` on /api/scenes, the status codes of ApiError.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -40,6 +42,8 @@ export interface EarWord {
   end: number;
   slip?: EarSlip;
   aksharas: EarAkshara[];
+  /** URL: the meant word said slowly by the character. Only in the game, and only for a word worth a drill. */
+  audio?: string;
 }
 
 /** POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport */
@@ -60,12 +64,14 @@ export interface Line {
   roman: string;
   /** In the player's language. */
   meaning: string;
-  /** URL of the spoken line, when there is one. */
+  /** URL of the spoken line, when there is one. The sound is made on the first GET, so ask for it early. */
   audio?: string;
+  /** URL of the same line, said slowly. Present on the lines in `say`. */
+  slow?: string;
 }
 
 export interface Money {
-  /** What the character asks for now. */
+  /** What the character asks for now. 0 until the character names a price: show no number then. */
   asked: number;
   /** What a local pays. */
   fair: number;
@@ -102,6 +108,9 @@ export interface SceneInfo {
   npc: { id: string; name: string; role: string };
 }
 
+/** How the character feels about the last line. It maps to NpcState of the street. */
+export type Mood = "idle" | "happy" | "annoyed" | "confused" | "leaving";
+
 /** The answer to /api/start and /api/turn. */
 export interface TurnOut {
   session: string;
@@ -117,6 +126,9 @@ export interface TurnOut {
   /** What the ear made of the player's last line. */
   ear?: EarReport;
   misheard?: Misheard;
+  mood?: Mood;
+  /** The scene ends when this is 0. */
+  turnsLeft?: number;
   stage: "talk" | "won" | "lost";
   receipt?: Receipt;
 }
@@ -124,11 +136,14 @@ export interface TurnOut {
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
 // POST /api/turn    multipart { session, audio (wav), line? (id of the hint used) }     -> TurnOut
 // POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> EarWord
-// POST /api/voice   multipart { session, line (id), consent: "yes", sample (wav) }      -> audio/mpeg
+// POST /api/voice   multipart { session, line (id) or word, consent: "yes", sample (wav, 8 to 15 s) }  -> audio/mpeg
 //                   The sample is used once and is not kept.
 // GET  /api/audio/:key                                                                  -> audio/mpeg
-// GET  /api/scenes                                                                      -> SceneInfo[]
+// GET  /api/scenes?ui=en-IN                                                             -> SceneInfo[]
+//
+// Audio that you send: WAV, 16-bit PCM, mono, 16 kHz, up to 12 s and 400 KB (the voice sample: up to 15 s and 500 KB).
 
+/** Every answer that is not 2xx. audio and input: 400. gone: 410. budget: 429. busy: 503. server: 500. */
 export interface ApiError {
   error: "busy" | "budget" | "audio" | "input" | "gone" | "server";
   /** In the player's language, safe to show. */

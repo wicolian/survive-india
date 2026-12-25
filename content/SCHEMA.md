@@ -1,0 +1,198 @@
+# Content files
+
+Owner of this file: edge. Owner of the content: content. The engine (`crates/engine`) reads these files when it is built. Its tests read every file, so a mistake stops the build and names the file and the field.
+
+| File | What it holds |
+|---|---|
+| `content/scenes/<city>-<scene>.json` | One scene: the character, the money, the lines |
+| `content/numbers/<lang>.json` | How each price is said in the language |
+| `content/tips/<ui>.json` | How to fix each kind of slip, and the error texts |
+| `content/pairs/<lang>.json` | Near words. The shape is in the team brief |
+
+Rules for all files
+
+- UTF-8 JSON. No comments.
+- Text in the scene language is in its own script. Do not write Roman spelling. The ear crate makes it.
+- A "words map" is an object keyed by the language of the player: `{ "en-IN": "village", "hi-IN": "गाँव" }`. `en-IN` is required. The others are optional, and the game shows `en-IN` when one is missing.
+- Spoken lines are short: 90 characters at most. Write what people say on the street, not book language.
+- Do not write a price in a spoken line, in digits or in words. Use a placeholder. The engine owns every number.
+
+## Scene file
+
+```text
+id         string   the same as the file name: "bengaluru-auto"
+city       string   "bengaluru"
+lang       string   "kn-IN" (a Lang of contract.ts)
+kind       string   "bargain" (the only kind now, more come later)
+strings    object   keyed by the player's language, "en-IN" required: { title, place, goal }
+npc        object   the character
+  id         string   "manju"
+  name       string   in Roman letters, shown to the player
+  role       words map
+  voice      object   { model: "bulbul:v4-flash", speaker: "chetan_kn_conversation", pace: 1.0 }
+  persona    string   English, 2 to 5 sentences, for the model: how this person talks, what they like, what annoys them
+money      object   whole rupees, each a multiple of 10
+  outsider   the first price for a person who sounds like an outsider
+  fair       what a local pays
+  floor      the least the character takes. floor <= fair < outsider
+want       object   what the player must name: a place for a driver, a thing for a seller
+  meaning    words map   "Majestic"
+  words      string[]    every way to write it: native script first, then Roman. Any one of them counts
+hints      object[]  lines the player can say (see below)
+lines      object    the character's fixed lines, for each move (see below)
+traps      object[]  near words that make the character react (see below)
+keyterms   string[]  optional, 20 at most: names that speech-to-text must know
+```
+
+### hints
+
+```text
+id       string    unique in the file: "want-1"
+stage    string    "greet" | "want" | "bargain"
+says     string    what the line does: "greet" | "want" | "offer" | "yes" | "no" | "leave"
+level    number    1 easy and short, 2 normal, 3 how a local says it
+text     string    native script. A line with says "offer" must hold {offer}
+meaning  words map  may hold {offer}
+trains   string[]  slip kinds in the line: retroflex, length, double, aspiration, voicing, vowel, nasal, sibilant
+```
+
+Give for each scene at least: 3 for `greet` (one of each level), 3 for `want` (one of each level), and for `bargain` 3 with `offer`, 2 with `yes`, 1 with `no`, 1 with `leave`. The game shows up to three at a time. At least half of the lines hold the `meant` word of a trap.
+
+### lines
+
+An object: move to a list of `{ text, meaning }`. Two or more for each move. The model says its own version of a move. The game uses these lines when the model fails, so they must be good.
+
+| Move | When | Placeholder |
+|---|---|---|
+| `greet` | The scene starts. The character speaks first | |
+| `ask_want` | The player greeted. Ask where to, or what they want | |
+| `wrong_want` | The player named another place or thing | |
+| `quote` | The first price | `{price}` required |
+| `counter` | A lower price than before | `{price}` required |
+| `hold` | No lower than this | `{price}` required |
+| `too_low` | The offer is an insult. The price stays | `{price}` required |
+| `call_back` | The player starts to walk away. Call them back with a lower price | `{price}` required |
+| `agree` | Deal | `{price}` required |
+| `unclear` | Not understood. Ask to say it again, kindly | |
+| `nudge` | The player said something else. Bring them back to the business | |
+| `npc_leaves` | The character has had enough and goes | |
+| `bye` | The player walked away for good | |
+
+### traps
+
+```text
+meant    string     the right word, as it is in a hint: "ಹಳ್ಳಿ"
+heard    string     the near word: "ಹಲ್ಲಿ"
+meaning  words map  of the heard word: "lizard"
+prop     string     a key for the thing in the 3D street: "lizard". One English word, lower case
+line     object     { text, meaning }: what the character says when they hear it. No price
+```
+
+A trap works only when the ear is sure. The heard word must be a real word. Keep it kind and safe: no body jokes, no insults, no caste, faith or politics.
+
+## Numbers file
+
+Prices are always multiples of 10. Every multiple of 10 from 10 to 500 is required, as people say it on the street, in native script, without the word for rupees.
+
+```json
+{ "lang": "kn-IN", "say": { "10": "ಹತ್ತು", "20": "ಇಪ್ಪತ್ತು", "150": "ನೂರ ಐವತ್ತು", "180": "ನೂರ ಎಂಬತ್ತು" }, "checked": "model" }
+```
+
+In a spoken `text`, `{price}` and `{offer}` become these words. In a `meaning`, they become digits: `180`. The spoken line itself holds the word for rupees when it needs one.
+
+## Tips file
+
+One short sentence for each slip kind. `{word}` is optional and becomes the meant word in Roman letters. All nine kinds and all six errors are required.
+
+```json
+{
+  "ui": "en-IN",
+  "tips": {
+    "retroflex": "Curl the tip of your tongue back and touch the roof of your mouth.",
+    "length": "...", "double": "...", "aspiration": "...", "voicing": "...",
+    "vowel": "...", "nasal": "...", "sibilant": "...", "other": "Listen once more, then say {word} slowly."
+  },
+  "errors": {
+    "busy": "...", "budget": "...", "audio": "...", "input": "...", "gone": "...", "server": "..."
+  }
+}
+```
+
+## Full example of a scene
+
+This shows the shape. The words are drafts by a model, and no native speaker has checked them. A real file has more hints and two or more lines for each move.
+
+```json
+{
+  "id": "bengaluru-auto",
+  "city": "bengaluru",
+  "lang": "kn-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": { "title": "The auto to Majestic", "place": "Outside the metro, Jayanagar", "goal": "Get to Majestic for a fair fare." },
+    "hi-IN": { "title": "मैजेस्टिक की ऑटो", "place": "मेट्रो के बाहर, जयनगर", "goal": "सही किराए में मैजेस्टिक पहुँचो।" }
+  },
+  "npc": {
+    "id": "manju",
+    "name": "Manju",
+    "role": { "en-IN": "auto driver", "hi-IN": "ऑटो ड्राइवर" },
+    "voice": { "model": "bulbul:v4-flash", "speaker": "chetan_kn_conversation", "pace": 1.0 },
+    "persona": "Manju has driven an auto in Bengaluru for twenty years. He is dry and quick, and he likes people who try to speak Kannada. He complains about traffic and petrol. He never shouts."
+  },
+  "money": { "outsider": 300, "fair": 180, "floor": 160 },
+  "want": {
+    "meaning": { "en-IN": "Majestic", "hi-IN": "मैजेस्टिक" },
+    "words": ["ಮೆಜೆಸ್ಟಿಕ್", "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ", "Majestic"]
+  },
+  "hints": [
+    {
+      "id": "greet-1", "stage": "greet", "says": "greet", "level": 1,
+      "text": "ನಮಸ್ಕಾರ ಅಣ್ಣ",
+      "meaning": { "en-IN": "Hello, brother" },
+      "trains": ["retroflex", "double"]
+    },
+    {
+      "id": "want-2", "stage": "want", "says": "want", "level": 2,
+      "text": "ಇಲ್ಲಿಂದ ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು",
+      "meaning": { "en-IN": "I need to go to Majestic from here" },
+      "trains": ["double", "length"]
+    },
+    {
+      "id": "offer-1", "stage": "bargain", "says": "offer", "level": 1,
+      "text": "{offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+      "meaning": { "en-IN": "I will give {offer} rupees" },
+      "trains": ["length", "retroflex"]
+    },
+    {
+      "id": "yes-1", "stage": "bargain", "says": "yes", "level": 1,
+      "text": "ಸರಿ, ಹೋಗೋಣ",
+      "meaning": { "en-IN": "Okay, let us go" },
+      "trains": ["length", "retroflex"]
+    }
+  ],
+  "lines": {
+    "greet": [{ "text": "ನಮಸ್ಕಾರ, ಬನ್ನಿ ಬನ್ನಿ", "meaning": { "en-IN": "Hello, come, come" } }],
+    "ask_want": [{ "text": "ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು?", "meaning": { "en-IN": "Where do you need to go?" } }],
+    "wrong_want": [{ "text": "ಆ ಕಡೆ ಹೋಗಲ್ಲ. ಎಲ್ಲಿಗೆ ಅಂತ ಸರಿಯಾಗಿ ಹೇಳಿ", "meaning": { "en-IN": "I do not go that way. Tell me properly where to" } }],
+    "quote": [{ "text": "ಮೆಜೆಸ್ಟಿಕ್ಕಾ? {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ", "meaning": { "en-IN": "Majestic? It will be {price} rupees" } }],
+    "counter": [{ "text": "ಸರಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ", "meaning": { "en-IN": "Fine, give {price} rupees" } }],
+    "hold": [{ "text": "ಇಲ್ಲ, {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ", "meaning": { "en-IN": "No, not less than {price} rupees" } }],
+    "too_low": [{ "text": "ಅಷ್ಟಕ್ಕೆ ಪೆಟ್ರೋಲೂ ಬರಲ್ಲ! {price} ರೂಪಾಯಿ", "meaning": { "en-IN": "That does not even buy the petrol! {price} rupees" } }],
+    "call_back": [{ "text": "ಅಯ್ಯೋ, ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ಬನ್ನಿ", "meaning": { "en-IN": "Oh, wait! Come for {price} rupees" } }],
+    "agree": [{ "text": "ಸರಿ, {price} ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ", "meaning": { "en-IN": "Okay, {price} rupees. Sit down" } }],
+    "unclear": [{ "text": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ", "meaning": { "en-IN": "What did you say? Say it once more" } }],
+    "nudge": [{ "text": "ಅದೆಲ್ಲ ಆಮೇಲೆ. ಈಗ ಹೋಗೋಣ್ವಾ?", "meaning": { "en-IN": "All that later. Shall we go now?" } }],
+    "npc_leaves": [{ "text": "ಆಗಲ್ಲ ಬಿಡಿ, ನಾನು ಹೊರಟೆ", "meaning": { "en-IN": "Leave it, I am going" } }],
+    "bye": [{ "text": "ಸರಿ, ನಿಮ್ಮಿಷ್ಟ", "meaning": { "en-IN": "Okay, as you like" } }]
+  },
+  "traps": [
+    {
+      "meant": "ಹಳ್ಳಿ", "heard": "ಹಲ್ಲಿ",
+      "meaning": { "en-IN": "lizard", "hi-IN": "छिपकली" },
+      "prop": "lizard",
+      "line": { "text": "ಹಲ್ಲಿನಾ? ಎಲ್ಲಿ ಹಲ್ಲಿ?!", "meaning": { "en-IN": "A lizard? Where is the lizard?!" } }
+    }
+  ],
+  "keyterms": ["Majestic", "Jayanagar"]
+}
+```
