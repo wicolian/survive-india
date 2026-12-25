@@ -29,6 +29,7 @@
 // v16 26 Dec  The 12 languages that Sarvam hears and does not speak: GET /v1/phrases (HeardLanguage[]) and POST /v1/phrases
 //             (PhraseHeard). They show what was heard. They never say that a person was wrong.
 // v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
+// v18 26 Dec  EarReport.measured: false for English. HeardWord "same" also holds two spellings of one sound, in eight languages.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -112,6 +113,8 @@ export interface EarReport {
    * More than 0: the words of these listens are "unsure", and it is good to say "listen again" and not "you were unclear".
    */
   lost?: number;
+  /** Only there when it is false: nobody scored the ear on real people in this language. Treat every slip as a question. */
+  measured?: false;
 }
 
 /** The numbers in the lists are indexes of `words`. */
@@ -516,7 +519,8 @@ export interface PhraseHeard {
 export interface HeardWord {
   meant: string;
   /**
-   * same: Saaras wrote this word. Another mark, or another shape of the same letter, is the same word.
+   * same: Saaras wrote this word. Another mark, or another shape of the same letter, is the same word. So is another spelling
+   *       of the same sound in Assamese, Bodo, Dogri, Konkani, Maithili, Nepali, Sanskrit and Sindhi: show `heard` too.
    * else: it wrote something else here, or nothing. It can be the ear: see `measured`. Never say "wrong".
    * notCompared: nobody can compare it. See `why`.
    */

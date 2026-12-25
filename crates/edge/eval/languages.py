@@ -2,12 +2,15 @@
 
     python3 crates/edge/eval/languages.py --edge https://staging.example            # about 3 rupees
     python3 crates/edge/eval/languages.py --only gu-IN,pa-IN
+    python3 crates/edge/eval/languages.py --edge http://127.0.0.1:8824 --mock       # clips that the mock can hear, costs nothing
 
 The clips are files, spoken once by Bulbul, so a run is the same each time. They were picked because the ear catches them.
 So this shows that each language works from the first request to the driver's answer. It does not measure the ear: lab/ does.
-Gujarati: no clip was caught as a slip. Its clip shows less: the ear must not call the near word right.
+Gujarati: no clip was caught as a slip when they were picked. Its clip shows less: the ear must not call the near word right.
+When the driver is puzzled and asks for the word, he waits, so the player carries on before the next line.
 """
 import argparse, json, os, sys, time
+from gentle import spoken
 from play import bare, call, patient, read
 
 # Ten rides at once fill the minute of listens, and then the ear asks less. A person is not that fast.
@@ -16,8 +19,11 @@ CROWDED = "listens were lost: the street is full"
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "languages")
 
 
-def clip(name):
-    with open(os.path.join(HERE, name + ".wav"), "rb") as f:
+def clip(row, part, mock):
+    want = row[part]
+    if mock:
+        return spoken(want["line"].replace(want["meant"], want["heard"], 1) if part == "slip" else want["line"])
+    with open(os.path.join(HERE, f"{row['lang']}-{part}.wav"), "rb") as f:
         return f.read()
 
 
@@ -25,9 +31,8 @@ def offered(out, text):
     return next((l["id"] for l in out["say"] if l["text"] == text), None)
 
 
-def ride(edge, row):
+def ride(edge, row, mock):
     """What is wrong, or None, and a few words about what happened."""
-    lang = row["lang"]
     s, body, _, _ = call(edge + "/api/start", body={"city": row["city"], "scene": row["scene"], "ui": "en-IN"})
     out = read(s, body)
     if s != 200:
@@ -36,10 +41,17 @@ def ride(edge, row):
     for part in row["order"]:
         want = row[part]
         line = offered(out, want["line"])
+        if not line and out.get("ask") and out.get("misheard"):
+            s, body, _, _ = call(edge + "/api/carry-on", body={"session": out["session"]})
+            out = read(s, body)
+            if s != 200:
+                return f"the player cannot carry on: {s} {out}", "; ".join(seen)
+            seen.append("carries on")
+            line = offered(out, want["line"])
         if not line:
             return f"the {part} line is not on offer any more: {want['line']}. Make its clip again", ""
         before = out["money"]
-        s, body, _, ms = patient(edge + "/api/turn", {"session": out["session"], "line": line}, {"audio": clip(f"{lang}-{part}")})
+        s, body, _, ms = patient(edge + "/api/turn", {"session": out["session"], "line": line}, {"audio": clip(row, part, mock)})
         out = read(s, body)
         if s != 200:
             return f"the {part} line: {s} {out}", ""
@@ -76,6 +88,7 @@ def ride(edge, row):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--edge", default="http://127.0.0.1:8820")
+    a.add_argument("--mock", action="store_true")
     a.add_argument("--only", default="", help="language codes with a comma between them")
     a = a.parse_args()
     with open(os.path.join(HERE, "clips.json"), encoding="utf-8") as f:
@@ -83,7 +96,7 @@ def main():
     bad = 0
     for row in rows:
         for _ in range(3):
-            wrong, note = ride(a.edge, row)
+            wrong, note = ride(a.edge, row, a.mock)
             time.sleep(PAUSE)
             if wrong != CROWDED:
                 break

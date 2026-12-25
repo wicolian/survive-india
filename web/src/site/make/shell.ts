@@ -1,7 +1,7 @@
 // The parts that every page of the site has: the head, the top bar and the footer.
 import { esc } from "./markdown";
 
-const ORIGIN = "https://survive-india.kelashik.workers.dev";
+const ORIGIN = "https://survive.kelashik.in";
 const REPO = "https://github.com/wicolian/survive-india";
 
 export interface Head { title?: string; description?: string; path?: string; image?: string; index?: string }

@@ -1,9 +1,11 @@
 //! The languages that Sarvam hears and does not speak. The player says a phrase and sees what was heard, word by word.
 //!
-//! Saaras is wrong about 3 to 53 words of 100 here, so nobody is blamed: there is no slip, no score and no price. The rules
-//! that make two words the same are the rules of lab/languages/score.py, so the app and the report count alike.
+//! Saaras is wrong about 3 to 53 words of 100 here, so nobody is blamed: there is no slip, no score and no price. Two words
+//! are the same by the rules of lab/languages/score.py. For the languages whose sounds the strict ear knows, two spellings of
+//! one sound are the same word too. The word error of the report does not know that, so it never makes the ear look better.
 
 use serde::{Deserialize, Serialize};
+use strict_ear::Lang;
 use unicode_normalization::{char::is_combining_mark, UnicodeNormalization};
 
 /// `content/gentle/<lang>.json`, with the numbers of the report.
@@ -129,12 +131,37 @@ impl Token {
     fn script(&self) -> u32 {
         self.plain.chars().find(|c| c.is_alphabetic()).map_or(0, script)
     }
+
+    /// The ear's rules are for letters of one script. A number in digits stays a number that nobody can compare.
+    fn same(&self, other: &Token, sounds: Option<Lang>) -> bool {
+        let sound_same = |lang| {
+            let ear = strict_ear::compare(&self.plain, &other.plain, lang);
+            // The ear also lets a whole sound more or less pass, to blame nobody (Konkani तया, वयता). That is another word.
+            ear.same() && ear.cost < 1.0
+        };
+        let letters = !self.digits() && !other.digits() && self.script() == other.script();
+        self.plain == other.plain || letters && sounds.is_some_and(sound_same)
+    }
+}
+
+/// The language for the strict ear, by its code: `None` when the ear does not know its sounds.
+fn sounds(lang: &str) -> Option<Lang> {
+    serde_json::from_value(lang.into()).ok()
 }
 
 /// Each word of the phrase, and the words that belong to none of them. It finds the way with the fewest changes, as the word
 /// error of the report does. Of these it takes the one with the most words that are the same, and then the one that puts
 /// words of like letters next to each other.
+pub fn compare_in(lang: &str, meant: &str, heard: &str) -> (Vec<HeardWord>, Vec<String>) {
+    compare_with(sounds(lang), meant, heard)
+}
+
+/// The same by the letters alone.
 pub fn compare(meant: &str, heard: &str) -> (Vec<HeardWord>, Vec<String>) {
+    compare_with(None, meant, heard)
+}
+
+fn compare_with(sounds: Option<Lang>, meant: &str, heard: &str) -> (Vec<HeardWord>, Vec<String>) {
     let (a, b) = (tokens(meant), tokens(heard));
     let mut words = Vec::new();
     let mut added = Vec::new();
@@ -157,9 +184,9 @@ pub fn compare(meant: &str, heard: &str) -> (Vec<HeardWord>, Vec<String>) {
             words.push(HeardWord { meant: m.shown.clone(), state, heard: shown, why });
         }
     };
-    for (m, h) in pairs(&a, &b) {
+    for (m, h, same) in pairs(&a, &b, sounds) {
         match (m, h) {
-            (Some(m), Some(h)) if m.plain == h.plain => {
+            (Some(m), Some(h)) if same => {
                 close(&mut gap, &mut words);
                 words.push(HeardWord { meant: m.shown.clone(), state: State::Same, heard: Some(h.shown.clone()), why: None });
             }
@@ -170,18 +197,20 @@ pub fn compare(meant: &str, heard: &str) -> (Vec<HeardWord>, Vec<String>) {
     (words, added)
 }
 
-fn pairs<'a>(a: &'a [Token], b: &'a [Token]) -> Vec<(Option<&'a Token>, Option<&'a Token>)> {
+/// The words of both sides next to each other, and if they are the same.
+fn pairs<'a>(a: &'a [Token], b: &'a [Token], sounds: Option<Lang>) -> Vec<(Option<&'a Token>, Option<&'a Token>, bool)> {
     // Changes, words in the place of others, and letters changed, for the first i and j words.
     type Cost = (u32, u32, u32);
     let letters = |t: &Token| t.plain.chars().count() as u32;
     let mut cost = vec![vec![Cost::default(); b.len() + 1]; a.len() + 1];
-    let change = |x: &Token, y: &Token| if x.plain == y.plain { (0, 0, 0) } else { (1, 1, distance(&x.plain, &y.plain)) };
+    let same: Vec<Vec<bool>> = a.iter().map(|x| b.iter().map(|y| x.same(y, sounds)).collect()).collect();
+    let change = |i: usize, j: usize| if same[i][j] { (0, 0, 0) } else { (1, 1, distance(&a[i].plain, &b[j].plain)) };
     let add = |c: Cost, d: Cost| (c.0 + d.0, c.1 + d.1, c.2 + d.2);
     for i in 0..=a.len() {
         for j in 0..=b.len() {
             let mut ways = Vec::with_capacity(3);
             if i > 0 && j > 0 {
-                ways.push(add(cost[i - 1][j - 1], change(&a[i - 1], &b[j - 1])));
+                ways.push(add(cost[i - 1][j - 1], change(i - 1, j - 1)));
             }
             if i > 0 {
                 ways.push(add(cost[i - 1][j], (1, 0, letters(&a[i - 1]))));
@@ -196,15 +225,15 @@ fn pairs<'a>(a: &'a [Token], b: &'a [Token]) -> Vec<(Option<&'a Token>, Option<&
     let mut way = Vec::new();
     while i > 0 || j > 0 {
         let here = cost[i][j];
-        if i > 0 && j > 0 && here == add(cost[i - 1][j - 1], change(&a[i - 1], &b[j - 1])) {
+        if i > 0 && j > 0 && here == add(cost[i - 1][j - 1], change(i - 1, j - 1)) {
             (i, j) = (i - 1, j - 1);
-            way.push((Some(&a[i]), Some(&b[j])));
+            way.push((Some(&a[i]), Some(&b[j]), same[i][j]));
         } else if i > 0 && here == add(cost[i - 1][j], (1, 0, letters(&a[i - 1]))) {
             i -= 1;
-            way.push((Some(&a[i]), None));
+            way.push((Some(&a[i]), None, false));
         } else {
             j -= 1;
-            way.push((None, Some(&b[j])));
+            way.push((None, Some(&b[j]), false));
         }
     }
     way.reverse();

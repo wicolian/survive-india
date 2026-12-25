@@ -558,6 +558,7 @@ impl<'a, T: Transport> Street<'a, T> {
             plain_roman: line.map(|l| roman(l, lang)),
             lost: self.desk.lost(),
             ms,
+            measured: report.measured,
             sarvam: None,
         }
     }
