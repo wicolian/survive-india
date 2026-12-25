@@ -50,7 +50,7 @@ The street shows what the app asks for. It does not decide if the player said a 
 | `cities.ts` | One table for each city and market: signs, paint, people, sky |
 | `driver.ts`, `sari.ts` | The person: seven states, mouth, eyes, the surprise |
 | `auto.ts`, `taxi.ts`, `cart.ts` | What the person sits in or stands behind |
-| `props.ts`, `beasts.ts`, `things.ts` | 58 things that can be heard, and how they move and leave |
+| `props.ts`, `beasts.ts`, `things.ts` | 69 things that can be heard, and how they move and leave |
 | `corner.ts`, `ground.ts`, `mirror.ts`, `traffic.ts`, `weather.ts`, `landmark.ts` | The street |
 | `signs.ts`, `sound.ts`, `wipe.ts` | Sign letters, sounds, the bus that hides a city change |
 | `sculpt.ts`, `clay.ts`, `kit.ts`, `materials.ts` | The tools that make shapes and paint |
