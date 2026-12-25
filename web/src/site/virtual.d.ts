@@ -11,3 +11,7 @@ declare module "virtual:site-scenes" {
   const scenes: Record<string, { title: string; fair: number }>;
   export default scenes;
 }
+declare module "virtual:site-request" {
+  const request: string;
+  export default request;
+}

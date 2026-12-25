@@ -26,7 +26,9 @@ The rounds are a plan that the [Rust core](../../crates/ear) makes. The packages
 
 The core reads the line before there is any sound. It splits each word into written syllables (aksharas) and lists its near words: `haLLi` can become `halli`, `haLi`, `haaLLi`. You can see them:
 
-```bash
+Run this in `packages/strict-ear` after `npm install`. It needs no key.
+
+```bash guest
 node bin/strict-ear.js rivals ಹಳ್ಳಿ --lang kn-IN
 ```
 

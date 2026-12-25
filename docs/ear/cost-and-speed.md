@@ -15,11 +15,11 @@ So 1,000 checks of a 5-word line with a slip cost about 106 rupees.
 
 A clean computer voice is the easy case. Real people leave more words in doubt, and each word in doubt costs two more calls. On 150 lines read by real Kannada speakers ([OpenSLR 79](../../lab/human), the lines that we tune on), a 5-word line needs 4.9 calls on average. From that rate we expect about 23 calls and 0.47 rupees for a passage of 30 words. That is an estimate.
 
-The first three rows are in [measured.json](measured.json). The 30-word row is one run of the lab tool. Make the first three again with your key, for about 3 rupees:
+The first three rows are in [measured.json](measured.json). The 30-word row is one run of the lab tool. Set `SARVAM_API_KEY` to your Sarvam key. Run from the repository root to repeat the first three for about 3 rupees.
 
-```bash
+```bash sarvam
 cd packages/strict-ear && npm install && cd ../..
-SARVAM_API_KEY=your-key node docs/ear/measure.mjs
+node docs/ear/measure.mjs
 ```
 
 ## Why a check takes these calls

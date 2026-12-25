@@ -5,7 +5,7 @@
 //   <!--site:head title="..." description="..." path="/docs/"-->   title, description, share picture, icons, style
 //   <!--site:top now="docs"-->   <!--site:foot-->
 //   <!--site:doc api.md-->       one page of docs/ear, with its menu and its contents
-//   <!--site:start-->            the four "Start in 60 seconds" blocks of docs/ear/index.md
+//   <!--site:start-->            the four examples of docs/ear/index.md
 //   <!--site:clips-->            one tile for each clip of the first test
 //   <!--site:n forgiven-->       a number of numbers.json
 //   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
@@ -18,6 +18,7 @@ const WEB = path.resolve(process.cwd(), existsSync("src/site") ? "." : "web");
 const ROOT = path.dirname(WEB);
 const DOCS = path.join(ROOT, "docs/ear");
 const REPO = "https://github.com/wicolian/survive-india";
+const REQUEST = "virtual:site-request";
 const SEARCH = "virtual:site-search";
 const SCENES = "virtual:site-scenes";
 const LEARNERS = "virtual:site-learners";
@@ -110,8 +111,25 @@ const linkFrom = (file) => (href) => {
 const docOf = (file) => markdown(read(path.join(DOCS, file)), linkFrom(file));
 const nameOf = (file) => NAMES[file] ?? docOf(file).title;
 
+/** Both entry points have the same terms. The public budget can change at deployment. */
+const WAYS = `<p>Speech to text writes the word you meant. The strict ear tells you the word you said.</p>
+<p>Send a recording and the intended line. Get a verdict for each word.</p>
+<div class="ear-ways">
+  <section>
+    <h2>On your machine</h2>
+    <p><a class="text-link" href="/docs/#local-sdk">Local SDK</a> with <strong>your Sarvam key</strong>. Use <code>strict-ear</code> with JavaScript, Python or MCP.</p>
+    <p>You pay Sarvam. Only Sarvam gets your recording.</p>
+  </section>
+  <section>
+    <h2>On our server</h2>
+    <p><a class="text-link" href="/docs/api/">Hosted API</a> via <code>POST /v1/ear</code>. We pay Sarvam.</p>
+    <p>Guests get the full report with <strong>no key</strong>. Daily limits apply per address and across the site.</p>
+    <p><a class="text-link" href="/developers/#keys">Your Survive India key</a> lets you track usage and set a daily cap. It gives no extra budget.</p>
+  </section>
+</div>`;
+
 /** The API page can send a real clip. It stays hidden without JavaScript. */
-const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice says one word wrong on purpose. The request goes to the real ear.</p>
+const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 id="try-it">Try it</h2><p>Choose a clip. A computer voice changes one word. We pay Sarvam for this hosted check. No key needed.</p>
 <div class="try-pick"><label>Language<select></select></label><label>The line that was meant<select></select></label></div>
 <div class="try-go"><button type="button" class="btn main" data-send>Send it to the ear</button><button type="button" class="btn" data-play>Play the clip</button></div>
 <div class="try-out" aria-live="polite"></div></section>
@@ -119,6 +137,13 @@ const TRY = `<section class="try" data-try hidden aria-labelledby="try-it"><h2 i
 
 function docPage(file) {
   const doc = docOf(file);
+  let body = doc.html;
+  if (file === "index.md") {
+    const json = codeBlock({ lang: "json", code: read(path.join(DOCS, "saved-answer.json")).trim(), key: "guest" });
+    body = body.replace("</h1>", `</h1>${WAYS}`).replace("<!--saved-report-->", () =>
+      `<details class="saved-report"><summary>View full JSON</summary>${json}</details>`);
+  }
+  if (file === "api.md") body = body.replace("<h2", `${TRY}<h2`);
   const order = MENU.flatMap((g) => g.pages);
   const next = order[order.indexOf(file) + 1];
   const before = order[order.indexOf(file) - 1];
@@ -138,7 +163,7 @@ function docPage(file) {
     <details class="docs-pages" open><summary>All pages</summary><nav aria-label="Docs"><ul>${menu}</ul></nav></details>
   </aside>
   <main id="main" class="prose" data-doc="${file}">
-    ${file === "api.md" ? doc.html.replace("<h2", `${TRY}<h2`) : doc.html}
+    ${body}
     <nav class="docs-turn" aria-label="Next and previous page">${before ? `<a href="${urlOf(before)}" rel="prev"><span>Before</span>${esc(nameOf(before))}</a>` : ""}${next ? `<a href="${urlOf(next)}" rel="next"><span>Next</span>${esc(nameOf(next))}</a>` : ""}</nav>
     <p class="docs-edit"><a href="${REPO}/edit/main/docs/ear/${file}">Correct this page on GitHub</a></p>
   </main>
@@ -151,14 +176,14 @@ function startTabs() {
   const doc = docOf("index.md");
   const of = (id) => doc.fences.filter((f) => f.under === id);
   const ways = [
-    { id: "javascript", name: "JavaScript", fences: [of("javascript")[1]] },
-    { id: "python", name: "Python", fences: [of("python")[1]] },
-    { id: "curl", name: "curl", fences: of("curl") },
+    { id: "javascript", name: "JavaScript", fences: of("javascript").slice(0, 1) },
+    { id: "python", name: "Python", fences: of("python").slice(0, 1) },
+    { id: "curl", name: "curl", fences: of("repeat-the-request") },
     { id: "an-ai-agent-mcp", name: "AI agent (MCP)", fences: of("an-ai-agent-mcp") },
   ];
   for (const w of ways) if (!w.fences[0]) say(`docs/ear/index.md has no code under "${w.id}"`);
   return `<div class="tabs" data-tabs>${ways
-    .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map((f) => codeBlock(f.lang, f.code)).join("")}</section>`)
+    .map((w) => `<section id="start-${w.id}" aria-label="${w.name}"><h3>${w.name}</h3>${w.fences.map(codeBlock).join("")}</section>`)
     .join("")}</div>`;
 }
 
@@ -212,6 +237,7 @@ function fill(html) {
     if (part === "head") return head(attrs(arg));
     if (part === "top") return top(attrs(arg).now);
     if (part === "foot") return foot();
+    if (part === "ways") return WAYS;
     if (part === "doc") return docPage(arg);
     if (part === "start") return startTabs();
     if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
@@ -230,8 +256,12 @@ export function site() {
     config: (_, { command }) =>
       command === "build" ? { build: { rolldownOptions: { input: [path.join(WEB, "src/site/404.html")] } } } : undefined,
     buildStart: () => gaps().forEach(say),
-    resolveId: (id) => ([SEARCH, LEARNERS, SCENES].includes(id) ? `\0${id}` : undefined),
+    resolveId: (id) => ([REQUEST, SEARCH, LEARNERS, SCENES].includes(id) ? `\0${id}` : undefined),
     load(id) {
+      if (id === `\0${REQUEST}`) {
+        const request = docOf("index.md").fences.find((f) => f.under === "repeat-the-request" && f.key === "guest");
+        return `export default ${JSON.stringify(request.code)}`;
+      }
       if (id === `\0${SEARCH}`) return `export default ${JSON.stringify(searchRows())}`;
       if (id === `\0${LEARNERS}`) return `export default ${JSON.stringify(learners())}`;
       if (id === `\0${SCENES}`) return `export default ${JSON.stringify(scenes())}`;
