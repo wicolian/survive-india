@@ -6,6 +6,7 @@
 //! It sends through the `Transport` of the `sarvam` crate. Document AI works with jobs that are asked for again until
 //! they are ready, and that needs a GET, so there is one more small trait here: [`Get`].
 
+mod advice;
 mod call;
 mod glance;
 mod habit;
@@ -13,14 +14,17 @@ mod habit;
 pub mod native;
 mod phone;
 mod review;
+mod seal;
 mod street;
 mod wish;
 
+pub use advice::line;
 pub use call::{Error, Get, Reach};
 pub use glance::{written, Look};
 pub use habit::{notice, Spoken};
 pub use phone::{Agent, Answer, Call, Heard, Money, Move, Voice};
 pub use review::{Judged, Review, Said, Tip};
+pub use seal::Seal;
 pub use street::{Item, Lesson, Part, Place, Say};
 pub use wish::Phrase;
 

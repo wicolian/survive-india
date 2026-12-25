@@ -280,6 +280,7 @@ impl<T: Transport + Get> Reach<T> {
         let file = if kind == "image/png" { "photo.png" } else { "photo.jpg" };
         let (form_kind, body) = form(fields, (file, kind, photo));
         let job: Job = self.post(&format!("/doc-ai/v1/job/{what}"), &form_kind, &body, until).await?;
+        self.paid(price(if what == "parse" { 500 } else { 1000 }));
         // The id goes into a URL.
         if !job.job_id.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)) {
             return Err(sarvam::Error::Shape("a job id with odd letters".into()).into());
@@ -349,7 +350,7 @@ impl<T: Transport + Get> Reach<T> {
         }
         let until = self.now() + limit.ms as u64;
         let raw: Raw = self.post("/translate", "application/json", body.to_string().as_bytes(), until).await?;
-        Ok((raw.translated_text.trim().into(), Cost::translate(text)))
+        Ok((raw.translated_text.trim().into(), self.paid(Cost::translate(text))))
     }
 
     /// Prism picks the kind of place.
@@ -410,7 +411,7 @@ impl<T: Transport + Get> Reach<T> {
             temperature: 0.2,
             schema: Some(schema),
         };
-        let answer = self.sarvam.chat(ask, limit).await?;
+        let answer = self.chat(ask, limit).await?;
         let raw: Raw = serde_json::from_str(&answer.value).map_err(|e| sarvam::Error::Shape(e.to_string()))?;
         let mut say: Vec<String> = Vec::new();
         for Line { text } in raw.say.into_iter().take(4) {

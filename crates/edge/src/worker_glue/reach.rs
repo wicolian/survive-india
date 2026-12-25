@@ -1,0 +1,438 @@
+//! The routes of the `reach` crate: read a sign, how do I say this, the phone call, which language was it, and how the
+//! talk went. Each failure has a `reason` for the app and one line of `advice` in the player's language.
+
+use super::net::{Net, Purse};
+use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
+use crate::contract::{Fail, Failure};
+use crate::desk::{clip, code, lang, LONGEST_CLIP};
+use crate::sound::{Sound, PATH};
+use crate::street::{street_out, LARGEST_PHOTO, WORST_CASE};
+use futures_util::stream::{poll_fn, StreamExt};
+use reach::{line, Agent, Call, Said, Seal};
+use sarvam::{Cost, Limit};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::future::Future;
+use std::rc::Rc;
+use std::task::{Poll, Waker};
+use strict_ear::Lang;
+use worker::wasm_bindgen::{self, prelude::*};
+use worker::*;
+
+// This module has the name of the crate, so `reach::Reach` in the parent is found here.
+pub use reach::Reach;
+
+const AGENTS: [&str; 1] = [include_str!("../../../../agents/landlord-kn/agent.json")];
+/// A call that nobody goes on with ends by itself.
+const CALL_LIFE_MS: u64 = 30 * 60_000;
+/// The guard's part for a clip of 12 seconds and all the questions about it, in micros.
+const WORST_CLIP: u64 = 600_000;
+const WORST_REVIEW: u64 = 50_000;
+const QUICK: Limit = Limit::new(10_000, 1);
+const MOST_TURNS: usize = 12;
+const LONGEST_LINE: usize = 400;
+
+/// What went wrong: here, or in the `reach` crate.
+enum Trouble {
+    Here(Failure),
+    Reach(reach::Error),
+}
+
+impl From<Failure> for Trouble {
+    fn from(f: Failure) -> Trouble {
+        Trouble::Here(f)
+    }
+}
+
+impl From<Fail> for Trouble {
+    fn from(f: Fail) -> Trouble {
+        Trouble::Here(f.into())
+    }
+}
+
+impl From<reach::Error> for Trouble {
+    fn from(e: reach::Error) -> Trouble {
+        Trouble::Reach(e)
+    }
+}
+
+impl Trouble {
+    /// The body of the edge's own errors, with `reason` and `advice`.
+    fn told(self, who: Who) -> (u16, Value) {
+        let (failure, reason, advice) = match self {
+            Trouble::Reach(e) => (Failure::from(e.clone()), e.reason(), e.advice(who.street, who.player)),
+            Trouble::Here(f) => {
+                let reason = match f.kind {
+                    Fail::Photo => "one_photo",
+                    Fail::Budget => "closed",
+                    Fail::Gone => "hung_up",
+                    Fail::Input => "app",
+                    Fail::Audio if f.detail.as_deref() == Some("the clip is silent") => "silent",
+                    Fail::Audio => "clip",
+                    _ => "try_again",
+                };
+                (f, reason, line(&format!("advice.{reason}"), who.player, who.street, None))
+            }
+        };
+        if failure.kind == Fail::Server {
+            console_error!("server error: {}", failure.detail.as_deref().unwrap_or("no detail"));
+        }
+        let mut body = super::LIBRARY.with(|l| failure.body(l, code(who.player)));
+        body["reason"] = reason.into();
+        body["advice"] = advice.into();
+        (failure.kind.status(), body)
+    }
+}
+
+/// The two languages of a request. They are filled in as soon as they are known, so that a failure can use them.
+#[derive(Clone, Copy)]
+struct Who {
+    street: Lang,
+    player: Lang,
+}
+
+type Done = std::result::Result<Response, Trouble>;
+
+pub fn is_mine(path: &str) -> bool {
+    matches!(path, "/v1/street" | "/v1/say" | "/v1/call" | "/v1/habit" | "/v1/review")
+}
+
+pub async fn answer(req: Request, path: &str, env: &Env, address: &str, ui: String) -> (String, Answer) {
+    let mut who = Who { street: Lang::En, player: lang(&ui).unwrap_or(Lang::En) };
+    let done = match path {
+        "/v1/street" => street(req, env, address, &mut who).await,
+        "/v1/say" => say(req, env, address, &mut who).await,
+        "/v1/call" => call(req, env, address, &mut who).await,
+        "/v1/habit" => habit(req, env, address, &mut who).await,
+        _ => review(req, env, address, &mut who).await,
+    };
+    let answer = done.or_else(|t| {
+        let (status, body) = t.told(who);
+        Ok(Response::from_json(&body).map_err(broken)?.with_status(status))
+    });
+    (code(who.player).into(), answer)
+}
+
+// Work that goes on when the answer is sent, or when the phone is gone: the guard must hear the price.
+#[wasm_bindgen(module = "cloudflare:workers")]
+extern "C" {
+    #[wasm_bindgen(js_name = waitUntil)]
+    fn js_wait_until(work: js_sys::Promise);
+}
+
+fn wait_until(work: impl Future<Output = ()> + 'static) {
+    js_wait_until(wasm_bindgen_futures::future_to_promise(async move {
+        work.await;
+        Ok(JsValue::UNDEFINED)
+    }));
+}
+
+/// Pays the guard. A call to Sarvam that broke off has no known price, so then the guard keeps all that it took.
+fn settle<V>(purse: Purse, reach: &Reach<Net>, done: &std::result::Result<V, reach::Error>, worst: u64, listens: u32) -> u64 {
+    let unknown = matches!(done, Err(reach::Error::Sarvam(e)) if e.may_cost());
+    let spent = if unknown { worst } else { reach.spent() };
+    wait_until(purse.close(spent, listens));
+    spent
+}
+
+fn priced(body: &impl Serialize, micros: u64) -> Done {
+    let mut r = Response::from_json(body).map_err(broken)?;
+    r.headers_mut().set(RUPEES, &format!("{:.4}", micros as f64 / 1e6)).map_err(broken)?;
+    Ok(r)
+}
+
+fn now_ms() -> u64 {
+    Date::now().as_millis()
+}
+
+fn need_lang(value: Option<String>) -> std::result::Result<Lang, Failure> {
+    let known = value.as_deref().and_then(lang).filter(|l| *l != Lang::En);
+    known.ok_or_else(|| Failure::with(Fail::Input, "lang is the language of the street, a code like kn-IN"))
+}
+
+/// The form of a clip: `audio`, and `ui` for the player.
+async fn form(req: &mut Request, who: &mut Who) -> std::result::Result<Fields, Failure> {
+    let fields = Fields::read(req, LARGEST_CLIP).await?;
+    who.player = fields.text("ui").as_deref().and_then(lang).unwrap_or(who.player);
+    Ok(fields)
+}
+
+/// The clip as Sarvam gets it, and its seconds. A bad one is refused before any money is taken.
+async fn voice(fields: &Fields) -> std::result::Result<(Vec<u8>, f32), Failure> {
+    let bytes = fields.file("audio", LARGEST_CLIP).await?;
+    let seconds = clip(&bytes, LONGEST_CLIP)?.seconds();
+    Ok((bytes, seconds))
+}
+
+#[derive(Deserialize)]
+struct StreetAsk {
+    lang: Option<String>,
+    player: Option<String>,
+}
+
+/// The parts of a sign on their way to the phone. The reading goes on when the phone is gone.
+#[derive(Default)]
+struct Belt {
+    parts: VecDeque<std::result::Result<Value, Trouble>>,
+    over: bool,
+    waiting: Option<Waker>,
+}
+
+type SharedBelt = Rc<RefCell<Belt>>;
+
+fn put(belt: &SharedBelt, part: std::result::Result<Value, Trouble>, over: bool) {
+    let mut b = belt.borrow_mut();
+    b.parts.push_back(part);
+    b.over = over;
+    if let Some(w) = b.waiting.take() {
+        w.wake();
+    }
+}
+
+/// POST /v1/street: the body is the photo. With `accept: application/x-ndjson` each part comes when it is ready, one JSON
+/// object on a line. Without it there is one answer at the end.
+async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+    let ask: StreetAsk = req.query().map_err(broken)?;
+    who.player = ask.player.as_deref().and_then(lang).unwrap_or(who.player);
+    who.street = need_lang(ask.lang)?;
+    let live = req.headers().get("accept").ok().flatten().is_some_and(|a| a.contains("application/x-ndjson"));
+    let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
+    let too_large = || reach::Error::File("this photo is too large: 4 MB at most");
+    if size.is_some_and(|s| s > LARGEST_PHOTO) {
+        return Err(too_large().into());
+    }
+    let photo = req.bytes().await.map_err(broken)?;
+    if photo.len() > LARGEST_PHOTO {
+        return Err(too_large().into());
+    }
+    let (shop, who) = (shop(env)?, *who);
+    let reach = shop.reach(env);
+    let purse = Purse::open_for_photo(env, address, WORST_CASE).await?;
+    if !live {
+        let read = reach.read_street(&photo, who.street, who.player).await;
+        let spent = settle(purse, &reach, &read, WORST_CASE, 0);
+        let read = read?;
+        return priced(&street_out(read.value, read.ms, &shop.library, &shop.signer), spent);
+    }
+
+    let belt = SharedBelt::default();
+    let out = belt.clone();
+    wait_until(async move {
+        let tell = |part: reach::Part| put(&out, Ok(json!(part)), false);
+        let read = reach.read_street_live(&photo, who.street, who.player, tell).await;
+        let spent = settle(purse, &reach, &read, WORST_CASE, 0);
+        let last = read.map_err(Trouble::from).map(|r| {
+            let lesson = street_out(r.value, r.ms, &shop.library, &shop.signer);
+            json!({"lesson": lesson, "rupees": spent as f64 / 1e6})
+        });
+        put(&out, last, true);
+    });
+    let mut parts = Box::pin(poll_fn(move |cx| {
+        let mut b = belt.borrow_mut();
+        if let Some(part) = b.parts.pop_front() {
+            return Poll::Ready(Some(part));
+        }
+        if b.over {
+            return Poll::Ready(None);
+        }
+        b.waiting = Some(cx.waker().clone());
+        Poll::Pending
+    }));
+    // A photo that fails before anything was shown is a plain error with its own status.
+    let first = parts.next().await.ok_or(Fail::Server)??;
+    let rest = parts.map(move |part| part.unwrap_or_else(|t| t.told(who).1));
+    let lines = futures_util::stream::iter([first]).chain(rest).map(|part| Ok::<_, Error>(format!("{part}\n").into_bytes()));
+    let mut r = Response::from_stream(lines).map_err(broken)?;
+    r.headers_mut().set("content-type", "application/x-ndjson").map_err(broken)?;
+    Ok(r)
+}
+
+/// POST /v1/say, a form with `audio`, `lang` and `ui`: "How do I say this?"
+async fn say(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+    let fields = form(&mut req, who).await?;
+    who.street = need_lang(fields.text("lang"))?;
+    let (wav, seconds) = voice(&fields).await?;
+    let shop = shop(env)?;
+    let reach = shop.reach(env);
+    let purse = Purse::open(env, address, WORST_CLIP, 1).await?;
+    let done = reach.how_do_i_say(&wav, seconds, who.street, who.player, QUICK).await;
+    let spent = settle(purse, &reach, &done, WORST_CLIP, 1);
+    let done = done?;
+    let mut out = json!(done.value);
+    // The person who speaks this language in our street says it.
+    if let Some(scene) = shop.library.scenes.iter().find(|s| s.lang == who.street) {
+        for (name, slow) in [("audio", false), ("slow", true)] {
+            out[name] = shop.signer.url(&Sound::new(&done.value.text, code(who.street), &scene.npc.voice, slow)).into();
+        }
+    }
+    if !done.value.sure {
+        out["reason"] = "not_sure".into();
+        out["advice"] = line("advice.not_sure", who.player, who.street, None).into();
+    }
+    out["ms"] = done.ms.into();
+    priced(&out, spent)
+}
+
+/// POST /v1/habit, a form with `audio`, `lang` and `ui`: which language did the player speak?
+async fn habit(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+    let fields = form(&mut req, who).await?;
+    who.street = need_lang(fields.text("lang"))?;
+    let (wav, seconds) = voice(&fields).await?;
+    let reach = shop(env)?.reach(env);
+    let worst = Cost::listen(seconds).micros;
+    let purse = Purse::open(env, address, worst, 1).await?;
+    let done = reach.which_language(&wav, seconds, QUICK).await;
+    let spent = settle(purse, &reach, &done, worst, 1);
+    let done = done?;
+    let switched = done.value.switched(who.street);
+    let mut out = json!({"text": done.value.text, "lang": done.value.lang, "sure": done.value.sure, "switched": switched, "ms": done.ms});
+    if switched.is_some() {
+        out["reason"] = "switched".into();
+        out["advice"] = line("advice.switched", who.player, who.street, switched).into();
+    }
+    priced(&out, spent)
+}
+
+/// A call on its way through the phone of the player. Rust decided every number in it, so it is signed.
+#[derive(Serialize, Deserialize)]
+struct Held {
+    agent: String,
+    call: Call,
+}
+
+fn seal(shop: &Shop) -> Seal {
+    Seal::new(&shop.key, "phone call")
+}
+
+fn agent(id: &str) -> std::result::Result<Agent, Failure> {
+    let all = AGENTS.iter().filter_map(|file| Agent::read(file).ok());
+    all.into_iter().find(|a| a.id == id).ok_or_else(|| Failure::with(Fail::Input, "no such agent"))
+}
+
+fn open_call(shop: &Shop, text: &str) -> std::result::Result<(Agent, Call), Failure> {
+    let held: Held = seal(shop).open(text, now_ms()).ok_or_else(|| Failure::with(Fail::Gone, "this call was not made here, was changed, or is too old"))?;
+    Ok((agent(&held.agent)?, held.call))
+}
+
+/// What the app shows of a call, and the signed call for the next turn.
+fn call_out(shop: &Shop, agent: &Agent, call: Call, npc: Value) -> Value {
+    let (over, left) = (call.over(), call.turns_left());
+    // The rent and the deposit are shown when they were said.
+    let named = call.deposit > 0;
+    json!({
+        "npc": npc,
+        "name": agent.name,
+        "lang": agent.lang,
+        "rent": named.then_some(agent.money.rent),
+        "asked": named.then_some(agent.money.asks),
+        "deposit": named.then_some(call.deposit),
+        "agreed": call.agreed,
+        "over": over,
+        "turnsLeft": left,
+        "call": seal(shop).close(&Held { agent: agent.id.clone(), call }, now_ms() + CALL_LIFE_MS),
+    })
+}
+
+/// POST /v1/call, a form. Without `call` the phone is picked up: send `agent` and `ui`. Then each turn is `call`, `audio`
+/// and `ui`.
+async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+    let fields = form(&mut req, who).await?;
+    let shop = shop(env)?;
+    let link = |agent: &Agent, text: &str| {
+        let voice = &agent.voice;
+        let pace = (voice.pace * 100.0).round() as u16;
+        let sound = Sound { text: text.into(), lang: code(agent.lang).into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace };
+        let url = shop.signer.url(&sound);
+        // Made now, so that it is ready when the app asks for it.
+        let (env, key, address) = (env.clone(), url.trim_start_matches(PATH).to_string(), address.to_string());
+        wait_until(async move {
+            let _ = objects::sound(&env, &key, &address).await;
+        });
+        url
+    };
+    let Some(text) = fields.text("call") else {
+        let agent = agent(&fields.need("agent")?)?;
+        let means = agent.greeting_means.get(code(who.player));
+        let npc = json!({"text": agent.greeting, "roman": strict_ear::roman(&agent.greeting, agent.lang), "meaning": means, "audio": link(&agent, &agent.greeting)});
+        return priced(&call_out(&shop, &agent, agent.pick_up(), npc), 0);
+    };
+
+    let (agent, mut call) = open_call(&shop, &text)?;
+    who.street = agent.lang;
+    if call.over() {
+        return Err(Failure::with(Fail::Gone, "this call is over").into());
+    }
+    let (wav, seconds) = voice(&fields).await?;
+    let reach = shop.reach(env);
+    let purse = Purse::open_for_a_talk(env, address, WORST_CLIP, 1).await?;
+    let done = reach.answer_call(&agent, &mut call, &wav, seconds, who.player).await;
+    let spent = settle(purse, &reach, &done, WORST_CLIP, 1);
+    let done = done?;
+    let a = done.value;
+    let npc = json!({"text": a.text, "roman": a.roman, "meaning": a.meaning, "audio": link(&agent, &a.text)});
+    let mut out = call_out(&shop, &agent, call, npc);
+    out["heard"] = json!(a.heard);
+    out["switched"] = json!(a.switched);
+    out["did"] = json!(a.did);
+    out["ms"] = done.ms.into();
+    if a.switched.is_some() {
+        out["advice"] = line("advice.switched", who.player, who.street, a.switched).into();
+    }
+    priced(&out, spent)
+}
+
+#[derive(Deserialize)]
+struct ReviewAsk {
+    ui: Option<String>,
+    /// A phone call: the talk and the money are read from it.
+    call: Option<String>,
+    lang: Option<String>,
+    #[serde(default)]
+    place: String,
+    #[serde(default)]
+    turns: Vec<Said>,
+}
+
+/// POST /v1/review, JSON: how the talk went. Either `call`, or `lang`, `place` and `turns`.
+async fn review(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+    let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
+    if size.is_some_and(|s| s > LARGEST_CLIP) {
+        return Err(Failure::with(Fail::Input, "the talk is too long").into());
+    }
+    let ask: ReviewAsk = req.json().await.map_err(|_| Failure::with(Fail::Input, "send { call, ui } or { lang, place, turns, ui }"))?;
+    who.player = ask.ui.as_deref().and_then(lang).unwrap_or(who.player);
+    let shop = shop(env)?;
+    let mut money = None;
+    let (place, turns) = match ask.call {
+        Some(text) => {
+            let (agent, call) = open_call(&shop, &text)?;
+            who.street = agent.lang;
+            money = (call.deposit > 0).then(|| json!({"asked": agent.money.asks, "deposit": call.deposit, "agreed": call.agreed}));
+            (agent.place, call.said())
+        }
+        None => {
+            who.street = need_lang(ask.lang)?;
+            (ask.place, ask.turns)
+        }
+    };
+    let long = |s: &str| s.chars().count() > LONGEST_LINE;
+    if turns.is_empty() || turns.len() > MOST_TURNS || long(&place) || turns.iter().any(|t| long(&t.text) || long(&t.before)) {
+        return Err(Failure::with(Fail::Input, format!("send 1 to {MOST_TURNS} turns, each line {LONGEST_LINE} characters at most")).into());
+    }
+    let reach = shop.reach(env);
+    let purse = Purse::open(env, address, WORST_REVIEW, 0).await?;
+    let done = reach.review(&turns, &place, who.street, QUICK).await;
+    let spent = settle(purse, &reach, &done, WORST_REVIEW, 0);
+    let done = done?;
+    let mut out = json!(done.value);
+    for (judged, said) in out["turns"].as_array_mut().into_iter().flatten().zip(&turns) {
+        judged["text"] = said.text.clone().into();
+    }
+    let tip = out["tip"].as_str().unwrap_or("none").to_string();
+    out["advice"] = line(&format!("tip.{tip}"), who.player, who.street, None).into();
+    out["money"] = json!(money);
+    out["ms"] = done.ms.into();
+    priced(&out, spent)
+}

@@ -1,6 +1,7 @@
 //! The phone call, the language habit, "How do I say this?" and the review, against real answers of Sarvam.
 
-use reach::{notice, Agent, Answer, Call, Move, Reach, Said, Spoken, Tip};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use reach::{notice, Agent, Answer, Call, Move, Reach, Said, Seal, Spoken, Tip};
 use sarvam::Limit;
 use serde_json::{json, Value};
 use std::rc::Rc;
@@ -119,4 +120,46 @@ async fn the_review_counts_the_hindi_turn_and_gives_one_tip() {
     let empty = Replay::with(vec![json!({"path": "v2/systemone", "body": {"answers": {}}})]);
     let review = Reach::new(empty, "a key").review(&turns[..2], "a call", Lang::Kn, LIMIT).await.unwrap().value;
     assert_eq!((review.fits, review.polite, review.tip), (2, 2, Tip::None));
+}
+
+/// The app keeps the call between two turns. A player who writes their own deposit into it gets no call back.
+#[tokio::test]
+async fn a_player_cannot_set_their_own_deposit() {
+    let (call, _) = talk(&Replay::of("call-kn"), 4).await;
+    assert_eq!(call.deposit, 80_000);
+    let ours = Seal::new("the key of the server", "call");
+    let sealed = ours.close(&call, 1000);
+    assert_eq!(ours.open::<Call>(&sealed, 1000), Some(call.clone()));
+
+    let mut bytes = URL_SAFE_NO_PAD.decode(&sealed).unwrap();
+    let at = bytes.windows(5).position(|w| w == b"80000").unwrap();
+    bytes[at] = b'1';
+    assert_eq!(ours.open::<Call>(&URL_SAFE_NO_PAD.encode(&bytes), 1000), None, "a deposit of 10,000");
+
+    let cheap = Call { deposit: 10_000, ..call };
+    assert_eq!(ours.open::<Call>(&Seal::new("a guess", "call").close(&cheap, 1000), 1000), None, "signed by the player");
+    assert_eq!(ours.open::<Call>(&Seal::new("the key of the server", "sound").close(&cheap, 1000), 1000), None, "for something else");
+    assert_eq!(ours.open::<Call>(&sealed, 1001), None, "too old");
+    assert_eq!(ours.open::<Call>("", 0), None);
+}
+
+/// A call costs money for each line, so it has an end.
+#[tokio::test]
+async fn the_landlord_hangs_up_after_twelve_lines() {
+    let (call, _) = talk(&caller(&[("other", "ನೀರು ಬರುತ್ತಾ?"); 12]), 11).await;
+    assert_eq!((call.over(), call.turns_left()), (false, 1));
+    let (call, _) = talk(&caller(&[("other", "ನೀರು ಬರುತ್ತಾ?"); 12]), 12).await;
+    assert_eq!((call.over(), call.turns_left()), (true, 0));
+}
+
+/// The review of a call reads the talk that the server signed: who said what, and where the caller left the language.
+#[tokio::test]
+async fn a_call_can_be_reviewed_from_its_own_talk() {
+    let (call, turns) = talk(&Replay::of("call-kn"), 6).await;
+    let said = call.said();
+    assert_eq!(said.len(), 6);
+    assert_eq!(said[0].before, landlord().greeting);
+    assert_eq!(said[3].before, turns[2].1.text);
+    let switched: Vec<bool> = said.iter().map(|s| s.switched.is_some()).collect();
+    assert_eq!(switched, [false, false, true, false, false, false]);
 }

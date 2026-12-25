@@ -188,3 +188,24 @@ async fn the_first_words_come_long_before_the_lesson_and_never_after_it() {
     let late = watch(9000, 2000).await;
     assert!(late.iter().all(|(_, t)| t.starts_with("items")), "{late:?}");
 }
+
+/// The guard must know what a failed photo did cost: the reading was paid, the lesson was not.
+#[tokio::test]
+async fn a_photo_that_failed_has_its_price() {
+    let reach = Reach::new(Replay::of("menu-kn-only-english"), "a key");
+    reach.read_street(&[0xFF, 0xD8, 0xFF, 0xE0], Lang::Kn, Lang::En).await.unwrap_err();
+    assert_eq!(reach.spent(), 1_000_000);
+}
+
+/// A line that the app shows must be there in every language, with the names filled in.
+#[test]
+fn every_failure_has_advice_in_every_language() {
+    let all = [Error::File("send a photo"), Error::NoWords { seen: None }, Error::NoWords { seen: Some(Lang::Hi) }, Error::Unclear, Error::Silent,
+        Error::Sarvam(sarvam::Error::Timeout), Error::Sarvam(sarvam::Error::NoCredit)];
+    let langs = [Lang::En, Lang::Hi, Lang::Kn, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od];
+    for (e, player) in all.iter().flat_map(|e| langs.map(|l| (e, l))) {
+        let line = e.advice(Lang::Kn, player);
+        assert!(!line.is_empty() && !line.contains(['{', '}']), "{e:?} {player:?} {line}");
+    }
+    assert_eq!(all[2].advice(Lang::Kn, Lang::En), "This sign has Hindi words, not Kannada words. Read the Hindi words?");
+}

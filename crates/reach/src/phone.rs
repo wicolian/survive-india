@@ -3,7 +3,7 @@
 
 use crate::call::Get;
 use crate::street::numbers;
-use crate::{name, notice, script, writes, Error, Reach, Spoken};
+use crate::{name, notice, script, writes, Error, Reach, Said, Spoken};
 use sarvam::{Chat, Cost, Limit, Reply, Transport, TALK};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -20,6 +20,9 @@ pub struct Agent {
     pub voice: Voice,
     /// The first line, said when the call is picked up.
     pub greeting: String,
+    /// What the first line means, in each language of a player: "en-IN".
+    #[serde(default)]
+    pub greeting_means: BTreeMap<String, String>,
     /// Where the talk is, in English, for the judge.
     pub place: String,
     pub persona: String,
@@ -80,10 +83,47 @@ pub struct Call {
     pub talk: Vec<Heard>,
 }
 
+/// The most lines of the caller in one call.
+const MOST_LINES: usize = 12;
+/// With the lines that nobody could hear.
+const MOST_TALK: usize = 32;
+
+impl Call {
+    fn lines(&self) -> usize {
+        self.talk.iter().filter(|t| t.caller).count()
+    }
+
+    pub fn turns_left(&self) -> u32 {
+        if self.over() { 0 } else { (MOST_LINES - self.lines()) as u32 }
+    }
+
+    /// The deposit is agreed, or the landlord has no more time.
+    pub fn over(&self) -> bool {
+        self.agreed || self.lines() >= MOST_LINES || self.talk.len() >= MOST_TALK
+    }
+
+    /// The talk as the review reads it.
+    pub fn said(&self) -> Vec<Said> {
+        let mut before = "";
+        let mut out = Vec::new();
+        for t in &self.talk {
+            if t.caller {
+                out.push(Said { before: before.into(), text: t.text.clone(), switched: t.switched });
+            } else {
+                before = &t.text;
+            }
+        }
+        out
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Heard {
     pub caller: bool,
     pub text: String,
+    /// The language that the caller went to in this line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub switched: Option<Lang>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -139,7 +179,7 @@ impl Agent {
 
     /// The call is picked up.
     pub fn pick_up(&self) -> Call {
-        Call { talk: vec![Heard { caller: false, text: self.greeting.clone() }], ..Call::default() }
+        Call { talk: vec![Heard { caller: false, text: self.greeting.clone(), switched: None }], ..Call::default() }
     }
 
     fn fill(&self, line: &str, deposit: u32) -> String {
@@ -238,7 +278,7 @@ impl<T: Transport + Get> Reach<T> {
             agent.decide(call, want, offer, switched.is_some())
         };
         if !silent {
-            call.talk.push(Heard { caller: true, text: heard.text.clone() });
+            call.talk.push(Heard { caller: true, text: heard.text.clone(), switched });
         }
 
         let line = match self.reply(agent, call, agent.direction(did, switched, back), did, left()).await {
@@ -250,7 +290,7 @@ impl<T: Transport + Get> Reach<T> {
         };
         let line = line.unwrap_or_else(|| agent.lines[&did].clone());
         let text = agent.fill(&line, call.deposit);
-        call.talk.push(Heard { caller: false, text: text.clone() });
+        call.talk.push(Heard { caller: false, text: text.clone(), switched: None });
         let mut meaning = String::new();
         if player != agent.lang {
             let plain = agent.fill_digits(&line, call.deposit);
@@ -288,7 +328,7 @@ impl<T: Transport + Get> Reach<T> {
         );
         let messages = [("user", line.to_string())];
         let ask = Chat { model: TALK, system: &system, messages: &messages, max_tokens: 150, temperature: 0.0, schema: None };
-        let answer = self.sarvam.chat(ask, limit).await?;
+        let answer = self.chat(ask, limit).await?;
         Ok((answer.value.split_whitespace().collect::<Vec<_>>().join(" "), answer.cost))
     }
 
@@ -310,7 +350,7 @@ impl<T: Transport + Get> Reach<T> {
             call.talk.iter().rev().take(8).rev().map(|t| format!("{}: {}", if t.caller { "Caller" } else { &agent.name }, t.text)).collect();
         let messages = [("user", talk.join("\n"))];
         let ask = Chat { model: TALK, system: &system, messages: &messages, max_tokens: 150, temperature: 0.4, schema: None };
-        let answer = self.sarvam.chat(ask, limit).await?;
+        let answer = self.chat(ask, limit).await?;
         // Plain text, no JSON: with a schema of two strings, 3 of 6 answers were blanks after the first one.
         let line = answer.value.trim().trim_start_matches(&format!("{}:", agent.name)).trim_matches(['"', '“', '”', ' ']);
         let text = Some(line.split_whitespace().collect::<Vec<_>>().join(" "));

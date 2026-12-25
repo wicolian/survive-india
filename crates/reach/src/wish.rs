@@ -44,7 +44,7 @@ impl<T: Transport + Get> Reach<T> {
             form(&[("language_code", "auto"), ("mode", "transcribe"), ("style", &style)], ("clip.wav", "audio/wav", wav));
         let raw: Raw = self.post("/v2/dictate", &kind, &body, until).await?;
         // 0.50 rupees a minute.
-        let mut cost = Cost { micros: (seconds.max(1.0).ceil() as u64 * 500_000).div_ceil(60), calls: 1, seconds: seconds.ceil() as u32, ..Cost::default() };
+        let mut cost = self.paid(Cost { micros: (seconds.max(1.0).ceil() as u64 * 500_000).div_ceil(60), calls: 1, seconds: seconds.ceil() as u32, ..Cost::default() });
 
         let text = raw.text.split_whitespace().collect::<Vec<_>>().join(" ");
         let heard = raw.transcript.unwrap_or_default();

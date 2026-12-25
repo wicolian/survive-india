@@ -4,6 +4,19 @@
   "lang": "kn-IN",
   "voice": { "model": "bulbul:v4-flash", "speaker": "sahana_kn_customer", "pace": 1.0 },
   "greeting": "ಹಲೋ, ಯಾರು ಮಾತಾಡ್ತಿರೋದು?",
+  "greeting_means": {
+    "en-IN": "Hello, who is speaking?",
+    "hi-IN": "हैलो, कौन बोल रहा है?",
+    "kn-IN": "ಹಲೋ, ಯಾರು ಮಾತಾಡುತ್ತಿರುವುದು?",
+    "ta-IN": "ஹலோ, யார் பேசுறது?",
+    "te-IN": "హలో, ఎవరు మాట్లాడుతున్నారు?",
+    "ml-IN": "ഹലോ, ആരാണ് സംസാരിക്കുന്നത്?",
+    "mr-IN": "हॅलो, कोण बोलतंय?",
+    "bn-IN": "হ্যালো, কে বলছেন?",
+    "gu-IN": "હેલો, કોણ બોલે છે?",
+    "pa-IN": "ਹੈਲੋ, ਕੌਣ ਬੋਲ ਰਿਹਾ ਹੈ?",
+    "od-IN": "ହେଲୋ, କିଏ କହୁଛନ୍ତି?"
+  },
   "place": "a phone call with the owner of a house for rent",
   "persona": "You are Uma, about 60, the owner of a small house in Jayanagar, Bengaluru. You put a \"To let\" board on the gate, and a stranger calls about it. You are warm but careful with money. You like people who try to speak Kannada. You talk on the phone in short, everyday sentences.",
   "facts": [

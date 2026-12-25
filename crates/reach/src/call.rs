@@ -1,9 +1,10 @@
 //! Sending: the calls that the `sarvam` crate does not have.
 
 use futures_util::future::{select, Either};
-use sarvam::{Cost, Limit, NetError, Request, Response, Sarvam, Transport, SARVAM};
+use sarvam::{Chat, Cost, Limit, NetError, Reply, Request, Response, Sarvam, Transport, SARVAM};
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
+use std::cell::Cell;
 use std::fmt;
 use std::pin::pin;
 use std::rc::Rc;
@@ -40,33 +41,6 @@ impl From<sarvam::Error> for Error {
     }
 }
 
-impl Error {
-    /// A name for the app: it picks the screen and the next action from it.
-    pub fn reason(&self) -> &'static str {
-        match self {
-            Error::File(_) => "file",
-            Error::NoWords { seen: None } => "no_words",
-            Error::NoWords { seen: Some(_) } => "other_language",
-            Error::Unclear => "two_columns",
-            Error::Silent => "silent",
-            Error::Sarvam(_) => "try_again",
-        }
-    }
-
-    /// One line that helps the person with the phone. `lang` is the language that they asked for.
-    pub fn advice(&self, lang: Lang) -> String {
-        let l = crate::name(lang);
-        match self {
-            Error::File(why) => format!("{}{}.", why[..1].to_uppercase(), &why[1..]),
-            Error::NoWords { seen: None } => format!("Go closer, so that the {l} words fill the photo."),
-            Error::NoWords { seen: Some(s) } => format!("This sign is in {}, not {l}. Read it in {0}?", crate::name(*s)),
-            Error::Unclear => format!("Hold the phone closer to the {l} column."),
-            Error::Silent => "We heard no words. Hold the button and say it again.".into(),
-            Error::Sarvam(_) => "Sarvam is busy. Try the same thing again.".into(),
-        }
-    }
-}
-
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -87,12 +61,13 @@ pub struct Reach<T> {
     pub(crate) net: Rc<T>,
     key: String,
     base: String,
+    bill: Cell<u64>,
 }
 
 impl<T: Transport + Get> Reach<T> {
     pub fn new(net: T, key: impl Into<String>) -> Reach<T> {
         let (net, key) = (Rc::new(net), key.into());
-        Reach { sarvam: Sarvam::new(net.clone(), key.clone()), net, key, base: SARVAM.into() }
+        Reach { sarvam: Sarvam::new(net.clone(), key.clone()), net, key, base: SARVAM.into(), bill: Cell::new(0) }
     }
 
     /// For a stand-in server.
@@ -100,6 +75,22 @@ impl<T: Transport + Get> Reach<T> {
         self.base = base.trim_end_matches('/').into();
         self.sarvam = Sarvam::new(self.net.clone(), self.key.clone()).at(base);
         self
+    }
+
+    /// All that this client paid, in micros, also for work that failed in the end.
+    pub fn spent(&self) -> u64 {
+        self.bill.get()
+    }
+
+    pub(crate) fn paid(&self, cost: Cost) -> Cost {
+        self.bill.set(self.bill.get() + cost.micros);
+        cost
+    }
+
+    pub(crate) async fn chat(&self, ask: Chat<'_>, limit: Limit) -> Result<Reply<String>, sarvam::Error> {
+        let answer = self.sarvam.chat(ask, limit).await?;
+        self.paid(answer.cost);
+        Ok(answer)
     }
 
     pub(crate) fn now(&self) -> u64 {
@@ -140,7 +131,7 @@ impl<T: Transport + Get> Reach<T> {
         let mut raw: Value = self.post("/v2/systemone", "application/json", body.as_bytes(), self.now() + limit.ms as u64).await?;
         let tokens = raw["usage"]["input_tokens"].as_u64().unwrap_or(1000);
         // 4 rupees for a million tokens in, nothing for the answer.
-        let cost = Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() };
+        let cost = self.paid(Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() });
         Ok((raw["answers"].take(), cost))
     }
 

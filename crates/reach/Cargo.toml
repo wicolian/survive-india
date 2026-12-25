@@ -8,7 +8,7 @@ description = "The street outside the game: read a real sign, find the words for
 
 [features]
 # A laptop: real requests, and a cache on disk so that a second run costs nothing.
-native = ["sarvam/native", "dep:reqwest", "dep:sha2"]
+native = ["sarvam/native", "dep:reqwest"]
 
 [dependencies]
 sarvam = { path = "../sarvam" }
@@ -17,7 +17,9 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 reqwest = { version = "0.13", optional = true }
-sha2 = { version = "0.10", optional = true }
+base64 = "0.22"
+hmac = "0.13"
+sha2 = { version = "0.11", default-features = false }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["time", "rt", "macros", "test-util"] }
