@@ -1,0 +1,137 @@
+// The contract between the app and the edge worker.
+// Owner: edge. After the first publish, changes are additive only, and each one gets a line in the log below.
+//
+// Log
+// v0  25 Dec  first sketch by the lead.
+
+export type Lang =
+  | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
+
+export type Verdict = "ok" | "slip" | "unsure" | "missing";
+
+export type SlipKind =
+  | "retroflex" | "length" | "double" | "aspiration" | "voicing" | "vowel" | "nasal" | "sibilant" | "other";
+
+export interface EarAkshara {
+  text: string;
+  roman: string;
+  ok: boolean;
+}
+
+export interface EarSlip {
+  kind: SlipKind;
+  /** Indexes into `aksharas` of the meant word. */
+  at: number[];
+  /** In the player's language. Present when the heard form is a real near word. */
+  meantMeaning?: string;
+  heardMeaning?: string;
+  /** One short sentence in the player's language: how to fix the sound. */
+  tip: string;
+}
+
+export interface EarWord {
+  meant: string;
+  meantRoman: string;
+  heard: string;
+  heardRoman: string;
+  verdict: Verdict;
+  /** Seconds in the clip. */
+  start: number;
+  end: number;
+  slip?: EarSlip;
+  aksharas: EarAkshara[];
+}
+
+/** POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional)  ->  EarReport */
+export interface EarReport {
+  lang: Lang;
+  meant: string;
+  heard: string;
+  /** 0 to 100. */
+  score: number;
+  words: EarWord[];
+  ms: number;
+}
+
+export interface Line {
+  id: string;
+  /** Native script. */
+  text: string;
+  roman: string;
+  /** In the player's language. */
+  meaning: string;
+  /** URL of the spoken line, when there is one. */
+  audio?: string;
+}
+
+export interface Money {
+  /** What the character asks for now. */
+  asked: number;
+  /** What a local pays. */
+  fair: number;
+  /** What an outsider is asked first. */
+  outsider: number;
+  paid?: number;
+}
+
+export interface Misheard {
+  /** The word the street heard, native script. */
+  word: string;
+  /** Its meaning in the player's language. */
+  meaning: string;
+  /** A thing the street can show: "lizard", "tooth", "rat". */
+  prop?: string;
+}
+
+export interface Receipt {
+  paid: number;
+  outsider: number;
+  fair: number;
+  /** Words the player fixed in this scene. */
+  fixed: { meant: string; roman: string; kind: SlipKind }[];
+  turns: number;
+}
+
+export interface SceneInfo {
+  id: string;
+  city: string;
+  lang: Lang;
+  title: string;
+  place: string;
+  goal: string;
+  npc: { id: string; name: string; role: string };
+}
+
+/** The answer to /api/start and /api/turn. */
+export interface TurnOut {
+  session: string;
+  turn: number;
+  scene: SceneInfo;
+  /** What the character says now. */
+  npc: Line;
+  /** One to three lines the player can say next. */
+  say: Line[];
+  money: Money;
+  /** 0 to 100: how local the player sounds so far. */
+  local: number;
+  /** What the ear made of the player's last line. */
+  ear?: EarReport;
+  misheard?: Misheard;
+  stage: "talk" | "won" | "lost";
+  receipt?: Receipt;
+}
+
+// POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
+// POST /api/turn    multipart { session, audio (wav), line? (id of the hint used) }     -> TurnOut
+// POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> EarWord
+// POST /api/voice   multipart { session, line (id), consent: "yes", sample (wav) }      -> audio/mpeg
+//                   The sample is used once and is not kept.
+// GET  /api/audio/:key                                                                  -> audio/mpeg
+// GET  /api/scenes                                                                      -> SceneInfo[]
+
+export interface ApiError {
+  error: "busy" | "budget" | "audio" | "input" | "gone" | "server";
+  /** In the player's language, safe to show. */
+  message: string;
+  retryAfter?: number;
+}
