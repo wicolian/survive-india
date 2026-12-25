@@ -67,3 +67,15 @@ fn every_language_comes_with_its_phrases_and_an_honest_number() {
     let lib = Library::default().with_heard(&[("xx-IN", file)], Some(doubt));
     assert!(lib.heard.is_empty() && lib.problems.iter().any(|p| p.contains("nobody measured it")), "{:?}", lib.problems);
 }
+
+/// Few people can read Ol Chiki or Meetei Mayek. This is the answer of GET /v1/phrases, as the app gets it.
+#[test]
+fn a_person_who_cannot_read_the_letters_gets_each_phrase_word_for_word_in_plain_ones() {
+    let answer = serde_json::to_value(&Library::built_in().heard).unwrap();
+    let phrases: Vec<_> = answer.as_array().unwrap().iter().flat_map(|l| l["phrases"].as_array().unwrap()).collect();
+    assert_eq!(phrases.len(), 120);
+    for p in phrases {
+        let words = |key: &str| p[key].as_str().unwrap_or("").split_whitespace().count();
+        assert!(words("roman") > 0 && words("roman") == words("text"), "{p}");
+    }
+}

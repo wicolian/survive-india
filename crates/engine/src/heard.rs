@@ -24,6 +24,8 @@ pub struct HeardLanguage {
 pub struct HeardPhrase {
     pub id: String,
     pub text: String,
+    /// How to say it, in the letters a to z, word for word: most people cannot read Ol Chiki or Meetei Mayek.
+    pub roman: String,
     pub meaning: String,
 }
 
