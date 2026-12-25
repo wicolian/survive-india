@@ -2056,9 +2056,9 @@
  },
  "cost": {
   "all": {
-   "calls": 7784,
-   "seconds": 15967.9,
-   "rupees": 162.58
+   "calls": 7846,
+   "seconds": 16119.3,
+   "rupees": 164.05
   },
   "bn-IN": {
    "calls": 358,
@@ -2081,9 +2081,14 @@
    "rupees": 2.59
   },
   "gu-IN": {
-   "calls": 235,
-   "seconds": 477.3,
-   "rupees": 4.93
+   "calls": 297,
+   "seconds": 628.8,
+   "rupees": 6.4
+  },
+  "gu-IN check": {
+   "calls": 12,
+   "seconds": 11.5,
+   "rupees": 0.12
   },
   "gu-IN right": {
    "calls": 231,
@@ -2091,9 +2096,9 @@
    "rupees": 4.79
   },
   "gu-IN splice": {
-   "calls": 4,
-   "seconds": 15.0,
-   "rupees": 0.15
+   "calls": 54,
+   "seconds": 155.0,
+   "rupees": 1.49
   },
   "hi-IN": {
    "calls": 1032,

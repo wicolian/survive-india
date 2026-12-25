@@ -162,20 +162,20 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | retroflex | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 1 | 0 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 9 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Kannada (clean) | 6 | 7 | 1 | 0 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
 | Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 0 | 2 | 3 | 0 | 0 | 0 | 6.1% | 14.3% |
-| Gujarati | 2 | 0 | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 3.6% | 10.8% |
+| Marathi | 4 | 1 | 1 | 0 | 3 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Gujarati | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
-| Hindi | 3 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
+| Hindi | 3 | 0 | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 3.2% | 6.4% |
 | Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Odia | 0 | 1 | 0 | 1 | 0 | 2 | 1 | 0 | 0 | 7.7% | 17.9% |
-| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Odia | 0 | 1 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 7.7% | 17.9% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
 
 ## Planted slips in a real voice (ear `7819df9`)
 
@@ -269,7 +269,9 @@ counts for each language for each branch. The builder gets counts, and no word a
 | 25 Dec 2026 | `34b6deb`, `ba11efc`, `84f7cf2`, `6fee564`, `7819df9` | The five versions of the ear while the clean Kannada and Tamil tests already existed. Before the rule. The builder saw the totals after each one | Kannada, Tamil | The section on the changes of the ear in `REPORT.md` |
 | 25 and 26 Dec 2026 | `7819df9` | The first result of each language | All others | One look at each. The table at the top of `REPORT.md` |
 | 26 Dec 2026 | branch `ear-hindi`, trial file sha256 `cd80b630aa47b5bf`, count 1 | Cost and harm of new Hindi rules | All that had listens: Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Hindi, Punjabi | Hindi only: 1 of 220 right words goes from "not sure" to "asked", 3 are open and need 6 new listens, no change on 22 planted slips |
-| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 128 planted slips, 23 end "not sure", 13 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | `7819df9`, no new build | Cost and harm of a new rule in the game, not in the ear: ask once more for a word that ends "not sure" when the heard word is its known near word (`notsure.py`) | All 10 | 235 right words have a near word on the ear's list, 13 end "not sure", 2 of them (both Tamil) with the near word as the heard word. Of 145 planted slips, 28 end "not sure", 15 with the planted word as the heard word, but only 1 of these pairs is on the ear's list |
+| 26 Dec 2026 | branch `ear-game-pairs`, trial file sha256 `fb0d8685d7009956`, count 1. The base of the branch, `cd80b630aa47b5bf`, was run again beside it, only to tell the old Hindi changes apart | Cost and harm of 552 known word pairs in place of 377 (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | No right word changes in any language. 3 of 20 planted Telugu slips go from "not sure" to caught. No new listen is needed for this change |
+| 26 Dec 2026 | `7819df9`, no new build | How much harm comes from letters that Unicode can store in two ways (`forms.py`) | All 10 | Bengali only: 5 of the 21 "not sure" words. With one form everywhere, 4 become right and 1 needs a new listen. Blamed words do not change |
 
 ## Limits
 
@@ -313,7 +315,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-7784 calls, 15968 seconds of sound, about **163 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+7846 calls, 16119 seconds of sound, about **164 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -323,7 +325,7 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Telugu | 340 | 741.5 | 7.54 |
 | Malayalam | 356 | 729.4 | 7.55 |
 | Marathi | 368 | 755.8 | 7.65 |
-| Gujarati | 235 | 477.3 | 4.93 |
+| Gujarati | 297 | 628.8 | 6.4 |
 | Bengali | 358 | 727.0 | 7.39 |
 | Hindi | 1032 | 1901.2 | 19.92 |
 | Punjabi | 286 | 472.5 | 5.11 |

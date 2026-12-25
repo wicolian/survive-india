@@ -131,11 +131,12 @@ def listen(lang, first, meetings):
 def replay(line, code, kept, only=None, buy=None):
     """The loop of the ear from the whole line on, with the kept listens as the answers. Gives (heard, ids that nobody has kept).
 
-    So each build hears what it asks for and nothing more, in its own order. `buy`: gets a missing listen; without it the loop goes on without that answer.
+    So each build hears what it asks for and nothing more, in its own order. `only`: the place of one word, or of some words. `buy`: gets a missing listen; without it the loop goes on without that answer.
     """
     kept, heard, missing = {h["id"]: h for h in kept}, [], set()
+    of_words = None if only is None else {0, *(x for i in ([only] if isinstance(only, int) else only) for x in measure.listens_of(i))}
     for _ in range(5):
-        want = [p for p in strict.ask(op="next", plan=strict.plan(line, code), heard=heard) if only is None or p["id"] in (0, *measure.listens_of(only))]
+        want = [p for p in strict.ask(op="next", plan=strict.plan(line, code), heard=heard) if of_words is None or p["id"] in of_words]
         want = [p for p in want if p["id"] not in missing]
         if not want:
             return heard, missing
