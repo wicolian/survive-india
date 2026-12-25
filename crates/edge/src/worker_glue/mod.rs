@@ -29,6 +29,8 @@ const LARGEST_SAMPLE: usize = 500 * 1024;
 const ROOM_FOR_A_RIDE: u64 = 1_500_000;
 /// The header with the price of an answer. A sound from the store has none.
 pub(crate) const RUPEES: &str = "x-sarvam-rupees";
+/// With GET /api/audio: the session that the sound is for, so that it goes on the receipt of that ride.
+const RIDE: &str = "x-ride";
 
 /// What every request needs. Made once for each isolate.
 ///
@@ -86,7 +88,7 @@ impl Shop {
 }
 
 #[event(fetch)]
-async fn fetch(req: Request, env: Env, _: Context) -> Result<Response> {
+async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let path = req.path();
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
         return env.assets("ASSETS")?.fetch_request(req).await;
@@ -106,7 +108,14 @@ async fn fetch(req: Request, env: Env, _: Context) -> Result<Response> {
         return open_to_all(Response::empty()?.with_status(204));
     }
     let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| lang(u).is_some()).unwrap_or_else(|| EN.into());
+    let ride = req.headers().get(RIDE)?.filter(|r| is_session(r));
     let (ui, answer) = route(req, &path, &env, ui).await;
+    if let (Some(ride), Some(key), Ok(r)) = (ride, path.strip_prefix(PATH), &answer) {
+        if r.headers().has(RUPEES)? {
+            let key = key.to_string();
+            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key).await });
+        }
+    }
     open_to_all(match answer {
         Ok(r) => r,
         Err(f) => refuse(&f, &ui)?,
@@ -139,7 +148,7 @@ fn open_to_all(r: Response) -> Result<Response> {
     }
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
-    h.set("access-control-allow-headers", "content-type, authorization")?;
+    h.set("access-control-allow-headers", "content-type, authorization, x-ride")?;
     h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing, retry-after"))?;
     h.set("access-control-max-age", "86400")?;
     if h.get("cache-control")?.is_none() {
@@ -167,6 +176,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
             (ui, answer)
         }
         (Method::Get, "/v1/open") => (ui, open(env, &address).await),
+        (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
         (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &address, ui).await,
@@ -190,6 +200,21 @@ fn address(req: &Request, env: &Env) -> String {
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn is_session(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+#[derive(Deserialize)]
+struct Ride {
+    session: String,
+}
+
+/// GET /api/receipt: what the whole ride used at Sarvam. For the end screen.
+async fn receipt(req: Request, env: &Env) -> Answer {
+    let session = req.query::<Ride>().ok().map(|r| r.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
+    objects::ask_session(env, &session, "receipt", &[], vec![]).await
 }
 
 #[derive(Deserialize)]
@@ -313,7 +338,7 @@ async fn turn(mut req: Request, env: &Env, address: &str, what: &str) -> Answer 
     let (name, largest) = if what == "voice" { ("sample", LARGEST_SAMPLE) } else { ("audio", LARGEST_CLIP) };
     let fields = Fields::read(&mut req, largest).await?;
     let session = fields.need("session")?;
-    if session.len() != 32 || !session.bytes().all(|b| b.is_ascii_hexdigit()) {
+    if !is_session(&session) {
         return Err(Fail::Gone.into());
     }
     if what == "voice" && fields.text("consent").as_deref() != Some("yes") {

@@ -6,7 +6,7 @@ use crate::sound::{Signer, Sound};
 use engine::{from_hint, pick, understand, Fixed, Game, Move, Said, Scene, Stage, Turn, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either};
 use sarvam::wav::Wav;
-use sarvam::{CopyVoice, Limit, Transport};
+use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::pin::pin;
@@ -251,7 +251,8 @@ impl<'a, T: Transport> Street<'a, T> {
         };
         let text = text.ok_or_else(|| Failure::with(Fail::Input, "no such line or word in this turn"))?;
         let ask = CopyVoice { text, lang: code(scene.lang), sample, pace: 0.85 };
-        Ok(self.desk.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await?.value)
+        let answer = self.desk.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await;
+        Ok(self.desk.settle(Product::Bulbul, Cost::copy_voice(text), answer)?)
     }
 
     /// The character's answer: the model's words when they are good, else a line of the scene file.
@@ -337,6 +338,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 fixed: game.fixed.iter().map(|f| fixed_word(f, scene.lang)).collect(),
                 turns: game.turn,
             }),
+            sarvam: None,
         }
     }
 
@@ -384,6 +386,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 plain,
                 money: None,
                 local: None,
+                sarvam: None,
             }
         });
         EarReport {
@@ -396,6 +399,7 @@ impl<'a, T: Transport> Street<'a, T> {
             plain: line.cloned(),
             plain_roman: line.map(|l| roman(l, lang)),
             ms,
+            sarvam: None,
         }
     }
 }

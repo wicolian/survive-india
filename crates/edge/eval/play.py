@@ -69,7 +69,7 @@ def whole(data):
     return data[:4] + (at + len(pcm)).to_bytes(4, "little") + data[8:at + 4] + size + pcm
 
 
-def call(url, fields=None, files=None, body=None, key=None):
+def call(url, fields=None, files=None, body=None, key=None, ride=None):
     """Gives (status, bytes, ms to the first byte, ms to the last). The price of the answer is added to `call.rupees`."""
     headers = {}
     if body is not None:
@@ -85,6 +85,8 @@ def call(url, fields=None, files=None, body=None, key=None):
         data = None
     if key:
         headers["authorization"] = f"Bearer {key}"
+    if ride:
+        headers["x-ride"] = ride
     start = time.monotonic()
     try:
         r = urllib.request.urlopen(urllib.request.Request(url, data, {**NAME, **headers}), timeout=40)
@@ -182,14 +184,17 @@ class Play:
             if s != 200:
                 return {"error": f"turn {out['turn']}: {s} {body.decode()[:300]}", "n": self.n}
             out, steps = json.loads(body), {k: int(v) for k, v in LAST.steps.items()}
-            s, sound, first_ms, _ = call(self.edge + out["npc"]["audio"])
+            s, sound, first_ms, _ = call(self.edge + out["npc"]["audio"], ride=out["session"])
             ear = out.get("ear")
             self.turns.append({"turn": turn_ms, "voice": first_ms, "all": turn_ms + first_ms, "ear": ear["ms"] if ear else None, "sound": s, "bytes": len(sound), "steps": steps})
             self.judge(text, slipped, ear, out)
             self.log(f"  {self.scene['id']} {self.n} said {text!r} -> asked {out['money']['asked']} local {out['local']} {out['stage']}"
                      f" ear {[(w['meant'], w['heard'], w['verdict']) for w in ear['words'] if w['verdict'] != 'ok'] if ear else None}"
                      f" npc {out['npc']['text']!r} ({out['npc']['meaning']}) {turn_ms:.0f}+{first_ms:.0f} ms {steps}")
-        return {"n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
+        s, body, _, _ = call(f"{self.edge}/api/receipt?session={out['session']}")
+        receipt = read(s, body) if s == 200 else None
+        self.log(f"  {self.scene['id']} {self.n} receipt {receipt}")
+        return {"receipt": receipt, "n": self.n, "stage": out["stage"], "paid": out["money"].get("paid"), "asked": out["money"]["asked"], "local": out["local"], "turns": self.turns,
                 "blamed": self.blamed, "slips": self.slips, "caught": self.caught, "shown": self.shown, "unsure": self.unsure, "words": self.words,
                 "voice": self.speaker, "pace": self.pace, "busy": self.busy}
 
@@ -251,6 +256,7 @@ def main():
         "ms, median of each step": {k: pct([t["steps"][k] for t in turns if k in t["steps"]], 0.5) for k in sorted({k for t in turns for k in t["steps"]})},
         "answers with a fixed line": sum("fixed" in t["steps"] for t in turns),
         "rupees at Sarvam for each play": round(call.rupees / len(done), 2),
+        "the same by the receipts of the rides": round(sum((d["receipt"] or {}).get("rupees", 0) for d in good) / max(len(good), 1), 2),
         "rupees for the player's voice, in all": round(voices.rupees, 2),
     }
     print(json.dumps(report, ensure_ascii=False, indent=1))

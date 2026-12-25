@@ -131,6 +131,23 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
     assert_eq!(fixed, ["haLLi"]);
 }
 
+/// The receipt is on the screen and in the pitch: it must name the product that was really asked, as often as it was.
+#[tokio::test]
+async fn the_receipt_counts_each_product_as_often_as_it_was_asked() {
+    let mut p = Player::new(mock());
+    p.read("greet", None).await;
+    let line = p.last.say.last().unwrap().clone();
+    let (listens, chats) = (p.sarvam.net.calls(STT).len(), p.sarvam.net.calls(CHAT).len());
+    let street = p.street();
+    let said = clip(&speech(&line.text.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ")).write(), LONGEST_CLIP).unwrap();
+    street.turn(&mut p.session.clone(), &said, Some(&line.id), NOW + 1_000).await.unwrap();
+    let receipt = json!(street.desk.receipt(street.desk.now()));
+    let used = |name: &str| receipt["used"].as_array().unwrap().iter().find(|u| u["product"] == name).unwrap_or_else(|| panic!("{receipt}"));
+    assert_eq!(used("Saaras")["calls"], p.sarvam.net.calls(STT).len() - listens);
+    assert_eq!(used("Sarvam 105B")["calls"], p.sarvam.net.calls(CHAT).len() - chats);
+    assert!(used("Saaras")["seconds"].as_u64() > Some(0) && used("Sarvam 105B")["tokens"].as_u64() > Some(0));
+}
+
 /// A second voice for the same answer would cost money and time.
 /// The screen shows both side by side. If `plain` ever takes the words of the strict ear, the proof is a lie.
 #[tokio::test]

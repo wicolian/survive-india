@@ -77,3 +77,46 @@ impl std::iter::Sum for Cost {
         })
     }
 }
+
+/// Sarvam's products, by the names that Sarvam gives them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Product {
+    Saaras,
+    Bulbul,
+    #[serde(rename = "Sarvam 105B")]
+    Sarvam105B,
+    #[serde(rename = "Sarvam Translate")]
+    Translate,
+    Mayura,
+    #[serde(rename = "Sarvam Prism")]
+    Prism,
+    #[serde(rename = "Document AI")]
+    DocumentAi,
+}
+
+/// What was used, product by product, in the order of the first use.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Bill(Vec<(Product, Cost)>);
+
+impl Bill {
+    pub fn add(&mut self, product: Product, cost: Cost) {
+        match self.0.iter_mut().find(|(p, _)| *p == product) {
+            Some((_, all)) => *all += cost,
+            None => self.0.push((product, cost)),
+        }
+    }
+
+    pub fn total(&self) -> Cost {
+        self.iter().map(|(_, cost)| cost).sum()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (Product, Cost)> + '_ {
+        self.0.iter().copied()
+    }
+}
+
+impl AddAssign<&Bill> for Bill {
+    fn add_assign(&mut self, other: &Bill) {
+        other.iter().for_each(|(product, cost)| self.add(product, cost));
+    }
+}

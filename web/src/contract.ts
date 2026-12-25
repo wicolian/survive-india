@@ -13,6 +13,7 @@
 //             GET /v1/open. /v1/ear takes a developer's key: Authorization: Bearer si_ear_...
 // v6  25 Dec  /v1/say, /v1/call, /v1/review and /v1/habit. /v1/street in parts. `reason` and `advice` on the errors of these five.
 // v7  25 Dec  /api/drill gives `money` and `local` too: a fixed word lowers the price on the table at once.
+// v8  25 Dec  `sarvam` on EarReport, TurnOut and the drill: what the answer used at Sarvam. GET /api/receipt: the whole ride.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -80,6 +81,7 @@ export interface EarReport {
   plain?: string;
   plainRoman?: string;
   ms: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** The numbers in the lists are indexes of `words`. */
@@ -171,6 +173,7 @@ export interface TurnOut {
   turnsLeft?: number;
   stage: "talk" | "won" | "lost";
   receipt?: Receipt;
+  sarvam?: SarvamReceipt;
 }
 
 export type StreetPlace = "menu" | "shop" | "transport" | "road" | "work" | "toilet" | "place" | "saying" | "notice";
@@ -236,10 +239,35 @@ export interface AdviceError extends StreetError {
   advice: string;
 }
 
+/**
+ * What an answer, or a whole ride, used at Sarvam. (`TurnOut.receipt` is another thing: the price that the driver got.)
+ * The rupees are our estimate by Sarvam's price list, and never a bill. Say "about".
+ */
+export interface SarvamReceipt {
+  /** In the order of the first use. */
+  used: SarvamUse[];
+  rupees: number;
+  /** For one answer: its time inside our Worker. For a ride: the time of all its answers together. */
+  ms: number;
+}
+
+export interface SarvamUse {
+  /** The name that Sarvam gives it. */
+  product: "Saaras" | "Bulbul" | "Sarvam 105B" | "Sarvam Translate" | "Mayura" | "Sarvam Prism" | "Document AI";
+  calls: number;
+  /** Seconds of sound that were listened to. Each call is rounded up, as in the price list. */
+  seconds?: number;
+  /** Characters that were spoken or translated. */
+  characters?: number;
+  tokens?: number;
+  rupees: number;
+}
+
 /** A slip that is fixed lowers the price by one step, once for each word. Show these numbers: the next turn has them too. */
 export interface DrillOut extends EarWord {
   money?: Money;
   local?: number;
+  sarvam?: SarvamReceipt;
 }
 
 /** POST /v1/say  multipart { audio, lang, ui }  ->  SayOut: "How do I say this?", in the player's own words. */
@@ -316,6 +344,10 @@ export interface HabitOut {
 // POST /api/voice   multipart { session, line (id) or word, consent: "yes", sample (wav, 8 to 15 s) }  -> audio/mpeg
 //                   The sample is used once and is not kept.
 // GET  /api/audio/:key                                                                  -> audio/mpeg
+//                   With the header `x-ride: <session>`, a sound that had to be made goes on the receipt of that ride. A sound
+//                   that was there already costs nothing and is not counted.
+// GET  /api/receipt?session=<session>                                                   -> SarvamReceipt
+//                   The whole ride so far. It lives as long as the session: 15 minutes after the start.
 // GET  /api/scenes?ui=en-IN                                                             -> SceneInfo[]
 //
 // Audio that you send: WAV, 16-bit PCM, mono, 16 kHz, up to 12 s and 400 KB (the voice sample: up to 15 s and 500 KB).

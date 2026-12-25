@@ -93,6 +93,12 @@ def main():
     word = first["ear"]["words"][0]["meant"]
     s, r, ms = post("/api/drill", {"session": id, "word": word}, {"audio": say(word, 0.85)})
     check("a drill", s == 200 and r["meant"] == word, f"{r.get('meantRoman')}: {r.get('verdict')}, {ms} ms")
+    s, body, _, _ = call(f"{a.edge}/api/receipt?session={id}")
+    r = read(s, body)
+    names = [u["product"] for u in r.get("used", [])]
+    check("the receipt of the ride", s == 200 and "Saaras" in names and r["rupees"] >= first["sarvam"]["rupees"], ", ".join(names) + f", {r.get('rupees')} rupees")
+    s, body, _, _ = call(f"{a.edge}/api/receipt?session={'0' * 32}")
+    refused("the receipt of a ride that does not exist", 410, "gone", (s, read(s, body), 0))
     refused("a drill of another word", 400, "input", post("/api/drill", {"session": id, "word": "ಆನೆ"}, {"audio": say(word, 0.85)}))
     for kind in ["audio", "slow"]:
         s, sound, ms, _ = call(a.edge + first["say"][0][kind])

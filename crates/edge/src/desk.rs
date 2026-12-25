@@ -1,10 +1,10 @@
 //! One request's way to Sarvam: it keeps the bill and the time, and it knows the prompts.
 
-use crate::contract::{Fail, Failure};
+use crate::contract::{Fail, Failure, SarvamReceipt};
 use engine::{Library, Move, Mood, Reading, Scene};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
-use sarvam::{Chat, Cost, Error, Heard, Limit, Listen, Sarvam, Transport, TALK};
+use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Transport, TALK};
 use serde::Deserialize;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
@@ -42,7 +42,7 @@ const MEANING: Limit = Limit::new(1_200, 1);
 pub struct Desk<'a, T> {
     pub sarvam: &'a Sarvam<T>,
     pub library: &'a Library,
-    spent: Cell<Cost>,
+    bill: RefCell<Bill>,
     listens: Cell<u32>,
     marks: RefCell<Vec<(&'static str, u32)>>,
     notes: RefCell<Vec<String>>,
@@ -105,11 +105,21 @@ pub fn worst_case(seconds: f32, words: usize) -> u64 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, spent: Cell::default(), listens: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
+        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
     }
 
     pub fn spent(&self) -> Cost {
-        self.spent.get()
+        self.bill.borrow().total()
+    }
+
+    /// What was used so far, product by product.
+    pub fn bill(&self) -> Bill {
+        self.bill.borrow().clone()
+    }
+
+    /// The same for the answer, with the time since the work began.
+    pub fn receipt(&self, since: u64) -> SarvamReceipt {
+        SarvamReceipt::new(&self.bill.borrow(), self.now().saturating_sub(since))
     }
 
     /// How many times Sarvam was asked to listen.
@@ -151,22 +161,20 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.marks.borrow().iter().map(|(step, ms)| format!("{step};dur={ms}")).collect::<Vec<_>>().join(", ")
     }
 
-    fn pay(&self, cost: Cost) {
-        let mut all = self.spent.get();
-        all += cost;
-        self.spent.set(all);
+    fn pay(&self, product: Product, cost: Cost) {
+        self.bill.borrow_mut().add(product, cost);
     }
 
     /// Counts a call that worked, and one that failed but may be on the bill.
-    fn settle<V>(&self, worst: Cost, answer: Result<sarvam::Reply<V>, Error>) -> Result<V, Error> {
+    pub fn settle<V>(&self, product: Product, worst: Cost, answer: Result<sarvam::Reply<V>, Error>) -> Result<V, Error> {
         match answer {
             Ok(r) => {
-                self.pay(r.cost);
+                self.pay(product, r.cost);
                 Ok(r.value)
             }
             Err(e) => {
                 if e.may_cost() {
-                    self.pay(worst);
+                    self.pay(product, worst);
                 }
                 Err(e)
             }
@@ -183,7 +191,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang: code(lang), mode, keyterms: terms, times };
         self.listens.set(self.listens.get() + 1);
         let answer = self.sarvam.listen(ask, limit).await;
-        self.settle(Cost::listen(wav.seconds()), answer)
+        self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)
     }
 
     /// What a line without a known text says.
@@ -278,7 +286,7 @@ impl<'a, T: Transport> Desk<'a, T> {
                 break;
             }
             let ask = Chat { model: TALK, system, messages: &messages, max_tokens: max, temperature: heat, schema: Some(schema.clone()) };
-            match self.settle(Cost::chat(size, max), self.sarvam.chat(ask, Limit::new(left, limit.tries)).await) {
+            match self.settle(Product::Sarvam105B, Cost::chat(size, max), self.sarvam.chat(ask, Limit::new(left, limit.tries)).await) {
                 Ok(text) => {
                     if let Ok(answer) = serde_json::from_str(&text) {
                         return Some(answer);

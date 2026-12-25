@@ -2,6 +2,7 @@
 
 use crate::budget::Full;
 use engine::Mood;
+use sarvam::{Bill, Cost, Product};
 use serde::Serialize;
 use strict_ear::{Lang, SlipKind, Verdict};
 
@@ -49,6 +50,9 @@ pub struct EarWord {
     pub money: Option<Money>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub local: Option<i32>,
+    /// What this answer used at Sarvam.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -65,6 +69,9 @@ pub struct EarReport {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plain_roman: Option<String>,
     pub ms: u32,
+    /// What this answer used at Sarvam.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -91,6 +98,42 @@ impl From<&strict_ear::Reading> for ReadingMarks {
             seconds: r.seconds,
             correct_per_minute: r.correct_per_minute,
         }
+    }
+}
+
+/// What an answer, or a whole ride, used at Sarvam. The rupees are our estimate by the price list, and never a bill.
+#[derive(Clone, Debug, Serialize)]
+pub struct SarvamReceipt {
+    pub used: Vec<SarvamUse>,
+    pub rupees: f64,
+    pub ms: u64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SarvamUse {
+    pub product: Product,
+    pub calls: u32,
+    #[serde(skip_serializing_if = "none")]
+    pub seconds: u32,
+    #[serde(skip_serializing_if = "none")]
+    pub characters: u32,
+    #[serde(skip_serializing_if = "none")]
+    pub tokens: u32,
+    pub rupees: f64,
+}
+
+fn none(n: &u32) -> bool {
+    *n == 0
+}
+
+impl SarvamReceipt {
+    pub fn new(bill: &Bill, ms: u64) -> SarvamReceipt {
+        // Four digits, as in the header with the price.
+        let rupees = |cost: Cost| (cost.rupees() * 1e4).round() / 1e4;
+        let used = bill.iter().map(|(product, c)| SarvamUse {
+            product, calls: c.calls, seconds: c.seconds, characters: c.chars, tokens: c.tokens, rupees: rupees(c),
+        });
+        SarvamReceipt { used: used.collect(), rupees: rupees(bill.total()), ms }
     }
 }
 
@@ -183,6 +226,9 @@ pub struct TurnOut {
     pub stage: StageName,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub receipt: Option<Receipt>,
+    /// What this answer used at Sarvam.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
 }
 
 /// The `error` names of ApiError.

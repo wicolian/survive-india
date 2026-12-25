@@ -15,5 +15,5 @@ pub mod mock;
 pub mod native;
 
 pub use client::*;
-pub use cost::Cost;
+pub use cost::{Bill, Cost, Product};
 pub use transport::*;

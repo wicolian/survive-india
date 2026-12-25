@@ -4,16 +4,17 @@
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lane, Limits};
-use crate::contract::{Fail, Failure};
+use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
-use sarvam::{Codec, Cost, Limit, Speak, Transport};
-use serde::Deserialize;
+use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::future::Future;
+use std::rc::Rc;
 use std::time::Duration;
 use worker::js_sys::{encode_uri_component, Uint8Array};
 use worker::*;
@@ -75,6 +76,7 @@ struct Fields {
     line: String,
     word: String,
     address: String,
+    key: String,
 }
 
 #[durable_object]
@@ -82,14 +84,77 @@ pub struct Play {
     state: State,
     env: Env,
     busy: Cell<bool>,
+    ride: Rc<Ride>,
+}
+
+/// What the whole ride used at Sarvam so far. The sounds come later than the answers, so it has a place of its own.
+#[derive(Default)]
+struct Ride {
+    /// Read from the storage at the first use.
+    sum: RefCell<Option<Sum>>,
+    /// Sounds that are being made now.
+    open: Cell<u32>,
+}
+
+#[derive(Clone, Default, Deserialize, Serialize)]
+struct Sum {
+    bill: Bill,
+    /// The time of all answers together.
+    ms: u64,
+}
+
+const SUM: &str = "sum";
+
+impl Ride {
+    async fn sum(&self, storage: &Storage) -> Result<Sum> {
+        if self.sum.borrow().is_none() {
+            let stored: Option<Sum> = storage.get(SUM).await?;
+            self.sum.borrow_mut().get_or_insert(stored.unwrap_or_default());
+        }
+        Ok(self.sum.borrow().clone().unwrap_or_default())
+    }
+
+    /// A ride goes on when its receipt cannot be written.
+    async fn add(&self, storage: &Storage, bill: &Bill, ms: u64) {
+        let done = async {
+            self.sum(storage).await?;
+            let sum = self.sum.borrow_mut().as_mut().map(|sum| {
+                sum.bill += bill;
+                sum.ms += ms;
+                sum.clone()
+            });
+            storage.put(SUM, &sum).await
+        };
+        if let Err(e) = done.await {
+            console_error!("the receipt of the ride was not kept: {e}");
+        }
+    }
+}
+
+/// What this sound cost, when it was made for this answer. A sound from the store has no price.
+fn voiced(link_key: &str, env: &Env) -> Option<Bill> {
+    let sound = shop(env).ok()?.signer.open(link_key)?;
+    let mut bill = Bill::default();
+    bill.add(Product::Bulbul, Cost::speak(&sound.text, &sound.model));
+    Some(bill)
+}
+
+/// Tells a ride that the app fetched a sound that had to be made.
+pub async fn note_sound(env: &Env, ride: &str, key: &str) {
+    if let Err(f) = ask_session(env, ride, "heard", &[("key", key)], vec![]).await {
+        console_error!("a sound is not on the receipt: {f:?}");
+    }
 }
 
 impl DurableObject for Play {
     fn new(state: State, env: Env) -> Self {
-        Play { state, env, busy: Cell::new(false) }
+        Play { state, env, busy: Cell::new(false), ride: Rc::default() }
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
+        if matches!(req.path().as_str(), "/heard" | "/receipt") {
+            return self.count(&req).await.or_else(|f| refuse(&f, engine::EN));
+        }
         if self.busy.replace(true) {
             return refuse(&Fail::Busy.into(), engine::EN);
         }
@@ -107,8 +172,33 @@ impl DurableObject for Play {
 }
 
 const SESSION: &str = "session";
+/// Micros, for the guard. A line of 125 characters in the player's own voice.
+const WORST_COPY: u64 = 250_000;
 
 impl Play {
+    /// The receipt of the ride. These two paths change nothing in the play, so they never wait for a turn.
+    async fn count(&self, req: &Request) -> Answer {
+        let f: Fields = req.query().map_err(broken)?;
+        let storage = self.state.storage();
+        let session: Option<Session> = storage.get(SESSION).await.map_err(broken)?;
+        session.ok_or(Fail::Gone)?;
+        if req.path() == "/heard" {
+            if let Some(bill) = voiced(&f.key, &self.env) {
+                self.ride.add(&storage, &bill, 0).await;
+            }
+            return Response::empty().map_err(broken);
+        }
+        // The last line of the character is often still being made when the end screen opens.
+        for _ in 0..40 {
+            if self.ride.open.get() == 0 {
+                break;
+            }
+            Delay::from(Duration::from_millis(50)).await;
+        }
+        let sum = self.ride.sum(&storage).await.map_err(broken)?;
+        Response::from_json(&SarvamReceipt::new(&sum.bill, sum.ms)).map_err(broken)
+    }
+
     async fn serve(&self, mut req: Request, ui: &mut String) -> Answer {
         let f: Fields = req.query().map_err(broken)?;
         let shop = shop(&self.env)?;
@@ -141,11 +231,11 @@ impl Play {
             if !(8.0..=15.0).contains(&seconds) {
                 return Err(Failure::with(Fail::Audio, "the voice sample must be 8 to 15 seconds"));
             }
-            let cost = Cost { micros: 250_000, ..Cost::default() };
-            let purse = Purse::open(&self.env, &f.address, cost.micros, 0).await?;
+            let purse = Purse::open(&self.env, &f.address, WORST_COPY, 0).await?;
             let sound = street.own_voice(&session, line, word, body, now).await;
-            let spent = if sound.is_ok() { cost.micros } else { 0 };
+            let spent = street.desk.spent().micros;
             self.state.wait_until(purse.close(spent, 0));
+            self.ride.add(&storage, &street.desk.bill(), now_ms().saturating_sub(now)).await;
             return priced(mp3(sound?, "no-store")?, spent);
         }
 
@@ -169,9 +259,13 @@ impl Play {
             let mut next = session.clone();
             let answer = if path == "/drill" {
                 let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"))?;
-                Response::from_json(&street.drill(&mut next, word, &clip, now).await?)
+                let mut out = street.drill(&mut next, word, &clip, now).await?;
+                out.sarvam = Some(street.desk.receipt(since));
+                Response::from_json(&out)
             } else {
-                Response::from_json(&street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &f.address)).await?)
+                let mut out = street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &f.address)).await?;
+                out.sarvam = Some(street.desk.receipt(since));
+                Response::from_json(&out)
             };
             Ok((next, answer.map_err(broken)?))
         })
@@ -180,6 +274,7 @@ impl Play {
         for note in street.desk.notes() {
             console_warn!("{note}");
         }
+        self.ride.add(&storage, &street.desk.bill(), street.desk.now().saturating_sub(since)).await;
         let (session, answer) = answer?;
         storage.put(SESSION, &session).await.map_err(broken)?;
         let mut answer = priced(answer, street.desk.spent().micros)?;
@@ -190,10 +285,15 @@ impl Play {
     /// Starts to make the character's sound now, so that it is ready when the app asks for it.
     fn warm(&self, link: &str, address: &str) {
         let Some(key) = link.strip_prefix(PATH).map(String::from) else { return };
-        let (env, address) = (self.env.clone(), address.to_string());
+        let (env, address, ride, storage) = (self.env.clone(), address.to_string(), self.ride.clone(), self.state.storage());
+        ride.open.set(ride.open.get() + 1);
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.
-            let _ = sound(&env, &key, &address).await;
+            let made = sound(&env, &key, &address).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
+            if let Some(bill) = voiced(&key, &env).filter(|_| made) {
+                ride.add(&storage, &bill, 0).await;
+            }
+            ride.open.set(ride.open.get() - 1);
         });
     }
 }
@@ -436,8 +536,12 @@ impl Ears {
         let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), words), 1 + words as u32).await?;
         let sarvam = shop.sarvam(&self.env);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let since = street.desk.now();
         let out = match patient(|| street.desk.hear(&clip, &ask.text, lang)).await {
-            Ok(ear) => Ok(street.ear_out(&ear.report, &ask.ui, ear.ms, None).await),
+            Ok(ear) => {
+                let out = street.ear_out(&ear.report, &ask.ui, ear.ms, None).await;
+                Ok(EarReport { sarvam: Some(street.desk.receipt(since)), ..out })
+            }
             Err(e) => Err(e),
         };
         self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));

@@ -6,6 +6,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 |---|---|
 | `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It gives back what was really said, word by word. |
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
+| `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
 | `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
