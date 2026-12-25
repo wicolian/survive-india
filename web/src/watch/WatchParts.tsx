@@ -1,11 +1,12 @@
 import { use, useEffect, useRef, useState } from "react";
 import { useGame } from "../game/live";
 import { t } from "../i18n";
+import { NetError } from "../net/transport";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { StartWatch, WatchContext } from "./context";
 
-export function WatchButton({ className }: { className: string }) {
+export function WatchButton({ className, label }: { className: string; label?: string }) {
   const start = use(StartWatch);
   const [loading, setLoading] = useState(false);
   return (
@@ -13,7 +14,7 @@ export function WatchButton({ className }: { className: string }) {
       setLoading(true);
       void start().catch(() => location.assign("/play/?watch=1&go=1"));
     }}>
-      <Icon name="play" size={18} />{loading ? "Loading ride..." : t("trouble.watch")}
+      <Icon name="play" size={18} />{loading ? "Loading ride..." : (label ?? t("trouble.watch"))}
     </button>
   );
 }
@@ -88,8 +89,10 @@ export function CheckClip() {
       const seconds = watch.live();
       const source = seconds === null ? "Saved answer." : t("watch.live", { s: seconds.toFixed(1) });
       setResult(`${source} ${heard}`);
-    } catch {
-      setResult("Live check failed. Saved answer shown.");
+    } catch (e) {
+      const limit = e instanceof NetError && e.failure === "budget";
+      const why = !limit ? "Live check failed" : t(e.full === "ever" ? "trouble.budget.ever" : "trouble.budget.title");
+      setResult(`${why}. Saved answer shown.`);
     } finally {
       setBusy(false);
     }

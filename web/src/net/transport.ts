@@ -41,8 +41,8 @@ export class NetError extends Error {
     readonly retryAfter?: number,
     /** The language that is on the photo, when it is not the one that was asked for. */
     readonly seen?: Lang,
-    /** For "budget": the limit of the whole street, or of this address. */
-    readonly full?: "street" | "you",
+    /** For "budget": the limit of the whole street today, of this address today, or of all days together. */
+    readonly full?: "street" | "you" | "ever",
     /** One line in the player's language that says what to do now. Better than our own text. */
     readonly advice?: string,
   ) {

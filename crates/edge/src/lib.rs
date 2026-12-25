@@ -4,8 +4,10 @@ pub mod budget;
 pub mod contract;
 pub mod desk;
 pub mod home;
+pub mod judge;
 pub mod kept;
 pub mod play;
+pub mod pots;
 pub mod sound;
 pub mod street;
 

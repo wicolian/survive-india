@@ -197,6 +197,11 @@ pub async fn knock(env: &Env, who: &str, most: u32) -> Option<u32> {
     })
 }
 
+/// What each pot has given: see [`crate::pots`].
+pub async fn count(env: &Env) -> std::result::Result<serde_json::Value, Failure> {
+    post(&guard(env)?, "count", &json!(null)).await.map_err(closed)
+}
+
 fn closed(e: Error) -> Failure {
     Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"))
 }
