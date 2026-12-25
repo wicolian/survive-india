@@ -245,9 +245,19 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     Tap if matches!(lang, Lang::Mai | Lang::Brx | Lang::As) => {}
                     // Speech-to-text wrote one for the other for a real speaker of Santali. Nobody has told us yet if they are two sounds.
                     Tap if lang == Lang::Sat => {}
+                    // Urdu has no letter for a nasal at the place of k, c or T, so that side is the sign ں before
+                    // a stop, and ن is the other way to write it: کیوں کہ and کیونکہ.
+                    Nasal if arabic::reads(lang) && front && (stop_after(a, i, None) && stop_after(b, j, None)) => {
+                        if p == Labial || q == Labial {
+                            // n before b is said m: گنبد. But the script does not show if a vowel stands between
+                            // the two, so this is a doubt and no proof, and at the start of a word a vowel does.
+                            let doubt = i > 0 && j > 0 && stop_after(a, i, Some(Labial)) && stop_after(b, j, Some(Labial));
+                            add(if doubt { 0.55 } else { 0.45 }, SlipKind::Nasal);
+                        }
+                    }
                     Nasal if curled && front => add(0.35, SlipKind::Retroflex),
                     // Which nasal stands before a stop follows from the stop.
-                    Nasal if stop_follows(a, i, lang) && stop_follows(b, j, lang) => {}
+                    Nasal if stop_follows(a, i) && stop_follows(b, j) => {}
                     // ಙ and ಞ are never told apart, not even in spelling.
                     Nasal if matches!((p, q), (Velar | Palatal, Velar | Palatal)) => {}
                     Nasal => add(0.45, SlipKind::Nasal),
@@ -338,10 +348,15 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
     }
 }
 
-/// Urdu and Kashmiri do not show if a vowel stands between two consonants, so there the ear looks past it: کیونکہ.
-fn stop_follows(ps: &[Phone], i: usize, lang: Lang) -> bool {
-    let hidden = arabic::reads(lang) && matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::V { inherent: true, long: false, .. }));
-    matches!(ps.get(i + 1 + hidden as usize).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+fn stop_follows(ps: &[Phone], i: usize) -> bool {
+    matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+}
+
+/// The next letter is a stop, at this place in the mouth. Urdu and Kashmiri do not show if a vowel stands
+/// between two consonants, so this looks past a vowel that is not written.
+fn stop_after(ps: &[Phone], i: usize, at: Option<Place>) -> bool {
+    let hidden = matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::V { inherent: true, long: false, .. }));
+    matches!(ps.get(i + 1 + hidden as usize).map(|p| p.sound), Some(Sound::C { place, manner: Manner::Stop, .. }) if at.is_none_or(|x| x == place))
 }
 
 /// A stop, or one of the letters that Bodo and Assamese say as s or z.

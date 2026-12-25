@@ -441,7 +441,11 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
         }
     };
     // "Kyuun ke" is two words or one, and in one the nasal vowel is written with an n: کیوں کہ, کیونکہ.
-    let nasal_seam = |kept: &str, rest: &str| (lang == Lang::Ur && starts_with_stop(rest, lang)).then(|| kept.strip_suffix('ن').map(|k| format!("{k}ں"))).flatten();
+    // A mark that has no sound can stand on the n: کیونْکہ.
+    let nasal_seam = |kept: &str, rest: &str| {
+        let bare = kept.trim_end_matches(|c| read(c, lang).class == Class::Silent);
+        (lang == Lang::Ur && starts_with_stop(rest, lang)).then(|| bare.strip_suffix('ن').map(|k| format!("{k}ں"))).flatten()
+    };
     for from in 0..tokens.len().min(6) {
         for to in from + 1..=tokens.len().min(from + 3) {
             if tokens[from..to].iter().any(written_apart) {

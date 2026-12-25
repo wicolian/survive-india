@@ -90,8 +90,6 @@ const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::Ur, "چونکہ", "چوںکہ", "a nasal before a stop, in one word or two"),
     (Lang::Ur, "حالانکہ", "حالاںکہ", "a nasal before a stop, in one word or two"),
     (Lang::Ur, "چنانچہ", "چناںچہ", "a nasal before a stop, in one word or two"),
-    (Lang::Ur, "تنباکو", "تمباکو", "n before b is said m"),
-    (Lang::Ur, "گنبد", "گمبد", "n before b is said m"),
     (Lang::Ur, "کیلئے", "کےلیے", "e inside a word is written with the letter for i"),
     (Lang::Ur, "بیشک", "بےشک", "e inside a word is written with the letter for i"),
     (Lang::Ur, "بیکار", "بےکار", "e inside a word is written with the letter for i"),
@@ -237,29 +235,47 @@ fn a_line_in_the_other_scripts_gets_verdicts() {
     }
 }
 
+/// The verdicts of a word or two of Urdu, between آج and تک, when every listen writes `heard` for it.
+fn urdu(meant: &str, heard: &str) -> Vec<Verdict> {
+    let (plan, words) = (plan(&format!("آج {meant} تک"), Lang::Ur), meant.split(' ').count());
+    let n = heard.split(' ').count();
+    let time = |i: usize| 0.5 + 0.8 * i as f32 / n as f32;
+    let mut said = vec![HeardWord { text: "آج".into(), start: 0.0, end: 0.5 }];
+    said.extend(heard.split(' ').enumerate().map(|(i, w)| HeardWord { text: w.into(), start: time(i), end: time(i + 1) }));
+    said.push(HeardWord { text: "تک".into(), start: 1.3, end: 1.8 });
+    let mut answers = vec![ProbeResult { id: 0, text: format!("آج {heard} تک"), words: said }];
+    for _round in 0..2 {
+        let more = next_careful(&plan, &answers).into_iter().map(|p| {
+            let (a, b) = p.span.unwrap();
+            let text = format!("{}{heard}{}", if a < 0.3 { "آج " } else { "" }, if b > 1.6 { " تک" } else { "" });
+            ProbeResult { id: p.id, text, words: vec![] }
+        });
+        answers.extend(more.collect::<Vec<_>>());
+    }
+    report(&plan, &answers).words[1..=words].iter().map(|w| w.verdict).collect()
+}
+
 /// Urdu writes many words in one piece or in two: "kyunke" and "kyun ke", "beshak" and "be shak". Every listen writes the other
-/// way. Nobody made a slip.
+/// way. Nobody made a slip. A mark that has no sound can stand on the n.
 #[test]
 fn an_urdu_word_in_one_piece_or_in_two_is_no_slip() {
-    for (one, two) in [("کیونکہ", "کیوں کہ"), ("چونکہ", "چوں کہ"), ("حالانکہ", "حالاں کہ"), ("چنانچہ", "چناں چہ"), ("کیلئے", "کے لیے"), ("بیشک", "بے شک"), ("بیکار", "بے کار"), ("بیچین", "بے چین")] {
+    for (one, two) in [("کیونکہ", "کیوں کہ"), ("چونکہ", "چوں کہ"), ("حالانکہ", "حالاں کہ"), ("چنانچہ", "چناں چہ"), ("کیلئے", "کے لیے"), ("بیشک", "بے شک"), ("بیکار", "بے کار"), ("بیچین", "بے چین"),
+        ("کیون\u{652}کہ", "کیوں کہ"), ("کیون\u{640}کہ", "کیوں کہ"), ("چنان\u{652}چہ", "چناں چہ")] {
         for (meant, heard) in [(one, two), (two, one)] {
-            let (plan, words) = (plan(&format!("آج {meant} تک"), Lang::Ur), meant.split(' ').count());
-            let time = |i: usize, n: usize| 0.5 + 0.8 * i as f32 / n as f32;
-            let n = heard.split(' ').count();
-            let mut said = vec![HeardWord { text: "آج".into(), start: 0.0, end: 0.5 }];
-            said.extend(heard.split(' ').enumerate().map(|(i, w)| HeardWord { text: w.into(), start: time(i, n), end: time(i + 1, n) }));
-            said.push(HeardWord { text: "تک".into(), start: 1.3, end: 1.8 });
-            let mut answers = vec![ProbeResult { id: 0, text: format!("آج {heard} تک"), words: said }];
-            for _round in 0..2 {
-                let more = next_careful(&plan, &answers).into_iter().map(|p| {
-                    let (a, b) = p.span.unwrap();
-                    let text = format!("{}{heard}{}", if a < 0.3 { "آج " } else { "" }, if b > 1.6 { " تک" } else { "" });
-                    ProbeResult { id: p.id, text, words: vec![] }
-                });
-                answers.extend(more.collect::<Vec<_>>());
-            }
-            let r = report(&plan, &answers);
-            assert!(r.words[1..=words].iter().all(|w| w.verdict != Verdict::Slip), "{meant} heard as {heard}: {:?}", r.words);
+            let verdicts = urdu(meant, heard);
+            assert!(verdicts.iter().all(|v| *v == Verdict::Ok), "{meant} heard as {heard}: {verdicts:?}");
+        }
+    }
+}
+
+/// Before b and p an n is said m, but Urdu does not write if a vowel stands between: "gumbad", or two words. So that is a doubt.
+/// Before any other letter, and at the start of a word, n for m is another word.
+#[test]
+fn n_and_m_in_urdu_are_a_doubt_before_b_and_a_slip_elsewhere() {
+    for (a, b, verdict) in [("گنبد", "گمبد", Verdict::Unsure), ("تنباکو", "تمباکو", Verdict::Unsure), ("مگر", "نگر", Verdict::Slip), ("امامت", "امانت", Verdict::Slip),
+        ("سمجھ", "سنجھ", Verdict::Slip), ("نبی", "مبی", Verdict::Slip), ("کیوںکہ", "کیومکہ", Verdict::Slip)] {
+        for (meant, heard) in [(a, b), (b, a)] {
+            assert_eq!(urdu(meant, heard), [verdict], "{meant} heard as {heard}");
         }
     }
 }
