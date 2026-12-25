@@ -8,30 +8,32 @@ use strict_ear::*;
 const ONE_SOUND: &[(Lang, &str, &str, &str)] = &[
     (Lang::As, "টকা", "তকা", "one row for the curled and the dental letters"),
     (Lang::As, "চাৰি", "ছাৰি", "both letters are s"),
-    (Lang::As, "শাক", "সাক", "three letters, one sound"),
-    (Lang::As, "জোন", "যোন", "both letters are z"),
+    (Lang::As, "বড়", "বৰ", "the flapped D is r"),
+    (Lang::As, "ঝৰ", "জৰ", "both letters are z, with no puff"),
     (Lang::As, "বাণী", "বানি", "one n, and no long i"),
     (Lang::As, "আখৰ", "আসৰ", "kh said as the sound of s"),
     (Lang::As, "সময়", "সম\u{09DF}", "one letter with two codes"),
-    (Lang::As, "ভাত", "ভাত\u{09CD}", "the last vowel is silent"),
+    (Lang::As, "হঠাৎ", "হঠাত", "a t with a letter of its own"),
     (Lang::Ne, "भाषा", "भासा", "one s"),
     (Lang::Ne, "बाण", "बान", "one n"),
     (Lang::Ne, "वन", "बन", "v said as b"),
     (Lang::Ne, "मीठो", "मिठो", "no long i in speech"),
     (Lang::Mai, "घोड़ा", "घोरा", "the flapped D is r"),
     (Lang::Mai, "शहर", "सहर", "one s"),
+    (Lang::Mai, "कोण", "कोन", "one n"),
     (Lang::Kok, "भाजी", "बाजी", "the puff is often left out"),
     (Lang::Kok, "दीस", "दिस", "no long i in speech"),
     (Lang::Doi, "घर", "कर", "a tone, not a sound"),
     (Lang::Doi, "भाई", "बाई", "a tone, not a sound"),
     (Lang::Doi, "हत्थ", "अत्थ", "no h sound"),
+    (Lang::Doi, "पढ़ना", "पड़ना", "a tone on the flapped D"),
     (Lang::Brx, "थांखि", "तांकि", "no pair of words by the puff alone"),
     (Lang::Brx, "फंबाय", "फङबाय", "the dot is ng before b too"),
     (Lang::Sa, "वनं", "वनम्", "the dot at the end is m"),
     (Lang::Sd, "ॿार", "बार", "a letter that only Sindhi has, not judged yet"),
     (Lang::Sd, "पट", "पट्ट", "no double sounds"),
     (Lang::Sd, "घरु", "घर", "the last short vowel is weak"),
-    (Lang::Sd, "शहर", "षहर", "one sh"),
+    (Lang::Sd, "ॻोठु", "गोठु", "a letter that only Sindhi has, not judged yet"),
 ];
 
 /// A slip that the ear must name, so that the rules above did not make it deaf.
@@ -68,6 +70,33 @@ fn a_real_slip_still_has_its_name() {
     }
 }
 
+/// The rules above forgive one sound for another. These are close to such a rule, and outside it.
+#[test]
+fn a_rule_for_one_sound_does_not_reach_the_next_one() {
+    for (lang, meant, heard, why) in [
+        (Lang::As, "ঘৰ", "সৰ", "kh is mixed with s, gh is not"),
+        (Lang::As, "হঠাৎ", "হঠাৰ", "the last letter is t, not r"),
+        (Lang::Ne, "भन", "वन", "v is said b, not bh"),
+        (Lang::Mai, "भन", "वन", "v is said b, not bh"),
+    ] {
+        assert!(!compare(meant, heard, lang).same(), "{lang:?} {meant} and {heard}: {why}");
+    }
+}
+
+/// Four letters belong to Sindhi alone. Every other language skips them, as it did before Sindhi came.
+#[test]
+fn the_letters_of_sindhi_are_read_in_sindhi_only() {
+    for letter in ["ॻ", "ॼ", "ॾ", "ॿ"] {
+        for lang in [Lang::Hi, Lang::Mr, Lang::Ne, Lang::En] {
+            assert_eq!(aksharas(&format!("था{letter}"), lang), [format!("था{letter}")], "{lang:?} {letter}");
+            assert!(aksharas(letter, lang).is_empty(), "{lang:?} {letter}");
+        }
+        assert!(compare("था", &format!("था{letter}"), Lang::Hi).same(), "{letter}");
+        assert_eq!(strict_ear::roman(&format!("{letter}ाल"), Lang::Hi), "aal", "{letter}");
+        assert_eq!(aksharas(&format!("था{letter}"), Lang::Sd).len(), 2, "{letter}");
+    }
+}
+
 /// Sanskrit says the h that the two dots stand for, and the vowel at the end.
 #[test]
 fn sanskrit_says_the_end_of_a_word() {
@@ -82,6 +111,7 @@ fn roman_text_follows_the_speech() {
     for (lang, word, latin) in [
         (Lang::As, "অসম", "oxom"),
         (Lang::As, "চাৰি", "sari"),
+        (Lang::As, "হঠাৎ", "hothat"),
         (Lang::Brx, "गासै", "gasai"),
         (Lang::Brx, "फंबाय", "phongbay"),
         (Lang::Ne, "हुन्छ", "hunchha"),

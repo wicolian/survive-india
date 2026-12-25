@@ -10,8 +10,8 @@ use crate::Lang;
 /// one of its own (`ಬಸ್` gives `ಬ`, `ಸ್`). A run of Latin letters or digits is one
 /// unit. Spaces and punctuation are dropped. Slip positions in a report are
 /// indexes into this list.
-pub fn aksharas(text: &str, _lang: Lang) -> Vec<String> {
-    group(text).into_iter().map(|a| a.text).collect()
+pub fn aksharas(text: &str, lang: Lang) -> Vec<String> {
+    group(text, lang).into_iter().map(|a| a.text).collect()
 }
 
 /// Writes text in Roman letters. See the crate docs for the scheme.
@@ -20,7 +20,7 @@ pub fn roman(text: &str, lang: Lang) -> String {
     let mut word = String::new();
     for ch in text.chars() {
         // Only white space and punctuation end a word. Joiners stay inside it.
-        if read(ch).class == Class::Space {
+        if read(ch, lang).class == Class::Space {
             out.push_str(&roman_word(&word, lang));
             word.clear();
             out.push(if matches!(ch, '।' | '॥') { '.' } else { ch });
@@ -33,7 +33,7 @@ pub fn roman(text: &str, lang: Lang) -> String {
 }
 
 fn roman_word(word: &str, lang: Lang) -> String {
-    let letters: Vec<_> = word.chars().map(read).collect();
+    let letters: Vec<_> = word.chars().map(|c| read(c, lang)).collect();
     if letters.iter().any(|l| matches!(l.class, Class::Foreign | Class::Digit)) {
         // Digits of any script become 0 to 9. Latin letters stay.
         return letters

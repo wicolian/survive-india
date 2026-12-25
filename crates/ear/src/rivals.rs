@@ -14,7 +14,7 @@ pub fn rivals(word: &str, lang: Lang) -> Vec<Rival> {
     if block_of(lang).is_none() || word.chars().count() > 60 {
         return vec![];
     }
-    let ls: Vec<Letter> = word.chars().map(read).collect();
+    let ls: Vec<Letter> = word.chars().map(|c| read(c, lang)).collect();
     if ls.iter().any(|l| matches!(l.class, Class::Foreign | Class::Digit)) {
         return vec![];
     }

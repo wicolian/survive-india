@@ -54,7 +54,7 @@ enum Part {
 fn numbers(text: &str, lang: Lang) -> Vec<Number> {
     let book = Book::of(lang);
     let mut parts = vec![];
-    for token in tokens(text) {
+    for token in tokens(text, lang) {
         book.read(&token, &mut parts);
     }
     let said = parts.iter().filter(|p| !matches!(p, Part::Rupees | Part::And)).count();
@@ -200,12 +200,12 @@ impl Sum {
 
 /// Splits a line into words and digits. Punctuation is a token, because it ends
 /// a number.
-fn tokens(text: &str) -> Vec<String> {
+fn tokens(text: &str, lang: Lang) -> Vec<String> {
     let mut out: Vec<String> = vec![];
     let chars: Vec<char> = text.chars().take(2000).collect();
     #[derive(PartialEq, Clone, Copy)]
     enum Kind { Letters, Digits, Space }
-    let kind = |c: char| match read(c).class {
+    let kind = |c: char| match read(c, lang).class {
         Class::Digit => Kind::Digits,
         _ if c.is_ascii_digit() => Kind::Digits,
         Class::Space | Class::Foreign if !c.is_alphabetic() => Kind::Space,
@@ -229,7 +229,7 @@ fn tokens(text: &str) -> Vec<String> {
                 out.push(",".into());
             }
         } else {
-            let ch = match read(c) {
+            let ch = match read(c, lang) {
                 l if l.class == Class::Digit => char::from(b'0' + (l.off - 0x66).min(9)),
                 _ => c,
             };

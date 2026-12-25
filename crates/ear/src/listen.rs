@@ -35,7 +35,7 @@ const SHORT: usize = 3;
 
 /// Reads a line before any audio exists: its words, and the near words of each.
 pub fn plan(meant: &str, lang: Lang) -> Plan {
-    let words = words(meant)
+    let words = words(meant, lang)
         .into_iter()
         .take(MOST_WORDS)
         .map(|w| PlanWord { rivals: rivals(&w, lang), meant: w })
@@ -243,7 +243,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
     let stories: Vec<&WordHeard> = votes().chain(whole).filter(near).collect();
     let agree = |a: &WordHeard| stories.iter().filter(|b| compare(&a.text, &b.text, lang).same()).count();
     let story = stories.iter().map(|s| (agree(s), *s)).reduce(|a, b| if b.0 > a.0 { b } else { a });
-    let against = if group(&word.meant).len() <= SHORT { 1 } else { 0 };
+    let against = if group(&word.meant, lang).len() <= SHORT { 1 } else { 0 };
     // Another word altogether: the whole line wrote it, and so did the listens.
     let other = whole.filter(|w| {
         w.with.distance >= 0.5 && right == 0 && votes().filter(|c| compare(&w.text, &c.text, lang).same()).count() >= 2
@@ -277,7 +277,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
         start + (end - start) * done.min(1.0)
     };
     let mut from = start;
-    let aksharas = group(&word.meant)
+    let aksharas = group(&word.meant, lang)
         .into_iter()
         .zip(shares(&word.meant, lang))
         .enumerate()
@@ -314,7 +314,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
 /// sound is off. Other small changes happen too, but they come from spelling, from
 /// the cut, or from the listener. Those are "not sure".
 fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
-    let aksharas = group(meant);
+    let aksharas = group(meant, lang);
     let last = aksharas.len().saturating_sub(1) as u32;
     let borrowed = borrowed(&aksharas, lang);
     heard.with.near()
@@ -364,9 +364,9 @@ fn score(words: &[WordReport]) -> u8 {
 pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
     // Taking an akshara off must pay for itself: it could be a real difference.
     const TRIM: f32 = 0.06;
-    let tokens = words(heard);
+    let tokens = words(heard, lang);
     let mut best: Option<(f32, WordHeard)> = None;
-    let size = group(meant).len();
+    let size = group(meant, lang).len();
     // Speech-to-text writes some numbers in digits. That is a way of writing, not
     // a way of saying: the same number is right, and another one proves nothing
     // about how this word was said.
@@ -381,9 +381,9 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
     let written_apart = |t: &String| has_digit(t) != has_digit(meant);
     // A word that ends in a bare consonant shares an akshara with the word that is
     // joined to it: தமிழ் and நாடு give த, மி, ழ்நா, டு. So look for its letters.
-    let bare = |w: &str| w.chars().last().is_some_and(|c| read(c).class == Class::Virama) && group(w).len() > 1;
+    let bare = |w: &str| w.chars().last().is_some_and(|c| read(c, lang).class == Class::Virama) && group(w, lang).len() > 1;
     let shared = |t: &String| {
-        bare(meant) && t.strip_prefix(meant).is_some_and(|after| group(after).len() > 1) || t.strip_suffix(meant).is_some_and(bare)
+        bare(meant) && t.strip_prefix(meant).is_some_and(|after| group(after, lang).len() > 1) || t.strip_suffix(meant).is_some_and(bare)
     };
     if tokens.iter().any(shared) {
         return Some(WordHeard { text: meant.to_string(), with: Comparison::same_as_meant() });
@@ -404,7 +404,7 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
                 continue;
             }
             let text = tokens[from..to].concat();
-            let parts = group(&text);
+            let parts = group(&text, lang);
             let n = parts.len();
             // Only a longer word can hold a piece of its neighbour.
             if n > size && n <= size + 3 {
@@ -489,12 +489,12 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
     let meant: Vec<&str> = plan.words.iter().map(|w| w.meant.as_str()).collect();
     let mut heard: Vec<(String, Option<(f32, f32)>)> = vec![];
     if whole.words.is_empty() {
-        heard.extend(words(&whole.text).into_iter().map(|t| (t, None)));
+        heard.extend(words(&whole.text, lang).into_iter().map(|t| (t, None)));
     }
     for w in &whole.words {
         let span = (w.start.is_finite() && w.end.is_finite() && w.end > w.start && w.start >= 0.0).then_some((w.start, w.end));
         // One timed entry can hold two words ("ಆಟೋ-ರಿಕ್ಷಾ"). They share its time.
-        let parts = words(&w.text);
+        let parts = words(&w.text, lang);
         let n = parts.len();
         for (k, t) in parts.into_iter().enumerate() {
             let part = span.map(|(s, e)| (s + (e - s) * k as f32 / n as f32, s + (e - s) * (k + 1) as f32 / n as f32));
@@ -581,7 +581,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
                 _ => None,
             };
             // Share the time and the differences of a joined word by its aksharas.
-            let sizes: Vec<usize> = group_words.iter().map(|w| group(w).len().max(1)).collect();
+            let sizes: Vec<usize> = group_words.iter().map(|w| group(w, lang).len().max(1)).collect();
             let total: usize = sizes.iter().sum();
             let mut before = 0;
             for (k, size) in sizes.iter().enumerate() {

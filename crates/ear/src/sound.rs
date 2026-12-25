@@ -190,7 +190,7 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
     // Marks that wait for the sound that follows them.
     let mut nasal_due: Option<(u32, u8)> = None;
     let mut double_due = false;
-    for (at, akshara) in group(text).iter().enumerate() {
+    for (at, akshara) in group(text, lang).iter().enumerate() {
         let at = at as u32;
         let ls: Vec<Letter> = akshara.letters.iter().copied().filter(|l| l.class != Class::Silent).collect();
         let mut i = 0;
@@ -201,7 +201,7 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                     let nukta = ls.get(i + 1).is_some_and(|n| n.off == NUKTA && n.class == Class::Mark);
                     i += nukta as usize;
                     let sound = match (l.class, l.off) {
-                        (Class::Final, 0x4E) if lang == Lang::Bn => consonant(0x24, false, lang),
+                        (Class::Final, 0x4E) if matches!(lang, Lang::Bn | Lang::As) => consonant(0x24, false, lang),
                         (Class::Final, 0x4E) => consonant(0x30, false, lang),
                         (Class::Final, 0x54) => consonant(0x2E, false, lang),
                         (Class::Final, 0x55) => consonant(0x2F, false, lang),
@@ -318,7 +318,7 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
 /// Rough lengths of sounds in slow, clear speech: a long vowel lasts about twice
 /// as long as a short one, and so does a doubled consonant.
 pub(crate) fn shares(word: &str, lang: Lang) -> Vec<f32> {
-    let mut lengths = vec![0f32; group(word).len()];
+    let mut lengths = vec![0f32; group(word, lang).len()];
     for p in phones(word, lang) {
         let length = match p.sound {
             Sound::V { q: Quality::Ai | Quality::Au, .. } => 1.8,

@@ -78,7 +78,7 @@ pub(crate) struct Letter {
     pub class: Class,
 }
 
-pub(crate) fn read(ch: char) -> Letter {
+pub(crate) fn read(ch: char, lang: Lang) -> Letter {
     let cp = ch as u32;
     let make = |off, class| Letter { ch, off, class };
     if let Some(block) = BLOCKS.iter().copied().find(|b| (*b..*b + 0x80).contains(&cp)) {
@@ -104,7 +104,7 @@ pub(crate) fn read(ch: char) -> Letter {
             0x71 if block == ODIA => Class::Consonant,
             0x72 if block == 0x0900 => Class::Vowel,
             // Four letters that only Sindhi has.
-            0x7B | 0x7C | 0x7E | 0x7F if block == 0x0900 => Class::Consonant,
+            0x7B | 0x7C | 0x7E | 0x7F if block == 0x0900 && lang == Lang::Sd => Class::Consonant,
             0x72 | 0x73 if block == GURMUKHI => Class::Vowel,
             0x7A..=0x7F if block == MALAYALAM => Class::Final,
             _ => Class::Silent,
@@ -130,13 +130,13 @@ pub(crate) struct Akshara {
 /// Groups text into aksharas. A cluster such as `ಳ್ಳಿ` is one akshara. A final
 /// consonant such as `ಕ್` is one of its own. A run of Latin letters or digits is
 /// one unit. Spaces and punctuation are dropped.
-pub(crate) fn group(text: &str) -> Vec<Akshara> {
+pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
     let mut out: Vec<Akshara> = vec![];
     // `open`: the last akshara can still take a sign. `joined`: it ends in a virama.
     let (mut open, mut joined) = (false, false);
     let mut foreign = false;
     for ch in text.chars() {
-        let l = read(ch);
+        let l = read(ch, lang);
         let attach = match l.class {
             Class::Consonant => joined,
             Class::Sign | Class::Virama | Class::Mark => open,
@@ -182,10 +182,10 @@ const LONGEST_WORD: usize = 64;
 
 /// Splits a line into words. Drops punctuation at the ends, and words that hold
 /// no letter and no digit.
-pub(crate) fn words(line: &str) -> Vec<String> {
+pub(crate) fn words(line: &str, lang: Lang) -> Vec<String> {
     line.split(|c: char| c.is_whitespace() || matches!(c, '।' | '॥' | '-' | '/' | '…' | '\u{2013}' | '\u{2014}'))
-        .map(|w| w.trim_matches(|c| read(c).class == Class::Space || matches!(c, '\u{200C}' | '\u{200D}' | '\u{FEFF}')))
+        .map(|w| w.trim_matches(|c| read(c, lang).class == Class::Space || matches!(c, '\u{200C}' | '\u{200D}' | '\u{FEFF}')))
         .map(|w| w.chars().take(LONGEST_WORD).collect::<String>())
-        .filter(|w| !group(w).is_empty())
+        .filter(|w| !group(w, lang).is_empty())
         .collect()
 }

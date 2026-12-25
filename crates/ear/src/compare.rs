@@ -75,7 +75,7 @@ pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
 pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, after: bool) -> Comparison {
     let same = Comparison::same_as_meant();
     let (a, b) = (phones(meant, lang), phones(heard, lang));
-    if has_foreign(meant) || has_foreign(heard) || a.is_empty() || b.is_empty() {
+    if has_foreign(meant, lang) || has_foreign(heard, lang) || a.is_empty() || b.is_empty() {
         let (x, y) = (shape(meant, lang), shape(heard, lang));
         return if !x.is_empty() && close_shapes(&x, &y) { same } else { Comparison::unrelated() };
     }
@@ -109,8 +109,8 @@ fn drop_echo_vowel(long: &mut Vec<Phone>, short: &[Phone]) {
     }
 }
 
-fn has_foreign(s: &str) -> bool {
-    s.chars().any(|c| matches!(read(c).class, Class::Foreign | Class::Digit))
+fn has_foreign(s: &str, lang: Lang) -> bool {
+    s.chars().any(|c| matches!(read(c, lang).class, Class::Foreign | Class::Digit))
 }
 
 /// Longest word that is compared sound by sound. A real word is far below it.
@@ -197,10 +197,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
                     (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),
-                    // Nepali and Maithili say many a written v as b.
-                    (Stop, Glide) | (Glide, Stop) if matches!(lang, Lang::Ne | Lang::Mai) && p == Labial && q == Labial && v && w => {}
-                    // Assamese speakers mix kh with the sound of its three s letters.
-                    (Stop, Fricative) | (Fricative, Stop) if lang == Lang::As && p == Velar && q == Velar && (h || g) => {}
+                    // Nepali and Maithili say many a written v as b, but not as bh.
+                    (Stop, Glide) | (Glide, Stop) if matches!(lang, Lang::Ne | Lang::Mai) && p == Labial && q == Labial && v && w && !h && !g => {}
+                    // Assamese speakers mix kh with the sound of its three s letters. Not gh.
+                    (Stop, Fricative) | (Fricative, Stop) if lang == Lang::As && p == Velar && q == Velar && (h || g) && !v && !w => {}
                     (Nasal, _) | (_, Nasal) => add(0.9, SlipKind::Nasal),
                     _ => add(1.0, SlipKind::Other),
                 }
@@ -220,8 +220,9 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                 }
             }
             // Dogri writes a tone with gh, jh, dh and bh: "gh" is said k or g. The ear
-            // does not hear tones, so such a letter is right against its whole row.
-            let tone = lang == Lang::Doi && m == Stop && k == Stop && (v && h || w && g);
+            // does not hear tones, so such a letter is right against its whole row. The
+            // flapped "Rh" of "paRhnaa" is such a letter too.
+            let tone = lang == Lang::Doi && m == k && matches!(m, Stop | Tap) && (v && h || w && g);
             if v != w && m == k && !tone {
                 add(0.4, SlipKind::Voicing);
             }
@@ -329,7 +330,7 @@ fn vowel_at(ps: &[Phone], i: usize) -> bool {
 /// One letter for each family of consonants. Vowels are left out.
 pub(crate) fn shape(word: &str, lang: Lang) -> Vec<u8> {
     let mut out: Vec<u8> = vec![];
-    if has_foreign(word) {
+    if has_foreign(word, lang) {
         let low: Vec<char> = word.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();
         for (i, c) in low.iter().enumerate() {
             let next = low.get(i + 1);
