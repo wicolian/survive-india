@@ -61,8 +61,24 @@ export function rich(key: Key, values: Record<string, ReactNode>): ReactNode {
 /** The right tag for text in a script, so that the browser picks the font and a screen reader picks the voice. */
 export const htmlLang = (l: Lang) => (l === "od-IN" ? "or" : l.slice(0, 2));
 
+/** Chrome does not know the names of the languages in Odia: it gives them in English. */
+const IN_ODIA: Record<Lang, string> = {
+  "en-IN": "ଇଂରାଜୀ",
+  "hi-IN": "ହିନ୍ଦୀ",
+  "kn-IN": "କନ୍ନଡ଼",
+  "ta-IN": "ତାମିଲ",
+  "te-IN": "ତେଲୁଗୁ",
+  "ml-IN": "ମାଲାୟାଲମ",
+  "mr-IN": "ମରାଠୀ",
+  "bn-IN": "ବଙ୍ଗଳା",
+  "gu-IN": "ଗୁଜରାଟୀ",
+  "pa-IN": "ପଞ୍ଜାବୀ",
+  "od-IN": "ଓଡ଼ିଆ",
+};
+
 /** "Kannada" in the language of the reader. */
 export const languageName = (lang: Lang, ui: Lang) => {
+  if (ui === "od-IN") return IN_ODIA[lang];
   try {
     return new Intl.DisplayNames([htmlLang(ui)], { type: "language" }).of(htmlLang(lang)) ?? UI_LANGS[lang];
   } catch {

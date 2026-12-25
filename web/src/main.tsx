@@ -4,6 +4,7 @@ import { App } from "./App";
 import { WatchContext } from "./watch/context";
 import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
+import { stayOnPage } from "./parts/FilePick";
 import "./styles/base.css";
 import "./styles/play.css";
 import "./styles/stage.css";
@@ -22,6 +23,8 @@ void game.loadScenes().then(() => {
   // `&go=1`: it starts at once. Outside a frame it waits for a tap, because a browser gives no sound before one.
   if (watch && query.get("go") === "1" && (window.parent !== window || navigator.userActivation?.hasBeenActive)) watch.play();
 });
+
+stayOnPage();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
