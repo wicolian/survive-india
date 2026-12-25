@@ -1,0 +1,201 @@
+{
+ "note": "Real people who read a line aloud. Examples picked by hand from lines that the ear passes, not a test. The English is our own, no native speaker has checked it.",
+ "where": "The sound is not in git. Make it with lab/proof/clips.py",
+ "leftOut": [
+  "ReadNet (real slips): CC BY-NC 4.0, and the voices are of children. The set does not say that the children or their parents agreed to replay on a public page. So no real slip is here.",
+  "IISc-MILE (OpenSLR 126 and 127): CC BY 2.0 allows it, but these are our clean test sets.",
+  "Spliced slips: the person never said that sentence."
+ ],
+ "clips": [
+  {
+   "file": "real-kn-06984.wav",
+   "lang": "kn-IN",
+   "text": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+   "english": "Here is a description of how the villages are laid out.",
+   "speaker": "man",
+   "seconds": 4.44,
+   "plainSaaras": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+   "ear": [
+    {
+     "word": "ಇಲ್ಲಿ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಹಳ್ಳಿಗಳ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ರಚನೆಯ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಬಗ್ಗೆ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ವಿವರಣೆ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಇದೆ",
+     "verdict": "ok"
+    }
+   ],
+   "earCommit": "34b6deb",
+   "source": "Google crowdsourced Kannada, OpenSLR 79",
+   "link": "https://www.openslr.org/79/",
+   "clip": "knm_06984_00542938847",
+   "licence": "CC BY-SA 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "credit": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz."
+  },
+  {
+   "file": "real-kn-09123.wav",
+   "lang": "kn-IN",
+   "text": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ",
+   "english": "An example of this is given below.",
+   "speaker": "woman",
+   "seconds": 4.35,
+   "plainSaaras": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ.",
+   "ear": [
+    {
+     "word": "ಇದರ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಉದಾಹರಣೆಯನ್ನು",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಕೆಳಗೆ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ನೀಡಲಾಗಿದೆ",
+     "verdict": "ok"
+    }
+   ],
+   "earCommit": "34b6deb",
+   "source": "Google crowdsourced Kannada, OpenSLR 79",
+   "link": "https://www.openslr.org/79/",
+   "clip": "knf_09123_00006445114",
+   "licence": "CC BY-SA 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "credit": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz."
+  },
+  {
+   "file": "real-kn-03574.wav",
+   "lang": "kn-IN",
+   "text": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ ನೂರಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+   "english": "The number of members is now more than a hundred.",
+   "speaker": "woman",
+   "seconds": 4.1,
+   "plainSaaras": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ 100ಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+   "ear": [
+    {
+     "word": "ಈಗ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಸದಸ್ಯರ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಒಟ್ಟು",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಸಂಖ್ಯೆ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ನೂರಕ್ಕೂ",
+     "verdict": "ok"
+    },
+    {
+     "word": "ಹೆಚ್ಚಾಗಿದೆ",
+     "verdict": "ok"
+    }
+   ],
+   "earCommit": "34b6deb",
+   "source": "Google crowdsourced Kannada, OpenSLR 79",
+   "link": "https://www.openslr.org/79/",
+   "clip": "knf_03574_01380349332",
+   "licence": "CC BY-SA 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "credit": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz."
+  },
+  {
+   "file": "real-ta-03777.wav",
+   "lang": "ta-IN",
+   "text": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்",
+   "english": "I come to the film shoot alone.",
+   "speaker": "man",
+   "seconds": 4.01,
+   "plainSaaras": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்.",
+   "ear": [
+    {
+     "word": "படப்பிடிப்புக்கு",
+     "verdict": "ok"
+    },
+    {
+     "word": "நான்",
+     "verdict": "ok"
+    },
+    {
+     "word": "தனியாகத்தான்",
+     "verdict": "ok"
+    },
+    {
+     "word": "வருகிறேன்",
+     "verdict": "ok"
+    }
+   ],
+   "earCommit": "34b6deb",
+   "source": "Google crowdsourced Tamil, OpenSLR 65",
+   "link": "https://www.openslr.org/65/",
+   "clip": "tag_03777_01522726354",
+   "licence": "CC BY-SA 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "credit": "Real person, Google crowdsourced Tamil, OpenSLR 65, by Google. CC BY-SA 4.0. Changed to 16 kHz."
+  },
+  {
+   "file": "real-ta-07064.wav",
+   "lang": "ta-IN",
+   "text": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது",
+   "english": "Nobody can put a price on the applause of fans.",
+   "speaker": "woman",
+   "seconds": 4.86,
+   "plainSaaras": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது.",
+   "ear": [
+    {
+     "word": "ரசிகர்களின்",
+     "verdict": "ok"
+    },
+    {
+     "word": "கைதட்டலுக்கு",
+     "verdict": "ok"
+    },
+    {
+     "word": "விலை",
+     "verdict": "ok"
+    },
+    {
+     "word": "நிர்ணயிக்க",
+     "verdict": "ok"
+    },
+    {
+     "word": "முடியாது",
+     "verdict": "ok"
+    }
+   ],
+   "earCommit": "34b6deb",
+   "source": "Google crowdsourced Tamil, OpenSLR 65",
+   "link": "https://www.openslr.org/65/",
+   "clip": "taf_07064_01477396803",
+   "licence": "CC BY-SA 4.0",
+   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "credit": "Real person, Google crowdsourced Tamil, OpenSLR 65, by Google. CC BY-SA 4.0. Changed to 16 kHz."
+  }
+ ]
+}

@@ -54,6 +54,14 @@ def words_of(c, code):
     return x, strict.report(c["text"], code, [first])["words"]
 
 
+def check_of(alone, meant, said, code):
+    w = stats.wrote(alone, meant, said, code)
+    if w != "other":
+        return w
+    near = [v["distance"] for v in (strict.hear(said, alone, code), strict.hear(meant, alone, code)) if v] if alone.strip() else []
+    return "other" if near and min(near) <= 0.34 else "broken"
+
+
 def one(m, turned, lang):
     code = corpora.CODES[lang]
     host, at, donor, d_at, meant, said = ((m["one"], m["one_at"], m["two"], m["two_at"], m["a"], m["b"]) if not turned
@@ -74,8 +82,7 @@ def one(m, turned, lang):
     os.makedirs(os.path.join(client.CACHE, "splices", lang), exist_ok=True)
     client.write(os.path.join(client.CACHE, "splices", lang, row["id"] + ".wav"), client.wav_bytes(z))
     alone = client.listen(measure.cut(z, begin - 0.03, end + 0.03), code, "verbatim", (), False, "check")["text"]
-    s, t = strict.hear(said, alone, code), strict.hear(meant, alone, code)
-    check = ("broken" if s is None else "said" if s["same"] else "meant" if t["same"] else "other" if min(s["distance"], t["distance"]) <= 0.34 else "broken")
+    check = check_of(alone, meant, said, code)
     heard = measure.the_ear(z, host["text"], code, purpose="splice", only={at})
     return dict(row, seconds=round(len(z) / RATE, 2), start=round(begin, 3), end=round(end, 3), alone=alone, check=check, heard=heard)
 

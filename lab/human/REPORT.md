@@ -1,10 +1,12 @@
 # The strict ear on real human voices
 
-Measured on 25 December 2026 with the ear of commit `b6e6950` and Sarvam speech-to-text `saaras:v4`.
+Measured on 25 December 2026 with the ear of commit `34b6deb` and Sarvam speech-to-text `saaras:v4`.
 The recordings are of real people. No native speaker has checked a recording, a word pair or a verdict for us yet.
 
 ## Short answer
 
+- **Planted slips in a real voice:** 28 splices in 1 language. The ear caught 11: **39%**. The plain transcript wrote the right word for 12, so it hid **43%** of the slips. These are spliced clips, not learners.
+  16 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 12 it caught 11: **92%**.
 
 ## Clean sets are kept apart
 
@@ -20,7 +22,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Kannada | [Google crowdsourced Kannada, OpenSLR 79](https://www.openslr.org/79/) | CC BY-SA 4.0 | 150 | 57 | Volunteers, native speakers, who read sentences aloud | yes |
 | Tamil | [Google crowdsourced Tamil, OpenSLR 65](https://www.openslr.org/65/) | CC BY-SA 4.0 | 50 | 50 | Volunteers, native speakers, who read sentences aloud | yes |
 
-## False alarms on correct speech, clean test (ear `b6e6950`)
+## False alarms on correct speech, clean test (ear `34b6deb`)
 
 ![False alarms for each language](charts/false-alarms.svg)
 
@@ -30,23 +32,56 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
 
-## False alarms on the people the ear was tuned on (ear `b6e6950`)
+## False alarms on the people the ear was tuned on (ear `34b6deb`)
 
 **Not a clean test. Do not quote it.** The rules of the ear were chosen with these recordings.
 
 | Language | Lines | People | Women / men / not given | Words | Words called a slip | 95% interval | Not sure | 95% interval | Lines with a false alarm | 95% interval | Listens for a line | Rupees for a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Kannada | 150 | 57 | 75 / 75 / 0 | 753 | **1.2%** (9) | 0.5 to 2.1 | 4.8% | 3.1 to 6.6 | 6.0% (9) | 2.4 to 10.5 | 6.0 | 0.13 |
-| Tamil | 50 | 50 | 25 / 25 / 0 | 265 | **1.1%** (3) | 0.0 to 2.4 | 7.9% | 5.0 to 11.1 | 6.0% (3) | 0.0 to 14.0 | 6.9 | 0.14 |
+| Tamil | 50 | 50 | 25 / 25 / 0 | 265 | **1.1%** (3) | 0.0 to 2.4 | 5.7% | 3.2 to 8.4 | 6.0% (3) | 0.0 to 14.0 | 6.9 | 0.14 |
 
-## Which slips the false alarms claim (ear `b6e6950`)
+## Which slips the false alarms claim (ear `34b6deb`)
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | vowel | aspiration | retroflex | Whole line only | Plain text |
+| Language | length | double | aspiration | vowel | retroflex | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|
-| Kannada (tuned on) | 7 | 1 | 0 | 1 | 0 | 3.6% | 15.1% |
-| Tamil (tuned on) | 0 | 1 | 1 | 0 | 1 | 3.4% | 16.6% |
+| Kannada (tuned on) | 7 | 1 | 1 | 0 | 0 | 3.6% | 15.1% |
+| Tamil (tuned on) | 0 | 1 | 0 | 1 | 1 | 3.4% | 16.6% |
+
+## Planted slips in a real voice (ear `34b6deb`)
+
+**These are spliced clips, not learners.** One person reads two lines. Word B is cut out of one line and put in the place of word A in the other line.
+
+![Caught and repaired for each language](charts/planted-slips.svg)
+
+| Language (spliced clips, not learners) | Splices | Speakers | Caught | 95% interval | Not sure | Called right | The plain transcript wrote the right word | 95% interval | It wrote the planted or a third word |
+|---|---|---|---|---|---|---|---|---|---|
+| Kannada (voices the ear was tuned on) | 28 | 11 | **39%** (11) | 19 to 57 | 1 | 16 | 43% (12) | 23 to 62 | 15 |
+
+**Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
+short vowel for both, so blame there would be unfair. These slips stay in the table above and count as misses. Here are the two kinds apart:
+
+| Language (spliced clips, not learners) | Pairs that the ear can tell apart | Caught | 95% interval | The plain transcript wrote the right word | Pairs that the ear treats as one word | Caught | The plain transcript wrote the right word |
+|---|---|---|---|---|---|---|---|
+| Kannada | 12 | **92%** (11) | 75 to 100 | 8% (1) | 16 | 0 | 11 |
+
+**Listen check.** After the cut, speech-to-text wrote down the joined word alone. A splice is dropped when that text is empty or far from both words
+("broken"). The last column uses only the splices where it wrote the planted word, letter for letter. That part is easier for the ear, because the ear uses the same
+speech-to-text. Read it as an upper limit.
+
+| Language (spliced clips, not learners) | Made | Dropped, word not found | Dropped, broken | Wrote the planted word | Wrote the replaced word | Wrote another word | Caught, planted word heard alone |
+|---|---|---|---|---|---|---|---|
+| Kannada | 30 | 2 | 0 | 21 | 7 | 0 | 52% (11 of 21) |
+
+By kind of slip, all languages together (spliced clips, not learners):
+
+| Kind | Splices | Caught | The plain transcript wrote the right word |
+|---|---|---|---|
+| length | 18 | 11% | 67% |
+| nasal | 6 | 83% | 0% |
+| voicing | 4 | 100% | 0% |
 
 ## Method
 
@@ -62,7 +97,7 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
    Pairs that are two spellings of one word are left out (`variants.json`, chosen by a model before the results). The ear has no say in the plan: a pair that the
    ear treats as one word stays in the test and counts as a miss. The plan is in `splice-plan/`.
-6. **Baseline.** The plain transcript of the whole line. It forgives a slip when it writes the word that should be there.
+6. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
 ## Limits
 
@@ -97,11 +132,11 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-2286 calls, 4742 seconds of sound, about **48 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+2800 calls, 5868 seconds of sound, about **60 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 1589 | 3379.2 | 34.0 |
+| Kannada | 2103 | 4504.3 | 45.29 |
 | Tamil | 436 | 856.2 | 8.84 |
 | Hindi | 261 | 507.0 | 5.48 |

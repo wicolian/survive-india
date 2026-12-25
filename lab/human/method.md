@@ -12,7 +12,7 @@
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
    Pairs that are two spellings of one word are left out (`variants.json`, chosen by a model before the results). The ear has no say in the plan: a pair that the
    ear treats as one word stays in the test and counts as a miss. The plan is in `splice-plan/`.
-6. **Baseline.** The plain transcript of the whole line. It forgives a slip when it writes the word that should be there.
+6. **Baseline.** The plain transcript of the whole line, first listen of the ear. It repairs a slip when it writes the word that should be there. We compare letters, not sounds.
 
 ## Limits
 

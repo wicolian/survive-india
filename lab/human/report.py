@@ -3,7 +3,7 @@
     ./build_ear.sh $(cat EAR_VERSION) && python3 report.py
 """
 import collections, hashlib, json, os
-import client, corpora, sample, stats, strict
+import client, corpora, sample, splice, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLUE, ORANGE, INK, SOFT, GRID, AXIS = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -37,7 +37,8 @@ def splices(lang):
     for r in good:
         w = strict.report(r["line"], code, r["heard"])["words"][r["word"]]
         first = strict.report(r["line"], code, r["heard"][:1])["words"][r["word"]]
-        r.update(verdict=w["verdict"], ear=w["heard"], plain=first["verdict"], wholeLine=r["heard"][0]["text"])
+        r.update(verdict=w["verdict"], ear=w["heard"], plain=stats.plain_verdict(r["heard"][0]["text"], r["meant"], r["said"], first["verdict"], code),
+                 check=splice.check_of(r["alone"], r["meant"], r["said"], code), oneWord=strict.compare(r["meant"], r["said"], code)["same"])
     used = [r for r in good if r["check"] != "broken"]
 
     def table(rs):
@@ -48,12 +49,13 @@ def splices(lang):
         ci = lambda hit: stats.by_group([(sum(map(hit, v)), len(v)) for v in by.values()])
         return dict(splices=n, speakers=len(by), caught=ear["slip"], unsure=ear["unsure"], missing=ear["missing"], passed=ear["ok"],
                     caughtRate=stats.rate(ear["slip"], n), caught95=ci(lambda r: r["verdict"] == "slip"),
-                    passedRate=stats.rate(ear["ok"], n), plainForgave=plain["ok"], plainForgaveRate=stats.rate(plain["ok"], n),
-                    plainForgave95=ci(lambda r: r["plain"] == "ok"))
+                    passedRate=stats.rate(ear["ok"], n), plainFixed=plain["fixed"], plainFixedRate=stats.rate(plain["fixed"], n), plainShown=plain["shown"],
+                    plainFixed95=ci(lambda r: r["plain"] == "fixed"))
     kinds = {k: table([r for r in used if r["kind"] == k]) for k in sorted({r["kind"] for r in used})}
     out = dict(made=len(rows), droppedBeforeListening=len(rows) - len(good), check=dict(collections.Counter(r["check"] for r in good)),
                all=table(used), heardAlone=table([r for r in used if r["check"] == "said"]),
-               byKind={k: dict(splices=v["splices"], caught=v["caught"], plainForgave=v["plainForgave"]) for k, v in kinds.items()})
+               told=table([r for r in used if not r["oneWord"]]), oneWord=table([r for r in used if r["oneWord"]]),
+               byKind={k: dict(splices=v["splices"], caught=v["caught"], plainFixed=v["plainFixed"]) for k, v in kinds.items()})
     return out, good
 
 
@@ -109,18 +111,18 @@ def chart_slips(rows, ear):
     y0, h = 96, 46
     grid, at = scale(120, 560, 100, 25)
     body = grid(y0, y0 + h * len(rows))
-    for i, (x, color, name) in enumerate(((120, BLUE, "Caught by the ear"), (270, ORANGE, "Forgiven by the plain transcript"))):
+    for i, (x, color, name) in enumerate(((120, BLUE, "Caught by the ear"), (270, ORANGE, "Repaired by the plain transcript"))):
         body += f'<rect x="{x}" y="66" width="12" height="12" rx="3" fill="{color}"/><text class="s" x="{x + 18}" y="76">{name}</text>'
     for i, (l, s) in enumerate(rows):
         y, t = y0 + h * i, s["all"]
         body += f'<text x="108" y="{y + h / 2 + 4.5}" text-anchor="end">{corpora.NAMES[l]}</text>'
-        for k, (v, color) in enumerate(((t["caughtRate"], BLUE), (t["plainForgaveRate"], ORANGE))):
+        for k, (v, color) in enumerate(((t["caughtRate"], BLUE), (t["plainFixedRate"], ORANGE))):
             x1, y1, b = at(v), y + 8 + 16 * k, 14
             r = min(4, (x1 - 120) / 2)
             if v:
                 body += f'<path d="M120 {y1}H{x1 - r:.1f}Q{x1:.1f} {y1} {x1:.1f} {y1 + r}V{y1 + b - r}Q{x1:.1f} {y1 + b} {x1 - r:.1f} {y1 + b}H120Z" fill="{color}"/>'
             body += f'<text class="s" x="{x1 + 6:.1f}" y="{y1 + 11.5}">{pc(v, 0)}</text>'
-    svg("planted-slips.svg", "Planted slips: caught by the ear, forgiven by the plain transcript",
+    svg("planted-slips.svg", "Planted slips: caught by the ear, repaired by the plain transcript",
         f"{SPLICED} Share of splices. Ear {ear}.", 660, y0 + h * len(rows) + 36, body)
 
 
@@ -165,7 +167,7 @@ def report(right, planted, money, ear):
     tuned = [(l, r) for l, r in right.items() if r["tunedOn"]]
     done = clean + tuned
     p = [(l, s) for l, s in planted.items() if s]
-    sp, ca, fo = (sum(s["all"][k] for _, s in p) for k in ("splices", "caught", "plainForgave")) if p else (0, 0, 0)
+    sp, ca, fo = (sum(s["all"][k] for _, s in p) for k in ("splices", "caught", "plainFixed")) if p else (0, 0, 0)
     kids = kids_numbers()
     lines = [f"""# The strict ear on real human voices
 
@@ -188,7 +190,9 @@ The recordings are of real people. No native speaker has checked a recording, a 
     if kids:
         lines.append(kids)
     if sp:
-        lines.append(f"- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it forgave **{pc(fo / sp, 0)}**. {SPLICED}")
+        tn, tc = (sum(s["told"][k] for _, s in p) for k in ("splices", "caught"))
+        lines.append(f"""- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it hid **{pc(fo / sp, 0)}** of the slips. {SPLICED}
+  {sp - tn} of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other {tn} it caught {tc}: **{pc(tc / tn, 0)}**.""")
     lines += ["""
 ## Clean sets are kept apart
 
@@ -218,26 +222,33 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 **{SPLICED}** One person reads two lines. Word B is cut out of one line and put in the place of word A in the other line.
 
-![Caught and forgiven for each language](charts/planted-slips.svg)
+![Caught and repaired for each language](charts/planted-slips.svg)
 """,
-                  table(["Language (spliced clips, not learners)", "Splices", "Speakers", "Caught", "95% interval", "Not sure", "Passed as right", "Forgiven by the plain transcript", "95% interval"],
-                        [[corpora.NAMES[l], s["all"]["splices"], s["all"]["speakers"], f"**{pc(s['all']['caughtRate'], 0)}** ({s['all']['caught']})", span(s["all"]["caught95"], 0), s["all"]["unsure"],
-                          s["all"]["passed"], f"{pc(s['all']['plainForgaveRate'], 0)} ({s['all']['plainForgave']})", span(s["all"]["plainForgave95"], 0)] for l, s in p]),
+                  table(["Language (spliced clips, not learners)", "Splices", "Speakers", "Caught", "95% interval", "Not sure", "Called right", "The plain transcript wrote the right word", "95% interval", "It wrote the planted or a third word"],
+                        [[corpora.NAMES[l] + (" (voices the ear was tuned on)" if stats.all_tuned(l) else ""), s["all"]["splices"], s["all"]["speakers"], f"**{pc(s['all']['caughtRate'], 0)}** ({s['all']['caught']})", span(s["all"]["caught95"], 0), s["all"]["unsure"] + s["all"]["missing"],
+                          s["all"]["passed"], f"{pc(s['all']['plainFixedRate'], 0)} ({s['all']['plainFixed']})", span(s["all"]["plainFixed95"], 0), s["all"]["plainShown"]] for l, s in p]),
+                  """
+**Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
+short vowel for both, so blame there would be unfair. These slips stay in the table above and count as misses. Here are the two kinds apart:
+""",
+                  table(["Language (spliced clips, not learners)", "Pairs that the ear can tell apart", "Caught", "95% interval", "The plain transcript wrote the right word", "Pairs that the ear treats as one word", "Caught", "The plain transcript wrote the right word"],
+                        [[corpora.NAMES[l], s["told"]["splices"], f"**{pc(s['told']['caughtRate'], 0)}** ({s['told']['caught']})", span(s["told"]["caught95"], 0), f"{pc(s['told']['plainFixedRate'], 0)} ({s['told']['plainFixed']})",
+                          s["oneWord"]["splices"], s["oneWord"]["caught"], s["oneWord"]["plainFixed"]] for l, s in p]),
                   """
 **Listen check.** After the cut, speech-to-text wrote down the joined word alone. A splice is dropped when that text is empty or far from both words
-("broken"). The last two columns use only the splices where it wrote the planted word. That part is easier for the ear, because the ear uses the same
+("broken"). The last column uses only the splices where it wrote the planted word, letter for letter. That part is easier for the ear, because the ear uses the same
 speech-to-text. Read it as an upper limit.
 """,
-                  table(["Language (spliced clips, not learners)", "Made", "Dropped, word not found", "Dropped, broken", "Wrote the planted word", "Wrote the replaced word", "Wrote another word", "Caught, planted word heard alone", "Forgiven, the same part"],
+                  table(["Language (spliced clips, not learners)", "Made", "Dropped, word not found", "Dropped, broken", "Wrote the planted word", "Wrote the replaced word", "Wrote another word", "Caught, planted word heard alone"],
                         [[corpora.NAMES[l], s["made"], s["droppedBeforeListening"], s["check"].get("broken", 0), s["check"].get("said", 0), s["check"].get("meant", 0), s["check"].get("other", 0),
-                          f"{pc(s['heardAlone']['caughtRate'], 0)} ({s['heardAlone']['caught']} of {s['heardAlone']['splices']})", f"{pc(s['heardAlone']['plainForgaveRate'], 0)}"] for l, s in p])]
+                          f"{pc(s['heardAlone']['caughtRate'], 0)} ({s['heardAlone']['caught']} of {s['heardAlone']['splices']})"] for l, s in p])]
         kk = collections.defaultdict(lambda: [0, 0, 0])
         for _, s in p:
             for k, v in s["byKind"].items():
-                for i, f in enumerate(("splices", "caught", "plainForgave")):
+                for i, f in enumerate(("splices", "caught", "plainFixed")):
                     kk[k][i] += v[f]
         lines += ["\nBy kind of slip, all languages together (spliced clips, not learners):\n",
-                  table(["Kind", "Splices", "Caught", "Forgiven by the plain transcript"], [[k, n, pc(c / n, 0), pc(f / n, 0)] for k, (n, c, f) in sorted(kk.items(), key=lambda x: -x[1][0])])]
+                  table(["Kind", "Splices", "Caught", "The plain transcript wrote the right word"], [[k, n, pc(c / n, 0), pc(f / n, 0)] for k, (n, c, f) in sorted(kk.items(), key=lambda x: -x[1][0])])]
     lines += readnet_text()
     with open(os.path.join(HERE, "method.md")) as f:
         lines.append("\n" + f.read().strip())
@@ -364,7 +375,7 @@ def main():
     for l, r in right.items():
         s = planted.get(l)
         print(l, r["clips"], "clips", r["words"], "words", pc(r["falseAlarm"]), span(r["falseAlarm95"]), "lines", pc(r["clipsWithFalseAlarmRate"]), "not sure", pc(r["unsureRate"]),
-              f"| caught {pc(s['all']['caughtRate'])} forgiven {pc(s['all']['plainForgaveRate'])} of {s['all']['splices']}" if s else "")
+              f"| caught {pc(s['all']['caughtRate'])} repaired {pc(s['all']['plainFixedRate'])} of {s['all']['splices']}" if s else "")
 
 
 if __name__ == "__main__":

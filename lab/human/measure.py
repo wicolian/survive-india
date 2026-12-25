@@ -12,7 +12,7 @@ import client, corpora, sample, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SILENCE = 0.25  # seconds at both ends of a cut, as in crates/ear/examples/ear.rs
-CALLS = cf.ThreadPoolExecutor(36)
+CALLS = cf.ThreadPoolExecutor(48)
 
 
 def cut(x, start, end, silence=SILENCE):
@@ -67,7 +67,7 @@ def main():
             heard = the_ear(x, c["text"], code, 0.0 if o.bare else SILENCE, "bare" if o.bare else "clean" if lang in corpora.SETS else "right")
             return dict(id=c["id"], seconds=round(len(x) / client.RATE, 2), heard=heard)
         rows, lost = [], []
-        with cf.ThreadPoolExecutor(12) as ex:
+        with cf.ThreadPoolExecutor(int(os.environ.get("HUMAN_CLIPS", "12"))) as ex:
             for c, job in [(c, ex.submit(run, c)) for c in clips]:
                 try:
                     rows.append(job.result())

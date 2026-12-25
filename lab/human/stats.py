@@ -53,6 +53,26 @@ def answers(lang, folder="answers"):
         return [json.loads(x) for x in f]
 
 
+def wrote(text, meant, said, code):
+    """Which of two near words does a text hold: "meant", "said" or "other"? The letters decide first. The sound rules of the ear come in only
+    when they can tell the two words apart, because the ear treats some pairs as one word."""
+    if not text.strip():
+        return "other"
+    words = strict.words(text, code)
+    a, b = meant in words, said in words
+    if a == b:
+        if strict.compare(meant, said, code)["same"]:
+            return "other"
+        a, b = (bool(v and v["same"]) for v in (strict.hear(meant, text, code), strict.hear(said, text, code)))
+    return "other" if a == b else "meant" if a else "said"
+
+
+def plain_verdict(text, meant, said, verdict, code):
+    """What a plain transcript tells about a planted slip: "fixed" (it wrote the word that should be there), "shown", or "neither"."""
+    w = wrote(text, meant, said, code)
+    return "fixed" if w == "meant" else "shown" if w == "said" or verdict == "slip" else "neither"
+
+
 def tuned_on(lang, source):
     """Did somebody choose rules of the ear with this set? See tuned.json."""
     with open(os.path.join(HERE, "tuned.json")) as f:

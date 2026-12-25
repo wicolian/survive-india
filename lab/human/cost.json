@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 2286,
-  "seconds": 4742.4,
-  "rupees": 48.32
+  "calls": 2800,
+  "seconds": 5867.5,
+  "rupees": 59.62
  },
  "hi-IN": {
   "calls": 261,
@@ -15,24 +15,24 @@
   "rupees": 5.48
  },
  "kn-IN": {
-  "calls": 1589,
-  "seconds": 3379.2,
-  "rupees": 34.0
+  "calls": 2103,
+  "seconds": 4504.3,
+  "rupees": 45.29
  },
  "kn-IN check": {
-  "calls": 20,
-  "seconds": 19.4,
-  "rupees": 0.2
+  "calls": 32,
+  "seconds": 30.3,
+  "rupees": 0.3
  },
  "kn-IN clean": {
-  "calls": 327,
-  "seconds": 690.9,
-  "rupees": 6.95
+  "calls": 701,
+  "seconds": 1528.2,
+  "rupees": 15.34
  },
  "kn-IN compare": {
-  "calls": 59,
-  "seconds": 89.1,
-  "rupees": 0.96
+  "calls": 149,
+  "seconds": 222.1,
+  "rupees": 2.42
  },
  "kn-IN own voice": {
   "calls": 26,
@@ -45,9 +45,9 @@
   "rupees": 22.37
  },
  "kn-IN splice": {
-  "calls": 114,
-  "seconds": 328.5,
-  "rupees": 3.11
+  "calls": 152,
+  "seconds": 472.5,
+  "rupees": 4.45
  },
  "ta-IN": {
   "calls": 436,

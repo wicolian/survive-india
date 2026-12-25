@@ -1,5 +1,5 @@
 {
- "ear": "b6e6950",
+ "ear": "34b6deb",
  "model": "saaras:v4",
  "date": "2026-12-25",
  "falseAlarms": {
@@ -72,7 +72,7 @@
    "seconds": 237.5,
    "words": 265,
    "slip": 3,
-   "unsure": 21,
+   "unsure": 15,
    "missing": 0,
    "falseAlarm": 0.01132,
    "falseAlarm95": [
@@ -84,10 +84,10 @@
     0.03275
    ],
    "tunedOn": true,
-   "unsureRate": 0.07925,
+   "unsureRate": 0.0566,
    "unsure95": [
-    0.05018,
-    0.11111
+    0.03175,
+    0.08364
    ],
    "clipsWithFalseAlarm95": [
     0.0,
@@ -117,13 +117,122 @@
   }
  },
  "plantedSlips": {
-  "note": "These are spliced clips, not learners."
+  "note": "These are spliced clips, not learners.",
+  "kn": {
+   "made": 30,
+   "droppedBeforeListening": 2,
+   "check": {
+    "said": 21,
+    "meant": 7
+   },
+   "all": {
+    "splices": 28,
+    "speakers": 11,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 16,
+    "caughtRate": 0.39286,
+    "caught95": [
+     0.19231,
+     0.57143
+    ],
+    "passedRate": 0.57143,
+    "plainFixed": 12,
+    "plainFixedRate": 0.42857,
+    "plainShown": 15,
+    "plainFixed95": [
+     0.23333,
+     0.625
+    ]
+   },
+   "heardAlone": {
+    "splices": 21,
+    "speakers": 11,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 9,
+    "caughtRate": 0.52381,
+    "caught95": [
+     0.27778,
+     0.7
+    ],
+    "passedRate": 0.42857,
+    "plainFixed": 5,
+    "plainFixedRate": 0.2381,
+    "plainShown": 15,
+    "plainFixed95": [
+     0.04762,
+     0.47059
+    ]
+   },
+   "told": {
+    "splices": 12,
+    "speakers": 6,
+    "caught": 11,
+    "unsure": 1,
+    "missing": 0,
+    "passed": 0,
+    "caughtRate": 0.91667,
+    "caught95": [
+     0.75,
+     1.0
+    ],
+    "passedRate": 0.0,
+    "plainFixed": 1,
+    "plainFixedRate": 0.08333,
+    "plainShown": 10,
+    "plainFixed95": [
+     0.0,
+     0.25
+    ]
+   },
+   "oneWord": {
+    "splices": 16,
+    "speakers": 8,
+    "caught": 0,
+    "unsure": 0,
+    "missing": 0,
+    "passed": 16,
+    "caughtRate": 0.0,
+    "caught95": [
+     0.0,
+     0.19361
+    ],
+    "passedRate": 1.0,
+    "plainFixed": 11,
+    "plainFixedRate": 0.6875,
+    "plainShown": 5,
+    "plainFixed95": [
+     0.5625,
+     0.875
+    ]
+   },
+   "byKind": {
+    "length": {
+     "splices": 18,
+     "caught": 2,
+     "plainFixed": 12
+    },
+    "nasal": {
+     "splices": 6,
+     "caught": 5,
+     "plainFixed": 0
+    },
+    "voicing": {
+     "splices": 4,
+     "caught": 4,
+     "plainFixed": 0
+    }
+   }
+  }
  },
  "cost": {
   "all": {
-   "calls": 2286,
-   "seconds": 4742.4,
-   "rupees": 48.32
+   "calls": 2800,
+   "seconds": 5867.5,
+   "rupees": 59.62
   },
   "hi-IN": {
    "calls": 261,
@@ -136,24 +245,24 @@
    "rupees": 5.48
   },
   "kn-IN": {
-   "calls": 1589,
-   "seconds": 3379.2,
-   "rupees": 34.0
+   "calls": 2103,
+   "seconds": 4504.3,
+   "rupees": 45.29
   },
   "kn-IN check": {
-   "calls": 20,
-   "seconds": 19.4,
-   "rupees": 0.2
+   "calls": 32,
+   "seconds": 30.3,
+   "rupees": 0.3
   },
   "kn-IN clean": {
-   "calls": 327,
-   "seconds": 690.9,
-   "rupees": 6.95
+   "calls": 701,
+   "seconds": 1528.2,
+   "rupees": 15.34
   },
   "kn-IN compare": {
-   "calls": 59,
-   "seconds": 89.1,
-   "rupees": 0.96
+   "calls": 149,
+   "seconds": 222.1,
+   "rupees": 2.42
   },
   "kn-IN own voice": {
    "calls": 26,
@@ -166,9 +275,9 @@
    "rupees": 22.37
   },
   "kn-IN splice": {
-   "calls": 114,
-   "seconds": 328.5,
-   "rupees": 3.11
+   "calls": 152,
+   "seconds": 472.5,
+   "rupees": 4.45
   },
   "ta-IN": {
    "calls": 436,
