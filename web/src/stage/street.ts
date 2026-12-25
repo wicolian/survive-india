@@ -9,7 +9,7 @@ let broken = false;
 let unguard = () => {};
 /** The cities that the 3D street has. A city that is not here keeps its still picture. */
 const cities: readonly string[] = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
-const now = { scene: "", npc: "idle" as NpcState, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
+const now = { scene: "", npc: "idle" as NpcState, out: false, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
 /** Remembers what the app asked for, so a street that loads late starts in the right state. */
 export const street = {
@@ -21,8 +21,9 @@ export const street = {
     const stage = document.querySelector<HTMLElement>(".stage");
     // The still picture moves by these two: see styles/stage.css. It has the same rule as the 3D street: an angry driver stays
     // out while he talks and listens.
-    if (feel === "angry") stage?.setAttribute("data-out", "");
-    else if (feel === "idle" || feel === "happy" || feel === "calmed" || feel === "leaving") stage?.removeAttribute("data-out");
+    if (feel === "angry") now.out = true;
+    else if (feel === "idle" || feel === "happy" || feel === "calmed" || feel === "leaving") now.out = false;
+    stage?.toggleAttribute("data-out", now.out);
     stage?.setAttribute("data-npc", feel === "calmed" || feel === "warm" ? "happy" : feel);
     if (feel === "calmed" || feel === "warm") {
       handle?.[feel]();
@@ -103,6 +104,7 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     }
     document.documentElement.dataset.street = made.quality;
     if (now.scene) made.setScene(now.scene);
+    if (now.out) made.npc("angry");
     made.npc(now.npc);
     made.prop(now.prop);
     made.fare(now.fare);
