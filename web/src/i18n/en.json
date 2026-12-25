@@ -139,6 +139,8 @@
   "sign.wait": "A sign takes about 8 seconds, a full menu up to 30.",
   "sign.still": "Still reading. The meanings come next.",
   "sign.line": "Still reading. A line for you to say comes next.",
+  "sign.again": "One more photo, please",
+  "sign.retake": "Take it again",
   "sign.sent": "The photo goes to Sarvam to be read. We do not store it.",
   "sign.says": "It says",
   "sign.guess": "A guess",

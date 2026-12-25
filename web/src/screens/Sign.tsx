@@ -74,7 +74,7 @@ export function Sign() {
   const picker = (camera: boolean) => (
     <label className={camera ? "btn main wide" : "link"}>
       {camera && <Icon name="camera" />}
-      {t(camera ? (shot ? "sign.other" : "sign.take") : "sign.choose")}
+      {t(camera ? (shot && !wrong ? "sign.other" : shot ? "sign.retake" : "sign.take") : "sign.choose")}
       <input
         className="sr"
         type="file"
@@ -117,7 +117,7 @@ export function Sign() {
 
       {wrong && (
         <div className="sign-wait" role="alert">
-          <h1>{wrong.seen ? t("sign.wrongScript", { language: languageName(wrong.seen, state.ui) }) : t(`trouble.${wrong.code}.title`)}</h1>
+          <h1>{wrong.seen ? t("sign.wrongScript", { language: languageName(wrong.seen, state.ui) }) : t(wrong.advice && (wrong.code === "words" || wrong.code === "unclear") ? "sign.again" : `trouble.${wrong.code}.title`)}</h1>
           {wrong.seen && shot ? (
             <button type="button" className="btn main wide" onClick={() => void read(shot, wrong.seen!)}>
               {t("sign.readIn", { language: languageName(wrong.seen, state.ui) })}
