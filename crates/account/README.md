@@ -21,7 +21,7 @@ own page: the `Origin` header is checked. There is no CORS on these routes, on p
 | `PATCH /v1/account` | `{ name }` | `Me`. `name` is 1 to 40 characters, or `null` to remove it. |
 | `POST /v1/account/passkeys/begin` | | `{ publicKey }`: creation options in the JSON form of the WebAuthn standard |
 | `POST /v1/account/passkeys/finish` | `RegistrationResponseJSON` | `Me`. A guest is an account from here on. |
-| `DELETE /v1/account/passkeys/:id` | | `Me`. The last passkey stays. Needs a fresh sign-in. |
+| `DELETE /v1/account/passkeys/:id` | | `Me`. The last passkey stays. All other devices are signed out. Needs a fresh sign-in. |
 | `POST /v1/account/signin/begin` | `{ again?: boolean }` | `{ publicKey }`: request options. `again` asks the person who is signed in to prove it once more. |
 | `POST /v1/account/signin/finish` | `AuthenticationResponseJSON` | `Me`. A guest's plays and slip words move into the account (`merged: true`). |
 | `POST /v1/account/signout` | `{ everywhere?: boolean }` | `Me` with `who: "nobody"`. A guest who signs out is deleted: ask first. |
@@ -163,7 +163,12 @@ is in the table, so a copy of the table opens nobody's session.
 | 11 | Spend our Sarvam money with keys: many calls at once, new keys, new accounts | Money is taken before the call in one SQL step against three limits. A delete keeps the day's total. |
 | 12 | Read a stolen copy of the database | Cookies, keys and challenges are hashes of long random values. Addresses are keyed hashes. |
 
-Not covered: a player can send made-up plays. Progress is for the player alone, so never give a prize or a ranking for it.
+Not covered:
+
+- A player can send made-up plays. Progress is for the player alone, so never give a prize or a ranking for it.
+- Somebody with very many addresses can use up the hourly count of the whole site. Then nobody can sign in until the next
+  hour, but everybody can still play. A rate rule of Cloudflare in front of the Worker is the tool against that.
+- When the Worker stops in the middle of a call with a key, the money of that call stays taken until midnight in India.
 
 ## Set up
 

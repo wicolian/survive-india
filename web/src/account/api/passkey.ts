@@ -45,7 +45,7 @@ export function passkeysWork(): boolean {
   return typeof window !== "undefined" && window.isSecureContext && typeof PublicKeyCredential === "function";
 }
 
-export async function create(o: CreateOptions): Promise<unknown> {
+export async function create(o: CreateOptions): Promise<{ id: string }> {
   const made = await ask(() =>
     navigator.credentials.create({
       publicKey: {
@@ -64,7 +64,7 @@ export async function create(o: CreateOptions): Promise<unknown> {
       attestationObject: toText(r.attestationObject),
       transports: r.getTransports?.() ?? [],
     },
-  };
+  } as { id: string };
 }
 
 export async function get(o: GetOptions, signal?: AbortSignal): Promise<{ id: string }> {

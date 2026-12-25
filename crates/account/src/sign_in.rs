@@ -65,7 +65,7 @@ impl<D: Db> Desk<D> {
         if let Some(here) = self.who(ask).await? {
             return Ok(Answer::json(self.about(&here, ask.now).await?));
         }
-        self.limit("guest", &ask.address, 60, HOUR, ask.now).await?;
+        self.limit("guest", &ask.address, (60, 10_000), HOUR, ask.now).await?;
         let (player, token) = (b64(&random::<16>()?), token()?);
         let mut batch = self.sweep(ask.now);
         batch.push(sql!("INSERT INTO players (id, made_at, seen_at) VALUES (?1, ?2, ?2)", &player, ask.now));
@@ -88,7 +88,7 @@ impl<D: Db> Desk<D> {
 
     /// Makes a challenge and stores its hash with the browser that asked.
     async fn challenge(&self, ask: &Ask, kind: &str, player: Option<&str>) -> Outcome<(String, String)> {
-        self.limit("ceremony", &ask.address, 60, HOUR, ask.now).await?;
+        self.limit("ceremony", &ask.address, (60, 10_000), HOUR, ask.now).await?;
         let (challenge, asker) = (random::<32>()?, token()?);
         let mut batch = self.sweep(ask.now);
         batch.push(sql!(
@@ -161,7 +161,7 @@ impl<D: Db> Desk<D> {
         }
         let made = passkey::register(&self.site, &challenge, &answer)?;
         if here.guest {
-            self.limit("account", &ask.address, 30, DAY, ask.now).await?;
+            self.limit("account", &ask.address, (100, 5_000), DAY, ask.now).await?;
         }
         let ways = ["usb", "nfc", "ble", "smart-card", "hybrid", "internal"];
         let transports: Vec<&String> = answer.response.transports.iter().filter(|t| ways.contains(&t.as_str())).take(ways.len()).collect();
@@ -204,6 +204,11 @@ impl<D: Db> Desk<D> {
             .run(vec![
                 sql!("SELECT id FROM passkeys WHERE player = ?1", &here.player),
                 sql!("DELETE FROM passkeys WHERE id = ?1 AND player = ?2 AND (SELECT COUNT(*) FROM passkeys WHERE player = ?2) > 1", id, &here.player),
+                // A lost phone is the usual reason, so whoever is signed in elsewhere is out too.
+                sql!(
+                    "DELETE FROM sessions WHERE player = ?1 AND hash <> ?2 AND NOT EXISTS (SELECT 1 FROM passkeys WHERE id = ?3 AND player = ?1)",
+                    &here.player, &here.session, id
+                ),
             ])
             .await?;
         if !rows[0].iter().any(|r| r.str("id") == id) {
@@ -238,7 +243,7 @@ impl<D: Db> Desk<D> {
     }
 
     pub(crate) async fn sign_in_finish(&self, ask: &Ask) -> Outcome {
-        self.limit("signin", &ask.address, 60, HOUR, ask.now).await?;
+        self.limit("signin", &ask.address, (60, 10_000), HOUR, ask.now).await?;
         let answer: SignIn = read(ask)?;
         let (challenge, only) = self.spend(ask, "get", &answer.response.client_data).await?;
         let rows = self

@@ -282,8 +282,8 @@ impl<D: Db> Desk<D> {
         self.who(ask).await?.ok_or_else(|| Reason::Session.into())
     }
 
-    /// Counts a try. `most` is for one address in the window, and 200 times that for the whole site.
-    pub(crate) async fn limit(&self, what: &str, whose: &str, most: i64, window: i64, now: i64) -> Outcome<()> {
+    /// Counts a try. `most` is for one address and `all` for the whole site, in one window.
+    pub(crate) async fn limit(&self, what: &str, whose: &str, (most, all): (i64, i64), window: i64, now: i64) -> Outcome<()> {
         let turn = now / window;
         let ends = (turn + 1) * window;
         let count = |whose: &str| {
@@ -295,7 +295,7 @@ impl<D: Db> Desk<D> {
         };
         let rows = self.db.run(vec![count(whose), count("all")]).await?;
         let hits = |i: usize| rows[i].first().map_or(i64::MAX, |r: &Row| r.num("hits"));
-        if hits(0) > most || hits(1) > most * 200 {
+        if hits(0) > most || hits(1) > all {
             return Err(Refusal { reason: Reason::Limit, detail: None, retry_after: Some((ends - now) / 1000 + 1) });
         }
         Ok(())

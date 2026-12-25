@@ -1,0 +1,30 @@
+Chrome/156.0.8078.4
+ok   nobody at first 
+ok   a play makes a guest 
+ok   who 
+ok   register: the guest is an account 
+ok   the progress is the same 
+ok   page scripts see no cookie 
+ok   the same device once more 
+ok   sign out 
+ok   progress is closed 
+ok   sign in without a name 
+ok   the progress is back 
+ok   a second device, played as a guest first 
+ok   both devices see both plays 
+ok   slip words on the second device 
+ok   a counter that is behind 
+ok   after the two are in step 
+ok   no finger, face or PIN 
+ok   four calls to the ear with a key 
+ok   usage 
+ok   a revoked key 
+ok   a new key needs a fresh sign-in 
+ok   the prompt comes, and it works 
+ok   delete needs it too 
+ok   delete 
+ok   the other device is out 
+ok   the passkey opens nothing 
+ok   rows left in the database 
+ok   another origin 
+all passed

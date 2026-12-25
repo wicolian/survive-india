@@ -259,7 +259,10 @@ fn a_second_passkey_opens_the_same_account_and_the_last_one_stays() {
     stranger.save(&mut Device::es256(3));
     assert_eq!(stranger.no("DELETE", &link(&first), NONE), "not_found");
 
+    let mut lost = Browser::new(&desk);
+    lost.sign_in(&first);
     phone.ok("DELETE", &link(&first), NONE);
+    assert_eq!(lost.get("/v1/account")["who"], "nobody", "whoever holds the lost device is out");
     assert_eq!(phone.no("DELETE", &link(&second), NONE), "input");
     let mut laptop = Browser::new(&desk);
     let options = laptop.begin("signin", NONE);

@@ -86,7 +86,7 @@ fn maybe(field: &str, text: &Option<String>, most: usize) -> Outcome<Val> {
 impl<D: Db> Desk<D> {
     /// Each write has a limit for its address, so nobody can fill the tables.
     async fn write_limit(&self, ask: &Ask) -> Outcome<()> {
-        self.limit("write", &ask.address, 1200, HOUR, ask.now).await
+        self.limit("write", &ask.address, (1200, 100_000), HOUR, ask.now).await
     }
 
     pub(crate) async fn progress(&self, ask: &Ask) -> Outcome {

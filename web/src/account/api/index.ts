@@ -59,7 +59,15 @@ export const account = {
   /** Makes a passkey on this device. A guest becomes an account with everything they did. An account gets one more passkey. */
   async save(): Promise<Account> {
     const { publicKey } = await asPlayer(() => call<{ publicKey: CreateOptions }>("POST", "account/passkeys/begin"));
-    return call<Account>("POST", "account/passkeys/finish", await create(publicKey));
+    const answer = await create(publicKey);
+    try {
+      return await call<Account>("POST", "account/passkeys/finish", answer);
+    } catch (e) {
+      // The device keeps a passkey that the server refused. When the refusal is certain, the device can drop it.
+      const open = e instanceof AccountError && (e.reason === "offline" || e.reason === "server");
+      if (!open) await forgetPasskey(publicKey.rp.id, answer.id);
+      throw e;
+    }
   },
 
   /** `again`: the person who is signed in proves it once more. No other account can answer. */

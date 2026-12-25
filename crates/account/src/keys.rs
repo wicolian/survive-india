@@ -69,7 +69,7 @@ impl<D: Db> Desk<D> {
                 (r * RUPEE).round() as i64
             }
         };
-        self.limit("key", &here.player, 20, DAY, ask.now).await?;
+        self.limit("key", &here.player, (20, 2_000), DAY, ask.now).await?;
         let random = hex(&random::<24>()?);
         let secret = format!("{PREFIX}{random}{}", check_of(&random));
         let id = hex(&crate::desk::random::<8>()?);
