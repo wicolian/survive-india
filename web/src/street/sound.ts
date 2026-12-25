@@ -22,6 +22,8 @@ export const PROP_SOUND: Record<PropKind, Shot> = {
 };
 
 export interface Sound {
+  /** The same sounds as a stream, for a recording on this device. Null before the first `on(true)`. */
+  stream(): MediaStream | null;
   on(v: boolean): void;
   play(name: Shot, delay?: number, pan?: number, rate?: number): void;
   look(l: StreetLook): void;
@@ -54,7 +56,7 @@ function ring(ctx: AudioContext, b: AudioBuffer): AudioBuffer {
 
 export function makeSound(): Sound {
   const base = `${import.meta.env.BASE_URL}street/sfx/`;
-  let ctx: AudioContext | null = null, master: GainNode, bed: GainNode;
+  let ctx: AudioContext | null = null, master: GainNode, bed: GainNode, last: AudioNode, tap: MediaStreamAudioDestinationNode | null = null;
   let wanted = false, held = false, rain = 0, ducked = false, tram = false;
   const buffers = new Map<string, Promise<AudioBuffer | null>>();
   const loops = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
@@ -94,6 +96,7 @@ export function makeSound(): Sound {
     limit.threshold.value = -14;
     bed.connect(master);
     master.connect(limit).connect(ctx.destination);
+    last = limit;
     for (const l of Object.keys(LOOPS) as Loop[]) if (l !== "rain") void startLoop(l);
     for (const s of ["pop", "tick", "away"]) void load(s);
   };
@@ -121,6 +124,7 @@ export function makeSound(): Sound {
 
   return {
     on(v) { wanted = v; if (v) open(); apply(); },
+    stream() { if (ctx && !tap) last.connect((tap = ctx.createMediaStreamDestination())); return tap?.stream ?? null; },
     play,
     look(l) { rain = l === "night" ? 0.3 : 0; const r = loops.get("rain"); if (r) glide(r.gain.gain, rain, 1.5); else if (rain && ctx) void startLoop("rain"); },
     city(id) { tram = id === "kolkata"; },
@@ -140,6 +144,6 @@ export function makeSound(): Sound {
       const pick = (["horn1", "horn2", "bell", "bus", tram ? "tram" : "horn2"] as const)[Math.floor(Math.random() * 5)]!;
       if (!ducked) play(pick, 0, Math.random() * 1.6 - 0.8, 0.94 + Math.random() * 0.12);
     },
-    dispose() { wanted = false; for (const l of loops.values()) l.src.stop(); void ctx?.close(); ctx = null; },
+    dispose() { wanted = false; for (const l of loops.values()) l.src.stop(); void ctx?.close(); ctx = tap = null; },
   };
 }

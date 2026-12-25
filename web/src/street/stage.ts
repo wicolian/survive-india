@@ -34,6 +34,7 @@ export interface Stage {
   after(f: (() => void) | null): void;
   fare(n: number | null): void;
   sound(on: boolean): void;
+  stream(): MediaStream | null;
   look(l: StreetLook): void;
   win(): Promise<void>;
   frame(c: { bottom?: number; right?: number; top?: number } | null): void;
@@ -628,6 +629,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     after(f) { afterPaint = f; },
     fare(n) { fareTo = n === null || !Number.isFinite(n) ? null : Math.max(0, Math.round(n)); fareWait = 0; },
     sound: sound.on,
+    stream: sound.stream,
     look: setLook,
     win,
     frame(c) { cover = c; },

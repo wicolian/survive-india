@@ -3,6 +3,7 @@ import type { EarReport } from "../../contract";
 import { ask, EarError } from "../ear";
 import all from "./lines.json";
 import { calm, makeScene, type Mood } from "./scene";
+import { ADDRESS, roll, spoken, type Reel } from "./clip";
 import { hush, openSound, play, warmUp } from "./voice";
 
 type Line = (typeof all)[number];
@@ -28,7 +29,7 @@ const el = (tag: string, text: string, lang?: string) => Object.assign(document.
 
 // ---- what the sheet shows
 
-function face(name: "say" | "out") {
+function face(name: "say" | "out" | "clip") {
   hero.dataset.face = name;
   for (const f of hero.querySelectorAll<HTMLElement>("[data-face-of]")) f.inert = f.dataset.faceOf !== name;
 }
@@ -100,6 +101,7 @@ function wordAt(mood: Mood, second: number): number {
 
 function choose(n: number) {
   turn++;
+  if (reel) { reel.drop(); reel = null; cover(); }
   hush();
   at = (n + lines.length) % lines.length;
   line = lines[at]!;
@@ -127,12 +129,12 @@ function speak(reply: { own: string; en: string } | null) {
 // ---- what happens on the street
 
 /** The word becomes a thing. `heard` is null when the line was right. */
-async function happen(mine: number, heard: Line["heard"] | null, thing: string | null, aloud: boolean, plain: Word, ready: Promise<unknown> = Promise.resolve()) {
+async function happen(mine: number, heard: Line["heard"] | null, thing: string | null, aloud: boolean, plain: Word, ready: Promise<unknown> = Promise.resolve(), beat = 800) {
   const mood: Mood = heard ? "slip" : "right";
   hero.dataset.state = mood;
   // First the good news of the transcript. It must have time to be believed.
   showWrote(plain);
-  await Promise.all([wait(calm ? 300 : 800), ready]);
+  await Promise.all([wait(calm ? 300 : beat), ready]);
   if (mine !== turn) return;
   showHeard(heard ?? line.meant, mood);
   write(heard);
@@ -143,7 +145,7 @@ async function happen(mine: number, heard: Line["heard"] | null, thing: string |
   if (mine !== turn) return;
   slim();
   if (!heard) scene.win();
-  await wait(calm ? 200 : 800);
+  await wait(calm ? 200 : beat);
   if (mine !== turn) return;
   // Right: he asks you in. A slip that he has no line for: he asks the word back.
   const known = !heard ? line.yes : heard === line.heard ? line.reply : null;
@@ -177,7 +179,11 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   if (mine !== turn) return;
   light(words, -1);
   const shown = happen(mine, mood === "slip" ? line.heard : null, mood === "slip" ? line.wrong : line.right, aloud, keptPlain(mood), ready);
-  if (touched) { await wait(calm ? 300 : 1900); if (mine === turn) result(mood === "slip" ? line.heard : null, "This was a recording in a computer voice, with the answer that the ear gave for it."); }
+  if (touched) {
+    shot = { mood, heard: mood === "slip" ? line.heard : null, thing: mood === "slip" ? line.wrong : line.right, plain: keptPlain(mood), own: null };
+    await wait(calm ? 300 : 1900);
+    if (mine === turn) result(shot.heard, "A computer voice, and the answer that the ear gave for it.");
+  }
   await shown;
   if (mine !== turn || touched) return;
   note.textContent = "That was a recording. Now you say it.";
@@ -255,13 +261,14 @@ async function listen(only: boolean) {
     hero.dataset.state = "checking";
     note.textContent = "The street listens to each word.";
     const report = await ask({ lang: line.lang, text: only ? line.meant.own : line.words.map((w) => w.own).join(" ") }, got.wav, AbortSignal.timeout(9000));
-    if (mine === turn) await answer(mine, report, only);
+    const own = only ? null : await openSound().decodeAudioData(await got.wav.arrayBuffer()).catch(() => null);
+    if (mine === turn) await answer(mine, report, only, own);
   } catch (e) {
     if (mine !== turn) return;
     if (e instanceof MicError) idle(TROUBLE[e.problem]);
     else if (e instanceof DOMException && e.name === "AbortError") idle(START_NOTE);
     // The voice money of today is used up, or the ear is away: the recording takes over by itself.
-    else { if (!muted) scene.sound(true); void recorded("slip", true, e instanceof EarError ? "Live voice is used up for now. This is a recording." : "The ear did not answer. This is a recording."); }
+    else { if (!muted) scene.sound(true); void recorded("slip", true, e instanceof EarError && ([402, 429].includes(e.status) || /budget|limit|used/.test(e.reason)) ? "Live voice is used up for now. This is a recording." : "The ear did not answer. This is a recording."); }
   } finally {
     stop = null;
     mic.style.removeProperty("--level");
@@ -273,12 +280,13 @@ function idle(text: string) {
   note.textContent = text;
 }
 
-async function answer(mine: number, report: EarReport, only: boolean) {
+async function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer | null) {
   const w = report.words[only ? 0 : line.at], other = report.words.find((x) => x.verdict === "slip");
   const text = w?.plain ?? "";
   const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w?.plainRoman ?? "", en: "" };
   if (!muted) scene.sound(true);
   if (w?.verdict === "ok" && !other) {
+    shot = { mood: "right", heard: null, thing: line.right, plain, own };
     const shown = happen(mine, null, line.right, true, plain);
     await wait(calm ? 300 : 1500);
     if (mine === turn) result(null, "Your own voice, checked just now.");
@@ -287,6 +295,7 @@ async function answer(mine: number, report: EarReport, only: boolean) {
   if (w?.verdict === "slip") {
     const known = w.heard === line.heard.own;
     const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? "something else" };
+    shot = { mood: "slip", heard, thing: known ? line.wrong : "?", plain, own };
     const shown = happen(mine, heard, known ? line.wrong : "?", true, plain);
     await wait(calm ? 300 : 1900);
     if (mine === turn) result(heard, "Your own voice, checked just now.");
@@ -295,6 +304,69 @@ async function answer(mine: number, report: EarReport, only: boolean) {
   scene.npc("confused");
   hero.dataset.state = "idle";
   note.textContent = other ? `"${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`;
+}
+
+// ---- the clip to take away
+
+interface Shot { mood: Mood; heard: Line["heard"] | null; thing: string | null; plain: Word; own: AudioBuffer | null }
+let shot: Shot | null = null, reel: Reel | null = null, film: File | null = null;
+const clipFace = $("[data-face-of=clip]"), shown = $("[data-film]");
+
+function clipStep(step: "ask" | "make" | "done") {
+  clipFace.dataset.step = step;
+  for (const f of clipFace.querySelectorAll<HTMLElement>("[data-step-of]")) f.hidden = f.dataset.stepOf !== step;
+  face("clip");
+}
+/** The same scene once more, and this time it is recorded. `own`: the visitor said yes to the own voice. */
+async function makeClip(own: boolean) {
+  const s = shot!, voice = own ? s.own : null;
+  const mine = ++turn;
+  hush();
+  clipStep("make");
+  split.hidden = true;
+  speak(null);
+  scene.drop(null);
+  write();
+  hero.dataset.state = "playing";
+  scene.npc("listening");
+  scene.cover({ top: 0.2, bottom: 0.3 });
+  await wait(calm ? 50 : 700);
+  if (mine !== turn) return;
+  // A word that only the visitor said has no recording. Then the line is shown without a voice.
+  const spare = !s.heard || s.heard === line.heard ? clip(line, s.mood) : null;
+  reel = roll(hero, scene, voice ? "My own voice" : spare ? "Computer voice" : "");
+  const n = line.words.length;
+  if (voice) { const part = spoken(voice); await play(voice, { ...part, each: (t) => light(words, t < 0 ? -1 : Math.min(n - 1, Math.floor(((t - part.from) / (part.to - part.from)) * n))) }).catch(() => false); }
+  else if (spare) await play(spare, { each: (t) => light(words, wordAt(s.mood, t)) }).catch(() => false);
+  else await wait(1800);
+  light(words, -1);
+  if (mine === turn) await happen(mine, s.heard, s.thing, true, s.plain, undefined, 500);
+  if (mine !== turn) return;
+  reel.close();
+  await wait(900);
+  if (mine !== turn) return;
+  film = await reel.stop();
+  reel = null;
+  cover();
+  if (mine !== turn) return;
+  const url = URL.createObjectURL(film), video = film.type.startsWith("video");
+  shown.replaceChildren(video ? moving(url) : Object.assign(new Image(), { src: url, alt: shareText() }));
+  $("[data-clip-title]").textContent = video ? "Your clip is ready" : "Your picture is ready";
+  const save = $<HTMLAnchorElement>("[data-save]");
+  save.href = url;
+  save.download = film.name;
+  $("[data-share]").hidden = !navigator.canShare?.({ files: [film] });
+  clipStep("done");
+}
+/** It runs without sound. A tap starts it again with sound. */
+function moving(src: string) {
+  const v = Object.assign(document.createElement("video"), { src, muted: true, autoplay: !calm, loop: true, playsInline: true });
+  v.onclick = () => { v.muted = !v.muted; v.currentTime = 0; void v.play(); };
+  return v;
+}
+function shareText() {
+  const s = shot!, wroteWord = s.plain.en || s.plain.own;
+  return `Speech to text: ${wroteWord}. ${s.heard && line.gentle ? "It sounded like" : "The street"}: ${(s.heard ?? line.meant).en}.`;
 }
 
 // ---- hands
@@ -307,6 +379,10 @@ $("[data-again]").onclick = () => { touch(); choose(at); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
 $("[data-back]").onclick = () => { touch(); choose(at - 1); };
 $("[data-next]").onclick = () => { touch(); choose(at + 1); };
+$("[data-clip]").onclick = () => { if (!shot) return; touch(); if (shot?.own) { turn++; clipStep("ask"); } else void makeClip(false); };
+for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.onclick = () => { touch(); void makeClip(b.dataset.voice === "own"); };
+$("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };
+$("[data-clip-back]").onclick = () => { touch(); choose(at); };
 quiet.onclick = () => { muted = !muted; quiet.setAttribute("aria-pressed", String(muted)); scene.sound(!muted); };
 for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); } catch { /* the game starts in Bengaluru */ } });
 
@@ -322,11 +398,11 @@ sheet.addEventListener("pointerup", (e) => {
 sheet.addEventListener("pointercancel", () => { from = null; });
 
 // ---- the start. First the page paints, then the street comes, and then the joke plays once by itself, without sound.
-const cover = () => {
+function cover() {
   const box = $(".hero-street").getBoundingClientRect(), card = sheet.getBoundingClientRect();
   if (!box.height) return;
   scene.cover(innerWidth < 1024 ? { bottom: Math.min(0.75, (box.bottom - card.top + 70) / box.height), top: 78 / box.height } : { bottom: 0.12, right: (box.right - card.left) / box.width });
-};
+}
 new ResizeObserver(cover).observe(sheet);
 choose(at);
 cover();

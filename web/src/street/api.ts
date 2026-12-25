@@ -57,6 +57,8 @@ export interface StreetHandle {
 
   /** Street sounds. Call `sound(true)` from a tap: browsers block sound before one. Starts silent. */
   sound(on: boolean): void;
+  /** The street sounds as a stream, for a clip that is recorded on this device. Null while there is no sound. */
+  stream(): MediaStream | null;
   /** Time of day. "night" also brings rain. Default "dusk". */
   look(name: StreetLook): void;
   /** The deal is done: a short camera move and marigold petals. Resolves when it ends (about 3 s). */

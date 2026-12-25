@@ -39,7 +39,7 @@
 @keyframes tile-slam { from { opacity: 0; transform: scale(1.5) rotate(-4deg); } }
 
 .quiet-button { grid-area: 1 / 1; place-self: end; margin: 0 0.75rem 0.75rem 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(21 16 26 / 0.6); color: var(--jasmine); }
-.quiet-button[hidden] { display: none; }
+.quiet-button[hidden], .hero:has(.bubble:not([hidden])) .quiet-button { display: none; }
 .quiet-button[aria-pressed="true"] { opacity: 0.55; }
 
 /* The sheet. Its two faces share one place, so the street above never moves. */
@@ -96,6 +96,17 @@
 .cue { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
 .out-go { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
 .out-go .btn { padding-inline: 0.5rem; white-space: nowrap; font-size: 1rem; }
+
+/* The clip to take away. */
+.out-go .main { grid-column: 1 / -1; }
+[data-step-of][hidden] { display: none; }
+.reel-bar { height: 0.5rem; margin-top: 1.25rem; border-radius: 0.25rem; background: var(--well); overflow: hidden; }
+.reel-bar i { display: block; height: 100%; background: var(--auto-yellow); transform-origin: 0 50%; animation: reel 8.6s linear both; }
+@keyframes reel { from { transform: scaleX(0); } }
+.film-done { display: grid; grid-template-columns: auto 1fr; gap: 1rem; }
+.film-done :is(video, img) { display: block; width: auto; height: 14rem; aspect-ratio: 9 / 16; border-radius: var(--r-tile); background: var(--night); }
+.film-side { display: grid; align-content: center; gap: 0.5rem; }
+.film-side [hidden] { display: none; }
 
 /* What the driver says. It stands on the sheet, and its tail points up to him. */
 .bubble { position: absolute; left: var(--gap); right: var(--gap); bottom: calc(100% + 0.75rem); width: fit-content; max-width: 22rem; margin-inline: auto; padding: 0.625rem 0.9375rem 0.6875rem; border-radius: var(--r-card); background: var(--jasmine); color: var(--meter-black); text-align: center; transform-origin: 50% 0; animation: speak 300ms var(--settle); }

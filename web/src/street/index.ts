@@ -50,6 +50,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     pause() { paused = true; stage?.pause(); },
     resume() { paused = false; stage?.resume(); },
     sound(on) { sound = on; stage?.sound(on); },
+    stream() { return stage?.stream() ?? null; },
     look(name) { look = name; stage?.look(name); },
     win() { return stage ? stage.win() : Promise.resolve(); },
     frame(c) { cover = c; stage?.frame(c); },

@@ -20,6 +20,8 @@ export interface Scene {
   mouth(level: number): void;
   drop(kind: string | null, mood?: Mood): void;
   sound(on: boolean): void;
+  /** The street sounds, for the clip. */
+  stream(): MediaStream | null;
   /** The part of the picture that the sheet covers. `top` is what the two tiles cover while a big thing is on the street. */
   cover(c: { bottom?: number; right?: number; top?: number }): void;
   canvas: HTMLCanvasElement;
@@ -94,6 +96,7 @@ export function makeScene(root: HTMLElement): Scene {
       drawn.style.animation = "";
     },
     sound(v) { sounds = v; street?.sound(v); },
+    stream: () => street?.stream() ?? null,
     cover(c) { frame = c; street?.frame(c); },
     after(f) { painted = f; if (on) street?.after(f); },
   };

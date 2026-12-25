@@ -56,9 +56,22 @@
             <p class="cue" data-cue></p>
             <div class="out-go">
               <button type="button" class="btn" data-one><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button>
-              <a class="btn main" data-ride href="/play/">Ride with <span data-ride-name>Manju</span></a>
+              <button type="button" class="btn" data-clip><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>Take a clip</button>
+              <a class="btn main" data-ride href="/play/"><span>Ride with <span data-ride-name>Manju</span></span></a>
             </div>
             <p class="small-print" data-from></p>
+          </div>
+          <div data-face-of="clip" inert>
+            <div data-step-of="ask" hidden>
+              <h2>Whose voice goes in the clip?</h2>
+              <div class="out-go"><button type="button" class="btn" data-voice="own">My own voice</button><button type="button" class="btn" data-voice="computer">The computer voice</button></div>
+            </div>
+            <div data-step-of="make" hidden><h2>Making your clip</h2><p class="cue">The street plays the scene once more. It takes 8 seconds.</p><div class="reel-bar"><i></i></div></div>
+            <div data-step-of="done" class="film-done" hidden>
+              <div data-film></div>
+              <div class="film-side"><h2 data-clip-title></h2><button type="button" class="btn main" data-share>Share</button><a class="btn" data-save>Save</a><button type="button" class="link" data-clip-back>Back to the line</button></div>
+            </div>
+            <p class="small-print">Made on this device. Nothing is uploaded.</p>
           </div>
         </div>
       </section>
