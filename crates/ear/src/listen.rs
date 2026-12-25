@@ -5,6 +5,7 @@ use crate::known::known;
 use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
+use crate::settings::settings;
 use crate::sound::shares;
 use crate::*;
 
@@ -82,7 +83,7 @@ fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
         let two = windows(plan, &found);
         let alone = (0..).zip(plan.words.iter().zip(&found)).filter_map(|(i, (word, f))| {
             let already = two[i as usize] == f.span;
-            (careful && !already && !known(&word.meant, plan.lang).is_empty()).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
+            (careful && !already && known(&word.meant, plan.lang).into_iter().any(|near| hides(&word.meant, near, plan.lang))).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
         });
         let alone: Vec<Probe> = alone.collect();
         return (TWO_WORDS..).zip(two).filter_map(|(id, span)| Some(probe(id, span?, Mode::Verbatim))).chain(alone).collect();
@@ -136,23 +137,34 @@ fn about(i: u32, id: u32) -> bool {
 
 /// What all listens but the first gave for word `i`, with their ids.
 fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(u32, WordHeard)> {
-    heard.iter().filter(|r| about(i, r.id)).filter_map(|r| Some((r.id, hear_word(&word.meant, &r.text, plan.lang)?))).collect()
+    let listens: Vec<_> = heard.iter().filter(|r| about(i, r.id)).map(|r| (r, hear_word(&word.meant, &r.text, plan.lang))).collect();
+    // "2" is another way to write "do". When one listen wrote the near word and another
+    // one its number in digits, both heard the same word.
+    let in_digits = |text: &str| {
+        let written = words(text, plan.lang);
+        let [number] = &written[..] else { return None };
+        listens.iter().filter_map(|(_, l)| l.as_ref()).find(|l| l.with.near() && same_number(&[&l.text], &[number], plan.lang) == Some(true))
+    };
+    listens.iter().filter_map(|(r, l)| Some((r.id, l.as_ref().or_else(|| in_digits(&r.text))?.clone()))).collect()
 }
 
 /// The word that the speaker said in place of `word`, when it is a known near word.
 ///
 /// Three listens must write it, as for each slip. But here only a listen to the word
 /// alone can take the side of the speaker. The others hold a neighbour, and speech to
-/// text repairs a known word to the one that makes sense next to it.
+/// text repairs a known word to the one that makes sense next to it. It repairs a small
+/// change only. When the near word is far away in sound, a listen with a neighbour that
+/// heard the right word takes the side of the speaker too.
 fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult]) -> Option<WordHeard> {
-    let listens = |alone: bool| {
-        let of_word = heard.iter().filter(move |r| about(i, r.id) && (r.id >= ALONE) == alone);
-        of_word.filter_map(|r| hear_word(&word.meant, &r.text, plan.lang))
-    };
+    let cuts = cuts_of(plan, i, word, heard);
+    let listens = |alone: bool| cuts.iter().filter(move |(id, _)| (*id >= ALONE) == alone).map(|(_, l)| l.clone());
     if listens(true).any(|l| l.with.same()) {
         return None;
     }
-    known(&word.meant, plan.lang).into_iter().find_map(|near| {
+    // Where a cut runs on into the next word, the last vowel is forgiven, so "saalu" can pass for
+    // "saala" there. Such a listen wrote the near word: it does not clear the speaker.
+    let clears = |near: &str| listens(false).any(|l| l.with.same() && !compare(near, &l.text, plan.lang).same());
+    known(&word.meant, plan.lang).into_iter().filter(|near| hides(&word.meant, near, plan.lang) || !clears(near)).find_map(|near| {
         let wrote = |l: &WordHeard| l.with.near() && compare(near, &l.text, plan.lang).same();
         let alone: Vec<WordHeard> = listens(true).filter(|l| wrote(l)).collect();
         let others = listens(false).chain(found.listen.clone()).filter(|l| wrote(l)).count();
@@ -192,7 +204,10 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         if done.verdict == Verdict::Slip {
             let others = cuts.iter().filter(|(id, _)| beside(*id)).map(|(_, l)| l).chain(&f.listen);
             let shown = others.into_iter().any(|l| compare(&done.heard, &l.text, plan.lang).same());
-            done.proof = Some(if shown { Proof::Together } else { Proof::Alone });
+            // "ki" said fast is "ke" for every close listen, and the person said it right.
+            let tiny = settings(plan.lang).judge_tiny_words && group(&word.meant, plan.lang).len() == 1;
+            let only_a_question = tiny && f.listen.as_ref().is_some_and(|l| l.with.same());
+            done.proof = Some(if shown && !only_a_question { Proof::Together } else { Proof::Alone });
         }
         reports.push(done);
     }
@@ -311,19 +326,27 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
     }
 }
 
+/// Can a neighbour hide `near`, a known near word of `meant`? Speech-to-text repairs a
+/// small change. A big one, "kaaka" and "kaaki", shows in the line, so the word is in
+/// doubt and gets its listens without this.
+fn hides(meant: &str, near: &str, lang: Lang) -> bool {
+    to_blame(meant, &WordHeard { text: near.into(), with: compare(meant, near, lang) }, lang)
+}
+
 /// Only a change that a learner makes is held against the speaker: one feature of a
 /// sound is off. Other small changes happen too, but they come from spelling, from
 /// the cut, or from the listener. Those are "not sure".
 fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
     let aksharas = group(meant, lang);
     let last = aksharas.len().saturating_sub(1) as u32;
+    let tiny = aksharas.len() == 1 && settings(lang).judge_tiny_words;
     let borrowed = borrowed(&aksharas, lang);
     heard.with.near()
         && heard.with.differences.iter().all(|d| match d.kind {
             SlipKind::Double | SlipKind::Length => !borrowed,
             // "biiga" for "beega". The last vowel of a word is grammar, and long
             // words have many spellings.
-            SlipKind::Vowel => d.cost <= 0.35 || d.cost <= 0.5 && d.at != last && aksharas.len() <= SHORT,
+            SlipKind::Vowel => d.cost <= 0.35 || d.cost <= 0.5 && (d.at != last || tiny) && aksharas.len() <= SHORT,
             SlipKind::Other => d.cost <= 0.35,
             _ => d.cost <= 0.5,
         })

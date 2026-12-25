@@ -25,3 +25,6 @@ this list finds 20,284 different answers there. Its older, shorter list had no s
 
 It does not prove that the ear is right, only that it is the same. And it knows only the requests in the list.
 No kept answer has a report in English. An English report now says `measured: false`, because nobody scored English.
+
+Run again when this branch came into main after the Bengali, Hindi and word pair rounds (26 Dec 2026): main at `cd8ea32` against main with the eight
+languages, 41,599 requests, 0 answers differ.

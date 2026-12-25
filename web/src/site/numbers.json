@@ -26,5 +26,7 @@
   "hindiCaught": { "value": "8", "commit": "6742e37", "report": "lab/human/REPORT.md" },
   "hindiSlips": { "value": "22", "commit": "6742e37", "report": "lab/human/REPORT.md" },
   "hindiHid": { "value": "15", "commit": "6742e37", "report": "lab/human/REPORT.md" },
+  "earLeast": { "value": "11", "commit": "f02c756", "report": "lab/languages/REPORT.md" },
+  "earMost": { "value": "53", "commit": "f02c756", "report": "lab/languages/REPORT.md" },
   "example": { "value": "", "commit": "18d2bdd", "report": "lab/proof/one-slip.json" }
 }

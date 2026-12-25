@@ -2,6 +2,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import type { Receipt, SceneInfo } from "../contract";
 import { SaveSheet, shouldAsk } from "../game/account";
 import { useGame } from "../game/live";
+import { notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -79,7 +80,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
-            {!slips.length && !cleared.length && !turn?.notSure?.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {!slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
           <Manners />

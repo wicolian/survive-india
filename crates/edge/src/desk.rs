@@ -1,8 +1,8 @@
 //! One request's way to Sarvam: it keeps the bill and the time, and it knows the prompts.
 
-use crate::contract::{Fail, Failure, SarvamReceipt};
+use crate::contract::{Fail, Failure, PhraseHeard, SarvamReceipt};
 use engine::voice::{check, check_meaning, names_a_price, with_price, Refused};
-use engine::{Library, Move, Mood, Reading, Scene, Tone};
+use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Tone};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
 use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Transport, TALK};
@@ -149,6 +149,25 @@ pub fn worst_case(seconds: f32, words: usize) -> u64 {
     listens + Cost::chat(8_000, 1_500).micros
 }
 
+/// The same for one listen to a phrase, with its second tries.
+pub fn worst_listen(seconds: f32) -> u64 {
+    Cost::listen(seconds).micros * 5
+}
+
+/// The language and the phrase of a request to /v1/phrases.
+pub fn phrase_of<'a>(library: &'a Library, lang: &str, id: &str) -> Result<(&'a HeardLanguage, &'a HeardPhrase), Failure> {
+    let no = |what: String| Failure::with(Fail::Input, what);
+    let Some(l) = library.heard.iter().find(|l| l.lang == lang) else {
+        let all: Vec<&str> = library.heard.iter().map(|l| l.lang.as_str()).collect();
+        return Err(no(match self::lang(lang) {
+            Some(_) if !reach::ear_only(lang) => "Sarvam speaks this language: use /v1/ear for it".into(),
+            _ => format!("lang is one of {}", all.join(", ")),
+        }));
+    };
+    let phrase = l.phrases.iter().find(|p| p.id == id).ok_or_else(|| no("phrase is an id from GET /v1/phrases".into()))?;
+    Ok((l, phrase))
+}
+
 /// Nobody says more words than this in a second.
 const FASTEST: f32 = 8.0;
 
@@ -265,15 +284,45 @@ impl<'a, T: Transport> Desk<'a, T> {
             Mode::Translit => sarvam::Mode::Translit,
             Mode::Codemix => sarvam::Mode::Codemix,
         };
-        let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang: code(lang), mode, keyterms: terms, times };
+        self.listen_in(wav, code(lang), mode, terms, times, limit).await
+    }
+
+    async fn listen_in(&self, wav: &Wav, lang: &str, mode: sarvam::Mode, terms: &[String], times: bool, limit: Limit) -> Result<Heard, Error> {
+        let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang, mode, keyterms: terms, times };
         self.listens.set(self.listens.get() + 1);
         let answer = self.sarvam.listen(ask, limit).await;
-        self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)
+        let mut heard = self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)?;
+        for text in std::iter::once(&mut heard.text).chain(heard.words.iter_mut().map(|w| &mut w.text)) {
+            *text = one_form(text);
+        }
+        Ok(heard)
     }
 
     /// What a line without a known text says.
     pub async fn transcribe(&self, clip: &Wav, lang: Lang, terms: &[String]) -> Result<String, Failure> {
         Ok(self.listen(clip, lang, Mode::Transcribe, terms, false, WHOLE).await?.text)
+    }
+
+    /// A phrase in a language that has no voice: one listen, and what it wrote is shown next to the phrase. Nothing helps the
+    /// listen, as in the test with real people that `measured` tells about.
+    pub async fn phrase(&self, clip: &Wav, lang: &HeardLanguage, phrase: &HeardPhrase) -> Result<PhraseHeard, Failure> {
+        let since = self.now();
+        let heard = self.listen_in(clip, &lang.lang, sarvam::Mode::Transcribe, &[], false, WHOLE).await?.text;
+        let (words, added) = engine::compare_plain(&phrase.text, &heard);
+        if added.is_empty() && words.iter().all(|w| w.heard.is_none()) {
+            return Err(Failure::with(Fail::Audio, "no words were heard"));
+        }
+        Ok(PhraseHeard {
+            lang: lang.lang.clone(),
+            phrase: phrase.id.clone(),
+            meant: phrase.text.clone(),
+            heard: heard.trim().into(),
+            words,
+            added,
+            measured: lang.measured.clone(),
+            ms: self.now().saturating_sub(since) as u32,
+            sarvam: Some(self.receipt(since)),
+        })
     }
 
     /// Does a second listen, in another mode and with a little silence around the clip, write this word too? No answer is
@@ -285,7 +334,8 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     /// The whole line first. The caller can work with its text while [`Desk::closer`] goes on.
     pub async fn first(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<(strict_ear::Plan, Vec<ProbeResult>), Failure> {
-        let plan = plan(meant, lang);
+        // The text can be a developer's, in the other form of what a listen gives.
+        let plan = plan(&one_form(meant), lang);
         let probes = next_careful(&plan, &[]);
         if probes.is_empty() {
             return Err(Failure::with(Fail::Input, "the text has no words"));
@@ -649,7 +699,16 @@ pub fn lang(code: &str) -> Option<Lang> {
     serde_json::from_value(code.into()).ok()
 }
 
-pub const NO_VOICE: &str = "This language is for the ear only: Sarvam has no voice for it yet";
+/// The language of a request to /v1/ear. The languages of /v1/phrases are refused by name, also when the ear knows them: nobody
+/// measured with real people how often it would blame a right word there.
+pub fn judged(code: &str) -> Result<Lang, Failure> {
+    if reach::ear_only(code) {
+        return Err(Failure::with(Fail::Input, "the strict ear does not know this language: POST /v1/phrases shows what Sarvam hears"));
+    }
+    lang(code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))
+}
+
+pub const NO_VOICE: &str = "This language is for the ear only: Sarvam has no voice for it yet. So it has no street, no price and no sound, only phrases to say";
 
 /// A language that the street speaks. The ear can know more.
 pub fn speaks(code: &str) -> Option<Lang> {

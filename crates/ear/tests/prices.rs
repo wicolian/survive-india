@@ -77,6 +77,17 @@ fn halves_and_quarters_of_a_hundred() {
     check(Lang::Mr, &[("अडीचशे", Some(250)), ("साडेतीनशे रुपये", Some(350)), ("एकशे वीस", Some(120))]);
 }
 
+/// Speech-to-text stores the last letter of "nine" whole (U+09DF) or in parts. 950 was read as 50 when it came whole.
+#[test]
+fn a_bengali_price_reads_the_same_whole_or_in_parts() {
+    for (say, rupees_said) in [("নয় টাকা", 9), ("পঁয়তাল্লিশ টাকা", 45), ("ছয়শ টাকা", 600), ("নয়শ পঞ্চাশ", 950), ("সোয়া একশ", 125)] {
+        let parts = say.replace('\u{9DF}', "\u{9AF}\u{9BC}");
+        let whole = parts.replace("\u{9AF}\u{9BC}", "\u{9DF}");
+        assert_ne!(parts, whole);
+        assert_eq!((rupees(&parts, Lang::Bn), rupees(&whole, Lang::Bn)), (Some(rupees_said), Some(rupees_said)), "{say}");
+    }
+}
+
 /// Every price that the game says, as the content file writes it, reads back as that price.
 #[test]
 fn every_price_in_the_content_reads_back() {

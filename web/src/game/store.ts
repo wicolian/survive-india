@@ -2,7 +2,7 @@ import type { DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKi
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
 import { WORD } from "../audio/endpoint";
-import { askOnly, decide, firstOpen, inDoubt } from "../ear/doubt";
+import { askOnly, decide, firstOpen, inDoubt, canMishear, leftOpen } from "../ear/doubt";
 import { NetError, type Failure, type Transport } from "../net/transport";
 import { loudness } from "../audio/loud";
 import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
@@ -58,10 +58,14 @@ export interface RideSlip {
   before: Piece;
   /** The try that was right. */
   now?: Piece;
+  /** The last try at the end of the ride that did not pass, and what was heard. */
+  miss?: Piece & { word: EarWord };
+  /** How many tries at the end of the ride did not pass. */
+  misses?: number;
   fixed: boolean;
 }
 /** The name of a sound at the end of the ride: two words can be on that card. */
-export const pieceName = (slip: RideSlip, what: "before" | "now" | "right") => `${what} ${slip.word.meant}`;
+export const pieceName = (slip: RideSlip, what: "before" | "now" | "right" | "miss") => `${what} ${slip.word.meant}`;
 type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
 export interface FixedSound {
@@ -103,10 +107,12 @@ export interface State {
   /** The voice check on the start: did the microphone hear anything? */
   hello: "idle" | "heard" | "quiet";
   /** The last try at the end of the ride. */
-  again: "right" | "not yet" | null;
+  again: "right" | "not yet" | "later" | "compare" | "open" | null;
   sounds: FixedSound[];
   /** The slips of this ride, in order. */
   slips: RideSlip[];
+  /** Words of this ride that the ear could not tell. A word leaves the list when it is clear in a later line. */
+  unsure: { word: string; roman: string }[];
   /** Words that only sounded wrong alone, and were right when they were said once more. Not slips: the end shows them on their own. */
   cleared: RideSlip[];
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
@@ -132,6 +138,10 @@ export interface Deps {
   load<T>(key: string): T | null;
 }
 
+/** Where the ear can mishear one word, two tries are enough: then the word stays open. */
+const OPEN_TRIES = 2;
+/** Where one word is proven, the way on becomes the main button after this many. */
+export const LATER_TRIES = 3;
 const SLOW_MS = 5000;
 /** The ear hears a line up to seven times. That is work and not a bad network. */
 const EAR_MS = 9000;
@@ -153,6 +163,12 @@ export function settleMs(report: EarReport): number {
   const tiles = report.words.reduce((n, w) => n + Math.max(1, w.aksharas.length), 0);
   return SETTLE.base + tiles * SETTLE.tile + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
 }
+
+/** For the end card: what the server could not tell, and what the ear of the app was told. */
+export const notSure = (s: Pick<State, "unsure" | "turn">) => {
+  const all = [...(s.turn?.notSure ?? []), ...s.unsure];
+  return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
+};
 
 /** Time to read a line when there is no sound for it. */
 const readMs = (line: Line) => 900 + line.text.length * 45;
@@ -182,6 +198,7 @@ export function createGame(d: Deps, ui: Lang) {
     again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
     slips: [],
+    unsure: [],
     cleared: [],
     byFile: false,
     badFile: false,
@@ -305,6 +322,7 @@ export function createGame(d: Deps, ui: Lang) {
       trouble: null,
       mic: "off",
       slips: [],
+      unsure: [],
       cleared: [],
     });
     voice = 0;
@@ -374,7 +392,8 @@ export function createGame(d: Deps, ui: Lang) {
     if (report) {
       await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
       if (id !== flow) return;
-      if (!asks) d.buzz(red >= 0 ? "slip" : "good");
+      // "Good" is for a line where every word was clear. A line with a word in the dark says nothing.
+      if (red >= 0 ? !asks : report.words.every((w) => w.verdict === "ok")) d.buzz(red >= 0 ? "slip" : "good");
       if (red >= 0) await d.wait(SETTLE.flip);
       if (id !== flow) return;
     }
@@ -433,13 +452,16 @@ export function createGame(d: Deps, ui: Lang) {
   /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
   function remember(report: EarReport, clip: Clip) {
     const slips = [...state.slips];
+    let unsure = state.unsure;
     for (const word of report.words) {
+      if (word.verdict !== "missing") unsure = unsure.filter((w) => w.word !== word.meant);
+      if (word.verdict === "unsure") unsure = [...unsure, { word: word.meant, roman: word.meantRoman }];
       const piece: Piece = { clip, span: [word.start, word.end] };
       const i = slips.findIndex((s) => s.word.meant === word.meant);
       if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
       else if (word.verdict === "ok" && slips[i] && !slips[i].fixed) slips[i] = { ...slips[i], now: piece, fixed: true };
     }
-    set({ slips });
+    set({ slips, unsure });
   }
   const mend = (meant: string, clip: Clip) =>
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
@@ -460,10 +482,11 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       const { money, local, sarvam: _, asked: __, turn, ...answer } = heard;
       // Keep the slow sound of the first answer, when the second one has none.
-      const next: EarWord = { ...(!inDoubt(word) && inDoubt(answer) ? decide(answer).word : answer), ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
+      const good = heard.verdict === "ok";
+      const soft = canMishear(ear.report) && !good;
+      const next: EarWord = { ...(!inDoubt(word) && (soft || inDoubt(answer)) ? leftOpen(answer) : answer), ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
       if (inDoubt(word)) return await decided(id, ear, at, next, clip, heard);
       const words = ear.report.words.map((w, i) => (i === at ? next : w));
-      const good = heard.verdict === "ok";
       const fixed = good && !ear.fixed.includes(at) ? [...ear.fixed, at] : ear.fixed;
       set({ mic: "off" });
       patchEar({
@@ -473,9 +496,12 @@ export function createGame(d: Deps, ui: Lang) {
         tries: ear.tries + 1,
       });
       act(good ? "happy" : "idle");
+      // Where the ear itself can be wrong, a try that does not pass has no buzz and no red. The second one closes the word.
+      if (soft) return void (ear.tries + 1 >= OPEN_TRIES && closeWord());
       d.buzz(good ? "good" : "slip");
       if (!good) return;
-      keep(word, ear.report.lang);
+      const slip = state.slips.find((s) => s.word.meant === word.meant)?.word ?? word;
+      keep(slip, ear.report.lang);
       mend(word.meant, clip);
       if (state.prop) set({ prop: null });
       // The word lands, and the price moves with it.
@@ -489,6 +515,28 @@ export function createGame(d: Deps, ui: Lang) {
       if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
       else trouble(e, () => void sendWord(clip, at));
     }
+  }
+
+  /** The word is on the list of words that nobody could tell, and not on the list of slips. */
+  function setAside(word: EarWord) {
+    set({
+      slips: state.slips.filter((s) => s.word.meant !== word.meant),
+      unsure: [...state.unsure.filter((w) => w.word !== word.meant), { word: word.meant, roman: word.meantRoman }],
+    });
+  }
+  /** The open word, when it had a try that did not pass and the ear can be the reason. */
+  const triedInVain = () => {
+    const { ear, mode } = state;
+    const word = ear?.report.words[ear.open];
+    return mode === "review" && ear && word?.verdict === "unsure" && ear.tries > 0 && canMishear(ear.report) ? word : null;
+  };
+  /** It stays open: not right, and no slip. */
+  function closeWord() {
+    const word = triedInVain();
+    if (!word) return;
+    setAside(word);
+    set({ prop: null });
+    patchEar({ dropped: true });
   }
 
   function charge(money: Money | undefined, local: number | undefined) {
@@ -583,10 +631,21 @@ export function createGame(d: Deps, ui: Lang) {
       const report = await patient(id, d.net.ear({ audio: clip.wav, text: meant, lang: slip.lang, ui: state.ui }, abort!.signal));
       if (id !== flow) return;
       const good = report.words.length > 0 && report.words.every((w) => w.verdict === "ok");
-      d.buzz(good ? "good" : "slip");
+      const soft = canMishear(slip.report);
       act(good ? "happy" : "idle");
-      set({ mic: "off", again: good ? "right" : "not yet" });
-      if (!good) return;
+      if (!good) {
+        const misses = (slip.misses ?? 0) + 1;
+        const miss = { clip, word: { ...(report.words[0] ?? slip.word), meant } };
+        if (!soft) d.buzz("slip");
+        set({
+          mic: "off",
+          again: soft ? "compare" : misses >= LATER_TRIES ? "later" : "not yet",
+          slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, miss, misses } : s)),
+        });
+        return void (soft && misses >= OPEN_TRIES && closeSlip(meant));
+      }
+      d.buzz("good");
+      set({ mic: "off", again: "right" });
       keep(slip.word, slip.lang);
       mend(meant, clip);
     } catch (e) {
@@ -594,6 +653,14 @@ export function createGame(d: Deps, ui: Lang) {
       if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
       else trouble(e, () => void sendAgain(clip, meant));
     }
+  }
+
+  /** At the end of the ride: the word stays open. */
+  function closeSlip(meant: string) {
+    const slip = state.slips.find((s) => s.word.meant === meant);
+    if (!slip) return;
+    setAside(slip.word);
+    set({ again: "open" });
   }
 
   async function talkAgain(meant: string): Promise<void> {
@@ -738,7 +805,7 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   /** A slip at the end of the ride: as it was said, and as it is now. */
-  async function playSlip(slip: RideSlip, what: "before" | "now" | "right"): Promise<void> {
+  async function playSlip(slip: RideSlip, what: "before" | "now" | "right" | "miss"): Promise<void> {
     if (state.mic !== "off") return;
     const name = pieceName(slip, what);
     if (state.playing === name) return d.speaker.stop();
@@ -828,6 +895,13 @@ export function createGame(d: Deps, ui: Lang) {
     useFile,
     voiceLine,
     talkAgain,
+    /** "It sounds the same to me": the player's own ear decides, and the word stays open. */
+    sameToMe(meant?: string) {
+      if (state.mic !== "off") return;
+      d.speaker.stop();
+      if (meant === undefined) closeWord();
+      else closeSlip(meant);
+    },
     playSlip,
     /** From a red word: the player can lend the voice, and comes back to the same word. */
     askVoice() {
@@ -854,6 +928,8 @@ export function createGame(d: Deps, ui: Lang) {
     openWord(i: number) {
       if (!state.ear || state.mic !== "off" || state.mode !== "review") return;
       d.speaker.stop();
+      const vain = triedInVain();
+      if (vain) setAside(vain);
       set({ quiet: false });
       patchEar({ open: i, tries: 0, dropped: false });
     },
@@ -862,6 +938,11 @@ export function createGame(d: Deps, ui: Lang) {
       if (asking() && state.turn?.misheard) return void skipWord();
       begin();
       set({ mic: "off", trouble: null });
+      const vain = triedInVain();
+      if (vain) setAside(vain);
+      // A word that was closed can stand next to a red one. That one is next.
+      const more = vain && state.ear?.dropped ? firstRed(state.ear.report.words) : -1;
+      if (more >= 0) return patchEar({ open: more, tries: 0, dropped: false });
       yourTurn();
     },
     cancelTalk() {

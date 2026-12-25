@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/play.css";
 import "./styles/stage.css";
 import "./styles/page.css";
+import "./styles/gentle.css";
 
 /** `?watch=1`: a ride that plays by itself, in English. */
 const query = new URLSearchParams(location.search);

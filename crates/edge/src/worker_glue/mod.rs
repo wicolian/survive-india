@@ -6,7 +6,7 @@ mod reach;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{lang, speaks, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::desk::{judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
@@ -192,6 +192,8 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),
         (Method::Post, "/api/start") => start(req, env, &address, ui).await,
         (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
+        (Method::Get, "/v1/phrases") => (ui, phrases()),
+        (Method::Post, "/v1/phrases") => phrase(req, env, &address, ui).await,
         (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &address, ui).await,
         (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
         (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
@@ -332,30 +334,67 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
             return Err(Failure::with(Fail::Input, format!("the text must be {MOST_WORDS} words and {LONGEST_PASSAGE} characters or less")));
         }
         let code = fields.need("lang")?;
-        lang(&code).ok_or_else(|| Failure::with(Fail::Input, "lang is a code like kn-IN"))?;
+        judged(&code)?;
         let audio = fields.file("audio", LARGEST_PASSAGE).await?;
 
         let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_LISTEN);
         let worst = worst_case(seconds, words);
-        let pass = match account::worker::open_ear(&req, env, worst).await {
-            Ok(pass) => pass,
-            Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
-        };
-        let who = pass.as_ref().map_or_else(|| address.to_string(), |p| format!("{address} {}", p.who()));
-        let ask = [("text", &*text), ("lang", &code), ("ui", &ui), ("address", &who)];
         // Only our own pages know that a clip is a sample file. Without the word, nothing of a clip is kept.
         let sample = fields.text("fixed").is_some_and(|f| f == "yes");
-        let answer = objects::ask_ear(env, &ask, audio, sample).await;
-        if let Some(pass) = pass {
-            let spent = match &answer {
-                // An answer with no price did cost nothing: it was refused before the first listen.
-                Ok(r) => r.headers().get(RUPEES).ok().flatten().and_then(|v| v.parse::<f64>().ok()).map_or(0, |r| (r * 1e6).round() as u64),
-                // Nobody knows what it did cost.
-                Err(_) => worst,
-            };
-            pass.close(if spent > 0 { seconds.into() } else { 0.0 }, spent).await;
-        }
-        answer
+        with_key(&req, env, address, worst, seconds, async |who| {
+            let ask = [("text", &*text), ("lang", &code), ("ui", &ui), ("address", who)];
+            objects::ask_ear(env, &ask, audio, sample).await
+        })
+        .await
+    };
+    let answer = answer.await;
+    (ui, answer)
+}
+
+/// Work that a developer's key can pay for, next to the limits of the address. `worst` is the most that it can cost.
+async fn with_key(req: &Request, env: &Env, address: &str, worst: u64, seconds: f32, work: impl AsyncFnOnce(&str) -> Answer) -> Answer {
+    let pass = match account::worker::open_ear(req, env, worst).await {
+        Ok(pass) => pass,
+        Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
+    };
+    let who = pass.as_ref().map_or_else(|| address.to_string(), |p| format!("{address} {}", p.who()));
+    let answer = work(&who).await;
+    if let Some(pass) = pass {
+        let spent = match &answer {
+            // An answer with no price did cost nothing: it was refused before the first listen.
+            Ok(r) => r.headers().get(RUPEES).ok().flatten().and_then(|v| v.parse::<f64>().ok()).map_or(0, |r| (r * 1e6).round() as u64),
+            // Nobody knows what it did cost.
+            Err(_) => worst,
+        };
+        pass.close(if spent > 0 { seconds.into() } else { 0.0 }, spent).await;
+    }
+    answer
+}
+
+/// GET /v1/phrases: the languages that Sarvam hears and does not speak, with ten phrases each and how good the ear is there.
+fn phrases() -> Answer {
+    let r = LIBRARY.with(|l| Response::from_json(&l.heard)).map_err(broken)?;
+    r.headers().set("cache-control", "public, max-age=3600").map_err(broken)?;
+    Ok(r)
+}
+
+/// POST /v1/phrases: one listen, and what it wrote next to the phrase. The limits are those of /v1/ear.
+async fn phrase(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+    let fields = match Fields::read(&mut req, LARGEST_CLIP).await {
+        Ok(f) => f,
+        Err(e) => return (ui, Err(e)),
+    };
+    let ui = fields.text("ui").filter(|u| speaks(u).is_some()).unwrap_or(ui);
+    let answer = async {
+        let (code, id) = (fields.need("lang")?, fields.need("phrase")?);
+        LIBRARY.with(|l| phrase_of(l, &code, &id).map(|_| ()))?;
+        let audio = fields.file("audio", LARGEST_CLIP).await?;
+        let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_CLIP);
+        with_key(&req, env, address, worst_listen(seconds), seconds, async |who| {
+            let ask = [("phrase", &*id), ("lang", &code), ("ui", &ui), ("address", who)];
+            objects::ask_ear(env, &ask, audio, false).await
+        })
+        .await
     };
     let answer = answer.await;
     (ui, answer)

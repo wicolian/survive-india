@@ -1,4 +1,5 @@
-"""Scores what Saaras v4 wrote against the reference text of each clip, and writes report.json and one index file.
+"""Scores what Saaras v4 wrote against the reference text of each clip, and writes report.json, one index file and the
+error numbers in the table of REPORT.md.
 
     python3 -I score.py          (reads cache/, calls nobody, costs nothing)
 
@@ -7,7 +8,8 @@ the same count over the letters, with the spaces left out: it forgives a word wr
 Before the count both sides lose what is not a word: Unicode NFC, punctuation of every script (danda, Arabic, Ol Chiki,
 Meetei), brackets, zero width marks, capital letters. Arabic script also loses its vowel marks, and the two shapes of
 yeh, kaf and heh count as one. Nothing else is forgiven: another spelling of the same word is an error here. A set whose reference text does not match
-the sound (DOUBT below) gets no error number at all.
+the sound (DOUBT below) gets no error number at all. A percent in REPORT.md comes from the counts, never from a number that is
+already rounded.
 """
 import collections, glob, json, os, re, statistics, unicodedata as U
 
@@ -69,6 +71,27 @@ def answer(clip, lang):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
+def percent(errors, all_of_them):
+    """The nearest whole percent, a half goes up, in whole numbers only: 20 of 108 is 18.52, so 19."""
+    return f"{(200 * errors + all_of_them) // (2 * all_of_them)}%"
+
+
+def table(sets):
+    """Writes the three error cells of each row of the table in REPORT.md. The words around the table are by hand."""
+    path = os.path.join(HERE, "REPORT.md")
+    lines, left = open(path).read().split("\n"), {(s["name"], s["title"]): s for s in sets}
+    for i, line in enumerate(lines):
+        cells = line.split(" | ")
+        if len(cells) != 8 or not line.startswith("| ") or cells[0] == "| Language":
+            continue
+        s = left.pop((cells[0][2:], cells[2].rpartition(" (")[0].removesuffix(" **S**")))
+        counted = s["word_error"] is not None
+        cells[5:] = [percent(s["word_errors"], s["reference_words"]), percent(s["letter_errors"], s["reference_letters"]), f"{s['clips_without_a_word_error']} |"] if counted else ["not counted", "not counted", " |"]
+        lines[i] = " | ".join(cells)
+    assert not left, f"no row in REPORT.md for {list(left)}"
+    open(path, "w").write("\n".join(lines))
+
+
 def main():
     index, sets = [], []
     for p in sorted(glob.glob(os.path.join(CACHE, "clips", "*", "*", "clips.json"))):
@@ -89,13 +112,14 @@ def main():
         want = script(" ".join(r["reference"] for r in rows))
         same = next(iter(heard), 0) == next(iter(want), 1) and (lang, kind) not in DOUBT
         n, l = sum(r["words"] for r in rows), sum(r["letters"] for r in rows)
+        bad, bad_letters = sum(r["word_errors"] for r in rows), sum(r["letter_errors"] for r in rows)
         people = {r.get("speaker") for r in rows}
         named = not any("not named" in str(x) for x in people)
         sets.append(dict(lang=lang, name=NAMES[lang[:-3]], set=kind, **SETS[kind], doubt=DOUBT.get((lang, kind)), clips=len(rows), people=len(people) if named else None,
                          wide=sum(bool(r.get("wide")) for r in rows), answered=sum(bool(r["heard"]) for r in rows),
-                         letters_heard=heard, letters_reference=want, reference_words=n,
-                         word_error=round(sum(r["word_errors"] for r in rows) / n, 3) if same else None,
-                         letter_error=round(sum(r["letter_errors"] for r in rows) / l, 3) if same else None,
+                         letters_heard=heard, letters_reference=want, reference_words=n, reference_letters=l,
+                         word_errors=bad if same else None, letter_errors=bad_letters if same else None,
+                         word_error=round(bad / n, 4) if same else None, letter_error=round(bad_letters / l, 4) if same else None,
                          clips_without_a_word_error=sum(r["word_errors"] == 0 for r in rows) if same else None,
                          call_seconds_middle=round(statistics.median(r["call_seconds"] for r in rows), 2),
                          call_seconds_worst=max(r["call_seconds"] for r in rows)))
@@ -103,6 +127,7 @@ def main():
         f.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in index) + "\n]\n")
     json.dump(dict(model="saaras:v4", mode="transcribe", rupees=round(sum(x["rupees"] for x in json.load(open(os.path.join(HERE, "cost.json")))), 2), sets=sets),
               open(os.path.join(HERE, "report.json"), "w"), ensure_ascii=False, indent=1)
+    table(sets)
     for s in sets:
         print(f"{s['lang']:7}{s['set']:13}{s['clips']:3} clips {str(s['people']):>4} people  answered {s['answered']:2}  word {s['word_error']}  letter {s['letter_error']}  "
               f"clean {s['clips_without_a_word_error']}  {s['call_seconds_middle']} s, worst {s['call_seconds_worst']}  {s['letters_heard']} ref {s['letters_reference']}")

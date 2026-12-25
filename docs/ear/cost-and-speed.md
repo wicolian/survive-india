@@ -9,7 +9,7 @@ Measured on 25 December 2026 with Saaras v4, on a server in Hyderabad, with the 
 | A passage of 19 words, with 3 mistakes | 10.8 s | 11 | 0.253 | 0.60 s (0.55 to 0.73) | 0.34 s | `34b6deb` |
 | A passage of 30 words, all right | 11.8 s | 16 | 0.343 | not measured | not measured | `34b6deb` |
 
-The time is the middle one of 6, 10 and 4 runs, with the fastest and the slowest in brackets. "A plain transcript" is the first listen of the same check: that is what you wait for a transcript alone. Since `84f7cf2` each word with a known near word costs one call more in the first round, so the `34b6deb` rows can be a little too low.
+The time is the middle one of 6, 10 and 4 runs, with the fastest and the slowest in brackets. "A plain transcript" is the first listen of the same check: that is what you wait for a transcript alone. Since `84f7cf2` each word with a known near word one small change away costs one call more in the first round, so the `34b6deb` rows can be a little too low.
 
 So 1,000 checks of a 5-word line with a slip cost about 106 rupees.
 
@@ -24,12 +24,12 @@ SARVAM_API_KEY=your-key node docs/ear/measure.mjs
 
 ## Why a check takes these calls
 
-One call hears the whole line. Then every two words are one call: words 1 and 2, words 3 and 4, and so on. A line of 5 words needs 3 of those. A word with a known near word, such as ಹಳ್ಳಿ (village) and ಹಲ್ಲಿ (lizard), is also heard alone at once: one call more. A word in doubt takes two more.
+One call hears the whole line. Then every two words are one call: words 1 and 2, words 3 and 4, and so on. A line of 5 words needs 3 of those. A word with a known near word that is one small change away, such as ಹಳ್ಳಿ (village) and ಹಲ್ಲಿ (lizard), is also heard alone at once: one call more. A known near word that is further away, such as పల్లె (village) and పల్లి (lizard), costs no call of its own. A word in doubt takes two more.
 
 | A line of 5 words | Said right | With one slip |
 |---|---|---|
-| No word has a known near word | 4 | 6 |
-| One word has a known near word, and the slip is there | 5 | 7 |
+| No word has a known near word that is one small change away | 4 | 6 |
+| One word has such a near word, and the slip is there | 5 | 7 |
 | The auto ride in the game, which is full of such words (average, 4 computer voices) | 6.2 | 8.5 |
 
 The first two rows are the plan when no other word is in doubt. The third is measured at `84f7cf2`. [How it works](how-it-works.md) has the plan.

@@ -7,7 +7,7 @@
   "direction": "rtl",
   "font": "Noto Nastaliq Urdu",
   "otherScripts": [],
-  "notes": ["Every pair differs in one consonant, and the short vowels are the same, because the script does not write short vowels.", "ث س ص are one sound, ذ ز ض ظ are one sound, ت ط are one sound. No pair uses them."],
+  "notes": ["Every pair differs in one consonant, and the short vowels are the same, because the script does not write short vowels.", "ث س ص are one sound, ذ ز ض ظ are one sound, ت ط are one sound. No pair uses them.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. The script does not write the short vowels. They come from the sources. غ is written gh, and خ is written kh."],
   "pairs": [
     {"a": "تین", "b": "دین", "aMeaning": "three", "bMeaning": "faith", "kind": "voicing", "aCarrier": "مجھے تین چاہیے", "bCarrier": "دین کی بات کرو", "checked": "model", "sources": ["wiktionary"]},
     {"a": "سات", "b": "ساتھ", "aMeaning": "seven", "bMeaning": "together", "kind": "aspiration", "aCarrier": "مجھے سات چاہیے", "bCarrier": "میرے ساتھ چلو", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
@@ -23,16 +23,16 @@
     {"a": "سال", "b": "شال", "aMeaning": "year", "bMeaning": "shawl", "kind": "sibilant", "aCarrier": "ایک سال ہو گیا", "bCarrier": "یہ شال کتنے کی ہے", "checked": "model", "sources": ["wiktionary"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "یہ کتنے کا ہے؟", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["omniglot"]},
-    {"id": "too_much", "text": "یہ بہت مہنگا ہے۔", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#10823887"]},
-    {"id": "stop_here", "text": "یہاں روکیے۔", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "tatoeba#2123928"]},
-    {"id": "where_is", "text": "غسل خانہ کہاں پر ہے؟", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "thanks", "text": "شکریہ۔", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#9020893", "wikivoyage"]},
-    {"id": "sorry", "text": "معاف کیجیے۔", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "not_want", "text": "مجھے نہیں چاہیے۔", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "water", "text": "پانی دیجیے۔", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#10812521"]},
-    {"id": "help", "text": "مدد!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#1462368", "wikivoyage"]},
-    {"id": "not_understand", "text": "مجھے سمجھ نہیں آیا۔", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
+    {"id": "how_much", "text": "یہ کتنے کا ہے؟", "roman": "ye kitne kaa hai?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["omniglot", "wikivoyage", "wiktionary"]},
+    {"id": "too_much", "text": "یہ بہت مہنگا ہے۔", "roman": "ye bahut mahngaa hai.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#10823887", "wiktionary"]},
+    {"id": "stop_here", "text": "یہاں روکیے۔", "roman": "yahaan rokiye.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "tatoeba#2123928", "wiktionary"]},
+    {"id": "where_is", "text": "غسل خانہ کہاں پر ہے؟", "roman": "ghusl khaana kahaan par hai?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "thanks", "text": "شکریہ۔", "roman": "shukriya.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#9020893", "wikivoyage", "omniglot", "wiktionary"]},
+    {"id": "sorry", "text": "معاف کیجیے۔", "roman": "maaf kiijiye.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage", "omniglot"]},
+    {"id": "not_want", "text": "مجھے نہیں چاہیے۔", "roman": "mujhe nahiin chaahiye.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "water", "text": "پانی دیجیے۔", "roman": "paanii diijiye.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#10812521", "wiktionary"]},
+    {"id": "help", "text": "مدد!", "roman": "madad!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#1462368", "wikivoyage", "omniglot", "wiktionary"]},
+    {"id": "not_understand", "text": "مجھے سمجھ نہیں آیا۔", "roman": "mujhe samajh nahiin aayaa.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

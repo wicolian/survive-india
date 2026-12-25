@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Meetei Mayek",
   "otherScripts": ["Bengali"],
-  "notes": ["Manipuri has two scripts. Saaras wrote Meetei Mayek and ends a line with ꯫. The files use Meetei Mayek.", "Manipuri has tone, and the script does not show it. The ear does not judge it."],
+  "notes": ["Manipuri has two scripts. Saaras wrote Meetei Mayek and ends a line with ꯫. The files use Meetei Mayek.", "Manipuri has tone, and the script does not show it. The ear does not judge it.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. The letters are said as they are written. ꯁ is written s, and some speakers say sh. The tone is not shown."],
   "pairs": [
     {"a": "ꯃꯔꯤ", "b": "ꯃꯔꯨ", "aMeaning": "four", "bMeaning": "seed", "kind": "vowel", "aCarrier": "ꯃꯤ ꯃꯔꯤ ꯂꯩ", "bCarrier": "ꯃꯁꯤꯗ ꯃꯔꯨ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
     {"a": "ꯃꯅꯥ", "b": "ꯃꯉꯥ", "aMeaning": "leaf, ear", "bMeaning": "five", "kind": "nasal", "aCarrier": "ꯃꯁꯤꯗ ꯃꯅꯥ ꯂꯩ", "bCarrier": "ꯃꯤ ꯃꯉꯥ ꯂꯩ", "checked": "model", "sources": ["wiktionary"]},
@@ -22,16 +22,16 @@
     {"a": "ꯆꯦꯡ", "b": "ꯆꯤꯡ", "aMeaning": "rice, not cooked", "bMeaning": "hill", "kind": "vowel", "aCarrier": "ꯃꯁꯤꯗ ꯆꯦꯡ ꯂꯩ", "bCarrier": "ꯆꯤꯡ ꯑꯁꯤ ꯌꯥꯝꯅ ꯋꯥꯡꯏ", "checked": "model", "sources": ["wiktionary"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "ꯃꯃꯜ ꯀꯌꯥ ꯑꯣꯏꯒꯦ?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "too_much", "text": "ꯃꯃꯜ ꯌꯥꯝꯅ ꯇꯥꯡꯏ꯫", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "stop_here", "text": "ꯑꯁꯤꯗ ꯂꯦꯞꯄꯤꯌꯨ꯫", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
-    {"id": "where_is", "text": "ꯑꯃꯥꯡꯁꯪ ꯀꯗꯥꯏꯗ ꯂꯩꯒꯦ?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "thanks", "text": "ꯊꯥꯒꯠꯆꯔꯤ꯫", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "sorry", "text": "ꯉꯥꯛꯄꯤꯒꯅꯤ꯫", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "not_want", "text": "ꯑꯩ ꯄꯥꯝꯗꯦ꯫", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "water", "text": "ꯏꯁꯤꯡ ꯄꯤꯕꯤꯌꯨ꯫", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "wikivoyage"]},
-    {"id": "help", "text": "ꯃꯇꯦꯡ ꯄꯥꯡꯕꯤꯌꯨ!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
-    {"id": "not_understand", "text": "ꯑꯩ ꯈꯪꯗꯔꯦ꯫", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
+    {"id": "how_much", "text": "ꯃꯃꯜ ꯀꯌꯥ ꯑꯣꯏꯒꯦ?", "roman": "mamal kayaa oige?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "too_much", "text": "ꯃꯃꯜ ꯌꯥꯝꯅ ꯇꯥꯡꯏ꯫", "roman": "mamal yaamna taangi.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench", "wikivoyage"]},
+    {"id": "stop_here", "text": "ꯑꯁꯤꯗ ꯂꯦꯞꯄꯤꯌꯨ꯫", "roman": "asida leppiyu.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "where_is", "text": "ꯑꯃꯥꯡꯁꯪ ꯀꯗꯥꯏꯗ ꯂꯩꯒꯦ?", "roman": "amaangsang kadaaida leige?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "thanks", "text": "ꯊꯥꯒꯠꯆꯔꯤ꯫", "roman": "thaagatchari.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "sorry", "text": "ꯉꯥꯛꯄꯤꯒꯅꯤ꯫", "roman": "ngaakpigani.", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_want", "text": "ꯑꯩ ꯄꯥꯝꯗꯦ꯫", "roman": "ei paamde.", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "water", "text": "ꯏꯁꯤꯡ ꯄꯤꯕꯤꯌꯨ꯫", "roman": "ising pibiyu.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "wikivoyage"]},
+    {"id": "help", "text": "ꯃꯇꯦꯡ ꯄꯥꯡꯕꯤꯌꯨ!", "roman": "mateng paangbiyu!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_understand", "text": "ꯑꯩ ꯈꯪꯗꯔꯦ꯫", "roman": "ei khangdare.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

@@ -7,7 +7,7 @@
   "direction": "ltr",
   "font": "Noto Sans Bengali",
   "otherScripts": [],
-  "notes": ["চ and ছ are one sound, শ ষ স are one sound, and ত ট are one sound here. No pair uses them.", "Saaras writes the Assamese letters ৰ and ৱ."],
+  "notes": ["চ and ছ are one sound, শ ষ স are one sound, and ত ট are one sound here. No pair uses them.", "Saaras writes the Assamese letters ৰ and ৱ.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. শ ষ স is written x: it is said far back in the mouth, like the ch in the Scottish word loch, and not like ks. We chose x and not kh, because Assamese writers and Wiktionary use x, and kh is another letter (খ). চ and ছ are written s, as they are said. A short last a is left out where it is not said."],
   "pairs": [
     {"a": "কম", "b": "গম", "aMeaning": "less", "bMeaning": "wheat", "kind": "voicing", "aCarrier": "দাম অলপ কম কৰক", "bCarrier": "গম কিমানকৈ দিছে", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
     {"a": "আদা", "b": "আধা", "aMeaning": "ginger", "bMeaning": "half", "kind": "aspiration", "aCarrier": "আদা দিয়ক", "bCarrier": "মোক আধা কিলো আপেল দিয়ক", "checked": "model", "sources": ["wiktionary", "indowordnet", "tatoeba#8688578"]},
@@ -23,16 +23,16 @@
     {"a": "নাম", "b": "নাক", "aMeaning": "name", "bMeaning": "nose", "kind": "other", "aCarrier": "মোৰ নাম কি", "bCarrier": "মোৰ নাক বন্ধ", "checked": "model", "sources": ["wiktionary", "indowordnet"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "ইয়াৰ দাম কিমান?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["tatoeba#11895029", "omniglot"]},
-    {"id": "too_much", "text": "দাম বহুত বেছি।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "stop_here", "text": "ইয়াতে ৰ'ব।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["tatoeba#8620310", "omniglot"]},
-    {"id": "where_is", "text": "শৌচালয় ক'ত আছে?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot", "wikivoyage"]},
-    {"id": "thanks", "text": "ধন্যবাদ।", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#8620338"]},
-    {"id": "sorry", "text": "ক্ষমা কৰিব!", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["tatoeba#8623329", "omniglot"]},
-    {"id": "not_want", "text": "নালাগে, ধন্যবাদ।", "meaning": "No, thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#11895035"]},
-    {"id": "water", "text": "পানী দিয়কচোন।", "meaning": "Please give me water.", "line": "found", "checked": "model", "sources": ["tatoeba#8626887"]},
-    {"id": "help", "text": "সহায় কৰকচোন!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["tatoeba#8626854"]},
-    {"id": "not_understand", "text": "মই বুজি পোৱা নাই।", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["tatoeba#13029210", "wikivoyage"]}
+    {"id": "how_much", "text": "ইয়াৰ দাম কিমান?", "roman": "iyar dam kiman?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["tatoeba#11895029", "omniglot", "wiktionary"]},
+    {"id": "too_much", "text": "দাম বহুত বেছি।", "roman": "dam bohut besi.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "stop_here", "text": "ইয়াতে ৰ'ব।", "roman": "iyate robo.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["tatoeba#8620310", "omniglot"]},
+    {"id": "where_is", "text": "শৌচালয় ক'ত আছে?", "roman": "xousaloy kot ase?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot", "wikivoyage", "wiktionary"]},
+    {"id": "thanks", "text": "ধন্যবাদ।", "roman": "dhoinnobad.", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#8620338", "wiktionary", "wikivoyage"]},
+    {"id": "sorry", "text": "ক্ষমা কৰিব!", "roman": "khyoma koribo!", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["tatoeba#8623329", "omniglot"]},
+    {"id": "not_want", "text": "নালাগে, ধন্যবাদ।", "roman": "nalage, dhoinnobad.", "meaning": "No, thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#11895035", "wiktionary"]},
+    {"id": "water", "text": "পানী দিয়কচোন।", "roman": "pani diyokson.", "meaning": "Please give me water.", "line": "found", "checked": "model", "sources": ["tatoeba#8626887", "wiktionary"]},
+    {"id": "help", "text": "সহায় কৰকচোন!", "roman": "xohay korokson!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["tatoeba#8626854", "omniglot", "wikivoyage"]},
+    {"id": "not_understand", "text": "মই বুজি পোৱা নাই।", "roman": "moi buzi puwa nai.", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["tatoeba#13029210", "wikivoyage", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

@@ -7,7 +7,7 @@
   "direction": "rtl",
   "font": "Noto Nastaliq Urdu",
   "otherScripts": ["Devanagari", "Sharada"],
-  "notes": ["Every pair differs in one consonant, and the vowels are the same.", "The font must hold ۆ ۄ ٲ ٔ ٕ ٖ ٗ ٚ ٛ ۍ ؠ. Look at the screen before you trust it.", "Not understand: a woman says چھَس, a man says چھُس.", "Some books use Devanagari or Sharada. Saaras wrote Arabic script."],
+  "notes": ["Every pair differs in one consonant, and the vowels are the same.", "The font must hold ۆ ۄ ٲ ٔ ٕ ٖ ٗ ٚ ٛ ۍ ؠ. Look at the screen before you trust it.", "Not understand: a woman says چھَس, a man says چھُس.", "Some books use Devanagari or Sharada. Saaras wrote Arabic script.", "roman: a model drafted it, with the help of the sources of each phrase. No native speaker has checked it. Kashmiri has vowels that Roman letters do not have: ٔ is written a, and ٕ is written i. A last i after a consonant can be only a breath."],
   "pairs": [
     {"a": "زٕ", "b": "ژٕ", "aMeaning": "two", "bMeaning": "you", "kind": "sibilant", "aCarrier": "مےٚ دِ زٕ", "bCarrier": "ژٕ کَتہِ چھُکھ", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
     {"a": "جاے", "b": "چاے", "aMeaning": "place", "bMeaning": "tea", "kind": "voicing", "aCarrier": "یہِ چھِ جاے", "bCarrier": "یہِ چھِ چاے", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
@@ -23,16 +23,16 @@
     {"a": "کَرُن", "b": "گَرُن", "aMeaning": "to do", "bMeaning": "to sharpen", "kind": "voicing", "aCarrier": "یہِ چھُ کَرُن", "bCarrier": "یہِ چھُ گَرُن", "checked": "model", "sources": ["wiktionary"]}
   ],
   "phrases": [
-    {"id": "how_much", "text": "یہِ کوٗتاہ چھُ؟", "meaning": "How much is this?", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
-    {"id": "too_much", "text": "یہِ چھُ واریاہ درٛۆگ۔", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
-    {"id": "stop_here", "text": "یَتہِ رُکِو۔", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
-    {"id": "where_is", "text": "ٹایلٹ کَتہِ چھُ؟", "meaning": "Where is the toilet?", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "wikivoyage"]},
-    {"id": "thanks", "text": "شُکریہ۔", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "tatoeba#12127691"]},
-    {"id": "sorry", "text": "معاف کٔرِو۔", "meaning": "Sorry.", "line": "respelled", "checked": "model", "sources": ["languagetrainers"]},
-    {"id": "not_want", "text": "نہٕ، شُکریہ۔", "meaning": "No, thank you.", "line": "built", "checked": "model", "sources": ["languagetrainers", "tatoeba#12127698"]},
-    {"id": "water", "text": "آب دِیِو۔", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "tatoeba#12126194"]},
-    {"id": "help", "text": "مَدَد!", "meaning": "Help!", "line": "respelled", "checked": "model", "sources": ["tatoeba#12127688", "indowordnet"]},
-    {"id": "not_understand", "text": "بہٕ چھُس نہٕ زانان۔", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "wiktionary"]}
+    {"id": "how_much", "text": "یہِ کوٗتاہ چھُ؟", "roman": "yi kuutaah chhu?", "meaning": "How much is this?", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench", "wiktionary"]},
+    {"id": "too_much", "text": "یہِ چھُ واریاہ درٛۆگ۔", "roman": "yi chhu vaariyaah drog.", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "stop_here", "text": "یَتہِ رُکِو۔", "roman": "yati rukiv.", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"id": "where_is", "text": "ٹایلٹ کَتہِ چھُ؟", "roman": "taaylet kati chhu?", "meaning": "Where is the toilet?", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "wikivoyage"]},
+    {"id": "thanks", "text": "شُکریہ۔", "roman": "shukriya.", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "tatoeba#12127691"]},
+    {"id": "sorry", "text": "معاف کٔرِو۔", "roman": "maaf kariv.", "meaning": "Sorry.", "line": "respelled", "checked": "model", "sources": ["languagetrainers"]},
+    {"id": "not_want", "text": "نہٕ، شُکریہ۔", "roman": "ni, shukriya.", "meaning": "No, thank you.", "line": "built", "checked": "model", "sources": ["languagetrainers", "tatoeba#12127698"]},
+    {"id": "water", "text": "آب دِیِو۔", "roman": "aab diyiv.", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "tatoeba#12126194"]},
+    {"id": "help", "text": "مَدَد!", "roman": "madad!", "meaning": "Help!", "line": "respelled", "checked": "model", "sources": ["tatoeba#12127688", "indowordnet"]},
+    {"id": "not_understand", "text": "بہٕ چھُس نہٕ زانان۔", "roman": "bi chhus ni zaanaan.", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["languagetrainers", "wiktionary"]}
   ],
   "sources": {
     "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},

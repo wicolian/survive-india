@@ -1,4 +1,4 @@
-import type { AdviceError, CallOut, DrillOut, EarReport, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
+import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
@@ -107,5 +107,7 @@ export function httpTransport(base = ""): Transport {
     review: (a) =>
       json<ReviewOut>("/v1/review", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) }),
     ear: (a, signal) => json<EarReport>("/v1/ear", form(a), signal),
+    phrases: () => json<HeardLanguage[]>("/v1/phrases"),
+    phrase: (a, signal) => json<PhraseHeard>("/v1/phrases", form(a), signal),
   };
 }
