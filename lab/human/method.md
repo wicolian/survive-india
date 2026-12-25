@@ -4,9 +4,10 @@
    No recording is in this repository.
 2. **Choice of clips.** `sample.py` chooses by rule before any listen: 3 to 7 words (Kannada 3 to 12), 1.5 to 6.5 seconds, speakers and sexes take turns,
    lines with a word of a near-word pair first. The ids are in `clips/`. The clean Kannada and Tamil sets come from `mile.py`: it goes through the archive in its
-   own order and takes the first line of each new speaker with 3 to 12 words and 1.5 to 6.5 seconds, until it has 150.
+   own order and takes the first line of each new speaker with 3 to 12 words and 1.5 to 6.5 seconds, until it has 150. `known.py` takes other lines from the same
+   archives, only lines with a word from the ear's list of known pairs, to measure what the listen to such a word alone costs.
 3. **The ear.** The same loop as the product, through the `ear_jsonl` example of `crates/ear`: the whole line once with word times, then each word with its
-   neighbour, then the words in doubt alone. Each cut gets 0.25 seconds of silence at both ends, as in the server.
+   neighbour, then the words in doubt alone. Since ear `ba11efc` a word with a known near word is also heard alone from the start. Each cut gets 0.25 seconds of silence at both ends, as in the server.
 4. **False alarm.** The text of the set is taken as the truth. Every word that the ear calls a slip is a false alarm.
 5. **Planted slips.** `plan_splices.py` finds two lines of one speaker that hold the two words of a near pair (`content/pairs` or `mined-pairs/`).
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
@@ -35,7 +36,14 @@ cd lab/human && ./build_ear.sh $(cat EAR_VERSION) && export SARVAM_API_KEY=...
 ./run.sh mile.py kn ta && ./run_all.sh && ./run.sh readnet.py && python3 report.py
 ```
 
-The answers of the clean sets go into the private folder (`HUMAN_CLEAN_DIR`), and `report.py` writes the totals here. The tables alone, with no key and no money:
+The answers of the clean sets go into the private folder (`HUMAN_CLEAN_DIR`), and `report.py` writes the totals here. The test on words with a known near word:
+
+```
+for v in 34b6deb ba11efc; do ./build_ear.sh $v; done && ./run.sh known.py pick kn ta
+EAR_BIN=$PWD/cache/bin/ear-34b6deb ./run.sh known.py run kn ta && ./run.sh known.py run kn ta
+```
+
+The tables alone, with no key and no money:
 
 ```
 lab/human/build_ear.sh $(cat lab/human/EAR_VERSION) && python3 lab/human/report.py

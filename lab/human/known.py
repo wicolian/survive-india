@@ -8,6 +8,10 @@ so that set cannot show what the change costs. This one can.
 Real people, IISc-MILE (OpenSLR 126 and 127), who read the right word. Nobody tuned the ear on them.
 Rule, fixed before any listen: go through the archive in its own order, take a clip when its text has 3 to 12 words, one of them is in
 known.txt, it lasts 1.5 to 6.5 seconds and it is not in the clean set. At most 2 clips for each speaker and 6 for each word. Stop at 80 clips or at the end of the archive.
+Also fixed before any result: `cases` shows wrong answers only from the clips at an even place in the list. Whoever builds the ear may see those.
+The clips at an odd place are never shown, so they can test a new rule that was made after the cases were read.
+
+    ./run.sh known.py cases kn ta                            no calls: the shown half, word by word; the counts of the two halves apart
 """
 import collections, concurrent.futures as cf, io, json, os, re, sys, tarfile, wave
 import requests
@@ -87,6 +91,23 @@ def run(lang):
     print(lang, EAR, json.dumps(total[lang][EAR]), f"{client.spent():.2f} rupees in all", flush=True)
 
 
+def cases(lang):
+    code = corpora.CODES[lang]
+    with open(path(lang, "clips")) as f:
+        clips = json.load(f)
+    with open(path(lang, "answers").replace(".json", f"-{EAR}.json")) as f:
+        rows = {r["id"]: r["heard"] for r in json.load(f)}
+    half = [collections.Counter(), collections.Counter()]
+    for n, c in enumerate(clips):
+        got, ws = strict.report(c["text"], code, rows[c["id"]])["words"], strict.words(c["text"], code)
+        for i in c["words"]:
+            half[n % 2][got[i]["verdict"]] += 1
+            if n % 2 == 0 and got[i]["verdict"] != "ok":
+                name = {0: "line", 1 + i: "with next", i: "with last", 101 + i: "alone", 201 + i: "alone, plain", 301 + i: "alone, tight"}
+                print(lang, got[i]["verdict"], ws[i], "heard as", got[i]["heard"], "|", " | ".join(f"{name[h['id']]}: {h['text']}" for h in sorted(rows[c["id"]], key=lambda h: h["id"]) if h["id"] in name))
+    print(lang, EAR, "shown half", dict(half[0]), "hidden half", dict(half[1]))
+
+
 if __name__ == "__main__":
     for l in sys.argv[2:]:
-        dict(pick=pick, run=run)[sys.argv[1]](l)
+        dict(pick=pick, run=run, cases=cases)[sys.argv[1]](l)
