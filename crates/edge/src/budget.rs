@@ -56,6 +56,12 @@ pub struct Book {
     /// The day in India, counted from 1970.
     pub day: u64,
     pub total: u64,
+    #[serde(default)]
+    bulbul: u64,
+    #[serde(default)]
+    eleven: u64,
+    #[serde(default)]
+    bulbul_retry_ms: u64,
     addresses: HashMap<String, Entry>,
 }
 
@@ -63,6 +69,7 @@ pub struct Book {
 #[serde(default)]
 struct Entry {
     spent: u64,
+    eleven: u64,
     minute: u64,
     asked: u32,
     /// When the next photo may come.
@@ -106,6 +113,53 @@ impl Book {
         if day != self.day {
             *self = Book { day, ..Book::default() };
         }
+    }
+
+    /// Decide once per ride. A failure during a ride can only change the next ride.
+    pub fn prefer_eleven(&mut self, threshold: u64, now_ms: u64) -> bool {
+        self.turn_page(now_ms);
+        self.bulbul >= threshold || self.bulbul_retry_ms > now_ms
+    }
+
+    /// Test both the voice allowance and the general purse in one Guard request.
+    pub fn take_bulbul(&mut self, caller: &str, micros: u64, threshold: u64, limits: Limits, now_ms: u64) -> Answer {
+        self.turn_page(now_ms);
+        if micros > threshold.saturating_sub(self.bulbul) {
+            return Answer::Spent;
+        }
+        let answer = self.take(caller, micros, limits, now_ms);
+        if answer == Answer::Yes {
+            self.bulbul += micros;
+        }
+        answer
+    }
+
+    pub fn settle_bulbul(&mut self, day: u64, taken: u64, spent: u64, fallback: bool, now_ms: u64) {
+        if day == self.day {
+            self.bulbul = self.bulbul.saturating_sub(taken) + spent;
+            if fallback {
+                self.bulbul_retry_ms = now_ms + MINUTE;
+            }
+        }
+    }
+
+    /// Reserve the entire line before dispatch. No refund for uncertain outcomes and no automatic retries.
+    pub fn take_eleven(&mut self, caller: &str, chars: u64, day: u64, address: u64, now_ms: u64) -> Option<Full> {
+        self.turn_page(now_ms);
+        if chars == 0 || chars > day.saturating_sub(self.eleven) {
+            return Some(Full::Street);
+        }
+        if names(caller).next().is_none() || names(caller).any(|n| {
+            let used = self.addresses.get(n).map_or(0, |e| e.eleven);
+            chars > address.saturating_mul(share(n) as u64).saturating_sub(used)
+        }) {
+            return Some(Full::You);
+        }
+        self.eleven += chars;
+        for n in names(caller) {
+            self.addresses.entry(n.into()).or_default().eleven += chars;
+        }
+        None
     }
 
     /// Is there no room for this much money? Then whose limit is in the way.

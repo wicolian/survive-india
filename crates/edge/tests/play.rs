@@ -771,3 +771,34 @@ async fn in_a_gentle_language_an_unsure_near_word_is_a_question_and_stays_on_the
         }
     }
 }
+
+#[tokio::test]
+async fn one_ride_keeps_its_voice_for_replies_hints_and_slips_even_after_reload() {
+    use edge::eleven;
+    let mut p = Player::new(mock());
+    let ordinary = p.last.npc.audio.clone().unwrap();
+    let voice = eleven::cast("bengaluru-auto", "kn-IN").unwrap();
+    (p.session, p.last) = p.street().start_with_voice(&p.library.scenes[0], "0".repeat(32), "en-IN", NOW, Some(voice.clone()));
+    let signer = p.signer.clone();
+    let sound = |link: &str| signer.open(link.strip_prefix(PATH).unwrap()).unwrap();
+    let check = |link: &str| {
+        let s = sound(link);
+        assert_eq!((&s.model, &s.speaker), (&voice.model, &voice.speaker));
+        s
+    };
+    let first = p.last.npc.audio.as_deref().unwrap();
+    assert_eq!(sound(&ordinary).text, check(first).text);
+    assert_ne!(sound(&ordinary).shelf(&signer), check(first).shelf(&signer));
+    let hint = &p.last.say[0];
+    let normal = hint.audio.as_deref().unwrap();
+    let slow = hint.slow.as_deref().unwrap();
+    assert_eq!((check(normal).pace, check(slow).pace), (100, 70));
+    assert_eq!(check(normal).shelf(&signer), check(slow).shelf(&signer));
+    p.session = serde_json::from_value(serde_json::to_value(&p.session).unwrap()).unwrap();
+    p.read("greet", None).await;
+    let line = p.last.say.last().unwrap().id.clone();
+    let answer = p.read(&line, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await;
+    check(answer.npc.audio.as_deref().unwrap());
+    let word = answer.ear.as_ref().unwrap().words.iter().find(|w| w.verdict == Verdict::Slip).unwrap();
+    assert_eq!(check(word.audio.as_deref().unwrap()).text, "ಹಳ್ಳಿ");
+}

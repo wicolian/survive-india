@@ -33,6 +33,9 @@ pub struct Session {
     pub ui: String,
     pub started_ms: u64,
     pub game: Game,
+    /// The second voice, fixed before any links leave the server. Older rides use their scene's Bulbul voice.
+    #[serde(default)]
+    pub voice: Option<engine::Voice>,
     pub npc: Offered,
     pub say: Vec<Offered>,
     /// The words of the last line that the player read. A drill or a voice copy must be about one of them.
@@ -76,13 +79,17 @@ pub struct Street<'a, T> {
 impl<'a, T: Transport> Street<'a, T> {
     /// Opens a scene. It costs nothing: the first line is a fixed one.
     pub fn start(&self, scene: &Scene, id: String, ui: &str, now_ms: u64) -> (Session, TurnOut) {
+        self.start_with_voice(scene, id, ui, now_ms, None)
+    }
+
+    pub fn start_with_voice(&self, scene: &Scene, id: String, ui: &str, now_ms: u64, voice: Option<engine::Voice>) -> (Session, TurnOut) {
         let (game, turn) = Game::start(scene);
         let game = game.gently(!self.desk.library.strict(scene.lang));
         // The id is random, so it can pick the greeting.
         let salt = id.bytes().map(usize::from).sum();
         let npc = self.fixed_line(scene, &turn, ui, salt);
         let mut session = Session {
-            id, ui: ui.into(), started_ms: now_ms, game, npc, say: vec![], words: vec![], held: String::new(), manners: vec![],
+            id, ui: ui.into(), started_ms: now_ms, game, voice, npc, say: vec![], words: vec![], held: String::new(), manners: vec![],
         };
         session.say = self.offers(scene, &session);
         let out = self.out(scene, &session, &turn, None);
@@ -110,7 +117,7 @@ impl<'a, T: Transport> Street<'a, T> {
         };
         let told = RefCell::new(String::new());
         let voice = |npc: &Offered| {
-            let link = self.link(scene, npc, false);
+            let link = self.link(scene, session, npc, false);
             if *told.borrow() != link {
                 voice(&link);
                 told.replace(link);
@@ -142,7 +149,7 @@ impl<'a, T: Transport> Street<'a, T> {
             match &report {
                 Some(r) => {
                     let from = self.desk.now();
-                    let out = self.ear_out(r, &session.ui, ear_ms, Some(scene)).await;
+                    let out = self.ear_out(r, &session.ui, ear_ms, Some((scene, session))).await;
                     self.desk.mark("meanings", from);
                     Some(out)
                 }
@@ -337,7 +344,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let words = ahead.filter(|a| a.0 == key).and_then(|a| a.1);
             Box::new(self.resumed(scene, session, turn, words.as_ref()))
         });
-        let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
+        let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some((scene, session))).await;
         let word = out.words.into_iter().next().ok_or(Fail::Server)?;
         let money = Some(money(scene, &session.game));
         Ok(EarWord { money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
@@ -348,7 +355,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let scene = self.lived(session, now_ms)?;
         let turn = self.carry_on(session, now_ms)?;
         let nothing = strict_ear::report(&strict_ear::plan(word, scene.lang), &[]);
-        let word = self.ear_out(&nothing, &session.ui, 0, Some(scene)).await.words.into_iter().next().ok_or(Fail::Server)?;
+        let word = self.ear_out(&nothing, &session.ui, 0, Some((scene, session))).await.words.into_iter().next().ok_or(Fail::Server)?;
         let money = Some(money(scene, &session.game));
         Ok(EarWord {
             verdict: Verdict::Unsure, money, local: Some(session.game.local), asked: Some(Asked::Cleared), turn: Some(Box::new(turn)), ..word
@@ -440,18 +447,18 @@ impl<'a, T: Transport> Street<'a, T> {
         say
     }
 
-    fn link(&self, scene: &Scene, line: &Offered, slow: bool) -> String {
-        self.signer.url(&Sound::new(&line.text, code(scene.lang), &scene.npc.voice, slow))
+    fn link(&self, scene: &Scene, session: &Session, line: &Offered, slow: bool) -> String {
+        self.signer.url(&Sound::for_ride(&line.text, code(scene.lang), session.voice.as_ref().unwrap_or(&scene.npc.voice), slow))
     }
 
-    fn line(&self, scene: &Scene, line: &Offered, slow: bool) -> Line {
+    fn line(&self, scene: &Scene, session: &Session, line: &Offered, slow: bool) -> Line {
         Line {
             id: line.id.clone(),
             text: line.text.clone(),
             roman: roman(&line.text, scene.lang),
             meaning: line.meaning.clone(),
-            audio: Some(self.link(scene, line, false)),
-            slow: slow.then(|| self.link(scene, line, true)),
+            audio: Some(self.link(scene, session, line, false)),
+            slow: slow.then(|| self.link(scene, session, line, true)),
         }
     }
 
@@ -468,8 +475,8 @@ impl<'a, T: Transport> Street<'a, T> {
             session: session.id.clone(),
             turn: game.turn,
             scene: scene_info(scene, &session.ui, self.desk.library),
-            npc: self.line(scene, &session.npc, false),
-            say: session.say.iter().map(|l| self.line(scene, l, true)).collect(),
+            npc: self.line(scene, session, &session.npc, false),
+            say: session.say.iter().map(|l| self.line(scene, session, l, true)).collect(),
             money: self::money(scene, game),
             local: game.local,
             ear,
@@ -497,7 +504,8 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     /// The report for a person: Roman letters, meanings of a real near word, and a tip.
-    pub async fn ear_out(&self, report: &Report, ui: &str, ms: u32, scene: Option<&Scene>) -> EarReport {
+    pub async fn ear_out(&self, report: &Report, ui: &str, ms: u32, ride: Option<(&Scene, &Session)>) -> EarReport {
+        let scene = ride.map(|(s, _)| s);
         let lang = report.lang;
         let slips = report.words.iter().filter(|w| w.verdict == Verdict::Slip);
         let found = join_all(slips.take(MEANINGS).map(|w| async {
@@ -536,7 +544,10 @@ impl<'a, T: Transport> Street<'a, T> {
                 }),
                 proof: w.proof,
                 aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
-                audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
+                audio: ride.filter(|_| drill).map(|(s, session)| {
+                    let voice = session.voice.as_ref().unwrap_or(&s.npc.voice);
+                    self.signer.url(&Sound::for_ride(&w.meant, code(lang), voice, true))
+                }),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,
                 money: None,

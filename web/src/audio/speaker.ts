@@ -48,19 +48,24 @@ export function createSpeaker(ride: () => string | undefined = () => undefined):
   el.setAttribute("playsinline", "");
   let stop: (() => void) | null = null;
   let unlocked = false;
-  const kept = new Map<string, Promise<{ url: string; levels: Promise<Float32Array | null> }>>();
+  const kept = new Map<string, Promise<{ url: string; rate: number; levels: Promise<Float32Array | null> }>>();
 
   const load = (src: string | Blob) => {
     const open = async () => {
       let blob: Blob;
+      let rate = 1;
       if (typeof src === "string") {
         const session = src.includes("/api/audio/") ? ride() : undefined;
         const res = await fetch(src, session ? { headers: { "x-ride": session } } : {});
         if (!res.ok) throw new Error(`audio ${res.status}`);
+        // Eleven v4 Turbo has no speed setting. The signed slow link uses the same MP3.
+        const pace = Number(res.headers.get("x-playback-rate"));
+        if (pace >= 0.5 && pace <= 2) rate = pace;
         blob = await res.blob();
       } else blob = src;
       return {
         url: URL.createObjectURL(blob),
+        rate,
         levels: blob.arrayBuffer().then(envelope).catch(() => null),
       };
     };
@@ -111,7 +116,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined):
 
         el.src = clip.url;
         el.preservesPitch = true;
-        el.playbackRate = o.rate ?? 1;
+        el.playbackRate = o.rate ?? clip.rate;
         if (o.from) el.currentTime = o.from;
         el.onended = () => finish("played");
         el.onerror = () => finish("failed");

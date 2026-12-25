@@ -111,6 +111,29 @@ A product is marked **used** only when a real call from our code did a real job.
 - **Proof.** `cargo run -p reach --example voice --features native -- kn-IN chetan_kn_conversation < lines.txt`. 2.32 rupees for all 18 lines, with the ear.
 - **Pronunciation dictionary: not used.** `POST /text-to-speech/pronunciation-dictionary`, at most 10 for one user. Make one only when we hear a wrong place name.
 
+### A second voice for rides
+
+Bulbul speaks first. Saaras still listens and Sarvam 105B still writes the reply. For a ride the server can use
+[ElevenLabs v4 Turbo](https://elevenlabs.io/docs/overview/models) when the Bulbul allowance runs out or the greeting fails
+with 402, 429 or 5xx. It supports all ten game languages, including Odia (`or`). The twelve ear-only languages stay silent.
+Only the server's lines go to this voice. It never gets the player's recording. No native speaker has checked these voices.
+
+The server picks one voice before it gives out the first links. Kept MP3s cost nothing. If a later line fails or hits a limit,
+the words stay on screen and the voice does not change. After a Bulbul service failure, new rides use the second voice for
+one minute. [v4 Turbo has no speed control](https://elevenlabs.io/docs/eleven-agents/customization/voice/speed-control),
+so the player slows the same MP3 to 0.7x and keeps its pitch. The receipt names the voice and counts new ElevenLabs
+characters separately from the Sarvam rupees.
+
+**Small check, 26 Dec.** On a local Worker with a mock Sarvam at `59af2f6`, three four-turn rides each needed five fresh
+driver lines. Hindi, Kannada and Tamil used 173, 198 and 202 characters. Bulbul was 56.6%, 60.6% and 63.5% of the
+estimated cost. The mock uses fixed token counts and synthetic clips. Saved lines change the share.
+
+Direct [streaming MP3](https://elevenlabs.io/docs/api-reference/text-to-speech/stream) calls from the build machine,
+four normal greetings and goodbyes per language. Median first byte and complete file in ms were 328 and 720 for Hindi,
+244 and 665 for Kannada, 288 and 690 for Tamil. These are network times. The game waits for the whole file.
+Across 31 short requests, 1,084 characters used 532 credits by the response headers. The
+[list price](https://elevenlabs.io/pricing/api) was $0.04 for 1,000 characters.
+
 ## Dictate
 
 - **What it is.** Speech in, finished text out: no "um", the corrected version of what you said, in the form that you ask for.

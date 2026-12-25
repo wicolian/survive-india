@@ -1,17 +1,17 @@
 //! The Durable Objects: a play, the spend guard, the store of spoken lines, the public ear, and the
 //! relays.
 
-use super::net::{Net, Purse, RELAY_TO};
+use super::net::{self, Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::eleven;
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
-use crate::sound::{Sound, PATH};
+use crate::sound::{Vendor, PATH};
 use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::future::Future;
@@ -58,14 +58,27 @@ pub async fn ask_session(env: &Env, id: &str, what: &str, fields: &[(&str, &str)
     ask(stub, url, body).await
 }
 
-/// The sound of a link, from the store or fresh from Bulbul. `key` is the last part of the link.
+const FALLBACK: &str = "x-voice-fallback";
+const RATE: &str = "x-playback-rate";
+
+/// The sound of a link, from the store or fresh from the ride's voice. `key` is the last part of the link.
 pub async fn sound(env: &Env, key: &str, address: &str) -> Answer {
     // The signature is checked before a store is opened, so a made-up link costs nothing.
-    shop(env)?.signer.open(key).ok_or_else(|| Failure::with(Fail::Input, "this link was not made here"))?;
-    let hash = Sha256::digest(key);
+    let shop = shop(env)?;
+    let sound = shop.signer.open(key).ok_or_else(|| Failure::with(Fail::Input, "this link was not made here"))?;
+    let hash = sound.shelf(&shop.signer);
     let stub = env.durable_object("SOUNDS").and_then(|n| n.get_by_name(&format!("shelf-{}", hash[0] % 8))).map_err(broken)?;
     let url = format!("https://sounds/?{}", query(&[("key", key), ("hash", &hex(&hash)), ("address", address)]));
-    ask(stub, url, vec![]).await
+    let r = ask(stub, url, vec![]).await?;
+    if sound.ride == Some(Vendor::ElevenLabs) && sound.pace != 100 {
+        let headers = Headers::new();
+        for (name, value) in r.headers() {
+            headers.set(&name, &value).map_err(broken)?;
+        }
+        headers.set(RATE, &(sound.pace as f32 / 100.0).to_string()).map_err(broken)?;
+        return Ok(r.with_headers(headers));
+    }
+    Ok(r)
 }
 
 #[derive(Default, Deserialize)]
@@ -102,6 +115,8 @@ struct Ride {
 #[derive(Clone, Default, Deserialize, Serialize)]
 struct Sum {
     bill: Bill,
+    #[serde(default)]
+    eleven_chars: u32,
     /// The time of all answers together.
     ms: u64,
 }
@@ -118,12 +133,13 @@ impl Ride {
     }
 
     /// A ride goes on when its receipt cannot be written.
-    async fn add(&self, storage: &Storage, bill: &Bill, ms: u64) {
+    async fn add(&self, storage: &Storage, bill: &Bill, ms: u64, eleven_chars: u32) {
         let done = async {
             self.sum(storage).await?;
             let sum = self.sum.borrow_mut().as_mut().map(|sum| {
                 sum.bill += bill;
                 sum.ms += ms;
+                sum.eleven_chars += eleven_chars;
                 sum.clone()
             });
             storage.put(SUM, &sum).await
@@ -135,11 +151,14 @@ impl Ride {
 }
 
 /// What this sound cost, when it was made for this answer. A sound from the store has no price.
-fn voiced(link_key: &str, env: &Env) -> Option<Bill> {
+fn voiced(link_key: &str, env: &Env) -> Option<(Bill, u32)> {
     let sound = shop(env).ok()?.signer.open(link_key)?;
     let mut bill = Bill::default();
+    if sound.ride == Some(Vendor::ElevenLabs) {
+        return Some((bill, sound.text.chars().count() as u32));
+    }
     bill.add(Product::Bulbul, Cost::speak(&sound.text, &sound.model));
-    Some(bill)
+    Some((bill, 0))
 }
 
 /// Tells a ride that the app fetched a sound that had to be made.
@@ -184,10 +203,10 @@ impl Play {
         let f: Fields = req.query().map_err(broken)?;
         let storage = self.state.storage();
         let session: Option<Session> = storage.get(SESSION).await.map_err(broken)?;
-        session.ok_or(Fail::Gone)?;
+        let session = session.ok_or(Fail::Gone)?;
         if req.path() == "/heard" {
-            if let Some(bill) = voiced(&f.key, &self.env) {
-                self.ride.add(&storage, &bill, 0).await;
+            if let Some((bill, chars)) = voiced(&f.key, &self.env) {
+                self.ride.add(&storage, &bill, 0, chars).await;
             }
             return Response::empty().map_err(broken);
         }
@@ -199,7 +218,10 @@ impl Play {
             Delay::from(Duration::from_millis(50)).await;
         }
         let sum = self.ride.sum(&storage).await.map_err(broken)?;
-        Response::from_json(&SarvamReceipt::new(&sum.bill, sum.ms)).map_err(broken)
+        let mut receipt = SarvamReceipt::new(&sum.bill, sum.ms);
+        receipt.voice = Some(if session.voice.is_some() { "ElevenLabs" } else { "Bulbul" });
+        receipt.eleven_chars = sum.eleven_chars;
+        Response::from_json(&receipt).map_err(broken)
     }
 
     async fn serve(&self, mut req: Request, ui: &mut String) -> Answer {
@@ -214,11 +236,33 @@ impl Play {
 
         if path == "/start" {
             let scene = shop.library.scene(&f.scene).ok_or(Fail::Input)?;
-            let (session, out) = street.start(scene, f.id, &f.ui, now);
+            let (mut session, mut out) = street.start(scene, f.id.clone(), &f.ui, now);
+            let alternative = eleven::cast(&scene.id, crate::desk::code(scene.lang))
+                .filter(|_| enabled(&self.env));
+            let mut warmed = false;
+            if let Some(voice) = alternative {
+                // Wait for a cold greeting before publishing links. A later error cannot change the voice a player heard.
+                let mut switch = net::prefer_eleven(&self.env).await?;
+                if !switch {
+                    if let Some(key) = out.npc.audio.as_deref().and_then(|url| url.strip_prefix(PATH)) {
+                        let r = sound(&self.env, key, &f.address).await?;
+                        switch = r.headers().has(FALLBACK).map_err(broken)?;
+                        if r.headers().has(RUPEES).map_err(broken)? {
+                            if let Some((bill, chars)) = voiced(key, &self.env) {
+                                self.ride.add(&storage, &bill, 0, chars).await;
+                            }
+                        }
+                        warmed = !switch;
+                    }
+                }
+                if switch {
+                    (session, out) = street.start_with_voice(scene, f.id, &f.ui, now, Some(voice));
+                }
+            }
             storage.put(SESSION, &session).await.map_err(broken)?;
             // A little after its end, so that the last word can still be drilled.
             storage.set_alarm(Duration::from_millis(LIFE_MS + 60_000)).await.map_err(broken)?;
-            if let Some(link) = &out.npc.audio {
+            if let Some(link) = out.npc.audio.as_ref().filter(|_| !warmed) {
                 self.warm(link, &f.address);
             }
             return Response::from_json(&out).map_err(broken);
@@ -239,7 +283,7 @@ impl Play {
             let sound = street.own_voice(&session, line, word, body, now).await;
             let spent = street.desk.spent().micros;
             self.state.wait_until(purse.close(spent, 0));
-            self.ride.add(&storage, &street.desk.bill(), now_ms().saturating_sub(now)).await;
+            self.ride.add(&storage, &street.desk.bill(), now_ms().saturating_sub(now), 0).await;
             return priced(mp3(sound?, "no-store")?, spent);
         }
 
@@ -310,7 +354,7 @@ impl Play {
         for note in street.desk.notes() {
             console_warn!("{note}");
         }
-        self.ride.add(&storage, &street.desk.bill(), street.desk.now().saturating_sub(since)).await;
+        self.ride.add(&storage, &street.desk.bill(), street.desk.now().saturating_sub(since), 0).await;
         let (session, answer) = answer?;
         storage.put(SESSION, &session).await.map_err(broken)?;
         let mut answer = priced(answer, street.desk.spent().micros)?;
@@ -326,8 +370,8 @@ impl Play {
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.
             let made = sound(&env, &key, &address).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
-            if let Some(bill) = voiced(&key, &env).filter(|_| made) {
-                ride.add(&storage, &bill, 0).await;
+            if let Some((bill, chars)) = voiced(&key, &env).filter(|_| made) {
+                ride.add(&storage, &bill, 0, chars).await;
             }
             ride.open.set(ride.open.get() - 1);
         });
@@ -384,41 +428,84 @@ impl Sounds {
 
     async fn serve(&self, req: Request) -> Answer {
         let f: SoundAsk = req.query().map_err(broken)?;
-        for _ in 0..500 {
+        let start = now_ms();
+        loop {
             if let Some(bytes) = self.stored(&f.hash).await? {
                 return mp3(bytes, KEEP);
             }
             if self.making.borrow_mut().insert(f.hash.clone()) {
                 break;
             }
-            // Somebody is making it: wait for their copy, do not pay twice.
-            Delay::from(Duration::from_millis(8)).await;
+            // Never start a duplicate request if the first speaker takes a long time.
+            if now_ms().saturating_sub(start) >= 8_000 {
+                return Err(Fail::Busy.into());
+            }
+            Delay::from(Duration::from_millis(25)).await;
         }
         let made = self.make(&f).await;
         self.making.borrow_mut().remove(&f.hash);
-        let (bytes, cost) = made?;
-        priced(mp3(bytes, KEEP)?, cost)
+        made
     }
 
-    async fn make(&self, f: &SoundAsk) -> std::result::Result<(Vec<u8>, u64), Failure> {
+    async fn make(&self, f: &SoundAsk) -> Answer {
         let shop = shop(&self.env)?;
-        let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
-        let cost = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, &f.address, cost, 0).await?;
-        let speak = Speak {
-            text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
-            pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
+        let sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
+        let (bytes, cost) = if sound.ride == Some(Vendor::ElevenLabs) {
+            let key = eleven_key(&self.env).ok_or(Fail::Server)?;
+            net::take_eleven(&self.env, &f.address, sound.text.chars().count()).await?;
+            (eleven::speak(&Net::straight(), &sound, key).await?, 0)
+        } else {
+            let cost = Cost::speak(&sound.text, &sound.model).micros;
+            let ride = sound.ride == Some(Vendor::Bulbul);
+            let purse = if ride {
+                match Purse::bulbul(&self.env, &f.address, cost).await {
+                    Err(f) if f.kind == Fail::Budget && f.full.is_some() => return fallback_response(f),
+                    result => result?,
+                }
+            } else {
+                Purse::open(&self.env, &f.address, cost, 0).await?
+            };
+            let speak = Speak {
+                text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
+                pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
+            };
+            // An uncertain 5xx can cost a full line. With a second voice, reserve and send one attempt.
+            let tries = if ride && enabled(&self.env) { 1 } else { 3 };
+            let made = shop.sarvam(&self.env).speak(speak, Limit::new(8_000, tries)).await;
+            let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
+            let fallback = made.as_ref().err().is_some_and(eleven::fallback);
+            self.state.wait_until(purse.finish(spent, 0, fallback));
+            match made {
+                Err(e) if fallback && ride => return fallback_response(e.into()),
+                result => (result?.value, cost),
+            }
         };
-        let made = shop.sarvam(&self.env).speak(speak, Limit::new(8_000, 3)).await;
-        let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
-        self.state.wait_until(purse.close(spent, 0));
-        let bytes = made?.value;
         let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
         if let Err(e) = kept {
             console_error!("a sound was not kept: {e}");
         }
-        Ok((bytes, cost))
+        priced(mp3(bytes, KEEP)?, cost)
     }
+}
+
+fn fallback_response(f: Failure) -> Answer {
+    let r = refuse(&f, engine::EN).map_err(broken)?;
+    r.headers().set(FALLBACK, "yes").map_err(broken)?;
+    Ok(r)
+}
+
+fn enabled(env: &Env) -> bool {
+    let (day, address) = character_limits(env);
+    day > 0 && address > 0 && eleven_key(env).is_some()
+}
+
+fn eleven_key(env: &Env) -> Option<String> {
+    env.secret("ELEVENLABS_API_KEY").ok().map(|s| s.to_string()).filter(|s| !s.trim().is_empty())
+}
+
+fn character_limits(env: &Env) -> (u64, u64) {
+    let limit = |name: &str| env.var(name).ok().and_then(|v| v.to_string().parse().ok()).unwrap_or(0);
+    (limit("ELEVEN_DAILY_CHARS"), limit("ELEVEN_DAILY_CHARS_PER_ADDRESS"))
 }
 
 /// The spend guard. There is one for the whole street.
@@ -426,6 +513,8 @@ impl Sounds {
 pub struct Guard {
     state: State,
     limits: Limits,
+    voice_threshold: u64,
+    eleven: (u64, u64),
     book: RefCell<Option<Book>>,
     /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
     door: RefCell<Door>,
@@ -440,6 +529,8 @@ struct Take {
     listens: u32,
     #[serde(default)]
     photo: bool,
+    #[serde(default)]
+    bulbul: bool,
     /// A turn of the game: rather fewer listens than a wait. So many of them matter most.
     first: Option<u32>,
     /// Milliseconds that the caller has waited for its place already.
@@ -456,6 +547,10 @@ struct Settle {
     planned: u32,
     listens: u32,
     photo: bool,
+    #[serde(default)]
+    bulbul: bool,
+    #[serde(default)]
+    fallback: bool,
 }
 
 impl DurableObject for Guard {
@@ -468,7 +563,8 @@ impl DurableObject for Guard {
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
         limits.per_minute = per_minute.unwrap_or(limits.per_minute);
         limits.listens = rupees("LISTENS_PER_MINUTE").map_or(limits.listens, |n| n as u32);
-        Guard { state, limits, book: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
+        let voice_threshold = if enabled(&env) { rupees("VOICE_DAILY_RUPEES").map_or(u64::MAX, micros) } else { u64::MAX };
+        Guard { state, limits, voice_threshold, eleven: character_limits(&env), book: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -485,7 +581,12 @@ impl DurableObject for Guard {
         let (answer, book) = {
             let mut book = self.book.borrow_mut();
             let book = book.as_mut().ok_or("the book is not open")?;
-            let answer = if path == "/look" {
+            let answer = if path == "/voice" {
+                serde_json::json!(book.prefer_eleven(self.voice_threshold, now_ms()))
+            } else if path == "/eleven" {
+                let (address, chars): (String, u64) = serde_json::from_str(&body)?;
+                serde_json::json!(book.take_eleven(&address, chars, self.eleven.0, self.eleven.1, now_ms()))
+            } else if path == "/look" {
                 let t: Take = serde_json::from_str(&body)?;
                 serde_json::json!(book.full(&t.address, t.micros, self.limits, now_ms()))
             } else if path == "/take" {
@@ -503,8 +604,12 @@ impl DurableObject for Guard {
                     Place::Full => serde_json::json!([Money::Slow, book.day, 0, 0, None::<Full>]),
                     Place::Later(ms) => serde_json::json!([Money::Later, book.day, ms, 0, None::<Full>]),
                     Place::Go { wait, .. } => {
-                        let take = if t.photo { Book::take_photo } else { Book::take };
-                        let answer = take(book, &t.address, t.micros, self.limits, now_ms());
+                        let answer = if t.bulbul {
+                            book.take_bulbul(&t.address, t.micros, self.voice_threshold, self.limits, now_ms())
+                        } else {
+                            let take = if t.photo { Book::take_photo } else { Book::take };
+                            take(book, &t.address, t.micros, self.limits, now_ms())
+                        };
                         let yes = answer == Money::Yes;
                         if !yes {
                             // The place in the lane was not used.
@@ -516,6 +621,9 @@ impl DurableObject for Guard {
             } else {
                 let s: Settle = serde_json::from_str(&body)?;
                 book.settle(&s.address, s.taken, s.spent, s.day);
+                if s.bulbul {
+                    book.settle_bulbul(s.day, s.taken, s.spent, s.fallback, now_ms());
+                }
                 if s.photo {
                     book.photo_done(&s.address, s.spent, now_ms());
                 }
@@ -524,7 +632,7 @@ impl DurableObject for Guard {
             };
             (answer, book.clone())
         };
-        if path != "/look" {
+        if path != "/look" && path != "/voice" {
             self.state.storage().put("book", &book).await?;
         }
         Response::from_json(&answer)

@@ -155,6 +155,11 @@ impl From<&strict_ear::Reading> for ReadingMarks {
 /// What an answer, or a whole ride, used at Sarvam. The rupees are our estimate by the price list, and never a bill.
 #[derive(Clone, Debug, Serialize)]
 pub struct SarvamReceipt {
+    /// The voice chosen for this ride, including rides that played only kept lines.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voice: Option<&'static str>,
+    #[serde(rename = "elevenChars", skip_serializing_if = "none")]
+    pub eleven_chars: u32,
     pub used: Vec<SarvamUse>,
     pub rupees: f64,
     pub ms: u64,
@@ -184,7 +189,7 @@ impl SarvamReceipt {
         let used = bill.iter().map(|(product, c)| SarvamUse {
             product, calls: c.calls, seconds: c.seconds, characters: c.chars, tokens: c.tokens, rupees: rupees(c),
         });
-        SarvamReceipt { used: used.collect(), rupees: rupees(bill.total()), ms }
+        SarvamReceipt { voice: None, eleven_chars: 0, used: used.collect(), rupees: rupees(bill.total()), ms }
     }
 }
 

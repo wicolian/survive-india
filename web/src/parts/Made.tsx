@@ -16,13 +16,14 @@ const rupees = (n: number) => (n < 0.005 ? "< ₹0.01" : `₹${n.toFixed(2)}`);
 /** What an answer used at Sarvam: one quiet line that opens. */
 export function Made({ of, title }: { of: SarvamReceipt; title: "made.ride" | "made.line" }) {
   if (of.cached) return <p className="made kept">{t("made.kept")}</p>;
-  if (!of.used.length) return null;
+  if (!of.used.length && !of.voice) return null;
   return (
     <details className="made">
       <summary>
         {t(title, { rupees: rupees(of.rupees) })}
         <Icon name="down" size={16} />
       </summary>
+      {of.voice && <p>{t("file.voice")} / {of.voice}</p>}
       <dl>
         {of.used.map((u) => (
           <div key={u.product}>

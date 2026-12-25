@@ -22,13 +22,40 @@ pub struct Sound {
     /// In hundredths, so that the same line always has the same link.
     #[serde(rename = "p")]
     pub pace: u16,
+    /// Only ride links carry a vendor. Older links and other services stay with Bulbul.
+    #[serde(rename = "v", default, skip_serializing_if = "Option::is_none")]
+    pub ride: Option<Vendor>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Vendor {
+    Bulbul,
+    ElevenLabs,
 }
 
 impl Sound {
+    /// Bulbul's existing keys already name the vendor in "bulbul:v4-flash". Keep those shelves warm.
+    /// ElevenLabs v4 Turbo has no speed control. Slow playback uses the same MP3 and a different signed pace.
+    pub fn shelf(&self, signer: &Signer) -> [u8; 32] {
+        if self.ride == Some(Vendor::ElevenLabs) {
+            let mut normal = self.clone();
+            normal.pace = 100;
+            Sha256::new().chain_update(b"ElevenLabs/").chain_update(serde_json::to_vec(&normal).expect("plain fields")).finalize().into()
+        } else {
+            let old = Sound { ride: None, ..self.clone() };
+            Sha256::digest(&signer.url(&old)[PATH.len()..]).into()
+        }
+    }
+
+    pub fn for_ride(text: &str, lang: &str, voice: &Voice, slow: bool) -> Sound {
+        let vendor = if voice.model == crate::eleven::MODEL { Vendor::ElevenLabs } else { Vendor::Bulbul };
+        Sound { ride: Some(vendor), ..Self::new(text, lang, voice, slow) }
+    }
+
     pub fn new(text: &str, lang: &str, voice: &Voice, slow: bool) -> Sound {
         let pace = if slow { voice.pace * 0.7 } else { voice.pace };
         let pace = (pace.clamp(0.5, 2.0) * 100.0).round() as u16;
-        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace }
+        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, ride: None }
     }
 }
 

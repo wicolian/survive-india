@@ -127,6 +127,18 @@ the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES`
 developer's key counts against the key, its account, the address that it comes from, all keys together, and the day. An IPv6
 network (/48) has three times the limit of one address. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
 
+### Optional second voice
+
+Keep `ELEVENLABS_API_KEY` in the Worker secrets only. Set `ELEVEN_DAILY_CHARS` for all riders and
+`ELEVEN_DAILY_CHARS_PER_ADDRESS` for one address. Both default to zero. Without the key and both positive limits
+the game stays on Bulbul. Set `VOICE_DAILY_RUPEES` for the Bulbul ride allowance. Zero selects ElevenLabs from
+the first ride. If omitted, only a service failure selects the second voice. All daily limits reset at midnight in India.
+The existing Sarvam limits still apply. The character guard charges before each new request, including failed calls.
+
+The server signs the words, voice, model and speed. The app plays the MP3 at the speed in `x-playback-rate` (default 1).
+The ride receipt includes `voice` even for a kept line and `elevenChars` for new sounds. See the
+[measurements and limits](../../docs/sarvam-products.md#a-second-voice-for-rides).
+
 ### The minute of Sarvam
 
 An account at Sarvam has a number of listens for each minute (`LISTENS_PER_MINUTE`, 150). A line takes about 10, so the guard

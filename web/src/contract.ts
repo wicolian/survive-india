@@ -30,6 +30,8 @@
 //             (PhraseHeard). They show what was heard. They never say that a person was wrong.
 // v17 26 Dec  HeardPhrase.roman: how to say the phrase, for a person who cannot read its letters.
 // v18 26 Dec  EarReport.measured: false for English. HeardWord "same" also holds two spellings of one sound, in eight languages.
+// v19 26 Dec  A ride receipt names the voice. ElevenLabs characters are separate from Sarvam rupees.
+//             Audio with x-playback-rate plays at that speed, with the pitch kept.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -331,6 +333,10 @@ export interface AdviceError extends StreetError {
  * The rupees are our estimate by Sarvam's price list, and never a bill. Say "about".
  */
 export interface SarvamReceipt {
+  /** The voice for the ride, including kept sounds. */
+  voice?: "Bulbul" | "ElevenLabs";
+  /** Characters in new ElevenLabs sounds. They add no Sarvam rupees. */
+  elevenChars?: number;
   /** In the order of the first use. */
   used: SarvamUse[];
   rupees: number;

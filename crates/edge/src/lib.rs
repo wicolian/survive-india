@@ -3,6 +3,7 @@
 pub mod budget;
 pub mod contract;
 pub mod desk;
+pub mod eleven;
 pub mod home;
 pub mod kept;
 pub mod play;

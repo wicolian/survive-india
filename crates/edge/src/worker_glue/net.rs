@@ -118,6 +118,7 @@ pub struct Purse {
     pub listens: u32,
     day: u64,
     photo: bool,
+    bulbul: bool,
 }
 
 impl Purse {
@@ -125,6 +126,10 @@ impl Purse {
     /// guard means no.
     pub async fn open(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
         Purse::take(env, json!({"address": address, "micros": micros, "listens": listens})).await
+    }
+
+    pub async fn bulbul(env: &Env, address: &str, micros: u64) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, json!({"address": address, "micros": micros, "listens": 0, "bulbul": true})).await
     }
 
     /// For a turn of the game. `first` is how many of the listens matter most: see [`crate::budget::Lanes::enter_a_turn`].
@@ -165,6 +170,7 @@ impl Purse {
                 listens,
                 day,
                 photo: ask["photo"] == true,
+                bulbul: ask["bulbul"] == true,
             }),
             Answer::Spent => Err(is_full(full.unwrap_or(Full::Street))),
             Answer::Slow | Answer::Later => Err(Fail::Busy.into()),
@@ -174,14 +180,27 @@ impl Purse {
 
     /// Gives back what was not used. When this fails, the guard only thinks that we spent more.
     pub fn close(self, spent: u64, listens: u32) -> impl Future<Output = ()> + 'static {
+        self.finish(spent, listens, false)
+    }
+
+    pub fn finish(self, spent: u64, listens: u32, fallback: bool) -> impl Future<Output = ()> + 'static {
         async move {
-            let body = json!({"address": self.address, "taken": self.taken, "spent": spent, "day": self.day,
+            let body = json!({"address": self.address, "bulbul": self.bulbul, "fallback": fallback, "taken": self.taken, "spent": spent, "day": self.day,
                 "planned": self.listens, "listens": listens, "photo": self.photo});
             if let Err(e) = post::<serde_json::Value>(&self.guard, "settle", &body).await {
                 console_error!("the guard did not settle: {e}");
             }
         }
     }
+}
+
+pub async fn prefer_eleven(env: &Env) -> std::result::Result<bool, Failure> {
+    post(&guard(env)?, "voice", &json!({})).await.map_err(closed)
+}
+
+pub async fn take_eleven(env: &Env, address: &str, chars: usize) -> std::result::Result<(), Failure> {
+    let full: Option<Full> = post(&guard(env)?, "eleven", &json!([address, chars])).await.map_err(closed)?;
+    full.map_or(Ok(()), |whose| Err(is_full(whose)))
 }
 
 /// Knocks at the door of the account routes. The seconds to wait, or `None`: come in.
