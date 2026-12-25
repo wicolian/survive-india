@@ -174,3 +174,43 @@ fn a_word_that_lost_its_close_listens_is_in_doubt_and_its_neighbours_are_not() {
     assert_eq!((r.score, r.reading.changed.len()), (100, 0));
     assert!(r.words[1].slip.is_none() && r.words[1].aksharas.iter().all(|a| a.ok));
 }
+
+/// Each listen costs money and a place in the queue of the whole account.
+#[test]
+fn a_line_said_right_needs_few_listens_and_each_word_gets_a_close_one() {
+    for (line, most) in [("ಹಳ್ಳಿ", 2), ("ಹಳ್ಳಿ ತುಂಬಾ", 2), (LINE, 4), ("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ ಅಣ್ಣ", 4)] {
+        let plan = plan(line, Lang::Kn);
+        let mut heard = vec![timed(line)];
+        let probes = next(&plan, &heard);
+        assert!(probes.len() < most, "{line}: {probes:?}");
+        for i in 0..plan.words.len() {
+            let middle = i as f32 * 0.5 + 0.2;
+            assert!(probes.iter().any(|p| p.span.is_some_and(|(a, b)| a < middle && middle < b)), "no close listen to word {i} of {line}");
+        }
+        heard.extend(probes.iter().map(|p| {
+            let (a, b) = p.span.unwrap();
+            let inside = (0..plan.words.len()).filter(|i| (a..b).contains(&(*i as f32 * 0.5 + 0.2))).map(|i| nth(line, i));
+            ProbeResult { id: p.id, text: inside.collect::<Vec<_>>().join(" "), words: vec![] }
+        }));
+        assert!(next(&plan, &heard).is_empty(), "{line}: a word heard right in both listens is not asked again");
+    }
+}
+
+/// Speech-to-text wrote the word and its neighbour as one long word. The word is in there, said right or not.
+#[test]
+fn a_word_joined_to_its_neighbour_is_no_slip() {
+    let line = "தமிழ் நாடு ரொம்ப பெரிசு";
+    let plan = plan(line, Lang::Ta);
+    let mut heard = vec![timed(line)];
+    loop {
+        let probes = next(&plan, &heard);
+        if probes.is_empty() {
+            break;
+        }
+        heard.extend(probes.iter().map(|p| {
+            let text = if p.span.unwrap().0 < 0.5 { "தமிழ்நாடு" } else { "ரொம்ப பெரிசு" };
+            ProbeResult { id: p.id, text: text.into(), words: vec![] }
+        }));
+    }
+    assert!(report(&plan, &heard).words.iter().all(|w| w.verdict == Verdict::Ok));
+}

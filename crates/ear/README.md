@@ -18,8 +18,8 @@ strict ear:  slip, ಹಳ್ಳಿ (haLLi) heard as ಹಲ್ಲಿ (halli), ret
 A whole sentence tells the model what the word should be. So take the sentence away.
 
 1. **Listen to the whole line** and ask for word times.
-2. **Listen to two words at a time**, cut out of the clip: words 1 and 2, words 2 and 3, and so on. Almost every
-   word is heard twice, each time with another neighbour, for about one listen a word. All of these run at the same time.
+2. **Listen to two words at a time**, cut out of the clip: words 1 and 2, words 3 and 4, and so on. All of these run at
+   the same time.
 3. **Listen again only to words in doubt:** the word alone, once in `verbatim` mode and once in `transcribe` mode.
 4. **Compare sounds, not letters.** Each word is turned into sounds, with rules for each language (the vowel that Hindi
    does not say, the k and g of Tamil, two words that run together). Two spellings of one sound are the same word.
@@ -52,6 +52,10 @@ loop {
 }
 let report = report(&plan, &heard);
 ```
+
+How many listens a line needs: the whole line, one for every two words, and two for each word in doubt. A 5-word line said
+right needs 4. On recordings of real people a 5-word line needed 4.9 on average, because some right words are in doubt at
+first. There are at most 3 rounds, and the listens of one round run at the same time.
 
 Three rules for the caller:
 

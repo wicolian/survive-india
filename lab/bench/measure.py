@@ -73,7 +73,7 @@ def run(c):
     r, heard, listens, rounds = the_ear(x, c["line"], c["lang"])
     # What a tutor sees that reads the whole-line transcript: the same report, from the first listen only.
     line_only = ear.ask(op="report", plan=ear.plan(c["line"], c["lang"]), heard=heard[:1])
-    c.update(report=r["words"], line_words=line_only["words"], listens=listens, rounds=rounds, seconds=len(x) / RATE)
+    c.update(report=r["words"], heard=heard, line_words=line_only["words"], listens=listens, rounds=rounds, seconds=len(x) / RATE)
     if c["slip"]:
         w = r["words"][c["word"]]
         spoken = w["verdict"] == "slip" and ear.ask(op="compare", meant=c["said"], heard=w["heard"], lang=c["lang"])["same"]

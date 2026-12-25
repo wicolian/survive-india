@@ -109,6 +109,8 @@ fn another_spelling_of_the_same_sound_is_the_same_word() {
         (Lang::Hi, "फ़ोन", "फोन"),
         (Lang::Ta, "பஸ்", "பச்"),
         (Lang::Ta, "ஒன்று", "ஒன்ரு"),
+        // The sound that links a Tamil word to the next one.
+        (Lang::Ta, "பள்ளி", "பள்ளிப்"),
         (Lang::Ml, "അവൻ", "അവന്"),
         (Lang::Bn, "ভাল", "ভালো"),
         (Lang::Bn, "শব", "সব"),

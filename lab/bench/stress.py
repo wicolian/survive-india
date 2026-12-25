@@ -5,7 +5,8 @@
 
 Each line is said right by two voices, then made worse: street noise at 10 and 5 dB, a phone line, a clip with a
 cut end. The lines hold what real speakers say: one word, English words, names, prices. "slip" on any of them is
-a false alarm. "unsure" is the safe answer.
+a false alarm. "unsure" is the safe answer. The group "street" holds the words that an older ear called wrong in
+Bulbul's own voice, in lines that "Read the street" wrote, and words that lost their first sound in a cut.
 """
 import argparse, concurrent.futures as cf, subprocess
 import numpy as np
@@ -17,15 +18,21 @@ LINES = {
     "kn-IN": {"one word": ["ಹಳ್ಳಿ", "ಬೇಡ", "ಸರಿ", "ಎಷ್ಟು"],
               "english": ["ಮೀಟರ್ ಹಾಕಿ ಸರ್", "ಮೆಜೆಸ್ಟಿಕ್ ಬಸ್ ಸ್ಟಾಪ್ ಹತ್ತಿರ ನಿಲ್ಲಿಸಿ", "ಟ್ರಾಫಿಕ್ ತುಂಬಾ ಜಾಸ್ತಿ ಇದೆ"],
               "names": ["ನನ್ನ ಹೆಸರು ರಾಹುಲ್", "ಅನಿತಾ ಮತ್ತು ಸುರೇಶ್ ಬಂದರು"],
-              "numbers": ["ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ", "ಇನ್ನೂರು ರೂಪಾಯಿ ಜಾಸ್ತಿ ಆಯ್ತು"]},
+              "numbers": ["ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ", "ಇನ್ನೂರು ರೂಪಾಯಿ ಜಾಸ್ತಿ ಆಯ್ತು"],
+              "street": ["ಮಸಾಲಾ ವಡದ ಬೆಲೆ ಎಷ್ಟು?", "ಒಂದು ಇಡ್ಲಿ ವಡ ಕೊಡಿ.", "ಪ್ಲೇನ್ ದೋಸೆಯಲ್ಲಿ ಖಾರ ಕಡಿಮೆ ಮಾಡಿ.", "ರವೆ ಇಡ್ಲಿ ಇವತ್ತು ಸಿದ್ಧವಾಗಿದೆಯೇ?",
+                         "ಅಣ್ಣ ಇಲ್ಲಿ ನಿಲ್ಲಿಸಿ", "ಹಾಲು ಎಷ್ಟು ರೂಪಾಯಿ", "ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ"]},
     "hi-IN": {"one word": ["गाँव", "नहीं", "ठीक", "कितना"],
               "english": ["मीटर से चलो भैया", "बस स्टॉप के पास रोक दो", "ट्रैफिक बहुत ज्यादा है"],
               "names": ["मेरा नाम राहुल है", "अनीता और सुरेश आए थे"],
-              "numbers": ["एक सौ पचास रुपये दूँगा", "दो सौ रुपये बहुत ज्यादा है"]},
+              "numbers": ["एक सौ पचास रुपये दूँगा", "दो सौ रुपये बहुत ज्यादा है"],
+              "street": ["पुरुष शौचालय कहाँ है?", "क्या पुरुष शौचालय खुला है?", "क्या मैं पुरुष शौचालय इस्तेमाल कर सकता हूँ?", "यह सुपर फास्ट ट्रेन है",
+                         "फास्ट ट्रेन कहाँ रुकती है"]},
     "ta-IN": {"one word": ["பள்ளி", "வேண்டாம்", "சரி", "எவ்வளவு"],
               "english": ["மீட்டர் போடுங்க அண்ணா", "பஸ் ஸ்டாப் பக்கத்துல நிறுத்துங்க", "டிராஃபிக் ரொம்ப அதிகமா இருக்கு"],
               "names": ["என் பேர் ராகுல்", "அனிதாவும் சுரேஷும் வந்தாங்க"],
-              "numbers": ["நூத்தி ஐம்பது ரூபாய் தரேன்", "இருநூறு ரூபாய் ரொம்ப அதிகம்"]},
+              "numbers": ["நூத்தி ஐம்பது ரூபாய் தரேன்", "இருநூறு ரூபாய் ரொம்ப அதிகம்"],
+              "street": ["சமத்து என்றால் என்ன அர்த்தம்?", "சேலை விபத்து வரிசை நல்லா இருக்கு.", "இந்த சாலை வரிசையை எழுதியவர் யார்?", "சேலை விபத்து அறிவுரை பிடிக்கும்.",
+                         "எவ்வளவு நேரம் ஆகும்"]},
 }
 
 
@@ -76,9 +83,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--hard", nargs="*", default=list(HARD))
+    ap.add_argument("--groups", nargs="*", default=["one word", "english", "names", "numbers", "street"])
     ap.add_argument("--wrong", action="store_true")
     o = ap.parse_args()
-    jobs = [(l, g, t, v, h) for l in o.langs or LINES for g, ts in LINES[l].items() for t in ts for v in VOICES[l][:2] for h in o.hard]
+    jobs = [(l, g, t, v, h) for l in o.langs or LINES for g in o.groups for t in LINES[l][g] for v in VOICES[l][:2] for h in o.hard]
     with cf.ThreadPoolExecutor(10) as ex:
         done = list(ex.map(run, jobs))
 
@@ -89,7 +97,7 @@ def main():
     for h in o.hard:
         row(h, [d for d in done if d[0][4] == h])
     print()
-    for g in next(iter(LINES.values())):
+    for g in o.groups:
         row(g, [d for d in done if d[0][1] == g])
     if o.wrong:
         for (l, g, t, v, h), r in done:

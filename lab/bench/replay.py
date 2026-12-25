@@ -3,13 +3,15 @@
     python3 replay.py                 both numbers, side by side
     python3 replay.py --wrong         also print the false alarms of the half that rules are tuned on
 
-The speakers are split in two halves by their name. Rules are made on the half "tune". The half "held out" is only
-counted, never printed, so that a rule cannot be fitted to it.
+Rules are tuned on one set of real people only: Kannada OpenSLR 79 (lab/human/answers/kn-IN.jsonl). The other sets of
+lab/human are clean tests, so this program does not open them. The split in two halves by speaker is a check against
+rules that fit one voice. It is not a clean test: the totals of both halves were seen while the rules were made.
 """
-import argparse, glob, hashlib, json, os
+import argparse, hashlib, json, os
 os.environ["BENCH_OFFLINE"] = "1"
 import ear, measure, sarvam
 
+TUNED_ON = ["kn-IN"]
 HUMAN = os.path.join(ear.REPO, "lab", "human")
 
 
@@ -22,16 +24,21 @@ def people(lang):
     for line in open(os.path.join(HUMAN, "answers", f"{lang}.jsonl")):
         a = json.loads(line)
         c = clips[a["id"]]
-        r = ear.ask(op="report", plan=ear.plan(c["text"], lang), heard=a["heard"])
-        yield held_out(c.get("speaker") or c["id"]), c, a["heard"], r["words"]
+        # Only the listens that the ear asks for today. The store can hold more, from an older plan.
+        plan, by, heard = ear.plan(c["text"], lang), {h["id"]: h for h in a["heard"]}, []
+        while probes := ear.ask(op="next", plan=plan, heard=heard):
+            if any(p["id"] not in by for p in probes):
+                raise SystemExit(f"{c['id']}: the store does not have a listen that the ear asks for")
+            heard += [by[p["id"]] for p in probes]
+        yield held_out(c.get("speaker") or c["id"]), c, heard, ear.ask(op="report", plan=plan, heard=heard)["words"]
 
 
 def count(name, rows):
     ws = [w for _, _, _, r in rows for w in r]
     lines = sum(any(w["verdict"] == "slip" for w in r) for _, _, _, r in rows)
     n = lambda v: sum(w["verdict"] == v for w in ws)
-    print(f"  {name:9} {len(rows):4} lines {len(ws):5} words | false alarms {n('slip'):3} = {100 * n('slip') / max(1, len(ws)):4.1f}% of words, "
-          f"{100 * lines / max(1, len(rows)):4.1f}% of lines | unsure {100 * n('unsure') / max(1, len(ws)):4.1f}%  missing {100 * n('missing') / max(1, len(ws)):4.1f}%")
+    print(f"  {name:10} {len(rows):4} lines {len(ws):5} words | false alarms {n('slip'):3} = {100 * n('slip') / max(1, len(ws)):4.1f}% of words, "
+          f"{100 * lines / max(1, len(rows)):4.1f}% of lines | {sum(len(h) for _, _, h, _ in rows) / max(1, len(rows)):.1f} listens a line | unsure {100 * n('unsure') / max(1, len(ws)):4.1f}%  missing {100 * n('missing') / max(1, len(ws)):4.1f}%")
 
 
 def main():
@@ -39,12 +46,11 @@ def main():
     ap.add_argument("--wrong", action="store_true")
     ap.add_argument("--misses", action="store_true")
     o = ap.parse_args()
-    for f in sorted(glob.glob(os.path.join(HUMAN, "answers", "*.jsonl"))):
-        lang = os.path.basename(f)[:-6]
+    for lang in TUNED_ON:
         rows = list(people(lang))
         print(lang, "real people, correct speech")
         count("tune", [r for r in rows if not r[0]])
-        count("held out", [r for r in rows if r[0]])
+        count("other half", [r for r in rows if r[0]])
         if o.wrong:
             for out, c, heard, r in rows:
                 for i, w in enumerate(r):

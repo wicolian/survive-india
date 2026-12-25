@@ -3,7 +3,7 @@
 use crate::compare::{compare, compare_seams, Comparison};
 use crate::prices::rupees;
 use crate::rivals::rivals;
-use crate::script::{group, words, Akshara, Class};
+use crate::script::{group, read, words, Akshara, Class};
 use crate::sound::shares;
 use crate::*;
 
@@ -13,8 +13,9 @@ const MOST_WORDS: usize = 80;
 /// Seconds added at both ends of a cut.
 const PADDING: f32 = 0.06;
 /// Listen 0 is the whole line. After it, `ROUND + i` belongs to word `i`.
-/// Round 1: word `i` with the word after it. So most words are heard twice, each
-/// time with another neighbour, for about one listen a word.
+/// Round 1: word `i` with the word after it, one listen for two words. To hear each
+/// word with both of its neighbours takes twice as many and finds hardly more
+/// (`lab/bench/fewer.py`).
 const TWO_WORDS: u32 = 1;
 /// Round 2, only for a word in doubt: the word alone, written in two ways.
 const ALONE: u32 = 101;
@@ -75,9 +76,9 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
         .collect()
 }
 
-/// The part of the clip for each listen of round 1. A word that has no neighbour
-/// close by, or a neighbour that sounds like it, is cut alone. A `None` at the
-/// end of a line, or after a pair that covers both words, saves a listen.
+/// The part of the clip for each listen of round 1, at the first word that it
+/// holds. A word that has no neighbour close by, or a neighbour that sounds like
+/// it, is cut alone.
 fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
     let n = found.len();
     let together = |i: usize| -> Option<(f32, f32)> {
@@ -85,12 +86,22 @@ fn windows(plan: &Plan, found: &[Found]) -> Vec<Option<(f32, f32)>> {
         let alike = compare(&plan.words[i].meant, &plan.words[i + 1].meant, plan.lang).distance < 0.4;
         (b.0 - a.1 < LONGEST_GAP && b.1 > a.0 && !alike).then_some((a.0, b.1))
     };
-    (0..n)
-        .map(|i| {
-            let before = i.checked_sub(1).and_then(together);
-            together(i).or(if before.is_some() { None } else { found[i].span })
-        })
-        .collect()
+    let mut spans = vec![None; n];
+    let mut i = 0;
+    while i < n {
+        if let Some(span) = together(i) {
+            spans[i] = Some(span);
+            i += 2;
+        } else {
+            // The last word of an odd line shares a listen with the word before it.
+            match i.checked_sub(1).and_then(|b| Some((b, together(b)?))) {
+                Some((b, span)) => spans[b] = Some(span),
+                None => spans[i] = found[i].span,
+            }
+            i += 1;
+        }
+    }
+    spans
 }
 
 /// Does this listen hold word `i`? Not the first one, which holds all words.
@@ -304,6 +315,15 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
         }
     }
     let written_apart = |t: &String| has_digit(t) != has_digit(meant);
+    // A word that ends in a bare consonant shares an akshara with the word that is
+    // joined to it: தமிழ் and நாடு give த, மி, ழ்நா, டு. So look for its letters.
+    let bare = |w: &str| w.chars().last().is_some_and(|c| read(c).class == Class::Virama) && group(w).len() > 1;
+    let shared = |t: &String| {
+        bare(meant) && t.strip_prefix(meant).is_some_and(|after| group(after).len() > 1) || t.strip_suffix(meant).is_some_and(bare)
+    };
+    if tokens.iter().any(shared) {
+        return Some(WordHeard { text: meant.to_string(), with: Comparison::same_as_meant() });
+    }
     let mut offer = |text: String, cost: f32, before: bool, after: bool| {
         if text.is_empty() {
             return;
