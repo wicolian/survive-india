@@ -4,7 +4,7 @@ import type { City } from "./cities";
 import { Kit, dice, recolour, type V3 } from "./kit";
 import { applyLivery, type Materials } from "./materials";
 import { block, carve, egg, meet, melt, sculpt } from "./sculpt";
-import { board, letter, makeSigns, type Sign } from "./signs";
+import { board, letter, type Sign, type Signs } from "./signs";
 
 const SEAT = 0x7d1f1b, PIPING = 0x3c0d0b;
 const BLACK = { c: 0x14110f, r: 0.55 };
@@ -12,17 +12,21 @@ const RUBBER = { c: 0x15130f, r: 0.9 };
 const CHROME = { c: 0xd8dadd, r: 0.16, m: 1 };
 const STEEL = { c: 0x5c5f63, r: 0.4, m: 0.8 };
 
-export interface Auto {
+export interface Ride {
   root: THREE.Group;
   /** Body on its springs. The driver sits in here. */
   body: THREE.Group;
-  wheels: THREE.InstancedMesh;
-  front: THREE.Group;
   charm: THREE.Group;
-  meter: Meter;
   /** Where the driver holds the bar, in body space. */
   gripRight: THREE.Vector3;
   gripLeft: THREE.Vector3;
+  seat: THREE.Vector3;
+  /** Where he waits when he does not wait on his seat, and where his hand leans then. */
+  stand: THREE.Vector3 | null;
+  lean: THREE.Vector3 | null;
+  lamps: V3[];
+  /** The dark ground under it: middle x and z, half width, half length. */
+  shade: [number, number, number, number];
   spin(angle: number, steer: number): void;
   /** Paint, boards and seat of this city. */
   dress(city: City): void;
@@ -93,11 +97,11 @@ function hoodShape(): THREE.BufferGeometry {
   return g;
 }
 
-function wheelShape(): THREE.BufferGeometry {
+export function makeWheel(hub = 0xc9a227): THREE.BufferGeometry {
   const k = new Kit();
   const side: V3 = [0, 0, Math.PI / 2];
   k.lathe([[0.1, -0.05], [0.168, -0.056], [0.192, -0.044], [0.2, -0.02], [0.2, 0.02], [0.192, 0.044], [0.168, 0.056], [0.1, 0.05]], [0, 0, 0], RUBBER, 28, side);
-  k.lathe([[0, -0.035], [0.05, -0.05], [0.06, -0.035], [0.1, -0.03], [0.128, -0.052], [0.128, 0.052], [0.1, 0.03], [0.06, 0.035], [0.05, 0.05], [0, 0.035]], [0, 0, 0], { c: 0xc9a227, r: 0.45, m: 0.3 }, 20, side);
+  k.lathe([[0, -0.035], [0.05, -0.05], [0.06, -0.035], [0.1, -0.03], [0.128, -0.052], [0.128, 0.052], [0.1, 0.03], [0.06, 0.035], [0.05, 0.05], [0, 0.035]], [0, 0, 0], { c: hub, r: 0.45, m: 0.3 }, 20, side);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
     for (const s of [-1, 1]) k.ball(0.011, [s * 0.05, Math.cos(a) * 0.075, Math.sin(a) * 0.075], CHROME, 1, 6);
@@ -218,7 +222,7 @@ function decals(city: City): Sign[] {
 
 const SEG = [0b1110111, 0b0100100, 0b1011101, 0b1101101, 0b0101110, 0b1101011, 0b1111011, 0b0100101, 0b1111111, 0b1101111];
 
-function makeMeter(kitMat: THREE.Material): Meter {
+export function makeMeter(kitMat: THREE.Material): Meter {
   const group = new THREE.Group();
   const k = new Kit();
   k.soft([0.31, 0.205, 0.12], [0, 0, 0], { c: 0x8e1b15, r: 0.35 }, undefined, 0.03, 4);
@@ -281,10 +285,11 @@ function makeMeter(kitMat: THREE.Material): Meter {
     map.needsUpdate = true;
   };
   set(null);
+  shell.castShadow = screen.castShadow = true;
   return { group, set };
 }
 
-export function makeAuto(mats: Materials): Auto {
+export function makeAuto(mats: Materials, meter: Meter, signs: Signs): Ride {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -302,7 +307,7 @@ export function makeAuto(mats: Materials): Auto {
   const fittings = cast(new THREE.Mesh(bodyKit(), mats.kit));
   body.add(fittings);
 
-  const wheels = new THREE.InstancedMesh(wheelShape(), mats.kit, 3);
+  const wheels = new THREE.InstancedMesh(makeWheel(), mats.kit, 3);
   cast(wheels);
   wheels.frustumCulled = false;
   root.add(wheels);
@@ -320,22 +325,10 @@ export function makeAuto(mats: Materials): Auto {
   glass.renderOrder = 4;
   body.add(glass);
 
-  const signs = makeSigns(1024, 512, (s) => (s.w > 0.8 ? 900 : 1000));
-  signs.mesh.renderOrder = 1;
-  body.add(signs.mesh);
-
-  const front = new THREE.Group();
-  body.add(front);
   const charm = new THREE.Group();
   charm.position.set(0.17, 0.41, 1.135);
   charm.add(cast(new THREE.Mesh(charmKit(), mats.kit)));
   body.add(charm);
-
-  const meter = makeMeter(mats.kit);
-  meter.group.position.set(0.5, 1.13, 0.75);
-  meter.group.rotation.set(-0.06, 0.5, 0, "YXZ");
-  meter.group.traverse((o) => { if (o instanceof THREE.Mesh) o.castShadow = true; });
-  body.add(meter.group);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YXZ"), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   const spin = (angle: number, steer: number) => {
@@ -348,8 +341,15 @@ export function makeAuto(mats: Materials): Auto {
   spin(0, 0);
 
   return {
-    root, body, wheels, front, charm, meter, spin,
+    root, body, charm, spin,
+    seat: new THREE.Vector3(0.33, 0.655, 0),
+    stand: null, lean: null,
+    lamps: [[0, 0.74, 1.16]],
+    shade: [0, -0.02, 0.5, 0.98],
     dress(city) {
+      body.add(meter.group, signs.mesh);
+      meter.group.position.set(0.5, 1.13, 0.75);
+      meter.group.rotation.set(-0.06, 0.5, 0, "YXZ");
       applyLivery(city.vehicle);
       signs.paint(decals(city));
       const seat = new THREE.Color(city.vehicle.seat);

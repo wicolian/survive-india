@@ -206,7 +206,7 @@ const BUILD: Record<Exclude<Landmark, "metro">, (k: Kit, lamps: BakedLamp[]) => 
     const tower = (x: number, z: number, h: number, w: number) => {
       const n = 15;
       for (let i = 0; i < n; i++) {
-        const u = i / n, s = w * (i < 4 ? 1 : 1 - 0.42 * ((u - 0.27) / 0.73) ** 2.4), y = u * h;
+        const u = i / n, s = w * (i < 4 ? 1 : 1 - 0.42 * (Math.max(0, u - 0.27) / 0.73) ** 2.4), y = u * h;
         k.box([s, h / n - 0.07, s], [x, y + h / n / 2, z], i % 4 === 3 ? D : S);
         k.box([s * 0.34, h / n - 0.02, s * 1.09], [x, y + h / n / 2, z], S);
         k.box([s * 1.09, h / n - 0.02, s * 0.34], [x, y + h / n / 2, z], S);

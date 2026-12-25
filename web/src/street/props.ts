@@ -4,32 +4,24 @@ import * as THREE from "three/webgpu";
 import { color } from "three/tsl";
 import { Kit, dice, type Look, type V3 } from "./kit";
 import type { Materials } from "./materials";
-import { ball, block, carve, egg, limb, meet, melt, sculpt } from "./sculpt";
-
-export const PROP_KINDS = ["lizard", "tooth", "rat", "banana", "stool", "milk"] as const;
-export type PropKind = (typeof PROP_KINDS)[number] | "?";
+import { BEASTS } from "./beasts";
+import { BLACK, eye, type Maker, merge, WHITE } from "./clay";
+import { ball, block, carve, egg, limb, meet, melt, now as atOnce, sculpting, slowly, type Slow } from "./sculpt";
+import { THINGS } from "./things";
 
 /** Names that mean the same thing. */
-const ALIAS: Record<string, PropKind> = {
-  gecko: "lizard", teeth: "tooth", mouse: "rat", bananas: "banana", "banana fruit": "banana", chair: "stool", bench: "stool", "milk bottle": "milk",
+const ALIAS: Record<string, string> = {
+  gecko: "lizard", teeth: "tooth", mouse: "rat", bananas: "banana", chair: "stool", bench: "stool", school: "book", notebook: "book", song: "radio", music: "radio",
+  buffalo: "bull", ox: "bull", kitten: "cat", mud: "mud", dirt: "mud", rock: "stone", hill: "mountain", needle: "nail", cloth: "scarf", neck: "scarf", pain: "bandage",
+  fever: "thermometer", canal: "boat", ship: "boat", tire: "tyre", wheel: "tyre", people: "crowd", flame: "fire", laugh: "smile", chai: "tea", injection: "syringe", dye: "paint",
 };
 export const kindOf = (name: string): PropKind => {
-  const n = name.trim().toLowerCase();
-  return (PROP_KINDS as readonly string[]).includes(n) ? (n as PropKind) : (ALIAS[n] ?? "?");
+  const n = name.trim().toLowerCase(), k = n in MAKE ? n : (ALIAS[n] ?? "?");
+  return k as PropKind;
 };
 
-const BLACK: Look = { c: 0x0a0808, r: 0.08 };
-const WHITE: Look = { c: 0xfffdf6, r: 0.15, g: 0.08 };
-
-function eye(k: Kit, p: V3, r: number, look: V3 = [0, 0, 1]): void {
-  k.ball(r, p, WHITE, 1, 16);
-  const s = r * 0.52;
-  k.ball(r * 0.62, [p[0] + look[0] * s, p[1] + look[1] * s, p[2] + look[2] * s], BLACK, 1, 14);
-  k.ball(r * 0.2, [p[0] + look[0] * r * 1.02 + r * 0.2, p[1] + look[1] * r * 1.02 + r * 0.3, p[2] + look[2] * r * 1.02], { c: 0xffffff, g: 1.5 }, 1, 8);
-}
-
 /** Faces +Z a little, body along X. All props stand on y = 0 and are about 0.4 m. */
-function lizard(): THREE.BufferGeometry {
+function* lizard(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const tail: V3[] = [[-0.1, 0.09, -0.02], [-0.2, 0.07, -0.04], [-0.285, 0.1, -0.02], [-0.315, 0.18, 0], [-0.27, 0.25, 0.01], [-0.205, 0.235, 0.01], [-0.205, 0.18, 0.01]];
   const f = (x: number, y: number, z: number) => {
@@ -47,7 +39,7 @@ function lizard(): THREE.BufferGeometry {
     }
     return d;
   };
-  const body = sculpt(f, [-0.37, -0.01, -0.21], [0.28, 0.35, 0.21], 0.0105);
+  const body = yield* sculpting(f, [-0.37, -0.01, -0.21], [0.28, 0.35, 0.21], 0.0105);
   k.put(body, { c: 0x86c232, r: 0.42 });
   // belly light, back dark, spots: painted straight on the clay
   const g = k.build(), p = g.getAttribute("position"), c = g.getAttribute("color"), n = g.getAttribute("normal");
@@ -68,7 +60,7 @@ function lizard(): THREE.BufferGeometry {
   return merge(g, k2.build());
 }
 
-function tooth(): THREE.BufferGeometry {
+function* tooth(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const f = (x: number, y: number, z: number) => {
     let d = block(x, y - 0.265, z, 0.145, 0.115, 0.115, 0.075);
@@ -77,7 +69,7 @@ function tooth(): THREE.BufferGeometry {
     for (const s of [-1, 1]) d = melt(d, limb(x, y, z, [s * 0.075, 0.2, 0], [s * 0.1, 0.03, -0.005], 0.074, 0.03), 0.06);
     return carve(d, limb(x, y, z, [0, 0.0, 0], [0, 0.11, 0], 0.045, 0.028), 0.05);
   };
-  k.put(sculpt(f, [-0.21, -0.02, -0.17], [0.21, 0.45, 0.17], 0.012), { c: 0xfffaf0, r: 0.12, g: 0.06 });
+  k.put(yield* sculpting(f, [-0.21, -0.02, -0.17], [0.21, 0.45, 0.17], 0.012), { c: 0xfffaf0, r: 0.12, g: 0.06 });
   const g = k.build(), p = g.getAttribute("position"), c = g.getAttribute("color");
   const root = new THREE.Color(0xf0cf94), base = new THREE.Color(0xfffaf0), mix = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
@@ -94,7 +86,7 @@ function tooth(): THREE.BufferGeometry {
   return merge(g, k2.build());
 }
 
-function rat(): THREE.BufferGeometry {
+function* rat(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const f = (x: number, y: number, z: number) => {
     const ax = Math.abs(x);
@@ -104,7 +96,7 @@ function rat(): THREE.BufferGeometry {
     d = melt(d, limb(ax, y, z, [0.075, 0.17, 0.06], [0.035, 0.175, 0.135], 0.024, 0.017), 0.015);
     return melt(d, egg(ax - 0.075, y - 0.022, z - 0.07, 0.034, 0.024, 0.062), 0.015);
   };
-  k.put(sculpt(f, [-0.15, -0.01, -0.14], [0.15, 0.37, 0.18], 0.0095), { c: 0x8a7f7a, r: 0.85 });
+  k.put(yield* sculpting(f, [-0.15, -0.01, -0.14], [0.15, 0.37, 0.18], 0.0095), { c: 0x8a7f7a, r: 0.85 });
   const g = k.build(), p = g.getAttribute("position"), c = g.getAttribute("color");
   const belly = new THREE.Color(0xe6dccf), mix = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
@@ -128,9 +120,9 @@ function rat(): THREE.BufferGeometry {
   return merge(g, k2.build());
 }
 
-function banana(): THREE.BufferGeometry {
+function* banana(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
-  const one = (turn: number, lean: number, len: number) => {
+  const one = function* (turn: number, lean: number, len: number): Slow<void> {
     const f = (x: number, y: number, z: number) => {
       // a bent, five sided sausage
       const R = 0.24, a = Math.atan2(y - 0.2, x + R), rr = Math.hypot(x + R, y - 0.2) - R;
@@ -142,14 +134,14 @@ function banana(): THREE.BufferGeometry {
       d = melt(d, limb(x, y, z, [ex, ey, 0], [ex - 0.028, ey + 0.045, 0], 0.017, 0.013), 0.02);
       return d;
     };
-    const g = sculpt(f, [-0.18, -0.02, -0.06], [0.07, 0.44, 0.06], 0.0088);
+    const g = yield* sculpting(f, [-0.18, -0.02, -0.06], [0.07, 0.44, 0.06], 0.0088);
     g.translate(0.075, -0.41, 0);
     k.put(g, { c: 0xffd42a, r: 0.42, g: 0.04 }, [0, 0.41, 0], [0, turn, 0].map((v, i) => (i === 2 ? lean : v)) as V3);
   };
-  one(0.3, 0.1, 0.82);
-  one(-0.75, 0.16, 0.78);
-  one(1.4, 0.18, 0.76);
-  one(-1.9, 0.12, 0.76);
+  yield* one(0.3, 0.1, 0.82);
+  yield* one(-0.75, 0.16, 0.78);
+  yield* one(1.4, 0.18, 0.76);
+  yield* one(-1.9, 0.12, 0.76);
   k.cyl(0.024, 0.034, 0.075, [0, 0.42, 0], { c: 0x6a7a1c, r: 0.7 }, undefined, 10);
   const g = k.build(), p = g.getAttribute("position"), c = g.getAttribute("color");
   const green = new THREE.Color(0x9cc030), tip = new THREE.Color(0x3a2a14), mix = new THREE.Color();
@@ -161,7 +153,7 @@ function banana(): THREE.BufferGeometry {
   return g;
 }
 
-function stool(): THREE.BufferGeometry {
+function* stool(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const RED: Look = { c: 0xe0322a, r: 0.3 };
   const top = (x: number, y: number, z: number) => {
@@ -169,7 +161,7 @@ function stool(): THREE.BufferGeometry {
     d = carve(d, egg(x, y - 0.41, z, 0.13, 0.04, 0.13), 0.02);
     return carve(d, Math.max(Math.hypot(x, z) - 0.022, Math.abs(y - 0.36) - 0.1), 0.008);
   };
-  k.put(sculpt(top, [-0.18, 0.31, -0.18], [0.18, 0.41, 0.18], 0.0115), RED);
+  k.put(yield* sculpting(top, [-0.18, 0.31, -0.18], [0.18, 0.41, 0.18], 0.0115), RED);
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     k.put(new THREE.CylinderGeometry(0.032, 0.026, 0.35, 10), RED, [x * 0.148, 0.175, z * 0.148], [z * 0.085, 0, -x * 0.085]);
     k.cyl(0.03, 0.03, 0.02, [x * 0.163, 0.01, z * 0.163], { c: 0x222222, r: 0.8 }, undefined, 10);
@@ -183,7 +175,7 @@ function stool(): THREE.BufferGeometry {
   return k.build();
 }
 
-function milk(): THREE.BufferGeometry {
+function* milk(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const MILK: Look = { c: 0xfffdf4, r: 0.16, g: 0.1 };
   k.lathe([[0, 0], [0.082, 0], [0.092, 0.012], [0.092, 0.215], [0.08, 0.255], [0.045, 0.31], [0.04, 0.35], [0.046, 0.356], [0.046, 0.37], [0, 0.37]], [-0.05, 0, 0], MILK, 28);
@@ -201,7 +193,7 @@ function milk(): THREE.BufferGeometry {
   return k.build();
 }
 
-function question(): THREE.BufferGeometry {
+function* question(): Slow<THREE.BufferGeometry> {
   const k = new Kit();
   const pts: V3[] = [[-0.1, 0.305, 0], [-0.075, 0.385, 0], [0.005, 0.42, 0], [0.09, 0.375, 0], [0.1, 0.29, 0], [0.045, 0.23, 0], [0.005, 0.185, 0], [0, 0.135, 0]];
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
@@ -212,25 +204,13 @@ function question(): THREE.BufferGeometry {
     d = Math.min(d, ball(x, y - 0.045, z, 0.043));
     return meet(d, Math.abs(z) - 0.034, 0.02);
   };
-  k.put(sculpt(f, [-0.17, -0.01, -0.06], [0.17, 0.48, 0.06], 0.011), { c: 0xffc21f, r: 0.22, g: 0.22 });
+  k.put(yield* sculpting(f, [-0.17, -0.01, -0.06], [0.17, 0.48, 0.06], 0.011), { c: 0xffc21f, r: 0.22, g: 0.22 });
   return k.build();
 }
 
-const MAKE: Record<PropKind, () => THREE.BufferGeometry> = { lizard, tooth, rat, banana, stool, milk, "?": question };
-
-function merge(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  const na = a.getAttribute("position").count;
-  for (const name of ["position", "normal", "color", "surf", "bake"]) {
-    const x = a.getAttribute(name).array as Float32Array, y = b.getAttribute(name).array as Float32Array;
-    const all = new Float32Array(x.length + y.length);
-    all.set(x);
-    all.set(y, x.length);
-    g.setAttribute(name, new THREE.BufferAttribute(all, 3));
-  }
-  g.setIndex([...Array.from(a.index!.array), ...Array.from(b.index!.array, (i) => i + na)]);
-  return g;
-}
+const MAKE = { lizard, tooth, rat, banana, stool, milk, ...BEASTS, ...THINGS, "?": question } satisfies Record<string, Maker>;
+export type PropKind = keyof typeof MAKE;
+export const PROP_KINDS = Object.keys(MAKE).filter((k) => k !== "?") as PropKind[];
 
 /** Two milk crates on the pavement: the little stage. */
 function crates(): THREE.BufferGeometry {
@@ -266,9 +246,18 @@ export interface Props {
   spot: THREE.Vector3;
   show(kind: string | null): PropKind | null;
   update(t: number, dt: number): void;
-  /** Build one more shape while nothing else happens. False when all are ready. */
-  prepare(): boolean;
+  /** Build these shapes in small pieces while nothing else happens. A newer call wins. */
+  prepare(kinds: readonly string[], breath: () => Promise<void>): Promise<void>;
 }
+
+type Move = "pushups" | "shiver" | "dance" | "float" | "rock" | "flicker" | "hop" | "wave" | "turn" | "sway";
+/** How a thing moves while it stands there. The rest sways a little. */
+const MOVE: Partial<Record<PropKind, Move>> = {
+  lizard: "pushups", rat: "shiver", cat: "sway", tooth: "dance", "?": "float", ghost: "float", smoke: "float", smile: "dance", fire: "flicker", ash: "rock",
+  crow: "hop", crowd: "hop", radio: "dance", peanut: "dance", root: "dance", horse: "hop", bull: "shiver", beetle: "shiver", tiger: "pushups", snake: "wave",
+  fish: "wave", boat: "wave", net: "wave", coin: "turn", tyre: "turn", fan: "turn", mirror: "turn", peacock: "turn", bandage: "shiver", thermometer: "shiver",
+  stool: "rock", milk: "rock", stone: "rock", lock: "rock", bed: "rock", bowl: "rock", box: "rock", car: "shiver", door: "rock", mud: "rock", mountain: "rock", rice: "rock", sack: "rock", nail: "rock", axe: "rock", tea: "rock",
+};
 
 const BURST = 11;
 
@@ -285,11 +274,12 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
   const holder = new THREE.Group();
   holder.position.y = table;
   group.add(holder);
+  let round = 0;
   const made = new Map<PropKind, THREE.Mesh>();
-  const get = (kind: PropKind) => {
+  const get = (kind: PropKind, shape?: THREE.BufferGeometry) => {
     let m = made.get(kind);
     if (!m) {
-      m = new THREE.Mesh(MAKE[kind](), mats.kit);
+      m = new THREE.Mesh(shape ?? atOnce((MAKE[kind] as Maker)()), mats.kit);
       m.castShadow = m.receiveShadow = true;
       m.visible = false;
       holder.add(m);
@@ -361,13 +351,18 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
       const stretch = calm || leaving ? 0 : Math.max(-0.25, Math.min(0.25, speed * 0.022));
       const life = calm ? 0 : 1;
       let hop = 0, roll = 0, spin = Math.sin(t * 0.9) * 0.12 * life, squash = 0;
-      if (kind === "lizard") { const p = (t % 3.4) < 1.1 ? Math.abs(Math.sin((t % 3.4) * 8.6)) : 0; squash = -p * 0.12 * life; spin += Math.sin(t * 2.6) * 0.04 * life; }
-      else if (kind === "rat") { roll = Math.sin(t * 11) * 0.02 * life; hop = Math.max(0, Math.sin(t * 2.2) - 0.9) * 0.4 * life; }
-      else if (kind === "tooth") { roll = Math.sin(t * 2.4) * 0.09 * life; hop = Math.abs(Math.sin(t * 2.4)) * 0.018 * life; }
-      else if (kind === "?") { spin = Math.sin(t * 1.4) * 0.5 * life; hop = 0.03 + Math.sin(t * 2.2) * 0.02 * life; }
-      else if (kind === "stool") roll = Math.sin(age * 16) * 0.12 * Math.exp(-age * 3) * life;
-      else if (kind === "milk") roll = Math.sin(age * 12) * 0.09 * Math.exp(-age * 2.4) * life;
-      else roll = Math.sin(t * 1.8) * 0.05 * life;
+      switch (kind ? (MOVE[kind] ?? "sway") : "sway") {
+        case "pushups": { const p = (t % 3.4) < 1.1 ? Math.abs(Math.sin((t % 3.4) * 8.6)) : 0; squash = -p * 0.12 * life; spin += Math.sin(t * 2.6) * 0.04 * life; break; }
+        case "shiver": roll = Math.sin(t * 11) * 0.02 * life; hop = Math.max(0, Math.sin(t * 2.2) - 0.9) * 0.4 * life; break;
+        case "dance": roll = Math.sin(t * 2.4) * 0.09 * life; hop = Math.abs(Math.sin(t * 2.4)) * 0.018 * life; break;
+        case "float": spin = Math.sin(t * 1.4) * 0.3 * life; hop = 0.03 + Math.sin(t * 2.2) * 0.02 * life; break;
+        case "rock": roll = Math.sin(age * 14) * 0.11 * Math.exp(-age * 2.6) * life; break;
+        case "flicker": squash = (Math.sin(t * 9) * 0.035 + Math.sin(t * 23) * 0.02) * life; roll = Math.sin(t * 5) * 0.02 * life; break;
+        case "hop": { const p = Math.max(0, Math.sin(t * 4.2)) * (Math.sin(t * 0.9) > -0.2 ? 1 : 0); hop = p * 0.045 * life; squash = (p > 0 ? 0.05 : -0.05 * Math.max(0, -Math.sin(t * 4.2))) * life; break; }
+        case "wave": roll = Math.sin(t * 1.7) * 0.06 * life; hop = Math.sin(t * 1.7 + 1) * 0.008 * life; spin += Math.sin(t * 0.8) * 0.1 * life; break;
+        case "turn": spin = Math.sin(t * 1.1) * 0.55 * life; break;
+        default: roll = Math.sin(t * 1.8) * 0.045 * life;
+      }
       now.position.y = hop + Math.max(0, stretch) * 0.16;
       now.rotation.set(0, spin, roll);
       const w = Math.max(0.001, size) * (1 - stretch * 0.6 - squash * 0.4);
@@ -387,9 +382,16 @@ export function makeProps(mats: Materials, at: V3, turn: number, calm: boolean):
         burst.instanceMatrix.needsUpdate = true;
       }
     },
-    prepare() {
-      for (const k of Object.keys(MAKE) as PropKind[]) if (!made.has(k)) { get(k); return true; }
-      return false;
+    async prepare(kinds, breath) {
+      const mine = ++round;
+      for (const name of [...kinds, "?"]) {
+        const k = kindOf(name);
+        if (made.has(k)) continue;
+        const shape = await slowly((MAKE[k] as Maker)(), breath);
+        if (mine !== round) return;
+        get(k, shape);
+        await breath();
+      }
     },
   };
 }

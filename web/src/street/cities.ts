@@ -20,6 +20,8 @@ export interface Person {
   glasses?: boolean;
   /** Cloth and checks of the towel. Leave out: no towel. */
   towel?: [number, number];
+  /** A red mark between the brows. */
+  mark?: boolean;
   /** Colour of a turban. He then wears a full beard too. */
   turban?: number;
   trousers?: number;
@@ -52,6 +54,8 @@ export interface City {
   autos: [number, number];
   bus: [number, number];
   cars: number[];
+  /** The slips of this scene. Their pictures are built first. */
+  heard: string[];
   /** What this city changes in the dusk sky. */
   dusk?: Partial<MoodValues>;
 }
@@ -62,18 +66,18 @@ const CARS = [0xc8402c, 0xe8e8ea, 0x3a6ea8, 0x9aa0a6];
 
 export const CITIES: Record<string, City> = {
   bengaluru: {
-    id: "bengaluru", script: "knda", to: ["ಮೆಜೆಸ್ಟಿಕ್", "MAJESTIC"],
+    id: "bengaluru", heard: ["tooth", "lizard", "rat", "cat", "lock", "rice", "stool"], script: "knda", to: ["ಮೆಜೆಸ್ಟಿಕ್", "MAJESTIC"],
     far: ["ಕಿರಾಣಿ ಅಂಗಡಿ", "ಟೈಲರ್", "ಬೆಂಗಳೂರು ಬೇಕರಿ", "ಉಪಾಹಾರ ದರ್ಶಿನಿ", "ಮೊಬೈಲ್ ರಿಪೇರಿ", "ಸೀರೆ ಅಂಗಡಿ", "ಸೈಕಲ್ ಶಾಪ್"],
     near: ["ಹಣ್ಣಿನ ಅಂಗಡಿ", "ಔಷಧಿ ಅಂಗಡಿ", "ಮೈಸೂರು ಕಾಫಿ", "ಜಯ ಸ್ವೀಟ್ಸ್", "ಹೊಸ ಮೈಸೂರು ಟೈಲರ್"],
     stall: "ಶ್ರೀ ಮಂಜುನಾಥ ಟೀ ಸ್ಟಾಲ್", board: "ನಮ್ಮ ಬೆಂಗಳೂರು", side: "ಕನ್ನಡ ಕಲಿಯಿರಿ", plate: "KA 00 AA 2026",
     walls: [0xd9a066, 0x7fb0a8, 0xe58f7b, 0x5f9a9a, 0x9b7fb8, 0xc9bfae, 0xb98a6a], windows: "grille",
     gap: { wall: 0xe9d3a6, base: 0x8a4a32, cap: 0xa7583a, style: "garden", flowers: 0xd8246e }, tall: "palm",
     canopy: [0xf4ead4, 0xd8452e], cart: 0x1c7f86, landmark: "metro", vehicle: GREEN_YELLOW,
-    driver: { skin: 0xb57549, shirt: KHAKI, hair: BLACK, tache: 0x120d0a, towel: [0xf0e6d6, 0xb41f24] },
+    driver: { skin: 0xb57549, shirt: KHAKI, hair: BLACK, tache: 0x120d0a, mark: true, towel: [0xf0e6d6, 0xb41f24] },
     autos: [0x0b5d34, 0xf0b010], bus: [0x1f62c4, 0xf2f4f6], cars: CARS,
   },
   chennai: {
-    id: "chennai", script: "taml", to: ["மெரினா", "MARINA"],
+    id: "chennai", heard: ["tooth", "bandage", "bull", "cow", "leaf", "mountain", "tiger"], script: "taml", to: ["மெரினா", "MARINA"],
     far: ["மளிகை கடை", "தையல் கடை", "சென்னை பேக்கரி", "டிபன் சென்டர்", "மொபைல் கடை", "சேலை கடை", "சைக்கிள் கடை"],
     near: ["பழக்கடை", "மருந்து கடை", "பில்டர் காபி", "இனிப்பு கடை", "புதிய தையல் கடை"],
     stall: "அண்ணன் டீ கடை", board: "நம்ம சென்னை", side: "தமிழ் கற்போம்", plate: "TN 00 AA 2026",
@@ -81,12 +85,12 @@ export const CITIES: Record<string, City> = {
     gap: { wall: 0xf3ead6, base: 0xb0463a, cap: 0xffffff, style: "rail", flowers: 0xf28a1e }, tall: "palm",
     canopy: [0xfaf3e0, 0x1f7fb0], cart: 0xc9452c, landmark: "central",
     vehicle: { kind: "auto", low: 0xf2ab00, high: 0xffc21a, line: 0x191512, line2: 0x191512, hood: 0x2a2724, seam: 0x0d0c0b, seat: 0x23508a, board: ["#1b3f8a", "#0d2456", "#ffe08a"] },
-    driver: { skin: 0x9a5f3a, shirt: 0xb99a58, hair: BLACK, tache: 0x120d0a, tacheSize: 1.2, towel: [0xfaf6ea, 0x2f7f4a] },
+    driver: { skin: 0x9a5f3a, shirt: 0xb99a58, hair: BLACK, tache: 0x120d0a, tacheSize: 1.2, mark: true, towel: [0xfaf6ea, 0x2f7f4a] },
     autos: [0xf2ab00, 0xffc21a], bus: [0xc62f2f, 0xf6efe0], cars: CARS,
     dusk: { top: 0x123a63, mid: 0x5a78a0, low: 0xff9266, cloud: 0xffa088, hemiSky: 0x7fa0e0 },
   },
   hyderabad: {
-    id: "hyderabad", script: "telu", to: ["చార్మినార్", "CHARMINAR"],
+    id: "hyderabad", heard: ["book", "car", "medicine", "peanut", "radio", "rice", "thread"], script: "telu", to: ["చార్మినార్", "CHARMINAR"],
     far: ["కిరాణా కొట్టు", "టైలర్", "హైదరాబాద్ బేకరీ", "బిర్యానీ హౌస్", "మొబైల్ రిపేర్", "చీరల షాపు", "సైకిల్ షాపు"],
     near: ["పండ్ల దుకాణం", "మందుల షాపు", "టిఫిన్ సెంటర్", "మిఠాయి దుకాణం", "కొత్త టైలర్"],
     stall: "ఇరానీ చాయ్", board: "మన హైదరాబాద్", side: "తెలుగు నేర్చుకోండి", plate: "TG 00 AA 2026",
@@ -99,7 +103,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x24204f, mid: 0x7a5488, low: 0xff9a40, sun: 0xffb860, cloud: 0xff9a5a, hemiSky: 0x8a80d8 },
   },
   delhi: {
-    id: "delhi", script: "deva", to: ["करोल बाग", "KAROL BAGH"],
+    id: "delhi", heard: ["branch", "cat", "ghost", "leaf", "mirror", "peacock", "tiger"], script: "deva", to: ["करोल बाग", "KAROL BAGH"],
     far: ["किराना स्टोर", "टेलर", "दिल्ली बेकरी", "छोले भटूरे", "मोबाइल रिपेयर", "साड़ी सेंटर", "साइकिल की दुकान"],
     near: ["फलों की दुकान", "मेडिकल स्टोर", "पराठे वाली गली", "मिठाई की दुकान", "नया टेलर"],
     stall: "अदरक वाली चाय", board: "हमारी दिल्ली", side: "हिंदी सीखें", plate: "DL 00 AA 2026",
@@ -112,7 +116,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x3a4470, mid: 0x9a7f90, low: 0xffa452, sun: 0xffc070, cloud: 0xffb888, fog: 0.018, hemiSky: 0x9a96cc },
   },
   kolkata: {
-    id: "kolkata", script: "beng", to: ["গড়িয়াহাট", "GARIAHAT"],
+    id: "kolkata", heard: ["ash", "bamboo", "boat", "bowl", "fish", "net", "tree"], script: "beng", to: ["গড়িয়াহাট", "GARIAHAT"],
     far: ["মুদির দোকান", "দর্জির দোকান", "কলকাতা বেকারি", "ভাতের হোটেল", "মোবাইল সারাই", "শাড়ির দোকান", "সাইকেলের দোকান"],
     near: ["ফলের দোকান", "ওষুধের দোকান", "বইয়ের দোকান", "মিষ্টির দোকান", "নতুন দর্জি"],
     stall: "মাটির ভাঁড়ে চা", board: "আমাদের কলকাতা", side: "বাংলা শিখুন", plate: "WB 00 AA 2026",
@@ -125,7 +129,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x173250, mid: 0x5f7088, low: 0xffae62, cloud: 0xe8a088, hemiSky: 0x86a0cc, fog: 0.016 },
   },
   mumbai: {
-    id: "mumbai", script: "deva", to: ["जुहू", "JUHU"],
+    id: "mumbai", heard: ["door", "flower", "horse", "smoke", "sugarcane", "tyre", "vine"], script: "deva", to: ["जुहू", "JUHU"],
     far: ["किराणा दुकान", "शिंपी", "मुंबई बेकरी", "वडा पाव", "मोबाइल दुरुस्ती", "साडी सेंटर", "सायकल दुकान"],
     near: ["फळांची दुकान", "औषधांची दुकान", "मिसळ पाव", "मिठाईचे दुकान", "नवा शिंपी"],
     stall: "कटिंग चहा", board: "आमची मुंबई", side: "मराठी शिका", plate: "MH 00 AA 2026",
@@ -138,7 +142,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x1a2a5c, mid: 0x6a6094, low: 0xff8c5a, cloud: 0xff9a80 },
   },
   kochi: {
-    id: "kochi", script: "mlym", to: ["ഫോർട്ട് കൊച്ചി", "FORT KOCHI"],
+    id: "kochi", heard: ["axe", "beetle", "boat", "net", "paint", "stone", "thermometer"], script: "mlym", to: ["ഫോർട്ട് കൊച്ചി", "FORT KOCHI"],
     far: ["പലചരക്ക് കട", "തയ്യൽ കട", "കൊച്ചി ബേക്കറി", "ഊണ് തയ്യാർ", "മൊബൈൽ കട", "സാരി കട", "സൈക്കിൾ കട"],
     near: ["പഴക്കട", "മരുന്ന് കട", "ചായക്കട", "മധുര പലഹാരം", "പുതിയ തയ്യൽ കട"],
     stall: "ചായ കടി", board: "നമ്മുടെ കൊച്ചി", side: "മലയാളം പഠിക്കാം", plate: "KL 00 AA 2026",
@@ -151,7 +155,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x12405a, mid: 0x4f8090, low: 0xffa058, cloud: 0xffa882, hemiSky: 0x7ab4d0 },
   },
   ahmedabad: {
-    id: "ahmedabad", script: "gujr", to: ["લો ગાર્ડન", "LAW GARDEN"],
+    id: "ahmedabad", heard: ["milk", "bed", "box", "coin", "comb", "salt", "snake"], script: "gujr", to: ["લો ગાર્ડન", "LAW GARDEN"],
     far: ["કરિયાણાની દુકાન", "દરજી", "અમદાવાદ બેકરી", "ફાફડા જલેબી", "મોબાઇલ રિપેર", "સાડી સેન્ટર", "સાઇકલની દુકાન"],
     near: ["ફળની દુકાન", "દવાની દુકાન", "ઢોકળા હાઉસ", "મીઠાઈની દુકાન", "નવો દરજી"],
     stall: "મસાલા ચા", board: "આપણું અમદાવાદ", side: "ગુજરાતી શીખો", plate: "GJ 00 AA 2026",
@@ -164,7 +168,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x2a2c60, mid: 0x86608a, low: 0xffa048, cloud: 0xffa868 },
   },
   amritsar: {
-    id: "amritsar", script: "guru", to: ["ਹਾਲ ਬਾਜ਼ਾਰ", "HALL BAZAAR"],
+    id: "amritsar", heard: ["ear", "fan", "fire", "rope", "sack", "scarf", "tea"], script: "guru", to: ["ਹਾਲ ਬਾਜ਼ਾਰ", "HALL BAZAAR"],
     far: ["ਕਰਿਆਨਾ ਸਟੋਰ", "ਦਰਜ਼ੀ", "ਅੰਮ੍ਰਿਤਸਰ ਬੇਕਰੀ", "ਕੁਲਚੇ ਛੋਲੇ", "ਮੋਬਾਈਲ ਰਿਪੇਅਰ", "ਫੁਲਕਾਰੀ ਘਰ", "ਸਾਈਕਲ ਦੀ ਦੁਕਾਨ"],
     near: ["ਫਲਾਂ ਦੀ ਦੁਕਾਨ", "ਦਵਾਈਆਂ ਦੀ ਦੁਕਾਨ", "ਲੱਸੀ ਵਾਲਾ", "ਮਿਠਾਈ ਦੀ ਦੁਕਾਨ", "ਨਵਾਂ ਦਰਜ਼ੀ"],
     stall: "ਗਰਮ ਚਾਹ", board: "ਸਾਡਾ ਅੰਮ੍ਰਿਤਸਰ", side: "ਪੰਜਾਬੀ ਸਿੱਖੋ", plate: "PB 00 AA 2026",
@@ -177,7 +181,7 @@ export const CITIES: Record<string, City> = {
     dusk: { top: 0x26346a, mid: 0x7c6a94, low: 0xffae58, cloud: 0xffbc88 },
   },
   bhubaneswar: {
-    id: "bhubaneswar", script: "orya", to: ["ନନ୍ଦନକାନନ", "NANDANKANAN"],
+    id: "bhubaneswar", heard: ["calendar", "crow", "crowd", "fence", "flower", "syringe", "wheat"], script: "orya", to: ["ନନ୍ଦନକାନନ", "NANDANKANAN"],
     far: ["ତେଜରାତି ଦୋକାନ", "ଦରଜି", "ଭୁବନେଶ୍ୱର ବେକେରୀ", "ଦହିବରା ଆଳୁଦମ", "ମୋବାଇଲ ମରାମତି", "ଶାଢ଼ୀ ଦୋକାନ", "ସାଇକେଲ ଦୋକାନ"],
     near: ["ଫଳ ଦୋକାନ", "ଔଷଧ ଦୋକାନ", "ଛେନାପୋଡ଼", "ମିଠା ଦୋକାନ", "ନୂଆ ଦରଜି"],
     stall: "ଗରମ ଚା", board: "ଆମ ଭୁବନେଶ୍ୱର", side: "ଓଡ଼ିଆ ଶିଖନ୍ତୁ", plate: "OD 00 AA 2026",

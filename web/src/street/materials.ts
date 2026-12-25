@@ -57,6 +57,8 @@ const U = {
   rim: uniform(new THREE.Color()),
   /** Where the auto is on the road: x, z and heading. The ground darkens under it. */
   auto: uniform(new THREE.Vector3()),
+  /** Its dark patch: middle x and z, half width, half length. */
+  shade: uniform(new THREE.Vector4(0, -0.02, 0.5, 0.98)),
   /** Paint of the auto or the taxi. */
   paintLow: uniform(new THREE.Color()),
   paintHigh: uniform(new THREE.Color()),

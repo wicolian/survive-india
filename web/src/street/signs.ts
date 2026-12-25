@@ -113,16 +113,26 @@ export function makeSigns(SIZE_W: number, SIZE_H: number, pxPerMetre: (s: Sign) 
 }
 
 function lay(signs: Sign[], c: CanvasRenderingContext2D, SIZE_W: number, SIZE_H: number, pxPerMetre: (s: Sign) => number): THREE.BufferGeometry {
-  const order = signs.map((s) => {
-    const k = pxPerMetre(s);
-    return { s, w: Math.round(s.w * k), h: Math.round(s.h * k) };
-  }).sort((a, b) => b.h - a.h);
+  // find the places first. Too many signs for the canvas: all of them get a little smaller, until they fit.
+  const pack = (small: number) => {
+    let x = 2, y = 2, row = 0;
+    const order = signs.map((s) => { const k = pxPerMetre(s) * small; return { s, w: Math.round(s.w * k), h: Math.round(s.h * k), x: 0, y: 0 }; }).sort((a, b) => b.h - a.h);
+    for (const o of order) {
+      if (x + o.w + 4 > SIZE_W) { x = 2; y += row + 4; row = 0; }
+      if (o.w + 6 > SIZE_W || y + o.h > SIZE_H) return null;
+      o.x = x;
+      o.y = y;
+      x += o.w + 4;
+      row = Math.max(row, o.h);
+    }
+    return order;
+  };
+  let small = 1, order = pack(1);
+  while (!order && small > 0.05) order = pack((small *= 0.9));
+  if (small < 1) console.warn(`street: too many signs for one canvas, painted at ${Math.round(small * 100)}%.`);
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], glow: number[] = [], index: number[] = [];
-  let x = 2, y = 2, row = 0;
   const m = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  for (const { s, w, h } of order) {
-    if (x + w + 4 > SIZE_W) { x = 2; y += row + 4; row = 0; }
-    if (y + h > SIZE_H) throw new Error("street: the sign canvas is full");
+  for (const { s, w, h, x, y } of order ?? []) {
     c.save();
     c.beginPath();
     c.rect(x, y, w, h);
@@ -142,8 +152,6 @@ function lay(signs: Sign[], c: CanvasRenderingContext2D, SIZE_W: number, SIZE_H:
       glow.push(s.glow ?? 0.12);
     }
     index.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    x += w + 4;
-    row = Math.max(row, h);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

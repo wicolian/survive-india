@@ -11,6 +11,7 @@ const canvas = document.querySelector<HTMLCanvasElement>("#street")!;
 const panel = document.querySelector<HTMLDivElement>("#panel")!;
 
 const { createStreet } = await import("./index");
+const { PROP_KINDS } = await import("./props");
 const opts: StreetOptions = {
   quality: (query.get("quality") as StreetOptions["quality"]) ?? "auto",
   backend: query.get("backend") === "webgl" ? "webgl" : "auto",
@@ -57,7 +58,7 @@ const first = query.get("city") ?? "bengaluru";
 street.setScene(first);
 group("City", cities, first, (c) => street.setScene(c));
 group("Driver", states, "idle", (s) => { street.npc(s); talking = s === "talking"; });
-group("Heard", ["nothing", "lizard", "tooth", "rat", "banana", "stool", "milk", "spaceship"], "nothing", (k) => street.prop(k === "nothing" ? null : k));
+group("Heard", ["nothing", ...PROP_KINDS, "spaceship"], "nothing", (k) => street.prop(k === "nothing" ? null : k));
 group("Meter", ["none", "250", "180", "120", "90"], "none", (n) => street.fare(n === "none" ? null : Number(n)));
 group("Look", ["dusk", "day", "night"] satisfies StreetLook[], "dusk", (l) => street.look(l));
 group("Sound", ["off", "on"], "off", (v) => street.sound(v === "on"));

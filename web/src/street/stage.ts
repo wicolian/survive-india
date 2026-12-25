@@ -1,19 +1,21 @@
 // The stage: renderer, light, camera, the frame loop, and the choice of quality.
 import * as THREE from "three/webgpu";
 import type { NpcState, StreetLook, StreetOptions } from "./api";
-import { makeAuto } from "./auto";
+import { makeAuto, makeMeter, type Ride } from "./auto";
 import { cityOf, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
 import { makeFacades } from "./mirror";
 import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials";
+import { makeTaxi, prepareTaxi } from "./taxi";
 import { makeProps } from "./props";
 import { makeSound, PROP_SOUND } from "./sound";
 import { makePetals, makeRain } from "./weather";
 import { makeTraffic } from "./traffic";
 import { PAVE } from "./layout";
-import { loadSignFont } from "./signs";
+import { loadSignFont, makeSigns } from "./signs";
+import { makeWipe } from "./wipe";
 
 export interface Stage {
   quality: "high" | "low";
@@ -77,15 +79,16 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   // The scene is built in parts, with a short breath between them, so that the app stays quick to the touch.
   const breath = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
   await breath();
-  const auto = makeAuto(mats);
+  const meter = makeMeter(mats.kit);
+  const boards = makeSigns(1024, 512, (s) => (s.w > 0.8 ? 900 : 1000)); // the lettering on whatever stands here
+  boards.mesh.renderOrder = 1;
+  const rides: Partial<Record<City["vehicle"]["kind"], Ride>> = {};
+  const rideFor = (c: City) => (rides[c.vehicle.kind] ??= c.vehicle.kind === "taxi" ? makeTaxi(mats, meter, boards) : makeAuto(mats, meter, boards));
+  let ride = rideFor(city);
   mark("auto");
-  scene.add(auto.root);
-  auto.body.add(bulb);
   await breath();
   const driver = makeDriver(mats, noise, calm);
   mark("driver");
-  driver.root.position.set(0.33, 0.655, 0.0);
-  auto.body.add(driver.root);
 
   await breath();
   const facades = makeFacades();
@@ -103,15 +106,47 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const sound = makeSound();
   traffic.onTrain = () => sound.play("metro", 0, -0.35);
   scene.add(traffic.group);
-  const dress = (c: City, showCorner: () => void) => {
+  // ---- on his seat, or on his feet beside the car. `aboard` runs from 0 to 1 while he gets in.
+  let frames = 0;
+  let trip: "here" | "going" | "away" | "coming" = "here", aboard = 1, aboardTo = 1;
+  const seat = (v: 0 | 1) => { aboard = aboardTo = v; settle(); };
+  const settle = () => {
+    const out = ride.stand && aboard < 1;
+    if (out) {
+      const u = aboard, e = u * u * (3 - 2 * u);
+      if (driver.root.parent !== scene) scene.add(driver.root);
+      driver.root.position.lerpVectors(ride.stand!, ride.seat, e);
+      driver.root.position.y += Math.sin(Math.PI * u) * 0.22;
+      driver.root.scale.setScalar(1 - Math.sin(Math.PI * u) * 0.24);
+    } else {
+      if (driver.root.parent !== ride.body) ride.body.add(driver.root);
+      driver.root.position.copy(ride.seat);
+      driver.root.scale.setScalar(1);
+    }
+    driver.stand(Boolean(ride.stand) && aboard < 0.5);
+  };
+  /** The change, in steps: a bus hides the street while they run, one in each frame. */
+  const dress = (c: City, showCorner: () => void): (() => void)[] => [() => {
     city = c;
     showCorner();
-    auto.dress(c);
     traffic.dress(c);
-    driver.dress(c.driver);
     sound.city(c.id);
-  };
-  dress(city, show);
+  }, () => {
+    const next = rideFor(c);
+    next.root.visible = ride.root.visible;
+    next.root.position.copy(ride.root.position);
+    if (ride !== next) scene.remove(ride.root);
+    ride = next;
+    scene.add(ride.root);
+    ride.body.add(bulb);
+    ride.dress(c);
+    shared.shade.value.set(...ride.shade);
+    aboard = 1;
+    seat(trip === "here" && ride.stand ? 0 : 1);
+    driver.dress(c.driver);
+    if (frames > 40) idle();
+  }];
+  for (const step of dress(city, show)) step();
   scene.add(ground.mesh);
 
   const props = makeProps(mats, [1.13, PAVE, 0.3], 0.66, calm);
@@ -119,40 +154,41 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
 
   const rain = makeRain(320);
   const petals = makePetals(80);
-  scene.add(rain, petals.mesh);
+  const wipe = makeWipe(calm);
+  scene.add(rain, petals.mesh, wipe.mesh);
   mark("traffic, props");
 
   await breath();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let env: THREE.RenderTarget | null = null, frames = 0;
-  let mood = MOODS.dusk, lookNow: StreetLook = "dusk", light = 1, lightTo = 1, atDark: (() => void) | null = null;
+  let env: THREE.RenderTarget | null = null;
+  let mood = MOODS.dusk, lookNow: StreetLook = "dusk", shootAt = 3;
+  // A small dark room with this sky, the ground and the street lamp: the light that everything shiny reflects.
+  // The room and its picture are used again for each look and each city. A new picture would build every material again.
+  const box = new THREE.Scene();
+  const floorMat = new THREE.MeshBasicNodeMaterial(), lampMat = new THREE.MeshBasicNodeMaterial();
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(100, 24), floorMat), lamp = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), lampMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -1;
+  lamp.position.set(5, 7, 6);
+  box.add(new THREE.Mesh(sky.geometry, mats.sky), floor, lamp);
   const setLook = (name: StreetLook) => {
     lookNow = name;
     const v = (mood = applyMood(name, city.dusk));
     rain.visible = name === "night";
     sound.look(name);
-    renderer.toneMappingExposure = v.exposure * light;
+    renderer.toneMappingExposure = v.exposure;
     key.color.set(v.key);
     key.intensity = v.keyPower * 9;
     hemi.color.set(v.hemiSky);
     hemi.groundColor.set(v.hemiGround);
     hemi.intensity = v.hemiPower;
     ground.rain.value = name === "night" ? 1 : 0;
-    const box = new THREE.Scene();
-    box.add(new THREE.Mesh(sky.geometry, mats.sky));
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(100, 24), new THREE.MeshBasicNodeMaterial({ color: v.hemiGround }));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1;
-    box.add(floor);
-    const lamp = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicNodeMaterial());
-    (lamp.material as THREE.MeshBasicNodeMaterial).color.set(v.key).multiplyScalar(9 * Math.min(1, v.lamps + 0.3));
-    lamp.position.set(5, 7, 6);
-    box.add(lamp);
-    env?.dispose();
-    env = pmrem.fromScene(box, 0.02, 0.1, 200);
+    floorMat.color.set(v.hemiGround);
+    lampMat.color.set(v.key).multiplyScalar(9 * Math.min(1, v.lamps + 0.3));
+    env = pmrem.fromScene(box, 0.02, 0.1, 200, env ? { renderTarget: env as THREE.CubeRenderTarget } : {});
     scene.environment = env.texture;
     scene.environmentIntensity = v.env;
-    if (frames > 1) facades.shoot(renderer, scene, [corner.group]);
+    if (frames > 1) shootAt = frames + 1; // the road reflects the new light one frame later
   };
 
   // ---- camera
@@ -220,16 +256,18 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   };
 
   // ---- the auto comes and goes
-  let trip: "here" | "going" | "away" | "coming" = "here", tripAge = 0, speed = 0, roll = 0, wheel = 0;
+  let tripAge = 0, speed = 0, roll = 0, wheel = 0;
   let state: NpcState = "idle";
   let nod = 0, nodSpeed = 0; // the body on its springs
   const START = -24, COME = 2.6;
   const drive = (dt: number, t: number) => {
     tripAge += dt;
-    const r = auto.root;
+    const r = ride.root;
+    if (aboard !== aboardTo) { aboard = aboardTo ? Math.min(1, aboard + dt / 0.5) : Math.max(0, aboard - dt / 0.5); settle(); }
+    const wait = ride.stand ? 1.05 : 0.75; // time to start the engine
     let z = r.position.z, push = 0;
     if (trip === "going") {
-      if (tripAge > 0.75) { const a = 2.6 * Math.min(1, (tripAge - 0.75) * 2); speed = Math.min(8, speed + a * dt); push = -a; }
+      if (tripAge > wait) { const a = 2.6 * Math.min(1, (tripAge - wait) * 2); speed = Math.min(8, speed + a * dt); push = -a; }
       z += speed * dt;
       if (z > 13) { trip = "away"; r.visible = false; }
     } else if (trip === "coming") {
@@ -237,21 +275,21 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       speed = (to - z) / Math.max(dt, 0.001);
       push = 2.4 * u;
       z = to;
-      if (u === 1) { trip = "here"; speed = 0; z = 0; nodSpeed += 0.5; driver.setState(state); }
+      if (u === 1) { trip = "here"; speed = 0; z = 0; nodSpeed += 0.5; aboardTo = ride.stand ? 0 : 1; driver.setState(state); }
     }
     const merge = Math.max(0, Math.min(1, z / 7));
     r.position.set(-0.75 * merge * merge, 0, z);
     r.rotation.y = -0.12 * Math.sin(Math.min(1, z / 9) * Math.PI) * (z > 0 ? 1 : 0);
     shared.auto.value.set(r.position.x, trip === "away" ? 90 : z, r.rotation.y);
     wheel += (speed * dt) / 0.225;
-    if (trip !== "here") auto.spin(wheel, -r.rotation.y * 1.4);
+    if (trip !== "here") ride.spin(wheel, -r.rotation.y * 1.4);
     nodSpeed += (push * 0.012 - nod) * 90 * dt - nodSpeed * 7 * dt;
     nod += nodSpeed * dt;
     const hum = calm ? 0 : trip === "going" ? 0.0022 : 0.0008;
     roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
-    auto.body.rotation.set(-nod, 0, -roll);
-    auto.body.position.y = Math.sin(t * 47) * hum;
-    sound.engine(trip === "away" ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < 0.75 ? 0.25 : 0));
+    ride.body.rotation.set(-nod, 0, -roll);
+    ride.body.position.y = Math.sin(t * 47) * hum;
+    sound.engine(trip === "away" ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < wait ? 0.25 : 0));
   };
   const npc = (s: NpcState, atOnce = false) => {
     if (s === state && !atOnce) return;
@@ -260,36 +298,41 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     sound.duck(s === "listening" || s === "talking");
     if (s === "leaving") {
       driver.setState(s);
-      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; sound.play("rev"); }
+      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; aboardTo = 1; sound.play(ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
       return;
     }
-    if (trip === "going" && auto.root.position.z < 0.05) { trip = "here"; speed = 0; } // he changed his mind before he moved
+    if (trip === "going" && ride.root.position.z < 0.05) { trip = "here"; speed = 0; aboardTo = ride.stand ? 0 : 1; } // he changed his mind before he moved
     if (trip === "going" || trip === "away") {
       trip = "coming";
       tripAge = 0;
-      auto.root.visible = true;
-      auto.root.position.z = START;
+      ride.root.visible = true;
+      ride.root.position.z = START;
+      seat(1);
       driver.setState("leaving"); // hands on the bar until he stops
-      sound.play("arrive");
+      sound.play(ride.stand ? "cararrive" : "arrive");
     } else if (trip === "here") driver.setState(s);
   };
 
-  // ---- another city: built in the background, then the light goes down for a moment and it is there
-  let turn = 0;
+  // ---- another city: built in the background, then a bus drives past and it is there
+  let turn = 0, coming: City | null = null;
   const setScene = (id: string) => {
     const next = cityOf(id), mine = ++turn;
-    if (next === city) { atDark = null; lightTo = 1; return; }
-    void Promise.all([corner.dress(next, breath), loadSignFont(next.script)]).then(([showCorner]) => {
+    if (next === (coming ?? city)) return;
+    coming = next;
+    void Promise.all([corner.dress(next, breath), loadSignFont(next.script)]).then(async ([showCorner]) => {
       if (mine !== turn || !alive) return;
-      const change = () => { dress(next, showCorner); setLook(lookNow); };
-      if (running) { atDark = change; lightTo = 0; } else change();
-    }).catch((why) => console.warn("street: the city stays as it is.", why));
-  };
-  const fade = (dt: number) => {
-    if (light === lightTo && !atDark) return;
-    light = lightTo ? Math.min(1, light + dt / 0.45) : Math.max(0, light - dt / 0.2);
-    if (light === 0 && atDark) { atDark(); atDark = null; lightTo = 1; }
-    renderer.toneMappingExposure = mood.exposure * light * light;
+      await breath();
+      if (next.vehicle.kind === "taxi") {
+        await prepareTaxi(breath);
+        await driver.prepare(breath);
+      }
+      rideFor(next);
+      await breath();
+      if (mine !== turn || !alive) return;
+      const safe = (f: () => void) => () => { try { f(); } catch (why) { console.warn("street: a part of the new city is missing.", why); } }; // once, never in each frame
+      const steps = [...dress(next, showCorner), () => setLook(lookNow), () => { if (mine === turn) coming = null; }].map(safe).map((f, i) => (opts.lab ? () => { const a = performance.now(); f(); marks.push(`${next.id} step${i} ${Math.round(performance.now() - a)}`); } : f));
+      if (running) { wipe.go(steps, next.bus); if (!wipe.mesh.visible) sound.play("bus", 0, 0, 1.25); } else for (const f of steps) f();
+    }).catch((why) => { if (mine === turn) coming = null; console.warn("street: the city stays as it is.", why); });
   };
 
   // ---- meter: the number runs to its new value and ticks
@@ -297,13 +340,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const count = (dt: number) => {
     jumpSpeed += -jump * 420 * dt - jumpSpeed * 16 * dt;
     jump += jumpSpeed * dt;
-    auto.meter.group.scale.setScalar(1 + (calm ? 0 : jump));
+    meter.group.scale.setScalar(1 + (calm ? 0 : jump));
     if (fareNow === fareTo || (fareWait -= dt) > 0) return;
     if (fareNow === null || fareTo === null || calm) fareNow = fareTo;
     else { const d = fareTo - fareNow; fareNow += Math.sign(d) * Math.max(1, Math.min(Math.abs(d), Math.ceil(Math.abs(d) * 0.3))); }
     fareWait = 0.06;
     jumpSpeed = 1.1;
-    auto.meter.set(fareNow);
+    meter.set(fareNow);
     if (fareNow !== null) sound.play("tick", 0, -0.2);
   };
 
@@ -318,7 +361,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     petals.throwAt(aim2.x + 0.25, 1.35, aim2.z + 0.35);
     sound.play("win");
   });
-  const aim2 = new THREE.Vector3();
+  const aim2 = new THREE.Vector3(), gripL = new THREE.Vector3(), gripR = new THREE.Vector3();
 
   // WebGPU: colours are finished inside each material, so there is no second full-screen pass
   const direct = opts.backend === "webgl" || !(renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? null : new THREE.DirectRenderPipeline(renderer);
@@ -351,30 +394,36 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       shared.glow.value = mood.glow * (1 + 0.5 * Math.sin(Math.PI * u) * (calm ? 0.4 : 1));
       if (u === 1) { winAge = -1; won?.(); won = null; }
     }
-    fade(dt);
+    wipe.update(dt, canvas.width / canvas.height);
     place(time, swing);
     drive(dt, time);
     count(dt);
-    if (auto.root.visible) driver.update(time, dt, camera.position, auto.gripLeft, auto.gripRight);
+    if (ride.root.visible) {
+      ride.body.updateWorldMatrix(true, false);
+      const m = ride.body.matrixWorld, near = ride.lean && aboard < 0.6 ? ride.lean : ride.gripLeft;
+      driver.update(time, dt, camera.position, gripL.copy(near).applyMatrix4(m), gripR.copy(ride.gripRight).applyMatrix4(m));
+    }
     props.update(time, dt);
     petals.update(dt);
     traffic.update(time, dt);
-    corner.halos.place(0, auto.root.position.x, 0.74, auto.root.position.z + 1.16, 0.55, auto.root.visible ? 0.7 : 0);
-    auto.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
-    auto.charm.rotation.x = nod * 4;
+    for (let i = 0; i < 2; i++) {
+      const l = ride.lamps[i];
+      corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), 0.55, l && ride.root.visible ? 0.7 : 0);
+    }
+    ride.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
+    ride.charm.rotation.x = nod * 4;
     sound.update(dt);
     key.shadow.needsUpdate = (frames & 1) === 0 || frames < 4; // the shadow moves at half the pace; nobody sees it
     paint();
     if (++frames < 3) mark(`frame ${frames}`);
     if (frames === 2) painted();
-    if (frames === 3) facades.shoot(renderer, scene, [corner.group]); // the road starts to reflect the shops
+    if (frames === shootAt) facades.shoot(renderer, scene, [corner.group]); // the road starts to reflect the shops
     if (frames === 40) idle();
   };
   const idle = () => {
     // build the other props while nobody waits for them
-    const later = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
-    const step = () => { if (alive && props.prepare()) later(step); };
-    later(step);
+    const pause = () => new Promise<void>((r) => { if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 120 }); else setTimeout(r, 24); });
+    void props.prepare(city.heard, pause).catch(() => { /* a prop that is not ready is built when it is asked for */ });
   };
   let paused = false, alive = true, running = false;
   setLook("dusk");
@@ -452,7 +501,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       run();
       return { ms: +all.toFixed(1), script: +(script / n).toFixed(1), draws, triangles, size: `${canvas.width}x${canvas.height}` };
     };
-    Object.assign(canvas, { lab: { marks, renderer, scene, camera, ground, traffic, corner, auto, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
+    Object.assign(canvas, { lab: { wipe, city: () => city.id, marks, renderer, scene, camera, ground, traffic, corner, ride: () => ride, driver, key, rain, bench, THREE, level: (l: number) => { level = l; applyLevel(); return bench(); } } });
   }
   return stage;
 }

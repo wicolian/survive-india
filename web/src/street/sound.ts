@@ -11,7 +11,14 @@ const SHOTS = {
   cat: 0.45, tiger: 0.45, cow: 0.45, peacock: 0.38, ghost: 0.42, car: 0.35, splash: 0.45, leaf: 0.45, radio: 0.4, crack: 0.45, clink: 0.42, paper: 0.45,
 } as const;
 export type Shot = keyof typeof SHOTS;
-export const PROP_SOUND: Record<PropKind, Shot> = { lizard: "lizard", tooth: "tooth", rat: "rat", banana: "banana", stool: "stool", milk: "milk", "?": "what" };
+export const PROP_SOUND: Record<PropKind, Shot> = {
+  lizard: "lizard", tooth: "tooth", rat: "rat", banana: "banana", stool: "stool", milk: "milk", "?": "what",
+  cat: "cat", tiger: "tiger", cow: "cow", bull: "cow", horse: "stool", crow: "peacock", peacock: "peacock", fish: "splash", snake: "leaf", beetle: "rat", ghost: "ghost", ear: "what", crowd: "what", smile: "lizard",
+  ash: "ghost", axe: "stool", bamboo: "leaf", bandage: "what", bed: "stool", boat: "splash", book: "paper", bowl: "clink", box: "clink", branch: "crack", calendar: "paper", car: "car", coin: "clink", comb: "tooth", door: "stool",
+  fan: "ghost", fence: "stool", fire: "crack", flower: "leaf", leaf: "leaf", lock: "clink", medicine: "clink", mirror: "crack", mountain: "crack", mud: "splash", nail: "clink", net: "splash", paint: "splash", peanut: "crack",
+  radio: "radio", rice: "leaf", root: "crack", rope: "leaf", sack: "stool", salt: "leaf", scarf: "paper", smoke: "ghost", stone: "crack", sugarcane: "crack", syringe: "tooth", tea: "clink", thermometer: "tooth", thread: "paper",
+  tree: "leaf", tyre: "stool", vine: "leaf", wheat: "leaf",
+};
 
 export interface Sound {
   on(v: boolean): void;

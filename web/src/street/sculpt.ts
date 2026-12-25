@@ -53,7 +53,29 @@ export function block(x: number, y: number, z: number, hx: number, hy: number, h
 /** Some shapes are not exact distances. This much room is kept for that. */
 const SAFE = 1.5;
 
+/** Work that can stop between two small pieces. */
+export type Slow<T> = Generator<void, T, void>;
+
+/** Do it now, in one go. */
+export function now<T>(work: Slow<T>): T {
+  for (;;) { const r = work.next(); if (r.done) return r.value; }
+}
+
+/** Do it in pieces of a few milliseconds, so that the picture keeps moving. */
+export async function slowly<T>(work: Slow<T>, breath: () => Promise<void>, ms = 5): Promise<T> {
+  let until = performance.now() + ms;
+  for (;;) {
+    const r = work.next();
+    if (r.done) return r.value;
+    if (performance.now() > until) { await breath(); until = performance.now() + ms; }
+  }
+}
+
 export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGeometry {
+  return now(sculpting(f, min, max, cell));
+}
+
+export function* sculpting(f: Shape, min: V3, max: V3, cell: number): Slow<THREE.BufferGeometry> {
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1;
   const ny = Math.ceil((max[1] - min[1]) / cell) + 1;
   const nz = Math.ceil((max[2] - min[2]) / cell) + 1;
@@ -61,7 +83,8 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
   const d = new Float32Array(nx * ny * nz);
   // Look at the clay in lumps of 4 cells first. A lump far from the surface is filled without a closer look.
   const L = 4, far = cell * L * 0.5 * 1.75 * SAFE;
-  for (let k = 0; k < nz; k += L)
+  for (let k = 0; k < nz; k += L) {
+    yield;
     for (let j = 0; j < ny; j += L)
       for (let a = 0; a < nx; a += L) {
         const mid = f(min[0] + (a + 1.5) * cell, min[1] + (j + 1.5) * cell, min[2] + (k + 1.5) * cell), skip = mid > far || mid < -far;
@@ -69,6 +92,8 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
           for (let jj = j; jj < j + L && jj < ny; jj++)
             for (let aa = a, i = a + jj * sx + kk * sxy; aa < a + L && aa < nx; aa++, i++) d[i] = skip ? mid : f(min[0] + aa * cell, min[1] + jj * cell, min[2] + kk * cell);
       }
+  }
+  yield;
 
   const slot = new Int32Array(d.length).fill(-1);
   const pos: number[] = [];
@@ -98,6 +123,7 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
         pos.push(min[0] + (a + vx / n) * cell, min[1] + (j + vy / n) * cell, min[2] + (k + vz / n) * cell);
       }
 
+  yield;
   const quad = (p: number, q: number, r: number, s: number, flip: boolean) => {
     if (p < 0 || q < 0 || r < 0 || s < 0) return;
     if (flip) index.push(p, r, q, p, s, r);
@@ -118,6 +144,7 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
   const normal = new Float32Array(n);
   const h = cell * 0.35;
   for (let i = 0; i < n; i += 3) {
+    if (i % 600 === 0) yield;
     let gx = 0, gy = 0, gz = 0;
     for (let step = 0; step < 2; step++) {
       const x = p[i]!, y = p[i + 1]!, z = p[i + 2]!;

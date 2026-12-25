@@ -58,7 +58,7 @@ export function makeGround(noise: THREE.Texture, mats: Materials, pools: Pool[],
     const dx: N = w.x.sub(a.x), dz: N = w.z.sub(a.y);
     const ca: N = cos(a.z), sa: N = sin(a.z);
     const lx: N = dx.mul(ca).sub(dz.mul(sa)), lz: N = dx.mul(sa).add(dz.mul(ca));
-    const box: N = vec2(max(abs(lx).sub(0.5), 0), max(abs(lz.add(0.02)).sub(0.98), 0)).length();
+    const box: N = vec2(max(abs(lx.sub(shared.shade.x)).sub(shared.shade.z), 0), max(abs(lz.sub(shared.shade.y)).sub(shared.shade.w), 0)).length();
     const shade: N = float(1).sub(exp(box.mul(-4.2)).mul(0.86));
     c = c.mul(shade);
 

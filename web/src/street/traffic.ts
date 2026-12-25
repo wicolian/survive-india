@@ -178,7 +178,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YXZ"), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), gone = new THREE.Vector3(0, 0, 0);
   const front = new THREE.Color(0xfff0d0), back = new THREE.Color(0xff2a14);
-  let rails = true, amount = 1, dist0 = 24, dist1 = 30, flow0 = 1, flow1 = 1;
+  let rails = true, aside = 0, amount = 1, dist0 = 24, dist1 = 30, flow0 = 1, flow1 = 1;
   const all = [cars, scooters, riders, autos, coach];
 
   const update = (t: number, dt: number) => {
@@ -191,7 +191,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
     for (const c of movers) {
       const run = (((c.at + (c.lane ? dist1 : dist0) + Math.sin(t * 0.3 + c.phase) * 1.4) % SPAN) + SPAN) % SPAN;
       const z = c.lane ? FROM + SPAN - run : FROM + run;
-      const x = LANE_X[c.lane] + c.dx + Math.sin(t * 0.5 + c.phase) * 0.12;
+      const x = LANE_X[c.lane] + (c.lane ? 0 : aside) + c.dx + Math.sin(t * 0.5 + c.phase) * 0.12;
       const lean = Math.cos(t * 0.5 + c.phase) * (c.lights === 1 ? 0.05 : 0.004);
       q.setFromEuler(e.set(Math.sin(t * 9 + c.phase) * 0.004, c.lane ? Math.PI : 0, lean));
       c.mesh.setMatrixAt(c.i, m.compose(p.set(x, Math.abs(Math.sin(t * 7 + c.phase)) * 0.008, z), q, amount > 0.5 ? one : gone));
@@ -238,6 +238,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
         draw: (c: CanvasRenderingContext2D, w: number, h: number) => { c.fillStyle = "#120a04"; c.fillRect(0, 0, w, h); letter(c, city.to.join("  "), w / 2, h * 0.56, w * 0.92, h * 0.72, "#ffa21f"); },
       })));
       rails = city.landmark === "metro";
+      aside = city.vehicle.kind === "taxi" ? -0.42 : 0; // a car is wider than an auto
     },
     level(v) { amount = v; for (const a of all) a.visible = v > 0.5; led.mesh.visible = v > 0.5; },
     update,

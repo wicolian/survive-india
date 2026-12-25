@@ -13,7 +13,7 @@ import type { Person } from "./cities";
 import { Kit, dice, recolour, type V3 } from "./kit";
 import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
-import { ball, block, carve, egg, limb, meet, melt, sculpt } from "./sculpt";
+import { ball, block, carve, egg, limb, meet, melt, sculpt, sculpting, slowly } from "./sculpt";
 
 const SKIN = 0xb57549;
 const KHAKI = 0xc2a05c, COLLAR = 0xb8964f, TROUSERS = 0x4d4436, LID = 0x94583a, BROW = 0x130d0a;
@@ -113,6 +113,15 @@ function legsShape(x: number, y: number, z: number): number {
   return d + 0.0016 * Math.sin(y * 46 + z * 40 + x * 14) * (z > 0.2 ? 1 : 0.2);
 }
 
+/** The same trousers on his feet, weight on his right leg. */
+function standShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x), fwd = x > 0 ? 0.05 : 0;
+  let d = limb(ax, y, z, [0.07, 0.0, 0.0], [0.096, -0.32, 0.02 + fwd], 0.1, 0.071);
+  d = melt(d, limb(ax, y, z, [0.096, -0.32, 0.02 + fwd], [0.11, -0.62, -0.02 + fwd], 0.071, 0.064), 0.03);
+  d = meet(d, -0.6 - y, 0.014);
+  return d + 0.0016 * Math.sin(y * 52 + z * 30 + x * 14) * (y < -0.22 ? 1.4 : 0.3);
+}
+
 /** Left hand. Fingers +Y, palm +Z, thumb -X. */
 function handShape(x: number, y: number, z: number): number {
   let d = block(x, y - 0.045, z, 0.037, 0.046, 0.0155, 0.015);
@@ -195,6 +204,10 @@ export interface Driver {
   headAt(out: THREE.Vector3): THREE.Vector3;
   /** Another man, same bones. */
   dress(p: Person): void;
+  /** Build his standing legs before they are needed. */
+  prepare(breath: () => Promise<void>): Promise<void>;
+  /** On his feet, or on a seat. */
+  stand(v: boolean): void;
 }
 
 export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean): Driver {
@@ -214,7 +227,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   // ---- face
   const uOpen = uniform(0), uSmile = uniform(0.2), uRound = uniform(0), uBlush = uniform(0);
   const uSkin = uniform(new THREE.Color(SKIN)), uDark = uniform(new THREE.Color()), uShirt = uniform(new THREE.Color(KHAKI)), uSeam = uniform(new THREE.Color());
-  const uCloth = uniform(new THREE.Color()), uCheck = uniform(new THREE.Color());
+  const uMark = uniform(0), uCloth = uniform(new THREE.Color()), uCheck = uniform(new THREE.Color());
+  let seated!: THREE.Mesh, last: (readonly [number, number])[] | null = null;
   const painted: THREE.BufferGeometry[] = []; // meshes that change colour with the man
   const face = new THREE.MeshStandardNodeMaterial();
   {
@@ -233,7 +247,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const beard: N = smoothstep(-0.07, -0.12, p.y.sub(ax.mul(0.35)).add(0.03)).mul(smoothstep(-0.02, 0.05, p.z)).mul(smoothstep(-0.215, -0.18, p.y));
     c = mix(c, color(0x5b4034), beard.mul(pores.mul(0.35).add(0.24)));
     // a red mark between the brows
-    c = mix(c, color(0xb3121d), smoothstep(0.0105, 0.0085, vec2(p.x, p.y.sub(0.078).mul(0.72)).length()).mul(frontal));
+    c = mix(c, color(0xb3121d), smoothstep(0.0105, 0.0085, vec2(p.x, p.y.sub(0.078).mul(0.72)).length()).mul(frontal).mul(uMark));
 
     const w: N = float(0.047).add((uSmile as N).max(0).mul(0.017)).sub((uRound as N).mul(0.017));
     const q: N = p.x.div(w);
@@ -352,8 +366,24 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       k.put(new THREE.CapsuleGeometry(0.046, 0.115, 3, 14), { c: 0x2b1a10, r: 0.7 }, [s * 0.105, -0.357, 0.36], [Math.PI / 2, 0, 0], [1.05, 1.1, 0.32]);
       k.ring(0.042, 0.007, [s * 0.105, -0.338, 0.39], { c: 0x3b2413, r: 0.5 }, [0, 0, 0], 14);
     }
-    part(k, root);
+    seated = part(k, root);
   }
+  let standing: THREE.Mesh | null = null;
+  const LEGS = [standShape, [-0.23, -0.64, -0.14], [0.23, 0.12, 0.17], 0.021] as const satisfies readonly [unknown, V3, V3, number];
+  const makeStanding = (legs = sculpt(standShape, [...LEGS[1]], [...LEGS[2]], LEGS[3])) => {
+    const k = new Kit();
+    k.put(legs, { c: TROUSERS, r: 0.9 });
+    for (const s of [-1, 1]) {
+      const z = s > 0 ? 0.07 : 0.015, turn = s * 0.28, X = s * 0.112;
+      k.bar([X, -0.56, z - 0.035], [X, -0.635, z - 0.04], 0.032, { c: SKIN, r: 0.6 }, 10);
+      k.put(new THREE.CapsuleGeometry(0.036, 0.09, 4, 12), { c: SKIN, r: 0.6 }, [X, -0.643, z + 0.012], [Math.PI / 2, 0, -turn], [1.1, 1, 0.75]);
+      for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.02, b = 0.078 - Math.abs(i - 1.2) * 0.006; k.ball(0.0125, [X + a * Math.cos(turn) + b * Math.sin(turn), -0.648, z + 0.012 + b * Math.cos(turn) - a * Math.sin(turn)], { c: SKIN, r: 0.6 }, [1, 0.9, 1.3], 8); }
+      k.put(new THREE.CapsuleGeometry(0.046, 0.115, 3, 14), { c: 0x2b1a10, r: 0.7 }, [X, -0.675, z + 0.008], [Math.PI / 2, 0, -turn], [1.05, 1.1, 0.32]);
+      k.ring(0.042, 0.007, [X + 0.03 * Math.sin(turn), -0.656, z + 0.036], { c: 0x3b2413, r: 0.5 }, [0, turn, 0], 14);
+    }
+    standing = part(k, root);
+    if (last) recolour(standing.geometry, last);
+  };
 
   // ---- arms
   const upperGeo = new Kit()
@@ -601,12 +631,23 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     mouth(l) { level = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; },
     attend(p) { interest = p; interestFrom = clock; },
     headAt(out) { return head.getWorldPosition(out); },
+    async prepare(breath) {
+      if (standing) return;
+      const legs = await slowly(sculpting(...LEGS), breath);
+      if (!standing) { makeStanding(legs); standing!.visible = false; }
+    },
+    stand(v) {
+      if (v && !standing) makeStanding();
+      seated.visible = !v;
+      if (standing) standing.visible = v;
+    },
     dress(p) {
       const shade = (c: number, by: number) => new THREE.Color(c).multiplyScalar(by).getHex();
       uSkin.value.set(p.skin);
       uDark.value.set(p.skin).multiply(new THREE.Color().setRGB(0.42, 0.32, 0.27));
       uShirt.value.set(p.shirt);
       uSeam.value.set(shade(p.shirt, 0.4));
+      uMark.value = p.mark ? 1 : 0;
       towel.visible = p.towel !== undefined;
       if (p.towel) { uCloth.value.set(p.towel[0]); uCheck.value.set(p.towel[1]); }
       if (p.turban !== undefined && !turban) wearTurban();
@@ -615,7 +656,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       if (turban && beard) turban.visible = beard.visible = p.turban !== undefined;
       if (glasses) glasses.visible = p.glasses === true;
       tache.scale.setScalar(p.tacheSize ?? 1);
-      const pairs = [[SKIN, p.skin], [KHAKI, p.shirt], [COLLAR, shade(p.shirt, 0.88)], [TROUSERS, p.trousers ?? TROUSERS], [LID, shade(p.skin, 0.66)], [BROW, p.hair === HAIR ? BROW : p.tache], [HAIR, p.hair], [TACHE, p.tache], [TURBAN, p.turban ?? TURBAN]] as const;
+      const pairs = [[SKIN, p.skin], [KHAKI, p.shirt], [COLLAR, shade(p.shirt, 0.88)], [TROUSERS, p.trousers ?? TROUSERS], [LID, shade(p.skin, 0.66)], [BROW, p.hair === HAIR ? BROW : p.tache], [HAIR, p.hair], [TACHE, p.tache], [TURBAN, p.turban ?? TURBAN]] as [number, number][];
+      last = pairs;
       for (const g of painted) recolour(g, pairs);
     },
   };
