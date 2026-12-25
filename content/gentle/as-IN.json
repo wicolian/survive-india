@@ -1,0 +1,45 @@
+{
+  "lang": "as-IN",
+  "name": "Assamese",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Bengali-Assamese",
+  "direction": "ltr",
+  "font": "Noto Sans Bengali",
+  "otherScripts": [],
+  "notes": ["চ and ছ are one sound, শ ষ স are one sound, and ত ট are one sound here. No pair uses them.", "Saaras writes the Assamese letters ৰ and ৱ."],
+  "pairs": [
+    {"a": "কম", "b": "গম", "aMeaning": "less", "bMeaning": "wheat", "kind": "voicing", "aCarrier": "দাম অলপ কম কৰক", "bCarrier": "গম কিমানকৈ দিছে", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "আদা", "b": "আধা", "aMeaning": "ginger", "bMeaning": "half", "kind": "aspiration", "aCarrier": "আদা দিয়ক", "bCarrier": "মোক আধা কিলো আপেল দিয়ক", "checked": "model", "sources": ["wiktionary", "indowordnet", "tatoeba#8688578"]},
+    {"a": "বাই", "b": "ভাই", "aMeaning": "elder sister", "bMeaning": "younger brother", "kind": "aspiration", "aCarrier": "তেওঁ মোৰ বাই", "bCarrier": "তেওঁ মোৰ ভাই", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "আলু", "b": "আৰু", "aMeaning": "potato", "bMeaning": "and, more", "kind": "other", "aCarrier": "আলু সস্তা", "bCarrier": "আৰু এটা দিয়ক", "checked": "model", "sources": ["wiktionary", "tatoeba#8763840"]},
+    {"a": "তুমি", "b": "তিমি", "aMeaning": "you", "bMeaning": "whale", "kind": "vowel", "aCarrier": "তুমি ক'ত আছা", "bCarrier": "এইটো এটা তিমি", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ফাল", "b": "ভাল", "aMeaning": "side, direction", "bMeaning": "good", "kind": "voicing", "aCarrier": "এই ফাল লওক", "bCarrier": "এইটো ভাল", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "কলা", "b": "কৰা", "aMeaning": "banana", "bMeaning": "to do", "kind": "other", "aCarrier": "মোক কলা দিয়ক", "bCarrier": "এই কাম কৰা ভাল", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "গা", "b": "ঘা", "aMeaning": "body", "bMeaning": "wound", "kind": "aspiration", "aCarrier": "মোৰ গা বেয়া", "bCarrier": "মোৰ ভৰিত ঘা হৈছে", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "মাছ", "b": "মাহ", "aMeaning": "fish", "bMeaning": "month", "kind": "other", "aCarrier": "মাছ কিমানকৈ দিছে", "bCarrier": "এই মাহ শেষ", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "ধান", "b": "দান", "aMeaning": "rice in the field", "bMeaning": "gift", "kind": "aspiration", "aCarrier": "ধান পকিছে", "bCarrier": "তেওঁ দান কৰিছে", "checked": "model", "sources": ["indowordnet", "wiktionary"]},
+    {"a": "ডাল", "b": "ঢাল", "aMeaning": "branch of a tree", "bMeaning": "shield", "kind": "aspiration", "aCarrier": "গছৰ ডাল ভাগিছে", "bCarrier": "এইখন ঢাল", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "নাম", "b": "নাক", "aMeaning": "name", "bMeaning": "nose", "kind": "other", "aCarrier": "মোৰ নাম কি", "bCarrier": "মোৰ নাক বন্ধ", "checked": "model", "sources": ["wiktionary", "indowordnet"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "ইয়াৰ দাম কিমান?", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["tatoeba#11895029", "omniglot"]},
+    {"id": "too_much", "text": "দাম বহুত বেছি।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "stop_here", "text": "ইয়াতে ৰ'ব।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["tatoeba#8620310", "omniglot"]},
+    {"id": "where_is", "text": "শৌচালয় ক'ত আছে?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot", "wikivoyage"]},
+    {"id": "thanks", "text": "ধন্যবাদ।", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#8620338"]},
+    {"id": "sorry", "text": "ক্ষমা কৰিব!", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["tatoeba#8623329", "omniglot"]},
+    {"id": "not_want", "text": "নালাগে, ধন্যবাদ।", "meaning": "No, thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#11895035"]},
+    {"id": "water", "text": "পানী দিয়কচোন।", "meaning": "Please give me water.", "line": "found", "checked": "model", "sources": ["tatoeba#8626887"]},
+    {"id": "help", "text": "সহায় কৰকচোন!", "meaning": "Please help!", "line": "found", "checked": "model", "sources": ["tatoeba#8626854"]},
+    {"id": "not_understand", "text": "মই বুজি পোৱা নাই।", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["tatoeba#13029210", "wikivoyage"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},
+    "omniglot": {"title": "Omniglot, useful Assamese phrases", "url": "https://www.omniglot.com/language/phrases/assamese.php", "licence": "read only, lines cited"},
+    "tatoeba": {"title": "Tatoeba. The number after # is the sentence", "url": "https://tatoeba.org", "licence": "CC BY 2.0 FR"},
+    "wikivoyage": {"title": "Wikivoyage, Assamese phrasebook", "url": "https://en.wikivoyage.org/wiki/Assamese_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Assamese words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Assamese_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}

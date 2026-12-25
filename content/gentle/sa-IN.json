@@ -1,0 +1,45 @@
+{
+  "lang": "sa-IN",
+  "name": "Sanskrit",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": [],
+  "notes": ["The last vowel of a word is spoken. So मया and माया differ in the first vowel only, and दश and दशा in the last."],
+  "pairs": [
+    {"a": "अस्ति", "b": "अस्थि", "aMeaning": "is", "bMeaning": "bone", "kind": "aspiration", "aCarrier": "अत्र जलम् अस्ति", "bCarrier": "एतत् अस्थि", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "बहुः", "b": "बाहुः", "aMeaning": "much, many", "bMeaning": "arm", "kind": "length", "aCarrier": "बहुः कालः गतः", "bCarrier": "एषः मम बाहुः", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "पत्रम्", "b": "पात्रम्", "aMeaning": "leaf, letter", "bMeaning": "pot", "kind": "length", "aCarrier": "एतत् पत्रम्", "bCarrier": "एतत् पात्रम्", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ददाति", "b": "दधाति", "aMeaning": "gives", "bMeaning": "puts, holds", "kind": "aspiration", "aCarrier": "सः धनं ददाति", "bCarrier": "सः भारं दधाति", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "मया", "b": "माया", "aMeaning": "by me, with me", "bMeaning": "illusion", "kind": "length", "aCarrier": "मया सह उपविशतु", "bCarrier": "एषा माया", "checked": "model", "sources": ["wiktionary", "tatoeba#3631987"]},
+    {"a": "दश", "b": "दशा", "aMeaning": "ten", "bMeaning": "state, condition", "kind": "length", "aCarrier": "दश जनाः सन्ति", "bCarrier": "का दशा", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "फलम्", "b": "बलम्", "aMeaning": "fruit", "bMeaning": "strength", "kind": "voicing", "aCarrier": "एतत् फलम्", "bCarrier": "मम बलम् अस्ति", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "मासः", "b": "माषः", "aMeaning": "month", "bMeaning": "black gram", "kind": "sibilant", "aCarrier": "एषः मासः", "bCarrier": "एषः माषः", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "चलति", "b": "चरति", "aMeaning": "walks", "bMeaning": "wanders, grazes", "kind": "other", "aCarrier": "बालकः चलति", "bCarrier": "धेनुः चरति", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "कुलम्", "b": "कूलम्", "aMeaning": "family", "bMeaning": "river bank", "kind": "length", "aCarrier": "मम कुलम् अत्र अस्ति", "bCarrier": "नद्याः कूलम्", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "पठति", "b": "पतति", "aMeaning": "reads", "bMeaning": "falls", "kind": "retroflex", "aCarrier": "सः पठति", "bCarrier": "वृक्षः पतति", "checked": "model", "sources": ["wiktionary", "tatoeba#4144637"]},
+    {"a": "वनम्", "b": "धनम्", "aMeaning": "forest", "bMeaning": "money", "kind": "other", "aCarrier": "एतत् वनम्", "bCarrier": "मम धनम् अस्ति", "checked": "model", "sources": ["wiktionary", "indowordnet"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "अस्य मूल्यं कियत्?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "diarbench"]},
+    {"id": "too_much", "text": "मूल्यम् अधिकम् अस्ति।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench", "wiktionary"]},
+    {"id": "stop_here", "text": "अत्र तिष्ठतु।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "wiktionary"]},
+    {"id": "where_is", "text": "शौचालयः कुत्र अस्ति?", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["omniglot"]},
+    {"id": "thanks", "text": "धन्यवादः।", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "sorry", "text": "कृपया क्षम्यताम्।", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_want", "text": "मास्तु।", "meaning": "No, let it be.", "line": "found", "checked": "model", "sources": ["diarbench"]},
+    {"id": "water", "text": "जलं ददातु।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "help", "text": "साहाय्यम्!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_understand", "text": "न अवगच्छामि।", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["omniglot"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},
+    "omniglot": {"title": "Omniglot, useful Sanskrit phrases", "url": "https://www.omniglot.com/language/phrases/sanskrit.php", "licence": "read only, lines cited"},
+    "tatoeba": {"title": "Tatoeba. The number after # is the sentence", "url": "https://tatoeba.org", "licence": "CC BY 2.0 FR"},
+    "wikivoyage": {"title": "Wikivoyage, Sanskrit phrasebook", "url": "https://en.wikivoyage.org/wiki/Sanskrit_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Sanskrit words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Sanskrit_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}

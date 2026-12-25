@@ -1,0 +1,45 @@
+{
+  "lang": "ur-IN",
+  "name": "Urdu",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Arabic (Nastaliq style)",
+  "direction": "rtl",
+  "font": "Noto Nastaliq Urdu",
+  "otherScripts": [],
+  "notes": ["Every pair differs in one consonant, and the short vowels are the same, because the script does not write short vowels.", "ث س ص are one sound, ذ ز ض ظ are one sound, ت ط are one sound. No pair uses them."],
+  "pairs": [
+    {"a": "تین", "b": "دین", "aMeaning": "three", "bMeaning": "faith", "kind": "voicing", "aCarrier": "مجھے تین چاہیے", "bCarrier": "دین کی بات کرو", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "سات", "b": "ساتھ", "aMeaning": "seven", "bMeaning": "together", "kind": "aspiration", "aCarrier": "مجھے سات چاہیے", "bCarrier": "میرے ساتھ چلو", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "ساتھ", "b": "ساٹھ", "aMeaning": "together", "bMeaning": "sixty", "kind": "retroflex", "aCarrier": "ہم ساتھ جائیں گے", "bCarrier": "مجھے ساٹھ چاہیے", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "سب", "b": "شب", "aMeaning": "all", "bMeaning": "night", "kind": "sibilant", "aCarrier": "سب کھا لو", "bCarrier": "شب بخیر", "checked": "model", "sources": ["wiktionary", "tatoeba#1928535", "tatoeba#9020891"]},
+    {"a": "دال", "b": "ڈال", "aMeaning": "lentils", "bMeaning": "branch", "kind": "retroflex", "aCarrier": "دال گرم ہے", "bCarrier": "پیڑ کی ڈال ٹوٹ گئی", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "چائے", "b": "جائے", "aMeaning": "tea", "bMeaning": "may go", "kind": "voicing", "aCarrier": "مجھے چائے پسند ہے", "bCarrier": "وہ گھر جائے", "checked": "model", "sources": ["wiktionary", "tatoeba#2123926"]},
+    {"a": "سوال", "b": "سوار", "aMeaning": "question", "bMeaning": "rider", "kind": "other", "aCarrier": "میرا ایک سوال ہے", "bCarrier": "گھوڑے پر سوار ہے", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "کام", "b": "کان", "aMeaning": "work", "bMeaning": "ear", "kind": "nasal", "aCarrier": "مجھے کام ہے", "bCarrier": "میرا کان دکھ رہا ہے", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "ناک", "b": "ناگ", "aMeaning": "nose", "bMeaning": "cobra", "kind": "voicing", "aCarrier": "میری ناک بند ہے", "bCarrier": "وہاں ایک ناگ ہے", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "چال", "b": "جال", "aMeaning": "way of walking, trick", "bMeaning": "net", "kind": "voicing", "aCarrier": "یہ اس کی چال ہے", "bCarrier": "مچھلی کا جال کہاں ہے", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "ڈر", "b": "در", "aMeaning": "fear", "bMeaning": "door", "kind": "retroflex", "aCarrier": "مجھے ڈر لگتا ہے", "bCarrier": "وہ در پر کھڑا ہے", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "سال", "b": "شال", "aMeaning": "year", "bMeaning": "shawl", "kind": "sibilant", "aCarrier": "ایک سال ہو گیا", "bCarrier": "یہ شال کتنے کی ہے", "checked": "model", "sources": ["wiktionary"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "یہ کتنے کا ہے؟", "meaning": "How much is this?", "line": "found", "checked": "model", "sources": ["omniglot"]},
+    {"id": "too_much", "text": "یہ بہت مہنگا ہے۔", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["tatoeba#10823887"]},
+    {"id": "stop_here", "text": "یہاں روکیے۔", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot", "tatoeba#2123928"]},
+    {"id": "where_is", "text": "غسل خانہ کہاں پر ہے؟", "meaning": "Where is the toilet?", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "thanks", "text": "شکریہ۔", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#9020893", "wikivoyage"]},
+    {"id": "sorry", "text": "معاف کیجیے۔", "meaning": "Sorry.", "line": "found", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_want", "text": "مجھے نہیں چاہیے۔", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
+    {"id": "water", "text": "پانی دیجیے۔", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["tatoeba#10812521"]},
+    {"id": "help", "text": "مدد!", "meaning": "Help!", "line": "found", "checked": "model", "sources": ["tatoeba#1462368", "wikivoyage"]},
+    {"id": "not_understand", "text": "مجھے سمجھ نہیں آیا۔", "meaning": "I do not understand.", "line": "found", "checked": "model", "sources": ["wikivoyage"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},
+    "omniglot": {"title": "Omniglot, useful Urdu phrases", "url": "https://www.omniglot.com/language/phrases/urdu.php", "licence": "read only, lines cited"},
+    "tatoeba": {"title": "Tatoeba. The number after # is the sentence", "url": "https://tatoeba.org", "licence": "CC BY 2.0 FR"},
+    "wikivoyage": {"title": "Wikivoyage, Urdu phrasebook", "url": "https://en.wikivoyage.org/wiki/Urdu_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Urdu words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Urdu_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}

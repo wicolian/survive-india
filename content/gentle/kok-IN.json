@@ -1,0 +1,43 @@
+{
+  "lang": "kok-IN",
+  "name": "Konkani",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": ["Roman", "Kannada", "Malayalam"],
+  "notes": ["Konkani also has books in Roman, Kannada and Malayalam script. Saaras wrote Devanagari, so the files use Devanagari.", "As in Marathi, short and long i, and short and long u, are not judged. No pair uses them."],
+  "pairs": [
+    {"a": "पूल", "b": "फूल", "aMeaning": "bridge", "bMeaning": "flower", "kind": "aspiration", "aCarrier": "तो पूल व्हड आसा", "bCarrier": "हें फूल बरें आसा", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "कान", "b": "काम", "aMeaning": "ear", "bMeaning": "work", "kind": "nasal", "aCarrier": "म्हजो कान दुखता", "bCarrier": "म्हाका काम आसा", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "थंय", "b": "धंय", "aMeaning": "there", "bMeaning": "curd", "kind": "voicing", "aCarrier": "तो थंय आसा", "bCarrier": "म्हाका धंय जाय", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "तीस", "b": "दीस", "aMeaning": "thirty", "bMeaning": "day", "kind": "voicing", "aCarrier": "म्हाका तीस जाय", "bCarrier": "आयज बरो दीस", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "चड", "b": "जड", "aMeaning": "too much", "bMeaning": "heavy", "kind": "voicing", "aCarrier": "हें चड जालें", "bCarrier": "ही पोती जड आसा", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "पोट", "b": "बोट", "aMeaning": "stomach", "bMeaning": "finger", "kind": "voicing", "aCarrier": "म्हजें पोट दुखता", "bCarrier": "म्हजें बोट दुखता", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "चार", "b": "चोर", "aMeaning": "four", "bMeaning": "thief", "kind": "vowel", "aCarrier": "म्हाका चार जाय", "bCarrier": "तो चोर आसा", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "गाडी", "b": "गादी", "aMeaning": "car, cart", "bMeaning": "mattress", "kind": "retroflex", "aCarrier": "गाडी खंय आसा", "bCarrier": "गादी खंय आसा", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "केल्लो", "b": "गेल्लो", "aMeaning": "done", "bMeaning": "gone", "kind": "voicing", "aCarrier": "हो रोस हांवें केल्लो", "bCarrier": "तो घरा गेल्लो", "checked": "model", "sources": ["wiktionary"]},
+    {"a": "मोर", "b": "मोल", "aMeaning": "peacock", "bMeaning": "price", "kind": "other", "aCarrier": "तो मोर पळय", "bCarrier": "हाचें मोल कितें", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "लाल", "b": "लाळ", "aMeaning": "red", "bMeaning": "spit", "kind": "retroflex", "aCarrier": "हो रंग लाल", "bCarrier": "तोंडांतल्यान लाळ येता", "checked": "model", "sources": ["wiktionary", "indowordnet"]},
+    {"a": "गाल", "b": "गोल", "aMeaning": "cheek", "bMeaning": "round", "kind": "vowel", "aCarrier": "म्हजो गाल सुजला", "bCarrier": "चंद्र गोल आसा", "checked": "model", "sources": ["wiktionary", "indowordnet"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "हाका कितले पयशे?", "meaning": "How much is this?", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "too_much", "text": "हें खूब म्हारग।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["wiktionary"]},
+    {"id": "stop_here", "text": "हांगा राव।", "meaning": "Stop here.", "line": "built", "checked": "model", "sources": ["wiktionary", "diarbench"]},
+    {"id": "where_is", "text": "टॉयलेट खंय आसा?", "meaning": "Where is the toilet?", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "thanks", "text": "देव बरें करूं।", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "sorry", "text": "म्हाका माफ कर।", "meaning": "Sorry.", "line": "respelled", "checked": "model", "sources": ["wikivoyage"]},
+    {"id": "not_want", "text": "म्हाका नाका।", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["diarbench"]},
+    {"id": "water", "text": "उदक दिया।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["wiktionary", "wikivoyage"]},
+    {"id": "help", "text": "मदत कर!", "meaning": "Please help!", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "wiktionary"]},
+    {"id": "not_understand", "text": "म्हाका कळना।", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["wikivoyage", "diarbench"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},
+    "wikivoyage": {"title": "Wikivoyage, Konkani phrasebook", "url": "https://en.wikivoyage.org/wiki/Konkani_phrasebook", "licence": "CC BY-SA 4.0"},
+    "wiktionary": {"title": "English Wiktionary, Konkani words, one page for each word", "url": "https://en.wiktionary.org/wiki/Category:Konkani_lemmas", "licence": "CC BY-SA 4.0"}
+  }
+}
