@@ -12,7 +12,6 @@
     {"a":"ஒலி","b":"ஒளி","aMeaning":"sound","bMeaning":"light","kind":"retroflex","aCarrier":"கோயில் மணி ஒலி கேக்குது","bCarrier":"விளக்கு ஒளி போதும்","checked":"model"},
     {"a":"தோல்","b":"தோள்","aMeaning":"skin, leather","bMeaning":"shoulder","kind":"retroflex","aCarrier":"வாழைப்பழ தோல் வழுக்கும்","bCarrier":"என் தோள் வலிக்குது","checked":"model"},
     {"a":"வெள்ளம்","b":"வெல்லம்","aMeaning":"flood","bMeaning":"jaggery","kind":"retroflex","aCarrier":"ரோட்டுல வெள்ளம் வந்துடுச்சு","bCarrier":"பொங்கலுக்கு வெல்லம் வேணும்","checked":"model"},
-    {"a":"குளம்","b":"குலம்","aMeaning":"pond","bMeaning":"clan","kind":"retroflex","aCarrier":"ஊருக்கு நடுவுல குளம் இருக்கு","bCarrier":"அவங்க குலம் பெரியது","checked":"model"},
     {"a":"காலை","b":"காளை","aMeaning":"morning","bMeaning":"bull","kind":"retroflex","aCarrier":"நாளைக்கு காலை வாங்க","bCarrier":"ரோட்டுல காளை நிக்குது","checked":"model"},
     {"a":"வேலை","b":"வேளை","aMeaning":"work, job","bMeaning":"time of day","kind":"retroflex","aCarrier":"எனக்கு வேலை இருக்கு","bCarrier":"சாப்பாட்டு வேளை வந்தாச்சு","checked":"model"},
     {"a":"வேலை","b":"வேலி","aMeaning":"work, job","bMeaning":"fence","kind":"vowel","aCarrier":"இங்க என்ன வேலை","bCarrier":"தோட்டத்துக்கு வேலி போடணும்","checked":"model"},
@@ -55,10 +54,6 @@
     {"a":"மாட்டு","b":"மாத்து","aMeaning":"hang up, fix","bMeaning":"change, swap","kind":"retroflex","aCarrier":"சட்டையை ஆணியில மாட்டு","bCarrier":"இந்த நோட்டை மாத்து","checked":"model"},
     {"a":"கோலம்","b":"கோளம்","aMeaning":"floor drawing","bMeaning":"sphere","kind":"retroflex","aCarrier":"வாசல்ல அழகான கோலம் போட்டிருக்காங்க","bCarrier":"பூமி ஒரு கோளம்","checked":"model"},
     {"a":"கலம்","b":"களம்","aMeaning":"vessel","bMeaning":"field, ground","kind":"retroflex","aCarrier":"மண் கலம் உடைஞ்சு போச்சு","bCarrier":"நெல் அடிக்கிற களம் காலியா இருக்கு","checked":"model"},
-    {"a":"அறை","b":"அரை","aMeaning":"room, slap","bMeaning":"half","kind":"other","aCarrier":"ஒரு அறை வாடகைக்கு வேணும்","bCarrier":"அரை கிலோ தக்காளி குடுங்க","checked":"model"},
-    {"a":"கறி","b":"கரி","aMeaning":"meat, curry","bMeaning":"charcoal","kind":"other","aCarrier":"இன்னைக்கு கறி குழம்பு","bCarrier":"அடுப்புக்கு கரி போடுங்க","checked":"model"},
-    {"a":"ஏறி","b":"ஏரி","aMeaning":"having climbed","bMeaning":"lake","kind":"other","aCarrier":"பஸ்ல ஏறி உக்காருங்க","bCarrier":"ஏரி பக்கம் நிறுத்துங்க","checked":"model"},
-    {"a":"பொரி","b":"பொறி","aMeaning":"puffed rice","bMeaning":"trap, spark","kind":"other","aCarrier":"ஒரு பாக்கெட் பொரி குடுங்க","bCarrier":"எலிக்கு ஒரு பொறி வெச்சோம்","checked":"model"},
     {"a":"எரி","b":"ஏரி","aMeaning":"burn","bMeaning":"lake","kind":"length","aCarrier":"குப்பையை எரி","bCarrier":"ஊருக்கு வெளிய ஏரி இருக்கு","checked":"model"},
     {"a":"நிலம்","b":"நீலம்","aMeaning":"land","bMeaning":"blue","kind":"length","aCarrier":"அவருக்கு கொஞ்சம் நிலம் இருக்கு","bCarrier":"அந்த நீலம் கலர் சட்டை காட்டுங்க","checked":"model"}
   ]

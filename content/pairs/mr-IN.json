@@ -32,7 +32,6 @@
     {"a":"नाक","b":"नाग","aMeaning":"nose","bMeaning":"cobra","kind":"voicing","aCarrier":"माझं नाक वाहत आहे","bCarrier":"झुडपात नाग आहे","checked":"model"},
     {"a":"डाग","b":"डाक","aMeaning":"stain","bMeaning":"mail, post","kind":"voicing","aCarrier":"शर्टवर चहाचा डाग पडला","bCarrier":"आजची डाक आली का","checked":"model"},
     {"a":"नाव","b":"गाव","aMeaning":"name, boat","bMeaning":"village","kind":"other","aCarrier":"तुमचं नाव काय","bCarrier":"माझं गाव लांब आहे","checked":"model"},
-    {"a":"गाव","b":"गाय","aMeaning":"village","bMeaning":"cow","kind":"other","aCarrier":"हे गाव शांत आहे","bCarrier":"रस्त्यात गाय बसली आहे","checked":"model"},
     {"a":"काम","b":"घाम","aMeaning":"work","bMeaning":"sweat","kind":"other","aCarrier":"मला खूप काम आहे","bCarrier":"उन्हाने घाम आला","checked":"model"},
     {"a":"पडणे","b":"पळणे","aMeaning":"to fall","bMeaning":"to run","kind":"other","aCarrier":"पावसात पडणे सोपे आहे","bCarrier":"रोज पळणे चांगले असते","checked":"model"},
     {"a":"गोड","b":"गोल","aMeaning":"sweet","bMeaning":"round","kind":"other","aCarrier":"हा चहा फार गोड आहे","bCarrier":"हे टेबल गोल आहे","checked":"model"},

@@ -41,7 +41,6 @@
 পুল|ফুল|bridge ~pool|flower|পুল পেরিয়ে থামবেন|এই ফুল কত করে
 বেলা|মেলা|time of day ~day time|fair|অনেক বেলা হয়ে গেছে|শীতে বই মেলা হয়
 বেলা|ভেলা|time of day ~day time|raft|দুপুর বেলা খুব গরম|কলা গাছের ভেলা জলে ভাসছে
-বোকা|বকা|foolish ~fool stupid|scolding ~scold|আমি অত বোকা নই|মায়ের কাছে বকা খেয়েছি
 বাজা|ভাজা|play, ring ~sound|fried ~fry|এবার তুই ঢোলটা বাজা|গরম আলু ভাজা দিন
 গরম|নরম|hot ~warm|soft|চা খুব গরম|রসগোল্লা খুব নরম
 দাম|নাম|price ~cost|name|এর দাম কত|আপনার নাম কী

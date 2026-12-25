@@ -35,7 +35,6 @@
     {"a":"ಹತ್ತಿ","b":"ಹತ್ತು","aMeaning":"cotton","bMeaning":"ten","kind":"vowel","aCarrier":"ಇದು ಹತ್ತಿ ಬಟ್ಟೆ","bCarrier":"ಹತ್ತು ರೂಪಾಯಿ ಕೊಡಿ","checked":"model"},
     {"a":"ಕೊಡಿ","b":"ಕುಡಿ","aMeaning":"give","bMeaning":"drink","kind":"vowel","aCarrier":"ನನಗೆ ಚಿಲ್ಲರೆ ಕೊಡಿ","bCarrier":"ಬಿಸಿ ಬಿಸಿ ಕಾಫಿ ಕುಡಿ","checked":"model"},
     {"a":"ಮೂರು","b":"ನೂರು","aMeaning":"three","bMeaning":"hundred","kind":"nasal","aCarrier":"ನಾವು ಮೂರು ಜನ ಇದ್ದೀವಿ","bCarrier":"ನೂರು ರೂಪಾಯಿ ಸಾಕಾ","checked":"model"},
-    {"a":"ಆರು","b":"ಯಾರು","aMeaning":"six","bMeaning":"who","kind":"other","aCarrier":"ಬೆಳಿಗ್ಗೆ ಆರು ಗಂಟೆಗೆ ಬನ್ನಿ","bCarrier":"ಅವರು ಯಾರು","checked":"model"},
     {"a":"ಏಳು","b":"ಹೇಳು","aMeaning":"seven","bMeaning":"tell","kind":"other","aCarrier":"ಸಂಜೆ ಏಳು ಗಂಟೆ ಆಯ್ತು","bCarrier":"ನಿನ್ನ ಹೆಸರು ಹೇಳು","checked":"model"},
     {"a":"ಗಾಡಿ","b":"ಗಡಿ","aMeaning":"vehicle","bMeaning":"border","kind":"length","aCarrier":"ನಿಮ್ಮ ಗಾಡಿ ನಿಲ್ಲಿಸಿ","bCarrier":"ರಾಜ್ಯದ ಗಡಿ ಇಲ್ಲಿಂದ ದೂರ","checked":"model"},
     {"a":"ಹಣ್ಣು","b":"ಹೆಣ್ಣು","aMeaning":"fruit","bMeaning":"girl, female","kind":"vowel","aCarrier":"ಈ ಹಣ್ಣು ಸಿಹಿ ಇದೆಯಾ","bCarrier":"ಅವರಿಗೆ ಹೆಣ್ಣು ಮಗು ಆಯ್ತು","checked":"model"},

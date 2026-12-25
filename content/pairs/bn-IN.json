@@ -34,7 +34,6 @@
     {"a":"দই","b":"বই","aMeaning":"curd","bMeaning":"book","kind":"other","aCarrier":"মিষ্টি দই আছে","bCarrier":"এই বই কত দাম","checked":"model"},
     {"a":"টক","b":"ঠক","aMeaning":"sour","bMeaning":"cheat","kind":"aspiration","aCarrier":"এই আমটা খুব টক","bCarrier":"লোকটা একটা ঠক","checked":"model"},
     {"a":"মাছ","b":"মাস","aMeaning":"fish","bMeaning":"month","kind":"other","aCarrier":"আজ কী মাছ আছে","bCarrier":"আমি এক মাস এখানে আছি","checked":"model"},
-    {"a":"বোকা","b":"বকা","aMeaning":"foolish","bMeaning":"scolding","kind":"vowel","aCarrier":"আমি অত বোকা নই","bCarrier":"মায়ের কাছে বকা খেয়েছি","checked":"model"},
     {"a":"বাজা","b":"ভাজা","aMeaning":"play, ring","bMeaning":"fried","kind":"aspiration","aCarrier":"এবার তুই ঢোলটা বাজা","bCarrier":"গরম আলু ভাজা দিন","checked":"model"},
     {"a":"গরম","b":"নরম","aMeaning":"hot","bMeaning":"soft","kind":"other","aCarrier":"চা খুব গরম","bCarrier":"রসগোল্লা খুব নরম","checked":"model"},
     {"a":"দাম","b":"নাম","aMeaning":"price","bMeaning":"name","kind":"other","aCarrier":"এর দাম কত","bCarrier":"আপনার নাম কী","checked":"model"},
