@@ -26,6 +26,16 @@ SCRIPTS = {"hi-IN": "ऀ-ॿ", "mr-IN": "ऀ-ॿ", "bn-IN": "ঀ-৿", "pa-IN": 
            "ta-IN": "஀-௿", "te-IN": "ఀ-౿", "kn-IN": "ಀ-೿", "ml-IN": "ഀ-ൿ"}
 # What a line is for, where the English alone can be read in two ways.
 NOTES = {
+    "gentle.group": "Title of a group of languages: the program can hear them and cannot speak them.",
+    "gentle.lead": "'It' is Sarvam, a company whose program hears speech. It has no computer voice for these languages.",
+    "gentle.skip": "Button: go to the next phrase, this one is not said.",
+    "gentle.else": "Label under a word: the listening program wrote another word. Neutral, nobody is blamed.",
+    "gentle.nothing": "Label under a word: the listening program wrote no word there.",
+    "gentle.ear": "How many words of 100 the listening program of Sarvam, a company, wrote wrong in a test with recordings of real people.",
+    "gentle.noVoice": "Sarvam, a company, has no computer voice for this language.",
+    "gentle.noneSame": "The listening program can be wrong. The player is not blamed.",
+    "gentle.done": "{same} of the {tried} phrases that the player said were written down right, each word of them.",
+    "gentle.once": "Button: do the ten phrases again.",
     "start.job": "{goal} is a full sentence, such as: Get to Majestic for a fair fare.",
     "start.meet": "The person you will talk to in the game. {role} is a job, such as auto driver.",
     "start.language": "Label of a menu: the language that explanations are shown in.",

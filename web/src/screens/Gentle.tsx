@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { HeardLang, HeardLanguage, HeardWord, PhraseHeard } from "../contract";
+import type { HeardLang, HeardLanguage, HeardPhrase, HeardWord, PhraseHeard } from "../contract";
 import { LINE } from "../audio/endpoint";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
@@ -84,7 +84,8 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
   /** The best try of each phrase. A phrase that was skipped has none. */
   const [tries, setTries] = useState<Record<string, boolean>>({});
   const { mic, wrong, noMic, clear, tap, file } = useTalk();
-  const phrase = phrases[at];
+  /** `roman`: how to say it, for a person who cannot read the letters. The server sends it when it has one. */
+  const phrase: (HeardPhrase & { roman?: string }) | undefined = phrases[at];
 
   const buds = useMemo(() => phrases.map((p, i): Bud => (p.id in tries ? "open" : i === at ? "now" : "bud")), [phrases, tries, at]);
 
@@ -121,6 +122,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
             <Word key={i} at={i} {...w} />
           ))}
         </div>
+        {!heard && phrase.roman && <p className="gentle-roman" lang={`${lang.slice(0, -3)}-Latn`}>{phrase.roman}</p>}
       </section>
       <div className="gentle-says" role="status">
         {wrong ? <p>{wrong}</p> : heard && <Says heard={heard} lang={lang} />}
@@ -151,7 +153,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
           </span>
         </div>
       )}
-      <Honest all={all} language={language} />
+      <Honest all={all} />
     </>
   );
 }
@@ -187,18 +189,16 @@ function Says({ heard, lang }: { heard: PhraseHeard; lang: HeardLang }) {
 }
 
 /** Always in view: how often this ear is wrong with real people. The marks are a hundred words. */
-function Honest({ all, language }: { all: HeardLanguage; language: string }) {
+function Honest({ all }: { all: HeardLanguage }) {
   const worst = all.measured[0];
   if (!worst) return null;
   const n = Math.round(worst.wordError * 100);
   return (
     <aside className="gentle-honest">
       <span className="gentle-hundred" style={{ "--n": n } as React.CSSProperties} aria-hidden="true" />
-      <p>
-        {t("gentle.ear", { n, language, clips: worst.clips })} {worst.madeBySarvam && t("gentle.madeBy")}
-      </p>
+      <p>{t("gentle.ear", { n, clips: worst.clips })}</p>
       <p className="gentle-small">
-        {t("gentle.noVoice", { language })} {t("gentle.unchecked")}
+        {worst.madeBySarvam && t("gentle.madeBy")} {t("gentle.noVoice")} {t("gentle.unchecked")}
       </p>
     </aside>
   );
@@ -237,7 +237,7 @@ function Done({ all, language, tries, buds, onAgain }: { all: HeardLanguage; lan
           </button>
         </div>
       </div>
-      <Honest all={all} language={language} />
+      <Honest all={all} />
     </>
   );
 }
