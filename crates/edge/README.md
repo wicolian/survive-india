@@ -47,7 +47,7 @@ The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 
 ```sh
 cargo test -p edge -p engine                                              # no network
-python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 1 rupee)
+python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 2 rupees)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
@@ -135,6 +135,25 @@ it is a question first: the character is puzzled, no price moves, nothing is sav
 The player says that one word once more. If the slip is there again, and not only in the tight cut, it counts. In every other
 case (right, not sure, silent, the same doubt again, or the player carries on) it is forgotten, and the character answers the
 line that waited. A word is asked for once in a ride. `together` is not certain either: the ear can be wrong there too.
+
+### Strict and gentle
+
+`lab/human/languages.json` says for which languages tests with real people proved the ear. There the ear is `strict` and works
+as above. In every other language it is `gentle`: each slip starts as `alone`, so it is a question first. A ride asks at most
+two. What stays open is in `notSure` at the end. It cost nothing, and it is no blame. `/v1/ear` tells the state in `state`.
+
+Sarvam hears more languages than it speaks. Those are for the ear only: the street refuses them and says why.
+
+### Respect
+
+The street hears how you say it. The words are in `content/tone/<lang>.json`: a "you" for a child, an insult, a sorry, a kind
+word. The lists decide. The chat model may only point at a word of the line that is on no list. A rude word counts when a
+second listen writes it too. These never count: a word of our own line read aloud, a slip, and a rude "you" next to a price
+(Hindi "tera", your, is almost "terah", 13).
+
+No respect keeps the price where it is. An insult costs one step of 10 rupees. The second rude line ends the ride. A sorry
+takes the step off again, and a kind word makes the first counter-offer 10 rupees better. A raised voice (`loud`) alone does
+nothing. No native speaker has checked the lists yet.
 
 ### Answers that are kept
 

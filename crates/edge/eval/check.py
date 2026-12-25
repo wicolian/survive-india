@@ -183,6 +183,16 @@ def main():
         check(f"the second try, {second}: " + ("the slip counts now" if puzzled else "the driver answers the line that waited"),
               s == 200 and how == ("confirmed" if puzzled else "cleared") and now.get("npc") and "ask" not in now and ("misheard" in now) == puzzled,
               f"{r.get('verdict')} {r.get('proof', '')}, {now.get('npc', {}).get('meaning')}, {ms:.0f} ms")
+    # How the player says it. Kept clips of Bulbul: "neenu" and "tu" are the "you" for a child. The third asks for less, and the
+    # fourth is a price, 113, that ends almost like the rude word "tera".
+    for name, city, tone in [("kn-rude", "bengaluru", "rude"), ("hi-rude", "delhi", "rude"), ("kn-plain", "bengaluru", "plain"), ("hi-thirteen", "delhi", "plain")]:
+        if mock:
+            break
+        s, body, _, _ = call(a.edge + "/api/start", body={"city": city, "scene": "auto", "ui": "en-IN"})
+        s, r, ms = post("/api/turn", {"session": read(s, body)["session"]}, {"audio": clip("tone-" + name)})
+        rude = tone == "rude"
+        check(f"the tone of a line, {name}", s == 200 and r["tone"] == tone and (r["mood"] == "angry") == rude and (r["say"][0]["id"] == "sorry") == rude and bool(r.get("manners")) == rude,
+              f"{r.get('tone')}, {r.get('mood')}, {r.get('npc', {}).get('meaning')}, {ms} ms")
     s, body, _, _ = call(f"{a.edge}/api/receipt?session={id}")
     r = read(s, body)
     names = [u["product"] for u in r.get("used", [])]
