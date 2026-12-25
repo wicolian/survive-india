@@ -1,6 +1,6 @@
 // The first ten seconds: one line, one street. Say it, and the word that the street heard becomes real.
-import type { EarReport } from "../../contract";
-import { ask, EarError } from "../ear";
+import type { EarReport, StreetOpen } from "../../contract";
+import { ask, EarError, openNow } from "../ear";
 import all from "./lines.json";
 import { calm, makeScene, type Mood } from "./scene";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
@@ -17,6 +17,22 @@ const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note
 const mic = $<HTMLButtonElement>("[data-mic]"), sheet = $(".hero-sheet"), quiet = $<HTMLButtonElement>("[data-quiet]");
 const scene = makeScene($(".hero-street"));
 const START_NOTE = note.textContent!;
+
+// Live voice can rest until midnight, or be used up for good. The recordings need no money, so the page goes on with them.
+let rest: StreetOpen | null = null, restAt = 0;
+function resting(r: StreetOpen) {
+  rest = r;
+  restAt = Date.now();
+  hero.dataset.rest = "";
+  document.querySelector("[data-now]")!.textContent = "See it on the street";
+  if (hero.dataset.state === "idle") note.textContent = restLine();
+}
+function restLine() {
+  if (rest!.reason === "used_up" || rest!.full === "ever") return "Live voice is used up. The recordings still play.";
+  const back = rest!.retryAfter ? ` until ${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000))}` : "";
+  return `Live voice is resting${back}. The recordings still play.`;
+}
+const startNote = () => (rest ? restLine() : START_NOTE);
 
 let at = Math.max(0, lines.findIndex((l) => l.id === new URLSearchParams(location.search).get("line")));
 let line = lines[at]!;
@@ -116,7 +132,7 @@ function choose(n: number) {
   $("[data-language]").textContent = LANGUAGE[line.lang]!;
   $("[data-count]").textContent = `${at + 1} of ${lines.length}`;
   for (const b of hero.querySelectorAll("[data-ride-name]")) b.textContent = line.driver;
-  note.textContent = START_NOTE;
+  note.textContent = startNote();
   write();
   face("say");
   if (n !== 0 || touched) for (const m of ["right", "slip"] as const) void warmUp(clip(line, m)).catch(() => {});
@@ -187,7 +203,7 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   }
   await shown;
   if (mine !== turn || touched) return;
-  note.textContent = "That was a recording. Now you say it.";
+  note.textContent = rest ? restLine() : "That was a recording. Now you say it.";
   await wait(1600);
   if (mine === turn) write();
 }
@@ -236,6 +252,7 @@ let stop: (() => void) | null = null;
 
 async function listen(only: boolean) {
   if (stop) return stop();
+  if (rest) return recorded("slip", true, restLine());
   const mine = ++turn;
   hush();
   openSound();
@@ -267,9 +284,13 @@ async function listen(only: boolean) {
   } catch (e) {
     if (mine !== turn) return;
     if (e instanceof MicError) idle(TROUBLE[e.problem]);
-    else if (e instanceof DOMException && e.name === "AbortError") idle(START_NOTE);
+    else if (e instanceof DOMException && e.name === "AbortError") idle(startNote());
     // The voice money of today is used up, or the ear is away: the recording takes over by itself.
-    else { if (!muted) scene.sound(true); void recorded("slip", true, e instanceof EarError && ([402, 429].includes(e.status) || /budget|limit|used/.test(e.reason)) ? "Live voice is used up for now. This is a recording." : "The ear did not answer. This is a recording."); }
+    else {
+      if (!muted) scene.sound(true);
+      if (e instanceof EarError && e.rest) resting(e.rest);
+      void recorded("slip", true, rest ? restLine() : "The ear did not answer. This is a recording.");
+    }
   } finally {
     stop = null;
     mic.style.removeProperty("--level");
@@ -411,6 +432,7 @@ const loaded = document.readyState === "complete" ? Promise.resolve() : new Prom
 void loaded.then(async () => {
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   const open = saves ? Promise.resolve(false) : new Promise<void>((r) => ("requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 100))).then(() => scene.open());
+  void openNow().then((r) => { if (!r.open) resting(r); });
   // The line is read first. The 3D street has until its end, and a little more: then the drawn lizard comes.
   const ready = Promise.race([open, wait(3500)]);
   await wait(250);
@@ -422,5 +444,5 @@ export function say(id: string) {
   touch();
   choose(Math.max(0, lines.findIndex((l) => l.id === id)));
   hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  mic.focus({ preventScroll: true });
+  if (rest) void recorded("slip", true, restLine()); else mic.focus({ preventScroll: true });
 }

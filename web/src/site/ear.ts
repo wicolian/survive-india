@@ -1,4 +1,4 @@
-import type { EarReport, Lang } from "../contract";
+import type { EarReport, Lang, StreetOpen } from "../contract";
 import { encodeWav, toEarRate } from "../audio/wav";
 
 export interface Answer {
@@ -9,7 +9,7 @@ export interface Answer {
 
 export class EarError extends Error {
   /** `reason`: the server's own word for it, for example that the live voice of today is used up. */
-  constructor(readonly status: number, readonly reason: string) {
+  constructor(readonly status: number, readonly reason: string, readonly rest: StreetOpen | null = null) {
     super(`ear ${status} ${reason}`.trim());
   }
 }
@@ -47,12 +47,19 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
   const res = await fetch("/v1/ear", { method: "POST", body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {
-    const why = json ? ((await res.json().catch(() => null)) as { reason?: string; error?: string | { code?: string; reason?: string } } | null) : null;
-    const said = typeof why?.error === "object" ? (why.error.reason ?? why.error.code) : why?.error;
-    throw new EarError(res.status, why?.reason ?? said ?? "");
+    type No = Partial<Omit<StreetOpen, "open">> & { code?: string };
+    const why = json ? ((await res.json().catch(() => null)) as (No & { error?: string | No }) | null) : null;
+    const no: No = { ...(typeof why?.error === "object" ? why.error : { code: why?.error }), ...why };
+    // The limit of today, or of all days: nothing is broken, and the visitor did nothing wrong.
+    const rest = no.reason === "closed" || no.reason === "used_up" || no.code === "budget";
+    throw new EarError(res.status, no.reason ?? no.code ?? "", rest ? { open: false, reason: no.reason, full: no.full, retryAfter: no.retryAfter } : null);
   }
   if (!json) throw new EarError(res.status, "");
   const report = (await res.json()) as EarReport;
   if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
   return report;
 }
+
+/** Is there live voice now? It costs nothing. No answer counts as yes: then the ear itself says it. */
+export const openNow = (): Promise<StreetOpen> =>
+  fetch("/v1/open").then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? (r.json() as Promise<StreetOpen>) : { open: true })).catch(() => ({ open: true }));
