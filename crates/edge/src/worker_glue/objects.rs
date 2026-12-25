@@ -3,9 +3,9 @@
 
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
-use crate::budget::{Answer as Money, Book, Door, Full, Lane, Limits};
+use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::desk::{clip, fits, lang, listens_for, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::sound::{Sound, PATH};
 use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
@@ -394,7 +394,7 @@ pub struct Guard {
     /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
     door: RefCell<Door>,
     /// Not stored: after a restart the lane is empty, and Sarvam's own limit is behind it.
-    lane: Cell<Lane>,
+    lanes: RefCell<Lanes>,
 }
 
 #[derive(Deserialize)]
@@ -407,6 +407,9 @@ struct Take {
     /// A turn of the game: rather fewer listens than a wait.
     #[serde(default)]
     talk: bool,
+    /// Milliseconds that the caller has waited for its place already.
+    #[serde(default)]
+    waited: u32,
 }
 
 #[derive(Deserialize)]
@@ -430,7 +433,7 @@ impl DurableObject for Guard {
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
         limits.per_minute = per_minute.unwrap_or(limits.per_minute);
         limits.listens = rupees("LISTENS_PER_MINUTE").map_or(limits.listens, |n| n as u32);
-        Guard { state, limits, book: RefCell::default(), door: RefCell::default(), lane: Cell::default() }
+        Guard { state, limits, book: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -453,19 +456,17 @@ impl DurableObject for Guard {
             } else if path == "/take" {
                 let t: Take = serde_json::from_str(&body)?;
                 let full = book.full(&t.address, t.micros, self.limits, now_ms());
-                let mut lane = self.lane.get();
-                let place = match t.talk {
-                    true => lane.enter_a_talk(t.listens, self.limits.listens, now_ms()),
-                    false => lane.enter(t.listens, self.limits.listens, now_ms()).map(|wait| (wait, true)),
-                };
+                let place = self.lanes.borrow_mut().enter(&t.address, t.listens, t.talk, t.waited, self.limits.listens, now_ms());
                 match place {
-                    None => serde_json::json!([Money::Slow, book.day, 0, true, None::<Full>]),
-                    Some((wait, close)) => {
+                    Place::Full => serde_json::json!([Money::Slow, book.day, 0, true, None::<Full>]),
+                    Place::Later(ms) => serde_json::json!([Money::Later, book.day, ms, true, None::<Full>]),
+                    Place::Go { wait, close } => {
                         let take = if t.photo { Book::take_photo } else { Book::take };
                         let answer = take(book, &t.address, t.micros, self.limits, now_ms());
                         let yes = answer == Money::Yes;
-                        if yes {
-                            self.lane.set(lane);
+                        if !yes {
+                            // The place in the lane was not used.
+                            self.lanes.borrow_mut().settle(&t.address, if close { t.listens } else { 1 }, 0, self.limits.listens);
                         }
                         serde_json::json!([answer, book.day, if yes { wait } else { 0 }, close, full])
                     }
@@ -476,9 +477,7 @@ impl DurableObject for Guard {
                 if s.photo {
                     book.photo_done(&s.address, s.spent, now_ms());
                 }
-                let mut lane = self.lane.get();
-                lane.settle(s.planned, s.listens, self.limits.listens);
-                self.lane.set(lane);
+                self.lanes.borrow_mut().settle(&s.address, s.planned, s.listens, self.limits.listens);
                 serde_json::Value::Null
             };
             (answer, book.clone())
@@ -533,7 +532,9 @@ impl Ears {
         let lang = lang(&ask.lang).ok_or(Fail::Input)?;
         let shop = shop(&self.env)?;
         let words = ask.text.split_whitespace().count();
-        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), words), 1 + words as u32).await?;
+        fits(words, clip.seconds())?;
+        let listens = listens_for(words, clip.seconds());
+        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), words), listens).await?;
         let sarvam = shop.sarvam(&self.env);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let since = street.desk.now();

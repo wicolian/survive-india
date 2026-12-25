@@ -1,0 +1,4 @@
+# Only our own pages may show a page of ours in a frame: /demo/ does it with /play/.
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff

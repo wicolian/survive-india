@@ -113,6 +113,22 @@ pub fn worst_case(seconds: f32, words: usize) -> u64 {
     listens + Cost::chat(8_000, 1_500).micros
 }
 
+/// Nobody says more words than this in a second.
+const FASTEST: f32 = 8.0;
+
+/// Could a person say this many words in this clip? A line that was cut off after a few words is fine.
+pub fn fits(words: usize, seconds: f32) -> Result<(), Failure> {
+    if words as f32 > FASTEST * (1.0 + seconds) {
+        return Err(Failure::with(Fail::Audio, format!("the clip is {seconds:.1} s, and the text has {words} words: send the whole recording")));
+    }
+    Ok(())
+}
+
+/// The listens to keep free for a line: the whole clip, and about one for each word that the clip can hold.
+pub fn listens_for(words: usize, seconds: f32) -> u32 {
+    1 + words.min(2 + (seconds * FASTEST / 2.0).ceil() as usize) as u32
+}
+
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
         Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS }
@@ -177,6 +193,10 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     /// Counts a call that worked, and one that failed but may be on the bill.
     pub fn settle<V>(&self, product: Product, worst: Cost, answer: Result<sarvam::Reply<V>, Error>) -> Result<V, Error> {
+        // Nobody knows if Sarvam bills a call that ended in an error. The guard must rather count too much.
+        for _ in 0..self.sarvam.resent() {
+            self.pay(product, worst);
+        }
         match answer {
             Ok(r) => {
                 self.pay(product, r.cost);

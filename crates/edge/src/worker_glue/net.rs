@@ -144,12 +144,20 @@ impl Purse {
         full.map_or(Ok(()), |whose| Err(is_full(whose)))
     }
 
-    async fn take(env: &Env, ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
+    async fn take(env: &Env, mut ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
         let guard = guard(env)?;
-        let (answer, day, wait, close_listens, full): (Answer, u64, u32, bool, Option<Full>) = post(&guard, "take", &ask).await.map_err(closed)?;
-        if wait > 0 {
-            Delay::from(Duration::from_millis(wait as u64)).await;
-        }
+        let mut waited = 0;
+        let (answer, day, close_listens, full) = loop {
+            ask["waited"] = waited.into();
+            let (answer, day, wait, close, full): (Answer, u64, u32, bool, Option<Full>) = post(&guard, "take", &ask).await.map_err(closed)?;
+            if wait > 0 {
+                Delay::from(Duration::from_millis(wait as u64)).await;
+            }
+            if answer != Answer::Later {
+                break (answer, day, close, full);
+            }
+            waited += wait.max(1);
+        };
         match answer {
             Answer::Yes => Ok(Purse {
                 guard,
@@ -162,7 +170,7 @@ impl Purse {
                 close_listens,
             }),
             Answer::Spent => Err(is_full(full.unwrap_or(Full::Street))),
-            Answer::Slow => Err(Fail::Busy.into()),
+            Answer::Slow | Answer::Later => Err(Fail::Busy.into()),
             Answer::Photo => Err(Fail::Photo.into()),
         }
     }

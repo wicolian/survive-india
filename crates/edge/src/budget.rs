@@ -32,6 +32,8 @@ pub enum Answer {
     Slow,
     /// This address has a photo that is still being read, or that was read a moment ago.
     Photo,
+    /// Others come first. Ask again after the wait.
+    Later,
 }
 
 /// Whose limit is reached.
@@ -78,6 +80,26 @@ const HOUR: u64 = 60 * MINUTE;
 const INDIA: u64 = 330 * MINUTE;
 const DAY: u64 = 24 * 60 * MINUTE;
 
+/// A caller has up to three names, with a space between them: the address, the network around it (only IPv6), and the
+/// developer's key. The address comes first. A call must fit in the limits of all of them, and each one pays.
+fn names(caller: &str) -> impl Iterator<Item = &str> + Clone {
+    caller.split(' ').filter(|n| !n.is_empty())
+}
+
+/// The start of the name of an IPv6 network (/48). One home or one server can own all its 65,536 addresses (/64).
+pub const NETWORK: &str = "net:";
+/// How many times the limit of one address a network has.
+const NETWORK_SHARE: u32 = 3;
+
+fn share(name: &str) -> u32 {
+    if name.starts_with(NETWORK) { NETWORK_SHARE } else { 1 }
+}
+
+/// Who shares the lane of listens: the network when there is one, else the address. More keys do not give more room.
+fn neighbourhood(caller: &str) -> &str {
+    names(caller).find(|n| n.starts_with(NETWORK)).or_else(|| names(caller).next()).unwrap_or_default()
+}
+
 impl Book {
     fn turn_page(&mut self, now_ms: u64) {
         let day = (now_ms + INDIA) / DAY;
@@ -87,43 +109,44 @@ impl Book {
     }
 
     /// Is there no room for this much money? Then whose limit is in the way.
-    pub fn full(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Option<Full> {
+    pub fn full(&mut self, caller: &str, micros: u64, limits: Limits, now_ms: u64) -> Option<Full> {
         self.turn_page(now_ms);
-        let own = self.addresses.get(address).map_or(0, |e| e.spent);
         if self.total + micros > limits.day {
-            Some(Full::Street)
-        } else {
-            (own + micros > limits.address).then_some(Full::You)
+            return Some(Full::Street);
         }
+        let over = |name: &str| self.addresses.get(name).map_or(0, |e| e.spent) + micros > limits.address * share(name) as u64;
+        names(caller).any(over).then_some(Full::You)
     }
 
     /// Asks for money before it is spent.
-    pub fn take(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
-        let full = self.full(address, micros, limits, now_ms);
-        let e = self.addresses.entry(address.to_string()).or_default();
+    pub fn take(&mut self, caller: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
+        let full = self.full(caller, micros, limits, now_ms);
         let minute = now_ms / MINUTE;
-        if e.minute != minute {
-            (e.minute, e.asked) = (minute, 0);
-        }
-        if e.asked >= limits.per_minute {
+        let asked = |e: &Entry| if e.minute == minute { e.asked } else { 0 };
+        if names(caller).any(|n| self.addresses.get(n).map_or(0, asked) >= limits.per_minute * share(n)) {
             return Answer::Slow;
         }
+        // A refused caller gets no line in the book, so refusals do not make it grow.
         if full.is_some() {
             return Answer::Spent;
         }
-        e.asked += 1;
-        e.spent += micros;
+        for name in names(caller) {
+            let e = self.addresses.entry(name.to_string()).or_default();
+            (e.minute, e.asked) = (minute, asked(e) + 1);
+            e.spent += micros;
+        }
         self.total += micros;
         Answer::Yes
     }
 
     /// The same for a photo: one at a time for each address.
-    pub fn take_photo(&mut self, address: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
+    pub fn take_photo(&mut self, caller: &str, micros: u64, limits: Limits, now_ms: u64) -> Answer {
         self.turn_page(now_ms);
+        let address = names(caller).next().unwrap_or_default();
         if self.addresses.get(address).is_some_and(|e| e.photo_at > now_ms) {
             return Answer::Photo;
         }
-        let answer = self.take(address, micros, limits, now_ms);
+        let answer = self.take(caller, micros, limits, now_ms);
         if let Some(e) = self.addresses.get_mut(address).filter(|_| answer == Answer::Yes) {
             e.photo_at = now_ms + PHOTO;
         }
@@ -131,21 +154,24 @@ impl Book {
     }
 
     /// A file that was no photo cost nothing, and the next one may come at once.
-    pub fn photo_done(&mut self, address: &str, spent: u64, now_ms: u64) {
+    pub fn photo_done(&mut self, caller: &str, spent: u64, now_ms: u64) {
+        let address = names(caller).next().unwrap_or_default();
         if let Some(e) = self.addresses.get_mut(address) {
             e.photo_at = if spent > 0 { now_ms + PHOTO_REST } else { 0 };
         }
     }
 
     /// After the work: what was taken and what it cost in the end. Work that ran past midnight changes nothing.
-    pub fn settle(&mut self, address: &str, taken: u64, spent: u64, day: u64) {
+    pub fn settle(&mut self, caller: &str, taken: u64, spent: u64, day: u64) {
         if day != self.day {
             return;
         }
         let fix = |sum: u64| (sum + spent).saturating_sub(taken);
         self.total = fix(self.total);
-        if let Some(e) = self.addresses.get_mut(address) {
-            e.spent = fix(e.spent);
+        for name in names(caller) {
+            if let Some(e) = self.addresses.get_mut(name) {
+                e.spent = fix(e.spent);
+            }
         }
     }
 }
@@ -196,18 +222,31 @@ impl Lane {
 
     /// How many milliseconds to wait before these listens start. `None` when that is too long.
     pub fn enter(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<u32> {
-        if listens == 0 {
-            return Some(0);
-        }
-        let (now, step) = (now_ms as f64, Lane::step(per_minute));
-        let done_at = self.done_at.max(now) + listens as f64 * step;
-        // A long passage waits for others, and never for its own length.
-        let at_once = (per_minute as f64 / 3.0).max(listens as f64) * step;
-        let wait = (done_at - now - at_once).max(0.0) as u32;
+        self.enter_with(1.0, listens, per_minute, now_ms)
+    }
+
+    /// `room` is how much of the third that may go at once is open for this caller.
+    fn enter_with(&mut self, room: f64, listens: u32, per_minute: u32, now_ms: u64) -> Option<u32> {
+        let wait = self.wait(room, listens, per_minute, now_ms);
         (wait <= LONGEST_WAIT).then(|| {
-            self.done_at = done_at;
+            self.book(listens, per_minute, now_ms);
             wait
         })
+    }
+
+    fn wait(&self, room: f64, listens: u32, per_minute: u32, now_ms: u64) -> u32 {
+        if listens == 0 {
+            return 0;
+        }
+        let step = Lane::step(per_minute);
+        let ahead = (self.done_at - now_ms as f64).max(0.0) + listens as f64 * step;
+        // A long passage waits for others, and never for its own length.
+        let at_once = (per_minute as f64 / 3.0 * room).max(listens as f64) * step;
+        (ahead - at_once).max(0.0) as u32
+    }
+
+    fn book(&mut self, listens: u32, per_minute: u32, now_ms: u64) {
+        self.done_at = self.done_at.max(now_ms as f64) + listens as f64 * Lane::step(per_minute);
     }
 
     /// The same for a turn of the game: a talk does not stand still. When the close listens have to wait, only the first
@@ -218,12 +257,78 @@ impl Lane {
             return Some((wait, true));
         }
         *self = before;
-        self.enter(1, per_minute, now_ms).map(|wait| (wait, false))
+        self.first_only(per_minute, now_ms)
+    }
+
+    fn first_only(&mut self, per_minute: u32, now_ms: u64) -> Option<(u32, bool)> {
+        self.enter_with(QUIET, 1, per_minute, now_ms).map(|wait| (wait, false))
     }
 
     /// After the work: how many listens were planned, and how many there were.
     pub fn settle(&mut self, planned: u32, made: u32, per_minute: u32) {
         self.done_at += (made as f64 - planned as f64) * Lane::step(per_minute);
+    }
+}
+
+/// The room that a neighbourhood has while it asks for little, and when it asks for a lot. 1 is the third of a minute that
+/// may go at once. What lies between the two is kept free for the quiet ones. Both stay inside what Sarvam took in our
+/// test of 25 Dec 2026: 70 listens at once, and then more than 3 each second.
+const QUIET: f64 = 1.3;
+const LOUD: f64 = 0.7;
+/// A neighbourhood is loud when it asks for more than half of the lane.
+const FAIR_PART: u32 = 2;
+/// A loud neighbourhood is quiet again after this time, however much it had asked for.
+const LONGEST_MEMORY: f64 = MINUTE as f64;
+
+/// The answer of the lane.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Place {
+    /// Start after `wait` milliseconds. `close`: is there room for the close listens too?
+    Go { wait: u32, close: bool },
+    /// Quiet callers come first. Nothing is booked: ask again after this many milliseconds.
+    Later(u32),
+    Full,
+}
+
+/// The lane of all listens, shared so that one caller cannot close it for the others.
+///
+/// A loud caller is not cut off: an office of players behind one address may use the whole pace while nobody else speaks.
+#[derive(Debug, Default)]
+pub struct Lanes {
+    all: Lane,
+    own: HashMap<String, Lane>,
+}
+
+impl Lanes {
+    /// `waited`: how long this caller has waited already, in milliseconds.
+    pub fn enter(&mut self, caller: &str, listens: u32, talk: bool, waited: u32, per_minute: u32, now_ms: u64) -> Place {
+        let who = neighbourhood(caller);
+        let mut own = self.own.get(who).copied().unwrap_or_default();
+        let loud = own.enter(listens, per_minute / FAIR_PART, now_ms) != Some(0);
+        let later = if loud { self.all.wait(LOUD, listens, per_minute, now_ms) } else { 0 };
+        let place = match (talk, later) {
+            (true, 0..=LONGEST_PAUSE) => self.all.enter_a_talk(listens, per_minute, now_ms),
+            (true, _) => self.all.first_only(per_minute, now_ms),
+            (false, 0) => self.all.enter_with(QUIET, listens, per_minute, now_ms).map(|wait| (wait, true)),
+            (false, _) if waited + later <= LONGEST_WAIT => return Place::Later(later),
+            (false, _) => None,
+        };
+        let Some((wait, close)) = place else { return Place::Full };
+        if self.own.len() >= 1_000 {
+            self.own.retain(|_, l| l.done_at > now_ms as f64);
+        }
+        let own = self.own.entry(who.to_string()).or_default();
+        own.book(if close { listens } else { 1 }, per_minute / FAIR_PART, now_ms);
+        own.done_at = own.done_at.min(now_ms as f64 + LONGEST_MEMORY);
+        Place::Go { wait, close }
+    }
+
+    /// See [`Lane::settle`].
+    pub fn settle(&mut self, caller: &str, planned: u32, made: u32, per_minute: u32) {
+        self.all.settle(planned, made, per_minute);
+        if let Some(own) = self.own.get_mut(neighbourhood(caller)) {
+            own.settle(planned, made, per_minute / FAIR_PART);
+        }
     }
 }
 
@@ -320,6 +425,67 @@ mod tests {
         }
         assert!(close > 10 && far > 10, "{close} with close listens, {far} without");
         assert!(listens <= 50 + 2 * 100, "{listens} listens in two minutes");
+    }
+
+    /// One person sent short clips with long texts and closed the ear and the game for all others (review of 25 Dec, F2).
+    #[test]
+    fn one_loud_caller_does_not_close_the_lane_for_the_others() {
+        let mut lanes = Lanes::default();
+        let (mut loud, mut quiet_calls) = (0, 0);
+        // The loud one asks for 20 listens five times a second, for two minutes, and never gives one back.
+        for t in (0..120_000).step_by(200) {
+            if let Place::Go { .. } = lanes.enter("loud", 20, false, 0, 150, NOON + t) {
+                loud += 20;
+            }
+            // Three others: a turn, and a check with /v1/ear, each every 30 seconds.
+            if t % 10_000 == 1_000 {
+                let who = format!("quiet-{}", t / 10_000 % 3);
+                let turn = lanes.enter(&who, 6, true, 0, 150, NOON + t);
+                assert!(matches!(turn, Place::Go { wait: 0..=LONGEST_PAUSE, .. }), "a turn at {t}: {turn:?}");
+                let ear = lanes.enter(&who, 6, false, 0, 150, NOON + t + 50);
+                assert!(matches!(ear, Place::Go { wait: 0..=2_000, close: true }), "a check at {t}: {ear:?}");
+                quiet_calls += 1;
+            }
+        }
+        assert_eq!(quiet_calls, 12);
+        assert!((20..=250).contains(&loud), "{loud} listens in two minutes");
+    }
+
+    /// An office or a class has one address. With nobody else on the street, it gets the pace of the whole lane.
+    #[test]
+    fn a_class_behind_one_address_is_not_cut_off_when_the_street_is_empty() {
+        let mut lanes = Lanes::default();
+        // Fifteen lines of 6 listens in a minute, for three minutes: most of the lane.
+        for t in (0..180_000).step_by(4_000) {
+            let place = lanes.enter("class", 6, true, 0, 150, NOON + t);
+            assert!(matches!(place, Place::Go { wait: 0..=LONGEST_PAUSE, close: true }), "at {t}: {place:?}");
+        }
+        // And a passage of 60 words right after it waits a moment, but it comes in.
+        let (mut waited, mut now) = (0, NOON + 180_000);
+        loop {
+            match lanes.enter("class", 61, false, waited, 150, now) {
+                Place::Later(ms) => (waited, now) = (waited + ms, now + ms as u64),
+                place => break assert!(matches!(place, Place::Go { .. }), "{place:?} after {waited} ms"),
+            }
+        }
+    }
+
+    /// A key had the limit of an address for itself, so one person with three keys spent more than twice as much (F3).
+    #[test]
+    fn a_key_and_an_ipv6_network_pay_next_to_the_address() {
+        let mut b = Book::default();
+        assert_eq!(b.take("ip key:1", 40, LIMITS, NOON), Answer::Yes);
+        assert_eq!(b.take("ip key:2", 30, LIMITS, NOON), Answer::Spent, "a second key gives no more room");
+        assert_eq!(b.take("ip", 30, LIMITS, NOON), Answer::Spent, "and no key gives no more either");
+        assert_eq!(b.take("other key:1", 30, LIMITS, NOON), Answer::Spent, "the key keeps its own limit");
+        b.settle("ip key:1", 40, 10, b.day);
+        assert_eq!((b.total, b.full("ip key:1", 50, LIMITS, NOON)), (10, None), "both get back what was not used");
+
+        let limits = Limits { day: 1_000, ..LIMITS };
+        let mut b = Book::default();
+        let homes: Vec<Answer> = (0..4).map(|i| b.take(&format!("home-{i} net:a"), 60, limits, NOON)).collect();
+        assert_eq!(homes, [Answer::Yes, Answer::Yes, Answer::Yes, Answer::Spent], "a network has three times the limit");
+        assert_eq!(b.take("home-9 net:b", 60, limits, NOON), Answer::Yes);
     }
 
     #[test]

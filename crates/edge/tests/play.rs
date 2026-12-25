@@ -477,3 +477,22 @@ async fn the_bill_counts_every_listen_and_every_chat() {
     assert!(spent.micros <= edge::desk::worst_case(sound.seconds(), 4), "the guard took too little");
     p.session = session;
 }
+
+/// Sarvam may bill a call that ended in an error. The spend guard must see each of them, and not only the last one.
+#[tokio::test]
+async fn a_call_that_is_sent_again_after_an_error_is_counted_again() {
+    let p = Player::new(mock());
+    let ask = || async {
+        let desk = Desk::new(&p.sarvam, &p.library);
+        desk.transcribe(&speech("ಮನೆ"), strict_ear::Lang::Kn, &[]).await.unwrap();
+        desk.spent().micros
+    };
+    let once = ask().await;
+    assert!(once > 0);
+    p.sarvam.net.fault(STT, Fault::Status(500));
+    p.sarvam.net.fault(STT, Fault::Status(500));
+    assert_eq!(ask().await, 3 * once);
+    // A refusal at the limit costs nothing.
+    p.sarvam.net.fault(STT, Fault::Status(429));
+    assert_eq!(ask().await, once);
+}

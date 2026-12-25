@@ -4,18 +4,19 @@ mod net;
 mod objects;
 mod reach;
 
-use crate::budget::{SIGN_INS, WRITES};
+use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
 use crate::desk::{lang, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
 use engine::{Library, EN};
+use futures_util::FutureExt;
 use net::{Net, Purse};
 use sarvam::Sarvam;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 use std::rc::Rc;
 use worker::*;
 
@@ -96,6 +97,10 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     // These answers carry a cookie. They must never get the header that opens them to every site.
     if account::worker::is_mine(&path) {
         if req.method() != Method::Get {
+            // Any web page can send us a post from a visitor's browser. It must not use up the knocks of that visitor.
+            if env.var("ORIGIN").is_ok_and(|ours| req.headers().get("origin").ok().flatten() != Some(ours.to_string())) {
+                return account::worker::refuse(&Reason::Origin.into());
+            }
             let sign_in = ["/guest", "/signin", "/passkeys"].iter().any(|p| path.contains(p));
             let (name, most) = if sign_in { ("in", SIGN_INS) } else { ("write", WRITES) };
             if let Some(wait) = net::knock(&env, &format!("{name}:{}", address(&req, &env)), most).await {
@@ -109,7 +114,15 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     }
     let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| lang(u).is_some()).unwrap_or_else(|| EN.into());
     let ride = req.headers().get(RIDE)?.filter(|r| is_session(r));
-    let (ui, answer) = route(req, &path, &env, ui).await;
+    // When the caller hangs up, the work still ends, and what it did not use is given back.
+    let done = Rc::new(Cell::new(None));
+    let work = {
+        let (done, path, env) = (done.clone(), path.clone(), env.clone());
+        async move { done.set(Some(route(req, &path, &env, ui).await)) }.boxed_local().shared()
+    };
+    ctx.wait_until(work.clone());
+    work.await;
+    let (ui, answer) = done.take().ok_or("the work gave no answer")?;
     if let (Some(ride), Some(key), Ok(r)) = (ride, path.strip_prefix(PATH), &answer) {
         if r.headers().has(RUPEES)? {
             let key = key.to_string();
@@ -187,15 +200,19 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
     }
 }
 
-/// Who asks, for the spend guard. It is a hash, so no address is stored. IPv6 homes own a /64, so that is one address.
+/// Who asks, for the spend guard. These are hashes, so no address is stored. IPv6 homes own a /64, so that is one address,
+/// and the /48 around it is a second name with a limit of its own.
 fn address(req: &Request, env: &Env) -> String {
     let ip = req.headers().get("cf-connecting-ip").ok().flatten().unwrap_or_else(|| "none".into());
-    let ip = match ip.parse::<std::net::IpAddr>() {
-        Ok(std::net::IpAddr::V6(v6)) => format!("{:?}", &v6.segments()[..4]),
-        _ => ip,
-    };
     let salt = env.secret("SARVAM_API_KEY").map(|s| s.to_string()).unwrap_or_default();
-    hex(&Sha256::new().chain_update(salt).chain_update(ip).finalize()[..8])
+    let hash = |name: String| hex(&Sha256::new().chain_update(&salt).chain_update(name).finalize()[..8]);
+    match ip.parse::<std::net::IpAddr>() {
+        Ok(std::net::IpAddr::V6(v6)) => match v6.to_ipv4_mapped() {
+            Some(v4) => hash(v4.to_string()),
+            None => format!("{} {NETWORK}{}", hash(format!("{:?}", &v6.segments()[..4])), hash(format!("{:?}", &v6.segments()[..3]))),
+        },
+        _ => hash(ip),
+    }
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -292,8 +309,8 @@ impl Fields {
 
 /// POST /v1/ear: the strict ear for everybody.
 ///
-/// Without a key the limits of the address hold. A developer's key has its own limits for a day, and stands in the place
-/// of the address. The limit of the day for all of us holds in both cases.
+/// The limits of the address hold for each call. A developer's key has limits of its own for a day, and pays too: a person
+/// with many keys gets no more than one with none. The limit of the day for all of us holds in every case.
 async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
     let fields = match Fields::read(&mut req, LARGEST_PASSAGE).await {
         Ok(f) => f,
@@ -316,7 +333,7 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
             Ok(pass) => pass,
             Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
         };
-        let who = pass.as_ref().map_or_else(|| address.to_string(), |p| p.who());
+        let who = pass.as_ref().map_or_else(|| address.to_string(), |p| format!("{address} {}", p.who()));
         let answer = objects::ask_ear(env, &[("text", &text), ("lang", &code), ("ui", &ui), ("address", &who)], audio).await;
         if let Some(pass) = pass {
             let spent = match &answer {

@@ -23,7 +23,7 @@ curl https://<address>/v1/ear -F audio=@me.wav -F "text=ನಮ್ಮ ಹಳ್�
 
 The WAV is 16-bit PCM, mono, 16 kHz. The text is one line or a passage: up to 60 words, 600 characters, 30 seconds, 1 MB.
 Any site may call it. No key is needed. With a developer's key (`-H "Authorization: Bearer si_ear_..."`) the limits of the key
-hold in the place of the limit of the address.
+hold next to the limit of the address.
 
 `heard` is what the strict ear heard. `plain` is what plain Saaras wrote for the same clip: one listen, no key terms, no
 other hint than the language. It is the first listen of the ear, so it costs nothing more.
@@ -50,6 +50,7 @@ python3 crates/edge/eval/check.py                                         # ever
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute)
+python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model
 ```
 
@@ -100,7 +101,8 @@ An unknown path gives `404.html` from `web/dist`. Only `/api/*` and `/v1/*` reac
 the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES` and `DAILY_RUPEES_PER_ADDRESS` in
 `wrangler.jsonc`. A refusal is a `429` with `full`: `street` (the limit of the day, for everybody) or `you` (this address), and
 `retryAfter`, the seconds until midnight in India. No ride starts when there is no room to finish it. A call with a
-developer's key counts against the key, its account, all keys together, and the day. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
+developer's key counts against the key, its account, the address that it comes from, all keys together, and the day. An IPv6
+network (/48) has three times the limit of one address. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
 
 ### The minute of Sarvam
 
@@ -110,6 +112,11 @@ waits. `/v1/ear` waits up to 8 s, and then it says `busy` with `retryAfter`. A c
 stays lost, its words are `unsure` and `lost` counts it: "ok" always means that every listen to the word came back and agreed.
 `check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
 of our account go at once, and then about 3 more each second.
+
+One caller cannot close the lane for the others. An address (for IPv6 its /48) that asks for more than half of the lane is
+"loud": its next calls start only while part of the lane is free, and quiet callers go first. When nobody else speaks, a loud
+caller still gets the whole pace, so a class or an office behind one address works. A text with far more words than the clip
+can hold is refused before the first listen. With three addresses or more, one person can still make the street slow.
 
 ### Who decides what
 

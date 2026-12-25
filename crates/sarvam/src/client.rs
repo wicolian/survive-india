@@ -4,6 +4,7 @@ use futures_util::future::{select, Either};
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::cell::Cell;
 use std::fmt;
 use std::pin::pin;
 
@@ -178,11 +179,17 @@ pub struct Sarvam<T> {
     pub net: T,
     base: String,
     key: String,
+    resent: Cell<u32>,
 }
 
 impl<T: Transport> Sarvam<T> {
     pub fn new(net: T, key: impl Into<String>) -> Self {
-        Sarvam { net, base: SARVAM.into(), key: key.into() }
+        Sarvam { net, base: SARVAM.into(), key: key.into(), resent: Cell::new(0) }
+    }
+
+    /// How many calls were sent again since the last time you asked, after an answer that may be on the bill too.
+    pub fn resent(&self) -> u32 {
+        self.resent.take()
     }
 
     /// For the mock server.
@@ -381,13 +388,16 @@ impl<T: Transport> Sarvam<T> {
             // 150, 300, 600 ... and up to a third more, so that parallel calls do not come back together.
             let step = 150u32 << (sent - 1).min(5);
             let mut wait = step + (self.net.now_ms() % (step as u64 / 3)) as u32;
-            if let Error::Busy { retry_after: Some(s) } = error {
+            if let Error::Busy { retry_after: Some(s) } = &error {
                 wait = wait.max((s * 1000.0) as u32);
             }
             if self.since(start).saturating_add(wait) >= limit.ms {
                 return Err(error);
             }
             self.net.sleep(wait).await;
+            if error.may_cost() {
+                self.resent.set(self.resent.get() + 1);
+            }
         }
     }
 }
