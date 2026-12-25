@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import type { HeardLang, HeardLanguage, HeardPhrase, HeardWord, PhraseHeard } from "../contract";
+import type { HeardLang, HeardLanguage, HeardWord, PhraseHeard } from "../contract";
 import { LINE } from "../audio/endpoint";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
 import { EAR_ONLY, EAR_ONLY_LANGS, inScript, isEarOnly } from "../gentle/languages";
-import { count, wholePhrase } from "../gentle/round";
+import { count, romanWords, wholePhrase } from "../gentle/round";
 import { htmlLang, languageName, rich, t } from "../i18n";
 import { NetError, type Transport } from "../net/transport";
 import { openPage, swapPage, toGame, usePart } from "../pages";
@@ -84,8 +84,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
   /** The best try of each phrase. A phrase that was skipped has none. */
   const [tries, setTries] = useState<Record<string, boolean>>({});
   const { mic, wrong, noMic, clear, tap, file } = useTalk();
-  /** `roman`: how to say it, for a person who cannot read the letters. The server sends it when it has one. */
-  const phrase: (HeardPhrase & { roman?: string }) | undefined = phrases[at];
+  const phrase = phrases[at];
 
   const buds = useMemo(() => phrases.map((p, i): Bud => (p.id in tries ? "open" : i === at ? "now" : "bud")), [phrases, tries, at]);
 
@@ -111,6 +110,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
     if (!noMic) tap(listen);
   };
   const last = at === phrases.length - 1;
+  const roman = romanWords(phrase.roman, heard?.words.length ?? 0);
 
   return (
     <>
@@ -119,7 +119,7 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
         <p className="gentle-meaning" lang="en">{phrase.meaning}</p>
         <div className="gentle-words" {...inScript(lang)} data-heard={!!heard || undefined} data-mic={mic}>
           {(heard?.words ?? phrase.text.split(/\s+/).map((meant): Partial<HeardWord> => ({ meant }))).map((w, i) => (
-            <Word key={i} at={i} {...w} />
+            <Word key={i} at={i} roman={roman[i]} {...w} />
           ))}
         </div>
         {!heard && phrase.roman && <p className="gentle-roman" lang={`${lang.slice(0, -3)}-Latn`}>{phrase.roman}</p>}
@@ -158,8 +158,8 @@ function Phrases({ all, language, onAgain }: { all: HeardLanguage; language: str
   );
 }
 
-/** One word of the phrase, and under it what Sarvam wrote in its place. */
-function Word({ at, meant, state, heard }: Partial<HeardWord> & { at: number }) {
+/** One word of the phrase. Under it: how to say it when Sarvam wrote this word, or what Sarvam wrote in its place. */
+function Word({ at, roman, meant, state, heard }: Partial<HeardWord> & { at: number; roman?: string | undefined }) {
   const { state: { ui } } = useGame();
   return (
     <span className="gentle-word" data-state={state} style={{ "--i": at } as React.CSSProperties}>
@@ -168,6 +168,7 @@ function Word({ at, meant, state, heard }: Partial<HeardWord> & { at: number }) 
         <span className="gentle-mark">
           <Icon name={state === "same" ? "check" : "ear"} size={16} />
           <span className="sr" lang={htmlLang(ui)}>{t(state === "same" ? "gentle.same" : "gentle.else")}</span>
+          {state === "same" && roman && <bdi className="gentle-say" lang="und-Latn">{roman}</bdi>}
           {state !== "same" && (heard ? <bdi>{heard}</bdi> : <i lang={htmlLang(ui)}>{t("gentle.nothing")}</i>)}
         </span>
       )}

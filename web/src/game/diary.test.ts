@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { keepDiary, type Diary } from "./diary";
 import { createGame, type State } from "./store";
@@ -46,4 +47,39 @@ it("writes a practised word and the finished play, and not a red word that the p
   expect(diary.addPlay).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ id: "play-0001", scene: "bengaluru-auto", won: true, paid: game.get().turn!.receipt!.paid }),
   );
+});
+
+it("in a language where the ear can be wrong, writes a word when a try passed, and never one that stayed open", async () => {
+  const nothing = () => {};
+  const game = createGame(
+    {
+      clipOf: async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true }),
+      net: mockTransport(new URLSearchParams("ms=0&say=slip,slip,win&drill=slip,slip,slip,ok")),
+      recorder: { record: async () => ({ wav: new Blob(["line"]), seconds: 2, spoke: true }), finish: nothing, cancel: nothing },
+      speaker: { unlock: nothing, stop: nothing, play: async () => "played" },
+      wait: () => new Promise((r) => setTimeout(r, 0)),
+      onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, save: nothing,
+      loadUi: async () => {}, load: () => null,
+    },
+    "en-IN",
+  );
+  const diary = { addPlay: vi.fn<Diary["addPlay"]>(async () => {}), addSlips: vi.fn<Diary["addSlips"]>(async () => {}) };
+  keepDiary(game, diary, () => "play-0002");
+  const until = (ok: (s: State) => boolean) => vi.waitFor(() => expect(ok(game.get())).toBe(true));
+  await game.loadScenes();
+  game.pick(game.get().scenes!.find(canMishear)!);
+  game.board();
+  await until((s) => s.mode === "yours");
+
+  for (const round of [0, 1]) {
+    game.talk();
+    await until((s) => s.mode === "review");
+    for (const tries of [1, 2]) {
+      game.talk();
+      await until((s) => s.ear?.tries === tries && s.mic === "off");
+    }
+    expect(diary.addSlips).toHaveBeenCalledTimes(round);
+    game.carryOn();
+  }
+  expect(diary.addSlips.mock.calls[0]![0]).toMatchObject({ slips: [{ heardRoman: "ilinda" }], right: [{}] });
 });

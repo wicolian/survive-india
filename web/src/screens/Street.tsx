@@ -1,12 +1,13 @@
 import { use, useCallback, useState } from "react";
 import { useGame } from "../game/live";
-import { firstRed } from "../game/store";
+import { firstRed, LATER_TRIES } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { Meter } from "../parts/Meter";
 import { useDrop } from "../parts/FilePick";
+import { SayAgain } from "../parts/SayAgain";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { WatchContext } from "../watch/context";
@@ -35,7 +36,9 @@ export function Street() {
   const reviewing = mode === "review" && ear !== null;
   const word = ear?.report.words[ear.open];
   // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
-  const allDone = reviewing && firstRed(ear.report.words) < 0 && (word?.verdict !== "unsure" || !!ear.dropped);
+  const allDone = reviewing && (!!ear.dropped || (firstRed(ear.report.words) < 0 && word?.verdict !== "unsure"));
+  // Many tries, and the word is still red: the way on is the main button.
+  const later = reviewing && ear.tries >= LATER_TRIES && (word?.verdict === "slip" || word?.verdict === "missing");
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -134,6 +137,13 @@ export function Street() {
               <button type="button" className="btn main wide" onClick={game.carryOn} autoFocus>
                 {t("street.carryOn")}
               </button>
+            ) : later ? (
+              <div className="stack two">
+                <button type="button" className="btn main wide" onClick={game.carryOn}>
+                  {t("try.later")}
+                </button>
+                <SayAgain byFile={state.byFile} mic={mic} onTap={game.talk} onFile={onFile} />
+              </div>
             ) : (
               <div className="controls">
                 <span>

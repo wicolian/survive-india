@@ -176,6 +176,7 @@
 .sheet-body.centre { text-align: center; }
 .dock { flex: none; padding: 0.75rem 1.25rem calc(1rem + var(--safe-b)); }
 .stack { display: grid; gap: 0.25rem; }
+.stack.two { gap: 0.625rem; }
 .links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-top: 0.25rem; }
 .links .btn { padding-inline: 1rem; font-size: 1rem; line-height: 1.2; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
@@ -527,6 +528,7 @@
   .dock { position: sticky; bottom: 0; padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
   .play h1 { font-size: 1.5rem; }
   .ab { grid-auto-flow: row; }
+  .controls { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .play .pair, .links { grid-template-columns: 1fr; gap: 0.25rem; }
   .top { flex-wrap: wrap; }
   .proof div, .proof:has([data-tone="unsure"]) div { grid-template-columns: minmax(0, 1fr); }
