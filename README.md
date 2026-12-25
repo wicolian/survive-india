@@ -76,7 +76,7 @@ What the table says plainly: the ear is careful first. It still misses many plan
 | Tamil, a clean test | **Worse than Kannada.** 27 of 972 right words blamed: 2.8% (1.7% to 4.0%). A wrong blame in 15.3% of 150 lines. Some of the 27 look like typing mistakes in the text of the set, but no native speaker has checked, so the number stays | 150 new people ([IISc-MILE Tamil, OpenSLR 127](https://www.openslr.org/127/), CC BY 2.0), ear `7819df9`. No planted Tamil slips in real voices yet |
 | Hindi and Telugu, real people | **Hindi is weak.** The ear caught 8 of 22 spliced Hindi slips (2 of the 8 by asking once more); plain Saaras wrote the right word for 15 of the 22. It called 7 of 220 right Hindi words a slip (3.2%, interval 1.2% to 5.7%): 5 blamed at once and 2 asked once more. Telugu: 12 of 20 slips caught, and 4 of 195 right words blamed (2.1%, interval 0.5% to 4.2%). Our own bench with computer voices says 23 of 27 for Hindi. That number does not carry over to real people, so we do not quote it | Hindi: 30 people of [Common Voice 17.0](https://commonvoice.mozilla.org/) (CC0), who recorded at home on their own phone or laptop, so part of the gap can be the sound. Telugu: 40 people of [OpenSLR 66](https://www.openslr.org/66/) (CC BY-SA 4.0). Nobody tuned the ear on them. About 40 lines and 20 slips for each, and the slips come from 5 and 9 speakers. Ear `7819df9` |
 | One check of a 5-word line | With one known word: 5 listens when it is said right, 7 with the slip, about 0.11 rupees, 0.47 s. On real voices a line takes 4.5 to 5.5 listens | [`docs/ear/cost-and-speed.md`](docs/ear/cost-and-speed.md). A 30-word passage is an estimate from an older plan: about 0.47 rupees |
-| The deployed site, end to end | 39 of 39 checks pass at `2073e99`. That deploy runs the ear `ba11efc`: it says the lizard slip at once. The ear of the table above (`7819df9`) and the "say it once more" step in the game go on the site with the next deploy. Two deploys earlier (`63c8191`) a fresh computer-voice clip of the lizard slip was missed; that clip is now a fixed check | Staging Worker with real Sarvam, 25 Dec |
+| The deployed site, end to end | 49 of 50 checks pass at `e0c7b77` (25 Dec, 23:38 IST). That deploy runs the ear of the table above (`7819df9`) and the "say it once more" step: in the check, the lizard slip is heard in the word alone, the driver asks for that one word, and a wrong second try makes the slip count. The one check that failed is "a photo that is no photo": the site answered "The free street is closed for today" while its status said open. We read that as the daily money limit of one address, used up by our own test machine; this is not confirmed yet. One deploy earlier (`c610f1b`) the same 50 checks all passed | Staging Worker with real Sarvam, 25 Dec. One run costs about 2.2 rupees |
 
 ## Sarvam at the heart
 
@@ -127,13 +127,24 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 | Passkey sign-in, saved progress, developer keys | The server part is on the staging site. The pages are in work. Not tried on real phones |
 | Landlord call, "Read the street" in parts, "How do I say this" | The routes answer on the staging site with real Sarvam. Not in the app yet |
 
+## Languages: what works where
+
+Sarvam can hear 22 Indian languages (Saaras v4). It has a voice and a chat model for 10 of them. So there are two groups, and we say which is which.
+
+| Group | Languages | State on 25 Dec |
+|---|---|---|
+| The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. Measured on real people so far: Kannada (strong), Tamil, Telugu and Hindi (weaker, see Measured). The test of the other six on real people is running |
+| The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Not in the product yet. In work: the ear only, as word practice with no driver voice. We do not put another company's voice in the product |
+
+In work, not live yet: **strict only where proven.** A language is "strict" (a slip counts at once) only when the ear blamed 2.0% or less of at least 500 right words from at least 20 real people. Today that is Kannada. In every other language the street will ask for the word once more before a slip counts, so a wrong hearing costs the player one more try and never money. One file made from the reports, `lab/human/languages.json`, will decide this for the server and the app.
+
 ## Limits
 
 - No native speaker has checked the lines, the near words or the tips yet. Review sheets are in [`content/review`](content/review).
 - The tests with planted slips use computer voices or spliced clips. We have no recordings of real adult learners yet.
 - The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those.
 - The ear still misses many planted slips (see Measured). We chose few false alarms first.
-- Tamil is weak today. Other languages have less proof than Kannada.
+- Hindi and Tamil are weak on real people today. Six of the ten languages have no number from real people yet.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
 - The street needs WebGL. A full spoken ride on real phones is not proven yet.
 
@@ -141,7 +152,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 | Criterion | Where to look |
 |---|---|
-| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 36 checks against a deployed site |
+| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 50 checks against a deployed site |
 | Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
 | Usefulness | The problem above: the slips that speech-to-text hides, and the hard first talks in a new city |
 | Originality | A game with a bargain is not new. An ear that reports "meant against heard" for each word, and a slip you can see on the street, is |
