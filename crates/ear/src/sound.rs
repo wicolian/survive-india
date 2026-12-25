@@ -189,11 +189,15 @@ fn joined_sign(first: u8, second: u8) -> Option<u8> {
 
 /// The sound of a word. English and Latin text gives an empty list.
 pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
+    phones_of(&group(text, lang), lang)
+}
+
+pub(crate) fn phones_of(aksharas: &[Akshara], lang: Lang) -> Vec<Phone> {
     let mut out: Vec<Phone> = vec![];
     // Marks that wait for the sound that follows them.
     let mut nasal_due: Option<(u32, u8)> = None;
     let mut double_due = false;
-    for (at, akshara) in group(text, lang).iter().enumerate() {
+    for (at, akshara) in aksharas.iter().enumerate() {
         let at = at as u32;
         let ls: Vec<Letter> = akshara.letters.iter().copied().filter(|l| l.class != Class::Silent).collect();
         let mut i = 0;

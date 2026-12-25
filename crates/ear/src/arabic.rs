@@ -6,7 +6,7 @@
 //! What the letters do not show, the ear cannot judge: "is" and "us" are one word
 //! here, and so are "sher" (lion) and "shiir" (milk), both شیر.
 
-use crate::script::{Class, Letter, CANDRABINDU, PUFF};
+use crate::script::{Class, Letter, CANDRABINDU, PUFF, VIRAMA};
 use crate::Lang;
 
 pub(crate) fn reads(lang: Lang) -> bool {
@@ -35,6 +35,10 @@ enum Kind {
     Puff,
     Nasal,
     Silent,
+    /// A vowel mark of Kashmiri, only when somebody asks for the marks.
+    Short(u8),
+    /// The mark that joins a consonant to the one before it: د, ر and this mark are "dr".
+    Joined,
     Digit(u8),
 }
 
@@ -92,6 +96,21 @@ fn kind(ch: char, lang: Lang) -> Option<Kind> {
     })
 }
 
+/// The vowel marks of Kashmiri. The ear does not judge them, because speech to text
+/// often leaves them out. The Roman text shows them.
+fn mark(ch: char) -> Option<Kind> {
+    Some(match ch {
+        '\u{064E}' | '\u{0654}' => Kind::Short(0x05),
+        '\u{0650}' | '\u{0655}' => Kind::Short(0x3F),
+        '\u{064F}' => Kind::Short(0x41),
+        '\u{0656}' => Kind::Short(0x40),
+        '\u{0657}' => Kind::Short(0x42),
+        '\u{065A}' => Kind::Short(0x47),
+        '\u{065B}' => Kind::Joined,
+        _ => return None,
+    })
+}
+
 /// One letter alone, for a caller that only asks if it is a letter of the language.
 pub(crate) fn read(ch: char, lang: Lang) -> Option<Letter> {
     let make = |off, class| Some(Letter { ch, off, class });
@@ -105,7 +124,7 @@ pub(crate) fn read(ch: char, lang: Lang) -> Option<Letter> {
         Kind::Heh => make(0x39, Class::Consonant),
         Kind::Puff => make(PUFF, Class::Mark),
         Kind::Nasal => make(CANDRABINDU, Class::Mark),
-        Kind::Silent => make(0, Class::Silent),
+        Kind::Silent | Kind::Short(_) | Kind::Joined => make(0, Class::Silent),
         Kind::Digit(d) => make(0x66 + d, Class::Digit),
     }
 }
@@ -115,20 +134,22 @@ pub(crate) fn letter(lang: Lang, off: u8) -> Option<char> {
     "کگچجٹڈتدنپبمرلسشاآ".chars().find(|c| read(*c, lang).is_some_and(|l| l.off == off))
 }
 
-/// All letters of a text, each with the sound it has in its place.
-pub(crate) fn letters(text: &str, lang: Lang, plain: impl Fn(char) -> Letter) -> Vec<Letter> {
+/// All letters of a text, each with the sound it has in its place. With `marks`,
+/// the vowel marks of Kashmiri have a sound too.
+pub(crate) fn letters(text: &str, lang: Lang, marks: bool, plain: impl Fn(char) -> Letter) -> Vec<Letter> {
     use Kind::*;
     let chars: Vec<char> = text.chars().collect();
     // آ, ئ and ؤ can come as a letter and a mark.
-    let kind_at = |i: usize| match (kind(*chars.get(i)?, lang)?, chars.get(i + 1)) {
+    let marked = |i: usize| mark(*chars.get(i)?).filter(|_| marks && lang == Lang::Ks);
+    let kind_at = |i: usize| marked(i).or_else(|| match (kind(*chars.get(i)?, lang)?, chars.get(i + 1)) {
         (Alif, Some('\u{0653}')) => Some(LongAlif),
         (Yeh, Some('\u{0654}')) if lang == Lang::Ur => Some(Hamza),
         (Waw, Some('\u{0654}')) if lang == Lang::Ur => Some(Vowel(0x4B)),
         (k, _) => Some(k),
-    };
+    });
     // The next letter of the same word that has a sound, and the place it is in.
     let next = |i: usize| (i + 1..chars.len()).map(|j| (j, kind_at(j))).find(|(_, k)| *k != Some(Silent)).unwrap_or((chars.len(), None));
-    let is_vowel_letter = |k: Option<Kind>| matches!(k, Some(Alif | LongAlif | Waw | Yeh | Vowel(_)));
+    let is_vowel_letter = |k: Option<Kind>| matches!(k, Some(Alif | LongAlif | Waw | Yeh | Vowel(_) | Short(_)));
     /// The sound just before a letter.
     #[derive(Clone, Copy, PartialEq)]
     enum Before { Start, Consonant, Vowel }
@@ -172,12 +193,28 @@ pub(crate) fn letters(text: &str, lang: Lang, plain: impl Fn(char) -> Letter) ->
             // بعد is "baad", and معاف is "maaf".
             Ain if before == Before::Consonant && !is_vowel_letter(after) => vowel(0x3E),
             Ain => (0, Class::Silent),
+            // The mark says which vowel the letter is: وٗ is "uu".
+            Waw if after == Some(Short(0x42)) => (0, Class::Silent),
+            Yeh if after == Some(Short(0x40)) => (0, Class::Silent),
             Waw => glide(0x35, 0x4B),
             // کیئے and کیے are one word.
             Yeh if before == Before::Consonant && after == Some(Hamza) => (0, Class::Silent),
+            // شکریہ and شکریا are one word.
+            Yeh if before == Before::Consonant && after == Some(Heh) && next(j).1.is_none() => (0x2F, Class::Consonant),
             Yeh => glide(0x2F, 0x40),
             Vowel(sign) => vowel(sign),
             Hamza => (0x2F, Class::Consonant),
+            // At the end of a word the letter only carries the mark: یہِ is "yi".
+            Heh if matches!(after, Some(Short(_))) && next(j).1.is_none() && before == Before::Consonant => (0, Class::Silent),
+            // The short a has no sign in the shared layout.
+            Short(0x05) => (0x05, if before == Before::Consonant { Class::Sign } else { Class::Vowel }),
+            Short(sign) => vowel(sign),
+            Joined => {
+                if let Some(at) = out.iter().rposition(|l| l.class == Class::Consonant).filter(|at| *at > 0) {
+                    out.insert(at, Letter { ch, off: VIRAMA, class: Class::Virama });
+                }
+                (0, Class::Silent)
+            }
             // بچہ is said like بچا. The short words have a vowel of their own: "ke" and "ye", "vo", "na".
             Heh if after.is_none() && before == Before::Consonant => match out.iter().rev().find(|l| l.class == Class::Consonant).map(|l| l.off) {
                 _ if consonants > 1 => vowel(0x3E),

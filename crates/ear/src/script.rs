@@ -206,6 +206,11 @@ pub(crate) struct Akshara {
 /// consonant such as `ಕ್` is one of its own. A run of Latin letters or digits is
 /// one unit. Spaces and punctuation are dropped.
 pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
+    group_marks(text, lang, false)
+}
+
+/// The same. With `marks`, the vowel marks of Kashmiri are letters too.
+pub(crate) fn group_marks(text: &str, lang: Lang, marks: bool) -> Vec<Akshara> {
     let mut out: Vec<Akshara> = vec![];
     // `open`: the last akshara can still take a sign. `joined`: it ends in a virama.
     let (mut open, mut joined) = (false, false);
@@ -213,7 +218,7 @@ pub(crate) fn group(text: &str, lang: Lang) -> Vec<Akshara> {
     // In an alphabet a vowel letter stands with the consonant before it.
     let alphabet = lang == Lang::Sat;
     let letters: Vec<Letter> = if arabic::reads(lang) {
-        arabic::letters(text, lang, |ch| read(ch, lang))
+        arabic::letters(text, lang, marks, |ch| read(ch, lang))
     } else {
         text.chars().map(|ch| read(ch, lang)).collect()
     };
