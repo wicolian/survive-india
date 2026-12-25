@@ -58,7 +58,9 @@ One function, two ways to run it:
 
 `audio` can be a WAV file of any rate as a `Blob`, `ArrayBuffer` or `Uint8Array`, or raw sound as `{ samples, sampleRate }`. In a browser it can also be anything that the browser can play, such as the recording of a `MediaRecorder`.
 
-It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node API. The WebAssembly module travels inside the package (81 KB with gzip), so there is no asset to set up.
+It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node API. The WebAssembly module travels inside the package (about 100 KB with gzip), so there is no asset to set up.
+
+`report.reading` counts the same answers the way a teacher marks a passage read aloud: words correct per minute, and which words were skipped, changed, added or are in doubt. See the [reading cookbook](../../docs/ear/cookbook/reading.md).
 
 ## The four verdicts
 

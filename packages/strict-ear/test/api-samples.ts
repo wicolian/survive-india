@@ -62,6 +62,28 @@ export const report: Full<Report> = {
   "heard": "ಹಳ್ಳಿ",
   "lang": "kn-IN",
   "meant": "ಹಳ್ಳಿ",
+  "reading": {
+    "added": [
+      {
+        "at": 1,
+        "end": 1.5,
+        "start": 1.25,
+        "text": "ಮತ್ತೆ"
+      }
+    ],
+    "changed": [
+      0
+    ],
+    "correct": 1,
+    "correct_per_minute": 60,
+    "in_doubt": [
+      1
+    ],
+    "seconds": 1.0,
+    "skipped": [
+      2
+    ]
+  },
   "score": 50,
   "words": [
     {

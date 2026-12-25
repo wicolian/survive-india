@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "strict-ear"
+version = "0.1.0"
+description = "What was really said, word by word. A strict listen for 10 Indian languages on top of Sarvam speech-to-text."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["sarvam", "speech-to-text", "pronunciation", "kannada", "hindi", "tamil", "indic"]
+
+[project.optional-dependencies]
+local = ["wasmtime>=30"]
+
+[project.scripts]
+strict-ear = "strict_ear.__main__:main"
+
+[project.urls]
+Source = "https://github.com/wicolian/survive-india/tree/main/packages/strict-ear-py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["strict_ear"]

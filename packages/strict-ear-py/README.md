@@ -1,0 +1,77 @@
+# strict-ear for Python
+
+What was really said, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
+
+Speech-to-text writes the word that you meant. That is good for a caption, and bad for a learner. The strict ear listens
+to each word alone and compares it with its near words, so it can tell `haLLi` (village) from `halli` (lizard).
+
+It is not on PyPI yet. Install it from the repository:
+
+```sh
+pip install "strict-ear[local] @ git+https://github.com/wicolian/survive-india#subdirectory=packages/strict-ear-py"
+export SARVAM_API_KEY=...            # from dashboard.sarvam.ai
+python -m strict_ear check clip.wav "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" --lang kn-IN
+```
+
+With [the sample clip](../strict-ear/examples/clips/lizard.wav), where a computer voice says the wrong word on purpose:
+
+```
+ok      ನಮ್ಮ (namma)
+slip    ಹಳ್ಳಿ (haLLi)  heard ಹಲ್ಲಿ (halli)  retroflex. Curl the tip of your tongue back and touch the roof of your mouth.
+ok      ತುಂಬಾ (tumbaa)
+ok      ದೂರ (duura)
+ok      ಇದೆ (ide)
+
+score 90 of 100   0.7 s, 6 listens, about 0.07 rupees
+```
+
+## In code
+
+```python
+from strict_ear import check
+
+report = check("clip.wav", "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", "kn-IN")
+for word in report.words:
+    if word.verdict == "slip":
+        print(f"{word.meant} was said as {word.heard}. {word.slip.tip}")
+```
+
+`check(audio, meant, lang, *, api_key, endpoint, ui, sarvam_url, parallel)`
+
+| Argument | What it is |
+|---|---|
+| `audio` | A WAV file, as a path or as bytes. 0.2 to 30 seconds, any sample rate, one channel or more. |
+| `meant` | The line that the speaker wanted to say, in the script of the language. Up to 60 words. |
+| `lang` | `kn-IN`, `hi-IN`, `ta-IN`, `te-IN`, `ml-IN`, `mr-IN`, `bn-IN`, `gu-IN`, `pa-IN` or `od-IN`. |
+| `api_key` | Your Sarvam key. Default: `SARVAM_API_KEY`. The ear runs in your process and each listen goes to Sarvam. |
+| `endpoint` | The URL of an ear endpoint. Default: `EAR_ENDPOINT`. Then no key is needed. |
+| `ui` | With an endpoint: the language of the tips. |
+
+A word has one of four verdicts. `ok`: heard as meant. `slip`: a near word was heard. `missing`: not heard. `unsure`: the
+listens do not agree, or one of them failed. Do not blame the speaker for an `unsure` word.
+
+`report.reading` counts the same answers the way a teacher marks a passage read aloud: `correct_per_minute`, `skipped`,
+`changed`, `added` and `in_doubt`. An endpoint may not send it.
+
+A failure raises `EarError`. Its `code` is `audio`, `input`, `key`, `credit`, `budget`, `busy`, `timeout`, `network` or
+`server`. Busy answers and network faults are tried again before you see one.
+
+## Two ways to install
+
+| | Your key (`strict-ear[local]`) | An endpoint (`strict-ear`) |
+|---|---|---|
+| Needs | [wasmtime](https://pypi.org/project/wasmtime/), for the Rust core | Only the standard library |
+| Also gives | `rivals`, `plan`, `next_probes`, `report`, `roman`, `aksharas` | |
+
+A clip that is not 16 kHz is converted in plain Python. That is slow for a long clip, so record at 16 kHz when you can.
+
+## Work on it
+
+```sh
+uv venv && uv pip install wasmtime
+PYTHONPATH=. .venv/bin/python -m unittest discover -s tests
+```
+
+`strict_ear/ear.wasm` is made from [crates/ear](../../crates/ear) by [crates/ear-wasm/build.sh](../../crates/ear-wasm/build.sh).
+
+What the numbers mean and what was not checked: [docs/ear](../../docs/ear/index.md).

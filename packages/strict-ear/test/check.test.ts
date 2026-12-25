@@ -32,6 +32,7 @@ test("own key: a word whose listen fails is in doubt, never wrong and never righ
   assert.equal(verdicts(r), "ok unsure ok ok ok");
   assert.equal(r.words[1]!.slip, undefined);
   assert.equal(r.score, 100);
+  assert.deepEqual([r.reading?.inDoubt, r.reading?.changed], [[1], []]);
 });
 
 test("own key: tries again when Sarvam is busy, and says so when it stays busy", async () => {
@@ -59,6 +60,15 @@ test("a bad call is refused before any request is sent", async () => {
   await assert.rejects(check({ ...ask, lang: "de-DE" as "kn-IN" }), refused("input", /de-DE/));
   await assert.rejects(check({ ...ask, apiKey: "" }), refused("input", /apiKey/));
   assert.equal(mock.calls.length, 0);
+});
+
+test("own key: marks a passage the way a teacher does", async () => {
+  // The reader changes "haLLi", says "tumbaa" twice and stops before "ide".
+  const r = await check({ meant, lang, audio: speech("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ತುಂಬಾ ದೂರ"), apiKey: "k", fetch: sarvam({ forgive }).fetch });
+  const { added, seconds, correctPerMinute, ...marks } = r.reading!;
+  assert.deepEqual(marks, { correct: 3, inDoubt: [], skipped: [4], changed: [1] });
+  assert.deepEqual(added.map((w) => w.text), ["ತುಂಬಾ"]);
+  assert.equal(correctPerMinute, Math.round((3 * 60) / seconds));
 });
 
 test("the caller can stop a check", async () => {

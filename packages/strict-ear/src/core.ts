@@ -1,6 +1,6 @@
 import * as wasm from "../wasm/ear.js";
 import { EarError } from "./errors.js";
-import type { Lang, Plan, Probe, ProbeResult, Report, Rival } from "./types.js";
+import type { Answer, Lang, Plan, Probe, Report, Rival } from "./types.js";
 
 let load: () => Promise<WebAssembly.Module>;
 let ready: Promise<void> | undefined;
@@ -32,13 +32,13 @@ export const plan = (meant: string, lang: Lang): Promise<Plan> => ear(() => JSON
 
 /**
  * The listens to run now, from the answers so far. An empty list means done. A listen that failed must be given back
- * with an empty text, or the ear asks for it again.
+ * too, with an empty text and `failed: true`.
  */
-export const next = (plan: Plan, heard: ProbeResult[]): Promise<Probe[]> =>
+export const next = (plan: Plan, heard: Answer[]): Promise<Probe[]> =>
   ear(() => JSON.parse(wasm.next(JSON.stringify(plan), JSON.stringify(heard))));
 
 /** Joins all answers into "meant against heard". */
-export const report = (plan: Plan, heard: ProbeResult[]): Promise<Report> =>
+export const report = (plan: Plan, heard: Answer[]): Promise<Report> =>
   ear(() => JSON.parse(wasm.report(JSON.stringify(plan), JSON.stringify(heard))));
 
 /** The near words that a learner can say in place of a word, the most likely slip first. */

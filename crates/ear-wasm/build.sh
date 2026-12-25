@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Builds strict-ear to WebAssembly and puts it in packages/strict-ear/wasm. One build serves the browser, Node and
-# Cloudflare Workers: each entry of the package loads the same module in its own way.
+# Builds strict-ear to WebAssembly, twice:
+# - packages/strict-ear/wasm: for the browser, Node and Cloudflare Workers. Each entry of the package loads the same
+#   module in its own way.
+# - packages/strict-ear-py/strict_ear/ear.wasm: three plain exports and no imports, for any other runtime.
 #
 #   crates/ear-wasm/build.sh
 #
@@ -28,9 +30,17 @@ features="--enable-bulk-memory --enable-reference-types --enable-multivalue --en
 sed -i.bak "s|module_or_path = new URL('ear_bg.wasm', import.meta.url);|throw new Error('strict-ear: no WebAssembly module was given');|" "$out/ear.js"
 rm "$out/ear.js.bak"
 ! grep -q 'import.meta' "$out/ear.js" || { echo "wasm-bindgen changed its output: fix the sed line above" >&2; exit 1; }
-# So that a test can tell when the module is older than the Rust code.
-node packages/strict-ear/scripts/sources.mjs > "$out/sources.txt"
 
-size=$(gzip -9 -c "$out/ear_bg.wasm" | wc -c)
-echo "ear_bg.wasm: $(wc -c < "$out/ear_bg.wasm") bytes, $size bytes with gzip"
-[ "$size" -lt 400000 ] || { echo "over the limit of 400,000 bytes with gzip" >&2; exit 1; }
+plain=packages/strict-ear-py/strict_ear/ear.wasm
+cargo build -q -p ear-wasm --release --target wasm32-unknown-unknown --no-default-features --target-dir "$target/plain"
+cp "$target/plain/wasm32-unknown-unknown/release/ear_wasm.wasm" "$plain"
+[ -z "$opt" ] || "$opt" -Oz $features "$plain" -o "$plain"
+
+# So that a test can tell when the modules are older than the Rust code.
+node packages/strict-ear/scripts/sources.mjs | tee "$out/sources.txt" > "${plain%.wasm}.sources.txt"
+
+for file in "$out/ear_bg.wasm" "$plain"; do
+  size=$(gzip -9 -c "$file" | wc -c)
+  echo "$file: $(wc -c < "$file") bytes, $size bytes with gzip"
+  [ "$size" -lt 400000 ] || { echo "over the limit of 400,000 bytes with gzip" >&2; exit 1; }
+done

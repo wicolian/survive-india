@@ -77,6 +77,9 @@ export interface ProbeResult {
   words: HeardWord[];
 }
 
+/** What you give back for a probe. A listen that failed has an empty text and `failed`: its word is then in doubt. */
+export type Answer = ProbeResult & { failed?: boolean };
+
 export interface Slip {
   kind: SlipKind;
   at: number[];
@@ -112,4 +115,32 @@ export interface Report {
   /** 0 to 100. The share of the line that was heard as meant. */
   score: number;
   words: WordReport[];
+  reading: Reading;
+}
+
+/** Marks for reading aloud. The numbers in the lists are indexes of `words`. */
+export interface Reading {
+  /** Words read right. A word in doubt counts as right: the reader gets the benefit. */
+  correct: number;
+  /** Words the listens did not agree on. Play these to a person. */
+  in_doubt: number[];
+  /** Words of the text that were not said. */
+  skipped: number[];
+  /** Words that were said as something else. */
+  changed: number[];
+  /** Words that were said and are not in the text. A word said twice is one of these. */
+  added: AddedWord[];
+  /** From the start of the first word to the end of the last. 0 without word times. */
+  seconds: number;
+  /** Words correct per minute, the usual measure of reading aloud. 0 without word times. */
+  correct_per_minute: number;
+}
+
+export interface AddedWord {
+  text: string;
+  /** How many words of the text come before it. */
+  at: number;
+  /** Seconds in the clip. Both 0 without word times. */
+  start: number;
+  end: number;
 }

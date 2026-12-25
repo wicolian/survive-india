@@ -3,7 +3,7 @@ import { next, plan, report, romans } from "./core.js";
 import { EarError, type EarErrorCode } from "./errors.js";
 import { SARVAM, listen, send, type Limit, type Line, type Sarvam, type Usage } from "./sarvam.js";
 import { tip } from "./tips.js";
-import type { Lang, ProbeResult, Report, SlipKind, Verdict } from "./types.js";
+import type { AddedWord, Answer, Lang, Report, SlipKind, Verdict } from "./types.js";
 
 export type { Usage };
 
@@ -78,6 +78,24 @@ export interface CheckWord {
   aksharas: CheckAkshara[];
 }
 
+/** Marks for reading aloud. The numbers in the lists are indexes of `words`. */
+export interface CheckReading {
+  /** Words read right. A word in doubt counts as right: the reader gets the benefit. */
+  correct: number;
+  /** Words the listens did not agree on. Play these to a person. */
+  inDoubt: number[];
+  /** Words of the text that were not said. */
+  skipped: number[];
+  /** Words that were said as something else. */
+  changed: number[];
+  /** Words that were said and are not in the text. A word said twice is one of these. */
+  added: AddedWord[];
+  /** From the start of the first word to the end of the last. */
+  seconds: number;
+  /** Words correct per minute, the usual measure of reading aloud. */
+  correctPerMinute: number;
+}
+
 export interface CheckReport {
   lang: Lang;
   meant: string;
@@ -86,6 +104,8 @@ export interface CheckReport {
   /** 0 to 100. The share of the line that was heard as meant. Words in doubt do not count. */
   score: number;
   words: CheckWord[];
+  /** The same answers, counted the way a teacher marks a passage read aloud. Always there with your own key. */
+  reading?: CheckReading;
   /** Milliseconds that the check took. */
   ms: number;
   /** What the check used at Sarvam. Only with your own key. */
@@ -162,8 +182,7 @@ function endpointError(status: number, body: unknown, retryAfter?: number): EarE
 async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, parallel: number): Promise<Report> {
   const line = await plan(meant, lang);
   if (!line.words.length) throw new EarError("input", "meant holds no words");
-  const heard: ProbeResult[] = [];
-  const lost: [number, number][] = [];
+  const heard: Answer[] = [];
   for (;;) {
     const probes = await next(line, heard);
     if (!probes.length) break;
@@ -177,36 +196,21 @@ async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, paral
         // Without the whole line there is nothing to report. Without one word, that word is in doubt.
         const fatal = !(error instanceof EarError) || error.code === "key" || error.code === "credit";
         if (!probe.span || fatal) throw error;
-        lost.push(probe.span);
-        return nothing;
+        return { ...nothing, failed: true };
       }
     })));
   }
-  return doubt(await report(line, heard), lost);
-}
-
-/** A word whose listen failed is "unsure". It is never a slip, and never "ok" only because nobody listened. */
-function doubt(report: Report, lost: [number, number][]): Report {
-  if (!lost.length) return report;
-  for (const w of report.words) {
-    const middle = (w.start + w.end) / 2;
-    if (w.end > 0 && lost.some(([from, to]) => from <= middle && middle <= to)) {
-      w.verdict = "unsure";
-      w.slip = null;
-      w.aksharas.forEach((a) => (a.ok = true));
-    }
-  }
-  const sure = report.words.filter((w) => w.verdict !== "unsure").flatMap((w) => w.aksharas);
-  report.score = sure.length ? Math.floor((100 * sure.filter((a) => a.ok).length) / sure.length) : 50;
-  return report;
+  return report(line, heard);
 }
 
 /** Adds the Roman letters and the tips. */
 async function forPeople(r: Report): Promise<Omit<CheckReport, "ms">> {
   const roman = await romans(r.words.flatMap((w) => [w.meant, w.heard, ...w.aksharas.map((a) => a.text)]), r.lang);
   let at = 0;
+  const { in_doubt: inDoubt, correct_per_minute: correctPerMinute, ...marks } = r.reading;
   return {
     ...r,
+    reading: { ...marks, inDoubt, correctPerMinute },
     words: r.words.map(({ meant, heard, verdict, start, end, slip, aksharas }) => {
       const [meantRoman, heardRoman] = [roman[at++]!, roman[at++]!];
       return {

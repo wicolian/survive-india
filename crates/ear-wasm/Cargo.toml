@@ -9,8 +9,13 @@ description = "strict-ear for JavaScript: the same functions, with JSON in and o
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["js"]
+# The functions for wasm-bindgen. Without it, the module has no imports: any WebAssembly runtime can load it.
+js = ["dep:wasm-bindgen"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 strict-ear = { path = "../ear" }
-wasm-bindgen = "0.2"
+wasm-bindgen = { version = "0.2", optional = true }

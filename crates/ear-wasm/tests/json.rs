@@ -18,12 +18,19 @@ fn a_whole_check_runs_on_json_alone() {
     for (probe, text) in second.as_array().unwrap().iter().zip(["ನಮ್ಮ", "ಹಲ್ಲಿ", "ದೂರ"]) {
         heard.push(json!({"id": probe["id"], "text": text, "words": []}));
     }
+    let mut lost = heard.clone();
     let heard = json!(heard).to_string();
     assert_eq!(value(ear_wasm::next(&plan, &heard)), json!([]));
     let report = value(ear_wasm::report(&plan, &heard));
     let verdicts: Vec<&str> = report["words"].as_array().unwrap().iter().map(|w| w["verdict"].as_str().unwrap()).collect();
     assert_eq!(verdicts, ["ok", "slip", "ok"]);
     assert_eq!(report["words"][1]["slip"]["kind"], "retroflex");
+    // When that listen fails, nobody knows: the word is in doubt, and the marks say so.
+    lost[2]["text"] = json!("");
+    lost[2]["failed"] = json!(true);
+    let report = value(ear_wasm::report(&plan, &json!(lost).to_string()));
+    assert_eq!(report["words"][1]["verdict"], "unsure");
+    assert_eq!((&report["score"], &report["reading"]["in_doubt"], &report["reading"]["correct"]), (&json!(100), &json!([1]), &json!(3)));
 }
 
 #[test]

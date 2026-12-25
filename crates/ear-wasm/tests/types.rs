@@ -46,7 +46,9 @@ fn samples() -> String {
         aksharas: vec![AksharaReport { text: "ಹ".into(), ok: true, start: 0.5, end: 0.75 }],
     };
     let slip = Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true };
-    let report = Report { lang: Lang::Kn, meant: "ಹಳ್ಳಿ".into(), heard: "ಹಳ್ಳಿ".into(), score: 50, words: vec![word(Some(slip)), word(None)] };
+    let added = vec![AddedWord { text: "ಮತ್ತೆ".into(), at: 1, start: 1.25, end: 1.5 }];
+    let reading = Reading { correct: 1, in_doubt: vec![1], skipped: vec![2], changed: vec![0], added, seconds: 1.0, correct_per_minute: 60 };
+    let report = Report { lang: Lang::Kn, meant: "ಹಳ್ಳಿ".into(), heard: "ಹಳ್ಳಿ".into(), score: 50, words: vec![word(Some(slip)), word(None)], reading };
 
     let json = |v: serde_json::Value| serde_json::to_string_pretty(&v).unwrap();
     [
