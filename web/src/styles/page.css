@@ -209,3 +209,11 @@ body:has(.page) {  background: var(--sheet-solid); }
 @media (max-height: 36em) and (max-width: 40em) {
   .by-language .bar, .bar dd { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Short phones: the thing to pick stays above the talk button. The scripts of India need more lines for a heading. */
+@media (max-height: 42rem) {
+  .page h1 { font-size: 1.75rem; }
+  :root:not([lang^="en"]) .page h1 { font-size: 1.4375rem; line-height: 1.25; }
+  .page .lead { margin-top: 0.5rem; font-size: 1rem; }
+  .page .friend { height: 4.75rem; }
+}
