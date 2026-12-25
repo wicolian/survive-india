@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import type { Lang } from "../contract";
+import type { EarReport, Lang } from "../contract";
 import { LINE, type EndpointOptions } from "../audio/endpoint";
 import { clipOf, FIRST_LINE, samplesOf, type Sample, type Samples } from "../ear/samples";
 import { useEar, type Answer } from "../ear/useEar";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
+import { FilePick, useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
+import { Made } from "../parts/Made";
 import { TalkButton } from "../parts/TalkButton";
 import { WordLines } from "../parts/WordLines";
 import { ReadBack } from "./ReadBack";
@@ -16,6 +18,10 @@ type Tab = "line" | "read";
 
 /** A reader stops for breath and for a new sentence. The ear takes 30 s at most. */
 const PASSAGE: EndpointOptions = { silenceMs: 2600, patienceMs: 8000, maxMs: 29_000 };
+
+const hears = ({ words }: EarReport) =>
+  words.every((w) => w.verdict === "unsure") ? "lab.unsure" : words.some((w) => w.verdict === "unsure") ? "lab.fine" : "lab.clear";
+
 /** Say a line in one of ten languages and see each word. A person with no microphone hears a learner instead. */
 export function Playground() {
   const { game, state } = useGame();
@@ -51,6 +57,12 @@ export function Playground() {
     setWriting(false);
     void ear.tap(text, lang, tab === "read" ? PASSAGE : LINE);
   };
+
+  const onFile = (f: File) => {
+    setWriting(false);
+    void ear.file(f, text, lang);
+  };
+  useDrop(busy ? null : onFile);
 
   const hearLearner = async () => {
     if (!sample || busy) return;
@@ -122,10 +134,10 @@ export function Playground() {
               <div className="word-card">
                 {word ? (
                   <div className="word-lines">
-                    <WordLines word={word} lang={lang} />
+                    <WordLines word={word} report={answer.report} />
                   </div>
                 ) : (
-                  tab === "line" && <p className="word-lines">{t(answer.report.words.some((w) => w.verdict === "unsure") ? "lab.fine" : "lab.clear")}</p>
+                  tab === "line" && <p className="word-lines">{t(hears(answer.report))}</p>
                 )}
                 {answer.clip && (word || tab === "line") && (
                   <button type="button" className="ab-button" data-tone={word?.verdict === "slip" ? "wrong" : "unsure"} disabled={busy} onClick={ear.playWord}>
@@ -136,8 +148,9 @@ export function Playground() {
               </div>
             )}
             <p className="note">
-              {answer.saved ? t("lab.saved") : t("lab.time", { s: (answer.report.ms / 1000).toFixed(1) })}
+              {answer.saved ? t("lab.saved") : answer.cut ? t("lab.cut") : t("lab.time", { s: (answer.report.ms / 1000).toFixed(1) })}
             </p>
+            {!answer.saved && answer.report.sarvam && <Made of={answer.report.sarvam} title="made.line" />}
           </div>
         ) : writing ? (
           <label className="lab-write">
@@ -172,7 +185,7 @@ export function Playground() {
           {sample && (
             <button type="button" className="side" disabled={mic !== "off"} onClick={() => (learner ? clear() : void hearLearner())}>
               <Icon name={learner ? "stop" : "sound"} />
-              {t("lab.sample")}
+              {t(sample.credit ? "lab.person" : "lab.sample")}
             </button>
           )}
         </span>
@@ -181,7 +194,7 @@ export function Playground() {
           onTap={tap}
           max={tab === "read" ? PASSAGE.maxMs : LINE.maxMs}
           disabled={learner}
-          label={learner ? t("lab.playing") : t(answer ? "lab.again" : tab === "read" ? "lab.tapRead" : "lab.tap")}
+          label={learner ? t(sample?.credit ? "lab.personTalks" : "lab.playing") : t(answer ? "lab.again" : tab === "read" ? "lab.tapRead" : "lab.tap")}
         />
         <span>
           {mic === "listening" || mic === "opening" ? (
@@ -205,7 +218,16 @@ export function Playground() {
           )}
         </span>
       </div>
-      {sample && !answer && <p className="note">{t("lab.sampleNote")}</p>}
+      <FilePick className="link lab-file" disabled={busy} onFile={onFile}>
+        <Icon name="file" size={20} />
+        {t("lab.file")}
+      </FilePick>
+      {sample && !answer && <p className="note">{t(sample.credit ? "lab.personNote" : "lab.sampleNote")}</p>}
+      {sample?.credit && (
+        <p className="note">
+          <a href={sample.credit.url}>{sample.credit.text}</a>
+        </p>
+      )}
     </div>
   );
 }

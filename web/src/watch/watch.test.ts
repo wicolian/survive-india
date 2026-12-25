@@ -12,7 +12,8 @@ it("plays to the end when nothing answers", async () => {
   const deck = createDeck(ride as unknown as Tape, httpTransport(), speaker, 0);
   const nothing = () => {};
   const game = createGame(
-    { net: deck.net, recorder: deck.recorder, speaker, wait: async () => {}, onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, loadUi: async () => {}, save: nothing, load: () => null },
+    {
+      clipOf: async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true }), net: deck.net, recorder: deck.recorder, speaker, wait: async () => {}, onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, loadUi: async () => {}, save: nothing, load: () => null },
     "en-IN",
   );
   const seen: State[] = [];

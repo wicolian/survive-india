@@ -3,7 +3,10 @@ import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
 import { t, type Key } from "../i18n";
 import { openPage } from "../pages";
+import { Icon } from "./Icon";
 
+/** The microphone is not there. The ride goes on without it, so no person is stuck here. */
+const NO_MIC = new Set<string>(["denied", "nomic", "micbusy", "unsupported"]);
 const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
 /** What went wrong, in plain words, and the one thing to do about it. */
@@ -32,19 +35,36 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
       ? isApple
         ? "trouble.denied.apple"
         : "trouble.denied.other"
-      : code === "offline" && state.turn
+      : code === "budget" && trouble.full === "you"
+        ? "trouble.budget.you"
+        : code === "offline" && state.turn
         ? "trouble.offline.kept"
         : `trouble.${code}.body`;
+
+  const noMic = NO_MIC.has(code);
+  const watch = (
+    <a className="link" href="?watch=1">
+      <Icon name="play" size={20} />
+      {t("trouble.watch")}
+    </a>
+  );
+  const goOn = (className: string) => (
+    <button type="button" className={className} onClick={game.withoutMic}>
+      {t("trouble.goOn")}
+    </button>
+  );
 
   return (
     <div className="trouble" role="alert">
       <h2>{t(`trouble.${code}.title`)}</h2>
       <p>{t(body, { n: left })}</p>
+      {noMic && code !== "nomic" && <p>{t("trouble.goOnHow")}</p>}
       <div className="stack">
         {code === "budget" ? (
-          <button type="button" className="btn main wide" onClick={() => openPage("ear")}>
-            {t("trouble.seeEar")}
-          </button>
+          <a className="btn main wide" href="?watch=1">
+            <Icon name="play" size={20} />
+            {t("trouble.watch")}
+          </a>
         ) : code === "unsupported" ? (
           <button
             type="button"
@@ -53,6 +73,8 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
           >
             {t(copied ? "trouble.copied" : "trouble.copy")}
           </button>
+        ) : code === "nomic" ? (
+          goOn("btn main wide")
         ) : (
           <button
             type="button"
@@ -65,7 +87,25 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
               : t(code === "gone" ? "trouble.newRide" : code === "offline" && state.turn ? "trouble.send" : "trouble.again")}
           </button>
         )}
-        {state.screen !== "start" && (
+        {noMic && (
+          <div className="links">
+            {watch}
+            {code === "nomic" ? (
+              <button type="button" className="link" onClick={trouble.again}>
+                {t("trouble.again")}
+              </button>
+            ) : (
+              goOn("link")
+            )}
+          </div>
+        )}
+        {code === "busy" && watch}
+        {code === "budget" && (
+          <button type="button" className="link" onClick={() => openPage("ear")}>
+            {t("trouble.seeEar")}
+          </button>
+        )}
+        {state.screen !== "start" && !noMic && (
           <button type="button" className="link" onClick={() => history.back()}>
             {t("trouble.leave")}
           </button>

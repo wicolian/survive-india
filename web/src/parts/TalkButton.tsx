@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { onLevel } from "../stage/level";
 import type { Mic } from "../game/store";
 import { t, type Key } from "../i18n";
+import { FilePick } from "./FilePick";
 import { Icon } from "./Icon";
 
 const SAYS: Record<Mic, Key> = {
@@ -10,6 +11,27 @@ const SAYS: Record<Mic, Key> = {
   listening: "talk.listening",
   sending: "talk.sending",
 };
+
+/** The same place on the sheet for a person with no microphone: choose a recording. */
+export function FileTalk({ mic, onFile, label, slow = false, disabled = false }: Pick<Props, "mic" | "label" | "slow" | "disabled"> & { onFile: (f: File) => void }) {
+  return (
+    <div className="talk" data-mic={mic}>
+      <FilePick className="talk-button" onFile={onFile} disabled={disabled || mic !== "off"}>
+        <span className="talk-halo" />
+        <svg className="talk-ring" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" pathLength="1" />
+        </svg>
+        <span className="talk-face">
+          <Icon name="file" size={34} />
+        </span>
+        <span className="sr">{t("file.pick")}</span>
+      </FilePick>
+      <p className="talk-says" aria-live="polite">
+        {mic === "sending" ? t(slow ? "talk.slow" : "talk.sending") : (label ?? t("file.pick"))}
+      </p>
+    </div>
+  );
+}
 
 interface Props {
   mic: Mic;

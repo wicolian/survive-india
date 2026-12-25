@@ -79,6 +79,7 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
     },
     net: {
       ...real,
+      open: async () => ({ open: true }),
       scenes: async () => [tape.start.scene],
       async start() {
         at = 0;
@@ -104,6 +105,7 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
         at++;
         return step.out;
       },
+      receipt: async () => none(),
     },
   };
 }

@@ -157,6 +157,8 @@ function listen(id: string, outcome: Outcome): EarReport {
     if (outcome === "missing") return { ...same, verdict: "missing", heard: "", heardRoman: "" };
     return { ...same, verdict: "ok" };
   });
+  // A normal ear writes the line that was meant.
+  for (const w of words) Object.assign(w, { plain: w.meant, plainRoman: w.meantRoman });
   const good = words.filter((w) => w.verdict === "ok").length;
   return {
     lang: "kn-IN",
@@ -165,6 +167,7 @@ function listen(id: string, outcome: Outcome): EarReport {
     score: Math.round((good / words.length) * 100),
     words,
     ms: 900,
+    plain: words.map((w) => w.meant).join(" "),
   };
 }
 
@@ -261,6 +264,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   let turn = 0;
   let calls = 0;
   let local = 40;
+  /** What the fixed words took off the price. */
+  let off = 0;
   let last: EarReport | null = null;
   const fixed: { meant: string; roman: string; kind: SlipKind }[] = [];
 
@@ -272,7 +277,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       scene: SCENES[0]!,
       npc: { id: `npc-${turn}`, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(10) },
       say: at.say.map(hint),
-      money: { asked: at.asked, fair: 180, outsider: 300 },
+      money: { asked: at.asked && at.asked - off, fair: 180, outsider: 300 },
       local,
       turnsLeft: 10 - turn,
       stage: "talk",
@@ -281,6 +286,10 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   };
 
   return {
+    async open() {
+      const full = query.get("full") as "street" | "you" | null;
+      return full ? { open: false, full, retryAfter: 9000 } : { open: true };
+    },
     async scenes() {
       await wait(ms / 2);
       if (query.get("scenes")) fail(query.get("scenes") as Outcome);
@@ -291,6 +300,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (startFails && calls++ === 0) fail(startFails);
       turn = 0;
       local = 40;
+      off = 0;
       fixed.length = 0;
       return out(STORY[0]!.npc, { mood: "idle" });
     },
@@ -329,7 +339,21 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const found = listen(id, outcome).words.find((w) => w.meant === word)!;
       const was = last?.words.find((w) => w.meant === word);
       if (found.verdict === "ok" && was?.slip) fixed.push({ meant: word, roman: found.meantRoman, kind: was.slip.kind });
-      return { ...found, start: 0.2, end: 0.9 };
+      const lower = found.verdict === "ok" && was?.verdict === "slip";
+      if (lower) off += 10;
+      const { asked } = STORY[Math.min(turn, STORY.length - 1)]!;
+      return { ...found, start: 0.2, end: 0.9, ...(lower ? { money: { asked: asked && asked - off, fair: 180, outsider: 300 }, local } : {}) };
+    },
+    async receipt() {
+      return {
+        used: [
+          { product: "Saaras", calls: 34, seconds: 71, rupees: 0.59 },
+          { product: "Sarvam 105B", calls: 8, tokens: 9120, rupees: 0.12 },
+          { product: "Bulbul", calls: 9, characters: 402, rupees: 0.21 },
+        ],
+        rupees: 0.92,
+        ms: 9400,
+      };
     },
     async voice() {
       await wait(ms * 2);

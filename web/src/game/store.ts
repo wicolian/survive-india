@@ -22,6 +22,7 @@ export type Trouble = {
   code: Failure | MicProblem;
   said?: string | undefined;
   retryAfter?: number | undefined;
+  full?: "street" | "you" | undefined;
   /** Runs the same step again. A recorded line is kept, so nobody has to say it twice. */
   again: () => void;
 };
@@ -43,6 +44,18 @@ export interface Ear {
 
 /** Sounds that the player can ask for. "before" is the word in the first take of the line. */
 export type Heard = "npc" | "hint" | "before" | "yours" | "right" | "own";
+
+/** A word of this ride that sounded like another word. Its sound stays in the memory of this tab, for the end. */
+export interface RideSlip {
+  word: EarWord;
+  report: EarReport;
+  lang: Lang;
+  before: Piece;
+  /** The try that was right. */
+  now?: Piece;
+  fixed: boolean;
+}
+type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
 export interface FixedSound {
   kind: SlipKind;
@@ -82,7 +95,15 @@ export interface State {
   sample: Clip | null;
   /** The voice check on the start: did the microphone hear anything? */
   hello: "idle" | "heard" | "quiet";
+  /** The last try at the end of the ride. */
+  again: "right" | "not yet" | null;
   sounds: FixedSound[];
+  /** The slips of this ride, in order. */
+  slips: RideSlip[];
+  /** No microphone: the player brings recordings, or lets a computer voice say the line. */
+  byFile: boolean;
+  /** The last file was not a sound. */
+  badFile: boolean;
 }
 
 export interface Deps {
@@ -94,6 +115,8 @@ export interface Deps {
   onMouth(level: number): void;
   onStreet(npc: NpcState): void;
   buzz(kind: "start" | "stop" | "good" | "slip"): void;
+  /** A sound file, or the address of one, as the microphone would give it. */
+  clipOf(sound: Blob | string): Promise<Clip>;
   /** Loads the words of the app in this language. */
   loadUi(lang: Lang): Promise<void>;
   save(key: string, value: unknown): void;
@@ -103,6 +126,8 @@ export interface Deps {
 const SLOW_MS = 5000;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
+/** One word, not a line: a shorter wait at its end. */
+const WORD: RecordOptions = { endpoint: { silenceMs: 800, patienceMs: 5000, maxMs: 5000 } };
 /** Seconds kept on each side of a word that is cut from a line. */
 const PAD = 0.08;
 const needsWork = (w: EarWord) => w.verdict === "slip" || w.verdict === "missing";
@@ -140,7 +165,11 @@ export function createGame(d: Deps, ui: Lang) {
     voice: "unasked",
     sample: null,
     hello: "idle",
+    again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
+    slips: [],
+    byFile: false,
+    badFile: false,
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -162,7 +191,7 @@ export function createGame(d: Deps, ui: Lang) {
   const trouble = (e: unknown, again: () => void) => {
     if (e instanceof MicError) set({ mic: "off", slow: false, trouble: { code: e.problem, again } });
     else if (e instanceof NetError)
-      set({ mic: "off", slow: false, trouble: { code: e.failure, said: e.said, retryAfter: e.retryAfter, again } });
+      set({ mic: "off", slow: false, trouble: { code: e.failure, said: e.said, retryAfter: e.retryAfter, full: e.full, again } });
     else if (e instanceof DOMException && e.name === "AbortError") set({ mic: "off", slow: false });
     else {
       console.error(e);
@@ -182,7 +211,7 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   async function listen(id: number, o: RecordOptions = {}): Promise<Clip | null> {
-    set({ mic: "opening", quiet: false, trouble: null, playing: null });
+    set({ mic: "opening", quiet: false, badFile: false, trouble: null, playing: null });
     const clip = await d.recorder.record({
       onLevel: d.onLevel,
       onOpen: () => {
@@ -224,7 +253,7 @@ export function createGame(d: Deps, ui: Lang) {
 
   const yourTurn = () => {
     d.onStreet("idle");
-    set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false });
+    set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
@@ -254,6 +283,7 @@ export function createGame(d: Deps, ui: Lang) {
       saved: 0,
       trouble: null,
       mic: "off",
+      slips: [],
     });
     try {
       const turn = await patient(id, arrive(scene));
@@ -299,6 +329,7 @@ export function createGame(d: Deps, ui: Lang) {
         ? { report, clip, open: red, takes: {}, spans: report.words.map((w) => [w.start, w.end]), fixed: [], tries: 0 }
         : null,
     });
+    if (report) remember(report, clip);
     if (turn.mood === "confused") d.onStreet("confused");
     if (report) {
       await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
@@ -317,7 +348,7 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(turn.stage === "won" ? 900 : 1600);
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
-      set({ screen: "receipt" });
+      set({ screen: "receipt", again: null, quiet: false });
     } else if (red >= 0) {
       d.onStreet(turn.mood === "confused" ? "confused" : "idle");
       set({ mode: "review" });
@@ -345,6 +376,20 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
+  /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
+  function remember(report: EarReport, clip: Clip) {
+    const slips = [...state.slips];
+    for (const word of report.words) {
+      const piece: Piece = { clip, span: [word.start, word.end] };
+      const i = slips.findIndex((s) => s.word.meant === word.meant);
+      if (word.verdict === "slip" && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
+      else if (word.verdict === "ok" && slips[i] && !slips[i].fixed) slips[i] = { ...slips[i], now: piece, fixed: true };
+    }
+    set({ slips });
+  }
+  const mend = (meant: string, clip: Clip) =>
+    set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
+
   const patchEar = (next: Partial<Ear>) => state.ear && set({ ear: { ...state.ear, ...next } });
 
   async function sendWord(clip: Clip, at: number): Promise<void> {
@@ -359,8 +404,9 @@ export function createGame(d: Deps, ui: Lang) {
         d.net.drill({ session: state.turn.session, word: word.meant, audio: clip.wav }, abort!.signal),
       );
       if (id !== flow) return;
+      const { money, local, sarvam: _, ...answer } = heard;
       // Keep the slow sound of the first answer, when the second one has none.
-      const next: EarWord = { ...heard, ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
+      const next: EarWord = { ...answer, ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
       const words = ear.report.words.map((w, i) => (i === at ? next : w));
       const good = heard.verdict === "ok";
       const fixed = good && !ear.fixed.includes(at) ? [...ear.fixed, at] : ear.fixed;
@@ -375,7 +421,13 @@ export function createGame(d: Deps, ui: Lang) {
       d.buzz(good ? "good" : "slip");
       if (!good) return;
       keep(word, ear.report.lang);
+      mend(word.meant, clip);
       if (state.prop) set({ prop: null });
+      // The word lands, and the price moves with it.
+      if (money && state.turn) {
+        const less = money.asked - state.turn.money.asked;
+        set({ turn: { ...state.turn, money, local: local ?? state.turn.local }, ...(less ? { saved: less } : {}) });
+      }
       const more = firstRed(words);
       if (more < 0) return;
       await d.wait(1500);
@@ -404,7 +456,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (at < 0) return;
     const id = begin();
     try {
-      const clip = await listen(id, { endpoint: { silenceMs: 800, patienceMs: 5000, maxMs: 5000 } });
+      const clip = await listen(id, WORD);
       if (!clip) return;
       d.buzz("stop");
       if (!clip.spoke) {
@@ -414,6 +466,81 @@ export function createGame(d: Deps, ui: Lang) {
       await sendWord(clip, at);
     } catch (e) {
       if (id === flow) trouble(e, () => void talkWord());
+    }
+  }
+
+  /** At the end of the ride, one slip once more. The ride is over, so the ear alone answers. */
+  async function sendAgain(clip: Clip, meant: string): Promise<void> {
+    const id = begin();
+    const slip = state.slips.find((s) => s.word.meant === meant);
+    if (!slip) return;
+    set({ mic: "sending", trouble: null });
+    try {
+      const report = await patient(id, d.net.ear({ audio: clip.wav, text: meant, lang: slip.lang, ui: state.ui }, abort!.signal));
+      if (id !== flow) return;
+      const good = report.words.length > 0 && report.words.every((w) => w.verdict === "ok");
+      d.buzz(good ? "good" : "slip");
+      d.onStreet(good ? "happy" : "idle");
+      set({ mic: "off", again: good ? "right" : "not yet" });
+      if (!good) return;
+      keep(slip.word, slip.lang);
+      mend(meant, clip);
+    } catch (e) {
+      if (id !== flow) return;
+      if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
+      else trouble(e, () => void sendAgain(clip, meant));
+    }
+  }
+
+  async function talkAgain(meant: string): Promise<void> {
+    d.speaker.unlock();
+    if (state.mic === "listening") return d.recorder.finish();
+    if (state.mic !== "off") return;
+    const id = begin();
+    try {
+      const clip = await listen(id, WORD);
+      if (!clip) return;
+      d.buzz("stop");
+      if (!clip.spoke) return set({ mic: "off", quiet: true });
+      await sendAgain(clip, meant);
+    } catch (e) {
+      if (id === flow) trouble(e, () => void talkAgain(meant));
+    }
+  }
+
+  /** A recording does what the microphone does: it is the line, the red word, or the word at the end. */
+  async function useFile(file: Blob, meant?: string): Promise<void> {
+    if (state.mic !== "off") return;
+    const { mode, screen } = state;
+    const at = state.ear?.open ?? -1;
+    if (screen === "street" && mode !== "yours" && mode !== "review") return;
+    const line = state.turn?.say[state.hint]?.id;
+    const id = begin();
+    set({ mic: "sending", quiet: false, badFile: false, playing: null });
+    const clip = await d.clipOf(file).catch(() => null);
+    if (id !== flow) return;
+    if (!clip) return set({ mic: "off", badFile: true });
+    if (!clip.spoke) return set({ mic: "off", quiet: true });
+    if (screen === "receipt") return meant === undefined ? set({ mic: "off" }) : sendAgain(clip, meant);
+    return mode === "review" ? sendWord(clip, at) : sendLine(clip, line);
+  }
+
+  /** A computer voice says the line on the sheet, out loud, and the street hears it like any other voice. */
+  async function voiceLine(): Promise<void> {
+    const line = state.turn?.say[state.hint];
+    const src = line?.audio ?? line?.slow;
+    if (!line || !src || state.mic !== "off" || state.mode !== "yours") return;
+    d.speaker.unlock();
+    const id = begin();
+    set({ quiet: false, badFile: false });
+    try {
+      const clip = d.clipOf(src);
+      clip.catch(() => {});
+      await sound(id, "voice", src);
+      const c = await clip;
+      if (id === flow) await sendLine(c, line.id);
+    } catch {
+      if (id === flow) trouble(new NetError("server"), () => void voiceLine());
     }
   }
 
@@ -506,12 +633,29 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
+  /** A slip at the end of the ride: as it was said, and as it is now. */
+  async function playSlip(slip: RideSlip, what: "before" | "now" | "right"): Promise<void> {
+    if (state.mic !== "off") return;
+    if (state.playing === what) return d.speaker.stop();
+    if (what === "right") {
+      if (slip.word.audio) await sound(flow, what, slip.word.audio);
+      return;
+    }
+    const piece = slip[what];
+    if (!piece) return;
+    const cut = piece.span && { from: Math.max(0, piece.span[0] - PAD), to: piece.span[1] + PAD };
+    await sound(flow, what, piece.clip.wav, cut);
+  }
+
   async function loadScenes(): Promise<void> {
     set({ trouble: null });
     try {
-      const scenes = await d.net.scenes(state.ui);
+      // Asked with the scenes, so that nobody gives the microphone to a street that is closed.
+      const [scenes, room] = await Promise.all([d.net.scenes(state.ui), d.net.open().catch(() => null)]);
       const id = state.scene?.id ?? d.load<string>("scene");
       set({ scenes, scene: scenes.find((s) => s.id === id) ?? scenes.find((s) => s.id === FIRST_SCENE) ?? scenes[0] ?? null });
+      if (room?.open === false && state.screen === "start")
+        trouble(new NetError("budget", undefined, room.retryAfter, undefined, room.full), () => void loadScenes());
     } catch (e) {
       trouble(e, () => void loadScenes());
     }
@@ -525,6 +669,8 @@ export function createGame(d: Deps, ui: Lang) {
       trouble: null,
       mic: "off",
       quiet: false,
+      badFile: false,
+      again: null,
       slow: false,
       playing: null,
       saying: null,
@@ -562,11 +708,22 @@ export function createGame(d: Deps, ui: Lang) {
     /** From the first screen: check the microphone once, then go straight to the street. */
     go() {
       d.speaker.unlock();
-      if (state.hello === "heard") return void board();
+      if (state.hello === "heard" || state.byFile) return void board();
       leave("mic", { hello: "idle" });
       callEarly();
       void sayHello();
     },
+    /** No microphone, or no wish to talk here: the ride goes on with recordings. */
+    withoutMic() {
+      d.speaker.unlock();
+      set({ byFile: true, trouble: null });
+      if (state.screen === "street" && state.turn) begin();
+      else void board();
+    },
+    useFile,
+    voiceLine,
+    talkAgain,
+    playSlip,
     /** From a red word: the player can lend the voice, and comes back to the same word. */
     askVoice() {
       begin();
@@ -609,7 +766,8 @@ export function createGame(d: Deps, ui: Lang) {
     dropTrouble() {
       set({ trouble: null });
     },
-    home: () => leave("start"),
+    /** A new start tries the microphone again: it may be there now. */
+    home: () => leave("start", { byFile: false }),
   };
 }
 

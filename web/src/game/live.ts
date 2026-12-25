@@ -3,6 +3,7 @@ import type { Lang } from "../contract";
 import { createRecorder } from "../audio/recorder";
 import { createSpeaker } from "../audio/speaker";
 import { chime } from "../audio/chime";
+import { clipFromFile, FILE_SECONDS } from "../audio/file";
 import { guessUi, loadUi, uiLangs } from "../i18n";
 import { httpTransport } from "../net/http";
 import type { Transport } from "../net/transport";
@@ -45,11 +46,11 @@ export function firstUi(): Lang {
 
 /** `other` puts something else in the place of a part: a recorded voice for the microphone, for example. */
 export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): Game {
-  const game = createGame(
+  const game: Game = createGame(
     {
       net,
       recorder: createRecorder(),
-      speaker: createSpeaker(),
+      speaker: createSpeaker(() => game.get().turn?.session),
       wait: (ms) => new Promise((r) => setTimeout(r, ms)),
       onLevel: pushLevel,
       onMouth: street.mouth,
@@ -57,6 +58,10 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       buzz(kind) {
         navigator.vibrate?.(BUZZ[kind]);
         chime(kind);
+      },
+      async clipOf(sound) {
+        const file = typeof sound === "string" ? await fetch(sound).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))) : sound;
+        return clipFromFile(file, FILE_SECONDS.line);
       },
       loadUi,
       ...storage,

@@ -1,4 +1,4 @@
-import type { EarReport, EarWord, SceneInfo, StreetError, StreetReading, TurnOut } from "../contract";
+import type { DrillOut, EarReport, SarvamReceipt, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
@@ -31,7 +31,7 @@ export function httpTransport(base = ""): Transport {
     if (res.ok) return res;
     const body = (await res.json().catch(() => null)) as Partial<StreetError> | null;
     const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[res.status] ?? "server");
-    throw new NetError(failure, body?.message, body?.retryAfter, body?.seen);
+    throw new NetError(failure, body?.message, body?.retryAfter, body?.seen, body?.full);
   }
 
   const json = async <T>(path: string, init?: RequestInit, signal?: AbortSignal, limit?: number) =>
@@ -48,6 +48,7 @@ export function httpTransport(base = ""): Transport {
 
   return {
     scenes: (ui) => json<SceneInfo[]>(`/api/scenes?ui=${ui}`),
+    open: () => json<StreetOpen>("/v1/open"),
     start: (a) =>
       json<TurnOut>("/api/start", {
         method: "POST",
@@ -55,7 +56,8 @@ export function httpTransport(base = ""): Transport {
         body: JSON.stringify(a),
       }),
     turn: (a, signal) => json<TurnOut>("/api/turn", form(a), signal),
-    drill: (a, signal) => json<EarWord>("/api/drill", form(a), signal),
+    drill: (a, signal) => json<DrillOut>("/api/drill", form(a), signal),
+    receipt: (session) => json<SarvamReceipt>(`/api/receipt?session=${session}`),
     voice: async (a) => (await call("/api/voice", form({ ...a, consent: "yes" }))).blob(),
     street: ({ photo, lang, player }, signal) =>
       json<StreetReading>(`/v1/street?lang=${lang}&player=${player}`, { method: "POST", headers: { "content-type": photo.type }, body: photo }, signal, PHOTO_MS),

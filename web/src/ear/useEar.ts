@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EarReport, Lang } from "../contract";
 import { LINE, type EndpointOptions } from "../audio/endpoint";
+import { clipFromFile, FILE_SECONDS } from "../audio/file";
 import { MicError, type Clip } from "../audio/recorder";
 import { useGame } from "../game/live";
 import { SETTLE, type Mic } from "../game/store";
@@ -14,6 +15,8 @@ export interface Answer {
   clip: Clip | null;
   /** The answer from the day the sample was made. Shown when the ear cannot be reached. */
   saved: boolean;
+  /** The recording was longer than the ear takes. */
+  cut?: boolean;
 }
 
 /** One line outside a ride: record it, ask the ear, show the words, play one word back. */
@@ -91,6 +94,27 @@ export function useEar() {
     }
   };
 
+  /** A recording of the player, in the place of the microphone. */
+  const file = async (sound: File, text: string, lang: Lang) => {
+    clear();
+    if (!text.trim()) return setWrong(t("lab.empty"));
+    const mine = turn.current;
+    game.speaker.unlock();
+    setMic("sending");
+    try {
+      const clip = await clipFromFile(sound, FILE_SECONDS.ear).catch(() => null);
+      if (mine !== turn.current) return;
+      if (!clip) return setWrong(t("file.bad"));
+      if (!clip.spoke) return setWrong(t("street.quiet"));
+      const report = await ask(clip, text, lang);
+      if (mine === turn.current) show({ report, clip, saved: false, cut: clip.cut });
+    } catch (e) {
+      if (mine === turn.current) fail(e);
+    } finally {
+      if (mine === turn.current) setMic("off");
+    }
+  };
+
   const word = answer?.report.words[open];
   const playWord = () => {
     if (!answer?.clip) return;
@@ -98,5 +122,5 @@ export function useEar() {
     void game.speaker.play(answer.clip.wav, part);
   };
 
-  return { mic, answer, open, setOpen, settled, wrong, word, turn, clear, show, fail, ask, tap, playWord };
+  return { mic, answer, open, setOpen, settled, wrong, word, turn, clear, show, fail, ask, tap, file, playWord };
 }

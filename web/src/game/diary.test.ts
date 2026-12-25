@@ -8,6 +8,7 @@ it("writes a practised word and the finished play, and not a red word that the p
   const nothing = () => {};
   const game = createGame(
     {
+      clipOf: async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true }),
       net: mockTransport(new URLSearchParams("ms=0&say=slip,slip,win&drill=slip,ok")),
       recorder: { record: async () => ({ wav: new Blob(["line"]), seconds: 2, spoke: true }), finish: nothing, cancel: nothing },
       speaker: { unlock: nothing, stop: nothing, play: async () => "played" },

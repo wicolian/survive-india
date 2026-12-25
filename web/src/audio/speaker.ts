@@ -41,7 +41,8 @@ async function envelope(bytes: ArrayBuffer): Promise<Float32Array> {
   return out.map((v) => v / top);
 }
 
-export function createSpeaker(): Speaker {
+/** `ride` names the ride that a sound of the server is for. */
+export function createSpeaker(ride: () => string | undefined = () => undefined): Speaker {
   const el = new Audio();
   el.preload = "auto";
   el.setAttribute("playsinline", "");
@@ -53,7 +54,8 @@ export function createSpeaker(): Speaker {
     const open = async () => {
       let blob: Blob;
       if (typeof src === "string") {
-        const res = await fetch(src);
+        const session = src.includes("/api/audio/") ? ride() : undefined;
+        const res = await fetch(src, session ? { headers: { "x-ride": session } } : {});
         if (!res.ok) throw new Error(`audio ${res.status}`);
         blob = await res.blob();
       } else blob = src;

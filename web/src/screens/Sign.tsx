@@ -245,7 +245,7 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
                 {ear.settled && (
                   <div className="word-card">
                     <div className="word-lines">
-                      {ear.word ? <WordLines word={ear.word} lang={lang} /> : <p>{t("lab.clear")}</p>}
+                      {ear.word ? <WordLines word={ear.word} report={ear.answer.report} /> : <p>{t("lab.clear")}</p>}
                     </div>
                     <button type="button" className="ab-button" data-tone={ear.word?.verdict === "slip" ? "wrong" : "unsure"} disabled={ear.mic !== "off"} onClick={ear.playWord}>
                       <Icon name="play" size={20} />

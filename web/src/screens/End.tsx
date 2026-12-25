@@ -4,10 +4,11 @@ import { SaveSheet, shouldAsk } from "../game/account";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
-import { Board } from "../parts/Board";
 import { Icon } from "../parts/Icon";
+import { RideMade } from "../parts/Made";
 import { WatchContext } from "../watch/context";
 import { WatchDock } from "../watch/WatchParts";
+import { SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
 
 /** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
@@ -29,7 +30,8 @@ export function End() {
 }
 
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
-  const { game } = useGame();
+  const { game, state } = useGame();
+  const { slips } = state;
   const watching = use(WatchContext) !== null;
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
@@ -58,7 +60,6 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
         <div className="sheet-body">
           <h1 className="small">{t(receipt.paid <= receipt.fair ? "won.local" : kept > 0 ? "won.better" : "won.there")}</h1>
           <div className="receipt">
-            <Board city={scene.city} lang={scene.lang} />
             <p className="receipt-place">{scene.title}</p>
             <dl>
               <div>
@@ -76,17 +77,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
-            <p className="receipt-cue">{t(receipt.fixed.length ? "won.fixed" : "won.noSlips")}</p>
-            {receipt.fixed.length > 0 && (
-              <ul className="fixed-words">
-                {receipt.fixed.map((f) => (
-                  <li key={f.meant}>
-                    <b lang={htmlLang(scene.lang)}>{f.meant}</b> {f.roman}
-                  </li>
-                ))}
-              </ul>
-            )}
+            {!slips.length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
+          <SlipCard watching={watching} />
+          <RideMade />
         </div>
         {watching ? (
           <WatchDock />
@@ -127,6 +121,8 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
       <div className="sheet-body">
         <h1 className="small">{t("lost.title", { who: scene.npc.name })}</h1>
         <p className="lead">{t("lost.body")}</p>
+        <SlipCard />
+        <RideMade />
       </div>
       <div className="dock stack">
         <button type="button" className="btn main wide" onClick={again}>

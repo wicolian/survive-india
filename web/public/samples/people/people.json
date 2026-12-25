@@ -1,0 +1,941 @@
+{
+ "kn-IN": [
+  {
+   "text": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+   "said": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+   "audio": "people/real-kn-06984.mp3",
+   "report": {
+    "lang": "kn-IN",
+    "meant": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+    "heard": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+    "score": 100,
+    "words": [
+     {
+      "meant": "ಇಲ್ಲಿ",
+      "meantRoman": "illi",
+      "heard": "ಇಲ್ಲಿ",
+      "heardRoman": "illi",
+      "verdict": "ok",
+      "start": 0.817,
+      "end": 1.283,
+      "aksharas": [
+       {
+        "text": "ಇ",
+        "roman": "i",
+        "ok": true
+       },
+       {
+        "text": "ಲ್ಲಿ",
+        "roman": "lli",
+        "ok": true
+       }
+      ],
+      "plain": "ಇಲ್ಲಿ",
+      "plainRoman": "illi"
+     },
+     {
+      "meant": "ಹಳ್ಳಿಗಳ",
+      "meantRoman": "haLLigaLa",
+      "heard": "ಹಳ್ಳಿಗಳ",
+      "heardRoman": "haLLigaLa",
+      "verdict": "ok",
+      "start": 1.283,
+      "end": 1.911,
+      "aksharas": [
+       {
+        "text": "ಹ",
+        "roman": "ha",
+        "ok": true
+       },
+       {
+        "text": "ಳ್ಳಿ",
+        "roman": "LLi",
+        "ok": true
+       },
+       {
+        "text": "ಗ",
+        "roman": "ga",
+        "ok": true
+       },
+       {
+        "text": "ಳ",
+        "roman": "La",
+        "ok": true
+       }
+      ],
+      "plain": "ಹಳ್ಳಿಗಳ",
+      "plainRoman": "haLLigaLa"
+     },
+     {
+      "meant": "ರಚನೆಯ",
+      "meantRoman": "rachaneya",
+      "heard": "ರಚನೆಯ",
+      "heardRoman": "rachaneya",
+      "verdict": "ok",
+      "start": 1.913,
+      "end": 2.435,
+      "aksharas": [
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       },
+       {
+        "text": "ಚ",
+        "roman": "cha",
+        "ok": true
+       },
+       {
+        "text": "ನೆ",
+        "roman": "ne",
+        "ok": true
+       },
+       {
+        "text": "ಯ",
+        "roman": "ya",
+        "ok": true
+       }
+      ],
+      "plain": "ರಚನೆಯ",
+      "plainRoman": "rachaneya"
+     },
+     {
+      "meant": "ಬಗ್ಗೆ",
+      "meantRoman": "bagge",
+      "heard": "ಬಗ್ಗೆ",
+      "heardRoman": "bagge",
+      "verdict": "ok",
+      "start": 2.435,
+      "end": 2.945,
+      "aksharas": [
+       {
+        "text": "ಬ",
+        "roman": "ba",
+        "ok": true
+       },
+       {
+        "text": "ಗ್ಗೆ",
+        "roman": "gge",
+        "ok": true
+       }
+      ],
+      "plain": "ಬಗ್ಗೆ",
+      "plainRoman": "bagge"
+     },
+     {
+      "meant": "ವಿವರಣೆ",
+      "meantRoman": "vivaraNe",
+      "heard": "ವಿವರಣೆ",
+      "heardRoman": "vivaraNe",
+      "verdict": "ok",
+      "start": 3.202,
+      "end": 3.738,
+      "aksharas": [
+       {
+        "text": "ವಿ",
+        "roman": "vi",
+        "ok": true
+       },
+       {
+        "text": "ವ",
+        "roman": "va",
+        "ok": true
+       },
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       },
+       {
+        "text": "ಣೆ",
+        "roman": "Ne",
+        "ok": true
+       }
+      ],
+      "plain": "ವಿವರಣೆ",
+      "plainRoman": "vivaraNe"
+     },
+     {
+      "meant": "ಇದೆ",
+      "meantRoman": "ide",
+      "heard": "ಇದೆ",
+      "heardRoman": "ide",
+      "verdict": "ok",
+      "start": 3.738,
+      "end": 4.103,
+      "aksharas": [
+       {
+        "text": "ಇ",
+        "roman": "i",
+        "ok": true
+       },
+       {
+        "text": "ದೆ",
+        "roman": "de",
+        "ok": true
+       }
+      ],
+      "plain": "ಇದೆ",
+      "plainRoman": "ide"
+     }
+    ],
+    "reading": {
+     "correct": 6,
+     "inDoubt": [],
+     "skipped": [],
+     "changed": [],
+     "added": [],
+     "seconds": 3.2860003,
+     "correctPerMinute": 110
+    },
+    "plain": "ಇಲ್ಲಿ ಹಳ್ಳಿಗಳ ರಚನೆಯ ಬಗ್ಗೆ ವಿವರಣೆ ಇದೆ.",
+    "plainRoman": "illi haLLigaLa rachaneya bagge vivaraNe ide.",
+    "ms": 417
+   },
+   "credit": {
+    "text": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz and MP3.",
+    "url": "https://www.openslr.org/79/"
+   }
+  },
+  {
+   "text": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ",
+   "said": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ",
+   "audio": "people/real-kn-09123.mp3",
+   "report": {
+    "lang": "kn-IN",
+    "meant": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ",
+    "heard": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ.",
+    "score": 100,
+    "words": [
+     {
+      "meant": "ಇದರ",
+      "meantRoman": "idara",
+      "heard": "ಇದರ",
+      "heardRoman": "idara",
+      "verdict": "ok",
+      "start": 0.683,
+      "end": 1.15,
+      "aksharas": [
+       {
+        "text": "ಇ",
+        "roman": "i",
+        "ok": true
+       },
+       {
+        "text": "ದ",
+        "roman": "da",
+        "ok": true
+       },
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       }
+      ],
+      "plain": "ಇದರ",
+      "plainRoman": "idara"
+     },
+     {
+      "meant": "ಉದಾಹರಣೆಯನ್ನು",
+      "meantRoman": "udaaharaNeyannu",
+      "heard": "ಉದಾಹರಣೆಯನ್ನು",
+      "heardRoman": "udaaharaNeyannu",
+      "verdict": "ok",
+      "start": 1.162,
+      "end": 2.252,
+      "aksharas": [
+       {
+        "text": "ಉ",
+        "roman": "u",
+        "ok": true
+       },
+       {
+        "text": "ದಾ",
+        "roman": "daa",
+        "ok": true
+       },
+       {
+        "text": "ಹ",
+        "roman": "ha",
+        "ok": true
+       },
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       },
+       {
+        "text": "ಣೆ",
+        "roman": "Ne",
+        "ok": true
+       },
+       {
+        "text": "ಯ",
+        "roman": "ya",
+        "ok": true
+       },
+       {
+        "text": "ನ್ನು",
+        "roman": "nnu",
+        "ok": true
+       }
+      ],
+      "plain": "ಉದಾಹರಣೆಯನ್ನು",
+      "plainRoman": "udaaharaNeyannu"
+     },
+     {
+      "meant": "ಕೆಳಗೆ",
+      "meantRoman": "keLage",
+      "heard": "ಕೆಳಗೆ",
+      "heardRoman": "keLage",
+      "verdict": "ok",
+      "start": 2.299,
+      "end": 2.801,
+      "aksharas": [
+       {
+        "text": "ಕೆ",
+        "roman": "ke",
+        "ok": true
+       },
+       {
+        "text": "ಳ",
+        "roman": "La",
+        "ok": true
+       },
+       {
+        "text": "ಗೆ",
+        "roman": "ge",
+        "ok": true
+       }
+      ],
+      "plain": "ಕೆಳಗೆ",
+      "plainRoman": "keLage"
+     },
+     {
+      "meant": "ನೀಡಲಾಗಿದೆ",
+      "meantRoman": "niiDalaagide",
+      "heard": "ನೀಡಲಾಗಿದೆ",
+      "heardRoman": "niiDalaagide",
+      "verdict": "ok",
+      "start": 2.801,
+      "end": 3.682,
+      "aksharas": [
+       {
+        "text": "ನೀ",
+        "roman": "nii",
+        "ok": true
+       },
+       {
+        "text": "ಡ",
+        "roman": "Da",
+        "ok": true
+       },
+       {
+        "text": "ಲಾ",
+        "roman": "laa",
+        "ok": true
+       },
+       {
+        "text": "ಗಿ",
+        "roman": "gi",
+        "ok": true
+       },
+       {
+        "text": "ದೆ",
+        "roman": "de",
+        "ok": true
+       }
+      ],
+      "plain": "ನೀಡಲಾಗಿದೆ",
+      "plainRoman": "niiDalaagide"
+     }
+    ],
+    "reading": {
+     "correct": 4,
+     "inDoubt": [],
+     "skipped": [],
+     "changed": [],
+     "added": [],
+     "seconds": 2.9989998,
+     "correctPerMinute": 80
+    },
+    "plain": "ಇದರ ಉದಾಹರಣೆಯನ್ನು ಕೆಳಗೆ ನೀಡಲಾಗಿದೆ.",
+    "plainRoman": "idara udaaharaNeyannu keLage niiDalaagide.",
+    "ms": 475
+   },
+   "credit": {
+    "text": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz and MP3.",
+    "url": "https://www.openslr.org/79/"
+   }
+  },
+  {
+   "text": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ ನೂರಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+   "said": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ ನೂರಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+   "audio": "people/real-kn-03574.mp3",
+   "report": {
+    "lang": "kn-IN",
+    "meant": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ ನೂರಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+    "heard": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ 100ಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+    "score": 100,
+    "words": [
+     {
+      "meant": "ಈಗ",
+      "meantRoman": "iiga",
+      "heard": "ಈಗ",
+      "heardRoman": "iiga",
+      "verdict": "ok",
+      "start": 0.4,
+      "end": 0.774,
+      "aksharas": [
+       {
+        "text": "ಈ",
+        "roman": "ii",
+        "ok": true
+       },
+       {
+        "text": "ಗ",
+        "roman": "ga",
+        "ok": true
+       }
+      ],
+      "plain": "ಈಗ",
+      "plainRoman": "iiga"
+     },
+     {
+      "meant": "ಸದಸ್ಯರ",
+      "meantRoman": "sadasyara",
+      "heard": "ಸದಸ್ಯರ",
+      "heardRoman": "sadasyara",
+      "verdict": "ok",
+      "start": 0.774,
+      "end": 1.458,
+      "aksharas": [
+       {
+        "text": "ಸ",
+        "roman": "sa",
+        "ok": true
+       },
+       {
+        "text": "ದ",
+        "roman": "da",
+        "ok": true
+       },
+       {
+        "text": "ಸ್ಯ",
+        "roman": "sya",
+        "ok": true
+       },
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       }
+      ],
+      "plain": "ಸದಸ್ಯರ",
+      "plainRoman": "sadasyara"
+     },
+     {
+      "meant": "ಒಟ್ಟು",
+      "meantRoman": "oTTu",
+      "heard": "ಒಟ್ಟು",
+      "heardRoman": "oTTu",
+      "verdict": "ok",
+      "start": 1.458,
+      "end": 1.833,
+      "aksharas": [
+       {
+        "text": "ಒ",
+        "roman": "o",
+        "ok": true
+       },
+       {
+        "text": "ಟ್ಟು",
+        "roman": "TTu",
+        "ok": true
+       }
+      ],
+      "plain": "ಒಟ್ಟು",
+      "plainRoman": "oTTu"
+     },
+     {
+      "meant": "ಸಂಖ್ಯೆ",
+      "meantRoman": "sankhye",
+      "heard": "ಸಂಖ್ಯೆ",
+      "heardRoman": "sankhye",
+      "verdict": "ok",
+      "start": 1.833,
+      "end": 2.259,
+      "aksharas": [
+       {
+        "text": "ಸಂ",
+        "roman": "sam",
+        "ok": true
+       },
+       {
+        "text": "ಖ್ಯೆ",
+        "roman": "khye",
+        "ok": true
+       }
+      ],
+      "plain": "ಸಂಖ್ಯೆ",
+      "plainRoman": "sankhye"
+     },
+     {
+      "meant": "ನೂರಕ್ಕೂ",
+      "meantRoman": "nuurakkuu",
+      "heard": "ನೂರಕ್ಕೂ",
+      "heardRoman": "nuurakkuu",
+      "verdict": "ok",
+      "start": 2.259,
+      "end": 2.915,
+      "aksharas": [
+       {
+        "text": "ನೂ",
+        "roman": "nuu",
+        "ok": true
+       },
+       {
+        "text": "ರ",
+        "roman": "ra",
+        "ok": true
+       },
+       {
+        "text": "ಕ್ಕೂ",
+        "roman": "kkuu",
+        "ok": true
+       }
+      ],
+      "plain": "100ಕ್ಕೂ",
+      "plainRoman": "100ಕ್ಕೂ"
+     },
+     {
+      "meant": "ಹೆಚ್ಚಾಗಿದೆ",
+      "meantRoman": "hecchaagide",
+      "heard": "ಹೆಚ್ಚಾಗಿದೆ",
+      "heardRoman": "hecchaagide",
+      "verdict": "ok",
+      "start": 2.916,
+      "end": 3.765,
+      "aksharas": [
+       {
+        "text": "ಹೆ",
+        "roman": "he",
+        "ok": true
+       },
+       {
+        "text": "ಚ್ಚಾ",
+        "roman": "cchaa",
+        "ok": true
+       },
+       {
+        "text": "ಗಿ",
+        "roman": "gi",
+        "ok": true
+       },
+       {
+        "text": "ದೆ",
+        "roman": "de",
+        "ok": true
+       }
+      ],
+      "plain": "ಹೆಚ್ಚಾಗಿದೆ",
+      "plainRoman": "hecchaagide"
+     }
+    ],
+    "reading": {
+     "correct": 6,
+     "inDoubt": [],
+     "skipped": [],
+     "changed": [],
+     "added": [],
+     "seconds": 3.365,
+     "correctPerMinute": 107
+    },
+    "plain": "ಈಗ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ 100ಕ್ಕೂ ಹೆಚ್ಚಾಗಿದೆ.",
+    "plainRoman": "iiga sadasyara oTTu sankhye 100ಕ್ಕೂ hecchaagide.",
+    "ms": 371
+   },
+   "credit": {
+    "text": "Real person, Google crowdsourced Kannada, OpenSLR 79, by Google. CC BY-SA 4.0. Changed to 16 kHz and MP3.",
+    "url": "https://www.openslr.org/79/"
+   }
+  }
+ ],
+ "ta-IN": [
+  {
+   "text": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்",
+   "said": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்",
+   "audio": "people/real-ta-03777.mp3",
+   "report": {
+    "lang": "ta-IN",
+    "meant": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்",
+    "heard": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்.",
+    "score": 100,
+    "words": [
+     {
+      "meant": "படப்பிடிப்புக்கு",
+      "meantRoman": "paDappiDippukku",
+      "heard": "படப்பிடிப்புக்கு",
+      "heardRoman": "paDappiDippukku",
+      "verdict": "ok",
+      "start": 0.898,
+      "end": 1.848,
+      "aksharas": [
+       {
+        "text": "ப",
+        "roman": "pa",
+        "ok": true
+       },
+       {
+        "text": "ட",
+        "roman": "Ta",
+        "ok": true
+       },
+       {
+        "text": "ப்பி",
+        "roman": "ppi",
+        "ok": true
+       },
+       {
+        "text": "டி",
+        "roman": "Ti",
+        "ok": true
+       },
+       {
+        "text": "ப்பு",
+        "roman": "ppu",
+        "ok": true
+       },
+       {
+        "text": "க்கு",
+        "roman": "kku",
+        "ok": true
+       }
+      ],
+      "plain": "படப்பிடிப்புக்கு",
+      "plainRoman": "paDappiDippukku"
+     },
+     {
+      "meant": "நான்",
+      "meantRoman": "naan",
+      "heard": "நான்",
+      "heardRoman": "naan",
+      "verdict": "ok",
+      "start": 1.848,
+      "end": 2.103,
+      "aksharas": [
+       {
+        "text": "நா",
+        "roman": "naa",
+        "ok": true
+       },
+       {
+        "text": "ன்",
+        "roman": "n",
+        "ok": true
+       }
+      ],
+      "plain": "நான்",
+      "plainRoman": "naan"
+     },
+     {
+      "meant": "தனியாகத்தான்",
+      "meantRoman": "taniyaagattaan",
+      "heard": "தனியாகத்தான்",
+      "heardRoman": "taniyaagattaan",
+      "verdict": "ok",
+      "start": 2.129,
+      "end": 2.849,
+      "aksharas": [
+       {
+        "text": "த",
+        "roman": "ta",
+        "ok": true
+       },
+       {
+        "text": "னி",
+        "roman": "ni",
+        "ok": true
+       },
+       {
+        "text": "யா",
+        "roman": "yaa",
+        "ok": true
+       },
+       {
+        "text": "க",
+        "roman": "ka",
+        "ok": true
+       },
+       {
+        "text": "த்தா",
+        "roman": "ttaa",
+        "ok": true
+       },
+       {
+        "text": "ன்",
+        "roman": "n",
+        "ok": true
+       }
+      ],
+      "plain": "தனியாகத்தான்",
+      "plainRoman": "taniyaagattaan"
+     },
+     {
+      "meant": "வருகிறேன்",
+      "meantRoman": "varugireen",
+      "heard": "வருகிறேன்",
+      "heardRoman": "varugireen",
+      "verdict": "ok",
+      "start": 2.852,
+      "end": 3.568,
+      "aksharas": [
+       {
+        "text": "வ",
+        "roman": "va",
+        "ok": true
+       },
+       {
+        "text": "ரு",
+        "roman": "ru",
+        "ok": true
+       },
+       {
+        "text": "கி",
+        "roman": "ki",
+        "ok": true
+       },
+       {
+        "text": "றே",
+        "roman": "ree",
+        "ok": true
+       },
+       {
+        "text": "ன்",
+        "roman": "n",
+        "ok": true
+       }
+      ],
+      "plain": "வருகிறேன்",
+      "plainRoman": "varugireen"
+     }
+    ],
+    "reading": {
+     "correct": 4,
+     "inDoubt": [],
+     "skipped": [],
+     "changed": [],
+     "added": [],
+     "seconds": 2.67,
+     "correctPerMinute": 90
+    },
+    "plain": "படப்பிடிப்புக்கு நான் தனியாகத்தான் வருகிறேன்.",
+    "plainRoman": "paDappiDippukku naan taniyaagattaan varugireen.",
+    "ms": 376
+   },
+   "credit": {
+    "text": "Real person, Google crowdsourced Tamil, OpenSLR 65, by Google. CC BY-SA 4.0. Changed to 16 kHz and MP3.",
+    "url": "https://www.openslr.org/65/"
+   }
+  },
+  {
+   "text": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது",
+   "said": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது",
+   "audio": "people/real-ta-07064.mp3",
+   "report": {
+    "lang": "ta-IN",
+    "meant": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது",
+    "heard": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது.",
+    "score": 100,
+    "words": [
+     {
+      "meant": "ரசிகர்களின்",
+      "meantRoman": "rasigargaLin",
+      "heard": "ரசிகர்களின்",
+      "heardRoman": "rasigargaLin",
+      "verdict": "ok",
+      "start": 0.797,
+      "end": 1.802,
+      "aksharas": [
+       {
+        "text": "ர",
+        "roman": "ra",
+        "ok": true
+       },
+       {
+        "text": "சி",
+        "roman": "si",
+        "ok": true
+       },
+       {
+        "text": "க",
+        "roman": "ka",
+        "ok": true
+       },
+       {
+        "text": "ர்க",
+        "roman": "rga",
+        "ok": true
+       },
+       {
+        "text": "ளி",
+        "roman": "Li",
+        "ok": true
+       },
+       {
+        "text": "ன்",
+        "roman": "n",
+        "ok": true
+       }
+      ],
+      "plain": "ரசிகர்களின்",
+      "plainRoman": "rasigargaLin"
+     },
+     {
+      "meant": "கைதட்டலுக்கு",
+      "meantRoman": "kaidaTTalukku",
+      "heard": "கைதட்டலுக்கு",
+      "heardRoman": "kaidaTTalukku",
+      "verdict": "ok",
+      "start": 1.808,
+      "end": 2.766,
+      "aksharas": [
+       {
+        "text": "கை",
+        "roman": "kai",
+        "ok": true
+       },
+       {
+        "text": "த",
+        "roman": "ta",
+        "ok": true
+       },
+       {
+        "text": "ட்ட",
+        "roman": "TTa",
+        "ok": true
+       },
+       {
+        "text": "லு",
+        "roman": "lu",
+        "ok": true
+       },
+       {
+        "text": "க்கு",
+        "roman": "kku",
+        "ok": true
+       }
+      ],
+      "plain": "கைதட்டலுக்கு",
+      "plainRoman": "kaidaTTalukku"
+     },
+     {
+      "meant": "விலை",
+      "meantRoman": "vilai",
+      "heard": "விலை",
+      "heardRoman": "vilai",
+      "verdict": "ok",
+      "start": 2.766,
+      "end": 3.138,
+      "aksharas": [
+       {
+        "text": "வி",
+        "roman": "vi",
+        "ok": true
+       },
+       {
+        "text": "லை",
+        "roman": "lai",
+        "ok": true
+       }
+      ],
+      "plain": "விலை",
+      "plainRoman": "vilai"
+     },
+     {
+      "meant": "நிர்ணயிக்க",
+      "meantRoman": "nirNayikka",
+      "heard": "நிர்ணயிக்க",
+      "heardRoman": "nirNayikka",
+      "verdict": "ok",
+      "start": 3.176,
+      "end": 3.789,
+      "aksharas": [
+       {
+        "text": "நி",
+        "roman": "ni",
+        "ok": true
+       },
+       {
+        "text": "ர்ண",
+        "roman": "rNa",
+        "ok": true
+       },
+       {
+        "text": "யி",
+        "roman": "yi",
+        "ok": true
+       },
+       {
+        "text": "க்க",
+        "roman": "kka",
+        "ok": true
+       }
+      ],
+      "plain": "நிர்ணயிக்க",
+      "plainRoman": "nirNayikka"
+     },
+     {
+      "meant": "முடியாது",
+      "meantRoman": "muDiyaadu",
+      "heard": "முடியாது",
+      "heardRoman": "muDiyaadu",
+      "verdict": "ok",
+      "start": 3.789,
+      "end": 4.457,
+      "aksharas": [
+       {
+        "text": "மு",
+        "roman": "mu",
+        "ok": true
+       },
+       {
+        "text": "டி",
+        "roman": "Ti",
+        "ok": true
+       },
+       {
+        "text": "யா",
+        "roman": "yaa",
+        "ok": true
+       },
+       {
+        "text": "து",
+        "roman": "tu",
+        "ok": true
+       }
+      ],
+      "plain": "முடியாது",
+      "plainRoman": "muDiyaadu"
+     }
+    ],
+    "reading": {
+     "correct": 5,
+     "inDoubt": [],
+     "skipped": [],
+     "changed": [],
+     "added": [],
+     "seconds": 3.6599998,
+     "correctPerMinute": 82
+    },
+    "plain": "ரசிகர்களின் கைதட்டலுக்கு விலை நிர்ணயிக்க முடியாது.",
+    "plainRoman": "rasigargaLin kaidaTTalukku vilai nirNayikka muDiyaadu.",
+    "ms": 462
+   },
+   "credit": {
+    "text": "Real person, Google crowdsourced Tamil, OpenSLR 65, by Google. CC BY-SA 4.0. Changed to 16 kHz and MP3.",
+    "url": "https://www.openslr.org/65/"
+   }
+  }
+ ]
+}

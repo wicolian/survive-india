@@ -30,7 +30,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
   return (
     <div className="word-card" role="status">
       <div className="word-lines">
-        <WordLines word={word} lang={ear.report.lang} fixed={fixed} tries={ear.tries} />
+        <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} />
       </div>
       <div className="ab">
         {buttons.map(({ what, label, tone }) => (
@@ -48,7 +48,7 @@ export function WordCard({ ear, who }: { ear: Ear; who: string }) {
           </button>
         ))}
       </div>
-      {state.voice === "unasked" && !fixed && word.verdict === "slip" && (
+      {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
           {t("ear.lend")}
         </button>

@@ -197,3 +197,4 @@ body:has(.page) {  background: var(--sheet-solid); }
 @media (min-width: 60rem) {
   .sign-photo { margin-inline: 0; border-radius: var(--r-card); }
 }
+.lab-file { justify-self: center; }

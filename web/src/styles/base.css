@@ -66,7 +66,8 @@ a { color: inherit; }
 .btn.main:active { background: var(--auto-yellow-pressed); }
 .btn.wide { width: 100%; }
 .btn:disabled { opacity: 0.55; cursor: default; }
-.btn svg { flex: none; }
+/* The letters of this font stand a little above the middle of their line. The icon follows them. */
+.btn svg, .link svg, .ab-button svg { flex: none; translate: 0 -0.09em; }
 
 .link {
   display: inline-flex;

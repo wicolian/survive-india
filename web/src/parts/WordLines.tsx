@@ -1,19 +1,44 @@
 import type { ReactNode } from "react";
-import type { EarWord, Lang } from "../contract";
+import type { EarReport, EarWord } from "../contract";
+import { plainFor } from "../ear/plain";
 import { htmlLang, rich, t } from "../i18n";
 
 interface Props {
   word: EarWord;
-  lang: Lang;
+  /** The line that the word is from. */
+  report: EarReport;
   /** The player just fixed this word. */
   fixed?: boolean;
   /** Tries on this word. After two the advice changes. */
   tries?: number;
 }
 
-/** One word in plain sentences: what it sounded like, what you may have meant, how to say it. An offer, not a mark:
- *  the ear is wrong at times, and only the player knows what was meant. */
-export function WordLines({ word, lang, fixed = false, tries = 0 }: Props) {
+/** The proof for one slip, in three short lines: what was meant, what a normal ear wrote, what the street heard. A normal
+ *  ear repairs the word, so nobody tells the learner. The line is not there when the answer does not hold it. */
+export function Proof({ word, report }: Pick<Props, "word" | "report">) {
+  const lang = htmlLang(report.lang);
+  const plain = plainFor(report, word);
+  const row = (label: string, roman: string | undefined, text: string, meaning: string | undefined, tone: string) => (
+    <div data-tone={tone}>
+      <dt>{label}</dt>
+      <dd>
+        {roman && <b>{roman}</b>} <span lang={lang}>{text}</span>
+        {meaning && <i>{meaning}</i>}
+      </dd>
+    </div>
+  );
+  return (
+    <dl className="proof">
+      {row(t("proof.meant"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
+      {plain && row(t("proof.plain"), plain.roman, plain.text, plain.repaired ? t("proof.repaired") : undefined, "plain")}
+      {row(t("proof.street"), word.heardRoman, word.heard, word.slip?.heardMeaning, "wrong")}
+    </dl>
+  );
+}
+
+/** One word and what to do about it. A word in doubt gets no blame. */
+export function WordLines({ word, report, fixed = false, tries = 0 }: Props) {
+  const { lang } = report;
   const say = (roman: string, text: string, tone: "wrong" | "right" | "unsure"): ReactNode => (
     <strong className={tone}>
       {roman} <span lang={htmlLang(lang)}>{text}</span>
@@ -21,12 +46,10 @@ export function WordLines({ word, lang, fixed = false, tries = 0 }: Props) {
   );
   const meant = say(word.meantRoman, word.meant, word.verdict === "unsure" ? "unsure" : "right");
   if (word.verdict === "slip") {
-    const heard = say(word.heardRoman, word.heard, "wrong");
-    const { heardMeaning, meantMeaning, tip } = word.slip ?? {};
+    const tip = word.slip?.tip;
     return (
       <>
-        <p>{heardMeaning ? rich("ear.heardMeaning", { heard, meaning: heardMeaning }) : rich("ear.heard", { heard })}</p>
-        <p>{meantMeaning ? rich("ear.meantMeaning", { meant, meaning: meantMeaning }) : rich("ear.meant", { meant })}</p>
+        <Proof word={word} report={report} />
         {tries >= 2 ? <p className="tip">{t("ear.takesTime")}</p> : tip && <p className="tip">{tip}</p>}
       </>
     );

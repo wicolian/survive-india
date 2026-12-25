@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { Lang } from "../contract";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
@@ -27,6 +28,14 @@ export function Hello() {
   const lang = scene?.lang ?? "kn-IN";
   const [text, roman] = HELLO[lang];
   const heard = hello === "heard" && mic === "off";
+  // The browser asks for the microphone, and the question can be easy to miss on a large screen.
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    setAsking(false);
+    if (mic !== "opening") return;
+    const timer = setTimeout(() => setAsking(true), 900);
+    return () => clearTimeout(timer);
+  }, [mic]);
   return (
     <>
       <header className="top on-street">
@@ -48,7 +57,7 @@ export function Hello() {
                 <span lang={htmlLang(lang)}>{text}</span>
               </p>
               <p className="note" role="status">
-                {t(heard ? "hello.next" : hello === "quiet" && mic === "off" ? "hello.quiet" : "hello.why")}
+                {t(heard ? "hello.next" : asking ? "hello.allow" : hello === "quiet" && mic === "off" ? "hello.quiet" : "hello.why")}
               </p>
             </div>
             <div className="dock centre">

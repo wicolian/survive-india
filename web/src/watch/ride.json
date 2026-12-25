@@ -144,7 +144,9 @@
          "roman": "ra",
          "ok": true
         }
-       ]
+       ],
+       "plain": "ನಮಸ್ಕಾರ",
+       "plainRoman": "namaskaara"
       },
       {
        "meant": "ಅಣ್ಣ",
@@ -175,7 +177,9 @@
          "ok": false
         }
        ],
-       "audio": "/watch/257e1bcaa8.mp3"
+       "audio": "/watch/257e1bcaa8.mp3",
+       "plain": "ಅಣ್ಣ",
+       "plainRoman": "aNNa"
       }
      ],
      "reading": {
@@ -189,7 +193,9 @@
       "seconds": 0.87200004,
       "correctPerMinute": 69
      },
-     "ms": 300
+     "ms": 300,
+     "plain": "ನಮಸ್ಕಾರ ಅಣ್ಣ.",
+     "plainRoman": "namaskaara aNNa."
     },
     "misheard": {
      "word": "ಅನ್ನ",

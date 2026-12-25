@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Clip, Recorder } from "../audio/recorder";
+import { MicError, type Clip, type Recorder } from "../audio/recorder";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, type State } from "./store";
+import { createGame, type Deps, type State } from "./store";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"] } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
-  const record = vi.fn<Recorder["record"]>(async (o) => {
+  const record = vi.fn<Recorder["record"]>(over.record ?? (async (o) => {
     o?.onOpen?.();
     return clips.shift() ?? clip();
-  });
+  }));
   const saved: Record<string, unknown> = {};
   const game = createGame(
     {
@@ -29,6 +29,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
       load: () => null,
+      clipOf: over.clipOf ?? (async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true })),
     },
     "en-IN",
   );
@@ -55,6 +56,18 @@ describe("a turn", () => {
 
     game.carryOn();
     expect(game.get()).toMatchObject({ mode: "yours", ear: null });
+  });
+
+  it("lowers the price as soon as the word is fixed", async () => {
+    const { game, until } = await ride("ok,slip");
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    game.talk();
+    const { turn: before } = await until((s) => s.mode === "review");
+    game.talk();
+    const { turn: after, saved } = await until((s) => s.ear?.fixed.length === 1);
+    expect(after?.money.asked).toBeLessThan(before!.money.asked);
+    expect(saved).toBe(after!.money.asked - before!.money.asked);
   });
 
   it("lets the player carry on with a red word", async () => {
@@ -112,5 +125,39 @@ describe("a turn", () => {
     game.talk();
     const { turn } = await until((s) => s.screen === "receipt");
     expect(turn?.receipt).toMatchObject({ paid: 180, outsider: 300 });
+  });
+
+  it("keeps a slip for the end, and one more good try there fixes it", async () => {
+    const { game, until, saved } = await ride("slip,win");
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    expect(end.slips.map((s) => [s.word.meantRoman, s.fixed])).toEqual([["haLLi", false]]);
+    await game.talkAgain(end.slips[0]!.word.meant);
+    expect(game.get().slips[0]?.fixed).toBe(true);
+    expect(saved.sounds).toMatchObject([{ roman: "haLLi" }]);
+  });
+});
+
+describe("a computer with no microphone", () => {
+  it("plays the whole ride with a recording in the place of the voice", async () => {
+    const { game, until, turn } = await ride("win", { record: () => Promise.reject(new MicError("nomic")) });
+    game.talk();
+    await until((s) => s.trouble?.code === "nomic");
+    game.withoutMic();
+    expect(game.get()).toMatchObject({ screen: "street", mode: "yours", trouble: null });
+    await game.useFile(new Blob(["mine"]));
+    await until((s) => s.screen === "receipt");
+    expect(await turn.mock.calls[0]![0].audio.text()).toBe("file");
+  });
+
+  it("says so when the file is not a sound, and the line can be tried again", async () => {
+    const { game, turn } = await ride("ok", { clipOf: () => Promise.reject(new Error("not audio")) });
+    game.withoutMic();
+    await game.useFile(new Blob(["a letter"]));
+    expect(game.get()).toMatchObject({ badFile: true, mode: "yours", mic: "off", trouble: null });
+    expect(turn).not.toHaveBeenCalled();
   });
 });
