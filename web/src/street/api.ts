@@ -1,15 +1,25 @@
 // The contract between the app and the 3D street.
-// Owner: street. The app codes to this file and loads the street with a dynamic import.
+// Owner: street. The app codes to this file and loads the street with a dynamic import:
+//   const { createStreet } = await import("./street/index");
+//   const street = createStreet(canvas);
+// Every call is safe at any time, also before `ready` and when `quality` is "off".
+//
+// Changes (additive only):
+// 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
 
 export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "leaving";
+
+export type StreetLook = "dusk" | "day" | "night";
 
 export interface StreetOptions {
   quality?: "auto" | "high" | "low";
   reducedMotion?: boolean;
+  /** "webgl" skips WebGPU. For tests and for phones with a bad WebGPU driver. */
+  backend?: "auto" | "webgl";
 }
 
 export interface StreetHandle {
-  /** Resolves when the first frame is on screen. */
+  /** Resolves when the first frame is on screen, or when `quality` became "off". It never rejects. */
   ready: Promise<void>;
   setScene(id: string): void;
   npc(state: NpcState): void;
@@ -24,6 +34,15 @@ export interface StreetHandle {
   dispose(): void;
   /** What the street picked for this device. "off" means no 3D: the app shows a still picture. */
   readonly quality: "high" | "low" | "off";
+
+  /** Street sounds. Call `sound(true)` from a tap: browsers block sound before one. Starts silent. */
+  sound(on: boolean): void;
+  /** Time of day. "night" also brings rain. Default "dusk". */
+  look(name: StreetLook): void;
+  /** The deal is done: a short camera move and marigold petals. Resolves when it ends (about 3 s). */
+  win(): Promise<void>;
+  /** The part of the canvas that the app covers, as fractions. Default: `bottom` 0.4 in portrait, 0 in landscape. */
+  frame(cover: { bottom?: number; right?: number } | null): void;
 }
 
 export type CreateStreet = (canvas: HTMLCanvasElement, opts?: StreetOptions) => StreetHandle;

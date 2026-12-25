@@ -1,0 +1,51 @@
+// The door to the 3D street. `createStreet` answers at once; the scene is built behind it.
+import type { CreateStreet, NpcState, StreetLook } from "./api";
+import { openStage, type Stage } from "./stage";
+
+export type { CreateStreet, NpcState, StreetHandle, StreetLook, StreetOptions } from "./api";
+
+export const createStreet: CreateStreet = (canvas, opts = {}) => {
+  let stage: Stage | null = null;
+  let gone = false, off = false, paused = false, sound = false;
+  // What the app asked for before the scene was there.
+  let npc: NpcState = "idle", prop: string | null = null, fare: number | null = null, look: StreetLook = "dusk", scene = "";
+  let cover: { bottom?: number; right?: number } | null = null;
+
+  const fail = (why: unknown) => {
+    off = true;
+    console.warn("street: no 3D on this device.", why);
+    try { stage?.dispose(); } catch { /* the graphics device is already gone */ }
+    stage = null;
+  };
+
+  const ready = openStage(canvas, opts, fail).then(async (s) => {
+    if (gone) return s.dispose();
+    stage = s;
+    s.frame(cover);
+    s.look(look);
+    if (scene) s.setScene(scene);
+    s.npc(npc);
+    s.fare(fare);
+    if (prop) s.prop(prop);
+    if (sound) s.sound(true);
+    if (paused) s.pause();
+    await s.firstFrame;
+  }).catch(fail);
+
+  return {
+    ready,
+    setScene(id) { scene = id; stage?.setScene(id); },
+    npc(state) { npc = state; stage?.npc(state); },
+    mouth(level) { stage?.mouth(level); },
+    prop(kind) { prop = kind; stage?.prop(kind); },
+    fare(amount) { fare = amount; stage?.fare(amount); },
+    pause() { paused = true; stage?.pause(); },
+    resume() { paused = false; stage?.resume(); },
+    sound(on) { sound = on; stage?.sound(on); },
+    look(name) { look = name; stage?.look(name); },
+    win() { return stage ? stage.win() : Promise.resolve(); },
+    frame(c) { cover = c; stage?.frame(c); },
+    dispose() { gone = true; stage?.dispose(); stage = null; },
+    get quality() { return off ? "off" : (stage?.quality ?? (opts.quality === "low" ? "low" : "high")); },
+  };
+};

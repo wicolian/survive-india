@@ -1,0 +1,633 @@
+// The auto driver. Sculpted in code, posed by springs.
+//
+// A state ("listening", "annoyed") is only a set of targets. Springs carry every joint to its
+// target, so any state can interrupt any other state at any moment and the move stays smooth.
+// On top of that sit the small things that make him alive: breath, blinks, glances, gestures.
+// His own frame: +Z is where his chest points, +X is his left.
+import * as THREE from "three/webgpu";
+import {
+  color, float, mix, normalWorld, normalGeometry, positionGeometry, positionLocal, saturate, smoothstep, step, texture, uniform, vec2, vec3,
+  abs, dot, normalize, max, pow, uv,
+} from "three/tsl";
+import { Kit, dice, type V3 } from "./kit";
+import type { Materials, N } from "./materials";
+import type { NpcState } from "./api";
+import { ball, block, carve, egg, limb, melt, sculpt } from "./sculpt";
+
+const SKIN = 0xa8683f;
+const SKIN_DARK = 0x7d4629;
+const KHAKI = 0xc2a05c;
+const HAIR = 0x15100d;
+
+const SHOULDER_X = 0.172, SHOULDER_Y = 0.405;
+const UPPER = 0.235, FORE = 0.215;
+const NECK_Y = 0.475;
+const HEAD_UP = 0.2; // from the neck joint to the middle of the skull
+
+// ---------------------------------------------------------------- shapes
+
+function headShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = egg(x, y - 0.03, z + 0.012, 0.158, 0.178, 0.172);
+  d = melt(d, egg(x, y + 0.095, z - 0.035, 0.112, 0.112, 0.112), 0.07); // jaw
+  d = melt(d, egg(ax - 0.078, y + 0.055, z - 0.108, 0.048, 0.044, 0.044), 0.05); // cheeks
+  d = melt(d, ball(x, y + 0.168, z - 0.095, 0.036), 0.055); // chin
+  d = melt(d, limb(ax, y, z, [0.03, 0.062, 0.15], [0.1, 0.066, 0.118], 0.018, 0.012), 0.035); // brow bone
+  d = carve(d, ball(ax - 0.066, y - 0.012, z - 0.176, 0.03), 0.045); // eye sockets
+  d = melt(d, limb(x, y, z, [0, 0.03, 0.156], [0, -0.05, 0.196], 0.013, 0.027), 0.026); // nose
+  d = melt(d, ball(ax - 0.026, y + 0.058, z - 0.176, 0.0165), 0.018);
+  // ears: large, because he listens for a living
+  let ear = egg(ax - 0.176, y - 0.005 - (ax - 0.17) * 0.4, z + 0.012 + (ax - 0.17) * 0.9, 0.024, 0.056, 0.04);
+  ear = carve(ear, egg(ax - 0.196, y - 0.008, z - 0.004, 0.016, 0.036, 0.024), 0.014);
+  d = melt(d, ear, 0.016);
+  d = melt(d, limb(x, y, z, [0, -0.13, -0.035], [0, -0.27, -0.045], 0.072, 0.078), 0.05); // neck
+  return d;
+}
+
+function hairShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = egg(x, y - 0.036, z + 0.018, 0.172, 0.194, 0.186);
+  // a full side parting, combed with coconut oil
+  d = melt(d, egg(x + 0.035, y - 0.17, z - 0.07, 0.115, 0.052, 0.085), 0.06);
+  d += 0.0028 * Math.sin((x * 0.9 + z * 0.35 - y * 0.2) * 210) * (y > 0.05 ? 1 : 0.4);
+  d = Math.max(d, -(limb(x, y, z, [0.07, 0.24, 0.16], [0.055, 0.205, -0.02], 0.012, 0.004)));
+  // hairline: high at the brow, low at the neck, with sideburns
+  const line = 0.64 * (y - 0.118) - 0.77 * (z - 0.128) + (ax > 0.11 ? (ax - 0.11) * 0.25 : 0);
+  const burn = Math.max(Math.abs(z - 0.028) - 0.018, -0.062 - y, y - 0.1);
+  d = Math.max(d, Math.min(-line, burn));
+  return Math.max(d, -0.135 - y);
+}
+
+function moustacheShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = limb(ax, y, z, [0.008, -0.079, 0.186], [0.05, -0.091, 0.17], 0.0165, 0.0165);
+  d = melt(d, limb(ax, y, z, [0.05, -0.091, 0.17], [0.086, -0.074, 0.142], 0.0155, 0.0055), 0.012);
+  return d + 0.0014 * Math.sin(ax * 420 + y * 160);
+}
+
+function torsoShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = egg(x, y - 0.33, z + 0.005, 0.19, 0.185, 0.128);
+  d = melt(d, egg(x, y - 0.12, z - 0.03, 0.172, 0.17, 0.158), 0.1); // a well fed belly
+  d = melt(d, limb(ax, y, z, [0.05, 0.43, -0.01], [SHOULDER_X, SHOULDER_Y, 0], 0.062, 0.072), 0.05);
+  d = melt(d, block(x, y + 0.01, z + 0.01, 0.16, 0.075, 0.125, 0.06), 0.06);
+  d = melt(d, limb(x, y, z, [0, 0.42, -0.015], [0, 0.475, -0.02], 0.09, 0.075), 0.03);
+  const low = Math.max(0, 1 - Math.abs(y - 0.05) / 0.12);
+  return d + 0.0035 * Math.sin(y * 85 + ax * 26) * low;
+}
+
+function collarShape(x: number, y: number, z: number): number {
+  const front = Math.max(0, z) / 0.1;
+  const yy = y - 0.475 + front * 0.03;
+  const q = Math.hypot(x, z + 0.018) - 0.092 - yy * -0.55;
+  const drop = 0.024 + front * 0.022;
+  let d = Math.max(Math.abs(q) - 0.007, Math.abs(yy) - drop);
+  d = Math.max(d, z > 0 ? 0.012 + (yy + drop) * 0.42 - Math.abs(x) : -1);
+  return d - 0.003;
+}
+
+function legsShape(x: number, y: number, z: number): number {
+  const ax = Math.abs(x);
+  let d = limb(ax, y, z, [0.075, 0.0, 0.0], [0.105, 0.005, 0.33], 0.095, 0.074);
+  d = melt(d, limb(ax, y, z, [0.105, 0.005, 0.33], [0.1, -0.27, 0.32], 0.074, 0.06), 0.03);
+  d = Math.max(d, -0.262 - y);
+  return d + 0.003 * Math.sin(y * 70 + z * 60) * (z > 0.2 ? 1 : 0.2);
+}
+
+/** Left hand. Fingers +Y, palm +Z, thumb -X. */
+function handShape(x: number, y: number, z: number): number {
+  let d = block(x, y - 0.045, z, 0.037, 0.046, 0.0155, 0.015);
+  d = melt(d, limb(x, y, z, [0, -0.012, 0], [0, 0.02, 0], 0.024, 0.027), 0.02);
+  const reach = [0.066, 0.078, 0.072, 0.054];
+  for (let i = 0; i < 4; i++) {
+    const fx = -0.0285 + i * 0.019, spread = (i - 1.5) * 0.0045, r = reach[i]!;
+    const a: V3 = [fx, 0.082, 0], b: V3 = [fx + spread, 0.082 + r * 0.55, 0.006], c: V3 = [fx + spread * 1.7, 0.082 + r * 0.95, 0.024];
+    d = melt(d, Math.min(limb(x, y, z, a, b, 0.0102, 0.0094), limb(x, y, z, b, c, 0.0094, 0.0078)), 0.006);
+  }
+  d = melt(d, limb(x, y, z, [-0.026, 0.02, 0.006], [-0.058, 0.06, 0.018], 0.014, 0.0115), 0.014);
+  return melt(d, limb(x, y, z, [-0.058, 0.06, 0.018], [-0.066, 0.092, 0.024], 0.0112, 0.0088), 0.006);
+}
+
+// ---------------------------------------------------------------- poses
+
+/** Every number that describes his body. Springs move them. */
+const KEYS = [
+  "yaw", "lean", "side", "twist", "rise",
+  "look", "awayYaw", "awayPitch", "headYaw", "headPitch", "headRoll", "gazeX", "gazeY",
+  "browL", "browR", "browTilt", "lid", "squint", "smile", "round",
+  "lx", "ly", "lz", "lfx", "lfy", "lfz", "lpx", "lpy", "lpz", "lEar",
+  "rx", "ry", "rz", "rfx", "rfy", "rfz", "rpx", "rpy", "rpz", "rGrip", "lGrip",
+] as const;
+type Key = (typeof KEYS)[number];
+type Pose = Partial<Record<Key, number>>;
+const at = Object.fromEntries(KEYS.map((k, i) => [k, i])) as Record<Key, number>;
+
+const hand = (s: "l" | "r", p: V3, f: V3, n: V3): Pose =>
+  ({ [`${s}x`]: p[0], [`${s}y`]: p[1], [`${s}z`]: p[2], [`${s}fx`]: f[0], [`${s}fy`]: f[1], [`${s}fz`]: f[2], [`${s}px`]: n[0], [`${s}py`]: n[1], [`${s}pz`]: n[2] }) as Pose;
+
+const REST: Pose = {
+  yaw: 1.0, lean: 0.03, side: 0, twist: 0, rise: 0, look: 0, awayYaw: 0.75, awayPitch: 0.02, headYaw: 0, headPitch: 0, headRoll: 0, gazeX: 0, gazeY: 0,
+  browL: 0, browR: 0, browTilt: 0, lid: 0.86, squint: 0, smile: 0.25, round: 0, lEar: 0, rGrip: 1, lGrip: 0,
+  ...hand("l", [0.14, 0.095, 0.27], [-0.12, -0.3, 0.95], [0, -1, -0.3]),
+  ...hand("r", [-0.14, 0.095, 0.27], [0.12, -0.3, 0.95], [0, -1, -0.3]),
+};
+
+const POSES: Record<NpcState, Pose> = {
+  idle: { look: 0.75 },
+  listening: {
+    look: 1, lean: 0.27, side: 0.06, twist: -0.18, headYaw: -0.42, headRoll: 0.16, headPitch: 0.02, browL: 0.7, browR: 0.55, browTilt: 0.15, lid: 1, smile: 0.12, lEar: 1,
+    ...hand("l", [0.24, 0.55, 0.05], [-0.15, 1, 0.12], [-0.25, 0.1, 1]),
+  },
+  talking: { look: 1, lean: 0.12, browL: 0.25, browR: 0.25, lid: 0.95, smile: 0.3, ...hand("l", [0.27, 0.29, 0.27], [0.15, 0.55, 0.8], [-0.35, 0.8, -0.35]) },
+  happy: {
+    look: 1, lean: 0.06, rise: 0.012, browL: 0.65, browR: 0.65, browTilt: 0.2, lid: 0.8, squint: 0.65, smile: 1,
+    ...hand("l", [0.045, 0.3, 0.19], [-0.92, 0.35, 0.05], [0.1, 0.05, -1]),
+  },
+  annoyed: {
+    look: 0.92, lean: -0.1, twist: 0.12, headYaw: 0.12, headPitch: -0.05, headRoll: -0.05, browL: -0.55, browR: -0.75, browTilt: -1, lid: 0.66, squint: 0.35, smile: -0.75, round: 0.3,
+    ...hand("l", [0.36, 0.36, 0.19], [0.45, 0.75, 0.5], [-0.1, 0.55, -0.6]),
+  },
+  confused: {
+    look: 1, lean: 0.13, side: -0.05, headRoll: -0.36, headYaw: 0.06, headPitch: 0.03, browL: 1, browR: -0.45, browTilt: 0.1, lid: 0.98, smile: -0.3, round: 0.55,
+    ...hand("l", [0.3, 0.34, 0.24], [0.12, 0.95, 0.3], [-0.45, 0.1, 0.85]),
+  },
+  leaving: { yaw: 0, look: 0, awayYaw: 0, awayPitch: 0, lean: 0.1, browL: 0.1, browR: 0.1, lid: 0.9, smile: 0.3, rGrip: 1, lGrip: 1 },
+};
+
+/** Where his left hand goes while he talks. He changes gesture with the beat of his own voice. */
+const GESTURES: Pose[] = [
+  hand("l", [0.27, 0.29, 0.27], [0.15, 0.55, 0.8], [-0.35, 0.8, -0.35]),
+  hand("l", [0.36, 0.4, 0.2], [0.75, 0.55, 0.35], [-0.1, -0.2, 0.95]),
+  hand("l", [0.13, 0.32, 0.27], [-0.45, 0.8, 0.35], [-0.35, -0.1, -0.9]),
+  hand("l", [0.3, 0.2, 0.3], [0.1, 0.2, 0.95], [-0.15, 0.95, -0.2]),
+  hand("l", [0.32, 0.47, 0.19], [0.1, 0.98, 0.15], [-0.5, 0.05, 0.85]),
+];
+
+// stiffness and damping per group. Under 1 damping gives a little follow-through.
+const FEEL: Partial<Record<Key, [number, number]>> = { yaw: [26, 0.95], lean: [55, 0.8], side: [55, 0.8], twist: [55, 0.8], headYaw: [95, 0.78], headPitch: [95, 0.78], headRoll: [80, 0.62], look: [48, 0.9], browL: [260, 0.65], browR: [260, 0.65], lid: [420, 0.9], smile: [150, 0.8] };
+
+export interface Driver {
+  root: THREE.Group;
+  setState(s: NpcState): void;
+  mouth(level: number): void;
+  /** Point of interest, for example a lizard. `null` gives his eyes back to the player. */
+  attend(p: THREE.Vector3 | null): void;
+  update(t: number, dt: number, camera: THREE.Vector3, gripL: THREE.Vector3, gripR: THREE.Vector3): void;
+  headAt(out: THREE.Vector3): THREE.Vector3;
+}
+
+export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean): Driver {
+  const root = new THREE.Group();
+  const chest = new THREE.Group();
+  const neck = new THREE.Group();
+  root.add(chest);
+  chest.add(neck);
+  neck.position.set(0, NECK_Y, -0.012);
+  const show = (o: THREE.Mesh, parent: THREE.Object3D) => {
+    o.castShadow = o.receiveShadow = true;
+    o.frustumCulled = false;
+    parent.add(o);
+    return o;
+  };
+
+  // ---- face
+  const uOpen = uniform(0), uSmile = uniform(0.2), uRound = uniform(0), uBlush = uniform(0);
+  const face = new THREE.MeshStandardNodeMaterial();
+  {
+    const p: N = positionGeometry;
+    const frontal: N = smoothstep(0.03, 0.08, p.z);
+    const ax: N = abs(p.x);
+    const skin: N = color(SKIN), dark: N = color(SKIN_DARK);
+    const pores: N = texture(noise, vec2(p.x.add(p.z.mul(0.6)), p.y).mul(5)).b;
+    let c: N = skin.mul(pores.mul(0.1).add(0.95));
+    const blob = (x: number, y: number, r: number): N => smoothstep(r, r * 0.25, vec2(ax.sub(x), p.y.sub(y)).length()).mul(frontal);
+    c = mix(c, color(0xb4553a), blob(0.08, -0.045, 0.06).mul(uBlush.mul(0.4).add(0.3))); // cheeks
+    c = mix(c, color(0xa95338), blob(0, -0.052, 0.035).mul(0.32)); // nose
+    c = mix(c, dark, blob(0.066, 0.012, 0.062).mul(0.55)); // eye sockets
+    c = mix(c, dark, smoothstep(-0.13, -0.22, p.y).mul(0.55)); // under the chin
+    // a day of stubble
+    const beard: N = smoothstep(-0.07, -0.12, p.y.sub(ax.mul(0.35)).add(0.03)).mul(smoothstep(-0.02, 0.05, p.z)).mul(smoothstep(-0.215, -0.18, p.y));
+    c = mix(c, color(0x5b4034), beard.mul(pores.mul(0.35).add(0.24)));
+    // a red mark between the brows
+    c = mix(c, color(0xb3121d), smoothstep(0.0105, 0.0085, vec2(p.x, p.y.sub(0.078).mul(0.72)).length()).mul(frontal));
+
+    const w: N = float(0.047).add((uSmile as N).max(0).mul(0.017)).sub((uRound as N).mul(0.017));
+    const q: N = p.x.div(w);
+    const s: N = saturate(float(1).sub(q.mul(q)));
+    const yl: N = float(-0.119).add((uSmile as N).mul(0.021).mul(float(1).sub(s)).sub((uSmile as N).mul(0.006)));
+    const h: N = (uOpen as N).mul(0.036).mul((uRound as N).mul(0.35).add(1));
+    const top: N = yl.add(h.mul(0.22).mul(s)), low: N = yl.sub(h.mul(pow(s, float(0.6))));
+    const e = 0.0014;
+    const across: N = smoothstep(1.02, 0.97, abs(q));
+    const inside: N = smoothstep(top.add(e), top.sub(e), p.y).mul(smoothstep(low.sub(e), low.add(e), p.y)).mul(across).mul(frontal);
+    const lipTop: N = top.add(s.mul(0.0075)).add(0.001), lipLow: N = low.sub(pow(s, float(0.7)).mul(0.0125)).sub(0.001);
+    const lips: N = smoothstep(lipTop.add(0.002), lipTop.sub(0.001), p.y).mul(smoothstep(lipLow.sub(0.002), lipLow.add(0.001), p.y)).mul(across).mul(frontal);
+    c = mix(c, color(0x8a4238), lips.mul(0.85));
+    c = mix(c, color(0x3a1a14), smoothstep(0.0026, 0.0009, abs(p.y.sub(yl))).mul(across).mul(frontal).mul(0.9)); // the line of a closed mouth
+    const teeth: N = smoothstep(top.sub(0.0125), top.sub(0.0105), p.y).mul(smoothstep(1, 0.86, abs(q)));
+    const tongue: N = smoothstep(low.add(h.mul(0.46)), low.add(h.mul(0.3)), p.y.add(q.mul(q).mul(0.006)));
+    let mouthC: N = color(0x2a0a0a);
+    mouthC = mix(mouthC, color(0xc25a55), tongue);
+    mouthC = mix(mouthC, color(0xfff3e0), teeth);
+    c = mix(c, mouthC, inside);
+    face.colorNode = c;
+    face.roughnessNode = mix(float(0.56).add(pores.sub(0.5).mul(0.2)), float(0.3), max(lips, inside));
+    face.positionNode = positionLocal.sub(vec3(0, 1, 0).mul((uOpen as N).mul(0.026).mul(smoothstep(-0.115, -0.165, p.y)).mul(smoothstep(-0.02, 0.05, p.z)))) as N;
+    mats.soften(face, c);
+  }
+  const head = new THREE.Group();
+  head.position.y = HEAD_UP;
+  neck.add(head);
+  show(new THREE.Mesh(sculpt(headShape, [-0.23, -0.31, -0.21], [0.23, 0.23, 0.25], 0.0105), face), head);
+
+  // ---- hair and moustache
+  {
+    const k = new Kit();
+    k.put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0115), { c: HAIR, r: 0.38 });
+    k.put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006), { c: 0x120d0a, r: 0.55 });
+    show(new THREE.Mesh(k.build(), mats.flesh), head);
+  }
+
+  // ---- eyes, lids, brows: three draw calls for eight parts
+  const eyeMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.08 });
+  {
+    const g: N = normalize(normalGeometry);
+    const off: N = vec2(g.x, g.y).length();
+    const front: N = step(0, g.z);
+    let c: N = mix(color(0xf4ece0), color(0xd9b9a4), smoothstep(0.55, 0.98, off));
+    const iris: N = mix(color(0x6b3a1c), color(0x2a1409), smoothstep(0.24, 0.47, off));
+    c = mix(c, iris, smoothstep(0.5, 0.465, off).mul(front));
+    c = mix(c, color(0x060303), smoothstep(0.27, 0.235, off).mul(front));
+    eyeMat.colorNode = c;
+    const glint: N = smoothstep(0.972, 0.982, dot(normalize(normalWorld), normalize(vec3(0.5, 0.52, 0.78)))).mul(1.6);
+    const small: N = smoothstep(0.991, 0.995, dot(normalize(normalWorld), normalize(vec3(0.52, -0.2, 0.86)))).mul(0.5);
+    eyeMat.emissiveNode = vec3(1, 0.94, 0.85).mul(glint.add(small)).add(c.mul(0.1));
+  }
+  const EYE_R = 0.0405;
+  const eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(EYE_R, 24, 18), eyeMat, 2);
+  const lidGeo = new Kit().put(new THREE.SphereGeometry(EYE_R + 0.0035, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), { c: 0x94583a, r: 0.55 })
+    .put(new THREE.TorusGeometry(EYE_R + 0.0028, 0.0032, 6, 28), { c: 0x2a150d, r: 0.7 }, [0, 0, 0], [Math.PI / 2, 0, 0]).build();
+  const lids = new THREE.InstancedMesh(lidGeo, mats.flesh, 4);
+  const browGeo = new Kit().put(sculpt(
+    (x, y, z) => limb(x, y + x * x * 5.5, z + x * x * 5, [-0.044, 0, 0], [0.044, 0, 0], 0.0105, 0.0105) + Math.max(0, Math.abs(x) - 0.03) * 0.25 + 0.001 * Math.sin(x * 500 + y * 200),
+    [-0.065, -0.035, -0.035], [0.065, 0.025, 0.02], 0.006), { c: 0x130d0a, r: 0.75 }).build();
+  const brows = new THREE.InstancedMesh(browGeo, mats.flesh, 2);
+  for (const o of [eyes, lids, brows]) show(o, head).castShadow = false;
+
+  // ---- shirt, collar, legs, towel
+  const shirt = new THREE.MeshStandardNodeMaterial();
+  {
+    const p: N = positionGeometry;
+    const weave: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(3)).b;
+    const soft: N = texture(noise, vec2(p.x.add(p.z), p.y).mul(1.1)).r;
+    const front: N = smoothstep(0.02, 0.05, p.z);
+    let c: N = color(KHAKI).mul(weave.mul(0.2).add(0.86)).mul(soft.mul(0.25).add(0.86));
+    const stitch = (d: N, w = 0.0022): N => smoothstep(w, w * 0.4, abs(d)).mul(front);
+    c = mix(c, color(0x7c6434), max(stitch(p.x.sub(0.017)), stitch(p.x.add(0.017))).mul(0.8)); // button strip
+    const by: N = p.y.sub(0.02).div(0.082);
+    const button: N = smoothstep(0.0068, 0.0052, vec2(p.x, by.fract().sub(0.5).mul(0.082)).length()).mul(front).mul(step(p.y, 0.37));
+    c = mix(c, color(0x5a4320), button);
+    // pocket with a pen in it
+    const px: N = abs(p.x.sub(0.088)).sub(0.037), py: N = abs(p.y.sub(0.305)).sub(0.04);
+    c = mix(c, color(0x7c6434), stitch(max(px, py), 0.0026).mul(0.9));
+    c = mix(c, color(0x1c3f9a), smoothstep(0.0055, 0.004, abs(p.x.sub(0.108))).mul(step(abs(p.y.sub(0.347)), 0.022)).mul(front));
+    // open neck: vest, then skin
+    const v: N = p.y.sub(0.385).mul(0.62).sub(abs(p.x));
+    c = mix(c, color(0xe9e4d8), smoothstep(-0.001, 0.001, v).mul(front));
+    c = mix(c, color(SKIN), smoothstep(-0.001, 0.001, p.y.sub(0.425).sub(p.x.mul(p.x).mul(9))).mul(smoothstep(-0.001, 0.001, v)).mul(front));
+    shirt.colorNode = c;
+    shirt.roughnessNode = float(0.86);
+    mats.soften(shirt, c);
+  }
+  const torso = show(new THREE.Mesh(sculpt(torsoShape, [-0.27, -0.1, -0.18], [0.27, 0.57, 0.22], 0.0165), shirt), chest);
+  {
+    const k = new Kit();
+    k.put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0085), { c: 0xb8964f, r: 0.85 });
+    show(new THREE.Mesh(k.build(), mats.flesh), chest);
+    show(new THREE.Mesh(towelShape(), towelMaterial(noise, mats)), chest);
+  }
+  {
+    const k = new Kit();
+    k.put(sculpt(legsShape, [-0.21, -0.28, -0.12], [0.21, 0.12, 0.42], 0.017), { c: 0x4d4436, r: 0.9 });
+    for (const s of [-1, 1]) {
+      k.bar([s * 0.1, -0.24, 0.32], [s * 0.1, -0.315, 0.315], 0.032, { c: SKIN, r: 0.6 }, 10);
+      k.put(new THREE.CapsuleGeometry(0.036, 0.09, 4, 12), { c: SKIN, r: 0.6 }, [s * 0.105, -0.325, 0.365], [Math.PI / 2, 0, 0], [1.1, 1, 0.75]);
+      for (let i = 0; i < 4; i++) k.ball(0.0125, [s * 0.105 + (i - 1.5) * 0.02, -0.33, 0.443 - Math.abs(i - 1.2) * 0.006], { c: SKIN, r: 0.6 }, [1, 0.9, 1.3], 8);
+      k.put(new THREE.CapsuleGeometry(0.046, 0.115, 3, 14), { c: 0x2b1a10, r: 0.7 }, [s * 0.105, -0.357, 0.36], [Math.PI / 2, 0, 0], [1.05, 1.1, 0.32]);
+      k.ring(0.042, 0.007, [s * 0.105, -0.338, 0.39], { c: 0x3b2413, r: 0.5 }, [0, 0, 0], 14);
+    }
+    show(new THREE.Mesh(k.build(), mats.flesh), root);
+  }
+
+  // ---- arms
+  const upperGeo = new Kit()
+    .put(sculpt((x, y, z) => {
+      let d = limb(x, y, z, [0, 0, 0], [0, -0.13, 0], 0.07, 0.062);
+      return Math.max(d, -0.142 - y) + 0.002 * Math.sin(y * 90 + x * 40);
+    }, [-0.09, -0.16, -0.09], [0.09, 0.09, 0.09], 0.0125), { c: KHAKI, r: 0.86 })
+    .put(new THREE.CapsuleGeometry(0.043, UPPER - 0.1, 4, 14), { c: SKIN, r: 0.58 }, [0, -0.145, 0]).build();
+  const uppers = new THREE.InstancedMesh(upperGeo, mats.flesh, 2);
+  const foreGeo = new Kit().put(new THREE.LatheGeometry(
+    [[0, 0.045], [0.026, 0.036], [0.041, 0.012], [0.044, -0.03], [0.041, -0.09], [0.033, -0.16], [0.0285, -FORE + 0.005], [0.02, -FORE - 0.012], [0, -FORE - 0.016]].map(([x, y]) => new THREE.Vector2(x, y)), 16), { c: SKIN, r: 0.58 }).build();
+  const fores = new THREE.InstancedMesh(foreGeo, mats.flesh, 2);
+  show(uppers, root);
+  show(fores, root);
+  const handGeo = sculpt(handShape, [-0.09, -0.045, -0.03], [0.06, 0.18, 0.045], 0.0068);
+  const leftKit = new Kit().put(handGeo.clone(), { c: SKIN, r: 0.58 })
+    .lathe([[0.029, -0.011], [0.033, -0.009], [0.033, 0.009], [0.029, 0.011]], [0, -0.036, 0], { c: 0xc9ccd2, r: 0.25, m: 1 }, 18, undefined, [1, 1, 0.9])
+    .put(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 18), { c: 0xd9b65a, r: 0.25, m: 1 }, [0, -0.036, -0.032], [Math.PI / 2, 0, 0])
+    .put(new THREE.CylinderGeometry(0.0145, 0.0145, 0.002, 18), { c: 0xf7f4ea, r: 0.2 }, [0, -0.036, -0.0378], [Math.PI / 2, 0, 0]);
+  const mirrored = handGeo;
+  mirrorX(mirrored);
+  const rightKit = new Kit().put(mirrored, { c: SKIN, r: 0.58 });
+  for (const y of [-0.03, -0.036, -0.042]) rightKit.ring(0.0285, 0.0032, [0, y, 0], { c: y === -0.036 ? 0xf2c230 : 0xc21f1f, r: 0.8 }, [Math.PI / 2, 0, 0], 16);
+  const handL = show(new THREE.Mesh(leftKit.build(), mats.flesh), root);
+  const handR = show(new THREE.Mesh(rightKit.build(), mats.flesh), root);
+
+  // ---------------------------------------------------------------- life
+  const n = KEYS.length;
+  const now = new Float32Array(n), vel = new Float32Array(n), goal = new Float32Array(n);
+  const stiff = new Float32Array(n), damp = new Float32Array(n);
+  KEYS.forEach((k, i) => {
+    const [s, d] = FEEL[k] ?? [70, 0.82];
+    stiff[i] = s;
+    damp[i] = 2 * d * Math.sqrt(s);
+  });
+  const put = (p: Pose) => { for (const k in p) goal[at[k as Key]] = p[k as Key]!; };
+  put(REST);
+  put(POSES.idle);
+  now.set(goal);
+
+  const rnd = dice(99);
+  let state: NpcState = "idle", since = 0;
+  let level = 0, voice = 0, slow = 0;
+  let blinkAt = 1.4, blink = 0;
+  let glanceAt = 2, glanceX = 0, glanceY = 0;
+  let gestureAt = 0, gesture = 0;
+  let boredAt = 5, bored = 0;
+  let interest: THREE.Vector3 | null = null, interestFrom = 0, clock = 0;
+
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), pole = new THREE.Vector3();
+  const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
+  const headM = new THREE.Matrix4(), chestM = new THREE.Matrix4(), inv = new THREE.Matrix4();
+  const bx = new THREE.Vector3(), by = new THREE.Vector3(), bz = new THREE.Vector3();
+
+  const bone = (mesh: THREE.InstancedMesh, i: number, from: THREE.Vector3, to: THREE.Vector3, hint: THREE.Vector3) => {
+    by.subVectors(from, to).normalize();
+    bz.copy(hint).addScaledVector(by, -hint.dot(by)).normalize();
+    bx.crossVectors(by, bz);
+    m1.makeBasis(bx, by, bz).setPosition(from);
+    mesh.setMatrixAt(i, m1);
+  };
+  const shoulder = new THREE.Vector3(), elbow = new THREE.Vector3(), wrist = new THREE.Vector3(), fingers = new THREE.Vector3(), palm = new THREE.Vector3();
+  const arm = (i: 0 | 1, target: THREE.Vector3, f: THREE.Vector3, p: THREE.Vector3, mesh: THREE.Mesh) => {
+    const s = i === 0 ? 1 : -1;
+    shoulder.set(s * (SHOULDER_X + 0.004), SHOULDER_Y, 0).applyMatrix4(chestM);
+    v1.subVectors(target, shoulder);
+    const reach = Math.min(v1.length(), (UPPER + FORE) * 0.995);
+    v1.normalize();
+    wrist.copy(shoulder).addScaledVector(v1, reach);
+    const a = (UPPER * UPPER - FORE * FORE + reach * reach) / (2 * reach);
+    const h = Math.sqrt(Math.max(0, UPPER * UPPER - a * a));
+    pole.set(s * 0.75, -0.75, -0.35);
+    pole.addScaledVector(v1, -pole.dot(v1)).normalize();
+    elbow.copy(shoulder).addScaledVector(v1, a).addScaledVector(pole, h);
+    bone(uppers, i, shoulder, elbow, pole);
+    bone(fores, i, elbow, wrist, pole);
+    by.copy(f).normalize();
+    bz.copy(p).addScaledVector(by, -p.dot(by)).normalize();
+    bx.crossVectors(by, bz);
+    m1.makeBasis(bx, by, bz);
+    mesh.quaternion.setFromRotationMatrix(m1);
+    mesh.position.copy(wrist);
+  };
+
+  const setState = (s: NpcState) => {
+    if (s === state) return;
+    state = s;
+    since = 0;
+    put(REST);
+    put(POSES[s]);
+    gestureAt = 0.2;
+    bored = 0;
+    boredAt = 4 + rnd() * 3;
+    if (s === "confused" || s === "happy" || s === "listening") blinkAt = 0.12; // people blink when their mind changes
+  };
+
+  const update: Driver["update"] = (t, dt, camera, gripL, gripR) => {
+    since += dt;
+    clock = t;
+    const life = calm ? 0.35 : 1;
+
+    // voice: fast up, slower down, so the mouth reads as speech and not as a flicker
+    voice += (level - voice) * (1 - Math.exp(-dt * (level > voice ? 38 : 17)));
+    slow += (level - slow) * (1 - Math.exp(-dt * 3));
+
+    // ---- habits of each state
+    let addYaw = 0, addPitch = 0, addRoll = 0, twistHand = 0, sway = 0;
+    if (state === "idle") {
+      if ((boredAt -= dt) < 0) { bored = bored ? 0 : 1; boredAt = bored ? 2.2 + rnd() * 2 : 5 + rnd() * 5; if (bored) goal[at.awayYaw] = rnd() < 0.6 ? -0.55 : 0.9; }
+      goal[at.look] = bored ? 0.05 : 0.85;
+    } else if (state === "talking") {
+      if ((gestureAt -= dt) < 0) { gesture = (gesture + 1 + Math.floor(rnd() * (GESTURES.length - 1))) % GESTURES.length; gestureAt = 0.9 + rnd() * 1.3; put(GESTURES[gesture]!); }
+      addPitch = (Math.sin(t * 5.2) * 0.03 + voice * 0.05) * life;
+      addYaw = Math.sin(t * 1.7) * 0.05 * life;
+      addRoll = Math.sin(t * 2.3) * 0.045 * life;
+      sway = Math.sin(t * 6.1) * 0.014 * (0.3 + slow);
+    } else if (state === "happy") {
+      // the head wobble: yes, fine, agreed, all at once
+      const w = Math.exp(-Math.max(0, since - 2.2) * 0.8) * 0.8 + 0.2;
+      addRoll = Math.sin(since * 8.6) * 0.17 * w * life;
+      addYaw = Math.sin(since * 8.6 + 0.9) * 0.05 * w * life;
+      sway = Math.sin(since * 8.6) * 0.004;
+    } else if (state === "annoyed") {
+      const flick = since < 0.9 ? Math.sin(since * 14) * Math.exp(-since * 2) : 0;
+      twistHand = flick * 0.9 * life;
+      addYaw = (since < 1.6 ? Math.sin(since * 9) * 0.11 * Math.exp(-since * 1.2) : 0) * life;
+      goal[at.look] = Math.sin(t * 0.55) > 0.45 ? 0.35 : 0.95; // looks away, comes back
+      goal[at.awayYaw] = -0.4;
+    } else if (state === "confused") {
+      twistHand = Math.sin(since * 7.5) * 0.75 * (since < 1.8 ? 1 : 0.25 + 0.25 * Math.sin(t * 0.7)) * life; // "enu?" with the wrist
+      addRoll = Math.sin(t * 1.3) * 0.025 * life;
+    } else if (state === "listening") {
+      addPitch = Math.sin(t * 2.1) * 0.02 * life; // small nods: go on
+      addRoll = Math.sin(t * 0.9) * 0.02 * life;
+    }
+
+    // ---- springs. Two small steps keep them stable on a slow frame.
+    const h = Math.min(dt, 0.05) / 2;
+    for (let s = 0; s < 2; s++)
+      for (let i = 0; i < n; i++) {
+        vel[i]! += ((goal[i]! - now[i]!) * stiff[i]! - vel[i]! * damp[i]!) * h;
+        now[i]! += vel[i]! * h;
+      }
+
+    // ---- breath
+    const pace = state === "annoyed" ? 2.7 : 1.75;
+    const breath = Math.sin(t * pace) * 0.5 + 0.5;
+    chest.position.y = now[at.rise]! + breath * 0.004 + sway;
+    torso.scale.set(1 + breath * 0.012, 1 + breath * 0.004, 1 + breath * 0.028);
+    root.rotation.y = now[at.yaw]!;
+    chest.rotation.set(now[at.lean]! + Math.sin(t * 0.6) * 0.01 * life, now[at.twist]!, now[at.side]! + Math.sin(t * 0.43) * 0.012 * life, "YXZ");
+    chest.updateMatrix();
+    chestM.copy(chest.matrix);
+
+    // ---- where he looks
+    root.updateWorldMatrix(true, false);
+    inv.copy(root.matrixWorld).invert();
+    v2.set(0, NECK_Y + HEAD_UP, 0).applyMatrix4(chestM); // head, in his frame
+    const curious = interest && state !== "leaving" ? Math.max(0, Math.min(1, (t - interestFrom) * 6)) * (t - interestFrom < 1.5 ? 1 : Math.sin(t * 0.8) > 0.25 ? 0.8 : 0) : 0;
+    v1.copy(camera).applyMatrix4(inv).sub(v2);
+    if (interest && curious > 0) { v3.copy(interest).applyMatrix4(inv).sub(v2); v1.normalize().multiplyScalar(1 - curious).addScaledVector(v3.normalize(), curious); }
+    const seeYaw = Math.atan2(v1.x, v1.z), seePitch = -Math.atan2(v1.y, Math.hypot(v1.x, v1.z));
+    const look = now[at.look]!;
+    const wantYaw = (now[at.awayYaw]! - 0) * (1 - look) + seeYaw * look;
+    const wantPitch = now[at.awayPitch]! * (1 - look) + seePitch * look;
+    neckYaw += (wantYaw - neckYaw) * (1 - Math.exp(-dt * 7.5));
+    neckPitch += (wantPitch - neckPitch) * (1 - Math.exp(-dt * 7.5));
+    const hy = Math.max(-1.25, Math.min(1.25, neckYaw * 0.86)) + now[at.headYaw]! + addYaw;
+    const hp = neckPitch * 0.8 + now[at.headPitch]! + addPitch;
+    neck.rotation.set(hp - now[at.lean]! * 0.9, hy - now[at.twist]!, now[at.headRoll]! + addRoll - now[at.side]!, "YXZ");
+    neck.updateMatrix();
+
+    // eyes are faster than the neck: they arrive first, the head follows
+    if ((glanceAt -= dt) < 0) { glanceAt = 0.7 + rnd() * 2.2; glanceX = (rnd() - 0.5) * 0.13; glanceY = (rnd() - 0.5) * 0.08; }
+    const ex = Math.max(-0.55, Math.min(0.55, wantYaw - hy + glanceX * life));
+    const ey = Math.max(-0.35, Math.min(0.35, wantPitch - hp + glanceY * life));
+    eyeX += (ex - eyeX) * (1 - Math.exp(-dt * 26));
+    eyeY += (ey - eyeY) * (1 - Math.exp(-dt * 26));
+
+    // ---- blink
+    if ((blinkAt -= dt) < 0) { blink = 1; blinkAt = rnd() < 0.15 ? 0.22 : 1.8 + rnd() * 3.4; }
+    blink = Math.max(0, blink - dt / 0.17);
+    const shut = blink > 0 ? Math.sin(Math.min(1, blink) * Math.PI) : 0;
+    const open = now[at.lid]! * (1 - shut);
+    for (let i = 0; i < 2; i++) {
+      const s = i === 0 ? 1 : -1;
+      v3.set(s * 0.066, 0.01, 0.1285);
+      q1.setFromEuler(e1.set(eyeY, eyeX, 0));
+      eyes.setMatrixAt(i, m1.compose(v3, q1, one));
+      const tilt = -now[at.browTilt]! * 0.14 * s;
+      q1.setFromEuler(e1.set(0.42 - open * 1.12 + eyeY * 0.5, s * 0.1, tilt));
+      lids.setMatrixAt(i, m1.compose(v3, q1, one));
+      q1.setFromEuler(e1.set(Math.PI + 0.62 - now[at.squint]! * 0.5 - shut * 0.18, s * 0.1, 0));
+      lids.setMatrixAt(i + 2, m1.compose(v3, q1, one));
+      const up = now[i === 0 ? at.browL : at.browR]!;
+      v3.set(s * (0.067 - Math.max(0, -now[at.browTilt]!) * 0.008), 0.077 + up * 0.017 - Math.max(0, now[at.squint]!) * 0.003 + voice * 0.004, 0.156 - Math.max(0, up) * 0.006);
+      q1.setFromEuler(e1.set(-0.1, s * 0.34, s * (-0.1 - now[at.browTilt]! * 0.3)));
+      brows.setMatrixAt(i, m1.compose(v3, q1, one));
+    }
+    eyes.instanceMatrix.needsUpdate = lids.instanceMatrix.needsUpdate = brows.instanceMatrix.needsUpdate = true;
+
+    // ---- mouth. A few shapes per second, not only up and down.
+    const shape = 0.5 + 0.5 * Math.sin(t * 11.3 + Math.sin(t * 4.1) * 2);
+    const grin = state === "happy" ? 0.4 : 0;
+    uOpen.value = Math.min(1, Math.max(voice * (0.82 + shape * 0.3), grin * Math.min(1, since * 4) * (1 - voice)));
+    uRound.value = Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55;
+    uSmile.value = now[at.smile]! * (1 - voice * 0.45);
+    uBlush.value = Math.max(0, now[at.smile]!);
+
+    // ---- arms
+    headM.compose(head.position, q1.identity(), one).premultiply(neck.matrix).premultiply(chestM);
+    // left
+    v4.set(now[at.lx]!, now[at.ly]!, now[at.lz]!).applyMatrix4(chestM);
+    if (state === "talking") { v4.y += (voice * 0.03 + Math.sin(t * 5.3) * 0.01) * life; v4.z += Math.sin(t * 4.1) * 0.012 * life; }
+    const ear = now[at.lEar]!;
+    if (ear > 0.001) { v3.set(0.226, -0.105, -0.004).applyMatrix4(headM); v4.lerp(v3, ear); }
+    const gl = now[at.lGrip]!;
+    if (gl > 0.001) { v3.copy(gripL).applyMatrix4(inv); v4.lerp(v3, gl); }
+    fingers.set(now[at.lfx]!, now[at.lfy]!, now[at.lfz]!);
+    palm.set(now[at.lpx]!, now[at.lpy]!, now[at.lpz]!);
+    if (gl > 0.001) { fingers.lerp(v3.set(0, -0.25, 1), gl); palm.lerp(v3.set(0, -1, -0.3), gl); }
+    if (twistHand) palm.applyAxisAngle(v3.copy(fingers).normalize(), twistHand);
+    arm(0, v4, fingers, palm, handL);
+    // right
+    v4.set(now[at.rx]!, now[at.ry]!, now[at.rz]!).applyMatrix4(chestM);
+    const gr = now[at.rGrip]!;
+    // sideways on the seat, his right hand rests on the near end of the bar; when he drives, it takes the far end
+    const drive = Math.max(0, Math.min(1, 1 - now[at.yaw]!));
+    v3.copy(gripL).lerp(gripR, drive).applyMatrix4(inv);
+    v4.lerp(v3, gr);
+    fingers.set(now[at.rfx]!, now[at.rfy]!, now[at.rfz]!);
+    palm.set(now[at.rpx]!, now[at.rpy]!, now[at.rpz]!);
+    fingers.lerp(v3.set(-0.55 * (1 - drive), -0.3, 0.8), gr);
+    palm.lerp(v3.set(0, -1, -0.3), gr);
+    arm(1, v4, fingers, palm, handR);
+    uppers.instanceMatrix.needsUpdate = fores.instanceMatrix.needsUpdate = true;
+  };
+  let neckYaw = 0, neckPitch = 0, eyeX = 0, eyeY = 0;
+
+  return {
+    root,
+    setState,
+    update,
+    mouth(l) { level = Number.isFinite(l) ? Math.max(0, Math.min(1, l)) : 0; },
+    attend(p) { interest = p; interestFrom = clock; },
+    headAt(out) { return head.getWorldPosition(out); },
+  };
+}
+
+function mirrorX(g: THREE.BufferGeometry): void {
+  for (const name of ["position", "normal"]) {
+    const a = g.getAttribute(name);
+    for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i));
+  }
+  const ix = g.index!;
+  for (let i = 0; i < ix.count; i += 3) {
+    const b = ix.getX(i + 1);
+    ix.setX(i + 1, ix.getX(i + 2));
+    ix.setX(i + 2, b);
+  }
+}
+
+/** The checked towel over his right shoulder. */
+function towelShape(): THREE.BufferGeometry {
+  const path = new THREE.CatmullRomCurve3([
+    [-0.1, 0.1, 0.195], [-0.108, 0.2, 0.19], [-0.115, 0.32, 0.148], [-0.118, 0.42, 0.095], [-0.12, 0.482, 0.03],
+    [-0.12, 0.492, -0.03], [-0.12, 0.45, -0.09], [-0.12, 0.33, -0.142], [-0.118, 0.2, -0.15],
+  ].map((p) => new THREE.Vector3(...(p as V3))));
+  const nu = 10, nv = 44, half = 0.052;
+  const pos: number[] = [], uv: number[] = [], index: number[] = [];
+  const p = new THREE.Vector3(), tan = new THREE.Vector3(), out = new THREE.Vector3(), side = new THREE.Vector3(1, 0, 0);
+  for (const face of [1, -1]) {
+    const base = pos.length / 3;
+    for (let j = 0; j <= nv; j++) {
+      path.getPointAt(j / nv, p);
+      path.getTangentAt(j / nv, tan);
+      out.crossVectors(tan, side).normalize().negate();
+      if (out.y < -0.2) out.negate();
+      for (let i = 0; i <= nu; i++) {
+        const u = (i / nu) * 2 - 1;
+        const fold = Math.sin(u * 5.2 + j * 0.05) * 0.0045 + face * 0.0035 - Math.abs(u) ** 6 * face * 0.003;
+        const drop = -0.02 * u * u * (Math.abs(j / nv - 0.52) < 0.25 ? 1 : 0.2);
+        pos.push(p.x + u * half, p.y + out.y * fold + drop, p.z + out.z * fold);
+        uv.push(u * half, (j / nv) * 0.82);
+      }
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+      const a = base + j * (nu + 1) + i, b = a + nu + 1;
+      if (face > 0) index.push(a, b, a + 1, a + 1, b, b + 1);
+      else index.push(a, a + 1, b, a + 1, b + 1, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+function towelMaterial(noise: THREE.Texture, mats: Materials): THREE.Material {
+  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.95 });
+  const uvN: N = uv();
+  const line = (a: N, s: number): N => smoothstep(0.36, 0.42, abs(a.mul(s).fract().sub(0.5)));
+  const checks: N = line(uvN.x, 48).add(line(uvN.y, 48)).mul(0.5);
+  const weave: N = texture(noise, uvN.mul(9)).b;
+  let c: N = mix(color(0xf0e6d6), color(0xb41f24), checks);
+  c = mix(c, color(0x9a1519), step(0.043, abs(uvN.x)));
+  c = c.mul(weave.mul(0.3).add(0.82));
+  m.colorNode = c;
+  mats.soften(m, c);
+  return m;
+}

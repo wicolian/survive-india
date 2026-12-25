@@ -1,0 +1,11 @@
+html, body { margin: 0; height: 100%; background: #14204f; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#street { position: fixed; inset: 0; width: 100%; height: 100dvh; display: block; touch-action: none; }
+#panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 10px; background: rgb(12 14 30 / 0.72); color: #fff3e0; font: 500 14px/1.3 system-ui, sans-serif; }
+#panel[hidden] { display: none; }
+#panel fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#panel legend { float: left; width: 62px; color: #c9b9a4; padding: 0; }
+#panel button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: rgb(255 243 224 / 0.12); color: inherit; font: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#panel button[aria-pressed="true"] { background: #f5b400; color: #221500; }
+#panel button:active { transform: scale(0.97); }
+#panel output { font-variant-numeric: tabular-nums; color: #c9b9a4; }
+@media (orientation: landscape) { #panel { left: auto; top: 0; width: 330px; max-height: none; align-content: start; } }
