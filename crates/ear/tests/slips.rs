@@ -102,6 +102,9 @@ fn another_spelling_of_the_same_sound_is_the_same_word() {
         (Lang::Kn, "ಸಂತೆ", "ಸನ್ತೆ"),
         (Lang::Kn, "ಬಸ್", "ಬಸ್ಸು"),
         (Lang::Kn, "ಎಷ್ಟು", "ಯೆಷ್ಟು"),
+        // How people say it, and how speech-to-text writes it.
+        (Lang::Kn, "ಹೋಗ್ಬೇಕು", "ಹೋಗಬೇಕು"),
+        (Lang::Kn, "ಆಯ್ತು", "ಆಯಿತು"),
         (Lang::Hi, "हिंदी", "हिन्दी"),
         (Lang::Hi, "चाँद", "चांद"),
         (Lang::Hi, "गए", "गये"),

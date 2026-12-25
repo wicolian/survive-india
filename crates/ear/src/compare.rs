@@ -125,13 +125,13 @@ fn align(a: &[Phone], b: &[Phone], lang: Lang) -> Comparison {
         cost[i * w] = cost[(i - 1) * w] + gap(a, i - 1, lang).0;
     }
     for j in 1..=m {
-        cost[j] = cost[j - 1] + gap(b, j - 1, lang).0;
+        cost[j] = cost[j - 1] + added(b, j - 1, lang).0;
     }
     for i in 1..=n {
         for j in 1..=m {
             let swap = cost[(i - 1) * w + j - 1] + swap(a, i - 1, b, j - 1, lang).0;
             let drop = cost[(i - 1) * w + j] + gap(a, i - 1, lang).0;
-            let add = cost[i * w + j - 1] + gap(b, j - 1, lang).0;
+            let add = cost[i * w + j - 1] + added(b, j - 1, lang).0;
             cost[i * w + j] = swap.min(drop).min(add);
         }
     }
@@ -151,7 +151,7 @@ fn align(a: &[Phone], b: &[Phone], lang: Lang) -> Comparison {
             at = a[i - 1].at;
             i -= 1;
         } else {
-            (step, kind) = gap(b, j - 1, lang);
+            (step, kind) = added(b, j - 1, lang);
             at = a[i.saturating_sub(1).min(n - 1)].at;
             j -= 1;
         }
@@ -272,6 +272,16 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
 
 fn stop_follows(ps: &[Phone], i: usize) -> bool {
     matches!(ps.get(i + 1).map(|p| p.sound), Some(Sound::C { manner: Manner::Stop, .. }))
+}
+
+/// The cost of a sound that only the heard word has.
+///
+/// Spoken Kannada drops a short vowel inside a word: "hoogbeeku", "aaytu".
+/// Speech-to-text writes the book form: "hoogabeeku", "aayitu".
+fn added(ps: &[Phone], i: usize, lang: Lang) -> Cost {
+    let short = matches!(ps[i].sound, Sound::V { q: Quality::A | Quality::I | Quality::U, long: false, nasal: false, .. });
+    let inside = i > 1 && i + 1 < ps.len() && !vowel_at(ps, i - 1) && !vowel_at(ps, i + 1);
+    if lang == Lang::Kn && short && inside { (0.15, None) } else { gap(ps, i, lang) }
 }
 
 /// The cost of a sound that only one of the two words has.
