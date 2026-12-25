@@ -1,0 +1,161 @@
+{
+  "lang": "kn-IN",
+  "state": "strict",
+  "meant": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ",
+  "heard": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
+  "score": 90,
+  "words": [
+    {
+      "meant": "ನಮ್ಮ",
+      "meantRoman": "namma",
+      "heard": "ನಮ್ಮ",
+      "heardRoman": "namma",
+      "verdict": "ok",
+      "start": 0.061,
+      "end": 0.32,
+      "aksharas": [
+        {
+          "text": "ನ",
+          "roman": "na",
+          "ok": true
+        },
+        {
+          "text": "ಮ್ಮ",
+          "roman": "mma",
+          "ok": true
+        }
+      ],
+      "plain": "ನಮ್ಮ",
+      "plainRoman": "namma"
+    },
+    {
+      "meant": "ಹಳ್ಳಿ",
+      "meantRoman": "haLLi",
+      "heard": "ಹಲ್ಲಿ",
+      "heardRoman": "halli",
+      "verdict": "slip",
+      "start": 0.32,
+      "end": 0.863,
+      "slip": {
+        "kind": "retroflex",
+        "at": [
+          1
+        ],
+        "meantMeaning": "village",
+        "heardMeaning": "lizard",
+        "tip": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth."
+      },
+      "proof": "alone",
+      "aksharas": [
+        {
+          "text": "ಹ",
+          "roman": "ha",
+          "ok": true
+        },
+        {
+          "text": "ಳ್ಳಿ",
+          "roman": "LLi",
+          "ok": false
+        }
+      ],
+      "plain": "ಹಳ್ಳಿ",
+      "plainRoman": "haLLi"
+    },
+    {
+      "meant": "ತುಂಬಾ",
+      "meantRoman": "tumbaa",
+      "heard": "ತುಂಬಾ",
+      "heardRoman": "tumbaa",
+      "verdict": "ok",
+      "start": 1.391,
+      "end": 1.735,
+      "aksharas": [
+        {
+          "text": "ತುಂ",
+          "roman": "tum",
+          "ok": true
+        },
+        {
+          "text": "ಬಾ",
+          "roman": "baa",
+          "ok": true
+        }
+      ],
+      "plain": "ತುಂಬಾ",
+      "plainRoman": "tumbaa"
+    },
+    {
+      "meant": "ದೂರ",
+      "meantRoman": "duura",
+      "heard": "ದೂರ",
+      "heardRoman": "duura",
+      "verdict": "ok",
+      "start": 1.735,
+      "end": 2.092,
+      "aksharas": [
+        {
+          "text": "ದೂ",
+          "roman": "duu",
+          "ok": true
+        },
+        {
+          "text": "ರ",
+          "roman": "ra",
+          "ok": true
+        }
+      ],
+      "plain": "ದೂರ",
+      "plainRoman": "duura"
+    },
+    {
+      "meant": "ಇದೆ",
+      "meantRoman": "ide",
+      "heard": "ಇದೆ",
+      "heardRoman": "ide",
+      "verdict": "ok",
+      "start": 2.092,
+      "end": 2.367,
+      "aksharas": [
+        {
+          "text": "ಇ",
+          "roman": "i",
+          "ok": true
+        },
+        {
+          "text": "ದೆ",
+          "roman": "de",
+          "ok": true
+        }
+      ],
+      "plain": "ಇದೆ",
+      "plainRoman": "ide"
+    }
+  ],
+  "reading": {
+    "correct": 4,
+    "inDoubt": [],
+    "skipped": [],
+    "changed": [
+      1
+    ],
+    "added": [],
+    "seconds": 2.306,
+    "correctPerMinute": 104
+  },
+  "plain": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
+  "plainRoman": "namma haLLi tumbaa duura ide.",
+  "lost": 0,
+  "ms": 3067,
+  "sarvam": {
+    "used": [
+      {
+        "product": "Saaras",
+        "calls": 7,
+        "seconds": 15,
+        "rupees": 0.1225
+      }
+    ],
+    "rupees": 0.1225,
+    "ms": 3067
+  }
+}

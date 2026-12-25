@@ -6,9 +6,9 @@
 
 A computer voice said **ಹಲ್ಲಿ** (halli, lizard) for **ಹಳ್ಳಿ** (haLLi, village). The transcript says village. `words[1]` says lizard.
 
-**Ask again** for just *haLLi*. This older answer lacks `state` and `proof`. Only mark a slip wrong on the first listen when `state` is `strict` and `proof` is `together`. In a gentle language, ask first.
+**So ask again** for just *haLLi*. Kannada is `strict`, but `proof` is `alone`: only the word on its own sounded like lizard. A slip is wrong on the first listen only when `state` is `strict` and `proof` is `together`. In a `gentle` language, always ask first.
 
-[Our script](../../web/scripts/samples.py) sent [this clip](https://survive.kelashik.in/samples/kn-IN/1.mp3) to `POST /v1/ear` with no key and [saved the response](../../web/public/samples/kn-IN.json).
+We ran the request below on 26 December 2026 with [this clip](https://survive.kelashik.in/samples/kn-IN/1.mp3) and [saved the response](saved-answer.json). It took 7 calls to Saaras and 0.12 rupees.
 
 <!--saved-report-->
 

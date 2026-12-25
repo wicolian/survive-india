@@ -112,7 +112,8 @@ const docOf = (file) => markdown(read(path.join(DOCS, file)), linkFrom(file));
 const nameOf = (file) => NAMES[file] ?? docOf(file).title;
 
 /** Both entry points have the same terms. The public budget can change at deployment. */
-const WAYS = `<p>Send a recording and the intended line. Get a verdict for each word.</p>
+const WAYS = `<p>Speech to text writes the word you meant. The strict ear tells you the word you said.</p>
+<p>Send a recording and the intended line. Get a verdict for each word.</p>
 <div class="ear-ways">
   <section>
     <h2>On your machine</h2>
@@ -138,8 +139,7 @@ function docPage(file) {
   const doc = docOf(file);
   let body = doc.html;
   if (file === "index.md") {
-    const { report } = JSON.parse(read(path.join(WEB, "public/samples/kn-IN.json"))).lines.find((line) => line.audio === "1.mp3");
-    const json = codeBlock({ lang: "json", code: JSON.stringify(report, null, 2), key: "guest" });
+    const json = codeBlock({ lang: "json", code: read(path.join(DOCS, "saved-answer.json")).trim(), key: "guest" });
     body = body.replace("</h1>", `</h1>${WAYS}`).replace("<!--saved-report-->", () =>
       `<details class="saved-report"><summary>View full JSON</summary>${json}</details>`);
   }
