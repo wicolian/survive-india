@@ -34,6 +34,8 @@ all, how many does the ear report?
 | `measure.py` | The bench. Runs `plan`, `next` and `report` as the product does |
 | `stress.py` | Lines said right, made worse: street noise, a phone line, a cut end, one word, English words, names, prices |
 | `replay.py` | Runs the ear again over stored answers of the real people that we tune on (Kannada, OpenSLR 79). No network |
+| `same.py` | Do two builds of the ear give the same answer to every request that a run kept? No network |
+| `questions.py` | How many questions a line gets when each slip is a question first. No network |
 | `fewer.py` | Smaller plans, on stored answers: what is lost when the ear listens less? |
 | `narrow.py` | Slips that the word next to them hides: which listens find them, and at what price? |
 | `known.py` | Makes the list of known near words in `crates/ear/src/known.txt` from `content/`. `--check` says if the list is old |

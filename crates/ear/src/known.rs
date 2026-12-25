@@ -20,6 +20,13 @@ fn code(lang: Lang) -> &'static str {
         Lang::Pa => "pa-IN",
         Lang::Od => "od-IN",
         Lang::En => "en-IN",
+        Lang::Ne => "ne-IN",
+        Lang::Kok => "kok-IN",
+        Lang::Mai => "mai-IN",
+        Lang::Doi => "doi-IN",
+        Lang::Brx => "brx-IN",
+        Lang::Sa => "sa-IN",
+        Lang::As => "as-IN",
     }
 }
 

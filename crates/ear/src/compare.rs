@@ -197,6 +197,10 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     // ph and f trade places in every Indian language.
                     (Stop, Fricative) | (Fricative, Stop) if p == Labial && q == Labial && !v && !w => {}
                     (Sibilant, Stop) | (Stop, Sibilant) if p != Labial && q != Labial && !v && !w => add(0.6, SlipKind::Sibilant),
+                    // Nepali and Maithili say many a written v as b.
+                    (Stop, Glide) | (Glide, Stop) if matches!(lang, Lang::Ne | Lang::Mai) && p == Labial && q == Labial && v && w => {}
+                    // Assamese speakers mix kh with the sound of its three s letters.
+                    (Stop, Fricative) | (Fricative, Stop) if lang == Lang::As && p == Velar && q == Velar && (h || g) => {}
                     (Nasal, _) | (_, Nasal) => add(0.9, SlipKind::Nasal),
                     _ => add(1.0, SlipKind::Other),
                 }
@@ -215,10 +219,14 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
                     _ => add(1.0, SlipKind::Other),
                 }
             }
-            if v != w && m == k {
+            // Dogri writes a tone with gh, jh, dh and bh: "gh" is said k or g. The ear
+            // does not hear tones, so such a letter is right against its whole row.
+            let tone = lang == Lang::Doi && m == Stop && k == Stop && (v && h || w && g);
+            if v != w && m == k && !tone {
                 add(0.4, SlipKind::Voicing);
             }
-            if h != g && m == k {
+            // Many Konkani speakers leave out the puff. In Bodo it only follows the voice.
+            if h != g && m == k && !tone && !matches!(lang, Lang::Kok | Lang::Brx) {
                 add(0.3, SlipKind::Aspiration);
             }
             // No word starts with a double sound, and a double r is only a way to spell.
@@ -237,7 +245,7 @@ fn swap(a: &[Phone], i: usize, b: &[Phone], j: usize, lang: Lang) -> Cost {
             if q != r {
                 let (c, k) = match (q, r) {
                     // The inherent vowel of Bengali is written with and without its sign.
-                    (Round, O) | (O, Round) if lang == Lang::Bn => (0.1, None),
+                    (Round, O) | (O, Round) if matches!(lang, Lang::Bn | Lang::As) => (0.1, None),
                     // Odia and Bengali: the inherent vowel against a is the first
                     // contrast that an outsider loses.
                     (Round, A) | (A, Round) => (0.35, Some(SlipKind::Vowel)),
@@ -289,7 +297,7 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
     let last = i + 1 == ps.len();
     match ps[i].sound {
         // North Indian spelling keeps vowels that nobody says.
-        Sound::V { inherent: true, .. } if !is_dravidian(lang) && lang != Lang::Od => (0.1, None),
+        Sound::V { inherent: true, .. } if has_silent_a(lang) => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
         Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
         // Tamil writes the first sound of the next word at the end of this one:
@@ -302,6 +310,8 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         // A glide between two vowels, or before the first one, comes by itself.
         Sound::C { manner: Manner::Glide, .. } if i == 0 || vowel_at(ps, i.wrapping_sub(1)) && vowel_at(ps, i + 1) => (0.25, None),
         Sound::C { manner: Manner::Nasal, .. } => (0.5, Some(SlipKind::Nasal)),
+        // Dogri has no h sound. The letter marks a tone.
+        Sound::C { place: Place::Glottal, .. } if lang == Lang::Doi => (0.1, None),
         Sound::C { place: Place::Glottal, .. } => (0.6, Some(SlipKind::Aspiration)),
         _ => (1.0, Some(SlipKind::Other)),
     }
@@ -341,7 +351,7 @@ pub(crate) fn shape(word: &str, lang: Lang) -> Vec<u8> {
         for p in phones(word, lang) {
             let Sound::C { place, manner, .. } = p.sound else { continue };
             out.push(match (manner, place) {
-                (Manner::Sibilant, _) | (Manner::Stop, Place::Palatal) => b's',
+                (Manner::Sibilant, _) | (Manner::Stop, Place::Palatal) | (Manner::Fricative, Place::Velar) => b's',
                 (Manner::Stop, Place::Velar) => b'k',
                 (Manner::Stop, Place::Retroflex | Place::Dental) => b't',
                 (Manner::Stop | Manner::Fricative | Manner::Glide, Place::Labial) => b'p',

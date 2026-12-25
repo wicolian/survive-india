@@ -3,8 +3,9 @@
 
 use strict_ear::*;
 
-const LANGS: [Lang; 11] = [
+const LANGS: [Lang; 18] = [
     Lang::Kn, Lang::Hi, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od, Lang::En,
+    Lang::Ne, Lang::Kok, Lang::Mai, Lang::Doi, Lang::Brx, Lang::Sa, Lang::As,
 ];
 
 /// A small random source, so that a failure can be run again.

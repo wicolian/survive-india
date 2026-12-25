@@ -3,6 +3,7 @@ import functools, json, os, subprocess, threading
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BIN = os.environ.get("EAR_BIN", os.path.join(REPO, "target-ear", "release", "examples", "ear_jsonl"))
+LOG = os.environ.get("EAR_LOG")  # a file that keeps each request, for same.py
 _lock = threading.Lock()
 _pipe = None
 
@@ -12,7 +13,11 @@ def ask(**req):
     with _lock:
         if _pipe is None:
             _pipe = subprocess.Popen([BIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-        _pipe.stdin.write(json.dumps(req, ensure_ascii=False) + "\n")
+        line = json.dumps(req, ensure_ascii=False) + "\n"
+        if LOG:
+            with open(LOG, "a") as f:
+                f.write(line)
+        _pipe.stdin.write(line)
         _pipe.stdin.flush()
         v = json.loads(_pipe.stdout.readline())
     if isinstance(v, dict) and "error" in v:

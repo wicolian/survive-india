@@ -37,7 +37,43 @@ pub(crate) fn is_dravidian(lang: Lang) -> bool {
 
 /// The language keeps short and long i and u apart in speech.
 pub(crate) fn has_iu_length(lang: Lang) -> bool {
-    !matches!(lang, Lang::Bn | Lang::Od | Lang::Gu | Lang::Mr)
+    !matches!(lang, Lang::Bn | Lang::Od | Lang::Gu | Lang::Mr | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Brx | Lang::As)
+}
+
+/// The language writes an inherent vowel that nobody says, most of all at the end
+/// of a word. Sanskrit says every one.
+pub(crate) fn has_silent_a(lang: Lang) -> bool {
+    !is_dravidian(lang) && !matches!(lang, Lang::Od | Lang::Sa)
+}
+
+/// Letters that have lost their own sound in one language. Speech-to-text writes
+/// them by the spelling, so two of them are never a slip. `None`: the letter is
+/// said as in the shared table.
+fn merged(off: u8, nukta: bool, lang: Lang) -> Option<Sound> {
+    use {Manner::*, Place::*};
+    let table = |off: u8| Some(consonant(off, false, Lang::Hi));
+    match (lang, off) {
+        // One n. The three s letters are one s.
+        (Lang::Ne | Lang::Mai | Lang::Brx, 0x23) => table(0x28),
+        (Lang::Ne | Lang::Mai | Lang::Brx, 0x36 | 0x37) => table(0x38),
+        // The flapped D is said r.
+        (Lang::Mai | Lang::Brx | Lang::As, 0x21 | 0x22) if nukta => table(0x30),
+        // Bodo and Assamese have one row where Hindi has a curled and a dental one.
+        // Every voiceless stop of Bodo has the puff, however it is written, and no voiced one.
+        (Lang::Brx, 0x15..=0x18) => Some(cons(Velar, Stop, off >= 0x17, off < 0x17)),
+        (Lang::Brx, 0x1F..=0x22) => Some(cons(Dental, Stop, off >= 0x21, off < 0x21)),
+        (Lang::Brx, 0x24..=0x27) => Some(cons(Dental, Stop, off >= 0x26, off < 0x26)),
+        (Lang::Brx, 0x2A..=0x2D) => Some(cons(Labial, Stop, off >= 0x2C, off < 0x2C)),
+        (Lang::As, 0x1F..=0x22) => table(off + 5),
+        (Lang::As, 0x1E | 0x23) => table(0x28),
+        // The letters ch and chh are s, the letters j, jh and y are z, and the three
+        // s letters are a sound of their own, from the back of the mouth.
+        (Lang::As, 0x1A | 0x1B) => Some(cons(Dental, Sibilant, false, false)),
+        (Lang::As, 0x2F) if nukta => table(0x2F),
+        (Lang::As, 0x1C | 0x1D | 0x2F) | (Lang::Brx, 0x1C | 0x1D) => Some(cons(Dental, Sibilant, true, false)),
+        (Lang::As, 0x36..=0x38) => Some(cons(Velar, Fricative, false, false)),
+        _ => None,
+    }
 }
 
 fn cons(place: Place, manner: Manner, voiced: bool, puff: bool) -> Sound {
@@ -56,12 +92,15 @@ fn consonant(off: u8, nukta: bool, lang: Lang) -> Sound {
         0x5C => (if lang == Lang::Pa { 0x5C } else { 0x21 }, true),
         0x5D => (0x22, true),
         0x5E => (0x2B, true),
-        0x5F if lang == Lang::Bn || lang == Lang::Od => (0x5F, false),
+        0x5F if matches!(lang, Lang::Bn | Lang::Od | Lang::As) => (0x5F, false),
         0x5F => (0x2F, false),
         0x70 => (0x30, false),
         0x71 => (0x35, false),
         o => (o, nukta),
     };
+    if let Some(sound) = merged(off, nukta, lang) {
+        return sound;
+    }
     let stop = |i: u8, place| cons(place, Stop, i == 2 || i == 3, i == 1 || i == 3);
     match off {
         // A flapped D: not the same sound as D.
@@ -109,7 +148,7 @@ fn vowel(off: u8, lang: Lang) -> (Quality, bool) {
     use Quality::*;
     let iu = |long: bool| long && has_iu_length(lang);
     match off {
-        0x05 if lang == Lang::Bn || lang == Lang::Od => (Round, false),
+        0x05 if matches!(lang, Lang::Bn | Lang::Od | Lang::As | Lang::Brx) => (Round, false),
         0x05 => (A, false),
         0x06 | 0x3E => (A, true),
         0x07 | 0x3F | 0x72 => (I, false),
@@ -188,7 +227,7 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                     }
                     if matches!(off, 0x0B | 0x43 | 0x44 | 0x60) {
                         push_consonant(&mut out, consonant(0x30, false, lang), at, false);
-                        let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn) { Quality::I } else { Quality::U };
+                        let q = if matches!(lang, Lang::Hi | Lang::Pa | Lang::Bn | Lang::Ne | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa | Lang::As) { Quality::I } else { Quality::U };
                         out.push(Phone { sound: Sound::V { q, long: false, nasal: false, inherent: false }, at });
                     } else {
                         let (q, long) = vowel(off, lang);
@@ -198,6 +237,11 @@ pub(crate) fn phones(text: &str, lang: Lang) -> Vec<Phone> {
                 Class::Mark => match l.off {
                     ANUSVARA | CANDRABINDU | TIPPI | 0x00 => nasal_due = Some((at, l.off)),
                     ADDAK => double_due = true,
+                    // Sanskrit says the two dots at the end of a word as an h.
+                    0x03 if lang == Lang::Sa => {
+                        settle_nasal(&mut out, nasal_due.take(), None, lang);
+                        out.push(Phone { sound: consonant(0x39, false, lang), at });
+                    }
                     _ => {}
                 },
                 _ => {}
@@ -233,6 +277,11 @@ fn push_consonant(out: &mut Vec<Phone>, sound: Sound, at: u32, doubled: bool) {
 /// follows, or a nasal vowel in the north, or m in the south.
 fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound>, lang: Lang) {
     let Some((at, mark)) = due else { return };
+    // The dot of Bodo is "ng" everywhere, before a b too: "phongbai".
+    if lang == Lang::Brx && mark == ANUSVARA {
+        out.push(Phone { sound: cons(Place::Velar, Manner::Nasal, true, false), at });
+        return;
+    }
     if let Some(Sound::C { place, manner: Manner::Stop, .. }) = next {
         out.push(Phone { sound: cons(place, Manner::Nasal, true, false), at });
         return;
@@ -244,7 +293,8 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
     }
     let nasal_place = match lang {
         _ if is_dravidian(lang) => Some(Place::Labial),
-        Lang::Bn | Lang::Od if mark == ANUSVARA => Some(Place::Velar),
+        Lang::Sa if mark == ANUSVARA => Some(Place::Labial),
+        Lang::Bn | Lang::Od | Lang::As if mark == ANUSVARA => Some(Place::Velar),
         _ => None,
     };
     match nasal_place {

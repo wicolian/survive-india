@@ -4,6 +4,9 @@ An MCP server that answers one question for an AI agent: **what did they really 
 
 A voice agent reads a transcript, and a transcript hides mispronounced words. With this server the agent can check a recording against the line it expected, word by word, in 10 Indian languages.
 
+Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit and Assamese work too, but nobody has measured them on speech or checked
+them as a speaker. Ask again before you call a slip in these seven.
+
 | Tool | Question | Cost |
 |---|---|---|
 | `ear_check` | Which words of this line were said wrong, and how? | About one Sarvam speech-to-text call for each word |

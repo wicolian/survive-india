@@ -55,10 +55,10 @@ fn roman_word(word: &str, lang: Lang) -> String {
     s
 }
 
-/// Hindi, Marathi, Gujarati, Punjabi and Bengali write some vowels that nobody
-/// says: the last one of a word, and one between two spoken syllables.
+/// The languages of the north write some vowels that nobody says: the last one of
+/// a word, and one between two spoken syllables. Bodo and Assamese drop only the last.
 fn drop_silent_vowels(ps: &mut Vec<Phone>, lang: Lang) {
-    if !matches!(lang, Lang::Hi | Lang::Mr | Lang::Gu | Lang::Pa | Lang::Bn) {
+    if lang == Lang::En || !has_silent_a(lang) {
         return;
     }
     let is_v = |p: &Phone| matches!(p.sound, Sound::V { .. });
@@ -72,9 +72,13 @@ fn drop_silent_vowels(ps: &mut Vec<Phone>, lang: Lang) {
             ps[n - 2].sound,
             Sound::C { manner: Manner::Tap | Manner::Glide | Manner::Lateral | Manner::Nasal, .. }
         );
-        if !(cluster && glide_end) {
+        // Nepali keeps it after every cluster: "huncha".
+        if !(cluster && (glide_end || lang == Lang::Ne)) {
             ps.pop();
         }
+    }
+    if matches!(lang, Lang::Brx | Lang::As) {
+        return;
     }
     // From the right: V C a C V loses its a.
     let mut i = ps.len();
@@ -95,9 +99,11 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
     match ps[i].sound {
         Sound::V { q, long, nasal, .. } => {
             let base = match (q, long) {
-                (Quality::Round, _) => if lang == Lang::Bn { "o" } else { "a" },
+                (Quality::Round, _) => if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) { "o" } else { "a" },
                 // Bengali has no short partner for this vowel, so one letter is enough.
-                (Quality::A, true) if lang == Lang::Bn => "a",
+                (Quality::A, true) if matches!(lang, Lang::Bn | Lang::As | Lang::Brx) => "a",
+                // Bodo in Latin letters writes this vowel, said with flat lips, as w.
+                (Quality::O, _) if lang == Lang::Brx => "w",
                 (Quality::A, true) => "aa",
                 (Quality::A, false) => "a",
                 (Quality::I, true) => "ii",
@@ -156,10 +162,12 @@ fn spell(ps: &[Phone], i: usize, lang: Lang) -> String {
                 (Nasal, Velar, _) => "ng",
                 (Nasal, Palatal, _) if matches!(next, Some(Sound::V { .. })) => "ny",
                 (Nasal, ..) => "n",
+                (Sibilant, Dental, true) => "z",
                 (Sibilant, Dental, _) => "s",
                 (Sibilant, Retroflex, _) => "Sh",
                 (Sibilant, ..) => "sh",
                 (Fricative, Labial, _) => "f",
+                (Fricative, Velar, _) => "x",
                 (Fricative, ..) => "h",
                 (Lateral, Retroflex, _) => "L",
                 (Lateral, ..) => "l",

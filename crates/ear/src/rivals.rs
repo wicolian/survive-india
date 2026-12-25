@@ -70,7 +70,7 @@ pub fn rivals(word: &str, lang: Lang) -> Vec<Rival> {
                 // The inherent vowel said long.
                 let bare = next.is_none_or(|n| !matches!(n.class, Class::Sign | Class::Virama) && n.off != NUKTA);
                 let last = i + 1 == ls.len();
-                if bare && !(last && !crate::sound::is_dravidian(lang) && lang != Lang::Od) {
+                if bare && !(last && crate::sound::has_silent_a(lang)) {
                     with(i + 1, i + 1, &[ch(0x3E)]).into_iter().for_each(&mut offer);
                 }
             }

@@ -2,6 +2,9 @@
 
 **What was really said, word by word.** For 10 Indian languages, on top of Sarvam speech-to-text.
 
+Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit and Assamese work too, but nobody has measured them on speech or checked
+them as a speaker. Ask again before you call a slip in these seven.
+
 Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens again to short pieces of the line, compares the sounds, and tells you which word was wrong and how.
 
 Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades what was really said.

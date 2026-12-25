@@ -21,8 +21,8 @@ const MALAYALAM: u32 = 0x0D00;
 /// The block that a language is written in. English has none.
 pub(crate) fn block_of(lang: Lang) -> Option<u32> {
     Some(match lang {
-        Lang::Hi | Lang::Mr => 0x0900,
-        Lang::Bn => BENGALI,
+        Lang::Hi | Lang::Mr | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx | Lang::Sa => 0x0900,
+        Lang::Bn | Lang::As => BENGALI,
         Lang::Pa => GURMUKHI,
         Lang::Gu => 0x0A80,
         Lang::Od => ODIA,

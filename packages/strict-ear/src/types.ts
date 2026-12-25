@@ -1,8 +1,14 @@
 // The shapes of crates/ear/src/api.rs, written by hand. A test keeps the two equal.
 
-/** The languages the ear knows. The names are Sarvam language codes. */
+/**
+ * The languages the ear knows. The names are Sarvam language codes.
+ *
+ * The last seven are new: their sound rules come from reference pages. Nobody has measured
+ * them on speech, and no speaker has checked them.
+ */
 export type Lang =
-  | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
+  | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN"
+  | "ne-IN" | "kok-IN" | "mai-IN" | "doi-IN" | "brx-IN" | "sa-IN" | "as-IN";
 
 /** How speech-to-text is asked to write what it hears. */
 export type Mode = "transcribe" | "verbatim" | "translit" | "codemix";

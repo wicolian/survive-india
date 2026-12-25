@@ -333,7 +333,7 @@ fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
 fn borrowed(word: &[Akshara], lang: Lang) -> bool {
     let has = |offs: &[u8]| word.iter().flat_map(|a| &a.letters).any(|l| offs.contains(&l.off));
     // The vowels of "doctor" and "bat" have signs of their own in most scripts.
-    let english_vowel = matches!(lang, Lang::Hi | Lang::Mr | Lang::Gu) && has(&[0x0D, 0x11, 0x45, 0x49]);
+    let english_vowel = matches!(lang, Lang::Hi | Lang::Mr | Lang::Gu | Lang::Ne | Lang::Kok | Lang::Mai | Lang::Doi | Lang::Brx) && has(&[0x0D, 0x11, 0x45, 0x49]);
     // Kannada and Telugu words end in a vowel.
     let bare_end = matches!(lang, Lang::Kn | Lang::Te) && word.last().is_some_and(|a| a.letters.last().is_some_and(|l| l.class == Class::Virama));
     // Tamil has letters that only such words use: j, sh, s, h.

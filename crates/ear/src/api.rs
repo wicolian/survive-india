@@ -17,6 +17,15 @@ pub enum Lang {
     #[serde(rename = "pa-IN")] Pa,
     #[serde(rename = "od-IN")] Od,
     #[serde(rename = "en-IN")] En,
+    // These seven came later. Their sound rules come from reference pages, and
+    // no speaker has checked them.
+    #[serde(rename = "ne-IN")] Ne,
+    #[serde(rename = "kok-IN")] Kok,
+    #[serde(rename = "mai-IN")] Mai,
+    #[serde(rename = "doi-IN")] Doi,
+    #[serde(rename = "brx-IN")] Brx,
+    #[serde(rename = "sa-IN")] Sa,
+    #[serde(rename = "as-IN")] As,
 }
 
 /// How speech-to-text is asked to write what it hears.

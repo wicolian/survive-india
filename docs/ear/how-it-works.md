@@ -106,6 +106,28 @@ So `together` is stronger, but it is not certain: most false alarms on real peop
 
 There is no accuracy number on this page on purpose: the recipe still changes, and the report has the number for the recipe of today.
 
+## Seven more languages, not measured
+
+The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit and Assamese. **We did not measure them on speech, and
+no speaker has checked them.** The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
+on 25 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
+treat each slip in these languages as a question, not as a verdict.
+
+What each language does differently from Hindi:
+
+| Language | Letters that count as one sound | Not judged |
+|---|---|---|
+| Nepali | ण and न. श, ष and स. व and ब | short and long i, u |
+| Konkani | a letter with the puff and one without it | short and long i, u |
+| Maithili | ण and न. श, ष and स. ड़ and र. व and ब | short and long i, u |
+| Dogri | घ with ग and क, and the same for झ, ढ, ध, भ | tones, and ह |
+| Bodo | ट and त, and the same for the whole row. त and थ. श, ष and स. ड़ and र. ं is "ng" | tones, short and long i, u |
+| Sanskrit | ं at the end and म्. श and ष as in Hindi | nothing more. The last vowel and ः are sounds |
+| Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ | short and long i, u |
+
+The other languages did not change: the old and the new program gave the same answer to every request that the bench had
+kept (`lab/bench/same.py`).
+
 ## What was not checked
 
 - The tests use computer voices. A voice does not always say the planted slip, and a computer voice is cleaner than a person on a street.
