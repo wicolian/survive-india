@@ -3,7 +3,7 @@
  "made": "2026-12-25",
  "speechToText": "saaras:v4",
  "voicesFrom": "bulbul:v4-flash",
- "ear": "6fee564",
+ "ear": "7819df9",
  "checkedByNativeSpeaker": false,
  "languages": [
   {
@@ -22,7 +22,7 @@
    "wordsSaidRight": 186,
    "falseAlarmsByLine": 0.0108,
    "falseAlarmsByEar": 0.0054,
-   "unsureOnRight": 0.0215,
+   "unsureOnRight": 0.0269,
    "missingOnRight": 0.0054,
    "listensPerLine": 5.6
   },
@@ -45,24 +45,44 @@
    "unsureOnRight": 0.064,
    "missingOnRight": 0.0058,
    "listensPerLine": 5.9
+  },
+  {
+   "lang": "hi-IN",
+   "name": "Hindi",
+   "pairs": 15,
+   "voices": 4,
+   "planted": 30,
+   "dropped": 3,
+   "spoken": 27,
+   "caughtByLine": 0.6667,
+   "caughtByEar": 0.8519,
+   "unsureOnSlips": 0.1111,
+   "spokenInGame": 27,
+   "caughtInGame": 0.8519,
+   "wordsSaidRight": 254,
+   "falseAlarmsByLine": 0.0,
+   "falseAlarmsByEar": 0.0039,
+   "unsureOnRight": 0.0236,
+   "missingOnRight": 0.0,
+   "listensPerLine": 6.1
   }
  ],
  "all": {
-  "pairs": 30,
-  "voices": 8,
-  "planted": 60,
-  "dropped": 7,
-  "spoken": 53,
-  "caughtByLine": 0.6415,
-  "caughtByEar": 0.8679,
-  "unsureOnSlips": 0.0377,
-  "spokenInGame": 49,
-  "caughtInGame": 0.9388,
-  "wordsSaidRight": 358,
-  "falseAlarmsByLine": 0.0447,
-  "falseAlarmsByEar": 0.0168,
-  "unsureOnRight": 0.0419,
-  "missingOnRight": 0.0056,
-  "listensPerLine": 5.8
+  "pairs": 45,
+  "voices": 12,
+  "planted": 90,
+  "dropped": 10,
+  "spoken": 80,
+  "caughtByLine": 0.65,
+  "caughtByEar": 0.8625,
+  "unsureOnSlips": 0.0625,
+  "spokenInGame": 76,
+  "caughtInGame": 0.9079,
+  "wordsSaidRight": 612,
+  "falseAlarmsByLine": 0.0261,
+  "falseAlarmsByEar": 0.0114,
+  "unsureOnRight": 0.0359,
+  "missingOnRight": 0.0033,
+  "listensPerLine": 5.9
  }
 }

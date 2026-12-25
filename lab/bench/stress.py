@@ -3,6 +3,7 @@
     python3 stress.py                 all conditions, all languages below
     python3 stress.py --wrong         also print each false alarm
     python3 stress.py --groups scene --hard clean      the lines that a player says, in all 10 languages
+    python3 stress.py --pairs 8       both numbers in each condition: slips caught and false alarms, on the clips of measure.py
 
 Each line is said right by two voices, then made worse: street noise at 10 and 5 dB, a phone line, a clip with a
 cut end. The lines hold what real speakers say: one word, English words, names, prices. "slip" on any of them is
@@ -12,6 +13,7 @@ Bulbul's own voice, in lines that "Read the street" wrote, and words that lost t
 import argparse, concurrent.futures as cf, glob, json, os, subprocess
 import numpy as np
 import ear, sarvam
+import measure
 from measure import the_ear, RATE
 from voices import VOICES
 
@@ -91,13 +93,48 @@ def run(job):
     return job, the_ear(x, line, lang)[0]["words"]
 
 
+def both_numbers(langs, most, hard, wrong):
+    """The clips of measure.py, made worse. A slip counts only when it was heard in the clean clip."""
+    with cf.ThreadPoolExecutor(8) as ex:
+        clean = list(ex.map(measure.run, [c for l in langs for c in measure.clips(l, most, 0)]))
+    clean = [c for c in clean if not c["slip"] or c["spoken"]]
+
+    def worse(job):
+        c, h = job
+        x = HARD[h](sarvam.speak(c["text"], c["lang"], c["voice"]))
+        return c, h, the_ear(x, c["line"], c["lang"])[0]["words"]
+    with cf.ThreadPoolExecutor(8) as ex:
+        done = list(ex.map(worse, [(c, h) for h in hard for c in clean if h != "end cut off" or not c["slip"]]))
+    print("| Language | Condition | Slips caught | together / alone | Not sure, slips | False alarms, words said right | together / alone | Not sure, words said right | Missing |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for l in langs + (["all"] if len(langs) > 1 else []):
+        for h in hard:
+            rows = [(c, ws) for c, k, ws in done if k == h and l in (c["lang"], "all")]
+            slips = [ws[c["word"]] for c, ws in rows if c["slip"]]
+            # The last word of a clip that lost its end was not said.
+            right = [w for c, ws in rows for i, w in enumerate(ws) if not (c["slip"] and i == c["word"]) and not (h == "end cut off" and i == len(ws) - 1)]
+            n = lambda ws, v: sum(w["verdict"] == v for w in ws)
+            kinds = lambda ws: " / ".join(str(sum(w["proof"] == k for w in ws)) for k in ("together", "alone"))
+            of = lambda a, ws: f"{a} of {len(ws)} ({100 * a / len(ws):.1f}%)" if ws else "none"
+            print("|", " | ".join([l, h, of(n(slips, "slip"), slips), kinds(slips), str(n(slips, "unsure")), of(n(right, "slip"), right), kinds(right), of(n(right, "unsure"), right), str(n(right, "missing"))]), "|")
+    if wrong:
+        for c, h, ws in done:
+            for i, w in enumerate(ws):
+                if w["verdict"] == "slip" and not (c["slip"] and i == c["word"]):
+                    print("FALSE", c["lang"], h, w["meant"], "->", w["heard"], w["slip"]["kind"], w["proof"], "|", c["text"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--hard", nargs="*", default=list(HARD))
     ap.add_argument("--groups", nargs="*", default=["one word", "english", "names", "numbers", "street"])
     ap.add_argument("--wrong", action="store_true")
+    ap.add_argument("--pairs", type=int, help="count slips too, on this many pairs of each language")
     o = ap.parse_args()
+    if o.pairs:
+        both_numbers(o.langs or list(LINES), o.pairs, o.hard, o.wrong)
+        return print({k: (v["calls"], round(v["rupees"], 1)) for k, v in sarvam.bill().items()})
     jobs = [(l, g, t, v, h) for l in o.langs or LINES for g in o.groups for t in LINES.get(l, {}).get(g, []) for v in VOICES[l][:2] for h in o.hard if g != "scene"]
     if "scene" in o.groups:
         jobs += [(l, "scene", t, VOICES[l][i % 4], h) for l in o.langs or VOICES for i, t in enumerate(scene_lines(l)) for h in o.hard]

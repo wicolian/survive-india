@@ -16,21 +16,22 @@ in a known place. For real people, see [lab/human](../human/REPORT.md). No nativ
 ## The numbers
 
 <!-- numbers: made by measure.py -->
-Run on 2026-12-25. Speech to text `saaras:v4`, voices `bulbul:v4-flash`, ear at commit `6fee564`.
+Run on 2026-12-25. Speech to text `saaras:v4`, voices `bulbul:v4-flash`, ear at commit `7819df9`.
 
 | Language | Pairs | Slips spoken | Dropped | Whole line shows it | Strict ear catches it | Not sure | Caught, pairs in the game | Words said right | False alarms, line | False alarms, ear | Not sure | Listens a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada | 15 | 28 | 2 | 23 of 28 (82%) | 26 of 28 (93%) | 0.0% | 26 of 26 (100%) | 186 | 1.1% | 0.5% | 2.1% | 5.6 |
+| Kannada | 15 | 28 | 2 | 23 of 28 (82%) | 26 of 28 (93%) | 0.0% | 26 of 26 (100%) | 186 | 1.1% | 0.5% | 2.7% | 5.6 |
 | Tamil | 15 | 25 | 5 | 11 of 25 (44%) | 20 of 25 (80%) | 8.0% | 20 of 23 (87%) | 172 | 8.1% | 2.9% | 6.4% | 5.9 |
-| **All** | 30 | 53 | 7 | 34 of 53 (64%) | 46 of 53 (87%) | 3.8% | 46 of 49 (94%) | 358 | 4.5% | 1.7% | 4.2% | 5.8 |
+| Hindi | 15 | 27 | 3 | 18 of 27 (67%) | 23 of 27 (85%) | 11.1% | 23 of 27 (85%) | 254 | 0.0% | 0.4% | 2.4% | 6.1 |
+| **All** | 45 | 80 | 10 | 52 of 80 (65%) | 69 of 80 (86%) | 6.2% | 69 of 76 (91%) | 612 | 2.6% | 1.1% | 3.6% | 5.9 |
 
-On the pairs that were not used to choose the recipe: 14 of 18 (78%) caught, 9 of 18 (50%) by the whole line, 3.3% false alarms on 122 words.
+On the pairs that were not used to choose the recipe: 28 of 35 (80%) caught, 17 of 35 (49%) by the whole line, 1.7% false alarms on 300 words.
 
 | Kind of slip | Whole line shows it | Strict ear catches it |
 |---|---|---|
 | retroflex | 21 of 38 | 35 of 38 |
-| length | 6 of 7 | 7 of 7 |
-| vowel | 5 of 6 | 2 of 6 |
+| length | 21 of 29 | 26 of 29 |
+| vowel | 8 of 11 | 6 of 11 |
 | double | 2 of 2 | 2 of 2 |
 <!-- end of numbers -->
 
