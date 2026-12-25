@@ -76,3 +76,24 @@ fn halves_and_quarters_of_a_hundred() {
     ]);
     check(Lang::Mr, &[("अडीचशे", Some(250)), ("साडेतीनशे रुपये", Some(350)), ("एकशे वीस", Some(120))]);
 }
+
+/// Every price that the game says, as the content file writes it, reads back as that price.
+#[test]
+fn every_price_in_the_content_reads_back() {
+    #[derive(serde::Deserialize)]
+    struct Numbers {
+        lang: Lang,
+        say: std::collections::BTreeMap<String, String>,
+    }
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/numbers");
+    let mut read = 0;
+    for file in std::fs::read_dir(dir).expect("content/numbers") {
+        let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+        let n: Numbers = serde_json::from_str(&text).unwrap();
+        for (value, say) in &n.say {
+            assert_eq!(rupees(say, n.lang), value.parse().ok(), "{:?} {say}", n.lang);
+            read += 1;
+        }
+    }
+    assert!(read >= 500, "{read}");
+}

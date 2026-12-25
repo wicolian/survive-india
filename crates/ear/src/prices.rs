@@ -257,6 +257,8 @@ fn fold(word: &str, lang: Lang) -> String {
 
 struct Book {
     lang: Lang,
+    /// Keyed by the exact sound. Folding makes a few words equal: Bengali 7 and 60.
+    exact: Vec<(String, Part)>,
     entries: Vec<(String, Part)>,
     english: Vec<(String, Part)>,
     endings: &'static [&'static str],
@@ -272,12 +274,17 @@ impl Book {
     fn new(lang: Lang) -> Self {
         let words = words_of(lang);
         let mut entries: Vec<(String, Part)> = vec![];
+        let mut exact: Vec<(String, Part)> = vec![];
         let mut put = |w: &str, p: Part| {
+            exact.push((roman(w, lang), p));
             let key = fold(w, lang);
             if !key.is_empty() && !entries.iter().any(|(k, _)| *k == key) {
                 entries.push((key, p));
             }
         };
+        // These two also join ("five hundred"), so they come before the plain 100 of the count.
+        words.hundred.split_whitespace().for_each(|w| put(w, Part::Times(100.0)));
+        words.thousand.split_whitespace().for_each(|w| put(w, Part::Times(1000.0)));
         for (i, group) in words.count.split_whitespace().enumerate() {
             for w in group.split('/') {
                 put(w, Part::Num((i + 1) as f32));
@@ -286,8 +293,6 @@ impl Book {
         for (value, ws) in words.more {
             ws.split_whitespace().for_each(|w| put(w, Part::Num(*value)));
         }
-        words.hundred.split_whitespace().for_each(|w| put(w, Part::Times(100.0)));
-        words.thousand.split_whitespace().for_each(|w| put(w, Part::Times(1000.0)));
         for (shift, ws) in words.shifts {
             ws.split_whitespace().for_each(|w| put(w, Part::Shift(*shift)));
         }
@@ -308,7 +313,7 @@ impl Book {
                 }
             }
         }
-        Book { lang, entries, english, endings: words.endings }
+        Book { lang, exact, entries, english, endings: words.endings }
     }
 
     fn read(&self, token: &str, out: &mut Vec<Part>) {
@@ -327,6 +332,10 @@ impl Book {
             let low = token.to_ascii_lowercase();
             return out.push(ENGLISH.iter().find(|(w, _)| w.split(' ').any(|w| w == low)).map_or(Part::Other, |(_, p)| *p));
         }
+        let sound = roman(token, self.lang);
+        if let Some((_, p)) = self.exact.iter().find(|(k, _)| *k == sound) {
+            return out.push(*p);
+        }
         let key = fold(token, self.lang);
         if let Some((_, p)) = self.entries.iter().find(|(k, _)| *k == key) {
             return out.push(*p);
@@ -335,7 +344,7 @@ impl Book {
             return out.push(*p);
         }
         let mut parts = vec![];
-        if key.len() <= 60 && self.split(&key, &mut parts, 0) {
+        if key.len() <= 60 && (self.split(&key, &mut parts, 0, false) || self.split(&key, &mut parts, 0, true)) {
             return out.extend(parts);
         }
         // A long number word with one letter off, when only one word is that close.
@@ -349,8 +358,10 @@ impl Book {
     }
 
     /// Reads a joined number word such as "ನೂರೈವತ್ತು" or "दीडशे". Every letter
-    /// must belong to a piece, a joining vowel, or a known ending.
-    fn split(&self, key: &str, parts: &mut Vec<Part>, depth: usize) -> bool {
+    /// must belong to a piece, a joining vowel, or a known ending. Only a `loose`
+    /// split lets the last vowel of a piece change: Gujarati 500 is 85 with another
+    /// last vowel.
+    fn split(&self, key: &str, parts: &mut Vec<Part>, depth: usize, loose: bool) -> bool {
         if key.is_empty() {
             return !parts.is_empty();
         }
@@ -378,7 +389,8 @@ impl Book {
             }
             // The last vowel of a piece can change or drop when the next one starts.
             let stem = word.trim_end_matches(['u', 'a', 'i', 'o', 'e']);
-            for (piece, links) in [(word.as_str(), &["", "y", "v", "l"][..]), (stem, &["", "u", "a", "i", "iy", "uv", "av", "e", "o"][..])] {
+            let whole = (word.as_str(), &["", "a", "y", "v", "l"][..]);
+            for (piece, links) in [whole, (stem, &["", "u", "a", "i", "iy", "uv", "av", "e", "o"][..])].into_iter().take(if loose { 2 } else { 1 }) {
                 if piece.len() < 2 {
                     continue;
                 }
@@ -386,7 +398,7 @@ impl Book {
                 for link in links {
                     let Some(rest) = rest.strip_prefix(link) else { continue };
                     parts.push(*p);
-                    if self.split(rest, parts, depth + 1) {
+                    if self.split(rest, parts, depth + 1, loose) {
                         return true;
                     }
                     parts.pop();
