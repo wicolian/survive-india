@@ -42,7 +42,10 @@ length      ಹಾಳ್ಳಿ (haaLLi)
 |---|---|---|
 | 0 | The whole clip, `mode=transcribe`, with word times | To find where each word is, which words are missing and which are extra |
 | 1 | Words 1 and 2, words 3 and 4, and so on, `mode=verbatim` | Each word is heard once with only one neighbour, so there is little sense to lean on |
-| 2 | Only a word in doubt, alone, in `verbatim` and in `transcribe` | A second and a third opinion |
+| 1 | A word with a known near word, alone, `mode=verbatim` | One neighbour can be enough to hide a slip. See below |
+| 2 | Only a word in doubt, alone, two times: in `transcribe`, and in `verbatim` | A second and a third opinion |
+
+**Words with a known near word.** "ನಮ್ಮ ಹಲ್ಲಿ" is "our lizard". Speech-to-text writes "ನಮ್ಮ ಹಳ್ಳಿ", our village, because people say that more often. So the ear has a list of 377 pairs of real words that sound alike ([known.txt](../../crates/ear/src/known.txt)), and it hears those words alone from the start. For them, a listen that holds a neighbour cannot clear the speaker. [narrow.py](../../lab/bench/narrow.py) is the test that showed this.
 
 All listens of one round run at the same time. Each piece gets 0.25 seconds of silence at both ends, because speech-to-text loses sounds at a hard edge.
 
