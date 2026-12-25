@@ -199,7 +199,8 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   if (touched) {
     shot = { mood, heard: mood === "slip" ? line.heard : null, thing: mood === "slip" ? line.wrong : line.right, plain: keptPlain(mood), own: null };
     await wait(calm ? 300 : 1900);
-    if (mine === turn) result(shot.heard, "A computer voice, and the answer that the ear gave for it.");
+    // Somebody who just spoke must know that this was not their own voice.
+    if (mine === turn) result(shot.heard, why ? why.replace("The recordings still play.", "This is a recording.") : "A computer voice, and the answer that the ear gave for it.");
   }
   await shown;
   if (mine !== turn || touched) return;
