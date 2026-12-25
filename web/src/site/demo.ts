@@ -7,7 +7,7 @@ start.hidden = false;
 new ResizeObserver(([size]) => phone.style.setProperty("--zoom", String(size!.contentRect.width / 390))).observe(phone);
 start.onclick = () => {
   const frame = document.createElement("iframe");
-  frame.src = "/play/?watch=1";
+  frame.src = "/play/?watch=1&go=1"; // go: the person has tapped once already
   frame.title = "One ride in Bengaluru that plays by itself";
   frame.allow = "autoplay";
   frame.tabIndex = 0;
@@ -19,14 +19,4 @@ start.onclick = () => {
   words.querySelector("[data-try]")!.classList.add("main");
   phone.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   frame.focus();
-  // The person has tapped once already, so press the "Watch the ride" button in the frame for them.
-  // If it does not come in 30 seconds, it is still there to tap.
-  const until = performance.now() + 30_000;
-  const press = () => {
-    if (!frame.isConnected || performance.now() > until) return;
-    const go = frame.contentDocument?.querySelector<HTMLButtonElement>("button.btn.main:enabled");
-    if (go) go.click();
-    else setTimeout(press, 100);
-  };
-  frame.onload = press;
 };

@@ -42,7 +42,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   useEffect(() => {
     if (watching) return;
     let gone = false;
-    const timer = setTimeout(() => void shouldAsk().then((yes) => !gone && setSaving(yes)), 3000);
+    const timer = setTimeout(() => void shouldAsk().then((yes) => !gone && setSaving(yes)), 9000);
     return () => {
       gone = true;
       clearTimeout(timer);

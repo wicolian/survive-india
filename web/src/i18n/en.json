@@ -137,6 +137,8 @@
   "sign.samples": "No sign near you? Try one of these.",
   "sign.reading": "Reading the sign",
   "sign.wait": "A sign takes about 8 seconds, a full menu up to 30.",
+  "sign.still": "Still reading. The meanings come next.",
+  "sign.line": "Still reading. A line for you to say comes next.",
   "sign.sent": "The photo goes to Sarvam to be read. We do not store it.",
   "sign.says": "It says",
   "sign.guess": "A guess",

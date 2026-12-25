@@ -374,13 +374,19 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       await wait(ms * 2);
       throw new NetError("busy");
     },
-    async street({ lang }, signal) {
-      await wait(ms * 6, signal);
+    async street({ lang }, signal, onPart) {
+      await wait(ms * 4, signal);
       const outcome = query.get("sign");
       if (outcome === "words" && lang !== "ta-IN") throw new NetError("words", undefined, undefined, "ta-IN");
       if (outcome && outcome !== "words") throw new NetError(outcome as Failure, undefined, 8);
       const res = await fetch("/signs/menu-kn.json");
-      return (await res.json()) as StreetReading;
+      const all = (await res.json()) as StreetReading;
+      onPart?.(all.items.map((i) => ({ ...i, meaning: "", sure: true })));
+      await wait(ms * 8, signal);
+      onPart?.(all.items);
+      await wait(ms * 6, signal);
+      if (query.get("sign2")) throw new NetError(query.get("sign2") as Failure, undefined, 8);
+      return all;
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);

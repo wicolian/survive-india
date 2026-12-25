@@ -540,3 +540,4 @@
 .say-line { grid-template-columns: minmax(0, 1fr); }
 .lab .say-line .ab-button { min-width: 0; }
 .phone .caption button { width: 100%; background: none; }
+.keep h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }

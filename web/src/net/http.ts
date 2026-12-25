@@ -1,11 +1,16 @@
-import type { AdviceError, CallOut, DrillOut, EarReport, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
+import type { AdviceError, CallOut, DrillOut, EarReport, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
 const KNOWN = new Set<string>(["busy", "budget", "audio", "input", "gone", "server", "photo", "words", "unclear"]);
 const LATE_MS = 40_000;
-/** A full menu can take 40 s. */
-const PHOTO_MS = 75_000;
+/** The longest quiet time between two parts of a photo. A full menu is quiet for 20 s. */
+const PHOTO_MS = 45_000;
+
+function failed(body: Partial<StreetError & AdviceError> | null, status: number): NetError {
+  const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[status] ?? "server");
+  return new NetError(failure, body?.message, body?.retryAfter, body?.seen, body?.full, body?.advice);
+}
 
 export function httpTransport(base = ""): Transport {
   async function call(path: string, init: RequestInit = {}, signal?: AbortSignal, limit = LATE_MS): Promise<Response> {
@@ -29,9 +34,30 @@ export function httpTransport(base = ""): Transport {
       signal?.removeEventListener("abort", cancel);
     }
     if (res.ok) return res;
-    const body = (await res.json().catch(() => null)) as Partial<StreetError & AdviceError> | null;
-    const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[res.status] ?? "server");
-    throw new NetError(failure, body?.message, body?.retryAfter, body?.seen, body?.full, body?.advice);
+    throw failed(await res.json().catch(() => null), res.status);
+  }
+
+  /** The lines of an answer, one JSON object each, as they come. */
+  async function* lines<T>(res: Response, quiet: number, signal?: AbortSignal): AsyncGenerator<T> {
+    const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+    const cancel = () => void reader.cancel().catch(() => {});
+    signal?.addEventListener("abort", cancel);
+    try {
+      for (let rest = ""; ; ) {
+        let timer = 0;
+        const late = new Promise<never>((_, no) => (timer = setTimeout(() => no(new NetError("late")), quiet) as unknown as number));
+        const { done, value } = await Promise.race([reader.read(), late]).finally(() => clearTimeout(timer));
+        const parts = (rest + (value ?? "")).split("\n");
+        rest = done ? "" : parts.pop()!;
+        for (const line of parts) if (line.trim()) yield JSON.parse(line) as T;
+        if (done) return;
+      }
+    } catch (e) {
+      throw e instanceof NetError || signal?.aborted ? e : new NetError("offline");
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+      cancel();
+    }
   }
 
   const json = async <T>(path: string, init?: RequestInit, signal?: AbortSignal, limit?: number) =>
@@ -59,8 +85,17 @@ export function httpTransport(base = ""): Transport {
     drill: (a, signal) => json<DrillOut>("/api/drill", form(a), signal),
     receipt: (session) => json<SarvamReceipt>(`/api/receipt?session=${session}`),
     voice: async (a) => (await call("/api/voice", form({ ...a, consent: "yes" }))).blob(),
-    street: ({ photo, lang, player }, signal) =>
-      json<StreetReading>(`/v1/street?lang=${lang}&player=${player}`, { method: "POST", headers: { "content-type": photo.type }, body: photo }, signal, PHOTO_MS),
+    async street({ photo, lang, player }, signal, onPart) {
+      const headers = { "content-type": photo.type, accept: "application/x-ndjson" };
+      const res = await call(`/v1/street?lang=${lang}&player=${player}`, { method: "POST", headers, body: photo }, signal, PHOTO_MS);
+      for await (const part of lines<StreetPart | StreetError>(res, PHOTO_MS, signal)) {
+        // The first parts are gone already, so an error comes with status 200.
+        if ("error" in part) throw failed(part, 200);
+        if ("lesson" in part) return part.lesson;
+        onPart?.("items" in part ? part.items : part.glance.map((l) => ({ ...l, meaning: "", sure: true })));
+      }
+      throw new NetError("offline");
+    },
     say: (a, signal) => json<SayOut>("/v1/say", form(a), signal),
     call: (a, signal) => json<CallOut>("/v1/call", form(a), signal),
     review: (a) =>

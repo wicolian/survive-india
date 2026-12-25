@@ -13,7 +13,7 @@ import hashlib, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.
 from datetime import date
 
 BASE = sys.argv[1]
-VOICE = sys.argv[2] if len(sys.argv) > 2 else "darshan_kn_customer"
+VOICE = sys.argv[2] if len(sys.argv) > 2 else "chaitra_kn_conversation"
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(WEB, "public/watch")
 LANG, UI = "kn-IN", "en-IN"

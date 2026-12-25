@@ -184,11 +184,16 @@ body:has(.page) {  background: var(--sheet-solid); }
 .sign-samples img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-tile); transition: scale 160ms var(--settle); }
 .sign-samples button:active img { scale: 0.96; }
 .sign-items { margin-top: 0.5rem; }
-.sign-items li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.75rem; align-items: baseline; padding: 0.75rem 0; border-bottom: 1px solid var(--seam); }
+.sign-items li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; align-items: baseline; padding: 0.75rem 0; border-bottom: 1px solid var(--seam); }
 .sign-items b { font-size: 1.25rem; font-weight: 650; line-height: 1.35; }
-.sign-items span { color: var(--ink-2); text-align: end; }
-.sign-items p { grid-column: 1 / -1; font-size: 1.0625rem; }
+.sign-items span { color: var(--ink-2); }
+.sign-items p { flex-basis: 100%; font-size: 1.0625rem; }
 .sign-items small { margin-inline-start: 0.5rem; padding: 0.0625rem 0.5rem; border-radius: 1rem; font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); background: var(--well); white-space: nowrap; }
+.sign-soon { display: block; width: 8rem; height: 0.75rem; margin: 0.375rem 0; border-radius: 1rem; background: var(--well); animation: soon 1.6s ease-in-out infinite alternate; }
+.sign-items li:nth-child(even) .sign-soon { width: 6rem; animation-delay: 300ms; }
+@keyframes soon { to { opacity: 0.4; } }
+.sign-still { font-weight: 600; }
+.sign-wait + .sign-says { margin-top: 2.5rem; }
 .sign-say .lab-panel { min-height: 9rem; }
 .sign .controls { position: static; padding: 0; background: none; }
 .sign-line { display: grid; gap: 0.25rem; text-align: center; justify-items: center; }

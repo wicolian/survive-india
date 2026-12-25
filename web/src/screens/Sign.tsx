@@ -27,7 +27,9 @@ export function Sign() {
   const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
   const [shot, setShot] = useState<Shot | null>(null);
   const [reading, setReading] = useState<StreetReading | null>(null);
-  const [wrong, setWrong] = useState<{ code: Failure; seen?: Lang; wait?: number } | null>(null);
+  /** The words that are read already, while the rest comes. */
+  const [words, setWords] = useState<StreetReading["items"] | null>(null);
+  const [wrong, setWrong] = useState<{ code: Failure; seen?: Lang; wait?: number; advice?: string } | null>(null);
   const stop = useRef<AbortController | null>(null);
 
   const start = (next: Shot | null) => {
@@ -36,6 +38,7 @@ export function Sign() {
     if (shot && shot.url !== next?.url && !shot.sample) URL.revokeObjectURL(shot.url);
     setShot(next);
     setReading(null);
+    setWords(null);
     setWrong(null);
     scrollTo({ top: 0 });
     return stop.current.signal;
@@ -48,11 +51,11 @@ export function Sign() {
     try {
       const found = next.sample
         ? await readingOf(next.sample.id)
-        : await game.net.street({ photo: next.photo, lang: as, player: state.ui }, signal);
+        : await game.net.street({ photo: next.photo, lang: as, player: state.ui }, signal, (items) => !signal.aborted && items.length && setWords(items));
       if (!signal.aborted) setReading(found);
     } catch (e) {
       if (signal.aborted) return;
-      setWrong(e instanceof NetError ? { code: e.failure, seen: e.seen, wait: e.retryAfter } : { code: "server" });
+      setWrong(e instanceof NetError ? { code: e.failure, seen: e.seen, wait: e.retryAfter, advice: e.advice } : { code: "server" });
     }
   };
 
@@ -112,16 +115,6 @@ export function Sign() {
         </>
       )}
 
-      {shot && !reading && !wrong && (
-        <div className="sign-wait" role="status">
-          <h1>{t("sign.reading")}</h1>
-          <p className="lead">{t("sign.wait")}</p>
-          <button type="button" className="link" onClick={() => start(null)}>
-            {t("street.cancel")}
-          </button>
-        </div>
-      )}
-
       {wrong && (
         <div className="sign-wait" role="alert">
           <h1>{wrong.seen ? t("sign.wrongScript", { language: languageName(wrong.seen, state.ui) }) : t(`trouble.${wrong.code}.title`)}</h1>
@@ -131,12 +124,33 @@ export function Sign() {
             </button>
           ) : (
             <>
-              <p className="lead">{t(`trouble.${wrong.code}.body`)}</p>
+              <p className="lead">{wrong.advice ?? t(`trouble.${wrong.code}.body`)}</p>
               {shot && wrong.code !== "words" && wrong.code !== "unclear" && wrong.code !== "budget" && (
                 <Again after={wrong.wait ?? 0} onTap={() => void read(shot, lang)} />
               )}
             </>
           )}
+        </div>
+      )}
+
+      {words && !reading && (
+        <div className="sign-says">
+          <h1>{t("sign.says")}</h1>
+          <Lines items={words} lang={lang} waiting={!wrong} />
+        </div>
+      )}
+
+      {shot && !reading && !wrong && (
+        <div className="sign-wait" role="status">
+          {!words && (
+            <>
+              <h1>{t("sign.reading")}</h1>
+              <p className="lead">{t("sign.wait")}</p>
+            </>
+          )}
+          <button type="button" className="link" onClick={() => start(null)}>
+            {t("street.cancel")}
+          </button>
         </div>
       )}
 
@@ -199,31 +213,29 @@ function Again({ after, onTap }: { after: number; onTap: () => void }) {
   );
 }
 
-/** The words of the sign, and up to three lines to say there. */
-function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
-  const { game } = useGame();
-  const { items, say, lang } = reading;
+function Lines({ items, lang, about, waiting = false }: { items: StreetReading["items"]; lang: Lang; about?: number | undefined; waiting?: boolean }) {
   const [all, setAll] = useState(false);
-  const [at, setAt] = useState(0);
-  const ear = useEar();
-  const line = say[at];
   // One tag on each row of a long menu says nothing. Then one sentence says it for all of them.
   const doubts = items.filter((i) => !i.sure).length;
   const mostly = doubts > 2 && doubts > items.length / 2;
   const shown = all ? items : items.slice(0, FIRST);
-  const mark = line ? items[line.about] : undefined;
   return (
-    <div className="sign-says">
-      <h1>{t("sign.says")}</h1>
-      {mostly && <p className="note">{t("sign.doubt")}</p>}
+    <>
+      {waiting ? (
+        <p className="note sign-still" role="status">
+          {t(items.some((i) => i.meaning) ? "sign.line" : "sign.still")}
+        </p>
+      ) : (
+        mostly && <p className="note">{t("sign.doubt")}</p>
+      )}
       <ul className="sign-items">
         {shown.map((item, i) => (
-          <li key={i} data-here={item === mark || undefined}>
+          <li key={i} data-here={i === about || undefined}>
             <b lang={htmlLang(lang)}>{item.text}</b>
             <span>{item.roman}</span>
             <p>
-              {item.meaning}
-              {!item.sure && !mostly && <small>{t("sign.guess")}</small>}
+              {item.meaning || (waiting && <i className="sign-soon" />)}
+              {!item.sure && item.meaning && !mostly && <small>{t("sign.guess")}</small>}
             </p>
           </li>
         ))}
@@ -233,6 +245,21 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
           {t("sign.more", { n: items.length })}
         </button>
       )}
+    </>
+  );
+}
+
+/** The words of the sign, and up to three lines to say there. */
+function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
+  const { game } = useGame();
+  const { items, say, lang } = reading;
+  const [at, setAt] = useState(0);
+  const ear = useEar();
+  const line = say[at];
+  return (
+    <div className="sign-says">
+      <h1>{t("sign.says")}</h1>
+      <Lines items={items} lang={lang} about={line?.about} />
       {saved && <p className="note">{t("sign.saved")}</p>}
 
       {line && (

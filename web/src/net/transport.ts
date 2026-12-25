@@ -13,7 +13,8 @@ export interface Transport {
   /** The player's own voice says a line or a word. */
   voice(a: { session: string; line?: string; word?: string; sample: Blob }): Promise<Blob>;
   /** Reads a photo of a sign. */
-  street(a: { photo: Blob; lang: Lang; player: Lang }, signal?: AbortSignal): Promise<StreetReading>;
+  /** `onPart` gets the lines as soon as they are read: first without meanings, then with them. */
+  street(a: { photo: Blob; lang: Lang; player: Lang }, signal?: AbortSignal, onPart?: (items: StreetReading["items"]) => void): Promise<StreetReading>;
   /** "How do I say this?" */
   say(a: { audio: Blob; lang: Lang; ui: Lang }, signal?: AbortSignal): Promise<SayOut>;
   /** A phone call: `agent` picks up, then `call` from the last answer goes back with each line. */
