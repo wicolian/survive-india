@@ -1,0 +1,654 @@
+{
+  "id": "chennai-auto",
+  "city": "chennai",
+  "lang": "ta-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Marina",
+      "place": "Outside Central station",
+      "goal": "Get to Marina beach for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "selvam",
+    "name": "Selvam",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "arun_ta_customer",
+      "pace": 1
+    },
+    "persona": "Selvam has driven an auto in Chennai since he was twenty. He is loud, quick and kind. He talks like an elder brother, says the sea breeze is free but petrol is not, and is happy when somebody tries to speak Tamil. He never laughs at a mistake: he answers what he heard, puzzled, and then helps. He grumbles about the heat and the traffic, not about people."
+  },
+  "money": {
+    "outsider": 200,
+    "fair": 100,
+    "floor": 90
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Marina beach"
+    },
+    "words": [
+      "மெரினா",
+      "மெரினால",
+      "மெரினாவுக்கு",
+      "மெரினாக்கு",
+      "Marina"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "வணக்கம் அண்ணா",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "வணக்கம் அண்ணா, இன்னைக்கு மழை வருமா?",
+      "meaning": {
+        "en-IN": "Hello brother, will it rain today?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "நான் ஊருக்கு புதுசு அண்ணா, வழி சொல்லுங்க",
+      "meaning": {
+        "en-IN": "I am new to this town, brother. Tell me the way"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "அண்ணா, காலை டீ குடிச்சீங்களா?",
+      "meaning": {
+        "en-IN": "Brother, did you have your morning tea?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "மெரினா போகணும்",
+      "meaning": {
+        "en-IN": "I need to go to Marina"
+      },
+      "trains": [
+        "retroflex",
+        "length"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "அண்ணா, மெரினா பீச் வருவீங்களா?",
+      "meaning": {
+        "en-IN": "Brother, will you come to Marina beach?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "மெரினா போற வழி தெரியுமா அண்ணா?",
+      "meaning": {
+        "en-IN": "Do you know the way to Marina, brother?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "மெரினால அலை பாக்கணும், வாங்க போலாம்",
+      "meaning": {
+        "en-IN": "I want to see the waves at Marina. Come, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "மழை வர்றதுக்குள்ள மெரினா போகணும்",
+      "meaning": {
+        "en-IN": "I need to get to Marina before the rain comes"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} ரூபாய் தரேன்",
+      "meaning": {
+        "en-IN": "I will give {offer} rupees"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "அண்ணா, {offer} ரூபாய்க்கு வருவீங்களா?",
+      "meaning": {
+        "en-IN": "Brother, will you come for {offer} rupees?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "எனக்கு வழி தெரியும் அண்ணா, {offer} ரூபாய் தரேன்",
+      "meaning": {
+        "en-IN": "I know the way, brother. I will give {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "எனக்கும் பசி அண்ணா, {offer} ரூபாய் வாங்கிக்கோங்க",
+      "meaning": {
+        "en-IN": "I am hungry too, brother. Take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "பால் விலை கூட ஏறிடுச்சு, {offer} ரூபாய் வாங்கிக்கோங்க",
+      "meaning": {
+        "en-IN": "Even the price of milk has gone up. Take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "nasal"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "சரி, போலாம்",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "சரி அண்ணா, மழை வருது, சீக்கிரம் போலாம்",
+      "meaning": {
+        "en-IN": "Okay brother, the rain is coming, let us go quickly"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "சரி அண்ணா, பசி எடுக்குது, போலாம்",
+      "meaning": {
+        "en-IN": "Okay brother, I am getting hungry, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "வேண்டாம் அண்ணா, ரொம்ப அதிகம்",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "அவ்வளவு வேண்டாம் அண்ணா, என் கையில புளி சாதம் தான் இருக்கு",
+      "meaning": {
+        "en-IN": "Not that much, brother. All I have with me is tamarind rice"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "வேற ஆட்டோ பாக்கறேன்",
+      "meaning": {
+        "en-IN": "I will look for another auto"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "வேற வழி பாக்கறேன் அண்ணா, காலை பஸ் இருக்கு",
+      "meaning": {
+        "en-IN": "I will find another way, brother. There is a morning bus"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "வணக்கம், வாங்க வாங்க! ஊருக்கு புதுசா?",
+        "meaning": {
+          "en-IN": "Hello, come, come! New in town?"
+        }
+      },
+      {
+        "text": "வாங்க! வெயில்ல நிக்காதீங்க, ஆட்டோல உக்காருங்க",
+        "meaning": {
+          "en-IN": "Come! Do not stand in the sun, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "எங்க போகணும்?",
+        "meaning": {
+          "en-IN": "Where do you need to go?"
+        }
+      },
+      {
+        "text": "சொல்லுங்க, இன்னைக்கு சவாரி எங்க?",
+        "meaning": {
+          "en-IN": "Tell me, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "அந்த பக்கம் நான் போறதில்ல. எங்கன்னு இன்னொரு தடவை சொல்லுங்க",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "அங்கயா? மெரினான்னு சொன்னா இப்பவே கிளம்பலாம்",
+        "meaning": {
+          "en-IN": "There? If you say Marina, we can start right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "மெரினாவா? பீச் ட்ராஃபிக் பாருங்க. {price} ரூபாய் ஆகும்",
+        "meaning": {
+          "en-IN": "Marina? Look at the beach traffic. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "மெரினா தானே? {price} ரூபாய் குடுங்க, போலாம்",
+        "meaning": {
+          "en-IN": "Marina, right? Give {price} rupees and we go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "நல்லா தமிழ் பேசறீங்க, அதுக்காக {price} ரூபாய்",
+        "meaning": {
+          "en-IN": "You speak good Tamil. For that, {price} rupees"
+        }
+      },
+      {
+        "text": "சரி, உங்களுக்காக {price} ரூபாய்",
+        "meaning": {
+          "en-IN": "Fine, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} ரூபாய்க்கு கீழ வராது, என் ஆட்டோவுக்கும் பசிக்கும்",
+        "meaning": {
+          "en-IN": "It cannot go below {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "இல்லங்க, {price} ரூபாய். இதுதான் கடைசி",
+        "meaning": {
+          "en-IN": "No, {price} rupees. This is my last price"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "அந்த காசுக்கு சுண்டல் தான் கிடைக்கும்! {price} ரூபாய்",
+        "meaning": {
+          "en-IN": "For that money you only get beach sundal! {price} rupees"
+        }
+      },
+      {
+        "text": "அதுக்கு கடல் காத்து கூட வராது! {price} ரூபாய்",
+        "meaning": {
+          "en-IN": "For that, even the sea breeze will not come! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "அட, நில்லுங்க நில்லுங்க! {price} ரூபாய்க்கு வாங்க",
+        "meaning": {
+          "en-IN": "Hey, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "கோபம் எதுக்கு? வாங்க, {price} ரூபாய் போதும்",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "சரி, {price} ரூபாய். உக்காருங்க, போலாம்",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "ஓகே, {price} ரூபாய். கெட்டியா பிடிச்சுக்கோங்க",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Hold on tight"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "என்ன சொன்னீங்க? இன்னொரு தடவை சொல்லுங்க",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "ஹார்ன் சத்தத்துல கேக்கல, திரும்ப சொல்லுங்க",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "அதெல்லாம் போற வழியில பேசலாம். இப்ப போலாமா?",
+        "meaning": {
+          "en-IN": "We can talk about all that on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "கதை அப்புறம் சொல்லுங்க, முதல்ல சவாரி பத்தி பேசலாம்",
+        "meaning": {
+          "en-IN": "Tell me the story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "சரி வராது, நான் கிளம்பறேன். நல்லா இருங்க",
+        "meaning": {
+          "en-IN": "It will not work, I am off. Take care"
+        }
+      },
+      {
+        "text": "இன்னைக்கு வேண்டாம், எனக்கு வேற சவாரி இருக்கு",
+        "meaning": {
+          "en-IN": "Not today, I have another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "சரி, உங்க இஷ்டம். பத்திரமா போங்க",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "சரிங்க, மறுபடியும் பார்க்கலாம்",
+        "meaning": {
+          "en-IN": "Okay, see you again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "வழி",
+      "heard": "வலி",
+      "meaning": {
+        "en-IN": "pain"
+      },
+      "prop": "bandage",
+      "line": {
+        "text": "வலியா? எங்க வலி? ஆஸ்பத்திரிக்கு போலாமா?",
+        "meaning": {
+          "en-IN": "Pain? Where does it hurt? Shall we go to the hospital?"
+        }
+      }
+    },
+    {
+      "meant": "மழை",
+      "heard": "மலை",
+      "meaning": {
+        "en-IN": "mountain"
+      },
+      "prop": "mountain",
+      "line": {
+        "text": "மலையா?! கடல் பக்கத்துல ஏது மலை?",
+        "meaning": {
+          "en-IN": "A mountain?! What mountain is there next to the sea?"
+        }
+      }
+    },
+    {
+      "meant": "பால்",
+      "heard": "பல்",
+      "meaning": {
+        "en-IN": "tooth"
+      },
+      "prop": "tooth",
+      "line": {
+        "text": "பல்லா? அப்போ முதல்ல பல் டாக்டர் கிட்ட போலாம்!",
+        "meaning": {
+          "en-IN": "A tooth? Then let us go to the dentist first!"
+        }
+      }
+    },
+    {
+      "meant": "புளி",
+      "heard": "புலி",
+      "meaning": {
+        "en-IN": "tiger"
+      },
+      "prop": "tiger",
+      "line": {
+        "text": "புலியா?! என் ஆட்டோல புலிக்கு சீட் இல்ல!",
+        "meaning": {
+          "en-IN": "A tiger?! There is no seat for a tiger in my auto!"
+        }
+      }
+    },
+    {
+      "meant": "காலை",
+      "heard": "காளை",
+      "meaning": {
+        "en-IN": "bull"
+      },
+      "prop": "bull",
+      "line": {
+        "text": "காளையா? அது ஆட்டோல ஏறாது, நடந்து தான் வரும்!",
+        "meaning": {
+          "en-IN": "A bull? It will not fit in the auto, it has to walk!"
+        }
+      }
+    },
+    {
+      "meant": "அலை",
+      "heard": "இலை",
+      "meaning": {
+        "en-IN": "leaf"
+      },
+      "prop": "leaf",
+      "line": {
+        "text": "இலையா? வாழை இலை போட்டா சாப்பாடும் வேணுமே!",
+        "meaning": {
+          "en-IN": "A leaf? If you lay a banana leaf, we need a meal too!"
+        }
+      }
+    },
+    {
+      "meant": "பசி",
+      "heard": "பசு",
+      "meaning": {
+        "en-IN": "cow"
+      },
+      "prop": "cow",
+      "line": {
+        "text": "பசுவா? அது என் ஆட்டோவை விட பெருசு!",
+        "meaning": {
+          "en-IN": "A cow? It is bigger than my auto!"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Marina",
+    "Central",
+    "மெரினா",
+    "அண்ணா",
+    "வழி",
+    "மழை"
+  ]
+}

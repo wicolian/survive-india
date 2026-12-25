@@ -1,0 +1,70 @@
+lang: hi-IN
+title: The auto to Karol Bagh
+place: Outside New Delhi station
+goal: Get to Karol Bagh for a fair fare.
+npc: Raju
+role: auto driver
+speaker: amit_hi_conversational
+persona: Raju has driven an auto in Delhi for fifteen years and knows every shortcut and every plate of chole bhature. He is big hearted, a little dramatic, and calls everybody ji. He is happy when somebody tries to speak Hindi. He never laughs at a mistake: he answers what he heard, amazed, and then helps. He grumbles about jams and the heat, not about people.
+# About 4 km. An estimate, not a price from an app.
+money: 200 80 70
+want: Karol Bagh
+words: करोल, करोलबाग, Karol
+keyterms: Karol Bagh, करोल बाग, भैया, मोड़, पता
+
+greet-1 1 | नमस्ते भैया | Hello, brother
+greet-2 2 | नमस्ते भैया, कैसे हो? | Hello brother, how are you?
+greet-3 2 | भैया, दिल्ली मेरे लिए नई है | Brother, Delhi is new to me
+greet-4 3 | भैया, सुबह से भूख लगी है, अच्छा खाना कहाँ मिलेगा? | Brother, I have been hungry since morning. Where can I get good food?
+want-1 1 | करोल बाग चलोगे? | Will you go to Karol Bagh?
+want-2 2 | भैया, मुझे करोल बाग जाना है | Brother, I need to go to Karol Bagh
+want-3 2 | भैया, करोल बाग का रास्ता पता है? | Brother, do you know the way to Karol Bagh?
+want-4 3 | अगले मोड़ से सीधा करोल बाग जाना है | I need to go straight to Karol Bagh from the next turn
+want-5 3 | करोल बाग जाना है, थोड़ा जल्दी चलोगे? | I need to go to Karol Bagh. Will you go a little fast?
+offer-1 1 | {offer} रुपये ले लो | Take {offer} rupees
+offer-2 2 | भैया, {offer} रुपये में चलोगे? | Brother, will you go for {offer} rupees?
+offer-3 2 | थोड़ा सोचो भैया, {offer} रुपये ले लो | Think a little, brother, take {offer} rupees
+offer-4 3 | मुझे किराया पता है भैया, {offer} रुपये ले लो | I know the fare, brother, take {offer} rupees
+offer-5 3 | मुझे भी दाल रोटी खानी है, {offer} रुपये ले लो | I have to eat my dal and roti too, take {offer} rupees
+yes-1 1 | ठीक है, चलो | Okay, let us go
+yes-2 2 | ठीक है भैया, भूख लगी है, जल्दी चलो | Okay brother, I am hungry, go quickly
+yes-3 3 | ठीक है चलो, बस उस मोड़ पर थोड़ा रुक जाना | Okay, go, just stop a little at that turn
+no-1 1 | नहीं भैया, बहुत ज़्यादा है | No, brother, that is too much
+no-2 3 | इतना नहीं भैया, थोड़ा तो कम करो | Not that much, brother, bring it down a little
+leave-1 1 | रहने दो, दूसरा ऑटो देख लेंगे | Leave it, we will look for another auto
+leave-2 3 | रहने दो भैया, अगले मोड़ पर बहुत ऑटो हैं | Leave it, brother, there are many autos at the next turn
+
+greet | नमस्ते जी, आओ आओ! शहर में नए हो क्या? | Hello ji, come, come! Are you new in the city?
+greet | आइए जी! धूप तेज़ है, ऑटो में बैठिए | Come ji! The sun is strong, sit in the auto
+ask_want | कहाँ जाना है? | Where do you need to go?
+ask_want | बोलिए जी, आज सवारी कहाँ की है? | Tell me ji, where is the ride today?
+wrong_want | उधर मैं नहीं जाता। कहाँ जाना है, एक बार फिर बोलिए | I do not go that way. Tell me once more where to
+wrong_want | वहाँ? करोल बाग बोलो तो अभी निकलते हैं | There? Say Karol Bagh and we start right now
+quote | करोल बाग? जाम देखो जी। {price} रुपये लगेंगे | Karol Bagh? Look at the jam ji. It will be {price} rupees
+quote | करोल बाग ना? {price} रुपये दे देना, चलो | Karol Bagh, right? Give {price} rupees, let us go
+counter | इतनी अच्छी हिंदी बोलते हो, चलो {price} रुपये | You speak such good Hindi. Fine, {price} rupees
+counter | चलो ठीक है, आपके लिए {price} रुपये | All right, for you, {price} rupees
+hold | {price} रुपये से कम नहीं होगा, मेरे ऑटो को भी भूख लगती है | Not less than {price} rupees. My auto gets hungry too
+hold | नहीं जी, {price} रुपये। यही आख़िरी बात है | No ji, {price} rupees. That is my last word
+too_low | इतने में तो बस छोले मिलेंगे, भटूरे नहीं! {price} रुपये | That only buys the chole, not the bhature! {price} rupees
+too_low | इतने में तो सिर्फ़ हॉर्न बजेगा! {price} रुपये | For that, only the horn will work! {price} rupees
+call_back | अरे रुको रुको! {price} रुपये में आ जाओ | Hey, wait, wait! Come for {price} rupees
+call_back | नाराज़ क्यों होते हो? आओ, {price} रुपये बहुत हैं | Why be angry? Come, {price} rupees is enough
+agree | ठीक है, {price} रुपये। बैठो, चलते हैं | Okay, {price} rupees. Sit down, let us go
+agree | चलो, {price} रुपये। बैग अंदर रख लो | Done, {price} rupees. Put your bag inside
+unclear | क्या बोले? एक बार फिर बोलिए | What did you say? Say it once more
+unclear | हॉर्न के शोर में सुनाई नहीं दिया, फिर से बोलिए | I could not hear over the horns, say it again
+nudge | ये बातें रास्ते में करेंगे। अभी चलें? | We will talk about this on the way. Shall we go now?
+nudge | कहानी बाद में, पहले सवारी की बात करते हैं | The story later, first let us talk about the ride
+npc_leaves | नहीं हो पाएगा जी, मैं चलता हूँ। ध्यान रखना | It will not work ji, I am off. Take care
+npc_leaves | आज रहने दो जी, मुझे दूसरी सवारी मिल गई | Let it be today ji, I have found another ride
+bye | ठीक है, जैसी आपकी मर्ज़ी। आराम से जाना | Okay, as you like. Go safely
+bye | चलो जी, फिर मिलेंगे | Okay ji, see you again
+
+trap | बाग | बाघ | tiger | tiger | करोल बाघ?! वहाँ बाज़ार है, बाघ तो चिड़ियाघर में है! | Karol Tiger?! That is a market. The tiger is in the zoo!
+trap | पता | पत्ता | leaf | leaf | पत्ता? कौन सा पत्ता? यहाँ तो बस धूल है! | A leaf? Which leaf? There is only dust here!
+trap | थोड़ा | तोड़ा | broke | mirror | तोड़ा? अरे, मेरे ऑटो का क्या तोड़ दिया?! | Broke? Hey, what did you break in my auto?!
+trap | मोड़ | मोर | peacock | peacock | मोर? इस ट्रैफ़िक में मोर नाचेगा कहाँ? | A peacock? Where will a peacock dance in this traffic?
+trap | दिल्ली | बिल्ली | cat | cat | बिल्ली? कहाँ है बिल्ली? उसका किराया अलग लगेगा! | A cat? Where is the cat? Its fare is extra!
+trap | भूख | भूत | ghost | ghost | भूत?! मैं रात की सवारी नहीं करता! | A ghost?! I do not take night rides!
+trap | दाल | डाल | branch of a tree | branch | डाल? पेड़ की डाल ऑटो में कैसे आएगी? | A branch? How will a tree branch fit in the auto?

@@ -53,12 +53,13 @@ for (const file of readdirSync(here("draft/scenes/")).filter((f) => f.endsWith("
   writeFileSync(here(`../scenes/${id}.json`), JSON.stringify(scene, null, 2) + "\n");
 }
 
-// ten, twenty .. ninety | the plain hundreds | how each hundred starts a longer number | other ways, by amount
+// ten, twenty .. ninety | the hundreds, as they sound before "rupees" | how each hundred starts a longer number | the usual
+// short word, by amount | another form people say, by amount
 const NUMBERS = {
   "kn-IN": ["ಹತ್ತು ಇಪ್ಪತ್ತು ಮೂವತ್ತು ನಲವತ್ತು ಐವತ್ತು ಅರವತ್ತು ಎಪ್ಪತ್ತು ಎಂಬತ್ತು ತೊಂಬತ್ತು", "ನೂರು,ಇನ್ನೂರು,ಮುನ್ನೂರು,ನಾನೂರು,ಐನೂರು", "ನೂರ,ಇನ್ನೂರ,ಮುನ್ನೂರ,ನಾನೂರ"],
   "hi-IN": ["दस बीस तीस चालीस पचास साठ सत्तर अस्सी नब्बे", "सौ,दो सौ,तीन सौ,चार सौ,पाँच सौ", "एक सौ,दो सौ,तीन सौ,चार सौ", { 150: "डेढ़ सौ", 250: "ढाई सौ" }],
   "ta-IN": ["பத்து இருபது முப்பது நாற்பது ஐம்பது அறுபது எழுபது எண்பது தொண்ணூறு", "நூறு,இருநூறு,முந்நூறு,நானூறு,ஐந்நூறு", "நூத்தி,இருநூத்தி,முந்நூத்தி,நானூத்தி"],
-  "te-IN": ["పది ఇరవై ముప్పై నలభై యాభై అరవై డెబ్బై ఎనభై తొంభై", "వంద,రెండు వందలు,మూడు వందలు,నాలుగు వందలు,ఐదు వందలు", "నూట,రెండు వందల,మూడు వందల,నాలుగు వందల"],
+  "te-IN": ["పది ఇరవై ముప్పై నలభై యాభై అరవై డెబ్బై ఎనభై తొంభై", "వంద,రెండు వందల,మూడు వందల,నాలుగు వందల,ఐదు వందల", "నూట,రెండు వందల,మూడు వందల,నాలుగు వందల", {}, { 200: "రెండు వందలు", 300: "మూడు వందలు", 400: "నాలుగు వందలు", 500: "ఐదు వందలు" }],
   "ml-IN": ["പത്ത് ഇരുപത് മുപ്പത് നാല്പത് അമ്പത് അറുപത് എഴുപത് എൺപത് തൊണ്ണൂറ്", "നൂറ്,ഇരുനൂറ്,മുന്നൂറ്,നാനൂറ്,അഞ്ഞൂറ്", "നൂറ്റി,ഇരുനൂറ്റി,മുന്നൂറ്റി,നാനൂറ്റി"],
   "mr-IN": ["दहा वीस तीस चाळीस पन्नास साठ सत्तर ऐंशी नव्वद", "शंभर,दोनशे,तीनशे,चारशे,पाचशे", "एकशे,दोनशे,तीनशे,चारशे", { 150: "दीडशे", 250: "अडीचशे" }],
   "bn-IN": ["দশ কুড়ি তিরিশ চল্লিশ পঞ্চাশ ষাট সত্তর আশি নব্বই", "একশো,দুশো,তিনশো,চারশো,পাঁচশো", "একশো,দুশো,তিনশো,চারশো", { 150: "দেড়শো", 250: "আড়াইশো" }],
@@ -67,14 +68,14 @@ const NUMBERS = {
   "od-IN": ["ଦଶ କୋଡ଼ିଏ ତିରିଶ ଚାଳିଶ ପଚାଶ ଷାଠିଏ ସତୁରି ଅଶୀ ନବେ", "ଶହେ,ଦୁଇଶହ,ତିନିଶହ,ଚାରିଶହ,ପାଞ୍ଚଶହ", "ଶହେ,ଦୁଇଶହ,ତିନିଶହ,ଚାରିଶହ", { 150: "ଦେଢ଼ଶହ", 250: "ଅଢ଼େଇଶହ" }],
 };
 mkdirSync(here("../numbers/"), { recursive: true });
-for (const [lang, [tenWords, plain, starts, short = {}]] of Object.entries(NUMBERS)) {
+for (const [lang, [tenWords, plain, starts, short = {}, other = {}]] of Object.entries(NUMBERS)) {
   const tens = tenWords.split(" "), hundreds = plain.split(","), stems = starts.split(",");
   const out = {}, also = {};
   for (let n = 10; n <= 500; n += 10) {
     const h = Math.floor(n / 100), t = (n % 100) / 10;
     const full = !h ? tens[t - 1] : !t ? hundreds[h - 1] : `${stems[h - 1]} ${tens[t - 1]}`;
     out[n] = short[n] ?? full;
-    if (short[n]) also[n] = [full];
+    if (short[n] || other[n]) also[n] = [other[n] ?? full];
   }
   writeFileSync(here(`../numbers/${lang}.json`), JSON.stringify({ lang, say: out, ...(Object.keys(also).length ? { also } : {}), checked: "model" }, null, 1).normalize("NFC") + "\n");
 }

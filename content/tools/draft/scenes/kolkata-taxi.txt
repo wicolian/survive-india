@@ -1,0 +1,70 @@
+lang: bn-IN
+title: The yellow taxi to Gariahat
+place: Outside Howrah station
+goal: Get to Gariahat for a fair fare.
+npc: Tapan
+role: taxi driver
+speaker: arnab_bn_conversation
+persona: Tapan drives an old yellow taxi in Kolkata and loves it like a family member. He is gentle, likes a long chat, and has an opinion on every sweet shop. He is happy when somebody tries to speak Bengali. He never laughs at a mistake: he answers what he heard, curious, and then helps. He grumbles about the jam on the bridge, not about people.
+# About 10 km. An estimate, not a price from an app.
+money: 400 220 200
+want: Gariahat
+words: গড়িয়াহাট, গড়িয়াহাটে, গড়িয়াহাটের, Gariahat
+keyterms: Gariahat, Howrah, গড়িয়াহাট, দাদা, ট্যাক্সি, কাছে
+
+greet-1 1 | নমস্কার দাদা | Hello, brother
+greet-2 2 | নমস্কার দাদা, কেমন আছেন? | Hello brother, how are you?
+greet-3 2 | দাদা, আমি কাল কলকাতায় এসেছি | Brother, I came to Kolkata yesterday
+greet-4 3 | দাদা, একটু জল হবে? খুব গরম | Brother, do you have some water? It is very hot
+want-1 1 | গড়িয়াহাট যাব | I will go to Gariahat
+want-2 2 | দাদা, গড়িয়াহাট যাবেন? | Brother, will you go to Gariahat?
+want-3 2 | একটা ট্যাক্সি চাই, গড়িয়াহাট যাব | I want a taxi, I will go to Gariahat
+want-4 3 | আমার বাড়ি গড়িয়াহাটে, কত নেবেন? | My house is in Gariahat. How much will you take?
+want-5 3 | গড়িয়াহাট থেকে আমার বাস ছাড়বে, যাবেন? | My bus leaves from Gariahat. Will you go?
+offer-1 1 | {offer} টাকা দেব | I will give {offer} rupees
+offer-2 2 | দাদা, {offer} টাকায় যাবেন? | Brother, will you go for {offer} rupees?
+offer-3 2 | আমি {offer} টাকা দিতে চাই | I want to give {offer} rupees
+offer-4 3 | আমার কাছে {offer} টাকা আছে দাদা | I have {offer} rupees with me, brother
+offer-5 3 | এই মাস খুব টানাটানি, {offer} টাকা নিন | Money is tight this month, take {offer} rupees
+yes-1 1 | ঠিক আছে, চলুন | Okay, let us go
+yes-2 2 | আচ্ছা দাদা, চলুন, বাড়ি যাই | Okay brother, come, let us go home
+yes-3 3 | ঠিক আছে চলুন, আমার বাস ছেড়ে দেবে | Okay, let us go, my bus will leave
+no-1 1 | না দাদা, অনেক বেশি | No, brother, that is too much
+no-2 3 | না দাদা, এত টাকা আমার কাছে নেই | No, brother, I do not have that much money with me
+leave-1 1 | অন্য ট্যাক্সি দেখছি | I will look for another taxi
+leave-2 3 | থাক দাদা, একটু জল খেয়ে হেঁটেই যাচ্ছি | Leave it, brother, I will drink some water and walk
+
+greet | নমস্কার, আসুন আসুন! কলকাতায় নতুন নাকি? | Hello, come, come! Are you new in Kolkata?
+greet | আসুন! গাড়ি পুরনো, কিন্তু মন একদম নতুন | Come! The car is old, but its heart is brand new
+ask_want | কোথায় যাবেন? | Where will you go?
+ask_want | বলুন, আজ কোন দিকে যাওয়া হবে? | Tell me, which way are we going today?
+wrong_want | ওদিকে আমি যাই না। কোথায় যাবেন, আর একবার বলুন | I do not go that way. Tell me once more where to
+wrong_want | ওখানে? গড়িয়াহাট বললে এখনই বেরিয়ে পড়ি | There? If you say Gariahat, we leave right now
+quote | গড়িয়াহাট? ব্রিজে জ্যাম দেখুন। {price} টাকা লাগবে | Gariahat? Look at the jam on the bridge. It will be {price} rupees
+quote | গড়িয়াহাট তো? {price} টাকা দেবেন, চলুন | Gariahat, right? Give {price} rupees, let us go
+counter | বাহ, বাংলা বলছেন! তাহলে {price} টাকা দিন | Wow, you are speaking Bengali! Then give {price} rupees
+counter | আচ্ছা, আপনার জন্য {price} টাকা | Fine, for you, {price} rupees
+hold | {price} টাকার কমে হবে না, আমার গাড়িরও খিদে পায় | Not for less than {price} rupees. My car gets hungry too
+hold | না না, {price} টাকা। এটাই শেষ কথা | No no, {price} rupees. That is my last word
+too_low | ওই টাকায় শুধু ফুচকা হয়! {price} টাকা | That money only buys phuchka! {price} rupees
+too_low | ওতে তো শুধু হর্ন বাজবে! {price} টাকা | For that, only the horn will work! {price} rupees
+call_back | আরে দাঁড়ান দাঁড়ান! {price} টাকায় চলুন | Hey, wait, wait! Come for {price} rupees
+call_back | রাগ করছেন কেন? আসুন, {price} টাকা দিলেই হবে | Why be angry? Come, {price} rupees is enough
+agree | ঠিক আছে, {price} টাকা। বসুন, যাওয়া যাক | Okay, {price} rupees. Sit down, let us go
+agree | আচ্ছা, {price} টাকা। ব্যাগটা পেছনে রাখুন | Fine, {price} rupees. Put your bag in the back
+unclear | কী বললেন? আর একবার বলুন | What did you say? Say it once more
+unclear | হর্নের আওয়াজে শুনতে পাইনি, আবার বলুন | I could not hear over the horns, say it again
+nudge | ওসব গল্প রাস্তায় হবে। এখন যাবেন তো? | We will chat about that on the way. Shall we go now?
+nudge | গল্প পরে শুনব, আগে যাওয়ার কথা বলি | I will hear the story later, first let us talk about the ride
+npc_leaves | হবে না, আমি চললাম। ভালো থাকবেন | It will not work, I am off. Take care
+npc_leaves | আজ থাক, আমার অন্য সওয়ারি আছে | Let it be today, I have another passenger
+bye | ঠিক আছে, আপনার ইচ্ছে। সাবধানে যাবেন | Okay, as you wish. Go safely
+bye | আচ্ছা, আবার দেখা হবে | Okay, we will meet again
+
+trap | চাই | ছাই | ash | ash | ছাই? ছাই দিয়ে কী করবেন? বাসন মাজবেন? | Ash? What will you do with ash? Scrub the pots?
+trap | কাছে | গাছে | on the tree | tree | গাছে? টাকা গাছে ধরলে আমি ট্যাক্সি চালাতাম না! | On a tree? If money grew on trees, I would not drive a taxi!
+trap | মাস | মাছ | fish | fish | মাছ? আমার গাড়িতে মাছ উঠবে না, গন্ধ হবে! | Fish? No fish in my car, it will smell!
+trap | বাস | বাঁশ | bamboo | bamboo | এত লম্বা বাঁশ? গাড়ির ছাদে বাঁধতে হবে! | Such a long bamboo? We must tie it on the roof!
+trap | কাল | খাল | canal | boat | খাল? খালে ট্যাক্সি চলে না, নৌকা ডাকুন! | A canal? A taxi cannot run in a canal, call a boat!
+trap | বাড়ি | বাটি | bowl | bowl | বাটি? বাটি নিয়ে কোথায় যাবেন, নেমন্তন্ন আছে? | A bowl? Where are you taking a bowl, to a feast?
+trap | জল | জাল | fishing net | net | জাল? গঙ্গায় মাছ ধরতে যাবেন নাকি? | A net? Are you going fishing in the river?

@@ -1,0 +1,650 @@
+{
+  "id": "delhi-auto",
+  "city": "delhi",
+  "lang": "hi-IN",
+  "kind": "bargain",
+  "strings": {
+    "en-IN": {
+      "title": "The auto to Karol Bagh",
+      "place": "Outside New Delhi station",
+      "goal": "Get to Karol Bagh for a fair fare."
+    }
+  },
+  "npc": {
+    "id": "raju",
+    "name": "Raju",
+    "role": {
+      "en-IN": "auto driver"
+    },
+    "voice": {
+      "model": "bulbul:v4-flash",
+      "speaker": "amit_hi_conversational",
+      "pace": 1
+    },
+    "persona": "Raju has driven an auto in Delhi for fifteen years and knows every shortcut and every plate of chole bhature. He is big hearted, a little dramatic, and calls everybody ji. He is happy when somebody tries to speak Hindi. He never laughs at a mistake: he answers what he heard, amazed, and then helps. He grumbles about jams and the heat, not about people."
+  },
+  "money": {
+    "outsider": 200,
+    "fair": 80,
+    "floor": 70
+  },
+  "want": {
+    "meaning": {
+      "en-IN": "Karol Bagh"
+    },
+    "words": [
+      "करोल",
+      "करोलबाग",
+      "Karol"
+    ]
+  },
+  "hints": [
+    {
+      "id": "greet-1",
+      "stage": "greet",
+      "says": "greet",
+      "level": 1,
+      "text": "नमस्ते भैया",
+      "meaning": {
+        "en-IN": "Hello, brother"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-2",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "नमस्ते भैया, कैसे हो?",
+      "meaning": {
+        "en-IN": "Hello brother, how are you?"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-3",
+      "stage": "greet",
+      "says": "greet",
+      "level": 2,
+      "text": "भैया, दिल्ली मेरे लिए नई है",
+      "meaning": {
+        "en-IN": "Brother, Delhi is new to me"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "greet-4",
+      "stage": "greet",
+      "says": "greet",
+      "level": 3,
+      "text": "भैया, सुबह से भूख लगी है, अच्छा खाना कहाँ मिलेगा?",
+      "meaning": {
+        "en-IN": "Brother, I have been hungry since morning. Where can I get good food?"
+      },
+      "trains": [
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "want-1",
+      "stage": "want",
+      "says": "want",
+      "level": 1,
+      "text": "करोल बाग चलोगे?",
+      "meaning": {
+        "en-IN": "Will you go to Karol Bagh?"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "want-2",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "भैया, मुझे करोल बाग जाना है",
+      "meaning": {
+        "en-IN": "Brother, I need to go to Karol Bagh"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-3",
+      "stage": "want",
+      "says": "want",
+      "level": 2,
+      "text": "भैया, करोल बाग का रास्ता पता है?",
+      "meaning": {
+        "en-IN": "Brother, do you know the way to Karol Bagh?"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-4",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "अगले मोड़ से सीधा करोल बाग जाना है",
+      "meaning": {
+        "en-IN": "I need to go straight to Karol Bagh from the next turn"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "want-5",
+      "stage": "want",
+      "says": "want",
+      "level": 3,
+      "text": "करोल बाग जाना है, थोड़ा जल्दी चलोगे?",
+      "meaning": {
+        "en-IN": "I need to go to Karol Bagh. Will you go a little fast?"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-1",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 1,
+      "text": "{offer} रुपये ले लो",
+      "meaning": {
+        "en-IN": "Take {offer} rupees"
+      },
+      "trains": [
+        "length"
+      ]
+    },
+    {
+      "id": "offer-2",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "भैया, {offer} रुपये में चलोगे?",
+      "meaning": {
+        "en-IN": "Brother, will you go for {offer} rupees?"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "offer-3",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 2,
+      "text": "थोड़ा सोचो भैया, {offer} रुपये ले लो",
+      "meaning": {
+        "en-IN": "Think a little, brother, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-4",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "मुझे किराया पता है भैया, {offer} रुपये ले लो",
+      "meaning": {
+        "en-IN": "I know the fare, brother, take {offer} rupees"
+      },
+      "trains": [
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "offer-5",
+      "stage": "bargain",
+      "says": "offer",
+      "level": 3,
+      "text": "मुझे भी दाल रोटी खानी है, {offer} रुपये ले लो",
+      "meaning": {
+        "en-IN": "I have to eat my dal and roti too, take {offer} rupees"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-1",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 1,
+      "text": "ठीक है, चलो",
+      "meaning": {
+        "en-IN": "Okay, let us go"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-2",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 2,
+      "text": "ठीक है भैया, भूख लगी है, जल्दी चलो",
+      "meaning": {
+        "en-IN": "Okay brother, I am hungry, go quickly"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "yes-3",
+      "stage": "bargain",
+      "says": "yes",
+      "level": 3,
+      "text": "ठीक है चलो, बस उस मोड़ पर थोड़ा रुक जाना",
+      "meaning": {
+        "en-IN": "Okay, go, just stop a little at that turn"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration"
+      ]
+    },
+    {
+      "id": "no-1",
+      "stage": "bargain",
+      "says": "no",
+      "level": 1,
+      "text": "नहीं भैया, बहुत ज़्यादा है",
+      "meaning": {
+        "en-IN": "No, brother, that is too much"
+      },
+      "trains": [
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "no-2",
+      "stage": "bargain",
+      "says": "no",
+      "level": 3,
+      "text": "इतना नहीं भैया, थोड़ा तो कम करो",
+      "meaning": {
+        "en-IN": "Not that much, brother, bring it down a little"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-1",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 1,
+      "text": "रहने दो, दूसरा ऑटो देख लेंगे",
+      "meaning": {
+        "en-IN": "Leave it, we will look for another auto"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "aspiration",
+        "nasal"
+      ]
+    },
+    {
+      "id": "leave-2",
+      "stage": "bargain",
+      "says": "leave",
+      "level": 3,
+      "text": "रहने दो भैया, अगले मोड़ पर बहुत ऑटो हैं",
+      "meaning": {
+        "en-IN": "Leave it, brother, there are many autos at the next turn"
+      },
+      "trains": [
+        "retroflex",
+        "length",
+        "double",
+        "aspiration",
+        "nasal"
+      ]
+    }
+  ],
+  "lines": {
+    "greet": [
+      {
+        "text": "नमस्ते जी, आओ आओ! शहर में नए हो क्या?",
+        "meaning": {
+          "en-IN": "Hello ji, come, come! Are you new in the city?"
+        }
+      },
+      {
+        "text": "आइए जी! धूप तेज़ है, ऑटो में बैठिए",
+        "meaning": {
+          "en-IN": "Come ji! The sun is strong, sit in the auto"
+        }
+      }
+    ],
+    "ask_want": [
+      {
+        "text": "कहाँ जाना है?",
+        "meaning": {
+          "en-IN": "Where do you need to go?"
+        }
+      },
+      {
+        "text": "बोलिए जी, आज सवारी कहाँ की है?",
+        "meaning": {
+          "en-IN": "Tell me ji, where is the ride today?"
+        }
+      }
+    ],
+    "wrong_want": [
+      {
+        "text": "उधर मैं नहीं जाता। कहाँ जाना है, एक बार फिर बोलिए",
+        "meaning": {
+          "en-IN": "I do not go that way. Tell me once more where to"
+        }
+      },
+      {
+        "text": "वहाँ? करोल बाग बोलो तो अभी निकलते हैं",
+        "meaning": {
+          "en-IN": "There? Say Karol Bagh and we start right now"
+        }
+      }
+    ],
+    "quote": [
+      {
+        "text": "करोल बाग? जाम देखो जी। {price} रुपये लगेंगे",
+        "meaning": {
+          "en-IN": "Karol Bagh? Look at the jam ji. It will be {price} rupees"
+        }
+      },
+      {
+        "text": "करोल बाग ना? {price} रुपये दे देना, चलो",
+        "meaning": {
+          "en-IN": "Karol Bagh, right? Give {price} rupees, let us go"
+        }
+      }
+    ],
+    "counter": [
+      {
+        "text": "इतनी अच्छी हिंदी बोलते हो, चलो {price} रुपये",
+        "meaning": {
+          "en-IN": "You speak such good Hindi. Fine, {price} rupees"
+        }
+      },
+      {
+        "text": "चलो ठीक है, आपके लिए {price} रुपये",
+        "meaning": {
+          "en-IN": "All right, for you, {price} rupees"
+        }
+      }
+    ],
+    "hold": [
+      {
+        "text": "{price} रुपये से कम नहीं होगा, मेरे ऑटो को भी भूख लगती है",
+        "meaning": {
+          "en-IN": "Not less than {price} rupees. My auto gets hungry too"
+        }
+      },
+      {
+        "text": "नहीं जी, {price} रुपये। यही आख़िरी बात है",
+        "meaning": {
+          "en-IN": "No ji, {price} rupees. That is my last word"
+        }
+      }
+    ],
+    "too_low": [
+      {
+        "text": "इतने में तो बस छोले मिलेंगे, भटूरे नहीं! {price} रुपये",
+        "meaning": {
+          "en-IN": "That only buys the chole, not the bhature! {price} rupees"
+        }
+      },
+      {
+        "text": "इतने में तो सिर्फ़ हॉर्न बजेगा! {price} रुपये",
+        "meaning": {
+          "en-IN": "For that, only the horn will work! {price} rupees"
+        }
+      }
+    ],
+    "call_back": [
+      {
+        "text": "अरे रुको रुको! {price} रुपये में आ जाओ",
+        "meaning": {
+          "en-IN": "Hey, wait, wait! Come for {price} rupees"
+        }
+      },
+      {
+        "text": "नाराज़ क्यों होते हो? आओ, {price} रुपये बहुत हैं",
+        "meaning": {
+          "en-IN": "Why be angry? Come, {price} rupees is enough"
+        }
+      }
+    ],
+    "agree": [
+      {
+        "text": "ठीक है, {price} रुपये। बैठो, चलते हैं",
+        "meaning": {
+          "en-IN": "Okay, {price} rupees. Sit down, let us go"
+        }
+      },
+      {
+        "text": "चलो, {price} रुपये। बैग अंदर रख लो",
+        "meaning": {
+          "en-IN": "Done, {price} rupees. Put your bag inside"
+        }
+      }
+    ],
+    "unclear": [
+      {
+        "text": "क्या बोले? एक बार फिर बोलिए",
+        "meaning": {
+          "en-IN": "What did you say? Say it once more"
+        }
+      },
+      {
+        "text": "हॉर्न के शोर में सुनाई नहीं दिया, फिर से बोलिए",
+        "meaning": {
+          "en-IN": "I could not hear over the horns, say it again"
+        }
+      }
+    ],
+    "nudge": [
+      {
+        "text": "ये बातें रास्ते में करेंगे। अभी चलें?",
+        "meaning": {
+          "en-IN": "We will talk about this on the way. Shall we go now?"
+        }
+      },
+      {
+        "text": "कहानी बाद में, पहले सवारी की बात करते हैं",
+        "meaning": {
+          "en-IN": "The story later, first let us talk about the ride"
+        }
+      }
+    ],
+    "npc_leaves": [
+      {
+        "text": "नहीं हो पाएगा जी, मैं चलता हूँ। ध्यान रखना",
+        "meaning": {
+          "en-IN": "It will not work ji, I am off. Take care"
+        }
+      },
+      {
+        "text": "आज रहने दो जी, मुझे दूसरी सवारी मिल गई",
+        "meaning": {
+          "en-IN": "Let it be today ji, I have found another ride"
+        }
+      }
+    ],
+    "bye": [
+      {
+        "text": "ठीक है, जैसी आपकी मर्ज़ी। आराम से जाना",
+        "meaning": {
+          "en-IN": "Okay, as you like. Go safely"
+        }
+      },
+      {
+        "text": "चलो जी, फिर मिलेंगे",
+        "meaning": {
+          "en-IN": "Okay ji, see you again"
+        }
+      }
+    ]
+  },
+  "traps": [
+    {
+      "meant": "बाग",
+      "heard": "बाघ",
+      "meaning": {
+        "en-IN": "tiger"
+      },
+      "prop": "tiger",
+      "line": {
+        "text": "करोल बाघ?! वहाँ बाज़ार है, बाघ तो चिड़ियाघर में है!",
+        "meaning": {
+          "en-IN": "Karol Tiger?! That is a market. The tiger is in the zoo!"
+        }
+      }
+    },
+    {
+      "meant": "पता",
+      "heard": "पत्ता",
+      "meaning": {
+        "en-IN": "leaf"
+      },
+      "prop": "leaf",
+      "line": {
+        "text": "पत्ता? कौन सा पत्ता? यहाँ तो बस धूल है!",
+        "meaning": {
+          "en-IN": "A leaf? Which leaf? There is only dust here!"
+        }
+      }
+    },
+    {
+      "meant": "थोड़ा",
+      "heard": "तोड़ा",
+      "meaning": {
+        "en-IN": "broke"
+      },
+      "prop": "mirror",
+      "line": {
+        "text": "तोड़ा? अरे, मेरे ऑटो का क्या तोड़ दिया?!",
+        "meaning": {
+          "en-IN": "Broke? Hey, what did you break in my auto?!"
+        }
+      }
+    },
+    {
+      "meant": "मोड़",
+      "heard": "मोर",
+      "meaning": {
+        "en-IN": "peacock"
+      },
+      "prop": "peacock",
+      "line": {
+        "text": "मोर? इस ट्रैफ़िक में मोर नाचेगा कहाँ?",
+        "meaning": {
+          "en-IN": "A peacock? Where will a peacock dance in this traffic?"
+        }
+      }
+    },
+    {
+      "meant": "दिल्ली",
+      "heard": "बिल्ली",
+      "meaning": {
+        "en-IN": "cat"
+      },
+      "prop": "cat",
+      "line": {
+        "text": "बिल्ली? कहाँ है बिल्ली? उसका किराया अलग लगेगा!",
+        "meaning": {
+          "en-IN": "A cat? Where is the cat? Its fare is extra!"
+        }
+      }
+    },
+    {
+      "meant": "भूख",
+      "heard": "भूत",
+      "meaning": {
+        "en-IN": "ghost"
+      },
+      "prop": "ghost",
+      "line": {
+        "text": "भूत?! मैं रात की सवारी नहीं करता!",
+        "meaning": {
+          "en-IN": "A ghost?! I do not take night rides!"
+        }
+      }
+    },
+    {
+      "meant": "दाल",
+      "heard": "डाल",
+      "meaning": {
+        "en-IN": "branch of a tree"
+      },
+      "prop": "branch",
+      "line": {
+        "text": "डाल? पेड़ की डाल ऑटो में कैसे आएगी?",
+        "meaning": {
+          "en-IN": "A branch? How will a tree branch fit in the auto?"
+        }
+      }
+    }
+  ],
+  "keyterms": [
+    "Karol Bagh",
+    "करोल बाग",
+    "भैया",
+    "मोड़",
+    "पता"
+  ]
+}

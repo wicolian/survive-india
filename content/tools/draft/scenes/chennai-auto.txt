@@ -1,0 +1,70 @@
+lang: ta-IN
+title: The auto to Marina
+place: Outside Central station
+goal: Get to Marina beach for a fair fare.
+npc: Selvam
+role: auto driver
+speaker: arun_ta_customer
+persona: Selvam has driven an auto in Chennai since he was twenty. He is loud, quick and kind. He talks like an elder brother, says the sea breeze is free but petrol is not, and is happy when somebody tries to speak Tamil. He never laughs at a mistake: he answers what he heard, puzzled, and then helps. He grumbles about the heat and the traffic, not about people.
+# About 4 km. An estimate, not a price from an app.
+money: 200 100 90
+want: Marina beach
+words: மெரினா, மெரினால, மெரினாவுக்கு, மெரினாக்கு, Marina
+keyterms: Marina, Central, மெரினா, அண்ணா, வழி, மழை
+
+greet-1 1 | வணக்கம் அண்ணா | Hello, brother
+greet-2 2 | வணக்கம் அண்ணா, இன்னைக்கு மழை வருமா? | Hello brother, will it rain today?
+greet-3 3 | நான் ஊருக்கு புதுசு அண்ணா, வழி சொல்லுங்க | I am new to this town, brother. Tell me the way
+greet-4 3 | அண்ணா, காலை டீ குடிச்சீங்களா? | Brother, did you have your morning tea?
+want-1 1 | மெரினா போகணும் | I need to go to Marina
+want-2 2 | அண்ணா, மெரினா பீச் வருவீங்களா? | Brother, will you come to Marina beach?
+want-3 2 | மெரினா போற வழி தெரியுமா அண்ணா? | Do you know the way to Marina, brother?
+want-4 3 | மெரினால அலை பாக்கணும், வாங்க போலாம் | I want to see the waves at Marina. Come, let us go
+want-5 3 | மழை வர்றதுக்குள்ள மெரினா போகணும் | I need to get to Marina before the rain comes
+offer-1 1 | {offer} ரூபாய் தரேன் | I will give {offer} rupees
+offer-2 2 | அண்ணா, {offer} ரூபாய்க்கு வருவீங்களா? | Brother, will you come for {offer} rupees?
+offer-3 2 | எனக்கு வழி தெரியும் அண்ணா, {offer} ரூபாய் தரேன் | I know the way, brother. I will give {offer} rupees
+offer-4 3 | எனக்கும் பசி அண்ணா, {offer} ரூபாய் வாங்கிக்கோங்க | I am hungry too, brother. Take {offer} rupees
+offer-5 3 | பால் விலை கூட ஏறிடுச்சு, {offer} ரூபாய் வாங்கிக்கோங்க | Even the price of milk has gone up. Take {offer} rupees
+yes-1 1 | சரி, போலாம் | Okay, let us go
+yes-2 2 | சரி அண்ணா, மழை வருது, சீக்கிரம் போலாம் | Okay brother, the rain is coming, let us go quickly
+yes-3 3 | சரி அண்ணா, பசி எடுக்குது, போலாம் | Okay brother, I am getting hungry, let us go
+no-1 1 | வேண்டாம் அண்ணா, ரொம்ப அதிகம் | No, brother, that is too much
+no-2 3 | அவ்வளவு வேண்டாம் அண்ணா, என் கையில புளி சாதம் தான் இருக்கு | Not that much, brother. All I have with me is tamarind rice
+leave-1 1 | வேற ஆட்டோ பாக்கறேன் | I will look for another auto
+leave-2 3 | வேற வழி பாக்கறேன் அண்ணா, காலை பஸ் இருக்கு | I will find another way, brother. There is a morning bus
+
+greet | வணக்கம், வாங்க வாங்க! ஊருக்கு புதுசா? | Hello, come, come! New in town?
+greet | வாங்க! வெயில்ல நிக்காதீங்க, ஆட்டோல உக்காருங்க | Come! Do not stand in the sun, sit in the auto
+ask_want | எங்க போகணும்? | Where do you need to go?
+ask_want | சொல்லுங்க, இன்னைக்கு சவாரி எங்க? | Tell me, where is the ride today?
+wrong_want | அந்த பக்கம் நான் போறதில்ல. எங்கன்னு இன்னொரு தடவை சொல்லுங்க | I do not go that way. Tell me once more where to
+wrong_want | அங்கயா? மெரினான்னு சொன்னா இப்பவே கிளம்பலாம் | There? If you say Marina, we can start right now
+quote | மெரினாவா? பீச் ட்ராஃபிக் பாருங்க. {price} ரூபாய் ஆகும் | Marina? Look at the beach traffic. It will be {price} rupees
+quote | மெரினா தானே? {price} ரூபாய் குடுங்க, போலாம் | Marina, right? Give {price} rupees and we go
+counter | நல்லா தமிழ் பேசறீங்க, அதுக்காக {price} ரூபாய் | You speak good Tamil. For that, {price} rupees
+counter | சரி, உங்களுக்காக {price} ரூபாய் | Fine, for you, {price} rupees
+hold | {price} ரூபாய்க்கு கீழ வராது, என் ஆட்டோவுக்கும் பசிக்கும் | It cannot go below {price} rupees. My auto gets hungry too
+hold | இல்லங்க, {price} ரூபாய். இதுதான் கடைசி | No, {price} rupees. This is my last price
+too_low | அந்த காசுக்கு சுண்டல் தான் கிடைக்கும்! {price} ரூபாய் | For that money you only get beach sundal! {price} rupees
+too_low | அதுக்கு கடல் காத்து கூட வராது! {price} ரூபாய் | For that, even the sea breeze will not come! {price} rupees
+call_back | அட, நில்லுங்க நில்லுங்க! {price} ரூபாய்க்கு வாங்க | Hey, wait, wait! Come for {price} rupees
+call_back | கோபம் எதுக்கு? வாங்க, {price} ரூபாய் போதும் | Why be angry? Come, {price} rupees is enough
+agree | சரி, {price} ரூபாய். உக்காருங்க, போலாம் | Okay, {price} rupees. Sit down, let us go
+agree | ஓகே, {price} ரூபாய். கெட்டியா பிடிச்சுக்கோங்க | Okay, {price} rupees. Hold on tight
+unclear | என்ன சொன்னீங்க? இன்னொரு தடவை சொல்லுங்க | What did you say? Say it once more
+unclear | ஹார்ன் சத்தத்துல கேக்கல, திரும்ப சொல்லுங்க | I could not hear over the horns, say it again
+nudge | அதெல்லாம் போற வழியில பேசலாம். இப்ப போலாமா? | We can talk about all that on the way. Shall we go now?
+nudge | கதை அப்புறம் சொல்லுங்க, முதல்ல சவாரி பத்தி பேசலாம் | Tell me the story later, first let us talk about the ride
+npc_leaves | சரி வராது, நான் கிளம்பறேன். நல்லா இருங்க | It will not work, I am off. Take care
+npc_leaves | இன்னைக்கு வேண்டாம், எனக்கு வேற சவாரி இருக்கு | Not today, I have another ride
+bye | சரி, உங்க இஷ்டம். பத்திரமா போங்க | Okay, as you like. Go safely
+bye | சரிங்க, மறுபடியும் பார்க்கலாம் | Okay, see you again
+
+trap | வழி | வலி | pain | bandage | வலியா? எங்க வலி? ஆஸ்பத்திரிக்கு போலாமா? | Pain? Where does it hurt? Shall we go to the hospital?
+trap | மழை | மலை | mountain | mountain | மலையா?! கடல் பக்கத்துல ஏது மலை? | A mountain?! What mountain is there next to the sea?
+trap | பால் | பல் | tooth | tooth | பல்லா? அப்போ முதல்ல பல் டாக்டர் கிட்ட போலாம்! | A tooth? Then let us go to the dentist first!
+trap | புளி | புலி | tiger | tiger | புலியா?! என் ஆட்டோல புலிக்கு சீட் இல்ல! | A tiger?! There is no seat for a tiger in my auto!
+trap | காலை | காளை | bull | bull | காளையா? அது ஆட்டோல ஏறாது, நடந்து தான் வரும்! | A bull? It will not fit in the auto, it has to walk!
+trap | அலை | இலை | leaf | leaf | இலையா? வாழை இலை போட்டா சாப்பாடும் வேணுமே! | A leaf? If you lay a banana leaf, we need a meal too!
+trap | பசி | பசு | cow | cow | பசுவா? அது என் ஆட்டோவை விட பெருசு! | A cow? It is bigger than my auto!

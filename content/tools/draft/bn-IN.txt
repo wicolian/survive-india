@@ -1,0 +1,59 @@
+# word a | word b | meaning a ~ words that also count | meaning b | line with a | line with b
+চাই|ছাই|want ~need|ash|আমার একটা ট্যাক্সি চাই|উনুনে অনেক ছাই জমেছে
+চুড়ি|চুরি|bangle|theft ~steal stolen stealing|এই চুড়ি কত দাম|আমার ব্যাগ চুরি হয়েছে
+পাকা|পাখা|ripe ~concrete|fan ~wing|এই আম পাকা তো|গরম লাগছে পাখা চালান
+তালা|থালা|lock|plate|দরজায় তালা দিন|একটা থালা ধুয়ে দিন
+ধোয়া|ধোঁয়া|to wash ~wash washing washed|smoke|জামা ধোয়া হয়ে গেছে|গাড়ি থেকে ধোঁয়া বেরোচ্ছে
+কাটা|কাঁটা|cut ~cutting|thorn, fish bone ~bone fork|চুল কাটা হয়ে গেছে|মাছে অনেক কাঁটা আছে
+কাদা|কাঁদা|mud|to cry ~cry crying|রাস্তায় অনেক কাদা|বাচ্চার কাঁদা থামছে না
+বাস|বাঁশ|bus|bamboo|গড়িয়াহাটের বাস কোথায় দাঁড়ায়|এখানে একটা বাঁশ পড়ে আছে
+বাসা|ভাষা|home, nest ~house|language|আমার বাসা কাছেই|বাংলা খুব মিষ্টি ভাষা
+কুড়ি|কুঁড়ি|twenty|flower bud ~bud|কুড়ি টাকা কম করুন|গাছে একটা কুঁড়ি এসেছে
+সাত|ষাট|seven|sixty|সাত মিনিট লাগবে|ষাট টাকা দেব
+তিন|টিন|three|tin, can|আমরা তিন জন|একটা বিস্কুটের টিন দিন
+ঝাল|জাল|spicy ~hot chilli|net, fake ~fishing|এই তরকারি খুব ঝাল|মাছ ধরার জাল ছিঁড়ে গেছে
+হাত|হাট|hand|weekly market ~market|আমার হাত ব্যথা করছে|আজ গ্রামে হাট বসেছে
+পড়া|পরা|to read, to study ~read study reading fall lesson|to wear ~wear wearing|আমার বাংলা পড়া শুরু হয়েছে|শাড়ি পরা সহজ নয়
+পড়ে|পরে|falls, reads ~fall read|after, later|সে রোজ খবরের কাগজ পড়ে|আমি একটু পরে আসছি
+ভাড়া|ভারা|fare, rent|scaffolding ~scaffold|ভাড়া কত নেবেন|বাড়ির গায়ে ভারা বাঁধা আছে
+ঘোড়া|ঘোরা|horse|to roam, to turn ~roam turn wander travel spin tour|মাঠে একটা ঘোড়া দাঁড়িয়ে আছে|আমার কলকাতা ঘোরা হয়নি
+ঘোড়া|গোড়া|horse|base, foot of a tree ~root beginning bottom|রাস্তায় ঘোড়া যাচ্ছে|গাছের গোড়া শক্ত
+বাড়ি|বাটি|house ~home|bowl|আমার বাড়ি গড়িয়াহাটে|এক বাটি ডাল দিন
+চাল|ছাল|uncooked rice ~rice|bark, skin ~peel|এক কেজি চাল দিন|গাছের ছাল শুকিয়ে গেছে
+চাপ|ছাপ|pressure ~press|print, mark ~stamp impression|কাজের খুব চাপ|দেয়ালে হাতের ছাপ পড়েছে
+ছোট|চোট|small ~little|injury ~hurt|এই ঘরটা খুব ছোট|পায়ে চোট লেগেছে
+কাল|খাল|yesterday or tomorrow ~yesterday tomorrow time|canal|আমি কাল আসব|এই খাল অনেক পুরনো
+কালি|খালি|ink|empty|কলমে কালি নেই|ট্যাক্সি খালি আছে
+কলা|গলা|banana|throat ~neck|দুটো কলা দিন|আমার গলা ব্যথা
+কাজ|কাচ|work|glass|আমার একটু কাজ আছে|গাড়ির কাচ নামান
+গাছ|কাছ|tree ~plant|near ~close|বাড়ির সামনে একটা গাছ আছে|আমার কাছ থেকে নিন
+কান|গান|ear|song|আমার কান ব্যথা করছে|একটা গান চালান
+কান|খান|ear|please eat ~eat|ঠান্ডায় কান ঢেকে রাখুন|গরম গরম চা খান
+খাতা|ছাতা|notebook ~book|umbrella|একটা খাতা কিনব|বৃষ্টি পড়ছে ছাতা নিন
+মাথা|মাতা|head|mother|আমার মাথা ধরেছে|তিনি দুই সন্তানের মাতা
+বাধা|বাঁধা|obstacle ~barrier hindrance obstruction|tied ~tie bound|রাস্তায় কোনো বাধা নেই|দড়ি দিয়ে বাঁধা আছে
+ডাক|ঢাক|call, mail|drum|ওকে একবার ডাক|পুজোয় ঢাক বাজছে
+ডাল|ঢাল|lentils, branch ~dal lentil|slope, shield|ভাতের সঙ্গে ডাল দিন|রাস্তায় এখানে ঢাল আছে
+দান|ধান|donation ~gift charity|rice crop ~paddy|তিনি অনেক টাকা দান করেছেন|মাঠে ধান পেকেছে
+দই|বই|curd ~yogurt|book|মিষ্টি দই আছে|এই বই কত দাম
+টক|ঠক|sour|cheat ~fraud swindler|এই আমটা খুব টক|লোকটা একটা ঠক
+মাছ|মাস|fish|month|আজ কী মাছ আছে|আমি এক মাস এখানে আছি
+পুল|ফুল|bridge ~pool|flower|পুল পেরিয়ে থামবেন|এই ফুল কত করে
+বেলা|মেলা|time of day ~day time|fair|অনেক বেলা হয়ে গেছে|শীতে বই মেলা হয়
+বেলা|ভেলা|time of day ~day time|raft|দুপুর বেলা খুব গরম|কলা গাছের ভেলা জলে ভাসছে
+বোকা|বকা|foolish ~fool stupid|scolding ~scold|আমি অত বোকা নই|মায়ের কাছে বকা খেয়েছি
+বাজা|ভাজা|play, ring ~sound|fried ~fry|এবার তুই ঢোলটা বাজা|গরম আলু ভাজা দিন
+গরম|নরম|hot ~warm|soft|চা খুব গরম|রসগোল্লা খুব নরম
+দাম|নাম|price ~cost|name|এর দাম কত|আপনার নাম কী
+নাক|নাচ|nose|dance|আমার নাক বন্ধ|মেয়েটার নাচ খুব সুন্দর
+পা|চা|foot, leg|tea|আমার পা ব্যথা করছে|এক কাপ চা দিন
+জল|ফল|water|fruit|একটু জল দিন|তাজা ফল কোথায় পাব
+গাড়ি|দাড়ি|car ~vehicle cart|beard|গাড়ি এখানে থামান|দাদার লম্বা দাড়ি আছে
+রাত|ভাত|night|cooked rice ~rice|অনেক রাত হয়েছে|ভাত খেয়েছেন
+শাক|নাক|leafy greens ~greens spinach vegetable|nose|বাজারে টাটকা শাক এসেছে|ঠান্ডায় নাক লাল
+ভালো|কালো|good ~well|black|এখানে ভালো হোটেল আছে|ওই কালো গাড়িটা দেখুন
+কম|দম|less ~few|breath ~stamina|একটু কম করুন|হেঁটে আমার দম শেষ
+মন|বন|mind, heart|forest|আমার মন ভালো নেই|সামনে ঘন বন আছে
+পাতা|ছাতা|leaf ~page|umbrella|গাছের পাতা পড়ছে|আমার ছাতা হারিয়ে গেছে
+টাকা|ঢাকা|money, rupees ~rupee|covered ~cover dhaka|আমার কাছে টাকা কম|খাবারটা ঢাকা আছে
+কথা|কাঁথা|talk, word ~speech|quilt|কথা|কাঁথা

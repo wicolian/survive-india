@@ -1,0 +1,69 @@
+lang: te-IN
+title: The auto to Charminar
+place: Outside Secunderabad station
+goal: Get to Charminar for a fair fare.
+npc: Srinu
+role: auto driver
+speaker: srinath_te_customer
+persona: Srinu drives an auto in Hyderabad and lives on tea with biscuits. He is relaxed, teasing and warm, and he tells every guest which place has the best biryani. He is happy when somebody tries to speak Telugu. He never laughs at a mistake: he answers what he heard, surprised, and then helps. He grumbles about traffic and flyover work, not about people.
+# About 10 km. An estimate, not a price from an app.
+money: 350 200 180
+want: Charminar
+words: చార్మినార్, చార్మినార్‌కి, చార్మినార్‌కు, చార్మినారుకి, Charminar
+keyterms: Charminar, Secunderabad, చార్మినార్, అన్న, బండి, దూరం
+
+greet-1 1 | నమస్తే అన్న | Hello, brother
+greet-2 2 | నమస్తే అన్న, బాగున్నారా? | Hello brother, are you well?
+greet-3 2 | అన్న, మీ బండి ఖాళీగా ఉందా? | Brother, is your auto free?
+greet-4 3 | మా పల్లె చాలా దూరం, ఈ ఊరు నాకు కొత్త | My village is very far, this town is new to me
+want-1 1 | చార్మినార్ వెళ్ళాలి | I need to go to Charminar
+want-2 2 | అన్న, చార్మినార్ వస్తారా? | Brother, will you come to Charminar?
+want-3 2 | పాత బస్తీలో చార్మినార్ దగ్గరికి వెళ్ళాలి | I need to go near Charminar, in the old city
+want-4 3 | కాలు నొప్పిగా ఉంది, చార్మినార్ దాకా వస్తారా? | My leg hurts. Will you come as far as Charminar?
+want-5 3 | చార్మినార్ ఎంత దూరం? ఎంత అవుతుంది? | How far is Charminar? How much will it be?
+offer-1 1 | {offer} రూపాయలు ఇస్తాను | I will give {offer} rupees
+offer-2 2 | అన్న, {offer} రూపాయలకి వస్తారా? | Brother, will you come for {offer} rupees?
+offer-3 3 | అన్న, ఎంత దూరం అనేది తెలుసు, {offer} రూపాయలు తీసుకోండి | Brother, I know how far it is. Take {offer} rupees
+offer-4 3 | మీ బండి బాగుంది అన్న, {offer} రూపాయలు ఇస్తాను | Your auto is nice, brother. I will give {offer} rupees
+yes-1 1 | సరే, వెళ్దాం | Okay, let us go
+yes-2 2 | సరే అన్న, ముందు బయలుదేరండి | Okay brother, first let us get moving
+yes-3 3 | సరే, కాలు నొప్పిగా ఉంది, వెళ్దాం పదండి | Okay, my leg hurts, come, let us go
+no-1 1 | వద్దు అన్న, చాలా ఎక్కువ | No, brother, that is too much
+no-2 3 | అంత వద్దు అన్న, ముందు ధర తగ్గించండి | Not that much, brother. First bring the price down
+leave-1 1 | వేరే ఆటో చూస్తాను | I will look for another auto
+leave-2 3 | వద్దులే అన్న, వేరే బండి చూసుకుంటాను | Leave it, brother, I will find another auto
+
+greet | నమస్తే, రండి రండి! ఊరికి కొత్తా? | Hello, come, come! New in town?
+greet | రండి! బండి రెడీ, నా చాయ్ కూడా అయిపోయింది | Come! The auto is ready, and I have finished my tea too
+ask_want | ఎక్కడికి వెళ్ళాలి? | Where do you need to go?
+ask_want | చెప్పండి, ఈ రోజు సవారీ ఎక్కడికి? | Tell me, where is the ride today?
+wrong_want | అటు నేను వెళ్ళను. ఎక్కడికో ఇంకోసారి చెప్పండి | I do not go that way. Tell me once more where to
+wrong_want | అక్కడికా? చార్మినార్ అంటే ఇప్పుడే బయలుదేరుదాం | There? If you say Charminar, we start right now
+quote | చార్మినారా? ట్రాఫిక్ చూడండి. {price} రూపాయలు అవుతుంది | Charminar? Look at the traffic. It will be {price} rupees
+quote | చార్మినార్ కదా? {price} రూపాయలు ఇవ్వండి, వెళ్దాం | Charminar, right? Give {price} rupees and we go
+counter | తెలుగు బాగా మాట్లాడుతున్నారు, అందుకే {price} రూపాయలు | You speak Telugu well, so {price} rupees
+counter | సరే, మీ కోసం {price} రూపాయలు | Fine, for you, {price} rupees
+hold | {price} రూపాయల కంటే తక్కువ కాదు, నా బండికీ ఆకలేస్తుంది | Not less than {price} rupees. My auto gets hungry too
+hold | లేదండి, {price} రూపాయలు. ఇదే చివరి మాట | No, {price} rupees. That is my last word
+too_low | ఆ డబ్బుకి ఇరానీ చాయ్ మాత్రమే వస్తుంది! {price} రూపాయలు | That money only buys an Irani chai! {price} rupees
+too_low | దానికి హారన్ మాత్రమే కొడతాను! {price} రూపాయలు | For that I will only blow the horn! {price} rupees
+call_back | అయ్యో, ఆగండి ఆగండి! {price} రూపాయలకి రండి | Oh, wait, wait! Come for {price} rupees
+call_back | కోపం ఎందుకు? రండి, {price} రూపాయలు చాలు | Why be angry? Come, {price} rupees is enough
+agree | సరే, {price} రూపాయలు. కూర్చోండి, వెళ్దాం | Okay, {price} rupees. Sit down, let us go
+agree | ఓకే, {price} రూపాయలు. బ్యాగ్ లోపల పెట్టండి | Okay, {price} rupees. Put your bag inside
+unclear | ఏమన్నారు? ఇంకోసారి చెప్పండి | What did you say? Say it once more
+unclear | హారన్ల గోలలో వినపడలేదు, మళ్ళీ చెప్పండి | I could not hear over the horns, say it again
+nudge | అదంతా దారిలో మాట్లాడుకుందాం. ఇప్పుడు వెళ్దామా? | Let us talk about all that on the way. Shall we go now?
+nudge | కథ తర్వాత చెప్పండి, ముందు సవారీ గురించి మాట్లాడదాం | Tell me the story later, first let us talk about the ride
+npc_leaves | కుదరదండి, నేను బయలుదేరుతున్నా. జాగ్రత్త | It will not work, I am off. Take care
+npc_leaves | ఈ రోజు వద్దులెండి, నాకు వేరే సవారీ ఉంది | Not today, I have another ride
+bye | సరే, మీ ఇష్టం. జాగ్రత్తగా వెళ్ళండి | Okay, as you like. Go safely
+bye | సరే, మళ్ళీ కలుద్దాం | Okay, see you again
+
+trap | అన్న | అన్నం | cooked rice | rice | అన్నమా? హైదరాబాద్‌లో బిర్యానీ అడగాలి! | Rice? In Hyderabad you ask for biryani!
+trap | పల్లె | పల్లి | peanut | peanut | పల్లీలా? తినండి, కానీ తొక్కలు ఆటోలో వేయొద్దు! | Peanuts? Eat them, but do not drop the shells in my auto!
+trap | దూరం | దారం | thread | thread | దారమా? నేను డ్రైవర్‌ని, టైలర్‌ని కాదు! | Thread? I am a driver, not a tailor!
+trap | బండి | బడి | school | book | బడికా? ఈ రోజు సెలవు కదా! | To school? But today is a holiday!
+trap | ముందు | మందు | medicine | medicine | మందా? ఒంట్లో బాగాలేదా? | Medicine? Are you not feeling well?
+trap | పాత | పాట | song | radio | పాటా? నేను పాడితే మీరు దిగిపోతారు! | A song? If I sing, you will get out!
+trap | కాలు | కారు | car | car | కారా? కారు ఉంటే ఆటో ఎందుకు? | A car? If you have a car, why take an auto?
