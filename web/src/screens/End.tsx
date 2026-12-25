@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import type { Receipt, SceneInfo } from "../contract";
+import { useGame } from "../game/live";
+import { htmlLang, t } from "../i18n";
+import { openPage } from "../pages";
+import { Board } from "../parts/Board";
+import { Icon } from "../parts/Icon";
+import { paintCard, shareCard } from "./share";
+
+/** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
+export function End() {
+  const { game, state } = useGame();
+  const { turn, scene } = state;
+  if (!turn || !scene) return null;
+  const { receipt } = turn;
+  return (
+    <>
+      <header className="top on-street">
+        <button type="button" className="round" aria-label={t("street.leave")} onClick={() => history.back()}>
+          <Icon name="close" />
+        </button>
+      </header>
+      {turn.stage === "won" && receipt ? <Won receipt={receipt} scene={scene} /> : <Lost scene={scene} again={game.board} />}
+    </>
+  );
+}
+
+function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
+  const { game } = useGame();
+  const [card, setCard] = useState<Blob | null>(null);
+  const [saved, setSaved] = useState(false);
+  const kept = receipt.outsider - receipt.paid;
+
+  // Painted before the tap: iOS opens the share sheet only right after a touch.
+  useEffect(() => {
+    void paintCard(receipt, scene).then(setCard, () => setCard(null));
+  }, [receipt, scene]);
+
+  return (
+    <section className="sheet won">
+      <div className="sheet-body">
+        <h1 className="small">{t(receipt.paid <= receipt.fair ? "won.local" : kept > 0 ? "won.better" : "won.there")}</h1>
+        <div className="receipt">
+          <Board city={scene.city} lang={scene.lang} />
+          <p className="receipt-place">{scene.title}</p>
+          <dl>
+            <div>
+              <dt>{t("won.outsider")}</dt>
+              <dd className={kept > 0 ? "struck" : undefined}>₹{receipt.outsider}</dd>
+            </div>
+            <div className="total">
+              <dt>{t("won.paid")}</dt>
+              <dd>₹{receipt.paid}</dd>
+            </div>
+            {kept > 0 && (
+              <div className="kept">
+                <dt>{t("won.kept")}</dt>
+                <dd>₹{kept}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="receipt-cue">{t(receipt.fixed.length ? "won.fixed" : "won.noSlips")}</p>
+          {receipt.fixed.length > 0 && (
+            <ul className="fixed-words">
+              {receipt.fixed.map((f) => (
+                <li key={f.meant}>
+                  <b lang={htmlLang(scene.lang)}>{f.meant}</b> {f.roman}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <div className="dock stack">
+        <button
+          type="button"
+          className="btn main wide"
+          disabled={!card}
+          onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
+        >
+          <Icon name="share" size={20} />
+          {t(saved ? "won.saved" : "won.share")}
+        </button>
+        <div className="pair">
+          <button type="button" className="link" onClick={game.board}>
+            {t("won.again")}
+          </button>
+          <button type="button" className="link" onClick={() => openPage("sounds")}>
+            {t("won.sounds")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
+  return (
+    <section className="sheet lost">
+      <div className="sheet-body">
+        <h1 className="small">{t("lost.title", { who: scene.npc.name })}</h1>
+        <p className="lead">{t("lost.body")}</p>
+      </div>
+      <div className="dock stack">
+        <button type="button" className="btn main wide" onClick={again}>
+          {t("lost.again")}
+        </button>
+        <button type="button" className="link" onClick={() => openPage("sounds")}>
+          {t("won.sounds")}
+        </button>
+      </div>
+    </section>
+  );
+}

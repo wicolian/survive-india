@@ -1,0 +1,11 @@
+/* Anek: one family drawn for all the scripts we need, by an Indian type studio. Latin stays on the system font.
+   The ranges are the script blocks only, so a phone loads one file for one city. */
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-kannada/files/anek-kannada-kannada-wght-normal.woff2") format("woff2"); unicode-range: U+0C80-0CFF, U+200C-200D, U+25CC; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-devanagari/files/anek-devanagari-devanagari-wght-normal.woff2") format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-tamil/files/anek-tamil-tamil-wght-normal.woff2") format("woff2"); unicode-range: U+0B80-0BFF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-telugu/files/anek-telugu-telugu-wght-normal.woff2") format("woff2"); unicode-range: U+0C00-0C7F; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-malayalam/files/anek-malayalam-malayalam-wght-normal.woff2") format("woff2"); unicode-range: U+0D00-0D7F; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-bangla/files/anek-bangla-bengali-wght-normal.woff2") format("woff2"); unicode-range: U+0980-09FF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-gujarati/files/anek-gujarati-gujarati-wght-normal.woff2") format("woff2"); unicode-range: U+0A80-0AFF; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-gurmukhi/files/anek-gurmukhi-gurmukhi-wght-normal.woff2") format("woff2"); unicode-range: U+0A00-0A7F; }
+@font-face { font-family: Street; font-display: swap; font-weight: 100 800; src: url("@fontsource-variable/anek-odia/files/anek-odia-oriya-wght-normal.woff2") format("woff2"); unicode-range: U+0B00-0B7F; }

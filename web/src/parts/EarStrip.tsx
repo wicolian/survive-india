@@ -1,0 +1,90 @@
+import type { CSSProperties } from "react";
+import type { EarReport, EarWord } from "../contract";
+import { SETTLE } from "../game/store";
+import { htmlLang, t } from "../i18n";
+import { Icon, type IconName } from "./Icon";
+
+const MARK: Record<EarWord["verdict"], IconName> = { ok: "check", slip: "ear", unsure: "ear", missing: "ear" };
+
+const says = (w: EarWord) => {
+  const meant = w.meantRoman;
+  if (w.verdict === "slip") {
+    const meaning = w.slip?.heardMeaning;
+    return meaning
+      ? t("strip.slipMeaning", { meant, heard: w.heardRoman, meaning })
+      : t("strip.slip", { meant, heard: w.heardRoman });
+  }
+  return t(`strip.${w.verdict}`, { meant });
+};
+
+interface Props {
+  report: EarReport;
+  /** The word that is open, or -1. */
+  open?: number;
+  fixed?: number[];
+  onOpen?: (i: number) => void;
+  /** The words can be opened now. Before that they are buttons at rest, so the tiles never start again. */
+  ready?: boolean;
+}
+
+/** The ear strip: the line you said, as painted tiles. Each one settles to green, amber or red.
+ *  A red word turns over and shows what the street heard. */
+export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
+  let n = 0;
+  const tiles = report.words.reduce((sum, w) => sum + Math.max(1, w.aksharas.length), 0);
+  const flipAt = SETTLE.base + tiles * SETTLE.tile;
+  return (
+    <ol className="strip" style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
+      {report.words.map((w, i) => {
+        const turned = w.verdict === "slip";
+        const from = n;
+        n += Math.max(1, w.aksharas.length);
+        const face = (
+          <>
+            <span className="word-turn">
+              <span className="word-front" aria-hidden="true">
+                {w.aksharas.map((a, j) => (
+                  <span
+                    key={j}
+                    className="tile"
+                    data-off={!a.ok || undefined}
+                    style={{ "--d": `${SETTLE.base + (from + j) * SETTLE.tile}ms` } as CSSProperties}
+                  >
+                    <b lang={htmlLang(report.lang)}>{a.text}</b>
+                    <i>{a.roman}</i>
+                  </span>
+                ))}
+              </span>
+              {turned && (
+                <span className="word-back" aria-hidden="true">
+                  <span className="tile">
+                    <b lang={htmlLang(report.lang)}>{w.heard}</b>
+                    <i>{w.heardRoman}</i>
+                  </span>
+                </span>
+              )}
+            </span>
+            <span className="word-mark" aria-hidden="true">
+              <Icon name={MARK[w.verdict]} size={14} />
+              {turned && w.slip?.heardMeaning}
+              {w.verdict === "unsure" && t("strip.maybe")}
+              {w.verdict === "missing" && t("strip.gone")}
+            </span>
+            <span className="sr">{says(w)}</span>
+          </>
+        );
+        return (
+          <li key={i} className="word" data-verdict={w.verdict} data-fixed={fixed.includes(i) || undefined}>
+            {onOpen ? (
+              <button type="button" className="word-button" disabled={!ready} aria-pressed={open === i} onClick={() => onOpen(i)}>
+                {face}
+              </button>
+            ) : (
+              <span className="word-button">{face}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

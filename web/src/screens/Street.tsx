@@ -1,0 +1,173 @@
+import { useState } from "react";
+import { useGame } from "../game/live";
+import { firstRed } from "../game/store";
+import { htmlLang, t } from "../i18n";
+import { EarStrip } from "../parts/EarStrip";
+import { Icon } from "../parts/Icon";
+import { Meter } from "../parts/Meter";
+import { TalkButton } from "../parts/TalkButton";
+import { TroubleCard } from "../parts/TroubleCard";
+import { WordCard } from "./WordCard";
+
+/** For this many turns the meaning is there without a tap. */
+const HELPED_TURNS = 2;
+
+export function Street() {
+  const { game, state } = useGame();
+  const { scene, turn, mode, mic, saying, ear, trouble } = state;
+  const [opened, setOpened] = useState<string | null>(null);
+  if (!scene) return null;
+
+  const lang = htmlLang(scene.lang);
+  const who = scene.npc.name;
+  const helped = (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
+  const line = turn?.say[state.hint];
+  const reviewing = mode === "review" && ear !== null;
+  const allGreen = reviewing && firstRed(ear.report.words) < 0;
+  const word = ear?.report.words[ear.open];
+
+  const sheet = () => {
+    if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
+    if (mode === "boarding")
+      return (
+        <div className="boarding" role="status">
+          <h1 className="small">{scene.goal}</h1>
+          <p className="lead">{t(state.slow ? "street.slow" : "street.boarding", { who, role: scene.npc.role })}</p>
+          <span className="progress" />
+        </div>
+      );
+    if (ear)
+      return (
+        <>
+          <EarStrip
+            key={turn?.turn}
+            report={ear.report}
+            open={reviewing ? ear.open : -1}
+            fixed={ear.fixed}
+            onOpen={game.openWord}
+            ready={reviewing}
+          />
+          {reviewing && <WordCard ear={ear} who={who} />}
+        </>
+      );
+    if (line && mode !== "over")
+      return (
+        <div className="hint" key={line.id}>
+          <p className="cue">{t("street.youCanSay")}</p>
+          <p className="say">{line.roman}</p>
+          <p className="say-own" lang={lang}>
+            {line.text}
+          </p>
+          <p className="say-means">{line.meaning}</p>
+        </div>
+      );
+    return null;
+  };
+
+  const talking = mode === "yours" || (mode === "npc" && !ear);
+
+  return (
+    <>
+      <header className="top on-street">
+        <button type="button" className="round" aria-label={t("street.leave")} onClick={() => history.back()}>
+          <Icon name="close" />
+        </button>
+        <Meter asked={turn?.money.asked ?? 0} who={who} saved={state.saved} />
+      </header>
+
+      <div className="caption on-street" aria-live="polite">
+        {saying && !trouble && !reviewing && (
+          <button
+            type="button"
+            key={saying.id}
+            onClick={() => {
+              setOpened(saying.id);
+              void game.listenTo("npc");
+            }}
+          >
+            <span className="caption-line" lang={lang}>
+              {saying.text}
+            </span>
+            {helped ? (
+              <span className="caption-means">{saying.meaning}</span>
+            ) : (
+              <span className="caption-more">{t("street.tapMeaning")}</span>
+            )}
+            {state.tapToHear && (
+              <span className="caption-more">
+                <Icon name="sound" size={18} /> {t("street.tapToHear")}
+              </span>
+            )}
+          </button>
+        )}
+      </div>
+
+      <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
+        <div className="sheet-body">{sheet()}</div>
+        {!trouble && mode !== "boarding" && mode !== "over" && (
+          <div className="dock">
+            {state.quiet && (
+              <p className="note" role="status">
+                {t("street.quiet")}
+              </p>
+            )}
+            {allGreen ? (
+              <button type="button" className="btn main wide" onClick={game.carryOn} autoFocus>
+                {t("street.carryOn")}
+              </button>
+            ) : (
+              <div className="controls">
+                <span>
+                  {talking && line && (line.slow ?? line.audio) && (
+                    <button
+                      type="button"
+                      className="side"
+                      disabled={mic !== "off" || mode !== "yours"}
+                      onClick={() => void game.listenTo("hint")}
+                    >
+                      <Icon name={state.playing === "hint" ? "stop" : "sound"} />
+                      {t("street.hearIt")}
+                    </button>
+                  )}
+                </span>
+                <TalkButton
+                  key={reviewing ? "word" : "line"}
+                  mic={mic}
+                  slow={state.slow}
+                  max={reviewing ? 5000 : 10_000}
+                  onTap={game.talk}
+                  disabled={!talking && !reviewing}
+                  label={
+                    reviewing && word
+                      ? t("street.sayAgain", { word: word.meantRoman })
+                      : talking
+                        ? t("talk.tap")
+                        : t("street.listen", { who })
+                  }
+                />
+                <span>
+                  {mic === "listening" || mic === "opening" ? (
+                    <button type="button" className="side" onClick={game.cancelTalk}>
+                      <Icon name="close" />
+                      {t("street.cancel")}
+                    </button>
+                  ) : reviewing ? (
+                    <button type="button" className="side" onClick={game.carryOn}>
+                      <Icon name="on" />
+                      {t("street.carryOn")}
+                    </button>
+                  ) : talking && (turn?.say.length ?? 0) > 1 ? (
+                    <button type="button" className="side" disabled={mic !== "off"} onClick={game.nextHint}>
+                      <Icon name="next" />
+                      {t("street.another")}
+                    </button>
+                  ) : null}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

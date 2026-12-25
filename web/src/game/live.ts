@@ -1,0 +1,85 @@
+import { createContext, use, useSyncExternalStore } from "react";
+import type { Lang } from "../contract";
+import { createRecorder } from "../audio/recorder";
+import { createSpeaker } from "../audio/speaker";
+import { chime } from "../audio/chime";
+import { guessUi, loadUi, uiLangs } from "../i18n";
+import { httpTransport } from "../net/http";
+import type { Transport } from "../net/transport";
+import { pushLevel } from "../stage/level";
+import { street } from "../stage/street";
+import { createGame, type Game, type State } from "./store";
+
+/** `VITE_TRANSPORT=mock` builds the canned street. Without it the mock is not in the bundle at all. */
+export async function openTransport(): Promise<Transport> {
+  if (import.meta.env.VITE_TRANSPORT === "mock") {
+    const { mockTransport } = await import("../net/mock");
+    return mockTransport(new URLSearchParams(location.search));
+  }
+  return httpTransport(import.meta.env.VITE_API ?? "");
+}
+
+const BUZZ = { start: 12, stop: 8, good: [14, 60, 22], slip: 28 };
+
+const storage = {
+  save(key: string, value: unknown) {
+    try {
+      localStorage.setItem(`street.${key}`, JSON.stringify(value));
+    } catch {
+      // Private mode: the game works, it only forgets.
+    }
+  },
+  load<T>(key: string): T | null {
+    try {
+      return JSON.parse(localStorage.getItem(`street.${key}`) ?? "null") as T | null;
+    } catch {
+      return null;
+    }
+  },
+};
+
+export function firstUi(): Lang {
+  const kept = storage.load<Lang>("ui");
+  return kept && uiLangs.includes(kept) ? kept : guessUi();
+}
+
+export function openGame(net: Transport, ui: Lang): Game {
+  const game = createGame(
+    {
+      net,
+      recorder: createRecorder(),
+      speaker: createSpeaker(),
+      wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+      onLevel: pushLevel,
+      onMouth: street.mouth,
+      onStreet: street.npc,
+      buzz(kind) {
+        navigator.vibrate?.(BUZZ[kind]);
+        chime(kind);
+      },
+      loadUi,
+      ...storage,
+    },
+    ui,
+  );
+  // The street follows the game.
+  game.watch(() => {
+    const s = game.get();
+    if (s.scene) street.setScene(s.scene.id);
+    street.prop(s.prop);
+    street.fare(s.turn?.money.asked || null);
+  });
+  // A locked phone or another tab: let go of the microphone.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && (game.get().mic === "listening" || game.get().mic === "opening")) game.cancelTalk();
+  });
+  return game;
+}
+
+export const GameContext = createContext<Game | null>(null);
+
+export function useGame(): { game: Game; state: State } {
+  const game = use(GameContext);
+  if (!game) throw new Error("No game above this component");
+  return { game, state: useSyncExternalStore(game.watch, game.get) };
+}

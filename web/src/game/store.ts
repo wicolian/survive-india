@@ -1,0 +1,592 @@
+import type { EarReport, EarWord, Lang, Line, SceneInfo, SlipKind, TurnOut } from "../contract";
+import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
+import type { Speaker } from "../audio/speaker";
+import { NetError, type Failure, type Transport } from "../net/transport";
+import type { NpcState } from "../street/api";
+
+/** Where the player is. One at a time, no router. */
+export type Screen = "start" | "mic" | "lend" | "street" | "receipt";
+
+/** What the street is doing.
+ *  boarding: the scene loads. npc: the character talks. yours: your turn.
+ *  settling: the tiles of your line turn green or red. review: a red word is open. over: the scene ended. */
+export type Mode = "boarding" | "npc" | "yours" | "settling" | "review" | "over";
+
+/** What the microphone is doing. */
+export type Mic = "off" | "opening" | "listening" | "sending";
+
+export type Trouble = {
+  code: Failure | MicProblem;
+  said?: string | undefined;
+  retryAfter?: number | undefined;
+  /** Runs the same step again. A recorded line is kept, so nobody has to say it twice. */
+  again: () => void;
+};
+
+export interface Ear {
+  report: EarReport;
+  clip: Clip;
+  /** The word that is open. */
+  open: number;
+  /** Clips of single words, from the drill. */
+  takes: Record<number, Clip>;
+  /** Where each word sits in `clip`, in seconds. */
+  spans: [start: number, end: number][];
+  /** Words that were red and are now green. */
+  fixed: number[];
+  /** Tries on the open word. */
+  tries: number;
+}
+
+/** Sounds that the player can ask for. "before" is the word in the first take of the line. */
+export type Heard = "npc" | "hint" | "before" | "yours" | "right" | "own";
+
+export interface FixedSound {
+  kind: SlipKind;
+  meant: string;
+  roman: string;
+  lang: Lang;
+}
+
+export interface State {
+  screen: Screen;
+  ui: Lang;
+  scenes: SceneInfo[] | null;
+  scene: SceneInfo | null;
+  turn: TurnOut | null;
+  mode: Mode;
+  mic: Mic;
+  /** The line of the character that is on screen. */
+  saying: Line | null;
+  /** Which of `turn.say` is on screen. */
+  hint: number;
+  ear: Ear | null;
+  /** A thing on the street that was heard by mistake. */
+  prop: string | null;
+  /** What the last line did to the price. Below zero is good. */
+  saved: number;
+  trouble: Trouble | null;
+  /** Nothing was heard. A note, not an error. */
+  quiet: boolean;
+  /** The network takes long. */
+  slow: boolean;
+  /** Which sound plays now: "npc", "hint", "yours", "right", "own". */
+  playing: string | null;
+  /** The browser refused to play before a tap. */
+  tapToHear: boolean;
+  /** The voice sample. It lives in the memory of this tab only. */
+  voice: "unasked" | "no" | "yes";
+  sample: Clip | null;
+  /** The voice check on the start: did the microphone hear anything? */
+  hello: "idle" | "heard" | "quiet";
+  sounds: FixedSound[];
+}
+
+export interface Deps {
+  net: Transport;
+  recorder: Recorder;
+  speaker: Speaker;
+  wait(ms: number): Promise<void>;
+  onLevel(level: number, ms: number): void;
+  onMouth(level: number): void;
+  onStreet(npc: NpcState): void;
+  buzz(kind: "start" | "stop" | "good" | "slip"): void;
+  /** Loads the words of the app in this language. */
+  loadUi(lang: Lang): Promise<void>;
+  save(key: string, value: unknown): void;
+  load<T>(key: string): T | null;
+}
+
+const SLOW_MS = 5000;
+/** Seconds kept on each side of a word that is cut from a line. */
+const PAD = 0.08;
+const needsWork = (w: EarWord) => w.verdict === "slip" || w.verdict === "missing";
+export const firstRed = (words: EarWord[]) => words.findIndex(needsWork);
+
+/** How long the tiles need to settle. The CSS uses the same numbers. */
+export const SETTLE = { base: 350, tile: 70, flip: 650 };
+export function settleMs(report: EarReport): number {
+  const tiles = report.words.reduce((n, w) => n + Math.max(1, w.aksharas.length), 0);
+  return SETTLE.base + tiles * SETTLE.tile + (report.words.some(needsWork) ? SETTLE.flip : 250);
+}
+
+/** Time to read a line when there is no sound for it. */
+const readMs = (line: Line) => 900 + line.text.length * 45;
+
+export function createGame(d: Deps, ui: Lang) {
+  let state: State = {
+    screen: "start",
+    ui,
+    scenes: null,
+    scene: null,
+    turn: null,
+    mode: "boarding",
+    mic: "off",
+    saying: null,
+    hint: 0,
+    ear: null,
+    prop: null,
+    saved: 0,
+    trouble: null,
+    quiet: false,
+    slow: false,
+    playing: null,
+    tapToHear: false,
+    voice: "unasked",
+    sample: null,
+    hello: "idle",
+    sounds: d.load<FixedSound[]>("sounds") ?? [],
+  };
+  const watchers = new Set<() => void>();
+  const set = (next: Partial<State>) => {
+    state = { ...state, ...next };
+    for (const w of watchers) w();
+  };
+
+  /** Each new flow gets a number. An older flow that wakes up late sees a newer number and stops. */
+  let flow = 0;
+  let abort: AbortController | null = null;
+  const begin = () => {
+    abort?.abort();
+    abort = new AbortController();
+    d.recorder.cancel();
+    d.speaker.stop();
+    return ++flow;
+  };
+
+  const trouble = (e: unknown, again: () => void) => {
+    if (e instanceof MicError) set({ mic: "off", slow: false, trouble: { code: e.problem, again } });
+    else if (e instanceof NetError)
+      set({ mic: "off", slow: false, trouble: { code: e.failure, said: e.said, retryAfter: e.retryAfter, again } });
+    else if (e instanceof DOMException && e.name === "AbortError") set({ mic: "off", slow: false });
+    else {
+      console.error(e);
+      set({ mic: "off", slow: false, trouble: { code: "server", again } });
+    }
+  };
+
+  /** Runs a request and says so when it is slow. */
+  async function patient<T>(id: number, work: Promise<T>): Promise<T> {
+    const timer = setTimeout(() => id === flow && set({ slow: true }), SLOW_MS);
+    try {
+      return await work;
+    } finally {
+      clearTimeout(timer);
+      if (id === flow) set({ slow: false });
+    }
+  }
+
+  async function listen(id: number, o: RecordOptions = {}): Promise<Clip | null> {
+    set({ mic: "opening", quiet: false, trouble: null, playing: null });
+    const clip = await d.recorder.record({
+      onLevel: d.onLevel,
+      onOpen: () => {
+        if (id !== flow) return;
+        d.buzz("start");
+        d.onStreet("listening");
+        set({ mic: "listening" });
+      },
+      ...o,
+    });
+    d.onLevel(0, 0);
+    return id === flow ? clip : null;
+  }
+
+  async function sound(id: number, name: string, src: string | Blob, o: Parameters<Speaker["play"]>[1] = {}) {
+    set({ playing: name });
+    const how = await d.speaker.play(src, o);
+    if (id === flow && state.playing === name) set({ playing: null });
+    return how;
+  }
+
+  /** The character says the line. Without sound the mouth still moves for the time it takes to read. */
+  async function speak(id: number, line: Line): Promise<void> {
+    set({ saying: line, tapToHear: false });
+    d.onStreet("talking");
+    if (line.audio) {
+      const how = await sound(id, "npc", line.audio, { onLevel: d.onMouth });
+      if (id !== flow) return;
+      if (how === "blocked") set({ tapToHear: true });
+      if (how === "played") return;
+    }
+    const until = readMs(line);
+    for (let ms = 0; ms < until && id === flow; ms += 90) {
+      d.onMouth(0.25 + 0.55 * Math.abs(Math.sin(ms / 130)));
+      await d.wait(90);
+    }
+    d.onMouth(0);
+  }
+
+  const yourTurn = () => {
+    d.onStreet("idle");
+    set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false });
+  };
+
+  async function board(): Promise<void> {
+    const scene = state.scene;
+    if (!scene) return;
+    const id = begin();
+    set({
+      screen: "street",
+      mode: "boarding",
+      turn: null,
+      saying: null,
+      ear: null,
+      prop: null,
+      saved: 0,
+      trouble: null,
+      mic: "off",
+    });
+    try {
+      const turn = await patient(id, d.net.start({ city: scene.city, scene: scene.id, ui: state.ui }));
+      if (id !== flow) return;
+      set({ turn, mode: "npc" });
+      await speak(id, turn.npc);
+      if (id === flow) yourTurn();
+    } catch (e) {
+      if (id === flow) trouble(e, () => void board());
+    }
+  }
+
+  async function sendLine(clip: Clip, line: string | undefined): Promise<void> {
+    const id = begin();
+    const before = state.turn;
+    if (!before) return;
+    set({ mic: "sending", trouble: null });
+    try {
+      const turn = await patient(
+        id,
+        d.net.turn({ session: before.session, audio: clip.wav, ...(line ? { line } : {}) }, abort!.signal),
+      );
+      if (id !== flow) return;
+      await answer(id, before, turn, clip);
+    } catch (e) {
+      if (id !== flow) return;
+      d.onStreet("idle");
+      if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
+      else trouble(e, () => void sendLine(clip, line));
+    }
+  }
+
+  async function answer(id: number, before: TurnOut, turn: TurnOut, clip: Clip): Promise<void> {
+    const report = turn.ear;
+    const red = report ? firstRed(report.words) : -1;
+    set({
+      turn,
+      mic: "off",
+      mode: "settling",
+      saying: null,
+      prop: turn.misheard?.prop ?? null,
+      ear: report
+        ? { report, clip, open: red, takes: {}, spans: report.words.map((w) => [w.start, w.end]), fixed: [], tries: 0 }
+        : null,
+    });
+    if (turn.mood === "confused") d.onStreet("confused");
+    if (report) {
+      await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
+      if (id !== flow) return;
+      d.buzz(red >= 0 ? "slip" : "good");
+      if (red >= 0) await d.wait(SETTLE.flip);
+      if (id !== flow) return;
+    }
+    set({ mode: "npc", saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0 });
+    await speak(id, turn.npc);
+    if (id !== flow) return;
+
+    if (turn.stage !== "talk") {
+      d.onStreet(turn.stage === "won" ? "happy" : "leaving");
+      set({ mode: "over" });
+      await d.wait(turn.stage === "won" ? 900 : 1600);
+      if (id !== flow) return;
+      if (turn.stage === "won") d.buzz("good");
+      set({ screen: "receipt" });
+    } else if (red >= 0) {
+      d.onStreet(turn.mood === "confused" ? "confused" : "idle");
+      set({ mode: "review" });
+    } else {
+      d.onStreet(turn.mood ?? "idle");
+      // A word that is "not sure" stays amber for a moment. It never stops the player.
+      await d.wait(report?.words.some((w) => w.verdict === "unsure") ? 1400 : 500);
+      if (id === flow) yourTurn();
+    }
+  }
+
+  async function talkLine(): Promise<void> {
+    const id = begin();
+    const line = state.turn?.say[state.hint]?.id;
+    try {
+      const clip = await listen(id);
+      if (!clip) return;
+      d.buzz("stop");
+      if (!clip.spoke) {
+        d.onStreet("idle");
+        return set({ mic: "off", quiet: true });
+      }
+      await sendLine(clip, line);
+    } catch (e) {
+      if (id === flow) trouble(e, () => void talkLine());
+    }
+  }
+
+  const patchEar = (next: Partial<Ear>) => state.ear && set({ ear: { ...state.ear, ...next } });
+
+  async function sendWord(clip: Clip, at: number): Promise<void> {
+    const id = begin();
+    const ear = state.ear;
+    const word = ear?.report.words[at];
+    if (!ear || !word || !state.turn) return;
+    set({ mic: "sending", trouble: null });
+    try {
+      const heard = await patient(
+        id,
+        d.net.drill({ session: state.turn.session, word: word.meant, audio: clip.wav }, abort!.signal),
+      );
+      if (id !== flow) return;
+      // Keep the slow sound of the first answer, when the second one has none.
+      const next: EarWord = { ...heard, ...((heard.audio ?? word.audio) ? { audio: heard.audio ?? word.audio } : {}) };
+      const words = ear.report.words.map((w, i) => (i === at ? next : w));
+      const good = heard.verdict === "ok";
+      const fixed = good && !ear.fixed.includes(at) ? [...ear.fixed, at] : ear.fixed;
+      set({ mic: "off" });
+      patchEar({
+        report: { ...ear.report, words },
+        takes: { ...ear.takes, [at]: clip },
+        fixed,
+        tries: ear.tries + 1,
+      });
+      d.onStreet(good ? "happy" : "idle");
+      d.buzz(good ? "good" : "slip");
+      if (!good) return;
+      keep(word, ear.report.lang);
+      if (state.prop) set({ prop: null });
+      const more = firstRed(words);
+      if (more < 0) return;
+      await d.wait(1500);
+      if (id === flow) patchEar({ open: more, tries: 0 });
+    } catch (e) {
+      if (id !== flow) return;
+      if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
+      else trouble(e, () => void sendWord(clip, at));
+    }
+  }
+
+  function keep(word: EarWord, lang: Lang) {
+    const sound: FixedSound = {
+      kind: word.slip?.kind ?? "other",
+      meant: word.meant,
+      roman: word.meantRoman,
+      lang,
+    };
+    const sounds = [sound, ...state.sounds.filter((s) => s.meant !== sound.meant || s.lang !== lang)].slice(0, 200);
+    set({ sounds });
+    d.save("sounds", sounds);
+  }
+
+  async function talkWord(): Promise<void> {
+    const at = state.ear?.open ?? -1;
+    if (at < 0) return;
+    const id = begin();
+    try {
+      const clip = await listen(id, { endpoint: { silenceMs: 800, patienceMs: 5000, maxMs: 5000 } });
+      if (!clip) return;
+      d.buzz("stop");
+      if (!clip.spoke) {
+        d.onStreet("idle");
+        return set({ mic: "off", quiet: true });
+      }
+      await sendWord(clip, at);
+    } catch (e) {
+      if (id === flow) trouble(e, () => void talkWord());
+    }
+  }
+
+  async function sayHello(): Promise<void> {
+    const id = begin();
+    set({ hello: "idle" });
+    try {
+      const clip = await listen(id, { endpoint: { silenceMs: 700, patienceMs: 5000, maxMs: 5000 } });
+      if (!clip) return;
+      if (clip.spoke) d.buzz("good");
+      set({ mic: "off", hello: clip.spoke ? "heard" : "quiet" });
+    } catch (e) {
+      if (id === flow) trouble(e, () => void sayHello());
+    }
+  }
+
+  async function lendVoice(): Promise<void> {
+    const id = begin();
+    try {
+      const clip = await listen(id, { steady: true, endpoint: { silenceMs: 1e9, patienceMs: 1e9, maxMs: 12_000 } });
+      if (!clip) return;
+      if (!clip.spoke || clip.seconds < 8) return set({ mic: "off", quiet: true });
+      d.buzz("good");
+      set({ mic: "off", sample: clip, voice: "yes" });
+    } catch (e) {
+      if (id === flow) trouble(e, () => void lendVoice());
+    }
+  }
+
+  const canInterrupt = () =>
+    state.turn?.stage === "talk" && (!state.ear || firstRed(state.ear.report.words) < 0);
+
+  /** One tap on the talk button. What it does depends on where the player is. */
+  function talk(): void {
+    d.speaker.unlock();
+    if (state.mic === "listening") return d.recorder.finish();
+    if (state.mic !== "off") return;
+    if (state.screen === "mic") void sayHello();
+    else if (state.screen === "lend") void lendVoice();
+    else if (state.screen === "street") {
+      if (state.mode === "review") void talkWord();
+      // The player may answer before the character is done. Real people do.
+      else if (state.mode === "yours" || (state.mode === "npc" && canInterrupt())) {
+        if (state.mode === "npc") yourTurn();
+        void talkLine();
+      }
+    }
+  }
+
+  /** Sound that the player asks for. It never moves the game. */
+  async function listenTo(what: Heard): Promise<void> {
+    if (state.mic !== "off" || state.mode === "npc" || state.mode === "settling") return;
+    if (state.playing === what) return d.speaker.stop();
+    const id = flow;
+    const { turn, ear, saying } = state;
+    if (what === "npc" && saying?.audio) {
+      set({ tapToHear: false });
+      d.onStreet("talking");
+      await sound(id, what, saying.audio, { onLevel: d.onMouth });
+      if (id === flow && state.mic === "off") d.onStreet("idle");
+    }
+    const line = turn?.say[state.hint];
+    if (what === "hint" && line) {
+      if (line.slow ?? line.audio) await sound(id, what, (line.slow ?? line.audio)!);
+    }
+    const word = ear?.report.words[ear.open];
+    if (!ear || !word || !turn) return;
+    const take = ear.takes[ear.open];
+    if (what === "yours" && take) await sound(id, what, take.wav);
+    else if (what === "yours" || what === "before") {
+      const [start, end] = ear.spans[ear.open] ?? [word.start, word.end];
+      await sound(id, what, ear.clip.wav, { from: Math.max(0, start - PAD), to: end + PAD });
+    }
+    if (what === "right" && word.audio) await sound(id, what, word.audio);
+    if (what === "own" && state.sample) {
+      set({ playing: "own" });
+      try {
+        const blob = await d.net.voice({ session: turn.session, word: word.meant, sample: state.sample.wav });
+        if (id === flow && state.playing === "own") await sound(id, what, blob);
+      } catch {
+        // The copy of the voice is an extra. The voice of the character is always there.
+        if (id === flow && state.playing === "own") {
+          set({ playing: null });
+          if (word.audio) await sound(id, "right", word.audio);
+        }
+      }
+    }
+  }
+
+  async function loadScenes(): Promise<void> {
+    set({ trouble: null });
+    try {
+      const scenes = await d.net.scenes(state.ui);
+      const id = state.scene?.id ?? d.load<string>("scene");
+      set({ scenes, scene: scenes.find((s) => s.id === id) ?? scenes[0] ?? null });
+    } catch (e) {
+      trouble(e, () => void loadScenes());
+    }
+  }
+
+  const leave = (screen: Screen, more: Partial<State> = {}) => {
+    begin();
+    d.onStreet("idle");
+    set({
+      screen,
+      trouble: null,
+      mic: "off",
+      quiet: false,
+      slow: false,
+      playing: null,
+      saying: null,
+      ear: null,
+      prop: null,
+      turn: null,
+      ...more,
+    });
+  };
+
+  return {
+    get: () => state,
+    watch(w: () => void) {
+      watchers.add(w);
+      return () => void watchers.delete(w);
+    },
+    /** For the try-it box, which works outside a ride. */
+    net: d.net,
+    recorder: d.recorder,
+    speaker: d.speaker,
+    level: d.onLevel,
+    loadScenes,
+    talk,
+    listenTo,
+    async setUi(lang: Lang) {
+      d.save("ui", lang);
+      await d.loadUi(lang);
+      set({ ui: lang });
+      void loadScenes();
+    },
+    pick(scene: SceneInfo) {
+      d.save("scene", scene.id);
+      set({ scene });
+    },
+    /** From the first screen: check the microphone once, then go straight to the street. */
+    go() {
+      d.speaker.unlock();
+      if (state.hello === "heard") void board();
+      else leave("mic", { hello: "idle" });
+    },
+    afterHello() {
+      if (state.voice === "unasked") leave("lend");
+      else void board();
+    },
+    lend(yes: boolean) {
+      if (yes) return void lendVoice();
+      begin();
+      set({ voice: "no", sample: null });
+      void board();
+    },
+    /** The player takes the yes back, or never gave it. */
+    forgetVoice: () => set({ voice: "no", sample: null }),
+    board: () => void board(),
+    nextHint() {
+      const n = state.turn?.say.length ?? 0;
+      if (n > 1 && state.mic === "off") {
+        d.speaker.stop();
+        set({ hint: (state.hint + 1) % n, quiet: false });
+      }
+    },
+    openWord(i: number) {
+      if (!state.ear || state.mic !== "off" || state.mode !== "review") return;
+      d.speaker.stop();
+      set({ quiet: false });
+      patchEar({ open: i, tries: 0 });
+    },
+    carryOn() {
+      begin();
+      set({ mic: "off", trouble: null });
+      yourTurn();
+    },
+    cancelTalk() {
+      begin();
+      d.onLevel(0, 0);
+      d.onStreet("idle");
+      set({ mic: "off", slow: false, quiet: false });
+    },
+    dropTrouble() {
+      set({ trouble: null });
+    },
+    home: () => leave("start"),
+  };
+}
+
+export type Game = ReturnType<typeof createGame>;

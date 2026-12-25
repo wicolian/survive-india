@@ -1,0 +1,143 @@
+import workletUrl from "./capture.worklet.ts?worker&url";
+import { createEndpoint, LINE, type EndpointOptions } from "./endpoint";
+import { audioRole } from "./session";
+import { encodeWav, toEarRate } from "./wav";
+
+export interface Clip {
+  wav: Blob;
+  seconds: number;
+  /** False when nothing above the noise of the room was heard. Do not send such a clip. */
+  spoke: boolean;
+}
+
+export type MicProblem = "denied" | "nomic" | "micbusy" | "unsupported";
+
+export class MicError extends Error {
+  constructor(readonly problem: MicProblem) {
+    super(problem);
+  }
+}
+
+export interface RecordOptions {
+  endpoint?: EndpointOptions;
+  /** Keep going through silence, until `maxMs` or `finish()`. For the voice sample. */
+  steady?: boolean;
+  /** The microphone is open and samples arrive: now the player may talk. */
+  onOpen?: () => void;
+  /** 0..1, shaped for the eye. Many times a second: do not put it in React state. */
+  onLevel?: (level: number, ms: number) => void;
+}
+
+export interface Recorder {
+  /** Resolves with the clip. Rejects with a MicError, or with an AbortError after `cancel()`. */
+  record(o?: RecordOptions): Promise<Clip>;
+  finish(): void;
+  cancel(): void;
+}
+
+const problemOf = (e: unknown): MicProblem => {
+  const name = e instanceof DOMException ? e.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "nomic";
+  return "micbusy";
+};
+
+export function createRecorder(): Recorder {
+  let end: ((how: "finish" | "cancel") => void) | null = null;
+
+  async function record(o: RecordOptions = {}): Promise<Clip> {
+    end?.("cancel");
+    if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
+
+    let ended: "finish" | "cancel" | null = null;
+    let wake: () => void = () => {};
+    const over = new Promise<void>((r) => (wake = r));
+    const mine = (how: "finish" | "cancel") => {
+      ended ??= how;
+      wake();
+    };
+    end = mine;
+
+    audioRole("play-and-record");
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        // Noise removal and echo removal are made for calls. They smear the short bursts that tell L from LL.
+        audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
+      });
+    } catch (e) {
+      audioRole("playback");
+      throw new MicError(problemOf(e));
+    }
+
+    // A new context for each line: iOS changes the hardware rate when the microphone opens, and an old context
+    // would then play and record at the wrong speed.
+    const ctx = new AudioContext();
+    const blocks: Float32Array[] = [];
+    let ms = 0;
+    let open = false;
+    const limits = o.endpoint ?? LINE;
+    const endpoint = createEndpoint(limits);
+
+    const take = (block: Float32Array) => {
+      if (ended) return;
+      if (!open) {
+        open = true;
+        o.onOpen?.();
+      }
+      blocks.push(block);
+      let sum = 0;
+      for (const s of block) sum += s * s;
+      const rms = Math.sqrt(sum / block.length);
+      const step = (block.length / ctx.sampleRate) * 1000;
+      ms += step;
+      // -50 dB is empty, -14 dB is full.
+      const db = 20 * Math.log10(rms + 1e-6);
+      o.onLevel?.(Math.max(0, Math.min(1, (db + 50) / 36)), ms);
+      const state = endpoint.push(rms, step);
+      if (ms >= limits.maxMs || (!o.steady && (state === "done" || state === "nothing"))) mine("finish");
+    };
+
+    const source = ctx.createMediaStreamSource(stream);
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    mute.connect(ctx.destination);
+    try {
+      await ctx.resume();
+      try {
+        if (!ctx.audioWorklet) throw new Error("no worklet");
+        await ctx.audioWorklet.addModule(workletUrl);
+        const node = new AudioWorkletNode(ctx, "capture", { numberOfOutputs: 1 });
+        node.port.onmessage = (e: MessageEvent<Float32Array>) => take(e.data);
+        source.connect(node).connect(mute);
+      } catch {
+        const node = ctx.createScriptProcessor(2048, 1, 1);
+        node.onaudioprocess = (e) => take(new Float32Array(e.inputBuffer.getChannelData(0)));
+        source.connect(node).connect(mute);
+      }
+      // A call or another app can take the microphone away.
+      stream.getAudioTracks()[0]?.addEventListener("ended", () => mine(blocks.length ? "finish" : "cancel"));
+      await over;
+    } finally {
+      for (const t of stream.getTracks()) t.stop();
+      source.disconnect();
+      mute.disconnect();
+      if (end === mine) end = null;
+      audioRole("playback");
+    }
+
+    const rate = ctx.sampleRate;
+    void ctx.close();
+    if ((ended as string | null) === "cancel") throw new DOMException("cancelled", "AbortError");
+
+    const all = new Float32Array(blocks.reduce((n, b) => n + b.length, 0));
+    let at = 0;
+    for (const b of blocks) {
+      all.set(b, at);
+      at += b.length;
+    }
+    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke };
+  }
+
+  return { record, finish: () => end?.("finish"), cancel: () => end?.("cancel") };
+}

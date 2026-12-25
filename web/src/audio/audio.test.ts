@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import { createEndpoint, LINE } from "./endpoint";
+import { encodeWav } from "./wav";
+
+describe("the clip that goes to the ear", () => {
+  it("is a 16 kHz, 16 bit, one channel WAV of the right length, and loud parts do not wrap", async () => {
+    const blob = encodeWav(Float32Array.of(0, 1, -1, 2, -2));
+    const v = new DataView(await blob.arrayBuffer());
+    const tag = (at: number) => String.fromCharCode(...[0, 1, 2, 3].map((i) => v.getUint8(at + i)));
+    expect([tag(0), tag(8), tag(12), tag(36)]).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+    expect(v.getUint16(20, true)).toBe(1);
+    expect(v.getUint16(22, true)).toBe(1);
+    expect(v.getUint32(24, true)).toBe(16_000);
+    expect(v.getUint16(34, true)).toBe(16);
+    expect(v.getUint32(40, true)).toBe(10);
+    expect(v.byteLength).toBe(54);
+    expect([0, 1, 2, 3, 4].map((i) => v.getInt16(44 + i * 2, true))).toEqual([0, 32767, -32768, 32767, -32768]);
+  });
+});
+
+describe("when the microphone stops by itself", () => {
+  const STEP = 20;
+  /** Feeds parts of [level, ms] and gives the time at which the line ended, and how. */
+  const run = (parts: [level: number, ms: number][]) => {
+    const e = createEndpoint(LINE);
+    let clock = 0;
+    for (const [level, ms] of parts)
+      for (let i = 0; i < ms; i += STEP) {
+        clock += STEP;
+        const state = e.push(level, STEP);
+        if (state === "done" || state === "nothing") return { state, clock };
+      }
+    return { state: e.state, clock };
+  };
+
+  it("lets a learner stop for a second between two words", () => {
+    expect(run([[0.004, 400], [0.1, 600], [0.004, 1000], [0.1, 500]]).state).toBe("talking");
+  });
+
+  it("ends soon after the last word", () => {
+    const { state, clock } = run([[0.004, 400], [0.1, 600], [0.004, 4000]]);
+    expect(state).toBe("done");
+    expect(clock).toBeLessThan(2600);
+  });
+
+  it("still ends when the street behind the player is loud", () => {
+    const { state, clock } = run([[0.03, 1500], [0.2, 800], [0.03, 4000]]);
+    expect(state).toBe("done");
+    expect(clock).toBeLessThan(4200);
+  });
+
+  it("gives up on silence, and one knock on the phone is not a word", () => {
+    expect(run([[0.004, 1000], [0.3, 60], [0.004, 9000]]).state).toBe("nothing");
+  });
+
+  it("never records past the limit of the server", () => {
+    const { state, clock } = run([[0.004, 200], [0.1, 60_000]]);
+    expect(state).toBe("done");
+    expect(clock).toBeLessThanOrEqual(LINE.maxMs + STEP);
+  });
+});

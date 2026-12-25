@@ -1,0 +1,311 @@
+/** A canned street, so that every screen and every state can be seen without a server.
+ *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
+import type { EarAkshara, EarReport, EarWord, Line, Misheard, Mood, SceneInfo, SlipKind, TurnOut } from "../contract";
+import { EAR_RATE, encodeWav } from "../audio/wav";
+import { NetError, type Failure, type Transport } from "./transport";
+
+type Outcome = "ok" | "slip" | "unsure" | "missing" | "win" | "lose" | Failure;
+
+interface Trap {
+  word: number;
+  /** Heard form, in the same notation as a word of `says`. */
+  heard: string;
+  kind: SlipKind;
+  at: number[];
+  meant: string;
+  meaning: string;
+  prop?: string;
+  tip: string;
+  answer: [text: string, roman: string, meaning: string];
+}
+
+/** Words are split by `|`, aksharas by spaces, script and Roman by `:`. */
+const SAY: Record<string, { says: string; meaning: string; trap: Trap }> = {
+  "from-1": {
+    says: "ನ:na ನ್ನ:nna|ಹ:ha ಳ್ಳಿ:LLi|ತುಂ:tum ಬಾ:baa|ದೂ:doo ರ:ra",
+    meaning: "My village is very far",
+    trap: {
+      word: 1,
+      heard: "ಹ:ha ಲ್ಲಿ:lli",
+      kind: "retroflex",
+      at: [1],
+      meant: "village",
+      meaning: "lizard",
+      prop: "lizard",
+      tip: "Curl the tongue back for LL.",
+      answer: ["ಹಲ್ಲಿನಾ? ಎಲ್ಲಿ ಹಲ್ಲಿ?!", "hallinaa? elli halli?!", "A lizard? Where is the lizard?!"],
+    },
+  },
+  "greet-1": {
+    says: "ನ:na ಮ:ma ಸ್ಕಾ:skaa ರ:ra|ಅ:a ಣ್ಣ:NNa",
+    meaning: "Hello, brother",
+    trap: {
+      word: 1,
+      heard: "ಅ:a ನ್ನ:nna",
+      kind: "retroflex",
+      at: [1],
+      meant: "brother",
+      meaning: "cooked rice",
+      prop: "rice",
+      tip: "Curl the tongue back for NN.",
+      answer: ["ಅನ್ನ ಬೇಕಾ? ಹೋಟೆಲ್ ಅಲ್ಲಿದೆ!", "anna beekaa? hooTel allide!", "You want rice? The hotel is over there!"],
+    },
+  },
+  "want-1": {
+    says: "ಇ:i ಲ್ಲಿಂ:llin ದ:da|ಮೆ:me ಜೆ:je ಸ್ಟಿ:sTi ಕ್‌:k ಗೆ:ge|ಹೋ:hoo ಗ್ಬೇ:gbee ಕು:ku",
+    meaning: "I need to go to Majestic from here",
+    trap: {
+      word: 0,
+      heard: "ಇ:i ಲಿಂ:lin ದ:da",
+      kind: "double",
+      at: [1],
+      meant: "from here",
+      meaning: "from the rat",
+      prop: "rat",
+      tip: "Hold the LL a little longer.",
+      answer: ["ಇಲಿನಾ? ನನ್ನ ಆಟೋದಲ್ಲಿ ಇಲಿ ಇಲ್ಲ!", "ilinaa? nanna aaToodalli ili illa!", "A rat? There is no rat in my auto!"],
+    },
+  },
+  "offer-1": {
+    says: "ನೂ:noo ರ:ra|ಐ:ai ವ:va ತ್ತು:ttu|ರೂ:roo ಪಾ:paa ಯಿ:yi|ಕೊ:ko ಡ್ತೀ:Dtee ನಿ:ni",
+    meaning: "I will give 150 rupees",
+    trap: {
+      word: 3,
+      heard: "ಕೊ:ko ಡ್ತಿ:Dti ನಿ:ni",
+      kind: "length",
+      at: [1],
+      meant: "I will give",
+      meaning: "",
+      tip: "Make the ee long: count two beats.",
+      answer: ["ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ", "eenandri? innondsala heeLi", "What did you say? Say it once more"],
+    },
+  },
+  "yes-1": {
+    says: "ಸ:sa ರಿ:ri|ಹೋ:hoo ಗೋ:goo ಣ:Na",
+    meaning: "Okay, let us go",
+    trap: {
+      word: 1,
+      heard: "ಹೋ:hoo ಗೋ:goo ನ:na",
+      kind: "retroflex",
+      at: [2],
+      meant: "let us go",
+      meaning: "",
+      tip: "Curl the tongue back for N.",
+      answer: ["ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ", "eenandri? innondsala heeLi", "What did you say? Say it once more"],
+    },
+  },
+};
+
+/** Not a voice: a hum with one beat for each akshara, so that playing, slowing and the mouth can be tested. */
+const hums = new Map<number, string>();
+function hum(beats: number): string {
+  const kept = hums.get(beats);
+  if (kept) return kept;
+  const each = EAR_RATE * 0.22;
+  const wave = new Float32Array(Math.round(beats * each)).map((_, i) => {
+    const swell = Math.sin((Math.PI * (i % each)) / each);
+    return 0.12 * swell * (Math.sin(i * 0.055) + 0.4 * Math.sin(i * 0.165));
+  });
+  const url = URL.createObjectURL(encodeWav(wave));
+  hums.set(beats, url);
+  return url;
+}
+
+const syllables = (word: string): EarAkshara[] =>
+  word.split(" ").map((a) => {
+    const [text = "", roman = ""] = a.split(":");
+    return { text, roman, ok: true };
+  });
+const script = (a: EarAkshara[]) => a.map((x) => x.text).join("");
+const roman = (a: EarAkshara[]) => a.map((x) => x.roman).join("");
+
+function hint(id: string): Line {
+  const words = SAY[id]!.says.split("|").map(syllables);
+  return { id, text: words.map(script).join(" "), roman: words.map(roman).join(" "), meaning: SAY[id]!.meaning, slow: hum(9) };
+}
+
+function listen(id: string, outcome: Outcome): EarReport {
+  const { says, trap } = SAY[id]!;
+  const words = says.split("|").map((w, i): EarWord => {
+    const aksharas = syllables(w);
+    const base = {
+      meant: script(aksharas),
+      meantRoman: roman(aksharas),
+      start: 0.3 + i * 0.5,
+      end: 0.8 + i * 0.5,
+      audio: hum(aksharas.length + 1),
+    };
+    const same = { ...base, heard: base.meant, heardRoman: base.meantRoman, aksharas };
+    if (i !== trap.word) return { ...same, verdict: "ok" };
+    if (outcome === "slip") {
+      const heard = syllables(trap.heard);
+      return {
+        ...base,
+        heard: script(heard),
+        heardRoman: roman(heard),
+        verdict: "slip",
+        aksharas: aksharas.map((a, n) => ({ ...a, ok: !trap.at.includes(n) })),
+        slip: {
+          kind: trap.kind,
+          at: trap.at,
+          tip: trap.tip,
+          ...(trap.meaning ? { meantMeaning: trap.meant, heardMeaning: trap.meaning } : {}),
+        },
+      };
+    }
+    if (outcome === "unsure") return { ...same, verdict: "unsure" };
+    if (outcome === "missing") return { ...same, verdict: "missing", heard: "", heardRoman: "" };
+    return { ...same, verdict: "ok" };
+  });
+  const good = words.filter((w) => w.verdict === "ok").length;
+  return {
+    lang: "kn-IN",
+    meant: words.map((w) => w.meant).join(" "),
+    heard: words.map((w) => w.heard).join(" "),
+    score: Math.round((good / words.length) * 100),
+    words,
+    ms: 900,
+  };
+}
+
+const SCENES: SceneInfo[] = [
+  {
+    id: "bengaluru-auto",
+    city: "bengaluru",
+    lang: "kn-IN",
+    title: "The auto to Majestic",
+    place: "Outside the metro, Jayanagar",
+    goal: "Get to Majestic for a fair fare.",
+    npc: { id: "manju", name: "Manju", role: "auto driver" },
+  },
+  {
+    id: "chennai-auto",
+    city: "chennai",
+    lang: "ta-IN",
+    title: "The auto to the beach",
+    place: "Outside Central station",
+    goal: "Get to Marina for a fair fare.",
+    npc: { id: "selvam", name: "Selvam", role: "auto driver" },
+  },
+  {
+    id: "mumbai-auto",
+    city: "mumbai",
+    lang: "mr-IN",
+    title: "The auto to Dadar",
+    place: "Outside Bandra station",
+    goal: "Get to Dadar for a fair fare.",
+    npc: { id: "sachin", name: "Sachin", role: "auto driver" },
+  },
+];
+
+const step = (npc: [string, string, string], say: string[], asked: number) => ({ npc, say, asked });
+const STORY = [
+  step(["ನಮಸ್ಕಾರ, ಬನ್ನಿ! ಯಾವ ಊರು ನಿಮ್ದು?", "namaskaara, banni! yaava ooru nimdu?", "Hello, come! Where are you from?"], ["from-1", "greet-1"], 0),
+  step(["ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು?", "ellige hoogbeeku?", "Where do you need to go?"], ["want-1", "greet-1"], 0),
+  step(["ಮೆಜೆಸ್ಟಿಕ್ಕಾ? ಮುನ್ನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ", "majestikkaa? munnooru roopaayi aagutte", "Majestic? It will be 300 rupees"], ["offer-1", "from-1"], 300),
+  step(["ಸರಿ, ಇನ್ನೂರ ಇಪ್ಪತ್ತು ಕೊಡಿ", "sari, innoora ippattu koDi", "Fine, give 220"], ["offer-1", "yes-1"], 220),
+  step(["ಅಯ್ಯೋ, ನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿಗೆ ಬನ್ನಿ", "ayyoo, noora embattu roopaayige banni", "Oh, come for 180 rupees"], ["yes-1", "offer-1"], 180),
+];
+const WON: [string, string, string] = ["ಸರಿ, ಕೂತ್ಕೊಳ್ಳಿ. ಹೋಗೋಣ!", "sari, kootkoLLi. hoogooNa!", "Okay, sit down. Let us go!"];
+const LOST: [string, string, string] = ["ಆಗಲ್ಲ ಬಿಡಿ, ನಾನು ಹೊರಟೆ", "aagalla biDi, naanu horaTe", "Leave it, I am going"];
+
+const FAILS = new Set<Outcome>(["busy", "budget", "audio", "input", "gone", "server", "offline", "late"]);
+
+export function mockTransport(query: URLSearchParams = new URLSearchParams()): Transport {
+  const plan = (query.get("say") ?? "slip,ok,unsure,ok,win").split(",") as Outcome[];
+  const ms = Number(query.get("ms") ?? 700);
+  const startFails = query.get("start") as Outcome | null;
+  const wait = (n = ms, signal?: AbortSignal) =>
+    new Promise<void>((ok, no) => {
+      const t = setTimeout(ok, n);
+      signal?.addEventListener("abort", () => (clearTimeout(t), no(new DOMException("cancelled", "AbortError"))));
+    });
+  const fail = (o: Outcome) => {
+    if (FAILS.has(o)) throw new NetError(o as Failure, undefined, o === "busy" ? 5 : undefined);
+  };
+
+  let turn = 0;
+  let calls = 0;
+  let local = 40;
+  let last: EarReport | null = null;
+  const fixed: { meant: string; roman: string; kind: SlipKind }[] = [];
+
+  const out = (npc: [string, string, string], more: Partial<TurnOut> & { mood: Mood }): TurnOut => {
+    const at = STORY[Math.min(turn, STORY.length - 1)]!;
+    return {
+      session: "mock",
+      turn,
+      scene: SCENES[0]!,
+      npc: { id: `npc-${turn}`, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(10) },
+      say: at.say.map(hint),
+      money: { asked: at.asked, fair: 180, outsider: 300 },
+      local,
+      turnsLeft: 10 - turn,
+      stage: "talk",
+      ...more,
+    };
+  };
+
+  return {
+    async scenes() {
+      await wait(ms / 2);
+      if (query.get("scenes")) fail(query.get("scenes") as Outcome);
+      return SCENES.slice(0, Number(query.get("cities") ?? 3));
+    },
+    async start() {
+      await wait();
+      if (startFails && calls++ === 0) fail(startFails);
+      turn = 0;
+      local = 40;
+      fixed.length = 0;
+      return out(STORY[0]!.npc, { mood: "idle" });
+    },
+    async turn({ line }, signal) {
+      await wait(ms * 1.4, signal);
+      const outcome = plan.length > 1 ? plan.shift()! : plan[0]!;
+      fail(outcome);
+      const id = line && SAY[line] ? line : STORY[Math.min(turn, STORY.length - 1)]!.say[0]!;
+      const ear = listen(id, outcome);
+      last = ear;
+      turn++;
+      local = Math.min(100, Math.max(0, local + (outcome === "slip" ? -10 : 15)));
+      if (outcome === "win")
+        return out(WON, {
+          ear,
+          mood: "happy",
+          stage: "won",
+          money: { asked: 180, fair: 180, outsider: 300, paid: 180 },
+          receipt: { paid: 180, outsider: 300, fair: 180, turns: turn, fixed: [...fixed] },
+        });
+      if (outcome === "lose") return out(LOST, { ear, mood: "leaving", stage: "lost" });
+      if (outcome === "slip") {
+        const { trap } = SAY[id]!;
+        const misheard: Misheard | undefined = trap.prop
+          ? { word: script(syllables(trap.heard)), meaning: trap.meaning, prop: trap.prop }
+          : undefined;
+        return out(trap.answer, { ear, mood: "confused", ...(misheard ? { misheard } : {}) });
+      }
+      return out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { ear, mood: turn > 2 ? "happy" : "idle" });
+    },
+    async drill({ word }, signal) {
+      await wait(ms, signal);
+      const outcome = (query.get("drill") ?? "ok") as Outcome;
+      fail(outcome);
+      const id = Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(word)) ?? "from-1";
+      const found = listen(id, outcome).words.find((w) => w.meant === word)!;
+      const was = last?.words.find((w) => w.meant === word);
+      if (found.verdict === "ok" && was?.slip) fixed.push({ meant: word, roman: found.meantRoman, kind: was.slip.kind });
+      return { ...found, start: 0.2, end: 0.9 };
+    },
+    async voice() {
+      await wait(ms * 2);
+      throw new NetError("busy");
+    },
+    async ear({ text, lang }, signal) {
+      await wait(ms * 1.4, signal);
+      const outcome = plan[0]!;
+      fail(outcome);
+      return { ...listen("from-1", outcome === "win" ? "ok" : outcome), meant: text, lang };
+    },
+  };
+}

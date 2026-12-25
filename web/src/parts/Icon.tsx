@@ -1,0 +1,36 @@
+const PATHS = {
+  mic: "M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm-6.5-4a6.5 6.5 0 0 0 13 0M12 17.5V21m-3 0h6",
+  play: "M8 5.5v13l10.5-6.5L8 5.5Z",
+  stop: "M7 7h10v10H7z",
+  sound: "M4 10v4h3.5L12 18V6L7.5 10H4Zm11.5-1.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12",
+  next: "M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5",
+  on: "M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5",
+  close: "M6 6l12 12M18 6 6 18",
+  back: "M14.5 5 8 12l6.5 7",
+  check: "M5 12.5 10 17.5 19 7",
+  ear: "M8 20c2.5 1 4.5-.5 5-2.5.6-2.5 4.5-3.5 4.5-8a5.5 5.5 0 0 0-11 0M9.5 10a2.5 2.5 0 0 1 5 0c0 2-2.500 1.800-2.500 4",
+  share: "M12 15V4m0 0L8 8m4-4 4 4M6 12v7h12v-7",
+  down: "M6 9.500 12 15.500 18 9.500",
+  cloud: "M7 18a4 4 0 0 1-.6-7.950A5.500 5.500 0 0 1 17 9.500a4 4 0 0 1 .5 8M4 4l16 16",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+  const solid = name === "play" || name === "stop";
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={solid ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={solid ? 1.5 : 1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}

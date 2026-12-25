@@ -1,0 +1,75 @@
+/* A Bengaluru street at dusk. The street is always dusk. The sheet on top of it follows the phone:
+   jasmine paper by day, warm asphalt by night. */
+:root {
+  color-scheme: light dark;
+
+  /* Paint: the same in both schemes. */
+  --auto-yellow: #f7c51e;
+  --auto-yellow-pressed: #e3ae08;
+  --meter-black: #17120c;
+  --auto-green: #17693f;
+  --kumkum: #bb2a1c;
+  --jasmine: #fdf8ec;
+  --jasmine-dim: rgb(253 248 236 / 0.82);
+  --board-green: #0f4d33;
+  --board-cream: #f6e7bd;
+  --meter-digit: #ffb648;
+  --night: #15101a;
+
+  /* The sheet, by day. */
+  --sheet: rgb(253 249 240 / 0.96);
+  --sheet-solid: #fdf9f0;
+  --sheet-edge: rgb(255 255 255 / 0.7);
+  --well: rgb(84 58 24 / 0.07);
+  --well-pressed: rgb(84 58 24 / 0.14);
+  --seam: rgb(84 58 24 / 0.14);
+  --ink: #22180f;
+  --ink-2: #57483a;
+  --ink-3: #75624f;
+  --right: #17693f;
+  --right-wash: rgb(23 105 63 / 0.12);
+  --wrong: #b02617;
+  --wrong-wash: rgb(187 42 28 / 0.1);
+  --unsure: #8a4a00;
+  --unsure-line: #b9700f;
+  --ring: #22180f;
+
+  --script: Street, system-ui, sans-serif;
+  --sans: Street, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --r-tile: 0.5rem;
+  --r-card: 1.125rem;
+  --r-sheet: 1.75rem;
+
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --turn: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sheet: rgb(33 26 30 / 0.84);
+    --sheet-solid: #211a1e;
+    --sheet-edge: rgb(255 226 180 / 0.12);
+    --well: rgb(255 232 200 / 0.09);
+    --well-pressed: rgb(255 232 200 / 0.17);
+    --seam: rgb(255 232 200 / 0.14);
+    --ink: #fdf8ec;
+    --ink-2: #dccfbd;
+    --ink-3: #b3a493;
+    --right: #6fd39b;
+    --right-wash: rgb(111 211 155 / 0.15);
+    --wrong: #ff917e;
+    --wrong-wash: rgb(255 112 90 / 0.16);
+    --unsure: #ffbd6b;
+    --unsure-line: #d98a2b;
+    --ring: #fdf8ec;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --sheet: var(--sheet-solid); }
+}

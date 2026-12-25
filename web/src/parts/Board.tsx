@@ -1,0 +1,34 @@
+import type { Lang } from "../contract";
+import { htmlLang } from "../i18n";
+
+/** How each city writes its own name. A city that is not here shows its Roman name only. */
+const NAMES: Record<string, { own: string; roman: string }> = {
+  bengaluru: { own: "ಬೆಂಗಳೂರು", roman: "Bengaluru" },
+  chennai: { own: "சென்னை", roman: "Chennai" },
+  hyderabad: { own: "హైదరాబాద్", roman: "Hyderabad" },
+  mumbai: { own: "मुंबई", roman: "Mumbai" },
+  delhi: { own: "दिल्ली", roman: "Delhi" },
+  kolkata: { own: "কলকাতা", roman: "Kolkata" },
+  kochi: { own: "കൊച്ചി", roman: "Kochi" },
+  ahmedabad: { own: "અમદાવાદ", roman: "Ahmedabad" },
+  amritsar: { own: "ਅੰਮ੍ਰਿਤਸਰ", roman: "Amritsar" },
+  bhubaneswar: { own: "ଭୁବନେଶ୍ୱର", roman: "Bhubaneswar" },
+};
+
+export const cityName = (city: string) => NAMES[city]?.roman ?? city.charAt(0).toUpperCase() + city.slice(1);
+export const cityOwnName = (city: string) => NAMES[city]?.own;
+
+/** A name board, painted by hand: cream letters with a red shade on bus-stop green. */
+export function Board({ city, lang }: { city: string; lang: Lang }) {
+  const own = cityOwnName(city);
+  return (
+    <span className="board">
+      {own && (
+        <b lang={htmlLang(lang)} aria-hidden="true">
+          {own}
+        </b>
+      )}
+      <span>{cityName(city)}</span>
+    </span>
+  );
+}
