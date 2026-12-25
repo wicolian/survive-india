@@ -1,0 +1,45 @@
+# Content
+
+What the street says, and the near words that the ear listens for.
+
+| Path | What it is |
+|---|---|
+| `scenes/` | One file for each street character. The shape is in `SCHEMA.md` |
+| `pairs/<lang>.json` | Pairs of real words that differ by one sound, with a short street line for each word |
+| `tools/draft/<lang>.txt` | The words before the check. A row that failed stays here and does not reach `pairs/` |
+| `tools/check-pairs.mjs` | The check. `sh content/tools/run.sh kn-IN` |
+
+## No native speaker has checked these files yet
+
+An AI model wrote the words, the meanings and the lines. The machines below checked them. That finds many mistakes, not all. `"checked": "model"` in a file means exactly this. If you speak one of the languages and a word is wrong, open an issue.
+
+## How a pair is made
+
+1. A model (Claude) drafts two common words, their meanings, and one line for each word.
+2. Code splits both words into sounds. It keeps the pair only when one sound differs, and it names the kind of slip. Letters that are written apart but spoken alike do not count (`ि` and `ी` in Marathi and Gujarati, `শ` and `স` in Bengali).
+   One more shape counts as one difference: `ಹಾಲು` (milk) and `ಹಲ್ಲು` (tooth), where the length moves from the vowel to the consonant.
+3. The line must hold the exact word.
+
+## How a pair is checked
+
+| Check | Who answers | What it sees |
+|---|---|---|
+| The word alone, into English | Sarvam Translate | The word, with no meaning given |
+| The line, into English | Sarvam Translate | The line only |
+| Our English meaning, back into the language | Sarvam Translate | The meaning only |
+| A dictionary question: is this spelling real, what does it mean, how common is it | sarvam-105b | The word only, among other words. The near word can be in the same list. It never sees our meaning |
+
+Then plain code compares the English that came back with our meaning. A pair stays only when, for both words:
+
+- the dictionary answer holds our meaning, and the word is not rare and not a swear word, and
+- at least one of the three translations holds our meaning.
+
+The compare step uses the main word of our meaning, and extra words that the draft lists after `~` (for example `meal ~food lunch`). The drafter chose those extra words after a look at failed rows, so the check is not blind to the drafter.
+
+## What we learned about the check
+
+- `sarvam-105b` said "real word" to a Kannada word that we made up. So "real" alone proves nothing. The meaning must match.
+- With thinking on, `sarvam-105b` often used all its tokens and gave no answer. The check runs with `reasoning_effort: "none"`.
+- A model as the judge was worse than plain code. It said that "There's a murder in that movie" does not show "murder".
+
+Every API answer is kept in `content/cache/` (not in git), so a second run costs nothing.
