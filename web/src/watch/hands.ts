@@ -10,11 +10,11 @@ export function play(game: Game, next: () => Step | undefined, pause: (ms: numbe
       const step = next();
       if (step?.kind !== "turn") return;
       for (const _ of s.turn?.say ?? []) if (s.turn?.say[game.get().hint]?.id !== step.line) game.nextHint();
-      await pause(500);
+      await pause(250);
       if (still()) game.talk();
     } else if (s.mode === "review" && s.ear) {
       if (firstRed(s.ear.report.words) < 0) {
-        await pause(1300);
+        await pause(1000);
         if (still()) game.carryOn();
         return;
       }

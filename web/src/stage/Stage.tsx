@@ -75,7 +75,7 @@ export function Stage() {
 
   return (
     <div ref={picture} className="stage" data-live={shown} aria-hidden="true">
-      <Still city={scene?.city} scene={scene?.id} />
+      <Still city={scene?.city} scene={scene?.id} thing={shown ? null : state.prop} />
       <canvas ref={canvas} />
     </div>
   );

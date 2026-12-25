@@ -1,7 +1,7 @@
 /** Small sounds, made on the spot. No files. Quiet, short, and never while the microphone listens for words. */
 type Note = [hz: number, at: number, length: number, gain: number];
 
-const TUNES: Record<"start" | "stop" | "good" | "slip", Note[]> = {
+const TUNES: Record<"start" | "stop" | "good" | "slip" | "ring" | "hang", Note[]> = {
   start: [],
   stop: [[620, 0, 0.07, 0.05]],
   // An auto horn is two notes. This is a kind one.
@@ -12,6 +12,17 @@ const TUNES: Record<"start" | "stop" | "good" | "slip", Note[]> = {
   slip: [
     [392, 0, 0.1, 0.05],
     [349, 0.1, 0.16, 0.05],
+  ],
+  // The Indian ring tone: two short rings of 400 Hz.
+  ring: [
+    [400, 0, 0.4, 0.05],
+    [425, 0, 0.4, 0.03],
+    [400, 0.6, 0.4, 0.05],
+    [425, 0.6, 0.4, 0.03],
+  ],
+  hang: [
+    [480, 0, 0.12, 0.04],
+    [480, 0.22, 0.12, 0.04],
   ],
 };
 

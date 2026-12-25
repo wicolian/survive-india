@@ -26,14 +26,15 @@ export interface Deck {
   recorder: Recorder;
   /** The line that comes next. */
   next(): Step | undefined;
-  /** Seconds the ear took when it checked the first line again, now. Null: the recorded answer was used. */
+  /** Seconds the ear took when it checked the slip again, now. Null: the recorded answer was used. */
   live(): number | null;
 }
 
-/** Plays a tape in the place of a microphone and a server. The ear hears the first line again, live, and its answer
+/** Plays a tape in the place of a microphone and a server. The ear hears the line with the slip again, live, and its answer
  *  is used when it comes in time and agrees with the tape. `answerMs`: about what the server takes for one line. Nothing here can fail: without a network the tape is enough. */
 export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answerMs = 650): Deck {
   let at = 0;
+  const slip = tape.steps.findIndex((s) => s.kind === "turn" && s.out.ear?.words.some((w) => w.verdict === "slip"));
   let clips: Promise<Clip | null>[] = [];
   let now: { report: EarReport; seconds: number } | null = null;
   let live: number | null = null;
@@ -45,14 +46,14 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
   };
 
   async function hearAgain() {
-    const first = tape.steps[0];
-    const audio = (await clips[0])?.wav;
-    if (!audio || first?.kind !== "turn" || !first.out.ear) return;
+    const line = tape.steps[slip];
+    const audio = (await clips[slip])?.wav;
+    if (!audio || line?.kind !== "turn" || !line.out.ear) return;
     const began = performance.now();
     try {
-      const report = await real.ear({ audio, text: first.out.ear.meant, lang: first.out.ear.lang, ui: tape.ui });
-      if (verdicts(report) !== verdicts(first.out.ear)) return;
-      const words = report.words.map((w, i) => ({ ...first.out.ear!.words[i], ...w }) as EarWord);
+      const report = await real.ear({ audio, text: line.out.ear.meant, lang: line.out.ear.lang, ui: tape.ui });
+      if (verdicts(report) !== verdicts(line.out.ear)) return;
+      const words = report.words.map((w, i) => ({ ...line.out.ear!.words[i], ...w }) as EarWord);
       now = { report: { ...report, words }, seconds: (performance.now() - began) / 1000 };
     } catch {
       // No network, or a busy ear. The tape has the answer.
@@ -93,8 +94,8 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
         const step = tape.steps[at];
         if (step?.kind !== "turn") return none();
         await wait(answerMs);
-        const out = at === 0 && now ? { ...step.out, ear: now.report } : step.out;
-        if (at === 0 && now) live = now.seconds;
+        const out = at === slip && now ? { ...step.out, ear: now.report } : step.out;
+        if (at === slip && now) live = now.seconds;
         at++;
         return out;
       },
@@ -105,7 +106,10 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
         at++;
         return step.out;
       },
-      receipt: async () => none(),
+      receipt: none,
+      say: none,
+      call: none,
+      review: none,
     },
   };
 }

@@ -25,6 +25,23 @@
 .stage[data-npc="leaving"] .still-auto { translate: -1100px; transition: translate 1500ms cubic-bezier(0.5, 0, 0.9, 0.5); animation: none; }
 @keyframes pull-in { from { translate: 900px; } }
 
+/* The thing the street heard, when there is no 3D: it lands, wobbles and sits. A right word sends it away. */
+.thing { transform-box: view-box; transform-origin: 418px 606px; }
+.thing[data-how="wait"] { opacity: 0; }
+.thing[data-how="in"] { animation: thing-in 620ms linear; }
+.thing[data-how="in"] image { transform-box: fill-box; transform-origin: 50% 100%; animation: thing-sway 3.4s 700ms ease-in-out infinite; }
+.thing[data-how="run"] { animation: thing-run 1000ms linear forwards; }
+.thing[data-how="up"] { animation: thing-up 600ms cubic-bezier(0.4, 0, 0.8, 0.4) forwards; }
+.thing-lines { fill: none; stroke: #ffe08a; stroke-width: 6; stroke-linecap: round; opacity: 0; }
+.thing[data-how="in"] .thing-lines { animation: thing-lines 480ms 60ms ease-out; }
+.still-jolt[data-guest] { animation: jolt 420ms 90ms ease-out; }
+@keyframes thing-in { 0% { scale: 0.02; } 26% { scale: 0.92 1.24; } 40% { scale: 1.14 0.9; } 58% { scale: 0.96 1.05; } 76% { scale: 1.02 0.98; } }
+@keyframes thing-sway { 50% { rotate: 3deg; } }
+@keyframes thing-run { 12% { scale: 1.1 0.76; } 24% { translate: -30px -34px; scale: 0.94 1.08; } 40% { translate: -150px 0; } 52% { translate: -240px -20px; rotate: -4deg; } 66% { translate: -350px 0; } 82% { translate: -480px -16px; opacity: 1; } 100% { translate: -640px 0; opacity: 0; } }
+@keyframes thing-up { 25% { scale: 1.1 0.76; opacity: 1; } 100% { translate: 0 -160px; rotate: 40deg; scale: 0.3; opacity: 0; } }
+@keyframes thing-lines { from { opacity: 1; stroke-dasharray: 0 40; } 60% { opacity: 1; stroke-dasharray: 40 0; } to { opacity: 0; } }
+@keyframes jolt { 35% { translate: 5px -12px; } 65% { translate: 0 2px; } }
+
 /* Top of the street */
 .top {
   grid-row: 1;
@@ -276,9 +293,19 @@
 .talk[data-mic="listening"] .talk-ring { opacity: 1; stroke: var(--ink); }
 .talk[data-mic="listening"] .talk-ring circle { stroke-dashoffset: var(--spent); }
 .talk[data-mic="sending"] .talk-face { scale: 0.86; background: var(--well-pressed); color: var(--ink-2); }
-.talk[data-mic="sending"] .talk-ring { opacity: 1; animation: spin 1s linear infinite; }
+.talk[data-mic="sending"] .talk-ring { opacity: 1; animation: spin 1.6s linear infinite; }
 .talk[data-mic="sending"] .talk-ring circle { stroke-dasharray: 0.28 0.72; }
 @keyframes spin { to { transform: rotate(270deg); } }
+
+/* While the ear works, a light goes along the line: it hears each word. */
+.sheet:has(.talk[data-mic="sending"]) .say {
+  color: transparent;
+  background: linear-gradient(100deg, var(--ink) 42%, var(--auto-yellow) 50%, var(--ink) 58%) 0 0 / 300% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: along 1.9s linear infinite;
+}
+@keyframes along { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 
 /* The line you can say. Roman first: that is the line most players read. */
 .hint { display: grid; gap: 0.125rem; text-align: center; animation: rise 320ms var(--settle); }
@@ -474,3 +501,42 @@
 .talk-button.pick { display: block; }
 .pick:has(:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
 .dock > .note + .controls { margin-top: 0.75rem; }
+
+/* Everything beside the ride: rows on a sheet of its own */
+.more { width: 100%; max-width: 27rem; max-height: 90dvh; margin: auto auto 0; padding: 0; border: 0; color: var(--ink); background: var(--sheet-solid); border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
+.more[open] { animation: sheet-up 360ms var(--settle); }
+.more::backdrop { background: rgb(10 6 12 / 0.5); }
+.more > div { display: grid; gap: 0.25rem; padding: 1rem 1.25rem calc(1rem + var(--safe-b)); }
+.more button:not(.btn) { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; min-height: 4rem; padding: 0.625rem 0.5rem; border-radius: var(--r-card); text-align: left; }
+.more button:not(.btn):active { background: var(--well); }
+.more button > svg { box-sizing: content-box; padding: 10px; border-radius: 50%; background: var(--well); }
+.more b, .more small { display: block; }
+.more b { font-size: 1.125rem; font-weight: 650; }
+.more small { font-size: 0.9375rem; color: var(--ink-2); }
+.more .btn { margin-top: 0.5rem; }
+@media (min-width: 60rem) { .more { margin: auto; border-radius: var(--r-sheet); } }
+
+/* A phone call in the evening: only a voice */
+.phone { background: radial-gradient(120% 70% at 50% 18%, #4a2a4e, var(--night) 70%); }
+.to-let { grid-row: 2; grid-column: 1; display: grid; place-items: center; padding: 1rem; }
+.to-let .board { min-width: min(18rem, 80vw); min-height: 8rem; rotate: -2deg; animation: rise 500ms var(--settle); }
+.phone[data-stage="ringing"] .to-let .board { animation: tremble 100ms linear 4 alternate, tremble 100ms 600ms linear 4 alternate; }
+@keyframes tremble { from { translate: -2px 0; } to { translate: 2px 0; } }
+.phone .caption { align-items: center; }
+.caller { flex: 1 1 0; min-height: 0; display: grid; align-content: center; justify-items: center; gap: 0.5rem; font-weight: 600; }
+.caller b { --size: clamp(3.5rem, 13vh, 7rem); display: grid; place-items: center; width: var(--size); height: var(--size); border-radius: 50%; font-size: calc(var(--size) * 0.46); color: var(--board-cream); background: var(--board-green); box-shadow: 0 0 0 calc(var(--level, 0) * 1.25rem) rgb(242 183 74 / 0.28); transition: box-shadow 90ms linear; }
+.side.hang svg { color: var(--jasmine); background: var(--kumkum); rotate: 135deg; }
+.say.heard { font-size: 1.375rem; font-weight: 600; }
+.advice { margin-top: 0.5rem; padding: 0.625rem 0.875rem; border-radius: 0.875rem; font-weight: 600; text-wrap: balance; background: var(--well); }
+.unheard { margin-top: 0.5rem; }
+.unheard:empty { display: none; }
+.review { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.review ul { display: grid; gap: 0.25rem; }
+.review b { font-variant-numeric: tabular-nums; }
+.review .best { color: var(--ink-2); }
+.review .best q { color: var(--ink); font-weight: 600; }
+.say-line .ab { margin-top: 0.875rem; }
+.wish { padding: 1.5rem 0.5rem; font-size: 1.25rem; font-weight: 500; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--ink-2); }
+.say-line { grid-template-columns: minmax(0, 1fr); }
+.lab .say-line .ab-button { min-width: 0; }
+.phone .caption button { width: 100%; background: none; }

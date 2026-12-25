@@ -3,7 +3,11 @@ import { account, type Me } from "./api";
 import { Dialog } from "./Dialog";
 import { Note } from "./Note";
 import { canSave, useTask } from "./use";
+import { t } from "../i18n";
 import "./keep.css";
+
+const WHY = ["cancelled", "already", "offline", "expired"] as const;
+const isWhy = (r: string): r is (typeof WHY)[number] => (WHY as readonly string[]).includes(r);
 
 type Account = Extract<Me, { who: "account" }>;
 
@@ -31,23 +35,24 @@ export default function SaveProgress({ onClose }: { onClose: (saved: boolean) =>
 
   const go = (how: "save" | "signIn") => run(how, how, async () => setSaved(await account[how]()));
   const signInFirst = wrong?.door === "signIn";
+  const says = wrong && { ...wrong, text: isWhy(wrong.reason) ? t(`save.why.${wrong.reason}`) : wrong.text };
 
   if (saved)
     return (
-      <Dialog title={here ? "Your progress is saved" : saved.merged ? "Welcome back" : "Saved"} onClose={() => onClose(true)}>
+      <Dialog title={t(here ? "save.here" : saved.merged ? "save.back" : "save.done")} onClose={() => onClose(true)}>
         <p>
-          {saved.merged ? "This ride is now with your other rides. " : ""}
-          Your rides and the words to practise wait for you on My progress.
+          {saved.merged && `${t("save.merged")} `}
+          {t("save.waits")}
         </p>
         {saved.passkeys.every((p) => !p.synced) && (
-          <p className="keep-small">Only this device can open them. On My progress you can add a second way in, for the day that you lose it.</p>
+          <p className="keep-small">{t("save.oneDevice")}</p>
         )}
         <div className="keep-acts wide">
           <button type="button" className="btn main" onClick={() => onClose(true)}>
-            Back to the ride
+            {t("save.toRide")}
           </button>
           <a className="btn" href="/account/">
-            Open My progress
+            {t("save.open")}
           </a>
         </div>
       </Dialog>
@@ -55,31 +60,31 @@ export default function SaveProgress({ onClose }: { onClose: (saved: boolean) =>
 
   if (!canSave())
     return (
-      <Dialog title="Your ride stays here for 30 days" onClose={() => onClose(false)}>
-        <p>This browser cannot use Face ID or a screen lock, so it can keep the ride only on this device. In Safari or Chrome you can save it for good.</p>
+      <Dialog title={t("save.noLock")} onClose={() => onClose(false)}>
+        <p>{t("save.noLockBody")}</p>
         <div className="keep-acts wide">
           <button type="button" className="btn main" onClick={() => onClose(false)}>
-            Back to the ride
+            {t("save.toRide")}
           </button>
         </div>
       </Dialog>
     );
 
   return (
-    <Dialog title="Keep this ride?" onClose={() => onClose(false)} locked={busy !== null}>
-      <p>Save your progress with Face ID or your screen lock. Then your rides and your words stay, even if this browser forgets you. No email, no password.</p>
-      <Note wrong={wrong}>{busy ? "Your device asks you now. Use Face ID, your finger or your screen lock." : null}</Note>
+    <Dialog title={t("save.title")} onClose={() => onClose(false)} locked={busy !== null}>
+      <p>{t("save.body")}</p>
+      <Note wrong={says}>{busy ? t("save.asks") : null}</Note>
       <div className="keep-acts wide">
         <button type="button" className="btn main" aria-disabled={busy !== null} onClick={() => go(signInFirst ? "signIn" : "save")}>
-          {signInFirst ? "Sign in" : "Save my progress"}
+          {t(signInFirst ? "save.signIn" : "save.go")}
         </button>
         <button type="button" className="btn" disabled={busy !== null} onClick={() => onClose(false)}>
-          Not now
+          {t("save.later")}
         </button>
       </div>
       {!signInFirst && (
         <button type="button" className="link keep-other" disabled={busy !== null} onClick={() => go("signIn")}>
-          I have saved rides already. Sign in
+          {t("save.have")}
         </button>
       )}
     </Dialog>

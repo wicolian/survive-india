@@ -2,10 +2,12 @@ import { use, useEffect, useRef, type ReactNode } from "react";
 import { useGame } from "./game/live";
 import type { Screen } from "./game/store";
 import { usePage } from "./pages";
+import { Call } from "./screens/Call";
 import { End } from "./screens/End";
 import { EarPage } from "./screens/EarPage";
 import { Hello } from "./screens/Hello";
 import { Lend } from "./screens/Lend";
+import { Say } from "./screens/Say";
 import { Sign } from "./screens/Sign";
 import { Sounds } from "./screens/Sounds";
 import { Start } from "./screens/Start";
@@ -62,6 +64,8 @@ export function App() {
       {page === "ear" && <EarPage />}
       {page === "sounds" && <Sounds />}
       {page === "sign" && <Sign />}
+      {page === "say" && <Say />}
+      {page === "call" && <Call />}
     </>
   );
 }

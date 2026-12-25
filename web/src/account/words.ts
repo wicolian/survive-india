@@ -7,6 +7,7 @@ export interface Trouble {
   /** "calm": nothing went wrong, the person stopped. Nothing red. */
   tone: "calm" | "bad";
   text: string;
+  reason: string;
   /** The other door: this person has an account already, or has none. */
   door?: "signIn" | "save";
 }
@@ -25,6 +26,10 @@ const STOPPED: Record<Doing, string> = {
 
 export function trouble(e: unknown, doing: Doing): Trouble {
   const { reason, retryAfter } = e instanceof AccountError ? e : { reason: "server" as const, retryAfter: undefined };
+  return { ...say(reason, retryAfter, doing), reason };
+}
+
+function say(reason: AccountError["reason"], retryAfter: number | undefined, doing: Doing): Omit<Trouble, "reason"> {
   switch (reason) {
     case "cancelled":
       return { tone: "calm", text: STOPPED[doing], door: doing === "signIn" ? "save" : undefined };

@@ -1,0 +1,109 @@
+import { useState } from "react";
+import type { Lang, SayOut } from "../contract";
+import { useEar } from "../ear/useEar";
+import { useTalk } from "../ear/useTalk";
+import { useGame } from "../game/live";
+import { languageName, t } from "../i18n";
+import { EarStrip } from "../parts/EarStrip";
+import { useDrop } from "../parts/FilePick";
+import { Icon } from "../parts/Icon";
+import { Letters } from "../parts/Letters";
+import { SayLine } from "../parts/SayLine";
+import { FileTalk, TalkButton } from "../parts/TalkButton";
+import { EarSays } from "./EarSays";
+import { PageTop } from "./EarPage";
+
+/** "How do I say this?" Speak any language, get the line for the street, hear it, and say it to the ear. */
+export function Say() {
+  const { game, state } = useGame();
+  const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
+  const [line, setLine] = useState<SayOut | null>(null);
+  const wish = useTalk();
+  const ear = useEar();
+  const now = line ? ear : wish;
+  const { mic, wrong } = now;
+  const noMic = wish.noMic || ear.noMic;
+  const language = languageName(lang, state.ui);
+
+  const fresh = () => {
+    wish.clear();
+    ear.clear();
+    setLine(null);
+  };
+
+  const find = async (clip: { wav: Blob }, live: () => boolean) => {
+    const found = await game.net.say({ audio: clip.wav, lang, ui: state.ui });
+    if (!live()) return;
+    if (!found.sure) return wish.setWrong(found.advice ?? t("trouble.server.title"));
+    setLine(found);
+    if (found.audio) void game.speaker.play(found.audio);
+  };
+
+  const onFile = (f: File) => (line ? ear.file(f, line.text, lang) : wish.file(f, find));
+  useDrop(mic === "off" ? onFile : null);
+  const label = t(line ? (ear.answer ? "lab.again" : "say.now") : "say.tap");
+
+  return (
+    <main className="page sayit">
+      <PageTop title={t("page.say")} />
+      {!line && (
+        <>
+          <h1>{t("say.title")}</h1>
+          <p className="lead">{t("say.lead", { language })}</p>
+        </>
+      )}
+      <div className="lab">
+        {line ? (
+          <>
+            <SayLine line={line} lang={lang} busy={mic !== "off"} />
+            {ear.answer && (
+              <div role="status" className="lab-answer">
+                <EarStrip report={ear.answer.report} open={ear.settled ? ear.open : -1} onOpen={ear.setOpen} ready={ear.settled} />
+                {ear.settled && <EarSays ear={ear} />}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
+            <p className="wish">{t("say.example")}</p>
+          </>
+        )}
+        {wrong && (
+          <p className="note" role="alert">
+            {wrong}
+          </p>
+        )}
+        <div className="controls">
+          <span />
+          {noMic ? (
+            <FileTalk mic={mic} onFile={onFile} />
+          ) : (
+            <TalkButton
+              key={line ? "line" : "wish"}
+              mic={mic}
+              max={10_000}
+              label={label}
+              onTap={() => (line ? ear.tap(line.text, lang) : wish.tap(find))}
+            />
+          )}
+          <span>
+            {mic === "listening" || mic === "opening" ? (
+              <button type="button" className="side" onClick={now.clear}>
+                <Icon name="close" />
+                {t("street.cancel")}
+              </button>
+            ) : (
+              line && (
+                <button type="button" className="side" disabled={mic !== "off"} onClick={fresh}>
+                  <Icon name="next" />
+                  {t("say.other")}
+                </button>
+              )
+            )}
+          </span>
+        </div>
+      </div>
+    </main>
+  );
+}

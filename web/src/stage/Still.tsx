@@ -1,3 +1,5 @@
+import { Thing } from "./Thing";
+
 /** What stands against the last light in each city, and the colour of its air. Drawn for this page. */
 const PLACES: Record<string, { air: string; landmark: string }> = {
   // Vidhana Soudha: a long front, a dome in the middle, two small ones
@@ -63,7 +65,7 @@ const PLACES: Record<string, { air: string; landmark: string }> = {
 
 /** The street as a still picture, drawn by hand: an auto at the kerb, a sodium lamp, the last light.
  *  Shown first on every phone, and kept on phones that cannot run the 3D street. */
-export function Still({ city = "bengaluru", scene }: { city?: string | undefined; scene?: string | undefined }) {
+export function Still({ city = "bengaluru", scene, thing = null }: { city?: string | undefined; scene?: string | undefined; thing?: string | null }) {
   const stall = scene?.match(/-(fruit|flowers)$/)?.[1] as "fruit" | "flowers" | undefined;
   const place = PLACES[city] ?? PLACES.bengaluru!;
   return (
@@ -134,8 +136,11 @@ export function Still({ city = "bengaluru", scene }: { city?: string | undefined
       </g>
 
       <g className="still-auto">
-        {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto />}
+        <g className="still-jolt" data-guest={thing ? true : undefined}>
+          {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto />}
+        </g>
       </g>
+      <Thing kind={thing} />
     </svg>
   );
 }

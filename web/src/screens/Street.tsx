@@ -9,6 +9,7 @@ import { useDrop } from "../parts/FilePick";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { WatchContext } from "../watch/context";
+import { notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
 
 /** For this many turns the meaning is there without a tap. */
@@ -52,7 +53,7 @@ export function Street() {
             onOpen={game.openWord}
             ready={reviewing}
           />
-          {reviewing && <WordCard ear={ear} who={who} />}
+          {reviewing ? <WordCard ear={ear} who={who} /> : mode === "npc" && <p className="note unheard">{notHeard(ear.report)}</p>}
         </>
       );
     if (line && mode !== "over")

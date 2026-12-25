@@ -124,6 +124,8 @@ export interface Deps {
 }
 
 const SLOW_MS = 5000;
+/** The ear hears a line up to seven times. That is work and not a bad network. */
+const EAR_MS = 9000;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
 /** One word, not a line: a shorter wait at its end. */
@@ -200,8 +202,8 @@ export function createGame(d: Deps, ui: Lang) {
   };
 
   /** Runs a request and says so when it is slow. */
-  async function patient<T>(id: number, work: Promise<T>): Promise<T> {
-    const timer = setTimeout(() => id === flow && set({ slow: true }), SLOW_MS);
+  async function patient<T>(id: number, work: Promise<T>, ms = EAR_MS): Promise<T> {
+    const timer = setTimeout(() => id === flow && set({ slow: true }), ms);
     try {
       return await work;
     } finally {
@@ -286,7 +288,7 @@ export function createGame(d: Deps, ui: Lang) {
       slips: [],
     });
     try {
-      const turn = await patient(id, arrive(scene));
+      const turn = await patient(id, arrive(scene), SLOW_MS);
       if (id !== flow) return;
       set({ turn, mode: "npc" });
       await speak(id, turn.npc);

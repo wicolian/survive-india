@@ -1,4 +1,4 @@
-import type { DrillOut, EarReport, Lang, SarvamReceipt, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
+import type { CallOut, DrillOut, EarReport, Lang, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
 
 /** Everything the app asks of a server. `http.ts` is the real one, `mock.ts` is canned. */
 export interface Transport {
@@ -14,6 +14,11 @@ export interface Transport {
   voice(a: { session: string; line?: string; word?: string; sample: Blob }): Promise<Blob>;
   /** Reads a photo of a sign. */
   street(a: { photo: Blob; lang: Lang; player: Lang }, signal?: AbortSignal): Promise<StreetReading>;
+  /** "How do I say this?" */
+  say(a: { audio: Blob; lang: Lang; ui: Lang }, signal?: AbortSignal): Promise<SayOut>;
+  /** A phone call: `agent` picks up, then `call` from the last answer goes back with each line. */
+  call(a: { agent: string; ui: Lang } | { call: string; audio: Blob; ui: Lang }, signal?: AbortSignal): Promise<CallOut>;
+  review(a: { call: string; ui: Lang }): Promise<ReviewOut>;
   ear(a: { audio: Blob; text: string; lang: Lang; ui: Lang }, signal?: AbortSignal): Promise<EarReport>;
 }
 
@@ -29,6 +34,8 @@ export class NetError extends Error {
     readonly seen?: Lang,
     /** For "budget": the limit of the whole street, or of this address. */
     readonly full?: "street" | "you",
+    /** One line in the player's language that says what to do now. Better than our own text. */
+    readonly advice?: string,
   ) {
     super(failure);
   }

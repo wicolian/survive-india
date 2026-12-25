@@ -1,8 +1,9 @@
 /** A canned street, so that every screen and every state can be seen without a server.
  *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
-import type { EarAkshara, EarReport, EarWord, Line, Misheard, Mood, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
+import type { CallOut, EarAkshara, EarReport, EarWord, Line, Misheard, Mood, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
+import REACH from "./reach.json";
 
 type Outcome = "ok" | "slip" | "unsure" | "missing" | "win" | "lose" | Failure;
 
@@ -343,6 +344,20 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (lower) off += 10;
       const { asked } = STORY[Math.min(turn, STORY.length - 1)]!;
       return { ...found, start: 0.2, end: 0.9, ...(lower ? { money: { asked: asked && asked - off, fair: 180, outsider: 300 }, local } : {}) };
+    },
+    async say(_, signal) {
+      await wait(ms * 2, signal);
+      if (query.get("say2") === "unsure") return { ...REACH.say, sure: false, reason: "not_sure", advice: "We are not sure of this line. Say your wish again, in other words." } as SayOut;
+      return { ...REACH.say, audio: hum(8), slow: hum(12) } as SayOut;
+    },
+    async call(a, signal) {
+      await wait(ms, signal);
+      const next = REACH.call["call" in a ? Math.min(Number(a.call) + 1, REACH.call.length - 1) : 0] as CallOut;
+      return { ...next, npc: { ...next.npc, audio: hum(10) } };
+    },
+    async review() {
+      await wait(ms);
+      return REACH.review as ReviewOut;
     },
     async receipt() {
       return {

@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-/** Three pages sit beside the game. They have a hash, so a link can point at them and "back" works. */
-export type Page = "play" | "ear" | "sounds" | "sign";
+/** A few pages sit beside the game. They have a hash, so a link can point at them and "back" works. */
+export type Page = "play" | "ear" | "sounds" | "sign" | "say" | "call";
 
-const read = (): Page => ((["ear", "sounds", "sign"] as const).find((p) => location.hash === `#${p}`) ?? "play");
+const read = (): Page => ((["ear", "sounds", "sign", "say", "call"] as const).find((p) => location.hash === `#${p}`) ?? "play");
 
 const watch = (w: () => void) => {
   addEventListener("popstate", w);

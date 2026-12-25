@@ -4,7 +4,7 @@ import { useGame } from "../game/live";
 import { htmlLang, languageName, t, UI_LANGS, uiLangs } from "../i18n";
 import { openPage } from "../pages";
 import { Board, byRoute, LETTERS } from "../parts/Board";
-import { Icon } from "../parts/Icon";
+import { Icon, type IconName } from "../parts/Icon";
 import { TroubleCard } from "../parts/TroubleCard";
 
 export function Start() {
@@ -48,23 +48,47 @@ export function Start() {
               {t("start.go")}
             </button>
             <div className="links">
-              <button type="button" className="link" onClick={() => openPage("sign")}>
-                <Icon name="camera" size={20} />
-                {t("start.sign")}
+              <button type="button" className="link" onClick={() => openPage("say")}>
+                <Icon name="voice" size={20} />
+                {t("start.say")}
               </button>
-              <button type="button" className="link" onClick={() => openPage("ear")}>
-                <Icon name="ear" size={20} />
-                {t("start.how")}
-              </button>
-              {sounds.length > 0 && (
-                <button type="button" className="link" onClick={() => openPage("sounds")}>
-                  {t("start.sounds", { n: sounds.length })}
-                </button>
-              )}
+              <More sounds={sounds.length} />
             </div>
           </div>
         )}
       </section>
+    </>
+  );
+}
+
+/** Everything beside the ride, behind one word. */
+function More({ sounds }: { sounds: number }) {
+  const sheet = useRef<HTMLDialogElement>(null);
+  const row = (page: "call" | "sign" | "ear" | "sounds", icon: IconName, name: string, about?: string) => (
+    <button type="button" onClick={() => (sheet.current?.close(), openPage(page))}>
+      <Icon name={icon} />
+      <span>
+        <b>{name}</b>
+        {about && <small>{about}</small>}
+      </span>
+    </button>
+  );
+  return (
+    <>
+      <button type="button" className="link" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
+        {t("start.more")}
+      </button>
+      <dialog ref={sheet} className="more" aria-label={t("start.more")} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
+        <div>
+          {row("call", "phone", t("more.call"), t("more.callHow"))}
+          {row("sign", "camera", t("start.sign"), t("more.sign"))}
+          {row("ear", "ear", t("start.how"), t("more.ear"))}
+          {sounds > 0 && row("sounds", "check", t("more.sounds"), t("start.sounds", { n: sounds }))}
+          <button type="button" className="btn wide" onClick={() => sheet.current?.close()}>
+            {t("street.cancel")}
+          </button>
+        </div>
+      </dialog>
     </>
   );
 }

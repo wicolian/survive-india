@@ -35,10 +35,10 @@ export function WatchTag() {
   const watch = use(WatchContext);
   const { state } = useGame();
   if (!watch || state.screen !== "street") return null;
-  const seconds = state.ear ? watch.live() : null;
+  const seconds = state.ear?.report.words.some((w) => w.verdict === "slip") ? watch.live() : null;
   return (
     <p className="watch-tag" role="status">
-      {seconds !== null && state.turn?.turn === 1 ? t("watch.live", { s: seconds.toFixed(1) }) : t("watch.recorded")}
+      {seconds !== null ? t("watch.live", { s: seconds.toFixed(1) }) : t("watch.recorded")}
     </p>
   );
 }

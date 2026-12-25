@@ -1,0 +1,234 @@
+{
+ "made": "25 Dec 2026, real answers of /v1/say, /v1/call and /v1/review to computer voices. The sounds are left out.",
+ "say": {
+  "heard": "um, tell the driver to stop near the uh near the temple, not the bus stand.",
+  "meaning": "Tell the driver to stop near the temple, not near the bus stop.",
+  "ms": 2539,
+  "roman": "Draivarge bas nildaaNada hattira alla, deevasthaanada hattira nillisalu heeLi.",
+  "spoken": "en-IN",
+  "sure": true,
+  "text": "ಡ್ರೈವರ್‌ಗೆ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ಅಲ್ಲ, ದೇವಸ್ಥಾನದ ಹತ್ತಿರ ನಿಲ್ಲಿಸಲು ಹೇಳಿ."
+ },
+ "call": [
+  {
+   "agreed": false,
+   "asked": null,
+   "call": "0",
+   "deposit": null,
+   "lang": "kn-IN",
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "Hello, who is speaking?",
+    "roman": "haloo, yaaru maataaDtiroodu?",
+    "text": "ಹಲೋ, ಯಾರು ಮಾತಾಡ್ತಿರೋದು?"
+   },
+   "over": false,
+   "rent": null,
+   "turnsLeft": 12
+  },
+  {
+   "agreed": false,
+   "asked": null,
+   "call": "1",
+   "deposit": null,
+   "did": "talk",
+   "heard": {
+    "lang": "kn-IN",
+    "sure": 1.0,
+    "text": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?"
+   },
+   "lang": "kn-IN",
+   "ms": 491,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "Yes, the house is for rent. It has one bedroom, a hall, and a kitchen.",
+    "roman": "haudu, mane baaDigege ide. ondu beD ruum, haal matte aDuge mane ide.",
+    "text": "ಹೌದು, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆ. ಒಂದು ಬೆಡ್ ರೂಮ್, ಹಾಲ್ ಮತ್ತೆ ಅಡುಗೆ ಮನೆ ಇದೆ."
+   },
+   "over": false,
+   "rent": null,
+   "switched": null,
+   "turnsLeft": 11
+  },
+  {
+   "agreed": false,
+   "asked": 100000,
+   "call": "2",
+   "deposit": 100000,
+   "did": "name",
+   "heard": {
+    "lang": "kn-IN",
+    "sure": 1.0,
+    "text": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?"
+   },
+   "lang": "kn-IN",
+   "ms": 575,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "The monthly rent is ₹20000 and the advance is ₹100000. You can come and see it soon.",
+    "roman": "tingaLa baaDige ippattu saavira matte aDvaans ondu lakSha aagutte. beega bandu nooDabahudu.",
+    "text": "ತಿಂಗಳ ಬಾಡಿಗೆ ಇಪ್ಪತ್ತು ಸಾವಿರ ಮತ್ತೆ ಅಡ್ವಾನ್ಸ್ ಒಂದು ಲಕ್ಷ ಆಗುತ್ತೆ. ಬೇಗ ಬಂದು ನೋಡಬಹುದು."
+   },
+   "over": false,
+   "rent": 20000,
+   "switched": null,
+   "turnsLeft": 10
+  },
+  {
+   "advice": "You used Hindi words. Now say it with Kannada words.",
+   "agreed": false,
+   "asked": 100000,
+   "call": "3",
+   "deposit": 100000,
+   "did": "switched",
+   "heard": {
+    "lang": "hi-IN",
+    "sure": 1.0,
+    "text": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।"
+   },
+   "lang": "kn-IN",
+   "ms": 557,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "You spoke in Hindi, and I understood it. Please say it in Kannada a bit, and then we'll talk about the money.",
+    "roman": "niivu hindi maataaDidri, nange artha aaytu. svalpa kannaDadalli heeLi, aameele duDDina bagge maataaDooNa.",
+    "text": "ನೀವು ಹಿಂದಿ ಮಾತಾಡಿದ್ರಿ, ನಂಗೆ ಅರ್ಥ ಆಯ್ತು. ಸ್ವಲ್ಪ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ, ಆಮೇಲೆ ದುಡ್ಡಿನ ಬಗ್ಗೆ ಮಾತಾಡೋಣ."
+   },
+   "over": false,
+   "rent": 20000,
+   "switched": "hi-IN",
+   "turnsLeft": 9
+  },
+  {
+   "agreed": false,
+   "asked": 100000,
+   "call": "4",
+   "deposit": 80000,
+   "did": "lower",
+   "heard": {
+    "lang": "kn-IN",
+    "sure": 1.0,
+    "text": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, 50,000 ಕೊಡ್ತೀನಿ."
+   },
+   "lang": "kn-IN",
+   "ms": 493,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "Glad you spoke in Kannada. An advance of just ₹80000 is enough.",
+    "roman": "kannaDa maataaDiddakke khuShi aaytu. aDvaans barii embattu saavira koTTare saaku.",
+    "text": "ಕನ್ನಡ ಮಾತಾಡಿದ್ದಕ್ಕೆ ಖುಷಿ ಆಯ್ತು. ಅಡ್ವಾನ್ಸ್ ಬರೀ ಎಂಬತ್ತು ಸಾವಿರ ಕೊಟ್ಟರೆ ಸಾಕು."
+   },
+   "over": false,
+   "rent": 20000,
+   "switched": null,
+   "turnsLeft": 8
+  },
+  {
+   "agreed": false,
+   "asked": 100000,
+   "call": "5",
+   "deposit": 80000,
+   "did": "talk",
+   "heard": {
+    "lang": "kn-IN",
+    "sure": 1.0,
+    "text": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?"
+   },
+   "lang": "kn-IN",
+   "ms": 437,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "Yes, water comes every day. The metro station is a 10-minute walk away.",
+    "roman": "haudu, dinaa niiru barutte. meTroo sTeeShan hattu nimiShada naDigeyallide.",
+    "text": "ಹೌದು, ದಿನಾ ನೀರು ಬರುತ್ತೆ. ಮೆಟ್ರೋ ಸ್ಟೇಷನ್ ಹತ್ತು ನಿಮಿಷದ ನಡಿಗೆಯಲ್ಲಿದೆ."
+   },
+   "over": false,
+   "rent": 20000,
+   "switched": null,
+   "turnsLeft": 7
+  },
+  {
+   "agreed": true,
+   "asked": 100000,
+   "call": "6",
+   "deposit": 60000,
+   "did": "agree",
+   "heard": {
+    "lang": "kn-IN",
+    "sure": 1.0,
+    "text": "ಸರಿ ಮೇಡಂ, 60,000 ಕೊಡ್ತೀನಿ."
+   },
+   "lang": "kn-IN",
+   "ms": 483,
+   "name": "Uma",
+   "npc": {
+    "audio": "",
+    "meaning": "60000 rupees advance is fine, come and see the house tomorrow.",
+    "roman": "aravattu saavira aDvaans sari, naaLe bandu mane nooDi.",
+    "text": "ಅರವತ್ತು ಸಾವಿರ ಅಡ್ವಾನ್ಸ್ ಸರಿ, ನಾಳೆ ಬಂದು ಮನೆ ನೋಡಿ."
+   },
+   "over": true,
+   "rent": 20000,
+   "switched": null,
+   "turnsLeft": 0
+  }
+ ],
+ "review": {
+  "advice": "Stay with the Kannada language, also when it is hard.",
+  "best": 4,
+  "fits": 6,
+  "money": {
+   "agreed": true,
+   "asked": 100000,
+   "deposit": 60000
+  },
+  "ms": 140,
+  "polite": 6,
+  "stayed": 5,
+  "tip": "stay",
+  "turns": [
+   {
+    "fits": true,
+    "polite": true,
+    "switched": null,
+    "text": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?"
+   },
+   {
+    "fits": true,
+    "polite": true,
+    "switched": null,
+    "text": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?"
+   },
+   {
+    "fits": true,
+    "polite": true,
+    "switched": "hi-IN",
+    "text": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।"
+   },
+   {
+    "fits": true,
+    "polite": true,
+    "switched": null,
+    "text": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, 50,000 ಕೊಡ್ತೀನಿ."
+   },
+   {
+    "fits": true,
+    "polite": true,
+    "switched": null,
+    "text": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?"
+   },
+   {
+    "fits": true,
+    "polite": true,
+    "switched": null,
+    "text": "ಸರಿ ಮೇಡಂ, 60,000 ಕೊಡ್ತೀನಿ."
+   }
+  ]
+ }
+}

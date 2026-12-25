@@ -51,7 +51,7 @@ body:has(.page) {  background: var(--sheet-solid); }
 .bar-says { font-weight: 650; font-variant-numeric: tabular-nums; }
 
 /* The playground */
-.lab { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0.1875rem; border-radius: 0.875rem; background: var(--well); }
 .seg button { min-height: 2.5rem; border-radius: 0.6875rem; font-weight: 600; color: var(--ink-2); transition: background 160ms, color 160ms; }
 .seg button[aria-selected="true"] { color: var(--ink); background: var(--raised); box-shadow: 0 1px 3px rgb(10 6 12 / 0.16); }

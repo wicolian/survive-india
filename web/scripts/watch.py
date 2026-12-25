@@ -3,9 +3,10 @@
 
   SARVAM_API_KEY=... python3 web/scripts/watch.py http://127.0.0.1:8787 [voice]
 
-It writes web/src/watch/ride.json and the sounds in web/public/watch/. The first line is said with one planted slip
-(anna with a flat n: cooked rice, not brother). The computer voice says a line a little differently each time, so each
-clip is checked first: the ear must find that slip three times out of three, and every word clear in the other lines. The
+It writes web/src/watch/ride.json and the sounds in web/public/watch/. The hello is right. The second line is said with
+one planted slip (halli with a flat l: a lizard, not a village). The computer voice says a line a little differently each
+time, so each clip is checked first: the ear must find that slip three times out of three, and every word clear in the
+other lines. The
 ride shows how the game works. It is not a measure of the ear: for that, see lab/. It costs about 2 rupees.
 """
 import hashlib, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid, wave
@@ -16,7 +17,9 @@ VOICE = sys.argv[2] if len(sys.argv) > 2 else "darshan_kn_customer"
 WEB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(WEB, "public/watch")
 LANG, UI = "kn-IN", "en-IN"
-SAID_WRONG = "ನಮಸ್ಕಾರ ಅನ್ನ"
+WORD, WRONG = "ಹಳ್ಳಿ", "ಹಲ್ಲಿ"
+# Seconds before each turn, so that the checks of its clip do not use up the speech calls of this minute.
+QUIET = 30
 files: dict[str, bytes] = {}
 
 
@@ -60,9 +63,19 @@ def clip(text, meant, wanted, times=1):
     """Says the text until the ear hears in it what was put there."""
     for _ in range(8):
         mp3, wav = say(text)
-        if all(marks(form("/v1/ear", audio=wav, text=meant, lang=LANG, ui=UI)) == wanted for _ in range(times)):
+        if all(marks(hear(wav, meant)) == wanted for _ in range(times)):
             return mp3, wav
     sys.exit(f"No clean clip of: {text}. Try another voice.")
+
+
+def hear(wav, meant):
+    """One answer with every listen in it. A listen that Sarvam had no room for says nothing about the clip."""
+    for _ in range(6):
+        report = form("/v1/ear", audio=wav, text=meant, lang=LANG, ui=UI)
+        if not report.get("lost"):
+            break
+        time.sleep(20)
+    return report
 
 
 def marks(report):
@@ -105,13 +118,15 @@ steps = []
 
 def turn(line, sound):
     global now
+    time.sleep(QUIET)
     now = form("/api/turn", session=start["session"], audio=sound[1], line=line)
-    print(line, "|", " ".join(f"{w['meantRoman']}={w['verdict']}" for w in now["ear"]["words"]), "|", now["npc"]["meaning"])
+    print(line, "|", " ".join(f"{w['meantRoman']}={w['verdict']}" for w in now["ear"]["words"]), "| lost", now["ear"].get("lost"), "|", now["npc"]["meaning"])
     steps.append(dict(kind="turn", line=line, clip=keep(sound[0], ".mp3"), seconds=seconds(sound[1]), out=now))
 
 
-WORD = "ಅಣ್ಣ"
-turn("greet-1", clip(SAID_WRONG, start["say"][0]["text"], [WORD], times=3))
+turn("greet-1", clip(start["say"][0]["text"], start["say"][0]["text"], []))
+village = next((s for s in now["say"] if WORD in s["text"]), None) or sys.exit("No line with the village in it. Try again.")
+turn(village["id"], clip(village["text"].replace(WORD, WRONG), village["text"], [WORD], times=3))
 if marks(now["ear"]) != [WORD] or "misheard" not in now:
     sys.exit("The street did not hear the planted slip. Try again.")
 mp3, wav = clip(WORD, WORD, [])
@@ -124,7 +139,7 @@ while now["stage"] == "talk":
     offers = sorted((s for s in now["say"] if s["id"].startswith("offer")), key=lambda s: len(s["text"]))
     pick = (offers or now["say"])[0]
     turn(pick["id"], clip(pick["text"], pick["text"], []))
-    if len(steps) > 6 or any(w["verdict"] in ("slip", "missing") for w in now["ear"]["words"]):
+    if len(steps) > 7 or any(w["verdict"] in ("slip", "missing") for w in now["ear"]["words"]):
         sys.exit("A second red word, or a long ride. Try again.")
 if now["stage"] != "won":
     sys.exit("The ride was lost. Try again.")

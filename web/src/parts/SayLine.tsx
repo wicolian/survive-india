@@ -1,0 +1,33 @@
+import type { Lang, SayOut } from "../contract";
+import { useGame } from "../game/live";
+import { htmlLang, t } from "../i18n";
+import { Icon } from "./Icon";
+
+/** A line that was made for the player: what they asked, how to say it, and two sounds. */
+export function SayLine({ line, lang, busy }: { line: SayOut; lang: Lang; busy: boolean }) {
+  const { game } = useGame();
+  return (
+    <div className="hint say-line">
+      <p className="cue">{t("say.asked", { line: line.heard })}</p>
+      <p className="say">{line.roman}</p>
+      <p className="say-own" lang={htmlLang(lang)}>
+        {line.text}
+      </p>
+      <p className="say-means">{line.meaning}</p>
+      {line.audio && (
+        <div className="ab">
+          <button type="button" className="ab-button" data-tone="right" disabled={busy} onClick={() => void game.speaker.play(line.audio!)}>
+            <Icon name="play" size={20} />
+            {t("say.hear")}
+          </button>
+          {line.slow && (
+            <button type="button" className="ab-button" data-tone="unsure" disabled={busy} onClick={() => void game.speaker.play(line.slow!)}>
+              <Icon name="play" size={20} />
+              {t("say.slow")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

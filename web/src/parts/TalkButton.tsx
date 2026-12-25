@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onLevel } from "../stage/level";
 import type { Mic } from "../game/store";
 import { t, type Key } from "../i18n";
@@ -12,8 +12,20 @@ const SAYS: Record<Mic, Key> = {
   sending: "talk.sending",
 };
 
+/** What the server does with the line. The ear hears it as a whole first, and then word by word. */
+function useSending(mic: Mic, slow: boolean): string {
+  const [words, setWords] = useState(false);
+  useEffect(() => {
+    if (mic !== "sending") return;
+    const timer = setTimeout(() => setWords(true), 1300);
+    return () => (clearTimeout(timer), setWords(false));
+  }, [mic]);
+  return t(slow ? "talk.slow" : words ? "talk.words" : "talk.sending");
+}
+
 /** The same place on the sheet for a person with no microphone: choose a recording. */
 export function FileTalk({ mic, onFile, label, slow = false, disabled = false }: Pick<Props, "mic" | "label" | "slow" | "disabled"> & { onFile: (f: File) => void }) {
+  const sending = useSending(mic, slow);
   return (
     <div className="talk" data-mic={mic}>
       <FilePick className="talk-button" onFile={onFile} disabled={disabled || mic !== "off"}>
@@ -27,7 +39,7 @@ export function FileTalk({ mic, onFile, label, slow = false, disabled = false }:
         <span className="sr">{t("file.pick")}</span>
       </FilePick>
       <p className="talk-says" aria-live="polite">
-        {mic === "sending" ? t(slow ? "talk.slow" : "talk.sending") : (label ?? t("file.pick"))}
+        {mic === "sending" ? sending : (label ?? t("file.pick"))}
       </p>
     </div>
   );
@@ -56,7 +68,8 @@ export function TalkButton({ mic, onTap, label, max, slow = false, disabled = fa
       }),
     [max],
   );
-  const says = mic === "off" && label ? label : mic === "sending" && slow ? t("talk.slow") : t(SAYS[mic]);
+  const sending = useSending(mic, slow);
+  const says = mic === "off" && label ? label : mic === "sending" ? sending : t(SAYS[mic]);
   return (
     <div className="talk" data-mic={mic}>
       <button

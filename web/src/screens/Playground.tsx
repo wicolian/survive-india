@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { EarReport, Lang } from "../contract";
+import type { Lang } from "../contract";
 import { LINE, type EndpointOptions } from "../audio/endpoint";
 import { clipOf, FIRST_LINE, samplesOf, type Sample, type Samples } from "../ear/samples";
 import { useEar, type Answer } from "../ear/useEar";
@@ -8,30 +8,38 @@ import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { FilePick, useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
+import { LETTERS } from "../parts/Board";
 import { Letters } from "../parts/Letters";
 import { Made } from "../parts/Made";
 import { TalkButton } from "../parts/TalkButton";
-import { WordLines } from "../parts/WordLines";
+import { EarSays } from "./EarSays";
 import { ReadBack } from "./ReadBack";
 
 type Tab = "line" | "read";
 
 /** A reader stops for breath and for a new sentence. The ear takes 30 s at most. */
 const PASSAGE: EndpointOptions = { silenceMs: 2600, patienceMs: 8000, maxMs: 29_000 };
-
-const hears = ({ words }: EarReport) =>
-  words.every((w) => w.verdict === "unsure") ? "lab.unsure" : words.some((w) => w.verdict === "unsure") ? "lab.fine" : "lab.clear";
+/** `?lang=kn-IN&say=<a line>`: My progress sends a word here to practise. */
+const link = () => {
+  const q = new URLSearchParams(location.search);
+  const lang = q.get("lang");
+  const line = q.get("say")?.trim().slice(0, 120);
+  return lang && lang in LETTERS ? { lang: lang as Lang, ...(line ? { line } : {}) } : null;
+};
 
 /** Say a line in one of ten languages and see each word. A person with no microphone hears a learner instead. */
 export function Playground() {
   const { game, state } = useGame();
   const ear = useEar();
-  const { mic, answer, open, setOpen, settled, wrong, word, turn } = ear;
+  const { mic, answer, open, setOpen, settled, wrong, turn } = ear;
   const [tab, setTab] = useState<Tab>("line");
-  const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
+  const [lang, setLang] = useState<Lang>(() => link()?.lang ?? state.scene?.lang ?? "kn-IN");
   const [samples, setSamples] = useState<Samples | null>(null);
   const [pick, setPick] = useState(0);
-  const [own, setOwn] = useState<{ line?: string; read?: string }>({});
+  const [own, setOwn] = useState<{ line?: string; read?: string }>(() => {
+    const line = link()?.line;
+    return line ? { line } : {};
+  });
   const [writing, setWriting] = useState(false);
   const [learner, setLearner] = useState(false);
 
@@ -130,23 +138,7 @@ export function Playground() {
             ) : (
               <ReadBack report={answer.report} open={open} onOpen={setOpen} />
             )}
-            {(tab === "read" || settled) && (
-              <div className="word-card">
-                {word ? (
-                  <div className="word-lines">
-                    <WordLines word={word} report={answer.report} />
-                  </div>
-                ) : (
-                  tab === "line" && <p className="word-lines">{t(hears(answer.report))}</p>
-                )}
-                {answer.clip && (word || tab === "line") && (
-                  <button type="button" className="ab-button" data-tone={word?.verdict === "slip" ? "wrong" : "unsure"} disabled={busy} onClick={ear.playWord}>
-                    <Icon name="play" size={20} />
-                    {t("lab.said")}
-                  </button>
-                )}
-              </div>
-            )}
+            {(tab === "read" || settled) && <EarSays ear={ear} busy={busy} read={tab === "read"} />}
             <p className="note">
               {answer.saved ? t("lab.saved") : answer.cut ? t("lab.cut") : t("lab.time", { s: (answer.report.ms / 1000).toFixed(1) })}
             </p>
