@@ -528,7 +528,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       driver.update(time, dt, camera.position, gripL.copy(near).applyMatrix4(m), gripR.copy(ride.gripRight).applyMatrix4(m));
     }
     props.update(time, dt);
-    big.roof.set(ride.root.position.x - (ride.stand ? 0.25 : 0), ride.stand ? 1.42 : 1.86, ride.root.position.z - (ride.stand ? 0.85 : 0.15));
+    big.roof.set(ride.root.position.x - (ride.stand ? 0.95 : 0), ride.stand ? 1.42 : 1.86, ride.root.position.z - (ride.stand ? 0.85 : 0.15));
     big.edge = ride.garland ? 0.8 : 0; // only the auto has a roof that a lizard likes
     driver.headAt(big.him);
     big.you.copy(camera.position);

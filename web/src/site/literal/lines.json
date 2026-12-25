@@ -142,73 +142,73 @@
   }
  },
  {
-  "id": "milk",
-  "lang": "kn-IN",
-  "scene": "bengaluru-auto",
-  "driver": "Manju",
-  "gentle": false,
+  "id": "ox",
+  "lang": "hi-IN",
+  "scene": "delhi-auto",
+  "driver": "Raju",
+  "gentle": true,
   "words": [
    {
-    "own": "ಒಂದು",
-    "roman": "ondu"
+    "own": "सड़क",
+    "roman": "saRak"
    },
    {
-    "own": "ಲೋಟ",
-    "roman": "looTa"
+    "own": "पर",
+    "roman": "par"
    },
    {
-    "own": "ಹಾಲು",
-    "roman": "haalu"
+    "own": "बैल",
+    "roman": "bail"
    },
    {
-    "own": "ಕೊಡಿ",
-    "roman": "koDi"
+    "own": "खड़ा",
+    "roman": "khaRaa"
+   },
+   {
+    "own": "है",
+    "roman": "hai"
    }
   ],
   "at": 2,
   "en": [
-   "Give me a glass of ",
-   "milk",
-   ""
+   "There is an ",
+   "ox",
+   " on the road"
   ],
   "meant": {
-   "own": "ಹಾಲು",
-   "roman": "haalu",
-   "en": "milk"
+   "own": "बैल",
+   "roman": "bail",
+   "en": "ox"
   },
   "heard": {
-   "own": "ಹಲ್ಲು",
-   "roman": "hallu",
-   "en": "tooth"
+   "own": "बेल",
+   "roman": "bel",
+   "en": "vine"
   },
-  "tip": "Hold the long vowel for two beats, and keep a short one quick.",
-  "wrong": "tooth",
-  "right": "milk",
-  "reply": {
-   "own": "ಹಲ್ಲಾ? ಹಾಗಾದ್ರೆ ಮೊದಲು ಡೆಂಟಿಸ್ಟ್ ಹತ್ರ ಹೋಗೋಣ!",
-   "en": "A tooth? Then let us go to the dentist first!"
-  },
+  "tip": "Copy the shape of the mouth first, then say the vowel and do not let it slide.",
+  "wrong": "vine",
+  "right": "bull",
+  "reply": null,
   "yes": {
-   "own": "ಬನ್ನಿ! ಆಟೋ ಖಾಲಿ ಇದೆ, ರಸ್ತೆ ಮಾತ್ರ ಖಾಲಿ ಇಲ್ಲ",
-   "en": "Come! The auto is empty. Only the road is not",
-   "audio": "/watch/092b147e2f.mp3"
+   "own": "नमस्ते जी, आओ आओ! शहर में नए हो क्या?",
+   "en": "Hello ji, come, come! Are you new in the city?"
   },
   "clips": {
    "right": {
     "seconds": 1.36,
     "word": [
-     0.62,
-     0.952
+     0.455,
+     0.788
     ],
-    "plain": "ಒಂದು ಲೋಟ ಹಾಲು ಕೊಡಿ."
+    "plain": "सड़क पर बैल खड़ा है।"
    },
    "slip": {
-    "seconds": 1.68,
+    "seconds": 1.6,
     "word": [
-     0.926,
-     1.274
+     0.617,
+     0.967
     ],
-    "plain": "ಒಂದು ಲೋಟ ಹಲ್ಲು ಕೊಡಿ."
+    "plain": "सड़क पर बैल खड़ा है।"
    }
   }
  },
@@ -280,6 +280,77 @@
   }
  },
  {
+  "id": "milk",
+  "lang": "kn-IN",
+  "scene": "bengaluru-auto",
+  "driver": "Manju",
+  "gentle": false,
+  "words": [
+   {
+    "own": "ಒಂದು",
+    "roman": "ondu"
+   },
+   {
+    "own": "ಲೋಟ",
+    "roman": "looTa"
+   },
+   {
+    "own": "ಹಾಲು",
+    "roman": "haalu"
+   },
+   {
+    "own": "ಕೊಡಿ",
+    "roman": "koDi"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "Give me a glass of ",
+   "milk",
+   ""
+  ],
+  "meant": {
+   "own": "ಹಾಲು",
+   "roman": "haalu",
+   "en": "milk"
+  },
+  "heard": {
+   "own": "ಹಲ್ಲು",
+   "roman": "hallu",
+   "en": "tooth"
+  },
+  "tip": "Hold the long vowel for two beats, and keep a short one quick.",
+  "wrong": "tooth",
+  "right": "milk",
+  "reply": {
+   "own": "ಹಲ್ಲಾ? ಹಾಗಾದ್ರೆ ಮೊದಲು ಡೆಂಟಿಸ್ಟ್ ಹತ್ರ ಹೋಗೋಣ!",
+   "en": "A tooth? Then let us go to the dentist first!"
+  },
+  "yes": {
+   "own": "ಬನ್ನಿ! ಆಟೋ ಖಾಲಿ ಇದೆ, ರಸ್ತೆ ಮಾತ್ರ ಖಾಲಿ ಇಲ್ಲ",
+   "en": "Come! The auto is empty. Only the road is not",
+   "audio": "/watch/092b147e2f.mp3"
+  },
+  "clips": {
+   "right": {
+    "seconds": 1.36,
+    "word": [
+     0.62,
+     0.952
+    ],
+    "plain": "ಒಂದು ಲೋಟ ಹಾಲು ಕೊಡಿ."
+   },
+   "slip": {
+    "seconds": 1.68,
+    "word": [
+     0.926,
+     1.274
+    ],
+    "plain": "ಒಂದು ಲೋಟ ಹಲ್ಲು ಕೊಡಿ."
+   }
+  }
+ },
+ {
   "id": "promise",
   "lang": "pa-IN",
   "scene": "amritsar-auto",
@@ -346,77 +417,6 @@
      1.176
     ],
     "plain": "ਮੇਰਾ ਵਾਅਦਾ ਪੱਖਾ ਹੈ।"
-   }
-  }
- },
- {
-  "id": "ox",
-  "lang": "hi-IN",
-  "scene": "delhi-auto",
-  "driver": "Raju",
-  "gentle": true,
-  "words": [
-   {
-    "own": "सड़क",
-    "roman": "saRak"
-   },
-   {
-    "own": "पर",
-    "roman": "par"
-   },
-   {
-    "own": "बैल",
-    "roman": "bail"
-   },
-   {
-    "own": "खड़ा",
-    "roman": "khaRaa"
-   },
-   {
-    "own": "है",
-    "roman": "hai"
-   }
-  ],
-  "at": 2,
-  "en": [
-   "There is an ",
-   "ox",
-   " on the road"
-  ],
-  "meant": {
-   "own": "बैल",
-   "roman": "bail",
-   "en": "ox"
-  },
-  "heard": {
-   "own": "बेल",
-   "roman": "bel",
-   "en": "vine"
-  },
-  "tip": "Copy the shape of the mouth first, then say the vowel and do not let it slide.",
-  "wrong": "vine",
-  "right": "bull",
-  "reply": null,
-  "yes": {
-   "own": "नमस्ते जी, आओ आओ! शहर में नए हो क्या?",
-   "en": "Hello ji, come, come! Are you new in the city?"
-  },
-  "clips": {
-   "right": {
-    "seconds": 1.36,
-    "word": [
-     0.455,
-     0.788
-    ],
-    "plain": "सड़क पर बैल खड़ा है।"
-   },
-   "slip": {
-    "seconds": 1.6,
-    "word": [
-     0.617,
-     0.967
-    ],
-    "plain": "सड़क पर बैल खड़ा है।"
    }
   }
  },

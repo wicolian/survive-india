@@ -126,7 +126,7 @@ export function makeLiteral(mats: Materials, calm: boolean, news: LiteralNews): 
       if (it) { if (calm) end(); else if (leaving < 0) leaving = 0; } else if (after) { after = null; start(kind!, how); }
     },
     update(t, dt) {
-      const want = it && leaving < 0 ? (petted ? 0.12 : mood === "slip" ? 1 : 0.3) * (age < FIRST ? 0.62 : age < SECOND ? 0.8 : 1) : 0;
+      const want = it && leaving < 0 ? (petted ? 0.12 : mood === "slip" ? 0.62 : 0.3) * (age < FIRST ? 0.62 : age < SECOND ? 0.8 : 1) : 0;
       big.room += (want - big.room) * (calm ? 1 : 1 - Math.exp(-dt * 5));
       jolt *= Math.exp(-dt * 7);
       big.shake = calm ? 0 : jolt * Math.sin(t * 71);

@@ -20,12 +20,13 @@ import measure, sarvam  # noqa: E402
 
 # id, scene, the word you mean, the word it becomes, voice, meaning of the line, the thing when it is wrong, the thing when it is right
 LINES = [
+    # First the lines where the transcript has the right word for the slip, then the ones where it wrote the slip too.
     ("village", "bengaluru-auto", "ಹಳ್ಳಿ", "ಹಲ್ಲಿ", "chetan_kn_conversation", "Our {village} is very far away", "lizard", "hut"),
     ("rain", "chennai-auto", "மழை", "மலை", "arun_ta_customer", "It will {rain} today", "mountain", "rain"),
-    ("milk", "bengaluru-auto", "ಹಾಲು", "ಹಲ್ಲು", "chaitra_kn_conversation", "Give me a glass of {milk}", "tooth", "milk"),
-    ("person", "kochi-auto", "ആൾ", "ആൽ", "anagha_ml_companion", "One more {person} can get in", "tree", "crowd"),
-    ("promise", "amritsar-auto", "ਪੱਕਾ", "ਪੱਖਾ", "anand_pa_customer", "My promise is {firm}", "fan", None),
     ("ox", "delhi-auto", "बैल", "बेल", "rahul_hi_conversational", "There is an {ox} on the road", "vine", "bull"),
+    ("person", "kochi-auto", "ആൾ", "ആൽ", "anagha_ml_companion", "One more {person} can get in", "tree", "crowd"),
+    ("milk", "bengaluru-auto", "ಹಾಲು", "ಹಲ್ಲು", "chaitra_kn_conversation", "Give me a glass of {milk}", "tooth", "milk"),
+    ("promise", "amritsar-auto", "ਪੱਕਾ", "ਪੱਖਾ", "anand_pa_customer", "My promise is {firm}", "fan", None),
     ("taxi", "kolkata-taxi", "চাই", "ছাই", "arnab_bn_conversation", "I {want} a taxi", "ash", "car"),
     ("bridge", "mumbai-auto", "पूल", "फूल", "nilesh_mr_conversation", "Stop after the {bridge}", "flower", "bridge"),
     ("vehicle", "ahmedabad-auto", "ગાડી", "ગાદી", "bhavik_gu_conversation", "Stop the {vehicle} here", "bed", "car"),

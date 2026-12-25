@@ -60,7 +60,8 @@ type Word = { own: string; roman?: string; en: string };
 /** The plain answer was asked for the same clip and is kept with it. It is one of the two words, or it is shown as it was written. */
 function keptPlain(mood: Mood): Word {
   const text = line.clips[mood].plain;
-  return text.includes(line.meant.own) ? line.meant : text.includes(line.heard.own) ? line.heard : { own: text, en: "" };
+  // Malayalam joins the word to the one before it: oru aaL is written oraaL.
+  return text.includes(line.meant.own) || (line.lang === "ml-IN" && text.includes(line.meant.own.replace("ആ", "ാ"))) ? line.meant : text.includes(line.heard.own) ? line.heard : { own: text, en: "" };
 }
 const wrote = $("[data-wrote]"), heardTile = $("[data-heard]"), split = $("[data-split]");
 function fill(box: HTMLElement, title: string, w: Word) {
