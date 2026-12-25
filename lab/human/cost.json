@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 4270,
-  "seconds": 8857.8,
-  "rupees": 90.05
+  "calls": 4713,
+  "seconds": 9933.3,
+  "rupees": 100.42
  },
  "hi-IN": {
   "calls": 261,
@@ -15,9 +15,9 @@
   "rupees": 5.48
  },
  "kn-IN": {
-  "calls": 2653,
-  "seconds": 5552.8,
-  "rupees": 55.97
+  "calls": 2847,
+  "seconds": 6139.4,
+  "rupees": 61.47
  },
  "kn-IN check": {
   "calls": 32,
@@ -25,14 +25,19 @@
   "rupees": 0.3
  },
  "kn-IN clean": {
-  "calls": 1141,
-  "seconds": 2463.5,
-  "rupees": 24.72
+  "calls": 1154,
+  "seconds": 2482.0,
+  "rupees": 24.94
  },
  "kn-IN compare": {
   "calls": 226,
   "seconds": 301.6,
   "rupees": 3.32
+ },
+ "kn-IN known": {
+  "calls": 179,
+  "seconds": 565.8,
+  "rupees": 5.25
  },
  "kn-IN own voice": {
   "calls": 28,
@@ -40,19 +45,19 @@
   "rupees": 0.45
  },
  "kn-IN right": {
-  "calls": 1072,
-  "seconds": 2242.9,
-  "rupees": 22.71
+  "calls": 1073,
+  "seconds": 2244.2,
+  "rupees": 22.73
  },
  "kn-IN splice": {
-  "calls": 154,
-  "seconds": 474.1,
-  "rupees": 4.47
+  "calls": 155,
+  "seconds": 475.1,
+  "rupees": 4.48
  },
  "ta-IN": {
-  "calls": 1347,
-  "seconds": 2759.3,
-  "rupees": 28.25
+  "calls": 1596,
+  "seconds": 3248.2,
+  "rupees": 33.12
  },
  "ta-IN clean": {
   "calls": 938,
@@ -60,9 +65,9 @@
   "rupees": 19.71
  },
  "ta-IN known": {
-  "calls": 40,
-  "seconds": 126.4,
-  "rupees": 1.18
+  "calls": 289,
+  "seconds": 615.3,
+  "rupees": 6.04
  },
  "ta-IN right": {
   "calls": 369,

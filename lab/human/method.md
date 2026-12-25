@@ -8,7 +8,8 @@
    archives, only lines with a word from the ear's list of known pairs, to measure what the listen to such a word alone costs.
 3. **The ear.** The same loop as the product, through the `ear_jsonl` example of `crates/ear`: the whole line once with word times, then each word with its
    neighbour, then the words in doubt alone. Since ear `ba11efc` a word with a known near word is also heard alone from the start. Each cut gets 0.25 seconds of silence at both ends, as in the server.
-4. **False alarm.** The text of the set is taken as the truth. Every word that the ear calls a slip is a false alarm.
+4. **False alarm.** The text of the set is taken as the truth. Every word that the ear calls a slip is a false alarm. Since ear `6fee564` a slip says its proof. "Together" is blame at once.
+   "Alone" is a question: the game asks for the word once more. We always give both numbers.
 5. **Planted slips.** `plan_splices.py` finds two lines of one speaker that hold the two words of a near pair (`content/pairs` or `mined-pairs/`).
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
    Pairs that are two spellings of one word are left out (`variants.json`, chosen by a model before the results). The ear has no say in the plan: a pair that the
@@ -39,8 +40,8 @@ cd lab/human && ./build_ear.sh $(cat EAR_VERSION) && export SARVAM_API_KEY=...
 The answers of the clean sets go into the private folder (`HUMAN_CLEAN_DIR`), and `report.py` writes the totals here. The test on words with a known near word:
 
 ```
-for v in 34b6deb ba11efc; do ./build_ear.sh $v; done && ./run.sh known.py pick kn ta
-EAR_BIN=$PWD/cache/bin/ear-34b6deb ./run.sh known.py run kn ta && ./run.sh known.py run kn ta
+for v in 34b6deb ba11efc 84f7cf2 6fee564; do ./build_ear.sh $v; done && ./run.sh known.py pick kn ta
+for v in 34b6deb ba11efc 84f7cf2 6fee564; do EAR_BIN=$PWD/cache/bin/ear-$v ./run.sh known.py run kn ta; done
 ```
 
 The tables alone, with no key and no money:

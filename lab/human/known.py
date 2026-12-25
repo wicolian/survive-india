@@ -89,18 +89,21 @@ def run(lang):
     with cf.ThreadPoolExecutor(12) as ex:
         rows = list(ex.map(one, clips))
     client.write(path(lang, "answers").replace(".json", f"-{EAR}.json"), json.dumps([dict(id=c["id"], heard=h) for c, h in rows], ensure_ascii=False).encode())
-    by, verdicts, listens = collections.defaultdict(list), collections.Counter(), 0
-    for c, heard in rows:
+    by, verdicts, listens, half = collections.defaultdict(list), collections.Counter(), 0, [collections.Counter(), collections.Counter()]
+    for n, (c, heard) in enumerate(rows):
         got = strict.report(c["text"], code, heard)["words"]
         listens += len(heard)
         for i in c["words"]:
-            verdicts[got[i]["verdict"]] += 1
-            by[c["speaker"]].append(got[i]["verdict"])
+            v = "asked" if stats.asks(got[i]) else got[i]["verdict"]
+            verdicts[v] += 1
+            by[c["speaker"]].append(v)
+            half[n % 2][v] += 1
     n = sum(verdicts.values())
     rate = lambda v: dict(count=verdicts[v], rate=stats.rate(verdicts[v], n), ci95=stats.by_group([(x.count(v), len(x)) for x in by.values()]))
     total = json.load(open(OUT)) if os.path.exists(OUT) else {}
     total.setdefault(lang, {})[EAR] = dict(clips=len(rows), speakers=len(by), words=n, differentWords=len({strict.words(c["text"], code)[i] for c in clips for i in c["words"]}),
-                                                     slip=rate("slip"), unsure=rate("unsure"), missing=verdicts["missing"], ok=verdicts["ok"], listens=listens)
+                                                     blamed=rate("slip"), askedOnceMore=rate("asked"), unsure=rate("unsure"), missing=verdicts["missing"], ok=verdicts["ok"], listens=listens,
+                                                     halves=dict(shown=dict(half[0]), hidden=dict(half[1])))
     client.write(OUT, (json.dumps(total, indent=1) + "\n").encode())
     print(lang, EAR, json.dumps(total[lang][EAR]), f"{client.spent():.2f} rupees in all", flush=True)
 

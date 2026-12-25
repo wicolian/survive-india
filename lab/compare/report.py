@@ -86,6 +86,7 @@ def count(right, slips, code):
                     c[p + "slips"] += 1
                     c[p + v] += 1
                     c[p + "caught by rules"] += w["verdict"] == "slip"
+                    c[p + "asked once more"] += stats.asks(w)
         for r in right:
             if k in heard_by(r):
                 ws = strict.report(r["line"], code, heard_by(r)[k])["words"]
@@ -95,6 +96,7 @@ def count(right, slips, code):
                     c["false by letters"] += sum(w["meant"] not in has for w in ws)
                 c["words"] += len(vs)
                 c["false"] += vs.count("slip")
+                c["false, asked once more"] += sum(map(stats.asks, ws))
                 c["clips"] += 1
                 c["clips blamed"] += "slip" in vs
         out[k] = dict(c)

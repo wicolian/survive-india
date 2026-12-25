@@ -1,4 +1,4 @@
-# What the ear got wrong on real voices, with ear `ba11efc`
+# What the ear got wrong on real voices, with ear `6fee564`
 
 For the owner of `crates/ear`. **Only sets that the ear was already tuned on are listed here.** What the ear got wrong on the clean sets is not in this repository:
 who reads those lines and then changes a rule makes the test worthless. For the clean sets, `REPORT.md` has the kinds of mistake.
@@ -37,12 +37,11 @@ False alarms: 9. In 6 of them the whole line already had the other word.
 
 ## Tamil
 
-False alarms: 5. In 2 of them the whole line already had the other word.
+False alarms: 4. In 2 of them the whole line already had the other word.
 
 | Clip | Text | Heard | Kind | Whole line | Closer |
 |---|---|---|---|---|---|
 | `taf_00008_01731336129` | நிலமை | நிலைமை | vowel | மழை பெய்த பின்னர் நிலைமை சீரடையும் வாய்ப்புள்ளது என்றார். | பின்னர் நிலைமை / நிலைமை / நிலைமை. |
 | `tag_09720_00747403932` | நல்லம்பாக்கம் | நலம்பாக்கம் | double | வண்டலூர் அருகேயுள்ள நலம்பாக்கம் ஏரி உடைந்தது. | நலம்பாக்கம் ஏரி / நலம்பாக்கம் மீது / நலம்பாக்கம் மீது. |
-| `tag_09720_00747403932` | ஏரி | மேரி | nasal | வண்டலூர் அருகேயுள்ள நலம்பாக்கம் ஏரி உடைந்தது. | நலம்பாக்கம் ஏரி / மீறி உடைந்தது / மேரி / மேரி / மேரி. |
 | `tag_01469_01376649985` | அலகு | அழகு | retroflex | டூகான் பறவைக்கு ஏன் இவ்வளவு பெரிய அலகு? | மிகப்பெரிய அழகு / அழகு / அழகு. |
 | `tag_04140_01400664631` | பேட்டி | பெட்டி | length | ரஜினியுடன் நடிக்க எனக்கு ஆசை இருக்கிறது. ஹன்சிகா பேட்டி. | ஹன்சிகா பேட்டி / பெட்டி / பெட்டி / பெட்டி. |

@@ -37,7 +37,7 @@ def splices(lang):
     for r in good:
         w = strict.report(r["line"], code, r["heard"])["words"][r["word"]]
         first = strict.report(r["line"], code, r["heard"][:1])["words"][r["word"]]
-        r.update(verdict=w["verdict"], ear=w["heard"], plain=stats.plain_verdict(r["heard"][0]["text"], r["meant"], r["said"], first["verdict"], code),
+        r.update(verdict=w["verdict"], asked=stats.asks(w), ear=w["heard"], plain=stats.plain_verdict(r["heard"][0]["text"], r["meant"], r["said"], first["verdict"], code),
                  check=splice.check_of(r["alone"], r["meant"], r["said"], code), oneWord=strict.compare(r["meant"], r["said"], code)["same"])
     used = [r for r in good if r["check"] != "broken"]
 
@@ -47,7 +47,7 @@ def splices(lang):
         for r in rs:
             by[r["speaker"]].append(r)
         ci = lambda hit: stats.by_group([(sum(map(hit, v)), len(v)) for v in by.values()])
-        return dict(splices=n, speakers=len(by), caught=ear["slip"], unsure=ear["unsure"], missing=ear["missing"], passed=ear["ok"],
+        return dict(splices=n, speakers=len(by), caught=ear["slip"], askedOnceMore=sum(r["asked"] for r in rs), unsure=ear["unsure"], missing=ear["missing"], passed=ear["ok"],
                     caughtRate=stats.rate(ear["slip"], n), caught95=ci(lambda r: r["verdict"] == "slip"),
                     passedRate=stats.rate(ear["ok"], n), plainFixed=plain["fixed"], plainFixedRate=stats.rate(plain["fixed"], n), plainShown=plain["shown"],
                     plainFixed95=ci(lambda r: r["plain"] == "fixed"))
@@ -144,9 +144,9 @@ def each_line(l, r, money):
 
 
 def false_table(rows, money):
-    return table(["Language", "Lines", "People", "Women / men / not given", "Words", "Words called a slip", "95% interval", "Not sure", "95% interval", "Lines with a false alarm", "95% interval", "Listens for a line", "Rupees for a line"],
+    return table(["Language", "Lines", "People", "Women / men / not given", "Words", "Words called a slip", "95% interval", "Of these: blamed", "Of these: asked once more", "Not sure", "95% interval", "Lines with a false alarm", "95% interval", "Listens for a line", "Rupees for a line"],
                  [[name_of(l), r["clips"], r["speakers"] or "not given", " / ".join(str(r["clipsBySex"].get(k, 0)) for k in ("female", "male", "not given")), r["words"],
-                   f"**{pc(r['falseAlarm'])}** ({r['slip']})", span(r["falseAlarm95"]), pc(r["unsureRate"]), span(r["unsure95"]), f"{pc(r['clipsWithFalseAlarmRate'])} ({r['clipsWithFalseAlarm']})",
+                   f"**{pc(r['falseAlarm'])}** ({r['slip']})", span(r["falseAlarm95"]), r["blamed"]["count"], r["askedOnceMore"]["count"], pc(r["unsureRate"]), span(r["unsure95"]), f"{pc(r['clipsWithFalseAlarmRate'])} ({r['clipsWithFalseAlarm']})",
                    span(r["clipsWithFalseAlarm95"]), *each_line(l, r, money)] for l, r in rows])
 
 
@@ -201,35 +201,51 @@ def change_text(right, planted, ear):
     share = lambda k, n, d=0: f"{k} of {n} (**{pc(k / n, d)}**)"
     vs = old + [dict(ear=ear, day1=now["total"]["day1"], plantedSlips=planted, falseAlarms=right)]
     row = lambda name, f: [name] + [f(v) for v in vs]
+    # An ear before 6fee564 blamed for every slip. Since then a slip that only the word alone shows is a question, not blame.
+    lines_blamed = lambda f: f["linesBlamed"]["count"] if "linesBlamed" in f else f["clipsWithFalseAlarm"]
+    blamed = lambda f: f["blamed"]["count"] if "blamed" in f else f["slip"]
+    asked = lambda f: f["askedOnceMore"]["count"] if "askedOnceMore" in f else 0
     slips = lambda k: lambda v: share(v["plantedSlips"]["kn"][k]["caught"], v["plantedSlips"]["kn"][k]["splices"])
     rows = [row("Planted slips caught, computer voices", lambda v: share(v["day1"]["ear"]["caught"], v["day1"]["ear"]["slips"])),
-            row("Planted slips caught, Kannada, spliced into real voices", slips("all")), row("The same without the pairs that the ear treats as one word", slips("told"))]
+            row("Of these: the game asks once more", lambda v: v["day1"]["ear"].get("asked once more", 0)),
+            row("Planted slips caught, Kannada, spliced into real voices", slips("all")), row("Of these: the game asks once more", lambda v: v["plantedSlips"]["kn"]["all"].get("askedOnceMore", 0)),
+            row("Caught, without the pairs that the ear treats as one word", slips("told"))]
     for l in old[0]["falseAlarms"]:
         if l in right:
             of = lambda k, n: lambda v: share(v["falseAlarms"][l][k], v["falseAlarms"][l][n], 1)
-            rows += [row(f"False alarms, {name_of(l)}, {'clean test' if l in corpora.SETS else 'voices the ear was tuned on'}, words", of("slip", "words")),
-                     row("The same, lines", of("clipsWithFalseAlarm", "clips")), row("The same, not sure, words", of("unsure", "words"))]
+            name = f"{name_of(l)}, {'clean test' if l in corpora.SETS else 'voices the ear was tuned on'}"
+            rows += [row(f"Right words blamed, {name}", lambda v: share(blamed(v["falseAlarms"][l]), v["falseAlarms"][l]["words"], 1)),
+                     row("The same set, right words asked once more", lambda v: share(asked(v["falseAlarms"][l]), v["falseAlarms"][l]["words"], 1)),
+                     row("The same set, lines with blame", lambda v: share(lines_blamed(v["falseAlarms"][l]), v["falseAlarms"][l]["clips"], 1)), row("The same set, not sure, words", of("unsure", "words"))]
             if l in corpora.SETS:
-                rows.append(row("The same, listens for the set", lambda v: v["falseAlarms"][l]["listens"]))
+                rows.append(row("The same set, listens", lambda v: v["falseAlarms"][l]["listens"]))
     names = ", ".join(f"`{v['ear']}`" for v in vs)
     out = [f"\n## Before and after the last changes of the ear ({names})\n\nThe change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. "
-           "The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. Same recordings, same day.\n",
+           "The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. "
+           "The change in `6fee564`: each slip says its proof. \"Together\": also a listen with a neighbour, or the line, wrote the wrong word. Then the game blames. \"Alone\": only the listens to the word alone did. "
+           "Then the game blames nobody and asks for that one word once more. Same recordings, same day.\n",
            table(["Test"] + [f"Ear `{v['ear']}`" for v in vs], rows),
            """
 **Read this before you quote it.** The slips with computer voices are the first set of the project. 5 of their 8 word pairs stand in the ear's own list of known pairs since `ba11efc`, so the higher number there is no
 clean proof. And in the clean Kannada set only 11 of 1200 words have a known near word (Tamil: 4 of 972). So these sets show that nothing else broke. They cannot show what the change costs.
-On the Tamil voices the ear was tuned on, 2 more right words were called a slip. In one of them a common word was cut out of fast speech, and its long vowel sounded short.
+No rule on these listens can tell a hidden slip from a right word that was cut out of fast speech: the neighbour listen writes the right word in both, and the listens alone write the near word in both.
+That is why the game asks and does not blame there. "Asked once more" is not free: a speaker who was right must say the word again and sees one wrong picture.
+"Together" is not "certain" either: most false alarms on real people are of that kind.
 """]
     path = os.path.join(HERE, "known.json")
     if os.path.exists(path):
         with open(path) as f:
             k = json.load(f)
+        planted_ask = now["total"]["day1"]["ear"].get("asked once more", 0) + planted["kn"]["all"]["askedOnceMore"]
+        fair_ask = sum(r["askedOnceMore"]["count"] for r in right.values()) + sum(v[ear]["askedOnceMore"]["count"] for v in k.values() if ear in v)
+        out.append(f"In all sets of this page together, the proof \"alone\" stood under {planted_ask} planted slips and under {fair_ask} right words. That is why the game asks and does not blame.\n")
         cell = lambda r: f"**{pc(r['rate'])}** ({r['count']}; {span(r['ci95'])})"
-        rows = [[corpora.NAMES[l], f"`{e}`", r["clips"], r["speakers"], f"{r['words']} ({r['differentWords']} different)", cell(r["slip"]), cell(r["unsure"]), r["missing"], r["listens"]]
+        rows = [[corpora.NAMES[l], f"`{e}`", r["clips"], f"{r['words']} ({r['differentWords']} different)", cell(r["blamed"]), cell(r["askedOnceMore"]), cell(r["unsure"]), r["listens"]]
                 for l, v in k.items() for e, r in v.items()]
         out += ["\n**The cost, on the words that the change is about.** For this we took new lines from the same clean archives. Each one holds a word from the list of known pairs, and a real person said it right. "
                 "The rule for the choice stands in `known.py` and was fixed before the first listen. Only these words are counted.\n",
-                table(["Language", "Ear", "Lines", "People", "Words with a known near word, said right", "False alarms (count; 95% interval)", "Not sure (count; 95% interval)", "Not heard", "Listens"], rows), ""]
+                table(["Language", "Ear", "Lines", "Words with a known near word, said right", "Blamed (count; 95% interval)", "Asked once more (count; 95% interval)", "Not sure (count; 95% interval)", "Listens"], rows),
+                "\nTamil: 75 people of OpenSLR 127. Kannada: 30 people of OpenSLR 126, and 21 lines of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0), which gives no speaker ids. Nobody tuned the ear on them.\n"]
     return out
 
 
@@ -253,6 +269,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
         r = right[l]
         lines.append(f"""- **Fair to people, {name_of(l)}, clean test:** {r['speakers']} people whom nobody tuned the ear on read {r['clips']} lines, {r['words']} words. The ear called {r['slip']} words a slip that were
   said right: **{pc(r['falseAlarm'])} of words** (95% interval {span(r['falseAlarm95'])}). **{pc(r['clipsWithFalseAlarmRate'])} of lines** had a false alarm ({span(r['clipsWithFalseAlarm95'])}). "Not sure": {pc(r['unsureRate'])} of words ({span(r['unsure95'])}).
+  Of these {r['slip']} words the game blames the speaker for **{r['blamed']['count']}** and asks for **{r['askedOnceMore']['count']}** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.""")
     others = [(l, r) for l, r in clean if l not in corpora.SETS]
     if others:
@@ -262,7 +279,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
         lines.append(kids)
     if sp:
         tn, tc = (sum(s["told"][k] for _, s in p) for k in ("splices", "caught"))
-        lines.append(f"""- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}**. The plain transcript wrote the right word for {fo}, so it hid **{pc(fo / sp, 0)}** of the slips. {SPLICED}
+        lines.append(f"""- **Planted slips in a real voice:** {sp} splices in {len(p)} language{'s' * (len(p) != 1)}. The ear caught {ca}: **{pc(ca / sp, 0)}** (for {sum(s["all"]["askedOnceMore"] for _, s in p)} of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for {fo}, so it hid **{pc(fo / sp, 0)}** of the slips. {SPLICED}
   {sp - tn} of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other {tn} it caught {tc}: **{pc(tc / tn, 0)}**.""")
     lines += both_table(right, planted, ear) + change_text(right, planted, ear) + ["""
 ## Clean sets are kept apart
@@ -295,8 +312,8 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 
 ![Caught and repaired for each language](charts/planted-slips.svg)
 """,
-                  table(["Language (spliced clips, not learners)", "Splices", "Speakers", "Caught", "95% interval", "Not sure", "Called right", "The plain transcript wrote the right word", "95% interval", "It wrote the planted or a third word"],
-                        [[corpora.NAMES[l] + (" (voices the ear was tuned on)" if stats.all_tuned(l) else ""), s["all"]["splices"], s["all"]["speakers"], f"**{pc(s['all']['caughtRate'], 0)}** ({s['all']['caught']})", span(s["all"]["caught95"], 0), s["all"]["unsure"] + s["all"]["missing"],
+                  table(["Language (spliced clips, not learners)", "Splices", "Speakers", "Caught", "95% interval", "Of these: asked once more", "Not sure", "Called right", "The plain transcript wrote the right word", "95% interval", "It wrote the planted or a third word"],
+                        [[corpora.NAMES[l] + (" (voices the ear was tuned on)" if stats.all_tuned(l) else ""), s["all"]["splices"], s["all"]["speakers"], f"**{pc(s['all']['caughtRate'], 0)}** ({s['all']['caught']})", span(s["all"]["caught95"], 0), s["all"]["askedOnceMore"], s["all"]["unsure"] + s["all"]["missing"],
                           s["all"]["passed"], f"{pc(s['all']['plainFixedRate'], 0)} ({s['all']['plainFixed']})", span(s["all"]["plainFixed95"], 0), s["all"]["plainShown"]] for l, s in p]),
                   """
 **Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
@@ -320,7 +337,7 @@ speech-to-text. Read it as an upper limit.
                     kk[k][i] += v[f]
         lines += ["\nBy kind of slip, all languages together (spliced clips, not learners):\n",
                   table(["Kind", "Splices", "Caught", "The plain transcript wrote the right word"], [[k, n, pc(c / n, 0), pc(f / n, 0)] for k, (n, c, f) in sorted(kk.items(), key=lambda x: -x[1][0])])]
-    lines += readnet_text()
+    lines += alone_text() + readnet_text()
     with open(os.path.join(HERE, "method.md")) as f:
         lines.append("\n" + f.read().strip())
     m = money["all"]
@@ -332,6 +349,30 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 """,
               table(["Language", "Calls", "Seconds", "Rupees"], [[corpora.NAMES[l], *(money[c][k] for k in ("calls", "seconds", "rupees"))] for l, c in corpora.CODES.items() if c in money])]
     client.write(os.path.join(HERE, "REPORT.md"), ("\n".join(x for x in lines if x) + "\n").encode())
+
+
+def alone_text():
+    """One word alone, said right: the one-word try of the game."""
+    try:
+        with open(os.path.join(HERE, "alone.json")) as f, open(os.path.join(HERE, "alone-files.json")) as g:
+            v, files = json.load(f), json.load(g)
+    except FileNotFoundError:
+        return []
+    get = lambda c, k: c.get(k, 0)
+    few = lambda r: " (few people)" if r["speakers"] < 10 else ""
+    who = ", ".join(f"{corpora.NAMES[l]} {r['words']} words by **{r['speakers']} speakers**{few(r)}" for l, r in v.items())
+    rows = [[corpora.NAMES[l] + few(r), name, sum(r[k].values()), *(get(r[k], x) for x in ("ok", "unsure", "slip, alone", "slip, together", "missing"))]
+            for l, r in v.items() for k, name in (("all", "All"), ("wordsOfOurPairs", "Only words of our own pairs"), ("shownHalf", "Shown half"), ("hiddenHalf", "Hidden half"))]
+    return [f"""
+## One word alone, said right (ear `{next(iter(v.values()))['ear']}`)
+
+{who}. People recorded single words of their own language for [Lingua Libre](https://lingualibre.org) on Wikimedia Commons. This is the closest free test that we found for the one-word try of the game.
+It is the same path as in the game: a line of one word through the whole loop of the ear. The game takes the word as right only when the verdict is "ok".
+""", table(["Language", "Which words", "Words", "Ok", "Not sure", "Slip, proof alone", "Slip, proof together", "Not heard"], rows),
+            "\n" + " ".join(f"{corpora.NAMES[l]}: {r['notOk']['count']} of {r['words']} right words did not pass = **{pc(r['notOk']['count'] / r['words'])}** ({span(r['notOk']['ci95'])})." for l, r in v.items()) + """
+The word in the file name is taken as the truth, and nobody of us checked it. These people speak slowly and clearly into a good microphone, and they know the language. No learner is in it.
+Files, speakers, licences and addresses: `alone-files.json`. The rules for the choice stand in `alone.py` and were fixed before the first listen. No sound is in this repository.
+"""]
 
 
 def kids_file():

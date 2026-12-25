@@ -83,6 +83,16 @@ def all_tuned(lang):
     return lang not in corpora.SETS and all(tuned_on(lang, s) for s in {c["source"] for c in sample.load(lang)})
 
 
+def blames(w):
+    """Does the game blame the speaker for this word at once? Since ear 6fee564 a slip says its proof. "alone": only the listens to the word alone
+    wrote the near word, so the game asks for the word once more and blames nobody. An older ear blames for every slip."""
+    return w["verdict"] == "slip" and w.get("proof") != "alone"
+
+
+def asks(w):
+    return w["verdict"] == "slip" and w.get("proof") == "alone"
+
+
 def right(lang, folder="answers", ids=None):
     """The false-alarm test of one language: every word was said right by a person."""
     code, clips = corpora.code_of(lang), {c["id"]: c for c in sample.load(lang)}
@@ -99,13 +109,16 @@ def right(lang, folder="answers", ids=None):
         wrote = set(strict.words(r["heard"][0]["text"], code))
         plain += sum(w["meant"] not in wrote for w in full)
         seconds += r["seconds"]
-        s = speakers.setdefault(c["speaker"] or c["id"], dict(sex=c["sex"], source=c["source"], tuned_on=tuned_on(lang, c["source"]), clips=0, words=0, slip=0, unsure=0, blamed=0))
+        s = speakers.setdefault(c["speaker"] or c["id"], dict(sex=c["sex"], source=c["source"], tuned_on=tuned_on(lang, c["source"]), clips=0, words=0, slip=0, unsure=0, blamed=0, strong=0, asked=0, linesStrong=0))
         s["clips"] += 1
         s["words"] += len(full)
         slips = [(i, w) for i, w in enumerate(full) if w["verdict"] == "slip"]
         s["slip"] += len(slips)
         s["unsure"] += sum(w["verdict"] == "unsure" for w in full)
         s["blamed"] += bool(slips)
+        s["strong"] += sum(map(blames, full))
+        s["asked"] += sum(map(asks, full))
+        s["linesStrong"] += any(map(blames, full))
         bad_clips += bool(slips)
         for i, w in slips:
             kinds[w["slip"]["kind"]] += 1
@@ -117,10 +130,13 @@ def right(lang, folder="answers", ids=None):
     has_ids = any(clips[r["id"]]["speaker"] for r in rows)
     sexes = {x: rate(sum(s["slip"] for s in speakers.values() if s["sex"] == x), sum(s["words"] for s in speakers.values() if s["sex"] == x))
              for x in sorted({s["sex"] for s in speakers.values()})}
+    proof = lambda key: dict(count=(k := sum(s[key] for s in speakers.values())), rate=rate(k, n), ci95=by_group([(s[key], s["words"]) for s in speakers.values()]))
     out = dict(clips=len(rows), speakers=len(speakers) if has_ids else None, clipsBySex=dict(collections.Counter(clips[r["id"]]["sex"] or "not given" for r in rows)),
                sources=dict(collections.Counter(clips[r["id"]]["source"] for r in rows)), seconds=round(seconds, 1), words=n,
                slip=count["slip"], unsure=count["unsure"], missing=count["missing"],
                falseAlarm=rate(count["slip"], n), falseAlarm95=by_group(groups), falseAlarm95Wilson=wilson(count["slip"], n),
+               blamed=proof("strong"), askedOnceMore=proof("asked"),
+               linesBlamed=dict(count=(k := sum(s["linesStrong"] for s in speakers.values())), rate=rate(k, len(rows)), ci95=by_group([(s["linesStrong"], s["clips"]) for s in speakers.values()])),
                tunedOn=any(s["tuned_on"] for s in speakers.values()),
                unsureRate=rate(count["unsure"], n), unsure95=by_group([(s["unsure"], s["words"]) for s in speakers.values()]),
                clipsWithFalseAlarm95=by_group([(s["blamed"], s["clips"]) for s in speakers.values()]), missingRate=rate(count["missing"], n),
