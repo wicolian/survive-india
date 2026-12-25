@@ -53,10 +53,15 @@ export function gaps() {
     .map((f) => `docs/ear/${f} is not on the site. Add it to MENU in web/src/site/make/plugin.mjs and make web/docs/<page>/index.html.`);
   const kept = (file) => (existsSync(path.join(ROOT, file)) ? JSON.parse(read(path.join(ROOT, file))) : {});
   const human = kept("lab/human/report.json");
+  const clean = human.falseAlarms?.["kn-clean"];
   const line = kept("docs/ear/measured.json").rows?.["a line of 5 words"];
   const share = (n) => n === undefined ? n : `${(n * 100).toFixed(1)}%`;
   const measured = {
-    newRecipe: share(human.falseAlarms?.kn?.falseAlarm),
+    cleanWords: clean?.words.toLocaleString("en"),
+    cleanPeople: clean?.speakers,
+    cleanWrong: share(clean?.falseAlarm),
+    textWrong: share(clean?.plainTextMismatch),
+    cleanLines: share(clean?.clipsWithFalseAlarmRate),
     cuts: human.plantedSlips?.kn?.all?.splices,
     cutsCaught: human.plantedSlips?.kn?.all?.caught,
     cutsOneWord: human.plantedSlips?.kn?.oneWord?.splices,
