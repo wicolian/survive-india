@@ -1,0 +1,97 @@
+"""Counts, rates and intervals for the report. No network, no audio."""
+import collections, json, math, os, random, re
+import corpora, measure, sample, strict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def wilson(k, n, z=1.96):
+    if not n:
+        return None
+    p, d = k / n, 1 + z * z / n
+    mid, half = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round(max(0.0, (mid - half) / d), 5), round(min(1.0, (mid + half) / d), 5)]
+
+
+def by_group(groups):
+    """95% interval of a rate when the words of one speaker belong together: draws whole speakers again, 4000 times.
+
+    `groups`: one (hits, words) for each speaker. With no hit at all, the Wilson interval is used.
+    """
+    k, n = sum(g[0] for g in groups), sum(g[1] for g in groups)
+    if not n:
+        return None
+    if k == 0 or k == n or len(groups) < 5:
+        return wilson(k, n)
+    rnd, got = random.Random(7), []
+    for _ in range(4000):
+        pick = rnd.choices(groups, k=len(groups))
+        got.append(sum(g[0] for g in pick) / max(1, sum(g[1] for g in pick)))
+    got.sort()
+    return [round(got[100], 5), round(got[3899], 5)]
+
+
+def rate(k, n):
+    return round(k / n, 5) if n else None
+
+
+def answers(lang, folder="answers"):
+    path = os.path.join(HERE, folder, f"{corpora.CODES[lang]}.jsonl")
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(x) for x in f]
+
+
+def right(lang, folder="answers", ids=None):
+    """The false-alarm test of one language: every word was said right by a person."""
+    code, clips = corpora.CODES[lang], {c["id"]: c for c in sample.load(lang)}
+    count, line_only = collections.Counter(), collections.Counter()
+    kinds, wrong, speakers, seconds, plain = collections.Counter(), [], {}, 0.0, 0
+    bad_clips = 0
+    rows = [r for r in answers(lang, folder) if ids is None or r["id"] in ids]
+    for r in rows:
+        c = clips[r["id"]]
+        full = strict.report(c["text"], code, r["heard"])["words"]
+        first = strict.report(c["text"], code, r["heard"][:1])["words"]
+        line_only.update(w["verdict"] for w in first)
+        count.update(w["verdict"] for w in full)
+        wrote = set(strict.words(r["heard"][0]["text"], code))
+        plain += sum(w["meant"] not in wrote for w in full)
+        seconds += r["seconds"]
+        s = speakers.setdefault(c["speaker"] or c["id"], dict(sex=c["sex"], clips=0, words=0, slip=0))
+        s["clips"] += 1
+        s["words"] += len(full)
+        slips = [(i, w) for i, w in enumerate(full) if w["verdict"] == "slip"]
+        s["slip"] += len(slips)
+        bad_clips += bool(slips)
+        for i, w in slips:
+            kinds[w["slip"]["kind"]] += 1
+            wrong.append(dict(clip=c["id"], source=c["source"], speaker=c["speaker"], word=i, meant=w["meant"], heard=w["heard"],
+                              kind=w["slip"]["kind"], rival=w["slip"]["rival"], line=c["text"], wholeLine=r["heard"][0]["text"],
+                              closer=[h["text"] for h in r["heard"] if h["id"] in measure.listens_of(i)]))
+    n = sum(count.values())
+    groups = [(s["slip"], s["words"]) for s in speakers.values()]
+    has_ids = any(clips[r["id"]]["speaker"] for r in rows)
+    sexes = {x: rate(sum(s["slip"] for s in speakers.values() if s["sex"] == x), sum(s["words"] for s in speakers.values() if s["sex"] == x))
+             for x in sorted({s["sex"] for s in speakers.values()})}
+    out = dict(clips=len(rows), speakers=len(speakers) if has_ids else None, clipsBySex=dict(collections.Counter(clips[r["id"]]["sex"] or "not given" for r in rows)),
+               sources=dict(collections.Counter(clips[r["id"]]["source"] for r in rows)), seconds=round(seconds, 1), words=n,
+               slip=count["slip"], unsure=count["unsure"], missing=count["missing"],
+               falseAlarm=rate(count["slip"], n), falseAlarm95=by_group(groups), falseAlarm95Wilson=wilson(count["slip"], n),
+               unsureRate=rate(count["unsure"], n), missingRate=rate(count["missing"], n),
+               clipsWithFalseAlarm=bad_clips, clipsWithFalseAlarmRate=rate(bad_clips, len(rows)),
+               falseAlarmBySex={k or "not given": v for k, v in sexes.items()}, byKind=dict(kinds.most_common()),
+               wholeLineOnly=dict(slip=line_only["slip"], unsure=line_only["unsure"], missing=line_only["missing"], falseAlarm=rate(line_only["slip"], n)),
+               plainTextMismatch=rate(plain, n), listens=sum(len(r["heard"]) for r in rows),
+               perSpeaker={k: v for k, v in sorted(speakers.items())} if has_ids else None)
+    return out, wrong
+
+
+if __name__ == "__main__":
+    import sys
+    for l in sys.argv[1:]:
+        o, wrong = right(l)
+        print(json.dumps({k: v for k, v in o.items() if k != "perSpeaker"}, ensure_ascii=False))
+        for w in wrong:
+            print(w["clip"], w["meant"], "->", w["heard"], w["kind"], "| line:", w["wholeLine"], "| closer:", w["closer"], "| meant:", w["line"])
