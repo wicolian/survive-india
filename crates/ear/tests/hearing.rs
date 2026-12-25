@@ -429,6 +429,11 @@ fn a_listed_near_word_is_a_slip_also_when_the_sounds_are_far_apart() {
 /// The word at place 1 of a line that the person said right. `whole` is what the whole line wrote. `listens` says what each
 /// listen wrote, by its id. Every other listen wrote the line as it is.
 fn verdict_with(lang: Lang, line: &str, whole: &str, listens: &[(u32, &str)]) -> Verdict {
+    verdict_at(1, lang, line, whole, listens)
+}
+
+/// The same for the word at another place.
+fn verdict_at(at: usize, lang: Lang, line: &str, whole: &str, listens: &[(u32, &str)]) -> Verdict {
     let plan = plan(line, lang);
     let mut heard = vec![timed(whole)];
     for _round in 0..3 {
@@ -439,7 +444,7 @@ fn verdict_with(lang: Lang, line: &str, whole: &str, listens: &[(u32, &str)]) ->
             ProbeResult { id: p.id, text, words: vec![] }
         }));
     }
-    report(&plan, &heard).words[1].verdict
+    report(&plan, &heard).words[at].verdict
 }
 
 /// Right words that a review of the list found blamed. "Saala" and "saalu" are far apart, so no neighbour can hide the change:
@@ -477,5 +482,25 @@ fn pairs_that_a_right_speaker_makes_are_not_blamed() {
         (Lang::Bn, "আমার মাছ চাই", vec![(1, "আমার মাস"), (2, "মাস চাই"), (102, "মাস"), (202, "মাস")]),
     ] {
         assert_ne!(verdict_with(lang, line, line, &listens), Verdict::Slip, "{line}");
+    }
+}
+
+/// "Veelai irukku" (there is work), said right: the last vowel melts into the next word, so each listen that ends at that place
+/// can write "veeli" (fence). The whole line wrote the right word, and no listen without that place says another thing.
+#[test]
+fn a_last_vowel_that_melts_into_the_next_word_is_not_blamed_without_a_witness() {
+    for (lang, line, at, near) in [
+        (Lang::Ta, "சரி போலாம் எனக்கு நிறைய வேலை இருக்கு", 4, "வேலி"),
+        (Lang::Ta, "சரி அண்ணா பசி எடுக்குது போலாம்", 2, "பசு"),
+        (Lang::Te, "ఒక మామిడి ముక్క ఇవ్వండి", 2, "ముక్కు"),
+        (Lang::Hi, "कटोरा आप कटोरा कहाँ ले जा रहे हैं", 0, "कटोरी"),
+    ] {
+        let id = at as u32 + 1;
+        let beside = format!("{near} {}", nth(line, at + 1));
+        let listens = [(id, beside.as_str()), (100 + id, near), (200 + id, near), (300 + id, near)];
+        assert_ne!(verdict_at(at, lang, line, line, &listens), Verdict::Slip, "{line}");
+        // The whole line wrote the near word too: now it is a slip.
+        let whole = (0..line.split(' ').count()).map(|i| if i == at { near.into() } else { nth(line, i) }).collect::<Vec<_>>().join(" ");
+        assert_eq!(verdict_at(at, lang, line, &whole, &listens), Verdict::Slip, "{line}");
     }
 }

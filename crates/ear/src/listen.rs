@@ -6,7 +6,7 @@ use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
 use crate::settings::settings;
-use crate::sound::shares;
+use crate::sound::{shares, starts_with_vowel};
 use crate::*;
 
 /// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
@@ -155,7 +155,12 @@ fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(
 /// text repairs a known word to the one that makes sense next to it. It repairs a small
 /// change only. When the near word is far away in sound, a listen with a neighbour that
 /// heard the right word takes the side of the speaker too.
-fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult]) -> Option<WordHeard> {
+///
+/// When the next word starts with a vowel, the last vowel melts into it, for a right speaker
+/// too: "veelai irukku" (there is work) sounds like "veeli irukku" (there is a fence), and so do
+/// all cuts of the word alone, because they end at that place. There the last vowel needs a
+/// witness: the whole line, or the listen with the word before, wrote the near word too.
+fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult], runs_on: bool) -> Option<WordHeard> {
     let cuts = cuts_of(plan, i, word, heard);
     let listens = |alone: bool| cuts.iter().filter(move |(id, _)| (*id >= ALONE) == alone).map(|(_, l)| l.clone());
     if listens(true).any(|l| l.with.same()) {
@@ -167,9 +172,18 @@ fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[Prob
     known(&word.meant, plan.lang).into_iter().filter(|near| hides(&word.meant, near, plan.lang) || !clears(near)).find_map(|near| {
         let wrote = |l: &WordHeard| l.with.near() && compare(near, &l.text, plan.lang).same();
         let alone: Vec<WordHeard> = listens(true).filter(|l| wrote(l)).collect();
-        let others = listens(false).chain(found.listen.clone()).filter(|l| wrote(l)).count();
-        (alone.len() >= 2 && alone.len() + others >= AGREE).then(|| alone[0].clone())
+        let melts = runs_on && last_vowel_only(&word.meant, near, plan.lang);
+        let beside = cuts.iter().filter(|(id, _)| *id < ALONE && !(melts && *id == TWO_WORDS + i)).map(|(_, l)| l);
+        let others = beside.chain(&found.listen).filter(|l| wrote(l)).count();
+        (alone.len() >= 2 && alone.len() + others >= AGREE && (!melts || others > 0)).then(|| alone[0].clone())
     })
+}
+
+/// The two words differ in the last vowel and in nothing else.
+fn last_vowel_only(meant: &str, near: &str, lang: Lang) -> bool {
+    let last = group(meant, lang).len().saturating_sub(1) as u32;
+    let differs = compare(meant, near, lang).differences;
+    !differs.is_empty() && differs.iter().all(|d| d.at == last && matches!(d.kind, SlipKind::Vowel | SlipKind::Length))
 }
 
 fn in_doubt(found: &Found, cuts: &[(u32, WordHeard)]) -> bool {
@@ -199,7 +213,11 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
         let cuts = cuts_of(plan, i, word, heard);
         let asked = heard.iter().any(|r| about(i, r.id));
         let lost = cuts.is_empty() && lost.iter().any(|id| about(i, *id));
-        let known = said_known(plan, i, word, f, heard);
+        // Said without a pause, and the next word starts with a vowel.
+        let after = i as usize + 1;
+        let close = f.span.zip(found.get(after).and_then(|n| n.span)).is_some_and(|(a, b)| b.0 - a.1 < LONGEST_GAP);
+        let runs_on = close && starts_with_vowel(&plan.words[after].meant, plan.lang);
+        let known = said_known(plan, i, word, f, heard, runs_on);
         let mut done = judge(word, f, &cuts, asked, lost, known.as_ref(), plan.lang);
         if done.verdict == Verdict::Slip {
             let others = cuts.iter().filter(|(id, _)| beside(*id)).map(|(_, l)| l).chain(&f.listen);

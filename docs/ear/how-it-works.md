@@ -53,6 +53,11 @@ the same near word can call it a slip. One close listen that heard the right wor
 can hide a change that big. For 19 of the 542 pairs the two words are too far apart, such as কম (less) and দম (breath) in Bengali. There the
 ear says only "not sure", also when three listens agree.
 
+A last vowel melts into the next word when that word starts with a vowel. A person who says "வேலை இருக்கு" (veelai irukku, there is work) right
+can sound like "வேலி இருக்கு" (veeli irukku, there is a fence), also in a listen to the word alone, because it ends at that place. So there the
+last vowel needs a witness: the whole line, or the listen with the word before, wrote the near word too. 68 lines of the game have a word like
+this, and in 7 of them a right speaker could be blamed before. The price: when the whole line repairs such a slip, the ear only asks.
+
 **Pairs that the ear may not blame.** They stay in the game as pairs to learn, and they are not on the list. The reasons are in [known.py](../../lab/bench/known.py):
 
 - मैं (I) and में (in), Hindi. They are in almost every line, and each would cost one more listen. The words तो and दो, है and हैं get no extra listen for the same reason: they are not on the list, and the ear misses more slips in them.
