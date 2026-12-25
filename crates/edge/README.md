@@ -50,10 +50,15 @@ cargo test -p edge -p engine                                              # no n
 python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 1 rupee)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
-python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute)
+python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
 python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model
 ```
+
+**4 of the 7 checks of `money.py` fail since 25 Dec.** It expects that a developer key goes on when the limit of its address
+is full. Since then a key counts at its address too, so that five keys at one address cannot pay five times the limit of one.
+In that run the key gets no answer, and the three checks after it never reach the limit of the day. No limit was passed. The
+owner of the project decides which of the two is right; until then the check stays as it is.
 
 Add `--voices http://127.0.0.1:8821` to the two Python scripts when the edge runs with the mock. With the real Sarvam they
 need `SARVAM_API_KEY` in the environment, for the voice of the player.

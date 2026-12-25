@@ -176,6 +176,8 @@ impl<T: Transport + Get> Reach<T> {
             Either::Right((glance, lesson)) => {
                 match glance {
                     Ok((looks, _)) if !late.get() && !looks.is_empty() => tell(Part::Glance(looks)),
+                    // Better this answer now than after the long reading.
+                    Err(Error::Unclear) if !late.get() => return Err(Error::Unclear),
                     // The lesson does not need the first look.
                     _ => {}
                 }

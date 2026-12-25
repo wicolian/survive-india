@@ -116,6 +116,8 @@ struct Paced {
     start: tokio::time::Instant,
     parse: u64,
     extract: u64,
+    /// What Parse finds: the kind and the text of each block.
+    blocks: Vec<(String, String)>,
 }
 
 impl Paced {
@@ -126,7 +128,7 @@ impl Paced {
             "doc-ai/v1/job/parse/status" => self.status(self.parse),
             "doc-ai/v1/job/extract/status" => self.status(self.extract),
             "doc-ai/v1/job/parse/results" => {
-                let blocks = json!([{"layout_tag": "headline", "text": "ಕಾಫಿ ಬಾರ್"}, {"layout_tag": "image", "text": "ಇದು ಒಂದು ಅಂಗಡಿ."}]);
+                let blocks: Vec<Value> = self.blocks.iter().map(|(tag, text)| json!({"layout_tag": tag, "text": text})).collect();
                 json!({"documents": [{"pages": [{"blocks": blocks}]}]})
             }
             "doc-ai/v1/job/extract/results" => json!({"result": {"lines": [{"text": "ಕಾಫಿ 8"}]}}),
@@ -163,7 +165,8 @@ impl Get for Paced {
 async fn watch(parse: u64, extract: u64) -> Vec<(u64, String)> {
     let start = tokio::time::Instant::now();
     let seen = RefCell::new(vec![]);
-    let reach = Reach::new(Paced { start, parse, extract }, "a key");
+    let blocks = [("headline", "ಕಾಫಿ ಬಾರ್"), ("image", "ಇದು ಒಂದು ಅಂಗಡಿ.")].map(|(tag, text)| (tag.into(), text.into())).into();
+    let reach = Reach::new(Paced { start, parse, extract, blocks }, "a key");
     let tell = |part: Part| {
         let text = match part {
             Part::Glance(looks) => format!("glance {}", looks.iter().map(|l| l.text.as_str()).collect::<Vec<_>>().join("|")),
@@ -187,6 +190,29 @@ async fn the_first_words_come_long_before_the_lesson_and_never_after_it() {
     // A first look that is late would put rough words over the good ones.
     let late = watch(9000, 2000).await;
     assert!(late.iter().all(|(_, t)| t.starts_with("items")), "{late:?}");
+}
+
+/// Seen live: the menu photo is so small that the long reading guessed, and "take the words of one language only" came
+/// after 34 seconds. The kept first look at the same photo, with the real file.
+#[tokio::test(start_paused = true)]
+async fn a_long_menu_with_tiny_rows_is_refused_at_the_first_look() {
+    let file = |name: &str| std::fs::read(format!("{}/fixtures/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut looks: Value = serde_json::from_slice(&file("glances.json")).unwrap();
+    let blocks: Vec<(String, String)> = serde_json::from_value(looks["menu-kn"][0].take()).unwrap();
+    let read = async |photo: &[u8]| {
+        let start = tokio::time::Instant::now();
+        let reach = Reach::new(Paced { start, parse: 3000, extract: 31_000, blocks: blocks.clone() }, "a key");
+        let answer = reach.read_street_live(photo, Lang::Kn, Lang::En, |_| {}).await;
+        (answer.map(|r| r.value.items.len()), start.elapsed().as_secs(), reach.spent())
+    };
+    // Both readers were paid.
+    assert_eq!(read(&file("photos/menu-kn.jpg")).await, (Err(Error::Unclear), 3, 1_500_000));
+
+    // The same menu, 1,600 pixels high: the long reading is worth the wait.
+    let large = [&[0xFF, 0xD8, 0xFF, 0xC0, 0, 17, 8][..], &1600_u16.to_be_bytes(), &1112_u16.to_be_bytes()].concat();
+    let (lines, seconds, _) = read(&large).await;
+    assert_eq!(lines, Ok(1));
+    assert!(seconds >= 31);
 }
 
 /// The guard must know what a failed photo did cost: the reading was paid, the lesson was not.

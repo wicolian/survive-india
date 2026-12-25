@@ -8,6 +8,10 @@ use strict_ear::{roman, Lang};
 
 const MOST_LINES: usize = 8;
 const LONGEST_LINE: usize = 80;
+/// The reader needs this many pixels for one row of a table. The menu in `fixtures/photos` has 13, and 7 of its 11 paid
+/// readings were useless: only the English column, or Kannada letters taken for Telugu. (Three of the 11 had the photo
+/// drawn larger. That does not help.) Between 13 and this number nothing is measured.
+const ROW: usize = 16;
 
 /// A line for the seconds before the lesson. It has no meaning yet, and the lesson replaces it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -41,8 +45,42 @@ impl<T: Transport + Get> Reach<T> {
         let raw: Raw = self.document("parse", &fields, photo, kind, 600, until).await?;
         let blocks: Vec<Block> = raw.documents.into_iter().flat_map(|d| d.pages).flat_map(|p| p.blocks).collect();
         let blocks: Vec<(&str, &str)> = blocks.iter().map(|b| (b.layout_tag.as_str(), b.text.as_str())).collect();
+        // The long reading would take 30 seconds more, and then it guesses.
+        if small(&blocks, lang, size(photo)) {
+            return Err(Error::Unclear);
+        }
         let looks = written(&blocks, lang).into_iter().map(|text| Look { roman: roman(&text, lang), text });
         Ok((looks.collect(), price(500)))
+    }
+}
+
+/// A long table in two languages, in a photo with too few pixels for its rows.
+fn small(blocks: &[(&str, &str)], lang: Lang, size: Option<usize>) -> bool {
+    let has = |text: &str, l: Lang| text.chars().any(|c| script(c) == Some(l));
+    let table = |text: &str| {
+        let cells = || text.split("<td>").skip(1).map(|c| c.split('<').next().unwrap_or_default());
+        let rows = text.matches("<tr").count();
+        rows >= 8 && cells().any(|c| has(c, writes(lang))) && cells().any(|c| has(c, Lang::En)) && size.is_some_and(|s| s < rows * ROW)
+    };
+    blocks.iter().any(|(tag, text)| *tag == "table" && table(text))
+}
+
+/// The longer side of the picture, in pixels. The longer one, because a phone can store a photo that lies on its side.
+fn size(photo: &[u8]) -> Option<usize> {
+    let two = |at: usize| Some(u16::from_be_bytes(photo.get(at..at + 2)?.try_into().ok()?) as usize);
+    if photo.starts_with(&[0x89, b'P', b'N', b'G']) {
+        let four = |at: usize| Some(two(at)? << 16 | two(at + 2)?);
+        return Some(four(16)?.max(four(20)?));
+    }
+    // A JPEG is a chain of parts. The one that starts a frame holds the size.
+    let mut at = 2;
+    loop {
+        match (photo.get(at)?, photo.get(at + 1)?) {
+            (0xFF, 0xFF) => at += 1,
+            (0xFF, 0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF) => return Some(two(at + 5)?.max(two(at + 7)?)),
+            (0xFF, _) => at += 2 + two(at + 2)?,
+            _ => return None,
+        }
     }
 }
 
