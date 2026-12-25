@@ -105,7 +105,7 @@ This example shows one word of five. The numbers in it are examples.
 | `verdict` | `ok`, `slip`, `unsure` or `missing`. See [the four verdicts](index.md#the-four-verdicts) |
 | `start`, `end` | Seconds in the clip. Both 0 when the word was not found |
 | `slip` | Only when the verdict is `slip` |
-| `proof` | Only for a slip. `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. `alone`: only the word cut out alone sounded like it, and a right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. In a `gentle` language every slip of a line is `alone`: see `state` |
+| `proof` | Only for a slip. `together`: the whole line, or a listen that holds a neighbour too, also wrote the near word. `alone`: only the word cut out alone sounded like it, and a right word said fast can do that too. Ask for the word once more, alone, and blame nobody until then. In a `gentle` language every slip of a line is `alone`: see `state`. **When you send one word and not a line**, no listen has a neighbour, so `together` only says that the listens agree. Native speakers who said one word right got a slip for 3 of 60 words in Kannada and 16 of 60 in Tamil (2 people). Show it as a question |
 | `slip.kind` | `retroflex`, `length`, `double`, `aspiration`, `voicing`, `vowel`, `nasal`, `sibilant` or `other` |
 | `slip.at` | Which entries of `aksharas` differ, from 0 |
 | `slip.tip` | One short sentence: how to fix the sound |
