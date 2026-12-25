@@ -222,10 +222,24 @@ impl Game {
     }
 
     /// The player said one word again. A word that slipped before and is right now counts as fixed, and the meter goes up.
-    pub fn drilled(&mut self, word: &str, right: bool) {
-        if right && self.slipped.iter().any(|f| f.meant == word) {
-            self.fix(word);
+    /// Each word does this once in a play. True when it was that time: see [`Game::come_down`].
+    pub fn drilled(&mut self, word: &str, right: bool) -> bool {
+        if !right || !self.slipped.iter().any(|f| f.meant == word) {
+            return false;
+        }
+        let first = !self.fixed.iter().any(|f| f.meant == word);
+        self.fix(word);
+        if first {
             self.local = (self.local + 4).min(100);
+        }
+        first
+    }
+
+    /// The character likes a fixed word: the price on the table comes down one step, and never below the lowest price.
+    pub fn come_down(&mut self, scene: &Scene) {
+        if self.stage == Stage::Bargain {
+            let lowest = lowest_price(scene.money, self.local).min(self.asked);
+            self.asked = self.asked.saturating_sub(10).max(lowest);
         }
     }
 

@@ -179,6 +179,19 @@ impl Purse {
     }
 }
 
+/// Knocks at the door of the account routes. The seconds to wait, or `None`: come in.
+pub async fn knock(env: &Env, who: &str, most: u32) -> Option<u32> {
+    let answer = async {
+        let door = env.durable_object("GUARD")?.get_by_name("door")?;
+        post(&door, "knock", &json!([who, most])).await
+    };
+    // The account has limits of its own behind this one.
+    answer.await.unwrap_or_else(|e: Error| {
+        console_error!("the door did not answer: {e}");
+        None
+    })
+}
+
 fn closed(e: Error) -> Failure {
     Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"))
 }

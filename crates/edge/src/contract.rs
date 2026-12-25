@@ -44,6 +44,11 @@ pub struct EarWord {
     pub plain: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plain_roman: Option<String>,
+    /// Only on the answer of a drill: a fixed word can lower the price.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub money: Option<Money>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub local: Option<i32>,
 }
 
 #[derive(Clone, Debug, Serialize)]

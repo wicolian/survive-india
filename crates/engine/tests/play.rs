@@ -162,6 +162,29 @@ fn a_word_that_was_fixed_is_on_the_receipt_once() {
     assert_eq!(g.local, before + 4);
 }
 
+/// The price comes down when a slip is fixed. A player who slips on one word again and again must not ride for nothing.
+#[test]
+fn a_fixed_word_lowers_the_price_once_and_never_below_the_lowest() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let mut g = to_the_price(s, &rough());
+    let first = g.asked;
+    assert!(g.drilled("ಅಣ್ಣ", true));
+    g.come_down(s);
+    assert_eq!(g.asked, first - 10);
+    g.step(s, &said(Act::Other), Some(&rough()));
+    assert!(!g.drilled("ಅಣ್ಣ", true), "the same word again");
+
+    for _ in 0..50 {
+        g.come_down(s);
+    }
+    assert_eq!(g.asked, lowest_price(s.money, g.local));
+    g.step(s, &said(Act::Yes), None);
+    let paid = g.paid;
+    g.come_down(s);
+    assert_eq!((g.asked, g.paid), (paid.unwrap(), paid), "a deal is a deal");
+}
+
 /// Every order of lines keeps the rules of money, and the player always has a line to say.
 #[test]
 fn money_rules_hold_in_every_talk() {

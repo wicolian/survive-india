@@ -4,10 +4,12 @@ mod net;
 mod objects;
 mod reach;
 
+use crate::budget::{SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
 use crate::desk::{lang, worst_case, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
+use account::desk::{Reason, Refusal};
 use engine::{Library, EN};
 use net::{Net, Purse};
 use sarvam::Sarvam;
@@ -91,6 +93,13 @@ async fn fetch(req: Request, env: Env, _: Context) -> Result<Response> {
     }
     // These answers carry a cookie. They must never get the header that opens them to every site.
     if account::worker::is_mine(&path) {
+        if req.method() != Method::Get {
+            let sign_in = ["/guest", "/signin", "/passkeys"].iter().any(|p| path.contains(p));
+            let (name, most) = if sign_in { ("in", SIGN_INS) } else { ("write", WRITES) };
+            if let Some(wait) = net::knock(&env, &format!("{name}:{}", address(&req, &env)), most).await {
+                return account::worker::refuse(&Refusal { reason: Reason::Limit, detail: None, retry_after: Some(wait.into()) });
+            }
+        }
         return account::worker::answer(req, &env).await;
     }
     if req.method() == Method::Options {

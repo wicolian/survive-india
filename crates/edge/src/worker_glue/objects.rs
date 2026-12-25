@@ -3,7 +3,7 @@
 
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
-use crate::budget::{Answer as Money, Book, Full, Lane, Limits};
+use crate::budget::{Answer as Money, Book, Door, Full, Lane, Limits};
 use crate::contract::{Fail, Failure};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
@@ -291,6 +291,8 @@ pub struct Guard {
     state: State,
     limits: Limits,
     book: RefCell<Option<Book>>,
+    /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
+    door: RefCell<Door>,
     /// Not stored: after a restart the lane is empty, and Sarvam's own limit is behind it.
     lane: Cell<Lane>,
 }
@@ -328,10 +330,14 @@ impl DurableObject for Guard {
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
         limits.per_minute = per_minute.unwrap_or(limits.per_minute);
         limits.listens = rupees("LISTENS_PER_MINUTE").map_or(limits.listens, |n| n as u32);
-        Guard { state, limits, book: RefCell::default(), lane: Cell::default() }
+        Guard { state, limits, book: RefCell::default(), door: RefCell::default(), lane: Cell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
+        if req.path() == "/knock" {
+            let (who, most): (String, u32) = req.json().await?;
+            return Response::from_json(&self.door.borrow_mut().knock(&who, most, now_ms()));
+        }
         if self.book.borrow().is_none() {
             // An error here goes up to the caller, and the caller reads it as "no".
             let stored: Option<Book> = self.state.storage().get("book").await?;

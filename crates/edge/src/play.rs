@@ -230,9 +230,12 @@ impl<'a, T: Transport> Street<'a, T> {
         }
         let ear = self.desk.hear(clip, word, scene.lang).await?;
         let right = ear.report.words.iter().all(|w| w.verdict == Verdict::Ok);
-        session.game.drilled(word, right);
+        if session.game.drilled(word, right) {
+            session.game.come_down(scene);
+        }
         let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
-        out.words.into_iter().next().ok_or(Fail::Server.into())
+        let word = out.words.into_iter().next().ok_or(Fail::Server)?;
+        Ok(EarWord { money: Some(money(scene, &session.game)), local: Some(session.game.local), ..word })
     }
 
     /// Says a line of the play, or a word of it, in the player's own voice. The sample lives as long as this call.
@@ -316,7 +319,7 @@ impl<'a, T: Transport> Street<'a, T> {
             scene: scene_info(scene, &session.ui),
             npc: self.line(scene, &session.npc, false),
             say: session.say.iter().map(|l| self.line(scene, l, true)).collect(),
-            money: Money { asked: game.asked, fair: money.fair, outsider: money.outsider, paid: game.paid },
+            money: self::money(scene, game),
             local: game.local,
             ear,
             misheard,
@@ -379,6 +382,8 @@ impl<'a, T: Transport> Street<'a, T> {
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,
+                money: None,
+                local: None,
             }
         });
         EarReport {
@@ -393,6 +398,10 @@ impl<'a, T: Transport> Street<'a, T> {
             ms,
         }
     }
+}
+
+fn money(scene: &Scene, game: &Game) -> Money {
+    Money { asked: game.asked, fair: scene.money.fair, outsider: scene.money.outsider, paid: game.paid }
 }
 
 fn fixed_word(f: &Fixed, lang: Lang) -> FixedWord {

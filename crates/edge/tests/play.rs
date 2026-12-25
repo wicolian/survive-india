@@ -120,6 +120,8 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
     assert_eq!(wrong.verdict, Verdict::Slip);
     let right = street.drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಳ್ಳಿ"), NOW).await.unwrap();
     assert_eq!(right.verdict, Verdict::Ok);
+    let shown = right.money.expect("the app shows the price at once");
+    assert_eq!((shown.asked, right.local), (session.game.asked, Some(session.game.local)));
     assert_eq!(street.drill(&mut session, "ಬಸ್ಸು", &speech("ಬಸ್ಸು"), NOW).await.unwrap_err().kind, Fail::Input);
     p.session = session;
 

@@ -12,6 +12,7 @@
 //             reached, with retryAfter until it opens. /api/start gives "budget" when there is no room for a ride.
 //             GET /v1/open. /v1/ear takes a developer's key: Authorization: Bearer si_ear_...
 // v6  25 Dec  /v1/say, /v1/call, /v1/review and /v1/habit. /v1/street in parts. `reason` and `advice` on the errors of these five.
+// v7  25 Dec  /api/drill gives `money` and `local` too: a fixed word lowers the price on the table at once.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -235,6 +236,12 @@ export interface AdviceError extends StreetError {
   advice: string;
 }
 
+/** A slip that is fixed lowers the price by one step, once for each word. Show these numbers: the next turn has them too. */
+export interface DrillOut extends EarWord {
+  money?: Money;
+  local?: number;
+}
+
 /** POST /v1/say  multipart { audio, lang, ui }  ->  SayOut: "How do I say this?", in the player's own words. */
 export interface SayOut {
   heard: string;
@@ -305,7 +312,7 @@ export interface HabitOut {
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
 // POST /api/turn    multipart { session, audio (wav), line? (id of the hint used) }     -> TurnOut
-// POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> EarWord
+// POST /api/drill   multipart { session, word (meant word), audio (wav) }               -> DrillOut
 // POST /api/voice   multipart { session, line (id) or word, consent: "yes", sample (wav, 8 to 15 s) }  -> audio/mpeg
 //                   The sample is used once and is not kept.
 // GET  /api/audio/:key                                                                  -> audio/mpeg

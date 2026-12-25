@@ -73,6 +73,7 @@ const PHOTO: u64 = MINUTE;
 const PHOTO_REST: u64 = 10_000;
 
 const MINUTE: u64 = 60_000;
+const HOUR: u64 = 60 * MINUTE;
 /// India is 5 hours and 30 minutes ahead.
 const INDIA: u64 = 330 * MINUTE;
 const DAY: u64 = 24 * 60 * MINUTE;
@@ -146,6 +147,31 @@ impl Book {
         if let Some(e) = self.addresses.get_mut(address) {
             e.spent = fix(e.spent);
         }
+    }
+}
+
+/// How often one address may knock in an hour: to sign in or to make a guest, and to write or change anything else.
+pub const SIGN_INS: u32 = 150;
+pub const WRITES: u32 = 1_500;
+
+/// Counts the calls of each address to the account routes, before they reach the database. The account counts too, but there
+/// a refused call still uses up the limit of the whole site, so one address could close the door for everybody.
+#[derive(Debug, Default)]
+pub struct Door {
+    hour: u64,
+    knocks: HashMap<String, u32>,
+}
+
+impl Door {
+    /// `None`: come in. Else the seconds until the next hour.
+    pub fn knock(&mut self, who: &str, most: u32, now_ms: u64) -> Option<u32> {
+        let hour = now_ms / HOUR;
+        if hour != self.hour {
+            *self = Door { hour, knocks: HashMap::new() };
+        }
+        let n = self.knocks.entry(who.to_string()).or_default();
+        *n = n.saturating_add(1);
+        (*n > most).then(|| ((HOUR - now_ms % HOUR) / 1000 + 1) as u32)
     }
 }
 
@@ -294,6 +320,17 @@ mod tests {
         }
         assert!(close > 10 && far > 10, "{close} with close listens, {far} without");
         assert!(listens <= 50 + 2 * 100, "{listens} listens in two minutes");
+    }
+
+    #[test]
+    fn one_address_that_knocks_too_often_is_sent_away_until_the_next_hour_and_others_come_in() {
+        let mut d = Door::default();
+        let start = NOON / HOUR * HOUR;
+        assert_eq!((d.knock("a", 2, start), d.knock("a", 2, start)), (None, None));
+        let wait = d.knock("a", 2, start + 60_000).unwrap() as u64;
+        assert_eq!(d.knock("b", 2, start + 60_000), None);
+        assert!(d.knock("a", 2, start + 58 * 60_000).is_some());
+        assert_eq!(d.knock("a", 2, start + 60_000 + wait * 1_000), None);
     }
 
     #[test]
