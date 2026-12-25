@@ -3,37 +3,61 @@
   <head>
     <!--site:head title="Speech to text forgives you. The street does not. Survive India" description="The strict ear tells you what you really said, word by word, in 10 Indian languages. Try it on an auto driver in Bengaluru: no sign-in, no key." path="/"-->
     <link rel="stylesheet" href="/src/site/landing.css" />
+    <link rel="stylesheet" href="/src/site/literal/hero.css" />
     <!-- Old links to parts of the game. -->
     <script>if (/^#(ear|sounds|sign)\b/.test(location.hash)) location.replace("/play/" + location.search + location.hash)</script>
   </head>
   <body>
     <!--site:top now="home"-->
     <main id="main">
-      <section class="hero">
+      <section class="hero" data-state="idle" data-face="say">
         <div class="hero-street">
           <picture>
-            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.avif" type="image/avif" />
-            <source media="(max-width: 63.99rem)" srcset="/site/lizard-phone.webp" type="image/webp" />
-            <source srcset="/site/lizard.avif" type="image/avif" />
-            <img src="/site/lizard.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver on a Bengaluru street at dusk looks at a big green lizard that sits next to him." />
+            <source media="(max-width: 63.99rem)" srcset="/site/street-phone.avif" type="image/avif" />
+            <source media="(max-width: 63.99rem)" srcset="/site/street-phone.webp" type="image/webp" />
+            <source srcset="/site/street.avif" type="image/avif" />
+            <img src="/site/street.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver waits in his yellow and green auto on a Bengaluru street at dusk." />
           </picture>
-          <img class="heard" alt="" hidden />
+          <canvas aria-hidden="true"></canvas>
+          <img class="thing" data-thing alt="" hidden />
         </div>
+        <h1>Speech to text forgives you. <span>The street does not.</span></h1>
+        <div class="split" data-split aria-live="polite" hidden>
+          <p data-wrote><span></span><b></b><i></i></p>
+          <p data-heard hidden><span></span><b></b><i></i></p>
+        </div>
+        <button type="button" class="quiet-button" data-quiet aria-pressed="false" aria-label="Sound off" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg></button>
         <div class="hero-sheet">
-          <h1>Speech to text forgives you. <span>The street does not.</span></h1>
-          <p class="lead">You are new in Bengaluru. You mean "village" and you say "lizard". Speech to text writes "village", so no app tells you. Our strict ear checks each word that you really said.</p>
-          <div class="hero-go">
-            <a class="btn main" href="/play/">Play now</a>
-            <button type="button" class="btn" data-hear hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></svg>Hear this slip</button>
+          <p class="bubble" data-bubble aria-live="polite" hidden></p>
+          <div data-face-of="say">
+            <div class="say-top">
+              <h2>Say this to <span data-driver>Manju</span></h2>
+              <div class="pager">
+                <button type="button" class="link" data-back aria-label="The line before"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+                <span><b data-language>Kannada</b> <span data-count>1 of 11</span></span>
+                <button type="button" class="link" data-next aria-label="The next line"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+              </div>
+            </div>
+            <ol class="words" data-words lang="kn"><li><b>ನಮ್ಮ</b><i lang="en">namma</i></li><li data-key><b>ಹಳ್ಳಿ</b><i lang="en">haLLi</i></li><li><b>ತುಂಬಾ</b><i lang="en">tumbaa</i></li><li><b>ದೂರ</b><i lang="en">duura</i></li><li><b>ಇದೆ</b><i lang="en">ide</i></li></ol>
+            <p class="means" data-means>Our village is very far away</p>
+            <div class="controls">
+              <button type="button" class="btn" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Say it right</button>
+              <button type="button" class="mic" data-mic aria-label="Say the line with your own voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
+              <button type="button" class="btn" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Say it wrong</button>
+            </div>
+            <p class="small-print" data-note aria-live="polite">Your own voice, or a recorded computer voice.</p>
+            <a class="link" href="/play/?watch=1&amp;go=1">Watch a whole ride</a>
           </div>
-          <p class="free">Try it with no key and no sign-in.</p>
-          <div class="slip" aria-live="polite">
-            <dl class="three">
-              <div><dt>You meant</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
-              <div><dt>Saaras wrote</dt><dd><b lang="kn">ಹಳ್ಳಿ</b><i>haLLi</i><span>village</span></dd></div>
-              <div data-heard><dt>The street heard</dt><dd><b lang="kn">ಹಲ್ಲಿ</b><i>halli</i><span>lizard</span></dd></div>
-            </dl>
-            <p class="small-print">A sample in a computer voice, with real answers from Saaras and the strict ear.</p>
+          <div data-face-of="out" inert>
+            <div class="say-top"><h2 data-title></h2><button type="button" class="link" data-again>Back to the line</button></div>
+            <div class="two"><div><button type="button" class="word" data-word="meant"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div><div><button type="button" class="word" data-word="heard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div></div>
+            <p class="means" data-said></p>
+            <p class="cue" data-cue></p>
+            <div class="out-go">
+              <button type="button" class="btn" data-one><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button>
+              <a class="btn main" data-ride href="/play/">Ride with <span data-ride-name>Manju</span></a>
+            </div>
+            <p class="small-print" data-from></p>
           </div>
         </div>
       </section>

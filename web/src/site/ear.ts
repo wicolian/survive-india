@@ -7,6 +7,13 @@ export interface Answer {
   live: boolean;
 }
 
+export class EarError extends Error {
+  /** `reason`: the server's own word for it, for example that the live voice of today is used up. */
+  constructor(readonly status: number, readonly reason: string) {
+    super(`ear ${status} ${reason}`.trim());
+  }
+}
+
 export interface Clip { lang: string; text: string; audio: string }
 
 /** Sends a sample clip to the strict ear. One visit pays for each clip only once: the answer stays in this tab. */
@@ -38,7 +45,12 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
   form.set("lang", line.lang as Lang);
   form.set("ui", "en-IN");
   const res = await fetch("/v1/ear", { method: "POST", body: form, signal });
-  if (!res.ok || !res.headers.get("content-type")?.includes("json")) throw new Error(`ear ${res.status}`);
+  const json = res.headers.get("content-type")?.includes("json");
+  if (!res.ok) {
+    const why = json ? ((await res.json().catch(() => null)) as { reason?: string; error?: string } | null) : null;
+    throw new EarError(res.status, why?.reason ?? why?.error ?? "");
+  }
+  if (!json) throw new EarError(res.status, "");
   const report = (await res.json()) as EarReport;
   if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
   return report;

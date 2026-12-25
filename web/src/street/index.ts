@@ -9,6 +9,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
   let gone = false, off = false, paused = false, sound = false;
   // What the app asked for before the scene was there.
   let npc: NpcState = "idle", prop: string | null = null, fare: number | null = null, look: StreetLook = "dusk", scene = "";
+  let after: (() => void) | null = null;
   let cover: { bottom?: number; right?: number } | null = null;
 
   const fail = (why: unknown) => {
@@ -28,6 +29,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     s.npc(npc, true);
     s.fare(fare);
     if (prop) s.prop(prop);
+    if (after) s.after(after);
     if (sound) s.sound(true);
     if (paused) s.pause();
     await s.firstFrame;
@@ -41,6 +43,9 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     warm() { stage?.warm(); },
     mouth(level) { stage?.mouth(level); },
     prop(kind) { prop = kind; stage?.prop(kind); },
+    big(kind, mood) { stage?.big(kind, mood); },
+    prepareBig(kinds) { return stage ? stage.prepareBig(kinds) : Promise.resolve(); },
+    after(paint) { after = paint; stage?.after(paint); },
     fare(amount) { fare = amount; stage?.fare(amount); },
     pause() { paused = true; stage?.pause(); },
     resume() { paused = false; stage?.resume(); },

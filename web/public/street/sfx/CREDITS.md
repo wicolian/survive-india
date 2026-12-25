@@ -47,3 +47,5 @@ Nothing loads until the player turns the sound on.
 | `steam.mp3` | 1.2 |  | Cartoon steam whistle from a small tea kettle, two short puffs, funny anger, clean, no voice |
 | `sorry.mp3` | 1.1 |  | Soft slow air release, a balloon lets out its last air gently, comic relief, one hit, no voice |
 | `paper.mp3` | 0.8 |  | One quick flip of book pages, close, short |
+| `fall.mp3` | 0.6 |  | Cartoon falling whistle, one long slide down, fast, clean, no impact at the end, no music |
+| `thud.mp3` | 1.4 |  | One huge heavy cartoon landing on a tin roof, deep boom with a metal bounce and a spring wobble, funny, one hit, no voices |

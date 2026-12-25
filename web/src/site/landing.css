@@ -1,44 +1,5 @@
-.hero { position: relative; display: grid; background: var(--night); isolation: isolate; }
-.hero-street { position: relative; overflow: hidden; }
-.hero-street img { width: 100%; height: 100%; object-fit: cover; }
-.hero-street .heard { position: absolute; inset: 0; opacity: 0; }
-.hero-street .heard[data-on] { opacity: 1; }
-.hero-sheet { position: relative; padding: 1.75rem var(--gap) 0; background: var(--sheet-solid); border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
-.hero-sheet .lead { margin-top: 1rem; font-size: 1.125rem; line-height: 1.45; color: var(--ink-2); }
 .hero-go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .hero-go .btn { flex: 1 1 auto; white-space: nowrap; padding-inline: 1rem; }
-
-@media (max-width: 63.99rem) {
-  .hero-street { height: 33svh; min-height: 14rem; }
-  .hero-street img { object-position: 50% 45%; }
-  .hero-sheet { margin-top: -1.75rem; }
-}
-@media (min-width: 64rem) {
-  .hero { min-height: min(calc(100svh - 3.75rem), 54rem); align-items: center; }
-  .hero-street { position: absolute; inset: 0; z-index: -1; }
-  .hero-street img { object-position: 0 60%; }
-  .hero-sheet { justify-self: end; width: min(33rem, 42vw); margin: 2rem max(var(--gap), calc((100vw - var(--page)) / 2 - 2rem)) 2rem 0; padding: 2.5rem; border-radius: var(--r-sheet); }
-}
-
-/* One slip, as three painted tiles: what was meant, what a normal ear wrote, what the strict ear heard. */
-.slip { margin-top: 1.5rem; }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-.three div { display: flex; flex-direction: column; gap: 0.375rem; }
-.three dt { font-size: 0.875rem; color: var(--ink-2); white-space: nowrap; }
-.three dd { flex: 1; display: grid; justify-items: center; align-content: center; padding: 0.625rem 0.25rem 0.5rem; border-radius: var(--r-tile); background: var(--right-wash); color: var(--right); text-align: center; }
-.three b { font-size: clamp(1.5rem, 5vw, 1.875rem); font-weight: 650; line-height: 1.35; }
-.three i { font-style: normal; font-size: 0.875rem; line-height: 1.2; }
-.three span { margin-top: 0.125rem; font: 650 1.0625rem/1.2 var(--board-type); }
-.three [data-heard] dt { color: var(--ink); font-weight: 600; }
-.three [data-heard] dd { background: var(--kumkum); color: var(--jasmine); }
-.three[data-new] [data-heard] dd { animation: turn 420ms var(--turn); }
-.slip .line { margin-bottom: 1rem; }
-.slip .said { padding: 0.3125rem 0.5rem; min-width: 2.5rem; }
-.slip .said b { font-size: 1.125rem; }
-.free { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--ink-2); }
-.slip .small-print { margin-top: 0.75rem; font-size: 0.875rem; }
-.slip-tip { margin-top: 0.875rem; }
-.slip-more { display: flex; flex-wrap: wrap; margin: 0.25rem -0.75rem -0.5rem; }
 
 .part { width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(4rem, 10vw, 7rem) var(--gap) 0; }
 .part > h2 { max-width: 22ch; }

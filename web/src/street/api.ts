@@ -8,6 +8,7 @@
 // 25 Dec: the canvas sends a DOM event "street:quality" when `quality` changes while it runs.
 // 25 Dec: the state "angry", calmed(), warm().
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
+// 26 Dec: big(), prepareBig(), after(): the literal street of the home page (literal.ts).
 
 /** "angry": the driver gets out (a seller comes round the cart), walks close to the player and tells the player off. People
  *  stop and look. He stays there through "talking", "listening", "annoyed" and "confused", until `calmed()`, "idle" or
@@ -39,6 +40,13 @@ export interface StreetHandle {
   warm(): void;
   /** Show a thing the street heard ("lizard", "tooth", "rat"). `null` takes it away. */
   prop(kind: string | null): void;
+  /** The big moment: the thing falls out of the sky next to the driver, lands and grows. "slip" makes it as big as the auto and
+   *  people run to look; "right" keeps it friendly. It takes about 1.6 s. `null` takes it away. Not for the ride: that has prop(). */
+  big(kind: string | null, mood?: "slip" | "right"): void;
+  /** Build these shapes while nobody waits, so that big() does not stop the picture. Call it after `ready`. */
+  prepareBig(kinds: readonly string[]): Promise<void>;
+  /** Called after each painted picture, while the pixels can still be read. For a clip or a photo. `null` ends it. */
+  after(paint: (() => void) | null): void;
   /** The number on the fare meter. `null` hides it. */
   fare(amount: number | null): void;
   pause(): void;
@@ -54,7 +62,7 @@ export interface StreetHandle {
   /** The deal is done: a short camera move and marigold petals. Resolves when it ends (about 3 s). */
   win(): Promise<void>;
   /** The part of the canvas that the app covers, as fractions. Default: `bottom` 0.4 in portrait, 0 in landscape. */
-  frame(cover: { bottom?: number; right?: number } | null): void;
+  frame(cover: { bottom?: number; right?: number; top?: number } | null): void;
 }
 
 export type CreateStreet = (canvas: HTMLCanvasElement, opts?: StreetOptions) => StreetHandle;

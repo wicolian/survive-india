@@ -134,6 +134,8 @@ export interface Traffic {
   dress(city: City): void;
   /** Everybody on foot stops and turns to this place. `null`: they go on. */
   stare(x: number, z: number): void;
+  /** Something fell from the sky: the guests of the tea stall jump back from it. */
+  startle(): void;
   carryOn(): void;
   /** Called when a train starts to pass. */
   onTrain: (() => void) | null;
@@ -182,7 +184,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
   // the guests of the tea stall: they stand, shift their weight, and turn their heads to anything that is louder than tea
   ([[men, 5, -0.55, 0.3, 1.35], [men, 6, 1.15, -0.75, -1.9], [women, 4, 0.9, -1.55, -1.1]] as const).forEach(([mesh, i, x, z, yaw], n) =>
     walkers.push({ mesh, i, x: STALL[0] + x, z: STALL[2] + z, v: 0, phase: n * 2.1, yaw, stays: true }));
-  let eyes: THREE.Vector3 | null = null, stop = 0;
+  let eyes: THREE.Vector3 | null = null, stop = 0, scare = 99; // scare: seconds since something fell
   const spot = new THREE.Vector3();
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, "YXZ"), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), gone = new THREE.Vector3(0, 0, 0);
@@ -224,6 +226,8 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
     metro.visible = seen;
 
     stop += ((eyes ? 1 : 0) - stop) * (1 - Math.exp(-dt * 4));
+    scare += dt;
+    const shy = scare < 6 ? Math.min(1, scare / 0.16) * Math.exp(-Math.max(0, scare - 1.4) * 1.6) * 0.42 : 0, leap = scare < 0.3 ? Math.sin((scare / 0.3) * Math.PI) * 0.17 : 0;
     for (const w of walkers) {
       w.z += w.v * dt * (1 - stop);
       if (!w.stays) {
@@ -236,13 +240,16 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
       const turn = Math.atan2(Math.sin(to - own), Math.cos(to - own)) * stop;
       const going = w.stays ? 0 : 1 - stop, stands = 1 - going;
       q.setFromEuler(e.set(0.04 * going + 0.07 * stop, own + turn + Math.sin(s) * 0.1 * going + Math.sin(idle * 0.6) * 0.16 * stands * (1 - stop), Math.sin(s) * 0.045 * going + Math.sin(idle) * 0.022 * stands));
-      w.mesh.setMatrixAt(w.i, m.compose(p.set(w.x, PAVE + Math.abs(Math.cos(s)) * 0.035 * going, w.z), q, one));
+      p.set(w.x, PAVE + Math.abs(Math.cos(s)) * 0.035 * going, w.z);
+      if (shy && w.stays) { const far = Math.hypot(w.x - spot.x, w.z - spot.z) || 1; p.x += ((w.x - spot.x) / far) * shy; p.z += ((w.z - spot.z) / far) * shy; p.y += leap; }
+      w.mesh.setMatrixAt(w.i, m.compose(p, q, one));
     }
     men.instanceMatrix.needsUpdate = women.instanceMatrix.needsUpdate = true;
   };
   const traffic: Traffic = {
     group,
     onTrain: null,
+    startle() { scare = 0; },
     stare(x, z) { eyes = spot.set(x, 0, z); },
     carryOn() { eyes = null; },
     dress(city) {

@@ -8,6 +8,7 @@ import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeCrowd } from "./crowd";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
+import { makeLiteral, type BigMood } from "./literal";
 import { makeFacades } from "./mirror";
 import { applyMood, MOODS, makeMaterials, makeNoise, shared } from "./materials";
 import { makeTaxi, prepareTaxi } from "./taxi";
@@ -28,11 +29,14 @@ export interface Stage {
   calmed(): void;
   warm(): void;
   prop(kind: string | null): void;
+  big(kind: string | null, mood?: BigMood): void;
+  prepareBig(kinds: readonly string[]): Promise<void>;
+  after(f: (() => void) | null): void;
   fare(n: number | null): void;
   sound(on: boolean): void;
   look(l: StreetLook): void;
   win(): Promise<void>;
-  frame(c: { bottom?: number; right?: number } | null): void;
+  frame(c: { bottom?: number; right?: number; top?: number } | null): void;
   pause(): void;
   resume(): void;
   dispose(): void;
@@ -194,6 +198,22 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   scene.add(props.group);
 
   const rain = makeRain(320);
+  const big = makeLiteral(mats, calm, {
+    beat(n, kind, mood, at) {
+      if (n === 0) {
+        driver.attend(big.spot);
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; smoke.puff(at.x + Math.cos(a) * 0.7, (mood === "slip" ? big.roof.y - 0.12 : PAVE) + 0.05, at.z + Math.sin(a) * 0.8, 0.7); }
+        if (!calm) { // the auto goes down on its springs, and everything on it that is loose jumps
+          nodSpeed += mood === "slip" ? -1.15 : 0.55;
+          if (mood === "slip") { jumpSpeed = 1.5; tossSpeed = 1.5; traffic.startle(); }
+        }
+        sound.play("thud", 0, 0.3);
+      } else if (mood === "slip") { if (!calm) { nodSpeed -= 0.3; tossSpeed += 0.6; } sound.play("pop", 0, 0.3, n === 1 ? 0.8 : 0.62); }
+      if (n === (mood === "slip" ? 2 : 0) && kind in PROP_SOUND) sound.play(PROP_SOUND[kind as PropKind], 0.12, 0.3, mood === "slip" ? 0.72 : 1);
+    },
+    gone: () => driver.attend(null),
+  });
+  scene.add(big.group);
   const petals = makePetals(80);
   const wipe = makeWipe(calm);
   const smoke = makeSmoke(mats.kit);
@@ -235,25 +255,25 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   };
 
   // ---- camera
-  let cover: { bottom?: number; right?: number } | null = null;
+  let cover: { bottom?: number; right?: number; top?: number } | null = null;
   let zoom = 0, zoomTo = 0, guest = 0; // guest: 1 while a thing stands on the crates
   const eye = new THREE.Vector3(), aim = new THREE.Vector3();
   const place = (t: number, swing: number) => {
     const w = canvas.width / canvas.height;
     const tall = w < 0.9;
-    const bottom = cover?.bottom ?? (tall ? 0.4 : 0), right = cover?.right ?? 0;
-    const freeW = w * (1 - right), freeH = 1 - bottom;
+    const bottom = cover?.bottom ?? (tall ? 0.4 : 0), right = cover?.right ?? 0, top = (cover?.top ?? 0) * Math.min(1, big.room * 10);
+    const freeW = w * (1 - right), freeH = 1 - bottom - top;
     const tan = Math.tan((FOV * Math.PI) / 360);
     // how much street must fit in the free part, in metres at the driver
     const face = close * close * (3 - 2 * close);
     const mixed = (a: number, b: number) => a + (b - a) * face;
-    const wide = mixed(2.5 - zoom * 0.66 + guest * 0.1, 1.14), high = mixed((tall ? 2.9 : 3.4) - zoom * 0.62, tall ? 1.4 : 1.6);
+    const wide = mixed(2.5 - zoom * 0.66 + guest * 0.1 + big.room * 0.75, 1.14), high = mixed((tall ? 2.9 : 3.4) - zoom * 0.62 + big.room * 1.25, tall ? 1.4 : 1.6);
     const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
     const mid = (tall ? 1.42 : 1.3) - zoom * 0.02;
     const drift = calm ? 0 : 1;
     const az = mixed(AZ, CLOSE_AZ) + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
     const lat = 0.13 + zoom * 0.12 + guest * (tall ? 0.19 : 0.1);
-    aim.set(mixed(Math.cos(AZ) * lat, CLOSE.x + 0.09), mixed(mid, tall ? 1.36 : 1.3), mixed(-Math.sin(AZ) * lat, CLOSE.z));
+    aim.set(mixed(Math.cos(AZ) * lat, CLOSE.x + 0.09), mixed(mid + big.room * 0.62, tall ? 1.36 : 1.3), mixed(-Math.sin(AZ) * lat, CLOSE.z));
     const up = mixed(1.55, 1.42) - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift; // he is close, and a little taller than you
     if (near > 0) { // a seller walks round his cart, past the edge of a phone: the camera goes along with him
       const at = driver.root.position, cos = Math.cos(az), sin = Math.sin(az), side = (at.x - aim.x) * cos - (at.z - aim.z) * sin;
@@ -264,12 +284,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       aim.z -= sin * go;
     }
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
+    if (big.shake) { eye.y += big.shake; aim.y += big.shake * 0.8; }
     camera.position.copy(eye);
     camera.up.set(0, 1, 0);
     camera.lookAt(aim);
     camera.aspect = w;
     // slide the picture so that the driver is in the middle of the part the app leaves free
-    camera.setViewOffset(1000 * w, 1000, right * 500 * w, bottom * 500, 1000 * w, 1000);
+    camera.setViewOffset(1000 * w, 1000, right * 500 * w, (bottom - top) * 500, 1000 * w, 1000);
     camera.updateProjectionMatrix();
   };
 
@@ -313,6 +334,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   let gaitNow = 0, hiss = false, revved = true, angryExit = false;
   let tripAge = 0, speed = 0, roll = 0, wheel = 0;
   let nod = 0, nodSpeed = 0; // the body on its springs
+  let toss = 0, tossSpeed = 0; // the marigolds
   const START = -24, COME = 2.6, WALK_IN = -10;
   const drive = (dt: number, t: number) => {
     tripAge += dt;
@@ -343,7 +365,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     close += ((out && (!ride.walks || near > 0.45) ? 1 : 0) - close) * (calm ? 1 : 1 - Math.exp(-dt * (out ? 3.4 : 2.6)));
     // everybody on the street wants to see this
     if (out && close > 0.7 && hiss !== (hiss = true)) sound.play("steam", 0, 0.1); else if (!out) hiss = false;
-    if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
+    if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (big.on) { crowd.call(true); traffic.stare(big.spot.x, big.spot.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
     crowd.update(t, dt, driver.root.position);
     if (trip === "going" && (near > 0 || (!ride.stand && aboard < 1))) tripAge = 0; // first he gets in
     else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? (angryExit ? 0.45 : 0.9) : 0); }
@@ -497,6 +519,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     wipe.update(dt, canvas.width / canvas.height);
     place(time, swing);
     drive(dt, time);
+    ride.body.position.y -= big.sag;
     count(dt);
     if (ride.root.visible) {
       ride.body.updateWorldMatrix(true, false);
@@ -504,6 +527,11 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       driver.update(time, dt, camera.position, gripL.copy(near).applyMatrix4(m), gripR.copy(ride.gripRight).applyMatrix4(m));
     }
     props.update(time, dt);
+    big.roof.set(ride.root.position.x - (ride.stand ? 0.25 : 0), ride.stand ? 1.42 : 1.86, ride.root.position.z - (ride.stand ? 0.85 : 0.15));
+    big.edge = ride.garland ? 0.8 : 0; // only the auto has a roof that a lizard likes
+    driver.headAt(big.him);
+    big.you.copy(camera.position);
+    big.update(time, dt);
     petals.update(dt);
     if (trip === "going" && revved && !ride.walks && !calm && (puffIn -= dt) < 0) { puffIn = 0.13; smoke.puff(ride.root.position.x + ride.shade[0] + 0.3, 0.3, ride.root.position.z + ride.shade[1] - ride.shade[3] - 0.1); }
     smoke.update(dt);
@@ -514,9 +542,15 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     }
     ride.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
     ride.charm.rotation.x = nod * 4;
+    if (ride.garland) {
+      springs(dt, (h) => { tossSpeed += (-toss * 300 - tossSpeed * 7) * h; toss += tossSpeed * h; });
+      ride.garland.position.y = toss;
+      ride.garland.rotation.z = toss * 0.5;
+    }
     sound.update(dt);
     key.shadow.needsUpdate = (frames & 1) === 0 || frames < 4; // the shadow moves at half the pace; nobody sees it
     paint();
+    afterPaint?.();
     if (++frames < 3) mark(`frame ${frames}`);
     if (frames === 2) painted();
     if (frames === shootAt) facades.shoot(renderer, scene, [corner.group]); // the road starts to reflect the shops
@@ -528,6 +562,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     void driver.prepare(pause, city.driver).then(() => props.prepare(heardIn(city), pause)).then(() => crowd.prepare(pause)).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
   };
   let paused = false, alive = true, running = false;
+  let afterPaint: (() => void) | null = null;
   setLook("dusk");
   mark("light, facades");
   try { await compile(); } catch { /* the first frame compiles instead */ }
@@ -588,6 +623,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
         if (calm) driver.attend(null);
       }
     },
+    big(kind, mood) { if (kind && !calm && !big.on) sound.play("fall", 0, 0.3); big.drop(kind, mood); },
+    prepareBig: (kinds) => big.prepare(kinds, () => new Promise<void>((r) => { if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 120 }); else setTimeout(r, 24); })),
+    after(f) { afterPaint = f; },
     fare(n) { fareTo = n === null || !Number.isFinite(n) ? null : Math.max(0, Math.round(n)); fareWait = 0; },
     sound: sound.on,
     look: setLook,
