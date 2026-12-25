@@ -14,6 +14,8 @@ from voices import VOICES
 
 RATE = sarvam.RATE
 CALLS = cf.ThreadPoolExecutor(32)
+# The first pairs of these files were used by tune.py to choose the recipe.
+TUNED = {"kn-IN": 14, "hi-IN": 5, "ta-IN": 5}
 NAMES = {"kn-IN": "Kannada", "hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "ml-IN": "Malayalam", "mr-IN": "Marathi",
          "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi", "od-IN": "Odia"}
 
@@ -35,18 +37,20 @@ def the_ear(x, line, lang):
         heard += list(CALLS.map(one, probes))
 
 
-def clips(lang, limit, voices):
-    pairs = json.load(open(os.path.join(ear.REPO, "content", "pairs", f"{lang}.json")))["pairs"][:limit]
-    for p in pairs:
-        for meant, said, line in ((p["a"], p["b"], p.get("aCarrier")), (p["b"], p["a"], p.get("bCarrier"))):
+def clips(lang, limit, voices, first=0):
+    """Two clips for each word of a pair and each voice: the line said right, and with the near word in it.
+    voices=0: one voice for each word, the four voices of the language in turn."""
+    pairs = json.load(open(os.path.join(ear.REPO, "content", "pairs", f"{lang}.json")))["pairs"][first:limit]
+    for k, p in enumerate(pairs, first):
+        for d, (meant, said, line) in enumerate(((p["a"], p["b"], p.get("aCarrier")), (p["b"], p["a"], p.get("bCarrier")))):
             words = (line or "").split()
             at = next((i for i, w in enumerate(words) if w.strip(".,?!।") == meant), None)
             if at is None:
                 continue
             planted = " ".join(words[:at] + [said] + words[at + 1:])
-            for v in VOICES[lang][:voices]:
-                yield dict(lang=lang, line=line, text=line, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=False)
-                yield dict(lang=lang, line=line, text=planted, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=True)
+            for v in VOICES[lang][:voices] if voices else [VOICES[lang][(2 * k + d + k // 2) % 4]]:
+                yield dict(pair=k, lang=lang, line=line, text=line, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=False)
+                yield dict(pair=k, lang=lang, line=line, text=planted, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=True)
 
 
 def really_spoken(x, c, w):
@@ -107,13 +111,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("langs", nargs="*")
     ap.add_argument("--pairs", type=int, default=99)
-    ap.add_argument("--voices", type=int, default=2)
+    ap.add_argument("--voices", type=int, default=0, help="0: one voice for each word, four voices in turn")
+    ap.add_argument("--unseen", action="store_true", help="leave out the pairs that tuned the recipe")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--wrong", action="store_true", help="print each false alarm and each miss")
     o = ap.parse_args()
     have = [os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ear.REPO, "content", "pairs", "*-IN.json"))]
     langs = o.langs or [l for l in NAMES if l in have]
-    jobs = [c for l in langs for c in clips(l, o.pairs, o.voices)]
+    jobs = [c for l in langs for c in clips(l, o.pairs, o.voices, TUNED.get(l, 0) if o.unseen else 0)]
     rows = []
     with cf.ThreadPoolExecutor(12) as ex:
         for f in cf.as_completed([ex.submit(run, c) for c in jobs]):
