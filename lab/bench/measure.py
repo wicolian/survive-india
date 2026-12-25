@@ -6,7 +6,7 @@
 
 Every answer is cached, so a second run is free and takes seconds. See README.md for the method.
 """
-import argparse, concurrent.futures as cf, datetime, glob, json, os
+import argparse, concurrent.futures as cf, datetime, glob, json, os, subprocess
 import numpy as np
 import ear, sarvam
 from explore import cut, slow
@@ -49,8 +49,8 @@ def clips(lang, limit, voices, first=0):
                 continue
             planted = " ".join(words[:at] + [said] + words[at + 1:])
             for v in VOICES[lang][:voices] if voices else [VOICES[lang][(2 * k + d + k // 2) % 4]]:
-                yield dict(pair=k, lang=lang, line=line, text=line, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=False)
-                yield dict(pair=k, lang=lang, line=line, text=planted, word=at, meant=meant, said=said, kind=p["kind"], voice=v, slip=True)
+                yield dict(pair=k, lang=lang, line=line, text=line, word=at, meant=meant, said=said, kind=p["kind"], ask=p.get("ear") is True, voice=v, slip=False)
+                yield dict(pair=k, lang=lang, line=line, text=planted, word=at, meant=meant, said=said, kind=p["kind"], ask=p.get("ear") is True, voice=v, slip=True)
 
 
 def really_spoken(x, c, w):
@@ -81,6 +81,11 @@ def run(c):
     return c
 
 
+def ear_commit():
+    """The last commit that changed the ear. Build EAR_BIN from it before you write the report."""
+    return subprocess.run(["git", "log", "-1", "--format=%h", "--", "crates/ear/src"], cwd=ear.REPO, capture_output=True, text=True, check=True).stdout.strip()
+
+
 def rate(part, whole):
     return round(part / whole, 4) if whole else None
 
@@ -100,6 +105,8 @@ def summary(rows, lang=None):
         caughtByLine=rate(sum(at(c, "line_words") == "slip" for c in spoken), len(spoken)),
         caughtByEar=rate(sum(at(c) == "slip" for c in spoken), len(spoken)),
         unsureOnSlips=rate(sum(at(c) == "unsure" for c in spoken), len(spoken)),
+        spokenInGame=sum(c["ask"] for c in spoken),
+        caughtInGame=rate(sum(at(c) == "slip" for c in spoken if c["ask"]), sum(c["ask"] for c in spoken)),
         wordsSaidRight=len(right), falseAlarmsByLine=share(right_line, "slip"), falseAlarmsByEar=share(right, "slip"),
         unsureOnRight=share(right, "unsure"), missingOnRight=share(right, "missing"),
         listensPerLine=round(float(np.mean([c["listens"] for c in rows])), 1) if rows else None,
@@ -116,10 +123,10 @@ def write_tables(rows, per, report):
     pc = lambda x: "none" if x is None else f"{100 * x:.1f}%"
     of = lambda x, n: "none" if x is None else f"{round(x * n)} of {n} ({100 * x:.0f}%)"
     line = lambda p, name: [name, p["pairs"], p["spoken"], p["dropped"], of(p["caughtByLine"], p["spoken"]), of(p["caughtByEar"], p["spoken"]),
-                            pc(p["unsureOnSlips"]), p["wordsSaidRight"], pc(p["falseAlarmsByLine"]), pc(p["falseAlarmsByEar"]), pc(p["unsureOnRight"]), p["listensPerLine"]]
-    head = ["Language", "Pairs", "Slips spoken", "Dropped", "Whole line shows it", "Strict ear catches it", "Not sure", "Words said right",
+                            pc(p["unsureOnSlips"]), of(p["caughtInGame"], p["spokenInGame"]), p["wordsSaidRight"], pc(p["falseAlarmsByLine"]), pc(p["falseAlarmsByEar"]), pc(p["unsureOnRight"]), p["listensPerLine"]]
+    head = ["Language", "Pairs", "Slips spoken", "Dropped", "Whole line shows it", "Strict ear catches it", "Not sure", "Caught, pairs in the game", "Words said right",
             "False alarms, line", "False alarms, ear", "Not sure", "Listens a line"]
-    out = [f"Run on {report['made']}. Speech to text `{report['speechToText']}`, voices `{report['voicesFrom']}`.", ""]
+    out = [f"Run on {report['made']}. Speech to text `{report['speechToText']}`, voices `{report['voicesFrom']}`, ear at commit `{report['ear']}`.", ""]
     out += table(head, [line(p, p["name"]) for p in per] + [line(report["all"], "**All**")])
     unseen = [c for c in rows if c["pair"] >= TUNED.get(c["lang"], 0)]
     u = summary(unseen)
@@ -173,7 +180,7 @@ def main():
                 print("MISS", c["lang"], c["voice"][:12], c["meant"], "said as", c["said"], c["report"][c["word"]]["verdict"], "|", c["text"])
     if o.write:
         report = dict(shape=1, made=datetime.date.today().isoformat(), speechToText="saaras:v4", voicesFrom="bulbul:v4-flash",
-                      checkedByNativeSpeaker=False, languages=per, all=summary(rows))
+                      ear=ear_commit(), checkedByNativeSpeaker=False, languages=per, all=summary(rows))
         with open(os.path.join(sarvam.HERE, "report.json"), "w") as f:
             json.dump(report, f, ensure_ascii=False, indent=1)
             f.write("\n")

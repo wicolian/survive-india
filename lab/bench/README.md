@@ -33,6 +33,8 @@ all, how many does the ear report?
 |---|---|
 | `measure.py` | The bench. Runs `plan`, `next` and `report` as the product does |
 | `stress.py` | Lines said right, made worse: street noise, a phone line, a cut end, one word, English words, names, prices |
+| `replay.py` | Runs the ear again over stored answers of the real people that we tune on (Kannada, OpenSLR 79). No network |
+| `fewer.py` | Smaller plans, on stored answers: what is lost when the ear listens less? |
 | `accents.py` | Foreign voices read the lines. How often does the ear blame them? |
 | `tune.py`, `explore.py`, `study.py`, `show.py` | How the recipe was chosen: many ways to listen to one word |
 | `digits.py` | Does the voice say a price right when the text holds digits? Writes [DIGITS.md](DIGITS.md) |
@@ -50,6 +52,7 @@ there was nothing to count.
 | `shape` | 1 |
 | `made` | The day of the run |
 | `speechToText`, `voicesFrom` | The models |
+| `ear` | The commit of the ear that was measured |
 | `checkedByNativeSpeaker` | `false` until a native speaker has checked the pairs |
 | `languages[]` | One entry for each language, with `lang` and `name` |
 | `all` | The same numbers for all languages together |
@@ -65,6 +68,7 @@ In each entry:
 | `caughtByLine` | Share of `spoken` that the whole-line transcript shows |
 | `caughtByEar` | Share of `spoken` that the strict ear calls a slip |
 | `unsureOnSlips` | Share of `spoken` where the ear says "not sure" |
+| `spokenInGame`, `caughtInGame` | The same count and share, only for the pairs that the game uses (`"ear": true` in `content/pairs`) |
 | `wordsSaidRight` | Words that were said right, in all clips |
 | `falseAlarmsByLine`, `falseAlarmsByEar` | Share of those words that were called a slip |
 | `unsureOnRight`, `missingOnRight` | Share of those words called "not sure" or "missing" |

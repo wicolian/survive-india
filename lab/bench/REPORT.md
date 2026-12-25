@@ -22,6 +22,8 @@ How to read the table:
 
 - **Dropped**: the voice did not say the planted word, as far as five separate listens can tell. These clips do not count.
 - **Whole line shows it**: a tutor that only reads the transcript of the line sees this many slips.
+- **Pairs in the game**: the game asks a player only for pairs that the ear can tell apart, with near words that the sound
+  rules allow. `content/tools/ask-ear.mjs` makes that choice from the rules, not from these results.
 - **Not sure**: the ear says `unsure`. An app must not blame the speaker then.
 - The check of "really spoken" uses the same speech-to-text as the ear. So "caught" means: of the slips that this
   speech-to-text can hear at all.
