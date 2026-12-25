@@ -127,9 +127,17 @@ def listen(lang, first, meetings):
             print(lang, name, len(rows), f"{client.spent():.2f} rupees in all", flush=True)
 
 
+def wanted(line, code, heard, only=None):
+    """How many listens this ear asks for that nobody has paid for yet. Then the score is of a half-heard line."""
+    ask = strict.ask(op="next", plan=strict.plan(line, code), heard=heard)
+    return sum(only is None or p["id"] in (0, *measure.listens_of(only)) for p in ask)
+
+
 def score(lang):
+    more = 0
     code, texts, n = corpora.CODES[lang], {c["id"]: c["text"] for c in read(lang, "lines.json")}, collections.Counter()
     for r in read(lang, "answers.jsonl"):
+        more += wanted(texts[r["id"]], code, r["heard"])
         for i, w in enumerate(strict.report(texts[r["id"]], code, r["heard"])["words"]):
             what = "blamed" if stats.blames(w) else "asked" if stats.asks(w) else w["verdict"]
             n[what] += 1
@@ -138,12 +146,13 @@ def score(lang):
     s = collections.Counter()
     for r in read(lang, "slip-answers.jsonl"):
         if "dropped" not in r and r["check"] != "broken":
+            more += wanted(r["line"], code, r["heard"], r["word"])
             w = strict.report(r["line"], code, r["heard"])["words"][r["word"]]
             what = "caught" if stats.blames(w) else "asked" if stats.asks(w) else w["verdict"]
             s[what] += 1
             if what not in ("caught", "asked"):
                 print("slip", what, "meant", r["meant"], "said", r["said"], r["kind"], "| closer:", [x["text"] for x in r["heard"] if x["id"] in [0, *measure.listens_of(r["word"])]])
-    print(lang, "right words", sum(n.values()), dict(n), "| planted slips", sum(s.values()), dict(s))
+    print(lang, "right words", sum(n.values()), dict(n), "| planted slips", sum(s.values()), dict(s), "| listens this ear still wants:", more)
 
 
 if __name__ == "__main__":
