@@ -47,7 +47,8 @@ The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 
 ```sh
 cargo test -p edge -p engine                                              # no network
-python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 1 rupee)
+python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 2 rupees)
+python3 crates/edge/eval/languages.py                                     # one ride in each of the 10 languages, with kept clips (about 2.4 rupees)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
@@ -121,6 +122,28 @@ stays lost, its words are `unsure` and `lost` counts it: "ok" always means that 
 `check.py --full` fills the limit on purpose and looks at this. Measured on 25 Dec 2026, one run: Sarvam lets about 70 listens
 of our account go at once, and then about 3 more each second.
 
+How many people can ride at the same time depends on the plan at Sarvam. `LISTENS_PER_MINUTE` must be the number of the plan.
+These are the numbers of the plans in Sarvam's documents, read on 25 Dec 2026:
+
+| Plan | Requests a minute |
+|---|---|
+| Pay as you go (ours) | 150 |
+| Pro | 200 |
+| Growth | 1,000 |
+| Business | 4,000 |
+
+And this is what a ride is like with 150, from `people.py` on 25 Dec 2026. **Sarvam was a mock here**, with the same limit
+of listens. It shows the pacing of our server, and not the ear. Each person waits for the driver and then speaks.
+
+| People at once | Turns | Listens lost | Right words "not sure" | Right words blamed | Slips heard | First sound, median and worst |
+|---|---|---|---|---|---|---|
+| 1 | 4 | 0 | 0 of 17 | 0 | none planted | 0.35 and 0.56 s |
+| 5 | 22 | 9 | 17 of 105 | 0 | 2 of 2 | 0.37 and 0.55 s |
+| 10 | 43 | 98 | 135 of 185 | 0 | 6 of 11 | 0.73 and 3.84 s |
+
+So about 5 people at once is what this plan holds. With 10, still nobody is blamed for a right word, but the ear misses slips and
+is often "not sure". The runs are small, and nobody measured the larger plans.
+
 One caller cannot close the lane for the others. An address (for IPv6 its /48) that asks for more than half of the lane is
 "loud": a part of the lane is closed for it, so that quiet callers go first. The part is larger while it has several calls
 open at the same time. When nobody else speaks, a loud caller still gets the whole pace, so a class or an office behind one
@@ -135,6 +158,25 @@ it is a question first: the character is puzzled, no price moves, nothing is sav
 The player says that one word once more. If the slip is there again, and not only in the tight cut, it counts. In every other
 case (right, not sure, silent, the same doubt again, or the player carries on) it is forgotten, and the character answers the
 line that waited. A word is asked for once in a ride. `together` is not certain either: the ear can be wrong there too.
+
+### Strict and gentle
+
+`lab/human/languages.json` says for which languages tests with real people proved the ear. There the ear is `strict` and works
+as above. In every other language it is `gentle`: each slip starts as `alone`, so it is a question first. A ride asks at most
+two. What stays open is in `notSure` at the end. It cost nothing, and it is no blame. `/v1/ear` tells the state in `state`.
+
+Sarvam hears more languages than it speaks. Those are for the ear only: the street refuses them and says why.
+
+### Respect
+
+The street hears how you say it. The words are in `content/tone/<lang>.json`: a "you" for a child, an insult, a sorry, a kind
+word. The lists decide. The chat model may only point at a word of the line that is on no list. A rude word counts when a
+second listen writes it too. These never count: a word of our own line read aloud, a slip, and a rude "you" next to a price
+(Hindi "tera", your, is almost "terah", 13).
+
+No respect keeps the price where it is. An insult costs one step of 10 rupees. The second rude line ends the ride. A sorry
+takes the step off again, and a kind word makes the first counter-offer 10 rupees better. A raised voice (`loud`) alone does
+nothing. No native speaker has checked the lists yet.
 
 ### Answers that are kept
 

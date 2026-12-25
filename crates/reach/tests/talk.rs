@@ -106,6 +106,16 @@ async fn a_wish_with_every_um_becomes_one_line_to_say() {
     assert!(price.text.contains("ನೂರ ಇಪ್ಪತ್ತು") && !price.text.contains(char::is_numeric), "{price:?}");
 }
 
+/// The page shows which product of Sarvam did what. A cost under the wrong name would be a false claim.
+#[tokio::test]
+async fn the_bill_names_each_product_that_worked() {
+    let reach = Reach::new(Replay::of("how"), "a key");
+    reach.how_do_i_say(b"a clip", 5.0, Lang::Kn, Lang::En, LIMIT).await.unwrap();
+    use sarvam::Product;
+    let bill: Vec<_> = reach.bill().iter().map(|(product, cost)| (product, cost.calls)).collect();
+    assert_eq!(bill, [(Product::Dictate, 1), (Product::Mayura, 1), (Product::Prism, 1)]);
+}
+
 #[tokio::test]
 async fn the_review_counts_the_hindi_turn_and_gives_one_tip() {
     let kept: Value = serde_json::from_str(include_str!("../fixtures/answers/call-kn.json")).unwrap();

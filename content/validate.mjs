@@ -187,6 +187,58 @@ for (const [name, path] of files("tone/")) {
   }
 }
 
+// The 12 languages the ear only hears: Sarvam has no voice for them, so no scene, no tips and no engine reads these files.
+// What a wrong file costs a player: a pair that the ear counts as one sound, a line that runs the wrong way, or a phrase
+// nobody can trace. "same" lists the letters the ear holds as one sound (lab/bench/OTHER-LANGUAGES.md).
+const DEVA = { block: /[\u0900-\u097f\u200c\u200d]/u, same: [] };
+const SHORT = { block: DEVA.block, same: ["िी", "ुू", "इई", "उऊ"] };
+const ARAB = { block: /[\u0600-\u06ff]/u, rtl: true, same: ["ثسص", "ذزضظ", "تط"] };
+const GENTLE = {
+  "as-IN": { block: /[\u0980-\u09ff\u200c\u200d]/u, same: ["চছ", "শষস", "তট", "থঠ", "দড", "ধঢ", "নণ", "িী", "ুূ"] },
+  "ur-IN": ARAB, "ks-IN": ARAB, "ne-IN": SHORT, "kok-IN": SHORT, "mai-IN": SHORT, "sd-IN": DEVA, "sa-IN": DEVA, "brx-IN": DEVA, "doi-IN": DEVA,
+  "sat-IN": { block: /[\u1c50-\u1c7f]/u, same: [] }, "mni-IN": { block: /[\uabc0-\uabff\uaae0-\uaaff]/u, same: [] },
+};
+const PHRASES = ["how_much", "too_much", "stop_here", "where_is", "thanks", "sorry", "not_want", "water", "help", "not_understand"];
+for (const lang of Object.keys(GENTLE)) need(existsSync(here(`gentle/${lang}.json`)), `gentle/${lang}.json`, "is missing");
+for (const [name, path] of files("gentle/")) {
+  const d = read(path), g = GENTLE[name];
+  if (!d) continue;
+  if (!g) { need(false, path, "is not one of the 12 languages"); continue; }
+  need(d.lang === name, path, "lang is not the name of the file");
+  need(d.earOnly === true && d.gentle === true, path, "earOnly and gentle must both be true: there is no voice, and a miss is told softly");
+  need(d.direction === (g.rtl ? "rtl" : "ltr"), path, `direction is not ${g.rtl ? "rtl" : "ltr"}`);
+  for (const k of ["name", "script", "font"]) need(d[k]?.trim(), path, `${k} is empty`);
+  const native = (t) => [...(t ?? "")].every((c) => g.block.test(c) || " .,!?'\u0964".includes(c)) && !DIGIT.test(t ?? "");
+  const traced = (list, at) => need(list?.length && list.every((s) => d.sources?.[s.split("#")[0]]?.url && d.sources[s.split("#")[0]].licence), at, "a source is missing, or has no address or no licence");
+  const oneSound = (t) => [...t].map((c) => g.same.find((set) => set.includes(c))?.[0] ?? c).join("");
+  need(d.pairs?.length >= 8 && d.pairs.length <= 12, path, `${d.pairs?.length} pairs, 8 to 12 are needed`);
+  const seen = new Set();
+  for (const p of d.pairs ?? []) {
+    const at = `${path} ${p.a}/${p.b}`;
+    for (const k of ["a", "b", "aMeaning", "bMeaning", "aCarrier", "bCarrier"]) need(p[k]?.trim(), at, `${k} is empty`);
+    need(KINDS.includes(p.kind), at, `unknown slip kind ${p.kind}`);
+    need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
+    need(oneSound(p.a) !== oneSound(p.b), at, "the ear holds the two words as one");
+    for (const s of ["a", "b"]) {
+      need(native(p[s]) && native(p[s + "Carrier"]), at, "not in the script that Saaras writes, or with a digit");
+      need(p[s + "Carrier"].split(/[ .,!?\u0964]+/).includes(p[s]), at, `the line does not hold ${p[s]}`);
+    }
+    traced(p.sources, at);
+    const key = [p.a, p.b].sort().join();
+    need(!seen.has(key), at, "is there twice");
+    seen.add(key);
+  }
+  need(d.phrases?.map((p) => p.id).join() === PHRASES.join(), path, `the phrases are not ${PHRASES.join(", ")}`);
+  for (const p of d.phrases ?? []) {
+    const at = `${path} ${p.id}`;
+    need(p.text?.trim() && p.meaning?.trim(), at, "the text or the meaning is empty");
+    need(native(p.text), at, "not in the script that Saaras writes, or with a digit");
+    need(["found", "respelled", "built"].includes(p.line), at, "line is found, respelled or built");
+    need(["model", "speaker"].includes(p.checked), at, "checked is model or speaker");
+    traced(p.sources, at);
+  }
+}
+
 for (const b of bad) console.log("BAD  " + b);
 console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${files("tone/").length} tone files.`);
 process.exit(bad.length ? 1 : 0);

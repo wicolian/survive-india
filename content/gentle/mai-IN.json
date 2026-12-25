@@ -1,0 +1,43 @@
+{
+  "lang": "mai-IN",
+  "name": "Maithili",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": ["Tirhuta", "Kaithi"],
+  "notes": ["The paper gives the sounds in Roman letters. The Devanagari spelling is ours.", "Maithili also has its own old script, Tirhuta. Saaras wrote Devanagari.", "Short and long i, and short and long u, are not judged. No pair uses them."],
+  "pairs": [
+    {"a": "पार", "b": "फार", "aMeaning": "across", "bMeaning": "ploughshare", "kind": "aspiration", "aCarrier": "नदी पार चलू", "bCarrier": "ई हरक फार अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "जीब", "b": "जीभ", "aMeaning": "to live", "bMeaning": "tongue", "kind": "aspiration", "aCarrier": "एतय जीब कठिन अछि", "bCarrier": "हमर जीभ जरि गेल", "checked": "model", "sources": ["jha1993"]},
+    {"a": "दान", "b": "धान", "aMeaning": "charity", "bMeaning": "rice in the field", "kind": "aspiration", "aCarrier": "ओ दान करैत छथि", "bCarrier": "खेत मे धान अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "गाम", "b": "घाम", "aMeaning": "village", "bMeaning": "sweat", "kind": "aspiration", "aCarrier": "हमर गाम दूर अछि", "bCarrier": "बहुत घाम आबि रहल अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "बाग", "b": "बाघ", "aMeaning": "garden", "bMeaning": "tiger", "kind": "aspiration", "aCarrier": "ई हमर बाग अछि", "bCarrier": "जंगल मे बाघ अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "चोर", "b": "छोर", "aMeaning": "thief", "bMeaning": "edge", "kind": "aspiration", "aCarrier": "ओ चोर अछि", "bCarrier": "ई सड़कक छोर अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "जोर", "b": "झोर", "aMeaning": "strength", "bMeaning": "soup, gravy", "kind": "aspiration", "aCarrier": "कनी जोर लगाउ", "bCarrier": "माछक झोर दिअ", "checked": "model", "sources": ["jha1993"]},
+    {"a": "बीच", "b": "बीज", "aMeaning": "middle", "bMeaning": "seed", "kind": "voicing", "aCarrier": "बीच मे ठाढ़ रहू", "bCarrier": "ई धानक बीज अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "काट", "b": "काठ", "aMeaning": "cut", "bMeaning": "wood", "kind": "aspiration", "aCarrier": "ई डोरी काट", "bCarrier": "ई काठ अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "लाज", "b": "राज", "aMeaning": "shame", "bMeaning": "kingdom", "kind": "other", "aCarrier": "हमरा लाज होइत अछि", "bCarrier": "ई ककर राज अछि", "checked": "model", "sources": ["jha1993"]},
+    {"a": "हार", "b": "हाड़", "aMeaning": "necklace", "bMeaning": "bone", "kind": "retroflex", "aCarrier": "ई सोनाक हार अछि", "bCarrier": "हमर हाड़ टूटि गेल", "checked": "model", "sources": ["jha1993"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "ई कतेक के अछि?", "meaning": "How much is this?", "line": "built", "checked": "model", "sources": ["omniglot", "wikivoyage"]},
+    {"id": "too_much", "text": "ई बड्ड महग अछि।", "meaning": "This is too expensive.", "line": "built", "checked": "model", "sources": ["diarbench"]},
+    {"id": "stop_here", "text": "एतय रोकू।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["omniglot"]},
+    {"id": "where_is", "text": "शौचालय कतय अछि?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
+    {"id": "thanks", "text": "धन्यवाद!", "meaning": "Thank you.", "line": "found", "checked": "model", "sources": ["tatoeba#5049795"]},
+    {"id": "sorry", "text": "क्षमा करू।", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_want", "text": "हमरा नहि चाही।", "meaning": "I do not want it.", "line": "built", "checked": "model", "sources": ["wikivoyage", "diarbench"]},
+    {"id": "water", "text": "पानि दिअ।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["diarbench"]},
+    {"id": "help", "text": "मदद करू!", "meaning": "Please help!", "line": "respelled", "checked": "model", "sources": ["omniglot"]},
+    {"id": "not_understand", "text": "हम नहि बुझलहुँ।", "meaning": "I do not understand.", "line": "respelled", "checked": "model", "sources": ["omniglot"]}
+  ],
+  "sources": {
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "jha1993": {"title": "Sunil Kumar Jha, The Maithili Consonants, Contributions to Nepalese Studies 20(1), 1993. The paper writes the words in Roman letters", "url": "https://d1i1jdw69xsqx0.cloudfront.net/digitalhimalaya/collections/journals/contributions/pdf/CNAS_20_01_06.pdf", "licence": "read only, words cited"},
+    "omniglot": {"title": "Omniglot, useful Maithili phrases", "url": "https://www.omniglot.com/language/phrases/maithili.php", "licence": "read only, lines cited"},
+    "tatoeba": {"title": "Tatoeba. The number after # is the sentence", "url": "https://tatoeba.org", "licence": "CC BY 2.0 FR"},
+    "wikivoyage": {"title": "Wikivoyage, Maithili phrasebook", "url": "https://en.wikivoyage.org/wiki/Maithili_phrasebook", "licence": "CC BY-SA 4.0"}
+  }
+}

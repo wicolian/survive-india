@@ -13,6 +13,35 @@ Everything you see is made by code in this folder. There are no downloaded model
 
 The camera moves so that the person and the thing are both in the picture, on a phone and on a laptop.
 
+## When the player is rude
+
+Comedy, not violence: nobody is hit, nobody has a weapon, nobody is hurt.
+
+| Call | What happens |
+|---|---|
+| `npc("angry")` | A horn. The driver gets out (a seller comes round the cart) and walks close to the camera. His face is red, steam comes from his ears, and he tells the player off with a finger. People stop and look, and one films it. He stays there through `talking`, `listening`, `annoyed` and `confused` |
+| `calmed()` | The player said sorry. He breathes out, waves it off and goes back to his seat. Call it once, then set the next state |
+| `npc("idle")`, `npc("happy")` | He goes back to his seat with no wave |
+| `npc("leaving")` | He goes back first, then he drives away with a wave and smoke. This is every "no deal" |
+| `warm()` | A kind word: a nod and a hand on the chest for 1.6 seconds, on top of any state |
+
+    street.npc("angry");   // a rude word; then npc("talking") while his voice plays
+    street.calmed();       // sorry
+    street.npc("leaving"); // a second rude word
+
+## Who sees the 3D street
+
+The app asks two questions, in `canDraw()` in `web/src/stage/street.ts`:
+
+1. Does the browser give WebGL 2, on a real graphics chip?
+2. Is the name of that chip not a drawing program (SwiftShader, llvmpipe, "software", "basic render")?
+
+Two times yes gives the 3D street. There is no rule about memory, price or age. A slow phone gets a plainer street, not a still picture: fewer pixels, then no shadows. The still picture comes back only when the 3D files do not load, when the chip stops, or after three errors.
+
+So the still picture is for: iOS 14 and older, very old Android phones with no WebGL 2, Lockdown Mode on an iPhone, and a browser with its graphics chip switched off.
+
+An iPhone gets the 3D street. Safari, and so every browser on an iPhone, always draws with WebGL 2 here: WebGL 2 is the older and safer way, and it was as fast in our measurements.
+
 ## Numbers
 
 Measured on 25 December 2026 in Chrome on one weak laptop graphics chip (Intel UHD, Tiger Lake), Bengaluru auto with the lizard, quality "auto".
@@ -26,10 +55,13 @@ Measured on 25 December 2026 in Chrome on one weak laptop graphics chip (Intel U
 - One picture: 50 or 51 draw calls and about 316,000 triangles with WebGPU, 41 or 42 draw calls and about 267,000 triangles with WebGL.
 - Before the first picture the street times a few pictures and chooses a sharpness that the chip can hold. That is why the pixel size changes from run to run.
 - First picture: 1.1 to 3.1 seconds after the start on this chip, with the files already there.
-- Files: about 390 KB of script (gzip, three.js is most of it) and one sign font of 12 to 48 KB for each script. The 38 sounds are 758 KB together. They load only after the app turns the sound on.
+- Files: about 390 KB of script (gzip, three.js is most of it) and one sign font of 12 to 48 KB for each script. The 41 sounds are 784 KB together. They load only after the app turns the sound on.
 - City change: a bus drives past and the new city is there. In 24 changes in a row the bus took 0.86 to 1.13 seconds, after a wait of 0.15 to 0.5 seconds. No errors. The longest single frame was 233 ms, behind the bus.
 
-Not measured: a real phone. 390 x 844 above is the size of a phone on a laptop chip. Safari and Firefox are not tested.
+- The angry close-up, with the three people who stop and look: 60 fps at both sizes, with WebGPU and with WebGL. 59 or 60 draw calls and about 313,000 triangles with WebGPU, 47 or 48 and about 265,000 with WebGL.
+- The first seconds: the whole app, with the processor made 4 times slower. The 3D street was there 6 seconds after the start. Before that the still picture moves: the longest time with no change on the screen was 0.32 seconds.
+
+Not measured: a real phone. 390 x 844 above is the size of a phone on a laptop chip. The engine of Safari (WebKit on Linux, with no graphics chip) opens the street with no errors, but that says nothing about the speed on an iPhone. Firefox is not tested.
 
 ## Slips come from the content
 
@@ -48,7 +80,8 @@ The street shows what the app asks for. It does not decide if the player said a 
 | `index.ts`, `api.ts` | The door. Calls are safe before the street is ready |
 | `stage.ts` | Renderer, camera, light, quality, the meter, one frame |
 | `cities.ts` | One table for each city and market: signs, paint, people, sky |
-| `driver.ts`, `sari.ts` | The person: seven states, mouth, eyes, the surprise |
+| `driver.ts`, `sari.ts` | The person: eight states, mouth, eyes, the surprise, the walk to the camera |
+| `crowd.ts` | Three people who come and look when somebody shouts |
 | `auto.ts`, `taxi.ts`, `cart.ts` | What the person sits in or stands behind |
 | `props.ts`, `beasts.ts`, `things.ts` | 69 things that can be heard, and how they move and leave |
 | `corner.ts`, `ground.ts`, `mirror.ts`, `traffic.ts`, `weather.ts`, `landmark.ts` | The street |
@@ -60,5 +93,5 @@ The street shows what the app asks for. It does not decide if the player said a 
 
 - A model wrote the words on the signs. No native speaker has checked them.
 - A model made the sounds. No person has listened to all of them.
-- With reduced motion the thing appears and leaves with no jump and no run.
-- With no WebGPU and no WebGL 2 the quality is "off", and the app shows a still picture.
+- With reduced motion each new state is one cut to a new still picture. The thing appears and leaves with no jump and no run. The angry driver is close at once, with no walk, and the crowd stands there.
+- There is no sound of a murmuring crowd: it would need voices, and no voice here comes from another company.

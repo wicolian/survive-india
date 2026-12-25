@@ -1,0 +1,40 @@
+{
+  "lang": "brx-IN",
+  "name": "Bodo",
+  "earOnly": true,
+  "gentle": true,
+  "script": "Devanagari",
+  "direction": "ltr",
+  "font": "Noto Sans Devanagari",
+  "otherScripts": ["Roman", "Bengali-Assamese"],
+  "notes": ["Bodo has tone, and the script does not show it. The ear does not judge it.", "The sources for sounds are in Roman or phonetic letters. The Devanagari spelling comes from the word list of IndoWordNet."],
+  "pairs": [
+    {"a": "दै", "b": "थै", "aMeaning": "water", "bMeaning": "blood", "kind": "voicing", "aCarrier": "बेयो दै", "bCarrier": "बेयो थै", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "मै", "b": "नै", "aMeaning": "deer", "bMeaning": "two", "kind": "nasal", "aCarrier": "बेयो मै", "bCarrier": "से नै थाम", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "बार", "b": "खार", "aMeaning": "wind", "bMeaning": "to run", "kind": "other", "aCarrier": "बेयो बार", "bCarrier": "गोखरै खार", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "गं", "b": "गां", "aMeaning": "horn", "bMeaning": "feather", "kind": "vowel", "aCarrier": "बेयो गं", "bCarrier": "बेयो गां", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "फुं", "b": "मुं", "aMeaning": "morning", "bMeaning": "name", "kind": "other", "aCarrier": "बेयो फुं", "bCarrier": "नोंनि मुं मा", "checked": "model", "sources": ["bodothesis", "indowordnet", "learnbodo"]},
+    {"a": "देहा", "b": "दाहा", "aMeaning": "body", "bMeaning": "sorrow", "kind": "vowel", "aCarrier": "बेयो देहा", "bCarrier": "बेयो दाहा", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "खुसि", "b": "खासि", "aMeaning": "happy", "bMeaning": "sickle", "kind": "vowel", "aCarrier": "आं खुसि", "bCarrier": "बेयो खासि", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "थाम", "b": "दाम", "aMeaning": "three", "bMeaning": "price", "kind": "voicing", "aCarrier": "से नै थाम", "bCarrier": "बेनि दाम बेसे", "checked": "model", "sources": ["bodothesis", "indowordnet"]},
+    {"a": "खाव", "b": "खेव", "aMeaning": "to steal", "bMeaning": "to open", "kind": "vowel", "aCarrier": "दा खाव", "bCarrier": "दरजा खेव", "checked": "model", "sources": ["bodothesis", "indowordnet"]}
+  ],
+  "phrases": [
+    {"id": "how_much", "text": "बेसे बां?", "meaning": "How much?", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
+    {"id": "too_much", "text": "बे दाम गोसा थार।", "meaning": "This is too expensive.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "indowordnet"]},
+    {"id": "stop_here", "text": "बेयाव थाद'।", "meaning": "Please stop here.", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
+    {"id": "where_is", "text": "फाइखाना बबेयाव?", "meaning": "Where is the toilet?", "line": "built", "checked": "model", "sources": ["diarbench", "indowordnet"]},
+    {"id": "thanks", "text": "साबायखर।", "meaning": "Thank you.", "line": "respelled", "checked": "model", "sources": ["learnbodo"]},
+    {"id": "sorry", "text": "निमाहा हो।", "meaning": "Sorry.", "line": "built", "checked": "model", "sources": ["indowordnet"]},
+    {"id": "not_want", "text": "आंनो नाङा।", "meaning": "I do not want it.", "line": "respelled", "checked": "model", "sources": ["learnbodo", "diarbench"]},
+    {"id": "water", "text": "दै हो।", "meaning": "Please give me water.", "line": "built", "checked": "model", "sources": ["indowordnet", "learnbodo"]},
+    {"id": "help", "text": "हेफाजाब हो!", "meaning": "Please help!", "line": "built", "checked": "model", "sources": ["indowordnet"]},
+    {"id": "not_understand", "text": "आं बुजियाखै।", "meaning": "I do not understand.", "line": "built", "checked": "model", "sources": ["diarbench"]}
+  ],
+  "sources": {
+    "bodothesis": {"title": "Doctoral thesis on Bodo, chapter II, phonology. It writes the words in phonetic letters", "url": "http://14.139.213.3:8080/jspui/bitstream/123456789/87/9/9.%20Chapter-II.pdf", "licence": "read only, words cited"},
+    "diarbench": {"title": "Indic DiarBench, people in real meetings use the word this way", "url": "https://huggingface.co/datasets/sarvamai/indic-diarbench", "licence": "CC BY 4.0"},
+    "indowordnet": {"title": "IndoWordNet word lists, CFILT, IIT Bombay. Read to check a meaning, nothing is copied", "url": "https://github.com/cfiltnlp/IWN-WordLists", "licence": "CC BY-NC-SA 4.0"},
+    "learnbodo": {"title": "Learn Basic Bodo Language, by a Bodo speaker, in Roman letters", "url": "https://learnbasicbodo.wordpress.com/", "licence": "read only, lines cited"}
+  }
+}

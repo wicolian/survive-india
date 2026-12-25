@@ -1,0 +1,183 @@
+[
+ {
+  "lang": "bn-IN",
+  "city": "kolkata",
+  "scene": "kolkata-taxi",
+  "right": {
+   "line": "দাদা, একটু জল হবে? খুব গরম"
+  },
+  "slip": {
+   "line": "একটা ট্যাক্সি চাই, গড়িয়াহাট যাব",
+   "meant": "চাই",
+   "heard": "ছাই"
+  },
+  "voice": "arnab_bn_conversation",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "gu-IN",
+  "city": "ahmedabad",
+  "scene": "ahmedabad-auto",
+  "right": {
+   "line": "મારે પતંગ લેવા લો ગાર્ડન જવું છે"
+  },
+  "slip": {
+   "line": "ભાઈ, આ શહેર મારા માટે નવું છે, રસ્તો બતાવશો?",
+   "meant": "રસ્તો",
+   "heard": "સસ્તો",
+   "only_unsure": true
+  },
+  "voice": "bhavik_gu_conversation",
+  "order": [
+   "slip",
+   "right"
+  ]
+ },
+ {
+  "lang": "hi-IN",
+  "city": "delhi",
+  "scene": "delhi-auto",
+  "right": {
+   "line": "भैया, सुबह से भूख लगी है, अच्छा खाना कहाँ मिलेगा?"
+  },
+  "slip": {
+   "line": "करोल बाग जाना है, थोड़ा जल्दी चलोगे?",
+   "meant": "थोड़ा",
+   "heard": "तोड़ा"
+  },
+  "voice": "ritu_hi_conversation",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "kn-IN",
+  "city": "bengaluru",
+  "scene": "bengaluru-auto",
+  "right": {
+   "line": "ಅಣ್ಣ, ಹೇಗಿದ್ದೀರಾ? ಎಲ್ಲಾ ಆರಾಮಾ?"
+  },
+  "slip": {
+   "line": "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ",
+   "meant": "ಹಳ್ಳಿ",
+   "heard": "ಹಲ್ಲಿ"
+  },
+  "voice": "chetan_kn_conversation",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "ml-IN",
+  "city": "kochi",
+  "scene": "kochi-auto",
+  "right": {
+   "line": "ചേട്ടാ, ചായ കുടിച്ചോ? എനിക്ക് ഈ നാട് പുതിയതാ"
+  },
+  "slip": {
+   "line": "മഴ വരുന്നതിന് മുമ്പ് ഫോർട്ട് കൊച്ചിയിൽ എത്തണം",
+   "meant": "മഴ",
+   "heard": "മല"
+  },
+  "voice": "sreejith_ml_customer",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "mr-IN",
+  "city": "mumbai",
+  "scene": "mumbai-auto",
+  "right": {
+   "line": "दादा, हा पूल कुठे जातो? मी इथे नवीन आहे"
+  },
+  "slip": {
+   "line": "जुहूला जायचा दर काय आहे दादा?",
+   "meant": "दर",
+   "heard": "दार"
+  },
+  "voice": "nilesh_mr_conversation",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "od-IN",
+  "city": "bhubaneswar",
+  "scene": "bhubaneswar-auto",
+  "right": {
+   "line": "ଏ ସହର ମୋ ପାଇଁ ନୂଆ ଭାଇ, ବାଟ ଦେଖାଇବେ?"
+  },
+  "slip": {
+   "line": "ଅଟୋ ଖାଲି ଅଛି କି? ନନ୍ଦନକାନନ ଯିବି",
+   "meant": "ଖାଲି",
+   "heard": "କାଲି"
+  },
+  "voice": "ashis_or_customer",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "pa-IN",
+  "city": "amritsar",
+  "scene": "amritsar-auto",
+  "right": {
+   "line": "ਮੇਰਾ ਪਿੰਡ ਬਹੁਤ ਦੂਰ ਹੈ, ਇਹ ਸ਼ਹਿਰ ਨਵਾਂ ਹੈ"
+  },
+  "slip": {
+   "line": "ਹਾਲ ਬਾਜ਼ਾਰ ਦਾ ਰਾਹ ਪਤਾ ਹੈ ਭਾਜੀ?",
+   "meant": "ਪਤਾ",
+   "heard": "ਪੱਤਾ"
+  },
+  "voice": "anand_pa_conversation",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "ta-IN",
+  "city": "chennai",
+  "scene": "chennai-auto",
+  "right": {
+   "line": "நான் ஊருக்கு புதுசு அண்ணா, வழி சொல்லுங்க"
+  },
+  "slip": {
+   "line": "மழை வர்றதுக்குள்ள மெரினா போகணும்",
+   "meant": "மழை",
+   "heard": "மலை"
+  },
+  "voice": "ilango_ta_customer",
+  "order": [
+   "right",
+   "slip"
+  ]
+ },
+ {
+  "lang": "te-IN",
+  "city": "hyderabad",
+  "scene": "hyderabad-auto",
+  "right": {
+   "line": "మా పల్లె చాలా దూరం, ఈ ఊరు నాకు కొత్త"
+  },
+  "slip": {
+   "line": "నమస్తే అన్న",
+   "meant": "అన్న",
+   "heard": "అన్నం"
+  },
+  "voice": "kavitha_te_conversation",
+  "order": [
+   "slip",
+   "right"
+  ]
+ }
+]

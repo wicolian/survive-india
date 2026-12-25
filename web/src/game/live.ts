@@ -15,7 +15,8 @@ import { createGame, type Deps, type Game, type State } from "./store";
 export async function openTransport(): Promise<Transport> {
   if (import.meta.env.VITE_TRANSPORT === "mock") {
     const { mockTransport } = await import("../net/mock");
-    return mockTransport(new URLSearchParams(location.search));
+    const { inWordsOf } = await import("../net/mock-words");
+    return inWordsOf(mockTransport(new URLSearchParams(location.search)), () => storage.load<Lang>("ui") ?? "en-IN");
   }
   return httpTransport(import.meta.env.VITE_API ?? "");
 }
