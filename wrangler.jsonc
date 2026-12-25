@@ -1,0 +1,42 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "survive-india",
+  "main": "crates/edge/build/index.js",
+  "compatibility_date": "2026-12-20",
+  "build": {
+    "command": "cd crates/edge && worker-build --release",
+    "watch_dir": ["crates/edge/src", "crates/engine/src", "crates/ear/src", "crates/sarvam/src", "content"]
+  },
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/v1/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "PLAY", "class_name": "Play" },
+      { "name": "SOUNDS", "class_name": "Sounds" },
+      { "name": "GUARD", "class_name": "Guard" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Play", "Sounds", "Guard"] }],
+  // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
+  "vars": { "DAILY_RUPEES": "150", "DAILY_RUPEES_PER_ADDRESS": "20" },
+
+  "env": {
+    // Staging: `wrangler deploy --env next`. Bindings and vars are not inherited, so they are here again.
+    "next": {
+      "name": "survive-india-next",
+      "durable_objects": {
+        "bindings": [
+          { "name": "PLAY", "class_name": "Play" },
+          { "name": "SOUNDS", "class_name": "Sounds" },
+          { "name": "GUARD", "class_name": "Guard" }
+        ]
+      },
+      "vars": { "DAILY_RUPEES": "40", "DAILY_RUPEES_PER_ADDRESS": "20" }
+    }
+  }
+}

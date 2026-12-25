@@ -1,0 +1,300 @@
+//! The three Durable Objects: a play, the spend guard, and the store of spoken lines.
+
+use super::net::Purse;
+use super::{broken, hex, refuse, shop};
+use crate::budget::{Book, Limits};
+use crate::contract::{Fail, Failure, TurnOut};
+use crate::desk::{clip, worst_case, Desk};
+use crate::play::{Session, Street, LIFE_MS};
+use crate::sound::{Sound, PATH};
+use sarvam::{Codec, Cost, Limit, Speak};
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
+use std::time::Duration;
+use worker::js_sys::{encode_uri_component, Uint8Array};
+use worker::*;
+
+type Answer = std::result::Result<Response, Failure>;
+
+fn now_ms() -> u64 {
+    Date::now().as_millis()
+}
+
+fn query(fields: &[(&str, &str)]) -> String {
+    fields.iter().map(|(k, v)| format!("{k}={}", String::from(encode_uri_component(v)))).collect::<Vec<_>>().join("&")
+}
+
+async fn ask(stub: Stub, url: String, body: Vec<u8>) -> Answer {
+    let mut init = RequestInit::new();
+    init.with_method(Method::Post).with_body(Some(Uint8Array::from(body.as_slice()).into()));
+    let request = Request::new_with_init(&url, &init).map_err(broken)?;
+    stub.fetch_with_request(request).await.map_err(broken)
+}
+
+pub async fn ask_session(env: &Env, id: &str, what: &str, fields: &[(&str, &str)], body: Vec<u8>) -> Answer {
+    let stub = env.durable_object("PLAY").and_then(|n| n.get_by_name(id)).map_err(broken)?;
+    let url = format!("https://play/{what}?id={id}&{}", query(fields));
+    ask(stub, url, body).await
+}
+
+/// The sound of a link, from the store or fresh from Bulbul. `key` is the last part of the link.
+pub async fn sound(env: &Env, key: &str, address: &str) -> Answer {
+    // The signature is checked before a store is opened, so a made-up link costs nothing.
+    shop(env)?.signer.open(key).ok_or_else(|| Failure::with(Fail::Input, "this link was not made here"))?;
+    let hash = Sha256::digest(key);
+    let stub = env.durable_object("SOUNDS").and_then(|n| n.get_by_name(&format!("shelf-{}", hash[0] % 8))).map_err(broken)?;
+    let url = format!("https://sounds/?{}", query(&[("key", key), ("hash", &hex(&hash)), ("address", address)]));
+    ask(stub, url, vec![]).await
+}
+
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct Fields {
+    id: String,
+    scene: String,
+    ui: String,
+    line: String,
+    word: String,
+    address: String,
+}
+
+#[durable_object]
+pub struct Play {
+    state: State,
+    env: Env,
+    busy: Cell<bool>,
+}
+
+impl DurableObject for Play {
+    fn new(state: State, env: Env) -> Self {
+        Play { state, env, busy: Cell::new(false) }
+    }
+
+    async fn fetch(&self, req: Request) -> Result<Response> {
+        if self.busy.replace(true) {
+            return refuse(&Fail::Busy.into(), &self.env, engine::EN);
+        }
+        let mut ui = engine::EN.to_string();
+        let answer = self.serve(req, &mut ui).await;
+        self.busy.set(false);
+        answer.or_else(|f| refuse(&f, &self.env, &ui))
+    }
+
+    /// The play is over: nothing of it stays.
+    async fn alarm(&self) -> Result<Response> {
+        self.state.storage().delete_all().await?;
+        Response::ok("")
+    }
+}
+
+const SESSION: &str = "session";
+
+impl Play {
+    async fn serve(&self, mut req: Request, ui: &mut String) -> Answer {
+        let f: Fields = req.query().map_err(broken)?;
+        let shop = shop(&self.env)?;
+        let street = Street { desk: Desk::new(&shop.sarvam, &shop.library), signer: &shop.signer };
+        let storage = self.state.storage();
+        let now = now_ms();
+        let path = req.path();
+
+        if path == "/start" {
+            let scene = shop.library.scene(&f.scene).ok_or(Fail::Input)?;
+            let (session, out) = street.start(scene, f.id, &f.ui, now);
+            storage.put(SESSION, &session).await.map_err(broken)?;
+            // A little after its end, so that the last word can still be drilled.
+            storage.set_alarm(Duration::from_millis(LIFE_MS + 60_000)).await.map_err(broken)?;
+            self.warm(&out, &f.address);
+            return Response::from_json(&out).map_err(broken);
+        }
+
+        let mut session: Session = storage.get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
+        ui.clone_from(&session.ui);
+        let body = req.bytes().await.map_err(broken)?;
+        let (line, word) = (Some(f.line.as_str()).filter(|l| !l.is_empty()), Some(f.word.as_str()).filter(|w| !w.is_empty()));
+
+        if path == "/voice" {
+            // Read only to refuse a wrong file early. The sample is not stored and not logged.
+            let seconds = sarvam::wav::Wav::read(&body).map_err(|e| Failure::with(Fail::Audio, e.to_string()))?.seconds();
+            if !(8.0..=15.0).contains(&seconds) {
+                return Err(Failure::with(Fail::Audio, "the voice sample must be 8 to 15 seconds"));
+            }
+            let cost = Cost { micros: 250_000, ..Cost::default() };
+            let purse = Purse::open(&self.env, &f.address, cost.micros).await?;
+            let sound = street.own_voice(&session, line, word, body, now).await;
+            let spent = if sound.is_ok() { cost.micros } else { 0 };
+            self.state.wait_until(purse.close(spent));
+            return mp3(sound?, "no-store");
+        }
+
+        let clip = clip(&body)?;
+        let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
+        let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words)).await?;
+        let answer = if path == "/drill" {
+            let word = word.ok_or_else(|| Failure::with(Fail::Input, "the field \"word\" is missing"));
+            match word {
+                Ok(word) => street.drill(&mut session, word, &clip, now).await.map(|w| Response::from_json(&w)),
+                Err(e) => Err(e),
+            }
+        } else {
+            street.turn(&mut session, &clip, line, now).await.map(|out| {
+                self.warm(&out, &f.address);
+                Response::from_json(&out)
+            })
+        };
+        self.state.wait_until(purse.close(street.desk.spent().micros));
+        let answer = answer?.map_err(broken)?;
+        storage.put(SESSION, &session).await.map_err(broken)?;
+        Ok(answer)
+    }
+
+    /// Starts to make the character's sound now, so that it is ready when the app asks for it.
+    fn warm(&self, out: &TurnOut, address: &str) {
+        let Some(key) = out.npc.audio.as_ref().and_then(|a| a.strip_prefix(PATH)).map(String::from) else { return };
+        let (env, address) = (self.env.clone(), address.to_string());
+        self.state.wait_until(async move {
+            // A failure shows when the app asks for the sound itself.
+            let _ = sound(&env, &key, &address).await;
+        });
+    }
+}
+
+fn mp3(bytes: Vec<u8>, cache: &str) -> Answer {
+    let mut r = Response::from_bytes(bytes).map_err(broken)?;
+    let h = r.headers_mut();
+    h.set("content-type", "audio/mpeg").and_then(|_| h.set("cache-control", cache)).map_err(broken)?;
+    Ok(r)
+}
+
+/// One of eight shelves of spoken lines. A line is made once and kept.
+#[durable_object]
+pub struct Sounds {
+    state: State,
+    env: Env,
+    /// Lines that are being made now.
+    making: RefCell<HashSet<String>>,
+}
+
+#[derive(Deserialize)]
+struct SoundAsk {
+    key: String,
+    hash: String,
+    address: String,
+}
+
+impl DurableObject for Sounds {
+    fn new(state: State, env: Env) -> Self {
+        Sounds { state, env, making: RefCell::default() }
+    }
+
+    async fn fetch(&self, req: Request) -> Result<Response> {
+        self.serve(req).await.or_else(|f| refuse(&f, &self.env, engine::EN))
+    }
+}
+
+/// The same link always gives the same sound, so a browser may keep it.
+const KEEP: &str = "public, max-age=604800, immutable";
+
+impl Sounds {
+    async fn stored(&self, hash: &str) -> std::result::Result<Option<Vec<u8>>, Failure> {
+        let found: Option<serde_bytes::ByteBuf> = self.state.storage().get(hash).await.map_err(broken)?;
+        Ok(found.map(|b| b.into_vec()))
+    }
+
+    async fn serve(&self, req: Request) -> Answer {
+        let f: SoundAsk = req.query().map_err(broken)?;
+        for _ in 0..100 {
+            if let Some(bytes) = self.stored(&f.hash).await? {
+                return mp3(bytes, KEEP);
+            }
+            if self.making.borrow_mut().insert(f.hash.clone()) {
+                break;
+            }
+            // Somebody is making it: wait for their copy, do not pay twice.
+            Delay::from(Duration::from_millis(40)).await;
+        }
+        let made = self.make(&f).await;
+        self.making.borrow_mut().remove(&f.hash);
+        mp3(made?, KEEP)
+    }
+
+    async fn make(&self, f: &SoundAsk) -> std::result::Result<Vec<u8>, Failure> {
+        let shop = shop(&self.env)?;
+        let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
+        let cost = Cost::speak(&sound.text, &sound.model).micros;
+        let purse = Purse::open(&self.env, &f.address, cost).await?;
+        let speak = Speak {
+            text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
+            pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
+        };
+        let made = shop.sarvam.speak(speak, Limit::new(8_000, 3)).await;
+        let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
+        self.state.wait_until(purse.close(spent));
+        let bytes = made?.value;
+        let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
+        if let Err(e) = kept {
+            console_error!("a sound was not kept: {e}");
+        }
+        Ok(bytes)
+    }
+}
+
+/// The spend guard. There is one for the whole street.
+#[durable_object]
+pub struct Guard {
+    state: State,
+    limits: Limits,
+    book: RefCell<Option<Book>>,
+}
+
+#[derive(Deserialize)]
+struct Take {
+    address: String,
+    micros: u64,
+}
+
+#[derive(Deserialize)]
+struct Settle {
+    address: String,
+    taken: u64,
+    spent: u64,
+    day: u64,
+}
+
+impl DurableObject for Guard {
+    fn new(state: State, env: Env) -> Self {
+        let rupees = |name: &str| env.var(name).ok().and_then(|v| v.to_string().parse::<f64>().ok()).filter(|r| *r >= 0.0);
+        let micros = |r: f64| (r * 1_000_000.0) as u64;
+        let mut limits = Limits::default();
+        limits.day = rupees("DAILY_RUPEES").map_or(limits.day, micros);
+        limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
+        Guard { state, limits, book: RefCell::default() }
+    }
+
+    async fn fetch(&self, mut req: Request) -> Result<Response> {
+        if self.book.borrow().is_none() {
+            // An error here goes up to the caller, and the caller reads it as "no".
+            let stored: Option<Book> = self.state.storage().get("book").await?;
+            self.book.borrow_mut().get_or_insert(stored.unwrap_or_default());
+        }
+        let (path, body) = (req.path(), req.text().await?);
+        let (answer, book) = {
+            let mut book = self.book.borrow_mut();
+            let book = book.as_mut().ok_or("the book is not open")?;
+            let answer = if path == "/take" {
+                let t: Take = serde_json::from_str(&body)?;
+                let yes = book.take(&t.address, t.micros, self.limits, now_ms());
+                serde_json::json!([yes, book.day])
+            } else {
+                let s: Settle = serde_json::from_str(&body)?;
+                book.settle(&s.address, s.taken, s.spent, s.day);
+                serde_json::Value::Null
+            };
+            (answer, book.clone())
+        };
+        self.state.storage().put("book", &book).await?;
+        Response::from_json(&answer)
+    }
+}

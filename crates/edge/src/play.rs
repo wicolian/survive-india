@@ -1,0 +1,314 @@
+//! The game API without the web server: what happens for a start, a turn, a drill and a voice copy.
+
+use crate::contract::*;
+use crate::desk::{code, Desk};
+use crate::sound::{Signer, Sound};
+use engine::{from_hint, pick, understand, Fixed, Game, Move, Said, Scene, Stage, Turn, OFFER, PRICE};
+use futures_util::future::{join, join_all};
+use sarvam::wav::Wav;
+use sarvam::{CopyVoice, Limit, Transport};
+use serde::{Deserialize, Serialize};
+use strict_ear::{roman, Lang, Report, Verdict};
+
+/// A session ends 15 minutes after it starts.
+pub const LIFE_MS: u64 = 15 * 60 * 1000;
+pub const LONGEST_TEXT: usize = 120;
+/// The meanings of this many slips are looked up for one line.
+const MEANINGS: usize = 2;
+
+/// One line the player was offered.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Offered {
+    pub id: String,
+    pub text: String,
+    pub meaning: String,
+    pub offer: Option<u32>,
+}
+
+/// All that is kept of a play. No sound and no transcript.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Session {
+    pub id: String,
+    pub ui: String,
+    pub started_ms: u64,
+    pub game: Game,
+    pub npc: Offered,
+    pub say: Vec<Offered>,
+    /// The words of the last line that the player read. A drill or a voice copy must be about one of them.
+    #[serde(default)]
+    pub words: Vec<String>,
+}
+
+pub struct Street<'a, T> {
+    pub desk: Desk<'a, T>,
+    pub signer: &'a Signer,
+}
+
+impl<'a, T: Transport> Street<'a, T> {
+    /// Opens a scene. It costs nothing: the first line is a fixed one.
+    pub fn start(&self, scene: &Scene, id: String, ui: &str, now_ms: u64) -> (Session, TurnOut) {
+        let (game, turn) = Game::start(scene);
+        // The id is random, so it can pick the greeting.
+        let salt = id.bytes().map(usize::from).sum();
+        let npc = self.fixed_line(scene, &turn, ui, salt);
+        let mut session = Session {
+            id, ui: ui.into(), started_ms: now_ms, game, npc, say: vec![], words: vec![],
+        };
+        session.say = self.offers(scene, &session);
+        let out = self.out(scene, &session, &turn, None);
+        (session, out)
+    }
+
+    fn scene(&self, session: &Session, now_ms: u64) -> Result<&'a Scene, Failure> {
+        if session.game.over() || now_ms.saturating_sub(session.started_ms) > LIFE_MS {
+            return Err(Fail::Gone.into());
+        }
+        self.desk.library.scene(&session.game.scene).ok_or(Fail::Gone.into())
+    }
+
+    pub async fn turn(&self, session: &mut Session, clip: &Wav, line: Option<&str>, now_ms: u64) -> Result<TurnOut, Failure> {
+        let scene = self.scene(session, now_ms)?;
+        let line = match line {
+            Some(id) => Some(session.say.iter().find(|l| l.id == id).cloned().ok_or_else(|| Failure::with(Fail::Input, "no such line in this turn"))?),
+            None => None,
+        };
+        let start = self.desk.sarvam.net.now_ms();
+        let (transcript, said, report) = match &line {
+            Some(l) => self.read_line(scene, &session.game, l, clip).await?,
+            None => self.free_line(scene, &session.game, clip).await?,
+        };
+        let ear_ms = self.desk.sarvam.net.now_ms().saturating_sub(start) as u32;
+
+        let mut game = session.game.clone();
+        let turn = game.step(scene, &said, report.as_ref());
+        let salt = game.turn as usize + session.id.len() + session.started_ms as usize % 7;
+        // The character's words and the meanings of the slips do not need each other.
+        let (npc, ear) = join(self.npc_line(scene, &turn, &game, &transcript, &session.ui, salt), async {
+            match &report {
+                Some(r) => Some(self.ear_out(r, &session.ui, ear_ms, Some(scene)).await),
+                None => None,
+            }
+        })
+        .await;
+        session.game = game;
+        session.npc = npc;
+        session.words = report.map(|r| r.words.into_iter().map(|w| w.meant).collect()).unwrap_or_default();
+        session.say = self.offers(scene, session);
+        Ok(self.out(scene, session, &turn, ear))
+    }
+
+    /// The player reads one of our lines: the ear listens closely while the line is understood.
+    async fn read_line(&self, scene: &Scene, game: &Game, line: &Offered, clip: &Wav) -> Result<(String, Said, Option<Report>), Failure> {
+        let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
+        let quick = strict_ear::report(&plan, &heard);
+        let transcript = quick.heard.clone();
+        let there = quick.words.iter().filter(|w| matches!(w.verdict, Verdict::Ok | Verdict::Slip)).count();
+        let clear = there as f32 / quick.words.len().max(1) as f32;
+        let numbers = self.numbers(scene)?;
+        let hint = scene.hints.iter().find(|h| h.id == line.id);
+        let known = hint.and_then(|h| from_hint(h, line.offer, clear, &transcript, scene, numbers));
+        let (said, report) = join(
+            async {
+                match known {
+                    Some(said) => said,
+                    None => self.understood(scene, game, &transcript, numbers).await,
+                }
+            },
+            self.desk.closer(clip, &plan, heard),
+        )
+        .await;
+        // They said something else than the line. Then the line is not a test of their sounds.
+        let report = (clear >= 0.34 || matches!(said.act, engine::Act::Unclear)).then_some(report);
+        Ok((transcript, said, report))
+    }
+
+    async fn free_line(&self, scene: &Scene, game: &Game, clip: &Wav) -> Result<(String, Said, Option<Report>), Failure> {
+        let terms: Vec<String> = scene.keyterms.iter().chain(&scene.want.words).filter(|t| t.chars().count() <= 64).take(50).cloned().collect();
+        let transcript = self.desk.transcribe(clip, scene.lang, &terms).await?;
+        let said = self.understood(scene, game, &transcript, self.numbers(scene)?).await;
+        Ok((transcript, said, None))
+    }
+
+    async fn understood(&self, scene: &Scene, game: &Game, transcript: &str, numbers: &engine::Numbers) -> Said {
+        let empty = !transcript.chars().any(char::is_alphanumeric);
+        let reading = if empty { None } else { self.desk.read(scene, transcript, game.asked).await };
+        understand(reading.as_ref(), if empty { "" } else { transcript }, scene, numbers, game.asked)
+    }
+
+    fn numbers(&self, scene: &Scene) -> Result<&'a engine::Numbers, Failure> {
+        self.desk.library.numbers(scene.lang).ok_or(Fail::Server.into())
+    }
+
+    /// One word, said again.
+    pub async fn drill(&self, session: &mut Session, word: &str, clip: &Wav, now_ms: u64) -> Result<EarWord, Failure> {
+        // A drill is allowed after the scene has ended, while the session lives.
+        if now_ms.saturating_sub(session.started_ms) > LIFE_MS {
+            return Err(Fail::Gone.into());
+        }
+        let scene = self.desk.library.scene(&session.game.scene).ok_or(Fail::Gone)?;
+        if !session.words.iter().any(|w| w == word) {
+            return Err(Failure::with(Fail::Input, "this word is not in the last line"));
+        }
+        let ear = self.desk.hear(clip, word, scene.lang).await?;
+        let right = ear.report.words.iter().all(|w| w.verdict == Verdict::Ok);
+        session.game.drilled(word, right);
+        let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
+        out.words.into_iter().next().ok_or(Fail::Server.into())
+    }
+
+    /// Says a line of the play, or a word of it, in the player's own voice. The sample lives as long as this call.
+    pub async fn own_voice(&self, session: &Session, line: Option<&str>, word: Option<&str>, sample: Vec<u8>, now_ms: u64) -> Result<Vec<u8>, Failure> {
+        if now_ms.saturating_sub(session.started_ms) > LIFE_MS {
+            return Err(Fail::Gone.into());
+        }
+        let scene = self.desk.library.scene(&session.game.scene).ok_or(Fail::Gone)?;
+        let text = match (line, word) {
+            (Some(id), _) => session.say.iter().find(|l| l.id == id).map(|l| l.text.as_str()),
+            (None, Some(w)) => session.words.iter().map(String::as_str).find(|k| *k == w),
+            _ => None,
+        };
+        let text = text.ok_or_else(|| Failure::with(Fail::Input, "no such line or word in this turn"))?;
+        let ask = CopyVoice { text, lang: code(scene.lang), sample, pace: 0.85 };
+        Ok(self.desk.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await?.value)
+    }
+
+    async fn npc_line(&self, scene: &Scene, turn: &Turn, game: &Game, transcript: &str, ui: &str, salt: usize) -> Offered {
+        let worded = self.desk.word(scene, turn.mv, turn.mood, game.local, transcript, ui).await;
+        match worded {
+            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
+            None => self.fixed_line(scene, turn, ui, salt),
+        }
+    }
+
+    fn fixed_line(&self, scene: &Scene, turn: &Turn, ui: &str, salt: usize) -> Offered {
+        let spoken = match turn.trap {
+            Some(i) => &scene.traps[i].line,
+            None => {
+                // The checks of a scene file make sure that every move has lines.
+                let lines = &scene.lines[&turn.mv];
+                &lines[salt % lines.len()]
+            }
+        };
+        self.filled(scene, "npc", &spoken.text, pick(&spoken.meaning, ui), PRICE, turn.price)
+    }
+
+    /// Puts a number in its place: words in the spoken line, digits in the meaning.
+    fn filled(&self, scene: &Scene, id: &str, text: &str, meaning: &str, slot: &str, amount: Option<u32>) -> Offered {
+        let digits = amount.map(|a| a.to_string()).unwrap_or_default();
+        let words = amount.and_then(|a| self.desk.library.numbers(scene.lang)?.say(a)).unwrap_or(&digits);
+        Offered { id: id.into(), text: text.replace(slot, words), meaning: meaning.replace(slot, &digits), offer: amount }
+    }
+
+    fn offers(&self, scene: &Scene, session: &Session) -> Vec<Offered> {
+        let lines = session.game.hints(scene).into_iter();
+        lines.map(|(h, offer)| self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, offer)).collect()
+    }
+
+    fn line(&self, scene: &Scene, line: &Offered, slow: bool) -> Line {
+        let link = |slow| self.signer.url(&Sound::new(&line.text, code(scene.lang), &scene.npc.voice, slow));
+        Line {
+            id: line.id.clone(),
+            text: line.text.clone(),
+            roman: roman(&line.text, scene.lang),
+            meaning: line.meaning.clone(),
+            audio: Some(link(false)),
+            slow: slow.then(|| link(true)),
+        }
+    }
+
+    fn out(&self, scene: &Scene, session: &Session, turn: &Turn, ear: Option<EarReport>) -> TurnOut {
+        let game = &session.game;
+        let misheard = turn.trap.map(|i| &scene.traps[i]).map(|t| Misheard {
+            word: t.heard.clone(),
+            meaning: pick(&t.meaning, &session.ui).into(),
+            prop: t.prop.clone(),
+        });
+        let money = scene.money;
+        TurnOut {
+            session: session.id.clone(),
+            turn: game.turn,
+            scene: scene_info(scene, &session.ui),
+            npc: self.line(scene, &session.npc, false),
+            say: session.say.iter().map(|l| self.line(scene, l, true)).collect(),
+            money: Money { asked: game.asked, fair: money.fair, outsider: money.outsider, paid: game.paid },
+            local: game.local,
+            ear,
+            misheard,
+            mood: turn.mood,
+            turns_left: game.turns_left(),
+            stage: match game.stage {
+                Stage::Won => StageName::Won,
+                Stage::Lost => StageName::Lost,
+                _ => StageName::Talk,
+            },
+            receipt: game.paid.map(|paid| Receipt {
+                paid,
+                outsider: money.outsider,
+                fair: money.fair,
+                fixed: game.fixed.iter().map(|f| fixed_word(f, scene.lang)).collect(),
+                turns: game.turn,
+            }),
+        }
+    }
+
+    /// The report for a person: Roman letters, meanings of a real near word, and a tip.
+    pub async fn ear_out(&self, report: &Report, ui: &str, ms: u32, scene: Option<&Scene>) -> EarReport {
+        let lang = report.lang;
+        let slips = report.words.iter().filter(|w| w.verdict == Verdict::Slip);
+        let found = join_all(slips.take(MEANINGS).map(|w| async {
+            let trap = scene.and_then(|s| s.traps.iter().find(|t| t.meant == w.meant && t.heard == w.heard));
+            let known = trap.map(|t| pick(&t.meaning, ui).to_string());
+            let pair = self.desk.meanings(&w.meant, &w.heard, lang, ui).await;
+            let heard = known.or(pair.as_ref().map(|p| p.1.clone()));
+            (w.meant.clone(), w.heard.clone(), pair.map(|p| p.0), heard)
+        }))
+        .await;
+        let words = report.words.iter().map(|w| {
+            let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
+            let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
+            let drill = matches!(w.verdict, Verdict::Slip | Verdict::Unsure | Verdict::Missing);
+            EarWord {
+                meant: w.meant.clone(),
+                meant_roman: roman(&w.meant, lang),
+                heard: w.heard.clone(),
+                heard_roman: roman(&w.heard, lang),
+                verdict: w.verdict,
+                start: w.start,
+                end: w.end,
+                slip: slip.map(|s| EarSlip {
+                    kind: s.kind,
+                    at: s.at.clone(),
+                    meant_meaning: meaning.and_then(|m| m.2.clone()),
+                    heard_meaning: meaning.and_then(|m| m.3.clone()),
+                    tip: self.desk.library.tip(s.kind, ui, &roman(&w.meant, lang)),
+                }),
+                aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
+                audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
+            }
+        });
+        EarReport { lang, meant: report.meant.clone(), heard: report.heard.clone(), score: report.score, words: words.collect(), ms }
+    }
+}
+
+fn fixed_word(f: &Fixed, lang: Lang) -> FixedWord {
+    FixedWord { meant: f.meant.clone(), roman: roman(&f.meant, lang), kind: f.kind }
+}
+
+pub fn scene_info(scene: &Scene, ui: &str) -> SceneInfo {
+    // `en-IN` is always there: the checks of a scene file make sure of it.
+    let s = scene.strings.get(ui).unwrap_or_else(|| &scene.strings[engine::EN]);
+    SceneInfo {
+        id: scene.id.clone(),
+        city: scene.city.clone(),
+        lang: scene.lang,
+        title: s.title.clone(),
+        place: s.place.clone(),
+        goal: s.goal.clone(),
+        npc: NpcInfo { id: scene.npc.id.clone(), name: scene.npc.name.clone(), role: pick(&scene.npc.role, ui).into() },
+    }
+}
+
+/// The lines that are said when no model is asked, so that a caller can make their sound before the show.
+pub fn opening(scene: &Scene) -> &[engine::Spoken] {
+    scene.lines.get(&Move::Greet).map_or(&[], Vec::as_slice)
+}

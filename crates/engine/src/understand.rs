@@ -185,7 +185,15 @@ impl Line {
         // Without a last virama, "Majestic" is also found in "to Majestic".
         let bare = |w: &str| w.to_lowercase().trim_end_matches(is_virama).to_string();
         let names_the_place = scene.want.words.iter().map(|w| bare(w)).any(|w| !w.is_empty() && text.contains(&w));
-        Line { amounts: numbers.find(&text), refuses, names_the_place, lang: scene.lang, words, text }
+        let mut amounts = numbers.find(&text);
+        // The ear knows more spellings and the prices between the tens. It gives one price for a line, so it helps when
+        // the numbers file found nothing, or only the end of a longer number.
+        match (amounts.as_mut_slice(), strict_ear::rupees(&text, scene.lang)) {
+            ([], Some(value)) => amounts.push(crate::numbers::Amount { value, start: 0, end: 0 }),
+            ([only], Some(value)) if value > only.value => only.value = value,
+            _ => {}
+        }
+        Line { amounts, refuses, names_the_place, lang: scene.lang, words, text }
     }
 
     fn has(&self, list: &[&str]) -> bool {

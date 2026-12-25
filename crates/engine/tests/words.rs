@@ -39,6 +39,7 @@ fn a_wrong_reading_never_spends_the_players_money() {
         ("ಸರಿ, ಹೋಗೋಣ", None, Act::Yes, None),
         ("ನೂರ ಎಂಬತ್ತು ಕೊಡ್ತೀನಿ", None, Act::Offer, Some(180)),
         ("ಎಲ್ಲಾ ಸರಿ", None, Act::Yes, None),
+        ("ನೂರ ಎಂಬತ್ತೈದು ರೂಪಾಯಿ", None, Act::Offer, Some(185)),
         ("ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ", None, Act::Leave, None),
         ("   ", Some(read(Act::Yes, None, None)), Act::Unclear, None),
     ];

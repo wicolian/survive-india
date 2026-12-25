@@ -1,0 +1,219 @@
+//! The JSON of `web/src/contract.ts`.
+
+use engine::Mood;
+use serde::Serialize;
+use strict_ear::{Lang, SlipKind, Verdict};
+
+#[derive(Clone, Debug, Serialize)]
+pub struct EarAkshara {
+    pub text: String,
+    pub roman: String,
+    pub ok: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EarSlip {
+    pub kind: SlipKind,
+    pub at: Vec<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meant_meaning: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard_meaning: Option<String>,
+    pub tip: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EarWord {
+    pub meant: String,
+    pub meant_roman: String,
+    pub heard: String,
+    pub heard_roman: String,
+    pub verdict: Verdict,
+    pub start: f32,
+    pub end: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slip: Option<EarSlip>,
+    pub aksharas: Vec<EarAkshara>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct EarReport {
+    pub lang: Lang,
+    pub meant: String,
+    pub heard: String,
+    pub score: u8,
+    pub words: Vec<EarWord>,
+    pub ms: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Line {
+    pub id: String,
+    pub text: String,
+    pub roman: String,
+    pub meaning: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slow: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Money {
+    pub asked: u32,
+    pub fair: u32,
+    pub outsider: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paid: Option<u32>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Misheard {
+    pub word: String,
+    pub meaning: String,
+    pub prop: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct FixedWord {
+    pub meant: String,
+    pub roman: String,
+    pub kind: SlipKind,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Receipt {
+    pub paid: u32,
+    pub outsider: u32,
+    pub fair: u32,
+    pub fixed: Vec<FixedWord>,
+    pub turns: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct NpcInfo {
+    pub id: String,
+    pub name: String,
+    pub role: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct SceneInfo {
+    pub id: String,
+    pub city: String,
+    pub lang: Lang,
+    pub title: String,
+    pub place: String,
+    pub goal: String,
+    pub npc: NpcInfo,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StageName {
+    Talk,
+    Won,
+    Lost,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TurnOut {
+    pub session: String,
+    pub turn: u32,
+    pub scene: SceneInfo,
+    pub npc: Line,
+    pub say: Vec<Line>,
+    pub money: Money,
+    pub local: i32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ear: Option<EarReport>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub misheard: Option<Misheard>,
+    pub mood: Mood,
+    pub turns_left: u32,
+    pub stage: StageName,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub receipt: Option<Receipt>,
+}
+
+/// The `error` names of ApiError.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fail {
+    Busy,
+    Budget,
+    Audio,
+    Input,
+    Gone,
+    Server,
+}
+
+impl Fail {
+    pub fn name(self) -> &'static str {
+        match self {
+            Fail::Busy => "busy",
+            Fail::Budget => "budget",
+            Fail::Audio => "audio",
+            Fail::Input => "input",
+            Fail::Gone => "gone",
+            Fail::Server => "server",
+        }
+    }
+
+    pub fn status(self) -> u16 {
+        match self {
+            Fail::Audio | Fail::Input => 400,
+            Fail::Gone => 410,
+            Fail::Budget => 429,
+            Fail::Busy => 503,
+            Fail::Server => 500,
+        }
+    }
+}
+
+/// A failure, with a detail in English for a developer when there is one. The person sees the message for `kind`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Failure {
+    pub kind: Fail,
+    pub detail: Option<String>,
+}
+
+impl From<Fail> for Failure {
+    fn from(kind: Fail) -> Failure {
+        Failure { kind, detail: None }
+    }
+}
+
+impl Failure {
+    pub fn with(kind: Fail, detail: impl Into<String>) -> Failure {
+        Failure { kind, detail: Some(detail.into()) }
+    }
+
+    /// The body of ApiError.
+    pub fn body(&self, library: &engine::Library, ui: &str) -> serde_json::Value {
+        let mut v = serde_json::json!({"error": self.kind.name(), "message": library.error(self.kind.name(), ui)});
+        if let Some(d) = &self.detail {
+            v["detail"] = d.clone().into();
+        }
+        if self.kind == Fail::Busy {
+            v["retryAfter"] = 3.into();
+        }
+        v
+    }
+}
+
+impl From<sarvam::Error> for Failure {
+    fn from(e: sarvam::Error) -> Failure {
+        use sarvam::Error::*;
+        match e {
+            Busy { .. } | Timeout => Fail::Busy.into(),
+            // Our wallet, not theirs, but the street is closed all the same.
+            NoCredit => Fail::Budget.into(),
+            _ => Fail::Server.into(),
+        }
+    }
+}
