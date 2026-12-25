@@ -111,7 +111,8 @@ There is no accuracy number on this page on purpose: the recipe still changes, a
 The ear also takes Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. **We did not measure them on speech, and
 no speaker has checked them.** The sound rules come from the reference pages on the sounds of each language (Wikipedia, read
 on 25 Dec 2026). There is no list of near words for them, and prices are read only when they are in digits. In a product,
-treat each slip in these languages as a question, not as a verdict.
+treat each slip in these languages as a question, not as a verdict, also when `proof` is `together`. The packages do not do
+that for you. The measured languages are the ones in `lab/human/languages.json`.
 
 What each language does differently from Hindi:
 
@@ -120,14 +121,24 @@ What each language does differently from Hindi:
 | Nepali | ण and न. श, ष and स. व and ब | short and long i, u |
 | Konkani | a letter with the puff and one without it | short and long i, u |
 | Maithili | ण and न. श, ष and स. ड़ and र. व and ब | short and long i, u |
-| Dogri | घ with ग and क, and the same for झ, ढ, ध, भ | tones, and ह |
+| Dogri | घ with ग and क, and the same for झ, ढ, ध, भ. ढ़ and ड़ | tones, and ह |
 | Bodo | ट and त, and the same for the whole row. त and थ. श, ष and स. ड़ and र. ं is "ng" | tones, short and long i, u |
 | Sanskrit | ं at the end and म्. श and ष as in Hindi | nothing more. The last vowel and ः are sounds |
 | Sindhi, in Devanagari | ॻ and ग, ॼ and ज, ॾ and ड, ॿ and ब. श and ष. A double letter and a single one | a short vowel at the end of a word |
 | Assamese | ট and ত, and the same for the whole row. চ and ছ. জ, ঝ and য. শ, ষ and স, also with খ. ণ and ন. ড় and ৰ | short and long i, u |
 
-The other languages did not change: the old and the new program gave the same answer to every request that the bench had
-kept (`lab/bench/same.py`).
+Open questions. We do not know these, and only a person who speaks the language can answer:
+
+- **Dogri:** is ढ़ a tone, as we treat it? Is शहर said like शैर?
+- **Assamese:** is ক্ষ said kh? Is স still "s" in a cluster such as স্কুল? Do ৱ and ব mix? Is "xotz" a good Roman text for সত্য?
+- **Sanskrit:** is रामः said "raamaha"? How is ः said inside दुःख, and the dot before s or h?
+- **Maithili:** is ष said kh, and य said j?
+- **Bodo:** how is the last vowel of बर' said, and the letter च?
+- **Konkani and Sindhi:** can a nasal vowel alone change a word? In Sindhi, do short and long i and u change a word?
+
+The ten measured languages did not change. The old and the new program gave the same answers to 41,599 requests: all that the
+bench had kept, and every word pair of the game, also with the four Sindhi letters put into Hindi, Marathi and English text
+(`lab/bench/same.py`, counts in `lab/bench/SAME.md`). Outside Sindhi the ear skips those letters, as before.
 
 ## What was not checked
 

@@ -4,7 +4,7 @@ An MCP server that answers one question for an AI agent: **what did they really 
 
 A voice agent reads a transcript, and a transcript hides mispronounced words. With this server the agent can check a recording against the line it expected, word by word, in 10 Indian languages.
 
-Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari).
+Eight more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi (in Devanagari). **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
 Nobody has measured them on speech, and no speaker has checked them. Ask again before you call a slip in these eight.
 
 | Tool | Question | Cost |

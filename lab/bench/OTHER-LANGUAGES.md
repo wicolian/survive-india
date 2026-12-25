@@ -1,6 +1,6 @@
 # The 12 other languages: what stops the ear
 
-Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. The ear does not know them yet. This list comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
+Saaras v4 also writes Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. **Since 26 Dec 2026 the ear hears eight of them: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese and Sindhi. They are not measured** (see [how it works](../../docs/ear/how-it-works.md)). It does not know Urdu, Kashmiri, Santali and Manipuri yet. The rest of this page is the list from before that work, with the scripts filled in after a test. It comes from reading the code at commit `7819df9` and from free local runs. No speech was tested, and no speaker of these languages has checked the sound rules below.
 
 ## What happens today
 
@@ -40,13 +40,13 @@ So a new code alone is enough for no language with a new script.
 | Bodo | Devanagari | Tone is not judged: say so | small |
 | Sanskrit | Devanagari | The last vowel is spoken, so take it out of the "silent vowel" rule. The ear drops a last visarga (रामः and राम are the same for it today): this must change for Sanskrit | small |
 | Assamese | Bengali | চ and ছ are one sound, শ ষ স are one sound, dental and retroflex letters are one sound: none of them may be a slip | small |
-| Manipuri | Bengali or Meetei Mayek: not known | If Bengali: small. If Meetei Mayek: a table | small or middle |
-| Santali | Ol Chiki, probably | A table of letters, and a swap table | middle |
-| Urdu | Arabic | A new reader | large |
-| Sindhi | Arabic or Devanagari: not known | The Urdu reader and its extra letters | large, or small |
-| Kashmiri | Arabic or Devanagari: not known | The Urdu reader and its vowel marks | large, or small |
+| Manipuri | Meetei Mayek (measured) | A table | middle |
+| Santali | Ol Chiki (measured) | A table of letters, and a swap table | middle |
+| Urdu | Arabic (measured) | A new reader | large |
+| Sindhi | Devanagari (measured: Saaras v4 wrote it for all 20 clips of real people. ॻ is in 5 of the answers, ॾ in 6, ॿ in 2, ॼ in none) | Four letters that Hindi does not have | small, done |
+| Kashmiri | Arabic, with most short vowels written (measured) | The Urdu reader and its vowel marks | large |
 
-The Sarvam pages that we read name the languages, not the scripts. One short test call for each language answers it.
+The Sarvam pages that we read name the languages, not the scripts. "Measured" means: we sent clips of real people to Saaras v4 and looked at the letters that came back (`lab/languages/REPORT.md`).
 
 **Arabic script has a limit that code cannot remove.** It does not write short vowels, so the ear cannot hear a slip in one (for example "is" and "us" are the same letters). The ear could judge consonants: dental or retroflex, with breath or without, with voice or without. Several letters are one sound (ث س ص, ذ ز ض ظ, ت ط), and a word can have two spellings. The reader must treat them as the same, or the ear blames right words. It must also split off `۔`, `،` and `؟`.
 
