@@ -133,10 +133,23 @@ Sarvam can hear 22 Indian languages (Saaras v4). It has a voice and a chat model
 
 | Group | Languages | State on 25 Dec |
 |---|---|---|
-| The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. Measured on real people so far: Kannada (strong), Tamil, Telugu and Hindi (weaker, see Measured). The test of the other six on real people is running |
+| The 10 with a Sarvam voice and chat model | Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | The full game: a driver who speaks, the strict ear, the street. Seven are measured on real people (table below). The test of Gujarati, Punjabi and Odia is running |
 | The 12 that Sarvam can hear but not speak | Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili, Dogri | Not in the product yet. In work: the ear only, as word practice with no driver voice. We do not put another company's voice in the product |
 
-In work, not live yet: **strict only where proven.** A language is "strict" (a slip counts at once) only when the ear blamed 2.0% or less of at least 500 right words from at least 20 real people. Today that is Kannada. In every other language the street will ask for the word once more before a slip counts, so a wrong hearing costs the player one more try and never money. One file made from the reports, `lab/human/languages.json`, will decide this for the server and the app.
+**Strict only where proven.** A language is "strict" (a slip counts at once) only when the ear blamed 2.0% or less of at least 500 right words from at least 20 real people. Today that is Kannada. In every other language the street asks for the word once more before a slip counts, at most twice in a ride, so a wrong hearing costs the player one more try and never money. One file made from the reports, [`lab/human/languages.json`](lab/human/languages.json), decides this for the server. The rule is built (`7f10b06`) and goes on the staging site with the next deploy.
+
+Real people who said the line right, ear `7819df9`. Sets, licences and limits: [`lab/proof/README-TABLE.md`](lab/proof/README-TABLE.md).
+
+| Language | State | Right words blamed at once (95% range) | Asked once more | Real people, right words | Planted slips caught, at once or by asking |
+|---|---|---|---|---|---|
+| Bengali | gentle (too few words to call) | 2 of 228 = 0.9% (0.0 to 2.2) | 1 | 40, 228 | 10 of 20 |
+| Kannada | strict | 18 of 1,200 = 1.5% (0.8 to 2.2) | 0 | 126, 1,200 | 12 of 28 |
+| Telugu | gentle | 4 of 195 = 2.1% (0.5 to 4.2) | 0 | 40, 195 | 12 of 20 |
+| Hindi | gentle | 5 of 220 = 2.3% (0.5 to 4.5) | 2 | 30, 220 | 8 of 22 |
+| Malayalam | gentle | 6 of 224 = 2.7% (0.5 to 5.3) | 0 | 38, 224 | 12 of 21 |
+| Tamil | gentle | 27 of 972 = 2.8% (1.7 to 4.0) | 0 | 150, 972 | not planted yet |
+| Marathi | gentle | 11 of 244 = 4.5% (1.3 to 8.6) | 0 | 35, 244 | not planted yet |
+| Gujarati, Punjabi, Odia | gentle | not measured yet | | | |
 
 ## Limits
 
@@ -144,7 +157,7 @@ In work, not live yet: **strict only where proven.** A language is "strict" (a s
 - The tests with planted slips use computer voices or spliced clips. We have no recordings of real adult learners yet.
 - The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those.
 - The ear still misses many planted slips (see Measured). We chose few false alarms first.
-- Hindi and Tamil are weak on real people today. Six of the ten languages have no number from real people yet.
+- Only Kannada passes our own bar on real people. Marathi is the weakest so far (4.5% of right words blamed at once). Gujarati, Punjabi and Odia have no number from real people yet.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
 - The street needs WebGL. A full spoken ride on real phones is not proven yet.
 
