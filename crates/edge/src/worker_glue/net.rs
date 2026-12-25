@@ -96,27 +96,33 @@ pub struct Purse {
     guard: Stub,
     address: String,
     taken: u64,
+    listens: u32,
     day: u64,
 }
 
 impl Purse {
-    /// Takes the worst case before anything is spent. No answer from the guard means no.
-    pub async fn open(env: &Env, address: &str, micros: u64) -> std::result::Result<Purse, Failure> {
+    /// Takes the worst case before anything is spent, and waits for a place in the lane of listens. No answer from the
+    /// guard means no.
+    pub async fn open(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
         let closed = |e: Error| Failure::with(Fail::Budget, format!("the spend guard did not answer: {e}"));
         let guard = env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)?;
-        let ask = json!({"address": address, "micros": micros});
-        let (answer, day): (Answer, u64) = post(&guard, "take", &ask).await.map_err(closed)?;
+        let ask = json!({"address": address, "micros": micros, "listens": listens});
+        let (answer, day, wait): (Answer, u64, u32) = post(&guard, "take", &ask).await.map_err(closed)?;
+        if wait > 0 {
+            Delay::from(Duration::from_millis(wait as u64)).await;
+        }
         match answer {
-            Answer::Yes => Ok(Purse { guard, address: address.into(), taken: micros, day }),
+            Answer::Yes => Ok(Purse { guard, address: address.into(), taken: micros, listens, day }),
             Answer::Spent => Err(Fail::Budget.into()),
             Answer::Slow => Err(Fail::Busy.into()),
         }
     }
 
     /// Gives back what was not used. When this fails, the guard only thinks that we spent more.
-    pub fn close(self, spent: u64) -> impl Future<Output = ()> + 'static {
+    pub fn close(self, spent: u64, listens: u32) -> impl Future<Output = ()> + 'static {
         async move {
-            let body = json!({"address": self.address, "taken": self.taken, "spent": spent, "day": self.day});
+            let body = json!({"address": self.address, "taken": self.taken, "spent": spent, "day": self.day,
+                "planned": self.listens, "listens": listens});
             if let Err(e) = post::<serde_json::Value>(&self.guard, "settle", &body).await {
                 console_error!("the guard did not settle: {e}");
             }

@@ -39,6 +39,7 @@ pub struct Desk<'a, T> {
     pub sarvam: &'a Sarvam<T>,
     pub library: &'a Library,
     spent: Cell<Cost>,
+    listens: Cell<u32>,
 }
 
 /// The ear's report and the words that nobody listened to in time.
@@ -79,11 +80,16 @@ pub fn worst_case(seconds: f32, words: usize) -> u64 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, spent: Cell::default() }
+        Desk { sarvam, library, spent: Cell::default(), listens: Cell::default() }
     }
 
     pub fn spent(&self) -> Cost {
         self.spent.get()
+    }
+
+    /// How many times Sarvam was asked to listen.
+    pub fn listens(&self) -> u32 {
+        self.listens.get()
     }
 
     fn pay(&self, cost: Cost) {
@@ -116,6 +122,7 @@ impl<'a, T: Transport> Desk<'a, T> {
             Mode::Codemix => sarvam::Mode::Codemix,
         };
         let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang: code(lang), mode, keyterms: terms, times };
+        self.listens.set(self.listens.get() + 1);
         let answer = self.sarvam.listen(ask, limit).await;
         self.settle(Cost::listen(wav.seconds()), answer)
     }
@@ -149,18 +156,24 @@ impl<'a, T: Transport> Desk<'a, T> {
                 break;
             }
             let limit = if probes.len() > MANY { WORD_OF_MANY } else { WORD };
+            let mut crowded = false;
             for (probe, answer) in self.round(clip, plan.lang, probes, limit).await {
                 match answer {
                     Ok(h) => {
                         close.extend(probe.span);
                         heard.push(result(probe.id, h));
                     }
-                    Err(_) => {
+                    Err(e) => {
+                        crowded |= matches!(e, Error::Busy { .. } | Error::Timeout);
                         lost.extend(probe.span);
                         // The ear must know that it asked, or it asks again.
                         heard.push(ProbeResult { id: probe.id, text: String::new(), words: vec![] });
                     }
                 }
+            }
+            // The ear would ask twice more for each word that it lost, and make the crowd worse.
+            if crowded {
+                break;
             }
         }
         let mut report = strict_ear::report(plan, &heard);

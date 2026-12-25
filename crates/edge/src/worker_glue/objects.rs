@@ -3,7 +3,7 @@
 
 use super::net::{Net, Purse, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
-use crate::budget::{Book, Limits};
+use crate::budget::{Answer as Money, Book, Lane, Limits};
 use crate::contract::{Fail, Failure};
 use crate::desk::{clip, lang, worst_case, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::play::{Session, Street, LIFE_MS};
@@ -142,16 +142,19 @@ impl Play {
                 return Err(Failure::with(Fail::Audio, "the voice sample must be 8 to 15 seconds"));
             }
             let cost = Cost { micros: 250_000, ..Cost::default() };
-            let purse = Purse::open(&self.env, &f.address, cost.micros).await?;
+            let purse = Purse::open(&self.env, &f.address, cost.micros, 0).await?;
             let sound = street.own_voice(&session, line, word, body, now).await;
             let spent = if sound.is_ok() { cost.micros } else { 0 };
-            self.state.wait_until(purse.close(spent));
+            self.state.wait_until(purse.close(spent, 0));
             return priced(mp3(sound?, "no-store")?, spent);
         }
 
         let clip = clip(&body, LONGEST_CLIP)?;
         let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
-        let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words)).await?;
+        // The whole line, and about one listen for each word of it.
+        let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
+        let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
+        let purse = Purse::open(&self.env, &f.address, worst_case(clip.seconds(), words), listens).await?;
         let answer = patient(|| async {
             let mut next = session.clone();
             let answer = if path == "/drill" {
@@ -163,7 +166,7 @@ impl Play {
             Ok((next, answer.map_err(broken)?))
         })
         .await;
-        self.state.wait_until(purse.close(street.desk.spent().micros));
+        self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));
         let (session, answer) = answer?;
         storage.put(SESSION, &session).await.map_err(broken)?;
         priced(answer, street.desk.spent().micros)
@@ -250,14 +253,14 @@ impl Sounds {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
         let cost = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, &f.address, cost).await?;
+        let purse = Purse::open(&self.env, &f.address, cost, 0).await?;
         let speak = Speak {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
         let made = shop.sarvam(&self.env).speak(speak, Limit::new(8_000, 3)).await;
         let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
-        self.state.wait_until(purse.close(spent));
+        self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;
         let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
         if let Err(e) = kept {
@@ -273,12 +276,15 @@ pub struct Guard {
     state: State,
     limits: Limits,
     book: RefCell<Option<Book>>,
+    /// Not stored: after a restart the lane is empty, and Sarvam's own limit is behind it.
+    lane: Cell<Lane>,
 }
 
 #[derive(Deserialize)]
 struct Take {
     address: String,
     micros: u64,
+    listens: u32,
 }
 
 #[derive(Deserialize)]
@@ -287,6 +293,8 @@ struct Settle {
     taken: u64,
     spent: u64,
     day: u64,
+    planned: u32,
+    listens: u32,
 }
 
 impl DurableObject for Guard {
@@ -298,7 +306,8 @@ impl DurableObject for Guard {
         limits.day = rupees("DAILY_RUPEES").map_or(limits.day, micros);
         limits.address = rupees("DAILY_RUPEES_PER_ADDRESS").map_or(limits.address, micros);
         limits.per_minute = per_minute.unwrap_or(limits.per_minute);
-        Guard { state, limits, book: RefCell::default() }
+        limits.listens = rupees("LISTENS_PER_MINUTE").map_or(limits.listens, |n| n as u32);
+        Guard { state, limits, book: RefCell::default(), lane: Cell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -313,11 +322,24 @@ impl DurableObject for Guard {
             let book = book.as_mut().ok_or("the book is not open")?;
             let answer = if path == "/take" {
                 let t: Take = serde_json::from_str(&body)?;
-                let yes = book.take(&t.address, t.micros, self.limits, now_ms());
-                serde_json::json!([yes, book.day])
+                let mut lane = self.lane.get();
+                match lane.enter(t.listens, self.limits.listens, now_ms()) {
+                    None => serde_json::json!([Money::Slow, book.day, 0]),
+                    Some(wait) => {
+                        let answer = book.take(&t.address, t.micros, self.limits, now_ms());
+                        let yes = answer == Money::Yes;
+                        if yes {
+                            self.lane.set(lane);
+                        }
+                        serde_json::json!([answer, book.day, if yes { wait } else { 0 }])
+                    }
+                }
             } else {
                 let s: Settle = serde_json::from_str(&body)?;
                 book.settle(&s.address, s.taken, s.spent, s.day);
+                let mut lane = self.lane.get();
+                lane.settle(s.planned, s.listens, self.limits.listens);
+                self.lane.set(lane);
                 serde_json::Value::Null
             };
             (answer, book.clone())
@@ -365,14 +387,15 @@ impl Ears {
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_LISTEN)?;
         let lang = lang(&ask.lang).ok_or(Fail::Input)?;
         let shop = shop(&self.env)?;
-        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), ask.text.split_whitespace().count())).await?;
+        let words = ask.text.split_whitespace().count();
+        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), words), 1 + words as u32).await?;
         let sarvam = shop.sarvam(&self.env);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let out = match patient(|| street.desk.hear(&clip, &ask.text, lang)).await {
             Ok(ear) => Ok(street.ear_out(&ear.report, &ask.ui, ear.ms, None).await),
             Err(e) => Err(e),
         };
-        self.state.wait_until(purse.close(street.desk.spent().micros));
+        self.state.wait_until(purse.close(street.desk.spent().micros, street.desk.listens()));
         priced(Response::from_json(&out?).map_err(broken)?, street.desk.spent().micros)
     }
 }

@@ -12,11 +12,13 @@ pub struct Limits {
     pub address: u64,
     /// Requests that spend money, for each address in one minute.
     pub per_minute: u32,
+    /// Listens for everybody together. Sarvam allows 150 in a minute for one account.
+    pub listens: u32,
 }
 
 impl Default for Limits {
     fn default() -> Limits {
-        Limits { day: 150_000_000, address: 20_000_000, per_minute: 90 }
+        Limits { day: 150_000_000, address: 20_000_000, per_minute: 90, listens: 150 }
     }
 }
 
@@ -91,11 +93,48 @@ impl Book {
     }
 }
 
+/// Spreads the listens of all players over the minute, so that Sarvam does not have to refuse them. A third of the
+/// minute's listens may go at once, the rest come at an even pace: no 60 seconds hold more than the limit.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Lane {
+    /// When all listens so far would be done at the even pace, in milliseconds.
+    done_at: f64,
+}
+
+/// Nobody waits longer than this in front of the microphone. The answer is `busy` at once, and it costs nothing.
+pub const LONGEST_WAIT: u32 = 8_000;
+
+impl Lane {
+    fn step(per_minute: u32) -> f64 {
+        MINUTE as f64 / (per_minute.max(3) as f64 * 2.0 / 3.0)
+    }
+
+    /// How many milliseconds to wait before these listens start. `None` when that is too long.
+    pub fn enter(&mut self, listens: u32, per_minute: u32, now_ms: u64) -> Option<u32> {
+        if listens == 0 {
+            return Some(0);
+        }
+        let (now, step) = (now_ms as f64, Lane::step(per_minute));
+        let done_at = self.done_at.max(now) + listens as f64 * step;
+        let at_once = per_minute as f64 / 3.0 * step;
+        let wait = (done_at - now - at_once).max(0.0) as u32;
+        (wait <= LONGEST_WAIT).then(|| {
+            self.done_at = done_at;
+            wait
+        })
+    }
+
+    /// After the work: how many listens were planned, and how many there were.
+    pub fn settle(&mut self, planned: u32, made: u32, per_minute: u32) {
+        self.done_at += (made as f64 - planned as f64) * Lane::step(per_minute);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const LIMITS: Limits = Limits { day: 100, address: 60, per_minute: 3 };
+    const LIMITS: Limits = Limits { day: 100, address: 60, per_minute: 3, listens: 150 };
     const NOON: u64 = 1_800_000_000_000;
 
     #[test]
@@ -123,6 +162,24 @@ mod tests {
         b.take("b", 1, LIMITS, NOON + DAY);
         b.settle("a", 50, 0, day);
         assert_eq!(b.total, 1, "yesterday's work must not change today");
+    }
+
+    #[test]
+    fn no_minute_holds_more_listens_than_sarvam_allows_and_a_long_queue_is_refused() {
+        let (mut lane, mut starts, mut refused) = (Lane::default(), Vec::new(), 0);
+        // Five players speak a line of 6 listens every second, for three minutes.
+        for t in (0..180_000).step_by(200) {
+            match lane.enter(6, 150, NOON + t) {
+                Some(wait) => starts.push(t + wait as u64),
+                None => refused += 1,
+            }
+        }
+        let most = starts.iter().map(|s| starts.iter().filter(|o| (*s..s + MINUTE).contains(o)).count() * 6).max().unwrap();
+        assert!((130..=156).contains(&most), "{most} listens in one minute");
+        assert!(refused > 0);
+        assert_eq!(starts[0], 0, "an empty street has no queue");
+        // A quiet minute later, the longest passage may start soon.
+        assert!(lane.enter(61, 150, NOON + 300_000).is_some());
     }
 
     #[test]

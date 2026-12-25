@@ -9,7 +9,7 @@ and a slip that nobody heard. Voices are kept on disk, so a second run pays only
 
 Only the standard library. SARVAM_API_KEY is needed for the player's voice, not for the edge.
 """
-import argparse, concurrent.futures, fcntl, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
+import argparse, concurrent.futures, hashlib, json, os, sys, threading, time, unicodedata, urllib.error, urllib.request, uuid
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 CACHE = os.path.join(ROOT, ".wrangler", "player-voices")
@@ -55,23 +55,6 @@ class Voices:
             self.rupees += len(text) * TTS_RUPEES * self.base.startswith("https")
         with open(path, "rb") as f:
             return f.read(), os.path.relpath(path, ROOT)
-
-
-SLOTS = os.path.join(ROOT, "lab/bench/cache/slot-stt")
-
-
-def wait_for_a_slot(listens):
-    """Sarvam counts the listens of the whole account. The lab keeps its next free moment in a file, and we queue there."""
-    if not wait_for_a_slot.on or not os.path.isdir(os.path.dirname(SLOTS)):
-        return
-    with open(SLOTS, "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        f.seek(0)
-        now = time.time()
-        at = max(now, min(float(f.read() or 0), now + 120))
-        f.truncate(0)
-        f.write(str(at + listens * 0.5))
-    time.sleep(max(0, at - now))
 
 
 def whole(data):
@@ -158,7 +141,6 @@ class Play:
             text, slipped = self.swap(line["text"])
             wav, self.wav = self.voices.say(text, self.scene["lang"], self.speaker, self.pace)
             for _ in range(6):
-                wait_for_a_slot(len(line["text"].split()) + 1)
                 s, body, _, turn_ms = call(self.edge + "/api/turn", {"session": out["session"], "line": line["id"]}, {"audio": wav})
                 if s != 503:
                     break
@@ -214,7 +196,6 @@ def main():
     names = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json")) if a.scene == "all" else a.scene.split(",")
     scenes = [json.load(open(os.path.join(folder, n + ".json"), encoding="utf8")) for n in names]
     voices = Voices(a.voices)
-    wait_for_a_slot.on = a.voices.startswith("https")
     log = print if a.v else lambda _: None
     plays = [Play(a.edge, voices, scenes[n % len(scenes)], n // len(scenes), log) for n in range(a.first, a.first + a.plays)]
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
