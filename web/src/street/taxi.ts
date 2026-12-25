@@ -150,7 +150,7 @@ export function makeTaxi(mats: Materials, meter: Meter, signs: Signs): Ride {
     root, body, charm, spin,
     gripLeft: new THREE.Vector3(MX - 0.12, 1.03, MZ + 0.31),
     gripRight: new THREE.Vector3(MX - 0.36, 1.03, MZ + 0.31),
-    seat: new THREE.Vector3(MX - 0.24, 0.62, MZ - 0.05),
+    seat: new THREE.Vector3(MX - 0.22, 0.45, MZ - 0.02), // low, so that his face is in the window and not behind the roof
     stand: new THREE.Vector3(0.76, 0.69, 0.12),
     lean: new THREE.Vector3(0.4, 0.87, 0.5),
     lamps: [[MX + 0.53, 0.69, MZ + 1.66], [MX - 0.53, 0.69, MZ + 1.66]],

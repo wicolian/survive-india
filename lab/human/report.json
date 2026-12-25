@@ -10,6 +10,20 @@
    "clipsBySex": {
     "not given": 150
    },
+   "bySet": {
+    "openslr-126": {
+     "lines": 150,
+     "words": 1200,
+     "blamed": 18,
+     "blamed95": [
+      0.00849,
+      0.02208
+     ],
+     "askedOnceMore": 0,
+     "unsure": 63,
+     "linesBlamed": 17
+    }
+   },
    "sources": {
     "openslr-126": 150
    },
@@ -91,6 +105,20 @@
    "noName": 0,
    "clipsBySex": {
     "not given": 150
+   },
+   "bySet": {
+    "openslr-127": {
+     "lines": 150,
+     "words": 972,
+     "blamed": 27,
+     "blamed95": [
+      0.01733,
+      0.0398
+     ],
+     "askedOnceMore": 0,
+     "unsure": 59,
+     "linesBlamed": 23
+    }
    },
    "sources": {
     "openslr-127": 150
@@ -176,6 +204,20 @@
     "female": 75,
     "male": 75
    },
+   "bySet": {
+    "openslr-79": {
+     "lines": 150,
+     "words": 753,
+     "blamed": 9,
+     "blamed95": [
+      0.00467,
+      0.02095
+     ],
+     "askedOnceMore": 0,
+     "unsure": 35,
+     "linesBlamed": 9
+    }
+   },
    "sources": {
     "openslr-79": 150
    },
@@ -256,6 +298,20 @@
    "clipsBySex": {
     "female": 25,
     "male": 25
+   },
+   "bySet": {
+    "openslr-65": {
+     "lines": 50,
+     "words": 265,
+     "blamed": 3,
+     "blamed95": [
+      0.0,
+      0.02429
+     ],
+     "askedOnceMore": 1,
+     "unsure": 14,
+     "linesBlamed": 3
+    }
    },
    "sources": {
     "openslr-65": 50
@@ -339,6 +395,20 @@
     "female": 20,
     "male": 20
    },
+   "bySet": {
+    "openslr-66": {
+     "lines": 40,
+     "words": 195,
+     "blamed": 4,
+     "blamed95": [
+      0.00493,
+      0.04233
+     ],
+     "askedOnceMore": 0,
+     "unsure": 15,
+     "linesBlamed": 4
+    }
+   },
    "sources": {
     "openslr-66": 40
    },
@@ -419,6 +489,20 @@
    "clipsBySex": {
     "female": 20,
     "male": 20
+   },
+   "bySet": {
+    "openslr-63": {
+     "lines": 40,
+     "words": 224,
+     "blamed": 6,
+     "blamed95": [
+      0.00476,
+      0.05333
+     ],
+     "askedOnceMore": 0,
+     "unsure": 12,
+     "linesBlamed": 5
+    }
    },
    "sources": {
     "openslr-63": 40
@@ -501,6 +585,32 @@
    "clipsBySex": {
     "female": 20,
     "male": 20
+   },
+   "bySet": {
+    "common-voice-17": {
+     "lines": 37,
+     "words": 226,
+     "blamed": 11,
+     "blamed95": [
+      0.01422,
+      0.09406
+     ],
+     "askedOnceMore": 0,
+     "unsure": 12,
+     "linesBlamed": 7
+    },
+    "openslr-64": {
+     "lines": 3,
+     "words": 18,
+     "blamed": 0,
+     "blamed95": [
+      0.0,
+      0.17588
+     ],
+     "askedOnceMore": 0,
+     "unsure": 3,
+     "linesBlamed": 0
+    }
    },
    "sources": {
     "common-voice-17": 37,
@@ -586,6 +696,20 @@
     "female": 20,
     "male": 20
    },
+   "bySet": {
+    "openslr-78": {
+     "lines": 40,
+     "words": 251,
+     "blamed": 8,
+     "blamed95": [
+      0.0084,
+      0.05932
+     ],
+     "askedOnceMore": 0,
+     "unsure": 10,
+     "linesBlamed": 6
+    }
+   },
    "sources": {
     "openslr-78": 40
    },
@@ -667,6 +791,20 @@
     "female": 14,
     "male": 13,
     "not given": 13
+   },
+   "bySet": {
+    "common-voice-17": {
+     "lines": 40,
+     "words": 228,
+     "blamed": 2,
+     "blamed95": [
+      0.0,
+      0.02242
+     ],
+     "askedOnceMore": 1,
+     "unsure": 21,
+     "linesBlamed": 2
+    }
    },
    "sources": {
     "common-voice-17": 40
@@ -750,6 +888,20 @@
     "female": 20,
     "male": 20
    },
+   "bySet": {
+    "common-voice-17": {
+     "lines": 40,
+     "words": 220,
+     "blamed": 5,
+     "blamed95": [
+      0.00518,
+      0.04464
+     ],
+     "askedOnceMore": 2,
+     "unsure": 20,
+     "linesBlamed": 5
+    }
+   },
    "sources": {
     "common-voice-17": 40
    },
@@ -823,6 +975,120 @@
    "plainTextMismatch": 0.06364,
    "listens": 243,
    "lineList": "3c28e24f6ea0227e"
+  },
+  "pa": {
+   "clips": 40,
+   "speakers": 27,
+   "noName": 10,
+   "clipsBySex": {
+    "female": 14,
+    "male": 13,
+    "not given": 13
+   },
+   "bySet": {
+    "common-voice-22": {
+     "lines": 30,
+     "words": 195,
+     "blamed": 11,
+     "blamed95": [
+      0.02985,
+      0.08531
+     ],
+     "askedOnceMore": 1,
+     "unsure": 22,
+     "linesBlamed": 10
+    },
+    "fleurs": {
+     "lines": 10,
+     "words": 70,
+     "blamed": 1,
+     "blamed95": [
+      0.0,
+      0.04286
+     ],
+     "askedOnceMore": 1,
+     "unsure": 2,
+     "linesBlamed": 1
+    }
+   },
+   "sources": {
+    "fleurs": 10,
+    "common-voice-22": 30
+   },
+   "seconds": 172.6,
+   "words": 265,
+   "slip": 14,
+   "unsure": 24,
+   "missing": 0,
+   "falseAlarm": 0.05283,
+   "falseAlarm95": [
+    0.03065,
+    0.07631
+   ],
+   "falseAlarm95Wilson": [
+    0.03173,
+    0.08671
+   ],
+   "blamed": {
+    "count": 12,
+    "rate": 0.04528,
+    "ci95": [
+     0.02317,
+     0.06803
+    ]
+   },
+   "askedOnceMore": {
+    "count": 2,
+    "rate": 0.00755,
+    "ci95": [
+     0.0,
+     0.01923
+    ]
+   },
+   "linesBlamed": {
+    "count": 11,
+    "rate": 0.275,
+    "ci95": [
+     0.15,
+     0.4
+    ]
+   },
+   "tunedOn": false,
+   "unsureRate": 0.09057,
+   "unsure95": [
+    0.05263,
+    0.13109
+   ],
+   "clipsWithFalseAlarm95": [
+    0.18919,
+    0.45238
+   ],
+   "missingRate": 0.0,
+   "clipsWithFalseAlarm": 13,
+   "clipsWithFalseAlarmRate": 0.325,
+   "falseAlarmBySex": {
+    "not given": 0.0641,
+    "female": 0.04211,
+    "male": 0.05435
+   },
+   "byKind": {
+    "nasal": 4,
+    "length": 4,
+    "double": 2,
+    "aspiration": 1,
+    "other": 1,
+    "vowel": 1,
+    "voicing": 1
+   },
+   "wholeLineOnly": {
+    "slip": 22,
+    "unsure": 4,
+    "missing": 0,
+    "falseAlarm": 0.08302
+   },
+   "plainTextMismatch": 0.16226,
+   "listens": 288,
+   "lineList": "7ca9929fe7542125"
   }
  },
  "plantedSlips": {
@@ -1434,9 +1700,9 @@
  },
  "cost": {
   "all": {
-   "calls": 6994,
-   "seconds": 14443.0,
-   "rupees": 146.81
+   "calls": 7317,
+   "seconds": 14988.5,
+   "rupees": 152.65
   },
   "bn-IN": {
    "calls": 358,
@@ -1469,9 +1735,9 @@
    "rupees": 4.79
   },
   "hi-IN": {
-   "calls": 1020,
-   "seconds": 1890.3,
-   "rupees": 19.8
+   "calls": 1023,
+   "seconds": 1893.0,
+   "rupees": 19.82
   },
   "hi-IN check": {
    "calls": 48,
@@ -1494,9 +1760,9 @@
    "rupees": 5.35
   },
   "hi-IN tune": {
-   "calls": 221,
-   "seconds": 397.3,
-   "rupees": 4.16
+   "calls": 224,
+   "seconds": 400.0,
+   "rupees": 4.19
   },
   "kn-IN": {
    "calls": 2847,
@@ -1568,15 +1834,25 @@
    "seconds": 476.6,
    "rupees": 4.9
   },
+  "od-IN": {
+   "calls": 40,
+   "seconds": 98.5,
+   "rupees": 0.96
+  },
+  "od-IN right": {
+   "calls": 40,
+   "seconds": 98.5,
+   "rupees": 0.96
+  },
   "pa-IN": {
-   "calls": 6,
-   "seconds": 28.3,
-   "rupees": 0.26
+   "calls": 286,
+   "seconds": 472.5,
+   "rupees": 5.11
   },
   "pa-IN right": {
-   "calls": 6,
-   "seconds": 28.3,
-   "rupees": 0.26
+   "calls": 286,
+   "seconds": 472.5,
+   "rupees": 5.11
   },
   "ta-IN": {
    "calls": 1596,

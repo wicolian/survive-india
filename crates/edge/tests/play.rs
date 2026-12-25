@@ -638,6 +638,35 @@ async fn a_rude_word_makes_him_angry_the_end_card_teaches_the_kind_one_and_sorry
 }
 
 #[tokio::test]
+async fn a_word_of_respect_is_explained_in_the_language_of_the_app_and_in_english_when_we_do_not_have_it() {
+    // "elder brother" is not in the file, and Tamil is empty.
+    let meanings = r#"{"note": "", "texts": {
+        "fool": {"hi-IN": "बेवकूफ़, एक गाली", "ta-IN": ""},
+        "sorry, brother": {"hi-IN": "मुझे माफ़ कीजिए", "ta-IN": ""},
+        "Speak with respect": {"hi-IN": "इज़्ज़त से बोलो", "ta-IN": ""}
+    }}"#;
+    let kn = include_str!("../../engine/tests/fixtures/tone-kn.json");
+    for (ui, said, sorry, scold) in [
+        ("hi-IN", "बेवकूफ़, एक गाली", "मुझे माफ़ कीजिए", "इज़्ज़त से बोलो. "),
+        ("ta-IN", "fool", "sorry, brother", "Speak with respect. "),
+        ("en-IN", "fool", "sorry, brother", "Speak with respect. "),
+    ] {
+        let mut p = at_the_price(mock()).await;
+        p.library = library().with_manners(&[("kn-IN", kn), ("meanings", meanings)]);
+        assert!(p.library.problems.is_empty(), "{:?}", p.library.problems);
+        p.session.ui = ui.into();
+        // The model has no words, so the driver scolds with a line of ours.
+        p.sarvam.net.fault(CHAT, Fault::Status(500));
+        p.sarvam.net.fault(CHAT, Fault::Status(500));
+        let out = p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap();
+        let lesson = &out.manners[0];
+        assert_eq!((lesson.said.as_ref().unwrap().meaning.as_str(), lesson.say.meaning.as_str()), (said, "elder brother"), "{ui}");
+        assert_eq!((out.say[0].id.as_str(), out.say[0].meaning.as_str()), ("sorry", sorry), "{ui}");
+        assert!(out.npc.meaning.starts_with(scold), "{ui}: {}", out.npc.meaning);
+    }
+}
+
+#[tokio::test]
 async fn a_rude_word_that_only_one_listen_wrote_and_a_slip_of_our_line_cost_nothing() {
     let mut p = at_the_price(mock()).await;
     let before = p.last.money.asked;

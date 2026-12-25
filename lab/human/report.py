@@ -150,6 +150,19 @@ def false_table(rows, money):
                    span(r["clipsWithFalseAlarm95"]), *each_line(l, r, money)] for l, r in rows])
 
 
+def set_text(right):
+    """The languages whose test mixes two sets, set by set: the sets differ in the room, the microphone and how far the text was checked."""
+    mixed = [(l, r) for l, r in right.items() if len(r.get("bySet") or {}) > 1]
+    if not mixed:
+        return ""
+    with open(os.path.join(HERE, "sets.json")) as f:
+        about = json.load(f)
+    return "\n**Languages that mix two sets, set by set:**\n\n" + table(
+        ["Language", "Set", "Lines", "Words", "Blamed at once", "95% interval", "Asked once more", "Not sure", "Lines with a blame"],
+        [[name_of(l), about[x]["name"], v["lines"], v["words"], f"**{pc(v['blamed'] / v['words'])}** ({v['blamed']})", span(v["blamed95"]), v["askedOnceMore"], v["unsure"], v["linesBlamed"]]
+         for l, r in mixed for x, v in r["bySet"].items()]) + "\n"
+
+
 def who_table(right, extra):
     with open(os.path.join(HERE, "sets.json")) as f:
         about = json.load(f)
@@ -293,7 +306,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 ## False alarms on correct speech, clean test (ear `{ear}`)
 
 ![False alarms for each language](charts/false-alarms.svg)
-""", false_table(clean, money),
+""", false_table(clean, money), set_text(dict(clean)),
               """
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.

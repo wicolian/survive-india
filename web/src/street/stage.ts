@@ -154,7 +154,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       root.position.copy(ride.seat);
       root.scale.setScalar(1);
     }
-    driver.stand(Boolean(ride.walks) || aboard < 0.5);
+    driver.stand(Boolean(ride.walks) || aboard < 0.5, trip === "going" && Boolean(ride.stand) && !angryExit && aboard === 0);
   };
   /** The change, in steps: a bus hides the street while they run, one in each frame. */
   const dress = (c: City, showCorner: () => void): (() => void)[] => [() => {
@@ -311,7 +311,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const home = ride.stand ? 0 : 1;
     if (sigh > 0 && (sigh -= dt) <= 0) { cross = false; driver.cross(false); }
     const out = cross && trip === "here";
-    aboardTo = trip === "here" ? (out || near > 0 ? 0 : home) : trip === "going" ? (near > 0 ? 0 : 1) : 1;
+    const waves = Boolean(ride.stand) && !angryExit && !calm && tripAge < 0.8; // a person who stands says goodbye first
+    aboardTo = trip === "here" ? (out || near > 0 ? 0 : home) : trip === "going" ? (near > 0 || waves ? 0 : 1) : 1;
     const flees = trip === "going" && !calm; // he has had enough: everything is faster
     const was = aboard, wasNear = near;
     if (aboard !== aboardTo) aboard = calm ? aboardTo : aboardTo ? Math.min(1, aboard + dt / (flees && !ride.stand ? 0.34 : 0.5)) : Math.max(0, aboard - dt / (out ? 0.36 : 0.5));
@@ -333,8 +334,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
     crowd.update(t, dt, driver.root.position);
     if (trip === "going" && (near > 0 || (!ride.stand && aboard < 1))) tripAge = 0; // first he gets in
-    else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? 0.45 : 0); }
-    const wait = angryExit ? (ride.stand ? 0.55 : 0.3) : ride.stand ? 1.05 : 0.75; // time to start the engine
+    else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? (angryExit ? 0.45 : 0.9) : 0); }
+    const wait = angryExit ? (ride.stand ? 0.55 : 0.3) : ride.stand ? 1.65 : 0.75; // time to start the engine
     let z = r.position.z, push = 0;
     if (trip === "going") {
       if (tripAge > wait) { const a = 2.6 * Math.min(1, (tripAge - wait) * 2); speed = Math.min(ride.walks ?? 8, speed + a * dt); push = -a; }
@@ -377,7 +378,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     driver.cross(cross);
     if (s === "leaving") {
       driver.setState(s);
-      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; revved = false; angryExit = near > 0 || (!ride.stand && aboard < 1); }
+      if (trip === "here" || trip === "coming") { trip = "going"; tripAge = 0; speed = 0; revved = false; angryExit = near > 0 || (!ride.stand && aboard < 1); settle(); }
       return;
     }
     if (trip === "going" && ride.root.position.z < 0.05) { trip = "here"; speed = 0; revved = true; } // he changed his mind before he moved
