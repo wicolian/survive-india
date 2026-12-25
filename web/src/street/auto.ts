@@ -37,7 +37,7 @@ function noseShape(x: number, y: number, z: number): number {
   let d = block(x, y - 0.63, bend - 0.74, 0.6, 0.39, 0.1, 0.09);
   d = melt(d, egg(x, y - 0.64, bend - 0.86, 0.33, 0.33, 0.2), 0.16);
   // the mudguard over the front wheel
-  const wheel = Math.hypot(y - WHEEL_R, z - 0.94);
+  const wheel = Math.sqrt((y - WHEEL_R) ** 2 + (z - 0.94) ** 2);
   d = melt(d, meet(meet(wheel - 0.32, Math.abs(x) - 0.125, 0.05), 0.2 - y, 0.03), 0.09);
   // hollow behind the shield, so there is room for knees and pedals
   d = carve(d, block(x, y - 0.6, bend - 0.5, 0.545, 0.4, 0.2, 0.06), 0.03);
@@ -51,7 +51,7 @@ function tubShape(x: number, y: number, z: number): number {
   d = melt(d, block(x, y - 0.42, z + 0.42, 0.6, 0.18, 0.2, 0.05), 0.05);
   // flared arches over the back wheels
   const ax = Math.abs(x) - 0.58;
-  const ring = Math.hypot(y - WHEEL_R, z + 0.74);
+  const ring = Math.sqrt((y - WHEEL_R) ** 2 + (z + 0.74) ** 2);
   d = melt(d, meet(meet(ring - 0.335, Math.abs(ax) - 0.085, 0.06), 0.2 - y, 0.03), 0.09);
   d = carve(d, Math.max(ring - 0.262, Math.abs(ax) - 0.12), 0.02);
   return d;
@@ -289,8 +289,8 @@ export function makeAuto(mats: Materials): Auto {
   };
 
   // paint: nose and tub in one mesh
-  const nose = sculpt(noseShape, [-0.68, 0.12, 0.42], [0.68, 1.08, 1.24], 0.026);
-  const tub = sculpt(tubShape, [-0.74, 0.1, -1.22], [0.74, 1.0, -0.14], 0.034);
+  const nose = sculpt(noseShape, [-0.68, 0.12, 0.42], [0.68, 1.08, 1.24], 0.031);
+  const tub = sculpt(tubShape, [-0.74, 0.1, -1.22], [0.74, 1.0, -0.14], 0.041);
   body.add(cast(new THREE.Mesh(join(nose, tub), mats.paint)));
   body.add(cast(new THREE.Mesh(hoodShape(), mats.hood)));
   body.add(cast(new THREE.Mesh(bodyKit(), mats.kit)));

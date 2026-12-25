@@ -417,7 +417,7 @@ function dog(k: Kit, p: V3): void {
 function blade(k: Kit, p: V3, size: number, rnd: () => number, c: number): void {
   const shade = 0.7 + rnd() * 0.5;
   const col = new THREE.Color(c).multiplyScalar(shade);
-  k.put(new THREE.PlaneGeometry(size, size * 0.55), { c: col.getHex(), r: 0.8 }, p, [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3]);
+  k.leaf(size, size * 0.55, { c: col.getHex(), r: 0.8 }, p, [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3]);
 }
 
 function tree(k: Kit, leaf: Kit, p: V3, h: number, r: number, rnd: () => number): void {
@@ -448,7 +448,7 @@ function palm(k: Kit, leaf: Kit, p: V3, h: number, bend: number, rnd: () => numb
       const wide = 0.62 * Math.sin(Math.PI * (0.12 + t * 0.84));
       for (const s of [-1, 1]) {
         const col = new THREE.Color(0x3c6b2a).multiplyScalar(0.7 + rnd() * 0.5).getHex();
-        leaf.put(new THREE.PlaneGeometry(wide, 0.13), { c: col, r: 0.7 }, [q[0] - dz * s * wide * 0.42, q[1] - wide * 0.2, q[2] + dx * s * wide * 0.42], [0, -a + Math.PI / 2 + s * 0.35, s * -0.45], 1);
+        leaf.leaf(wide, 0.13, { c: col, r: 0.7 }, [q[0] - dz * s * wide * 0.42, q[1] - wide * 0.2, q[2] + dx * s * wide * 0.42], [0, -a + Math.PI / 2 + s * 0.35, s * -0.45]);
       }
     }
   }

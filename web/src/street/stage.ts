@@ -65,21 +65,27 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   key.shadow.normalBias = 0.035;
   key.shadow.bias = -0.0012;
   key.shadow.radius = 3;
+  key.shadow.autoUpdate = false;
   key.target.position.set(0, 0.8, 0);
   const hemi = new THREE.HemisphereLight();
   const bulb = new THREE.PointLight(0xffdcb0, 1.5, 3, 1.4);
   bulb.position.set(1.15, 1.6, 0.95);
   scene.add(key, key.target, hemi);
 
+  // The scene is built in parts, with a short breath between them, so that the app stays quick to the touch.
+  const breath = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+  await breath();
   const auto = makeAuto(mats);
   mark("auto");
   scene.add(auto.root);
   auto.body.add(bulb);
+  await breath();
   const driver = makeDriver(mats, noise, calm);
   mark("driver");
   driver.root.position.set(0.33, 0.655, 0.0);
   auto.body.add(driver.root);
 
+  await breath();
   const facades = makeFacades();
   const ground = makeGround(noise, mats, [
     { x: 1.4, z: 1.6, c: 0xffa24a, power: 1.1, size: 3.2 },
@@ -89,6 +95,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const corner = makeCorner(mats);
   mark("corner");
   scene.add(corner.group);
+  await breath();
   const traffic = makeTraffic(mats, corner.halos);
   scene.add(traffic.group);
   scene.add(ground.mesh);
@@ -102,8 +109,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const sound = makeSound();
   mark("traffic, props");
 
+  await breath();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  let env: THREE.RenderTarget | null = null;
+  let env: THREE.RenderTarget | null = null, frames = 0;
   let mood = MOODS.dusk;
   const setLook = (name: StreetLook) => {
     const v = (mood = applyMood(name));
@@ -130,7 +138,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     env = pmrem.fromScene(box, 0.02, 0.1, 200);
     scene.environment = env.texture;
     scene.environmentIntensity = v.env;
-    facades.shoot(renderer, scene, [corner.group]);
+    if (frames > 1) facades.shoot(renderer, scene, [corner.group]);
   };
 
   // ---- camera
@@ -165,16 +173,16 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   // ---- quality. Drop the costly things one by one until the phone keeps up.
   const touch = matchMedia("(pointer: coarse)").matches;
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
-  let level = opts.quality === "low" ? 3 : opts.quality === "high" ? 0 : weak ? 1 : 0;
-  const RATIO = [2, 2, 2, 1.35, 1, 0.8];
+  let level = opts.quality === "low" ? 2 : opts.quality === "high" ? 0 : weak ? 1 : 0;
+  const RATIO = [2, 1.6, 1.35, 1.1, 0.85];
   const resize = () => {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    const budget = (touch ? 1.5e6 : 2.6e6) / (level > 2 ? 2 : 1);
+    const budget = (touch ? 1.5e6 : 2.6e6) / (level > 1 ? 1.6 : 1);
     renderer.setPixelRatio(Math.min(devicePixelRatio, RATIO[level]!, Math.max(0.75, Math.sqrt(budget / (w * h)))));
     renderer.setSize(w, h, false);
   };
   const applyLevel = () => {
-    traffic.level(level < 2 ? 1 : 0);
+    traffic.level(level < 3 ? 1 : 0);
     key.castShadow = level < 4;
     resize();
   };
@@ -289,13 +297,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     d._update();
     const { contextNode, toneMapping, outputColorSpace } = renderer;
     Object.assign(renderer, { contextNode: d._contextNode, toneMapping: THREE.NoToneMapping, outputColorSpace: THREE.LinearSRGBColorSpace });
-    try { await renderer.compileAsync(scene, camera); } finally { Object.assign(renderer, { contextNode, toneMapping, outputColorSpace }); }
+    try { const all = renderer.compileAsync(scene, camera); mark("shader text"); await all; } finally { Object.assign(renderer, { contextNode, toneMapping, outputColorSpace }); }
   };
   const paint = () => { if (direct) direct.render(scene, camera); else renderer.render(scene, camera); };
 
   let time = 0, last = 0, painted: () => void;
   const firstFrame = new Promise<void>((r) => { painted = r; });
-  let frames = 0;
   const tick = (ms: number) => {
     const real = last ? ms - last : 16;
     const dt = Math.min(0.1, real / 1000);
@@ -323,9 +330,11 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     auto.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
     auto.charm.rotation.x = nod * 4;
     sound.update(dt);
+    key.shadow.needsUpdate = (frames & 1) === 0 || frames < 4; // the shadow moves at half the pace; nobody sees it
     paint();
     if (++frames < 3) mark(`frame ${frames}`);
     if (frames === 2) painted();
+    if (frames === 3) facades.shoot(renderer, scene, [corner.group]); // the road starts to reflect the shops
     if (frames === 40) idle();
   };
   const idle = () => {
@@ -399,9 +408,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       const wait = async () => { if (device) await device.queue.onSubmittedWorkDone(); };
       const one = (i: number) => tick(last + 16 + (i & 1));
       for (let i = 0; i < 4; i++) { one(i); await wait(); }
-      let script = 0, draws = 0, triangles = 0;
-      const t0 = performance.now();
-      for (let i = 0; i < n; i++) { const a = performance.now(); one(i); script += performance.now() - a; draws = renderer.info.render.drawCalls; triangles = renderer.info.render.triangles; await wait(); }
+      let script = 0;
+      const t0 = performance.now(), info = renderer.info.render, d0 = info.drawCalls, r0 = info.triangles;
+      renderer.info.autoReset = false;
+      for (let i = 0; i < n; i++) { const a = performance.now(); one(i); script += performance.now() - a; await wait(); }
+      const draws = Math.round((info.drawCalls - d0) / n), triangles = Math.round((info.triangles - r0) / n);
+      renderer.info.autoReset = true;
       const all = (performance.now() - t0) / n;
       paused = false;
       run();

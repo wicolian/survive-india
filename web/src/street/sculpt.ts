@@ -24,8 +24,9 @@ export function meet(a: number, b: number, k: number): number {
 }
 
 export function egg(x: number, y: number, z: number, rx: number, ry: number, rz: number): number {
-  const k0 = Math.hypot(x / rx, y / ry, z / rz);
-  const k1 = Math.hypot(x / (rx * rx), y / (ry * ry), z / (rz * rz));
+  const a = x / rx, b = y / ry, c = z / rz, d = a / rx, e = b / ry, f = c / rz;
+  const k0 = Math.sqrt(a * a + b * b + c * c);
+  const k1 = Math.sqrt(d * d + e * e + f * f);
   return k1 < 1e-6 ? -Math.min(rx, ry, rz) : (k0 * (k0 - 1)) / k1;
 }
 
@@ -38,14 +39,19 @@ export function limb(x: number, y: number, z: number, a: V3, b: V3, ra: number, 
   const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2];
   const px = x - a[0], py = y - a[1], pz = z - a[2];
   const h = Math.min(1, Math.max(0, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)));
-  return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (ra + (rb - ra) * h);
+  const dx = px - bx * h, dy = py - by * h, dz = pz - bz * h;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz) - (ra + (rb - ra) * h);
 }
 
 /** A box with half sizes and round edges. */
 export function block(x: number, y: number, z: number, hx: number, hy: number, hz: number, r: number): number {
   const qx = Math.abs(x) - hx + r, qy = Math.abs(y) - hy + r, qz = Math.abs(z) - hz + r;
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
+  const ax = qx > 0 ? qx : 0, ay = qy > 0 ? qy : 0, az = qz > 0 ? qz : 0;
+  return Math.sqrt(ax * ax + ay * ay + az * az) + Math.min(Math.max(qx, qy, qz), 0) - r;
 }
+
+/** Some shapes are not exact distances. This much room is kept for that. */
+const SAFE = 1.5;
 
 export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGeometry {
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1;
@@ -53,9 +59,16 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
   const nz = Math.ceil((max[2] - min[2]) / cell) + 1;
   const sx = nx, sxy = nx * ny;
   const d = new Float32Array(nx * ny * nz);
-  for (let k = 0, i = 0; k < nz; k++)
-    for (let j = 0; j < ny; j++)
-      for (let a = 0; a < nx; a++, i++) d[i] = f(min[0] + a * cell, min[1] + j * cell, min[2] + k * cell);
+  // Look at the clay in lumps of 4 cells first. A lump far from the surface is filled without a closer look.
+  const L = 4, far = cell * L * 0.5 * 1.75 * SAFE;
+  for (let k = 0; k < nz; k += L)
+    for (let j = 0; j < ny; j += L)
+      for (let a = 0; a < nx; a += L) {
+        const mid = f(min[0] + (a + 1.5) * cell, min[1] + (j + 1.5) * cell, min[2] + (k + 1.5) * cell), skip = mid > far || mid < -far;
+        for (let kk = k; kk < k + L && kk < nz; kk++)
+          for (let jj = j; jj < j + L && jj < ny; jj++)
+            for (let aa = a, i = a + jj * sx + kk * sxy; aa < a + L && aa < nx; aa++, i++) d[i] = skip ? mid : f(min[0] + aa * cell, min[1] + jj * cell, min[2] + kk * cell);
+      }
 
   const slot = new Int32Array(d.length).fill(-1);
   const pos: number[] = [];
@@ -106,19 +119,19 @@ export function sculpt(f: Shape, min: V3, max: V3, cell: number): THREE.BufferGe
   const h = cell * 0.35;
   for (let i = 0; i < n; i += 3) {
     let gx = 0, gy = 0, gz = 0;
-    for (let step = 0; step < 3; step++) {
+    for (let step = 0; step < 2; step++) {
       const x = p[i]!, y = p[i + 1]!, z = p[i + 2]!;
       gx = (f(x + h, y, z) - f(x - h, y, z)) / (2 * h);
       gy = (f(x, y + h, z) - f(x, y - h, z)) / (2 * h);
       gz = (f(x, y, z + h) - f(x, y, z - h)) / (2 * h);
-      if (step === 2) break;
+      if (step === 1) break;
       const g2 = Math.max(0.2, gx * gx + gy * gy + gz * gz);
       const t = Math.max(-cell, Math.min(cell, f(x, y, z))) / g2;
       p[i] = x - gx * t;
       p[i + 1] = y - gy * t;
       p[i + 2] = z - gz * t;
     }
-    const len = Math.hypot(gx, gy, gz) || 1;
+    const len = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
     normal[i] = gx / len;
     normal[i + 1] = gy / len;
     normal[i + 2] = gz / len;

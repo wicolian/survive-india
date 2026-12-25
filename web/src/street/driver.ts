@@ -79,7 +79,7 @@ function torsoShape(x: number, y: number, z: number): number {
 function collarShape(x: number, y: number, z: number): number {
   const front = Math.max(0, z) / 0.1;
   const yy = y - 0.475 + front * 0.03;
-  const q = Math.hypot(x, z + 0.018) - 0.092 - yy * -0.55;
+  const q = Math.sqrt(x * x + (z + 0.018) ** 2) - 0.092 - yy * -0.55;
   const drop = 0.024 + front * 0.022;
   let d = Math.max(Math.abs(q) - 0.007, Math.abs(yy) - drop);
   d = Math.max(d, z > 0 ? 0.012 + (yy + drop) * 0.42 - Math.abs(x) : -1);
@@ -238,12 +238,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   const head = new THREE.Group();
   head.position.y = HEAD_UP;
   neck.add(head);
-  show(new THREE.Mesh(sculpt(headShape, [-0.23, -0.31, -0.21], [0.23, 0.23, 0.25], 0.0105), face), head);
+  show(new THREE.Mesh(sculpt(headShape, [-0.23, -0.31, -0.21], [0.23, 0.23, 0.25], 0.0128), face), head);
 
   // ---- hair and moustache
   {
     const k = new Kit();
-    k.put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0115), { c: HAIR, r: 0.38 });
+    k.put(sculpt(hairShape, [-0.2, -0.16, -0.23], [0.2, 0.26, 0.21], 0.0142), { c: HAIR, r: 0.38 });
     k.put(sculpt(moustacheShape, [-0.11, -0.125, 0.11], [0.11, -0.05, 0.22], 0.006), { c: 0x120d0a, r: 0.55 });
     show(new THREE.Mesh(k.build(), mats.flesh), head);
   }
@@ -299,16 +299,16 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     shirt.roughnessNode = float(0.86);
     mats.soften(shirt, c);
   }
-  const torso = show(new THREE.Mesh(sculpt(torsoShape, [-0.27, -0.1, -0.18], [0.27, 0.57, 0.22], 0.0165), shirt), chest);
+  const torso = show(new THREE.Mesh(sculpt(torsoShape, [-0.27, -0.1, -0.18], [0.27, 0.57, 0.22], 0.02), shirt), chest);
   {
     const k = new Kit();
-    k.put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0085), { c: 0xb8964f, r: 0.85 });
+    k.put(sculpt(collarShape, [-0.14, 0.4, -0.14], [0.14, 0.53, 0.12], 0.0098), { c: 0xb8964f, r: 0.85 });
     show(new THREE.Mesh(k.build(), mats.flesh), chest);
     show(new THREE.Mesh(towelShape(), towelMaterial(noise, mats)), chest);
   }
   {
     const k = new Kit();
-    k.put(sculpt(legsShape, [-0.21, -0.28, -0.12], [0.21, 0.12, 0.42], 0.017), { c: 0x4d4436, r: 0.9 });
+    k.put(sculpt(legsShape, [-0.21, -0.28, -0.12], [0.21, 0.12, 0.42], 0.021), { c: 0x4d4436, r: 0.9 });
     for (const s of [-1, 1]) {
       k.bar([s * 0.1, -0.24, 0.32], [s * 0.1, -0.315, 0.315], 0.032, { c: SKIN, r: 0.6 }, 10);
       k.put(new THREE.CapsuleGeometry(0.036, 0.09, 4, 12), { c: SKIN, r: 0.6 }, [s * 0.105, -0.325, 0.365], [Math.PI / 2, 0, 0], [1.1, 1, 0.75]);

@@ -2,7 +2,7 @@
 // A true mirror draws the whole street twice in every frame. The shops never move, so each side of the
 // street is photographed once, flat, and the road traces every reflected ray into those two pictures.
 import * as THREE from "three/webgpu";
-import { float, mix, saturate, smoothstep, texture, vec2, vec4 } from "three/tsl";
+import { float, mix, saturate, smoothstep, texture, uniform, vec2, vec4 } from "three/tsl";
 import { FAR_FRONT } from "./layout";
 import type { N } from "./materials";
 
@@ -24,6 +24,7 @@ export function makeFacades(): Facades {
     return t;
   };
   const far = target(), near = target();
+  const taken = uniform(0); // before the pictures are taken the road shows the sky only
   const cam = new THREE.OrthographicCamera((Z0 - Z1) / 2, (Z1 - Z0) / 2, TOP / 2, -TOP / 2, 0.01, 30);
 
   // u runs from Z1 to Z0 in the far picture (camera looks to -X, its right hand points to -Z), and the other way in the near one
@@ -56,12 +57,13 @@ export function makeFacades(): Facades {
       renderer.setClearAlpha(clear);
       scene.fogNode = fog;
       for (const o of hidden) o.visible = true;
+      taken.value = 1;
     },
     look(from, dir, blur, sky) {
       const toFar: N = saturate(dir.x.negate().mul(400)); // 1 when the ray goes to the far side
       const a: N = seeFar(from, vec4(dir.x.min(-0.002), dir.y, dir.z, 0), blur), b: N = seeNear(from, vec4(dir.x.max(0.002), dir.y, dir.z, 0), blur);
       const hit: N = mix(b, a, toFar);
-      return hit.rgb.add(sky.mul(hit.a.oneMinus()));
+      return hit.rgb.mul(taken).add(sky.mul((hit.a as N).mul(taken).oneMinus()));
     },
     dispose() { far.dispose(); near.dispose(); },
   };
