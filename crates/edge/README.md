@@ -5,6 +5,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | Route | What it does |
 |---|---|
 | `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It gives back what was really said, word by word. |
+| `GET`, `POST /v1/phrases` | The 12 languages that Sarvam hears and does not speak: ten phrases each, and what was heard of one, word by word. No verdict, no score, no voice. The word error of the language is in each answer. |
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
@@ -49,6 +50,7 @@ The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 cargo test -p edge -p engine                                              # no network
 python3 crates/edge/eval/check.py                                         # every route, good and bad requests (about 2 rupees)
 python3 crates/edge/eval/languages.py                                     # one ride in each of the 10 languages, with kept clips (about 2.4 rupees)
+python3 crates/edge/eval/gentle.py                                        # /v1/phrases with one real person in each of the 12 languages (about 0.54 rupees)
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
