@@ -26,7 +26,9 @@ fn ear(words: &[(&str, &str, Verdict)]) -> Report {
         slip: (*verdict == Verdict::Slip).then(|| Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true }),
         aksharas: vec![],
     });
-    Report { lang: Lang::Kn, meant: String::new(), heard: String::new(), score: 0, words: words.collect() }
+    // As JSON, so that a new field in the ear's report does not touch these tests.
+    let words: Vec<WordReport> = words.collect();
+    serde_json::from_value(serde_json::json!({"lang": Lang::Kn, "meant": "", "heard": "", "score": 0, "words": words})).unwrap()
 }
 
 fn clean() -> Report {

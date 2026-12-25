@@ -69,6 +69,8 @@ pub fn understand(reading: Option<&Reading>, transcript: &str, scene: &Scene, nu
     }
     let guess = text.guess(asked);
     let place = match reading.map(|r| r.place) {
+        // "Not Majestic, Koramangala" names both.
+        Some(Place::Other) if text.refuses => Place::Other,
         _ if text.names_the_place => Place::Right,
         Some(p) => p,
         None => guess.place,
@@ -78,6 +80,19 @@ pub fn understand(reading: Option<&Reading>, transcript: &str, scene: &Scene, nu
     };
     let heard = |n: Option<u32>| n.filter(|n| text.amounts.iter().any(|a| a.value == *n));
     let (mut act, mut offer, mut off) = (r.act, heard(r.offer), heard(r.off));
+
+    // A discount needs a word for "less". Without one, an amount is a price: refused, or offered.
+    if let Some(d) = off.filter(|_| !has_less(&text)) {
+        off = None;
+        // A small amount is never a bid here: it can be a discount in words that we do not know.
+        if act == Act::Less && !text.refuses && d * 2 > asked {
+            (act, offer) = (Act::Offer, Some(d));
+        }
+    }
+    // "Use the meter, or else 160": the model saw a no, and the words hold a lower price and no refusal.
+    if act == Act::No && !text.refuses && offer.is_some_and(|o| o < asked) {
+        act = Act::Offer;
+    }
 
     // The model took a discount for a bid.
     match offer.and_then(|o| text.discount(o, asked)) {
@@ -109,6 +124,10 @@ pub fn understand(reading: Option<&Reading>, transcript: &str, scene: &Scene, nu
     }
     if matches!(act, Act::No | Act::Less | Act::Leave) {
         offer = None;
+    }
+    if asked == 0 && act == Act::Leave && place == Place::Other {
+        // "Let us go to Koramangala" before any price is a wish, not the end of the talk.
+        act = Act::Want;
     }
     Said { act, place, offer, doubt: text.refuses }
 }
@@ -161,7 +180,7 @@ enum Discount {
 }
 
 fn has_less(line: &Line) -> bool {
-    line.has(lexicon(line.lang).less)
+    line.has(|l| l.less)
 }
 
 struct Line {
@@ -181,7 +200,8 @@ impl Line {
             .filter(|w| !w.is_empty())
             .map(String::from)
             .collect();
-        let refuses = words.iter().any(|w| is_no(w, scene.lang));
+        let much = |w: &String| [scene.lang, Lang::En].into_iter().any(|l| lexicon(l).much.iter().any(|m| w.starts_with(m)));
+        let refuses = words.iter().any(|w| is_no(w, scene.lang) || much(w));
         // Without a last virama, "Majestic" is also found in "to Majestic".
         let bare = |w: &str| w.to_lowercase().trim_end_matches(is_virama).to_string();
         let names_the_place = scene.want.words.iter().map(|w| bare(w)).any(|w| !w.is_empty() && text.contains(&w));
@@ -196,32 +216,31 @@ impl Line {
         Line { amounts, refuses, names_the_place, lang: scene.lang, words, text }
     }
 
-    fn has(&self, list: &[&str]) -> bool {
-        self.words.iter().any(|w| list.iter().any(|l| w.starts_with(l)))
+    /// People mix English into every language, so its words count too.
+    fn has(&self, pick: fn(&Lexicon) -> &'static [&'static str]) -> bool {
+        [self.lang, Lang::En].into_iter().map(lexicon).any(|lex| self.words.iter().any(|w| pick(&lex).iter().any(|l| w.starts_with(l))))
     }
 
     /// Is this amount a part to take off, and not the whole price?
     fn discount(&self, amount: u32, asked: u32) -> Option<Discount> {
-        let less = lexicon(self.lang).less;
-        if asked == 0 || amount * 2 > asked || !self.has(less) {
+        if asked == 0 || amount * 2 > asked || !self.has(|l| l.less) {
             return None;
         }
         let after = &self.text[self.amounts.iter().find(|a| a.value == amount)?.end..];
         // "50 less", "50 rupees less".
-        let close = after.split_whitespace().take(3).any(|w| less.iter().any(|l| w.starts_with(l)));
+        let close = after.split_whitespace().take(3).any(|w| [self.lang, Lang::En].into_iter().any(|l| lexicon(l).less.iter().any(|l| w.starts_with(l))));
         Some(if close { Discount::Clear } else { Discount::Maybe })
     }
 
     /// Without a model: words that say it plainly. When it is not plain, the answer is `Other`.
     fn guess(&self, asked: u32) -> Said {
-        let lex = lexicon(self.lang);
         let mut said = Said::just(Act::Other);
         said.doubt = self.refuses;
         if self.names_the_place {
             said.place = Place::Right;
         }
         let last = self.amounts.last().map(|a| a.value);
-        let has_yes = self.has(lex.yes);
+        let has_yes = self.has(|l| l.yes);
         said.act = match last {
             Some(d) if self.discount(d, asked).is_some() => match self.discount(d, asked) {
                 Some(Discount::Clear) => {
@@ -232,16 +251,17 @@ impl Line {
                 _ => Act::Less,
             },
             Some(_) if self.refuses => Act::No,
-            Some(o) if asked > 0 => {
+            // "In ten minutes" and "we are two" hold numbers too.
+            Some(o) if asked > 0 && o * 4 >= asked => {
                 said.offer = Some(o);
                 Act::Offer
             }
             _ if self.names_the_place && asked == 0 && !self.refuses => Act::Want,
-            _ if self.has(lex.leave) => Act::Leave,
-            _ if self.has(lex.less) => Act::Less,
+            _ if self.has(|l| l.leave) => Act::Leave,
+            _ if self.has(|l| l.less) => Act::Less,
             _ if self.refuses => Act::No,
             _ if has_yes => Act::Yes,
-            _ if self.has(lex.greet) => Act::Greet,
+            _ if self.has(|l| l.greet) => Act::Greet,
             _ if self.names_the_place => Act::Want,
             _ => Act::Other,
         };
@@ -264,6 +284,8 @@ struct Lexicon {
     not_a_no: &'static [&'static str],
     // The rest match the start of a word.
     yes: &'static [&'static str],
+    /// "Too much": no deal closes on a line that says so.
+    much: &'static [&'static str],
     less: &'static [&'static str],
     leave: &'static [&'static str],
     greet: &'static [&'static str],
@@ -282,8 +304,9 @@ fn lexicon(lang: Lang) -> Lexicon {
         Lang::Kn => Lexicon {
             no: &["ಬೇಡ", "ಬೇಡಿ", "ಬೇಡಪ್ಪ", "ನೋ"],
             no_ending: &["ಲ್ಲ", "ಲ್ಲಾ", "ಲ್ಲಪ್ಪ", "ಲಾರೆ"],
-            not_a_no: &["ಎಲ್ಲ", "ಎಲ್ಲಾ", "ಅದೆಲ್ಲ", "ಇದೆಲ್ಲ"],
+            not_a_no: &["ಎಲ್ಲ", "ಎಲ್ಲಾ", "ಅದೆಲ್ಲ", "ಇದೆಲ್ಲ", "ಪರವಾಗಿಲ್ಲ", "ಪರವಾಗಿಲ್ಲಾ"],
             yes: &["ಸರಿ", "ಆಯ್ತು", "ಆಯಿತು", "ಓಕೆ", "ಹೂಂ", "ಹೌದು", "ಹೋಗೋಣ", "ಒಪ್ಪಿ"],
+            much: &["ಜಾಸ್ತಿ", "ದುಬಾರಿ"],
             less: &["ಕಡಿಮೆ", "ಕಮ್ಮಿ", "ಡಿಸ್ಕೌಂಟ್"],
             leave: &["ಹೊರಟೆ", "ಹೊರಡ್ತೀನಿ", "ಬೇರೆ"],
             greet: &["ನಮಸ್ಕಾರ", "ನಮಸ್ತೆ", "ಹಲೋ"],
@@ -293,6 +316,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &[],
             not_a_no: &[],
             yes: &["ठीक", "हाँ", "हां", "चलो", "चलिए", "चलेगा", "ओके", "मंज़ूर", "मंजूर"],
+            much: &["ज़्यादा", "ज्यादा", "महंगा", "महँगा"],
             less: &["कम", "डिस्काउंट"],
             leave: &["रहने", "जाता", "जाती", "दूसर"],
             greet: &["नमस्ते", "नमस्कार", "हेलो", "हैलो", "राम"],
@@ -302,6 +326,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["மாட்டேன்", "மாட்டேங்க", "முடியாது", "ாது", "வில்லை"],
             not_a_no: &["போது", "இப்போது", "எப்போது"],
             yes: &["சரி", "ஓகே", "ஆமா", "போகலாம்", "போலாம்"],
+            much: &["ஜாஸ்தி", "அதிக"],
             less: &["குறை", "கம்மி", "கொறை", "டிஸ்கவுண்ட்"],
             leave: &["வேற", "வர்றேன்", "போறேன்", "கிளம்ப"],
             greet: &["வணக்கம்", "ஹலோ"],
@@ -311,6 +336,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["లేను", "ివ్వను", "దరదు", "లేదు", "వద్దు"],
             not_a_no: &[],
             yes: &["సరే", "ఓకే", "అవును", "వెళ్దాం", "పదండి", "పద"],
+            much: &["ఎక్కువ", "జాస్తి"],
             less: &["తగ్గ", "తక్కువ", "డిస్కౌంట్"],
             leave: &["వెళ్తాను", "వెళ్తున్నా", "వేరే"],
             greet: &["నమస్కారం", "నమస్తే", "హలో"],
@@ -320,6 +346,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["ല്ല"],
             not_a_no: &["നല്ല"],
             yes: &["ശരി", "ഓക്കേ", "ഓകെ", "ഓക്കെ", "പോകാം", "അതെ", "ആയിക്കോട്ടെ"],
+            much: &["കൂടുതൽ", "ജാസ്തി"],
             less: &["കുറ", "ഡിസ്കൗണ്ട്"],
             leave: &["വേറെ", "പോകുന്നു", "പോവാ", "പോട്ടെ"],
             greet: &["നമസ്കാരം", "നമസ്തേ", "ഹലോ"],
@@ -329,6 +356,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["णार नाही"],
             not_a_no: &[],
             yes: &["ठीक", "हो", "चला", "चालेल", "ओके", "बरं"],
+            much: &["जास्त", "महाग"],
             less: &["कमी", "डिस्काउंट"],
             leave: &["राहू", "जातो", "जाते", "दुसर"],
             greet: &["नमस्कार", "नमस्ते", "हॅलो", "राम"],
@@ -338,6 +366,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["বোনা", "বনা"],
             not_a_no: &["ভাবনা"],
             yes: &["ঠিক", "হ্যাঁ", "আচ্ছা", "চলুন", "চলো", "ওকে", "রাজি"],
+            much: &["বেশি", "বেশী", "দামি"],
             less: &["কম", "ডিসকাউন্ট"],
             leave: &["থাক", "যাচ্ছি", "আসি", "অন্য"],
             greet: &["নমস্কার", "হ্যালো", "দাদা"],
@@ -347,6 +376,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &[],
             not_a_no: &[],
             yes: &["ઠીક", "હા", "ચાલો", "ચાલશે", "ઓકે", "બરાબર"],
+            much: &["વધારે", "વધુ", "મોંઘ"],
             less: &["ઓછા", "ઓછું", "ઓછ", "ડિસ્કાઉન્ટ"],
             leave: &["રહેવા", "જાઉં", "બીજ"],
             greet: &["નમસ્તે", "નમસ્કાર", "કેમ", "હેલો"],
@@ -356,6 +386,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &[],
             not_a_no: &[],
             yes: &["ਠੀਕ", "ਹਾਂ", "ਚਲੋ", "ਚੱਲੋ", "ਓਕੇ"],
+            much: &["ਜ਼ਿਆਦਾ", "ਜਿਆਦਾ", "ਮਹਿੰਗ"],
             less: &["ਘੱਟ", "ਘਟ", "ਡਿਸਕਾਊਂਟ"],
             leave: &["ਰਹਿਣ", "ਜਾਂਦਾ", "ਜਾਂਦੀ", "ਹੋਰ"],
             greet: &["ਸਤ", "ਨਮਸਤੇ", "ਹੈਲੋ"],
@@ -365,6 +396,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["ନାହିଁ", "ବିନି", "ିନି"],
             not_a_no: &[],
             yes: &["ଠିକ", "ହଁ", "ଚାଲ", "ହଉ", "ଓକେ"],
+            much: &["ଅଧିକ", "ବେଶି", "ଜାସ୍ତି"],
             less: &["କମ", "ଡିସକାଉଣ୍ଟ"],
             leave: &["ଥାଉ", "ଯାଉଛି", "ଅନ୍ୟ"],
             greet: &["ନମସ୍କାର", "ହେଲୋ"],
@@ -374,6 +406,7 @@ fn lexicon(lang: Lang) -> Lexicon {
             no_ending: &["n't"],
             not_a_no: &[],
             yes: &["yes", "ok", "okay", "fine", "deal", "sure"],
+            much: &["too", "expensive", "costly"],
             less: &["less", "discount", "lower", "cheaper"],
             leave: &["bye", "leaving", "forget"],
             greet: &["hello", "hi", "hey", "good"],
