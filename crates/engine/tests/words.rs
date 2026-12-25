@@ -1,6 +1,7 @@
 //! What the player's words are allowed to mean, and what the character is allowed to say.
 
 use engine::*;
+use strict_ear::Lang;
 
 fn library() -> Library {
     let scenes = [("bengaluru-auto", include_str!("fixtures/bengaluru-auto.json"))];
