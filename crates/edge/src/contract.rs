@@ -258,7 +258,8 @@ impl From<sarvam::Error> for Failure {
             Busy { .. } | Timeout => Fail::Busy.into(),
             // Our wallet, not theirs, but the street is closed all the same.
             NoCredit => Fail::Budget.into(),
-            _ => Fail::Server.into(),
+            // It names no key and holds nothing of the player: a status and Sarvam's own message.
+            e => Failure::with(Fail::Server, format!("sarvam: {e}")),
         }
     }
 }

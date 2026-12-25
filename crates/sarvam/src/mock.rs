@@ -157,6 +157,13 @@ impl Mock {
                 if text("model") != "saaras:v4" {
                     return refuse(400, "unknown model");
                 }
+                let mut terms: Vec<String> = serde_json::from_str(&text("keyterms")).unwrap_or_default();
+                let all = terms.len();
+                terms.sort();
+                terms.dedup();
+                if terms.len() < all {
+                    return refuse(400, "Keyterms must not contain duplicates.");
+                }
                 let mut words = hear(&clip);
                 if words.len() > 2 {
                     let table = self.forgive.borrow();

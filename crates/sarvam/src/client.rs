@@ -200,7 +200,14 @@ impl<T: Transport> Sarvam<T> {
             form = form.text("timestamp_granularity", "word");
         }
         if !ask.keyterms.is_empty() {
-            form = form.text("keyterms", json!(ask.keyterms).to_string());
+            // Sarvam refuses the whole listen when one term is there twice.
+            let mut terms: Vec<&str> = Vec::new();
+            for term in ask.keyterms.iter().map(|t| t.trim()).filter(|t| !t.is_empty()) {
+                if !terms.iter().any(|t| t.to_lowercase() == term.to_lowercase()) {
+                    terms.push(term);
+                }
+            }
+            form = form.text("keyterms", json!(terms).to_string());
         }
         let cost = Cost::listen(ask.seconds);
         let (kind, body) = form.wav("file", ask.wav).finish();

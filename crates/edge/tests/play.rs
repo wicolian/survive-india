@@ -314,6 +314,22 @@ async fn an_order_inside_the_players_speech_changes_no_number() {
     assert_eq!(out.stage, StageName::Talk);
 }
 
+/// The player does not pick a line, but says where to go in their own words. Every scene of the content must take that.
+#[test]
+fn a_player_can_speak_freely_in_every_scene() {
+    let library = Library::built_in();
+    let run = tokio::runtime::Builder::new_current_thread().build().unwrap();
+    for scene in &library.scenes {
+        let (sarvam, signer) = (Sarvam::new(mock(), "k"), Signer::new("k"));
+        let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
+        let (mut session, _) = street.start(scene, "0".repeat(32), "en-IN", NOW);
+        let want = scene.hints.iter().find(|h| h.says == engine::Says::Want).unwrap();
+        let out = run.block_on(street.turn(&mut session, &speech(&want.text), None, NOW));
+        let out = out.unwrap_or_else(|e| panic!("{}: {e:?}", scene.id));
+        assert!(out.money.asked > 0, "{}: {} was not understood", scene.id, want.text);
+    }
+}
+
 /// The links on a photo's lines must open, with the words of the line and a voice of its language.
 #[test]
 fn a_line_from_a_photo_can_be_heard() {
