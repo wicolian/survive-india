@@ -180,6 +180,11 @@ const POSES: Record<NpcState, Pose> = {
     look: 1, lean: 0.13, side: -0.05, headRoll: -0.36, headYaw: 0.06, headPitch: 0.03, browL: 1, browR: -0.45, browTilt: 0.1, lid: 0.98, smile: -0.3, round: 0.55,
     ...hand("l", [0.3, 0.34, 0.24], [0.12, 0.95, 0.3], [-0.45, 0.1, 0.85]),
   },
+  // the short version of `annoyed`, until he gets out of the auto for it
+  angry: {
+    look: 1, lean: 0.2, twist: 0.12, headYaw: 0.12, headPitch: -0.05, headRoll: -0.05, browL: -0.7, browR: -0.75, browTilt: -1, lid: 0.8, squint: 0.35, smile: -0.8, round: 0.3,
+    ...hand("l", [0.36, 0.36, 0.19], [0.45, 0.75, 0.5], [-0.1, 0.55, -0.6]),
+  },
   leaving: { yaw: 0, look: 0, awayYaw: 0, awayPitch: 0, lean: 0.1, browL: 0.1, browR: 0.1, lid: 0.9, smile: 0.3, rGrip: 1, lGrip: 1 },
 };
 

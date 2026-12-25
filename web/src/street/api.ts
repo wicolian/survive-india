@@ -8,7 +8,7 @@
 // 25 Dec: the canvas sends a DOM event "street:quality" when `quality` changes while it runs.
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
 
-export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "leaving";
+export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "angry" | "leaving";
 
 export type StreetLook = "dusk" | "day" | "night";
 
