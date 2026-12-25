@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { EarReport, EarWord } from "../contract";
-import { inDoubt } from "../ear/doubt";
+import { inDoubt, canMishear } from "../ear/doubt";
 import { plainFor } from "../ear/plain";
 import { htmlLang, rich, t } from "../i18n";
 
@@ -15,6 +15,9 @@ interface Props {
   /** One more try told nothing either. The word does not count. */
   dropped?: boolean;
 }
+
+/** Whose ear it was. Where it is not proven, the program has the name and the blame, and not the street or the player. */
+const heardBy = (report: EarReport, asks: boolean) => t(canMishear(report) ? "try.heard" : asks ? "proof.alone" : "proof.street");
 
 /** The proof for one slip, in three short lines: what was meant, what a normal ear wrote, what the street heard. A normal
  *  ear repairs the word, so nobody tells the learner. The line is not there when the answer does not hold it. */
@@ -35,8 +38,22 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
     <dl className="proof">
       {row(t("proof.meant"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
       {plain && row(t("proof.plain"), plain.roman, plain.text, plain.repaired && !asks ? t("proof.repaired") : undefined, "plain")}
-      {row(t(asks ? "proof.alone" : "proof.street"), word.heardRoman, word.heard, word.slip?.heardMeaning, asks ? "unsure" : "wrong")}
+      {row(heardBy(report, asks), word.heardRoman, word.heard, word.slip?.heardMeaning, asks ? "unsure" : "wrong")}
     </dl>
+  );
+}
+
+/** A try that did not pass, in a language where the ear can be wrong: what came out, and the player's own ear. */
+export function Compare({ word, report }: Pick<Props, "word" | "report">) {
+  return (
+    <>
+      <p>{t("try.compare")}</p>
+      {word.heard && word.heard !== word.meant && (
+        <p className="tip">
+          {t("try.heard")} <b>{word.heardRoman}</b> <span lang={htmlLang(report.lang)}>{word.heard}</span>
+        </p>
+      )}
+    </>
   );
 }
 
@@ -71,7 +88,7 @@ export function WordLines({ word, report, fixed = false, tries = 0, dropped = fa
     return (
       <>
         <Proof word={word} report={report} />
-        {tries >= 2 ? <p className="tip">{t("ear.takesTime")}</p> : tip && <p className="tip">{tip}</p>}
+        {tries > 0 ? <p className="tip">{t(tries > 1 ? "ear.takesTime" : "slip.notYet")}</p> : tip && <p className="tip">{tip}</p>}
       </>
     );
   }

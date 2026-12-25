@@ -125,7 +125,7 @@ function hint(id: string): Line {
   return { id, text: words.map(script).join(" "), roman: words.map(roman).join(" "), meaning: SAY[id]!.meaning, slow: hum(9) };
 }
 
-function listen(id: string, outcome: Outcome): EarReport {
+function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN"): EarReport {
   const { says, trap } = SAY[id]!;
   const words = says.split("|").map((w, i): EarWord => {
     const aksharas = syllables(w);
@@ -164,7 +164,7 @@ function listen(id: string, outcome: Outcome): EarReport {
   for (const w of words) Object.assign(w, { plain: w.meant, plainRoman: w.meantRoman });
   const good = words.filter((w) => w.verdict === "ok").length;
   return {
-    lang: "kn-IN",
+    lang,
     meant: words.map((w) => w.meant).join(" "),
     heard: words.map((w) => w.heard).join(" "),
     score: Math.round((good / words.length) * 100),
@@ -281,6 +281,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   /** What the fixed words took off the price. */
   let off = 0;
   let last: EarReport | null = null;
+  let lang: SceneInfo["lang"] = "kn-IN";
   /** The character waits for one word, said once more. */
   let waits: { word: string; puzzled: TurnOut } | null = null;
   const fixed: { meant: string; roman: string; kind: SlipKind }[] = [];
@@ -321,7 +322,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (query.get("scenes")) fail(query.get("scenes") as Outcome);
       return SCENES.slice(0, Number(query.get("cities") ?? 12));
     },
-    async start() {
+    async start({ scene }) {
+      lang = SCENES.find((s) => s.id === scene)?.lang ?? "kn-IN";
       await wait();
       if (startFails && calls++ === 0) fail(startFails);
       turn = 0;
@@ -352,7 +354,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         return aside(out(CALM, { mood: "idle", tone: outcome }));
       }
       const id = line && SAY[line] ? line : STORY[Math.min(turn, STORY.length - 1)]!.say[0]!;
-      const ear = listen(id, outcome);
+      const ear = listen(id, outcome, lang);
       last = ear;
       turn++;
       local = Math.min(100, Math.max(0, local + (outcome === "slip" || outcome === "both" ? -10 : outcome === "ask" ? 0 : 15)));
@@ -387,7 +389,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const outcome = (tries.length > 1 ? tries.shift() : tries[0]) as Outcome;
       fail(outcome);
       const id = Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(word)) ?? "from-1";
-      const found = listen(id, outcome).words.find((w) => w.meant === word)!;
+      const found = listen(id, outcome, lang).words.find((w) => w.meant === word)!;
       if (waits?.word === word) {
         const { puzzled } = waits;
         waits = null;
@@ -455,6 +457,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       await wait(ms * 1.4, signal);
       const again = last?.words.find((w) => w.meant === text);
       const outcome = again ? (tries[0] as Outcome) : plan[0]!;
+      const word = tries.length && Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(text));
+      if (word && query.has("drill")) return { ...listen(word, tries[0] as Outcome, lang), words: listen(word, tries[0] as Outcome, lang).words.filter((w) => w.meant === text) };
       fail(outcome);
       if (again) return { ...last!, words: listen("from-1", outcome).words.filter((w) => w.meant === text) };
       last = listen("from-1", outcome === "win" ? "ok" : outcome);
