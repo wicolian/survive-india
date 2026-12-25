@@ -18,6 +18,7 @@ fn another_mark_or_another_shape_of_a_letter_is_the_same_word_and_another_letter
         ("the marks of Manipuri, Hindi and Urdu", "ꯋꯥꯠ꯫ आपका_नाम। شکریہ۔ ہاں،", "ꯋꯥꯠ, आपका नाम شکریہ ہاں", vec![SAME; 5]),
         ("a joiner that nobody sees", "क्\u{200d}या \u{feff}है", "क्या है", vec![SAME; 2]),
         ("one letter, or a letter and a dot below it", "\u{958}लम", "क\u{93c}लम", vec![SAME]),
+        ("the same for the dot letters of Assamese, both ways", "স\u{9ae}\u{9df} বা\u{9a1}\u{9bc}ি আষা\u{9dd}", "স\u{9ae}\u{9af}\u{9bc} বা\u{9dc}ি আষা\u{9a2}\u{9bc}", vec![SAME; 3]),
         ("the apostrophe inside a word of Assamese and Bodo", "ক'ত ल'", "কত ल", vec![SAME; 2]),
         ("the vowel marks of Kashmiri", "اَسہِ چھُ", "اسہ چھ", vec![SAME; 2]),
         ("two shapes of yeh, kaf and heh", "يہ كتنے كا هے", "یہ کتنے کا ہے", vec![SAME; 4]),

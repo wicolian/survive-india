@@ -6,7 +6,7 @@ mod reach;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{lang, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::desk::{judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::play::scene_info;
 use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
@@ -334,10 +334,7 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
             return Err(Failure::with(Fail::Input, format!("the text must be {MOST_WORDS} words and {LONGEST_PASSAGE} characters or less")));
         }
         let code = fields.need("lang")?;
-        lang(&code).ok_or_else(|| match ::reach::ear_only(&code) {
-            true => Failure::with(Fail::Input, "the strict ear does not know this language: POST /v1/phrases shows what Sarvam hears"),
-            false => Failure::with(Fail::Input, "lang is a code like kn-IN"),
-        })?;
+        judged(&code)?;
         let audio = fields.file("audio", LARGEST_PASSAGE).await?;
 
         let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_LISTEN);

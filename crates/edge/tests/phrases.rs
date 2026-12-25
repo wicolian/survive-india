@@ -1,7 +1,7 @@
 //! POST /v1/phrases against the mock.
 
 use edge::contract::Fail;
-use edge::desk::{phrase_of, worst_listen, Desk};
+use edge::desk::{judged, phrase_of, worst_listen, Desk};
 use engine::{Library, State};
 use sarvam::mock::{fields, speech, Fault, Mock};
 use sarvam::{Cost, Sarvam};
@@ -45,4 +45,16 @@ async fn no_words_is_a_matter_of_the_clip_and_a_wrong_name_is_refused_with_a_way
     assert!(why("kn-IN", "thanks").contains("/v1/ear"));
     assert!(why("xx-IN", "thanks").contains("ur-IN"));
     assert!(why("ur-IN", "no_such").contains("GET /v1/phrases"));
+}
+
+/// The ear may learn some of these. Until real people showed that it seldom blames a right word there, nobody gets a verdict.
+#[test]
+fn the_strict_ear_refuses_every_language_of_the_phrases_by_name_and_shows_the_way() {
+    let library = Library::built_in();
+    for l in &library.heard {
+        let no = judged(&l.lang).unwrap_err();
+        assert!(no.kind == Fail::Input && no.detail.unwrap().contains("POST /v1/phrases"), "{}", l.lang);
+    }
+    assert!(judged("kn-IN").is_ok() && judged("en-IN").is_ok());
+    assert!(!judged("xx-IN").unwrap_err().detail.unwrap().contains("phrases"));
 }

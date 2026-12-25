@@ -157,7 +157,7 @@ impl Manners {
 
 /// The words of a line, without marks and without the invisible joiners that speech-to-text writes or leaves out.
 fn words(line: &str) -> Vec<String> {
-    let clean = line.to_lowercase().replace(['\u{200c}', '\u{200d}'], "");
+    let clean = crate::one_form(line).to_lowercase().replace(['\u{200c}', '\u{200d}'], "");
     let cut = clean.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || "\u{0964}\u{0965}\u{2018}\u{2019}\u{201c}\u{201d}\u{2026}".contains(c));
     cut.filter(|w| !w.is_empty()).map(String::from).collect()
 }
