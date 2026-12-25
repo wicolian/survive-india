@@ -49,6 +49,10 @@ impl Comparison {
         Some((main.kind, at))
     }
 
+    pub(crate) fn same_as_meant() -> Self {
+        Comparison { differences: vec![], cost: 0.0, distance: 0.0 }
+    }
+
     fn unrelated() -> Self {
         Comparison { differences: vec![Difference { kind: SlipKind::Other, at: 0, cost: 1.0 }], cost: 9.0, distance: 1.0 }
     }
@@ -69,7 +73,7 @@ pub fn compare(meant: &str, heard: &str, lang: Lang) -> Comparison {
 /// `before` and `after` say on which side the answer went on; there, that melting
 /// is forgiven.
 pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, after: bool) -> Comparison {
-    let same = Comparison { differences: vec![], cost: 0.0, distance: 0.0 };
+    let same = Comparison::same_as_meant();
     let (a, b) = (phones(meant, lang), phones(heard, lang));
     if has_foreign(meant) || has_foreign(heard) || a.is_empty() || b.is_empty() {
         let (x, y) = (shape(meant, lang), shape(heard, lang));

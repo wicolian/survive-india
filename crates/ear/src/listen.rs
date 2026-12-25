@@ -1,6 +1,7 @@
 //! The method: which listens to run, and what their answers mean together.
 
 use crate::compare::{compare, compare_seams, Comparison};
+use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, words};
 use crate::sound::shares;
@@ -179,6 +180,18 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
     let tokens = words(heard);
     let mut best: Option<(f32, WordHeard)> = None;
     let size = group(meant).len();
+    // Speech-to-text writes some numbers in digits. That is a way of writing, not
+    // a way of saying: the same number is right, and another one proves nothing
+    // about how this word was said.
+    for from in 0..tokens.len().min(6) {
+        for to in from + 1..=tokens.len().min(from + MOST_NUMBER_WORDS) {
+            let run: Vec<&str> = tokens[from..to].iter().map(String::as_str).collect();
+            if same_number(&[meant], &run, lang) == Some(true) {
+                return Some(WordHeard { text: run.join(" "), with: Comparison::same_as_meant() });
+            }
+        }
+    }
+    let written_apart = |t: &String| has_digit(t) != has_digit(meant);
     let mut offer = |text: String, cost: f32, before: bool, after: bool| {
         if text.is_empty() {
             return;
@@ -191,6 +204,9 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
     };
     for from in 0..tokens.len().min(6) {
         for to in from + 1..=tokens.len().min(from + 3) {
+            if tokens[from..to].iter().any(written_apart) {
+                continue;
+            }
             let text = tokens[from..to].concat();
             let parts = group(&text);
             let n = parts.len();
@@ -207,6 +223,27 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
         }
     }
     best.map(|(_, w)| w)
+}
+
+/// The longest number in words: "two thousand five hundred and sixty".
+const MOST_NUMBER_WORDS: usize = 5;
+
+fn has_digit(word: &str) -> bool {
+    word.chars().any(char::is_numeric)
+}
+
+/// Compares a number in digits on one side with number words on the other.
+/// `None` when that is not what the two sides are.
+fn same_number(a: &[&str], b: &[&str], lang: Lang) -> Option<bool> {
+    let (digits, spoken) = match (a, b) {
+        ([d], w) if has_digit(d) => (*d, w),
+        (w, [d]) if has_digit(d) => (*d, w),
+        _ => return None,
+    };
+    if spoken.iter().any(|w| has_digit(w) || rupees(w, lang).is_none()) {
+        return None;
+    }
+    Some(rupees(digits, lang)? == rupees(&spoken.join(" "), lang)?)
 }
 
 /// Where a meant word sits in the whole-line answer.
@@ -274,9 +311,21 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
                     }
                 }
             }
+            // A number written in digits stands for all of its words.
+            for (a, b) in (1..=MOST_NUMBER_WORDS).flat_map(|k| [(k, 1), (1, k)]) {
+                if i + a <= n && j + b <= m && (has_digit(meant[i]) || has_digit(&heard[j].0)) {
+                    let run: Vec<&str> = heard[j..j + b].iter().map(|h| h.0.as_str()).collect();
+                    match same_number(&meant[i..i + a], &run, lang) {
+                        Some(true) => offer(a, b, 0.02),
+                        Some(false) => offer(a, b, 0.4 * a.max(b) as f32),
+                        None => {}
+                    }
+                }
+            }
         }
     }
     let mut found = vec![Found::default(); n];
+    let heard_run = |j: usize, b: usize| heard[j..j + b].iter().map(|h| h.0.as_str()).collect::<Vec<_>>();
     let (mut i, mut j) = (n, m);
     while i > 0 || j > 0 {
         let (a, b) = from[i * w + j];
@@ -287,7 +336,10 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Vec<Found> {
         if a > 0 && b > 0 {
             let group_words = &meant[i..i + a];
             let text = join(j, b);
-            let all = compare(&group_words.concat(), &text, lang);
+            let all = match same_number(group_words, &heard_run(j, b), lang) {
+                Some(true) => Comparison::same_as_meant(),
+                _ => compare(&group_words.concat(), &text, lang),
+            };
             let span = match (heard[j].1, heard[j + b - 1].1) {
                 (Some((s, _)), Some((_, e))) if e > s => Some((s, e)),
                 _ => None,

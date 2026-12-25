@@ -107,3 +107,19 @@ fn two_words_that_run_together_are_no_slip() {
     let r = hear(line, "ಮಳೆಯಿಂದ ರಸ್ತೆ ಹಾಳಾಗಿದೆ.", |i| if i >= 2 { "ಹಾಳಾಗಿದೆ".into() } else { nth(line, i) });
     assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
 }
+
+#[test]
+fn a_price_written_in_digits_is_no_slip() {
+    let line = "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ";
+    let digits = |i| if i < 2 { "160".to_string() } else { nth(line, i) };
+    let r = hear(line, "160 ರೂಪಾಯಿ ಕೊಡಿ", digits);
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+    // Another number: we cannot tell how each word was said.
+    let r = hear(line, "180 ರೂಪಾಯಿ ಕೊಡಿ", |i| if i < 2 { "180".into() } else { nth(line, i) });
+    let v: Vec<_> = r.words.iter().map(|w| w.verdict).collect();
+    assert_eq!(v, [Verdict::Unsure, Verdict::Unsure, Verdict::Ok, Verdict::Ok]);
+    // The line itself can hold the digits.
+    let line = "160 ರೂಪಾಯಿ ಕೊಡಿ";
+    let r = hear(line, "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ", |_| "ನೂರ ಅರವತ್ತು ರೂಪಾಯಿ ಕೊಡಿ".into());
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+}
