@@ -13,7 +13,7 @@ import { THINGS } from "./things";
 const ALIAS: Record<string, string> = {
   gecko: "lizard", teeth: "tooth", mouse: "rat", bananas: "banana", chair: "stool", bench: "stool", school: "book", notebook: "book", song: "radio", music: "radio",
   buffalo: "bull", ox: "bull", kitten: "cat", mud: "mud", dirt: "mud", rock: "stone", hill: "mountain", needle: "nail", cloth: "scarf", neck: "scarf", pain: "bandage",
-  fever: "thermometer", canal: "boat", ship: "boat", tire: "tyre", wheel: "tyre", people: "crowd", flame: "fire", laugh: "smile", chai: "tea", injection: "syringe", dye: "paint",
+  fever: "thermometer", canal: "boat", ship: "boat", tire: "tyre", wheel: "tyre", people: "crowd", flame: "fire", laugh: "smile", chai: "tea", parrot: "bird", sparrow: "bird", parakeet: "bird", knife: "sword", talwar: "sword", injection: "syringe", dye: "paint",
 };
 export const kindOf = (name: string): PropKind => {
   const n = name.trim().toLowerCase(), k = n in MAKE ? n : (ALIAS[n] ?? "?");
@@ -256,13 +256,13 @@ type Move = "pushups" | "shiver" | "dance" | "float" | "rock" | "flicker" | "hop
 /** How a thing moves while it stands there. The rest sways a little. */
 const MOVE: Partial<Record<PropKind, Move>> = {
   lizard: "pushups", rat: "shiver", cat: "sway", tooth: "dance", "?": "float", ghost: "float", smoke: "float", smile: "dance", fire: "flicker", ash: "rock",
-  crow: "hop", crowd: "hop", radio: "dance", peanut: "dance", root: "dance", horse: "hop", bull: "shiver", beetle: "shiver", tiger: "pushups", snake: "wave",
+  crow: "hop", bird: "hop", sword: "rock", crowd: "hop", radio: "dance", peanut: "dance", root: "dance", horse: "hop", bull: "shiver", beetle: "shiver", tiger: "pushups", snake: "wave",
   fish: "wave", boat: "wave", net: "wave", coin: "turn", tyre: "turn", fan: "turn", mirror: "turn", peacock: "turn", bandage: "shiver", thermometer: "shiver",
   stool: "rock", milk: "rock", stone: "rock", lock: "rock", bed: "rock", bowl: "rock", box: "rock", car: "shiver", door: "rock", mud: "rock", mountain: "rock", rice: "rock", sack: "rock", nail: "rock", axe: "rock", tea: "rock",
 };
 
 /** These run away on their own feet. Everything else jumps up, turns once and is gone. */
-const RUNS = new Set<PropKind>(["lizard", "rat", "cat", "tiger", "cow", "bull", "horse", "crow", "peacock", "snake", "beetle", "car", "crowd", "stool", "tooth", "tyre"]);
+const RUNS = new Set<PropKind>(["lizard", "rat", "cat", "tiger", "cow", "bull", "horse", "bird", "crow", "peacock", "snake", "beetle", "car", "crowd", "stool", "tooth", "tyre"]);
 /** These already look to the right side of the picture. The others turn first. */
 const SIDEWAYS = new Set<PropKind>(["lizard", "cow", "bull", "horse", "crow", "tiger", "car", "snake", "tyre"]);
 

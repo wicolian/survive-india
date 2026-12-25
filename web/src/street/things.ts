@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { BLACK, blade, clay, eye, eyes, GREEN, type Maker, merge, pad, paint, ramp, STEEL, WHITE, WOOD } from "./clay";
 import { dice, Kit, type Look, type V3 } from "./kit";
-import { ball, block, carve, egg, limb, meet, melt } from "./sculpt";
+import { ball, block, carve, egg, limb, meet, melt, type Slow } from "./sculpt";
 
 const RED: Look = { c: 0xd8281e, r: 0.35 }, GOLD: Look = { c: 0xffc83a, r: 0.2, m: 0.65, g: 0.08 }, IRON: Look = { c: 0x7c838c, r: 0.35, m: 0.6 }, BARK: Look = { c: 0x7a4e2c, r: 0.85 };
 const WATER: Look = { c: 0x49a8dc, r: 0.06, g: 0.1 };
@@ -26,6 +26,27 @@ function* ash() {
     k.ball(0.0078, tip, { c: 0xff5a1a, g: 2.2 }, 1, 8);
     steam(k, tip[0], tip[1] + 0.012, tip[2], 1);
   }
+  return k.build();
+}
+
+function* sword(): Slow<THREE.BufferGeometry> {
+  // a talwar: the wide curved blade of the old forts, on its round gold foot
+  const k = new Kit();
+  const cut = (x0: number, x1: number, tip: [number, number], out: number, back: number) => {
+    const s = new THREE.Shape();
+    s.moveTo(x0, 0.15); s.quadraticCurveTo(out, 0.36, tip[0], tip[1]); s.quadraticCurveTo(back, 0.36, x1, 0.15); s.closePath();
+    return s;
+  };
+  k.put(new THREE.ExtrudeGeometry(cut(-0.036, 0.034, [0.15, 0.49], -0.066, 0.026), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.009, bevelSegments: 2, curveSegments: 20 }), STEEL, [0, 0, -0.004]);
+  yield;
+  for (const z of [0.0125, -0.0125]) k.put(new THREE.ExtrudeGeometry(cut(0.004, 0.018, [0.085, 0.43], 0.004, 0.02), { depth: 0.001, bevelEnabled: false, curveSegments: 16 }), { c: 0x8d98a6, r: 0.4, m: 0.4 }, [0, 0, z]);
+  k.soft([0.15, 0.022, 0.034], [0, 0.148, 0], GOLD, undefined, 0.01);
+  for (const s of [-1, 1]) k.ball(0.019, [s * 0.078, 0.148, 0], GOLD, 1, 14);
+  k.soft([0.034, 0.05, 0.03], [0, 0.172, 0], GOLD, undefined, 0.012);
+  k.lathe([[0, 0.05], [0.015, 0.05], [0.0245, 0.085], [0.022, 0.115], [0.016, 0.14], [0, 0.14]], [0, 0, 0], { c: 0xb01e2a, r: 0.55 }, 18);
+  for (const y of [0.066, 0.087, 0.108, 0.127]) k.ring(y === 0.087 || y === 0.108 ? 0.0225 : 0.019, 0.0028, [0, y, 0], GOLD, [Math.PI / 2, 0, 0], 18);
+  k.pipe([[0.075, 0.145, 0], [0.088, 0.105, 0], [0.074, 0.062, 0], [0.036, 0.046, 0]], 0.0068, GOLD, 8);
+  k.lathe([[0, 0], [0.016, 0.008], [0.024, 0.024], [0.058, 0.034], [0.055, 0.044], [0.02, 0.052], [0, 0.052]], [0, 0, 0], GOLD, 26);
   return k.build();
 }
 
@@ -794,5 +815,5 @@ function* wheat() {
 
 export const THINGS = {
   ash, axe, bamboo, bandage, bed, boat, book, bowl, box, branch, calendar, car, coin, comb, door, fan, fence, fire, flower, leaf, lock, medicine, mirror, mountain, mud, nail, net,
-  paint: paintpot, peanut, radio, rice, root, rope, sack, salt, scarf, smoke, stone, sugarcane, syringe, tea, thermometer, thread, tree, tyre, vine, wheat,
+  paint: paintpot, peanut, radio, rice, root, rope, sack, salt, scarf, smoke, stone, sugarcane, sword, syringe, tea, thermometer, thread, tree, tyre, vine, wheat,
 } satisfies Record<string, Maker>;

@@ -13,8 +13,8 @@ const SHOTS = {
 export type Shot = keyof typeof SHOTS;
 export const PROP_SOUND: Record<PropKind, Shot> = {
   lizard: "lizard", tooth: "tooth", rat: "rat", banana: "banana", stool: "stool", milk: "milk", "?": "what",
-  cat: "cat", tiger: "tiger", cow: "cow", bull: "cow", horse: "stool", crow: "peacock", peacock: "peacock", fish: "splash", snake: "leaf", beetle: "rat", ghost: "ghost", ear: "what", crowd: "what", smile: "lizard",
-  ash: "ghost", axe: "stool", bamboo: "leaf", bandage: "what", bed: "stool", boat: "splash", book: "paper", bowl: "clink", box: "clink", branch: "crack", calendar: "paper", car: "car", coin: "clink", comb: "tooth", door: "stool",
+  cat: "cat", tiger: "tiger", cow: "cow", bull: "cow", horse: "stool", crow: "peacock", bird: "lizard", peacock: "peacock", fish: "splash", snake: "leaf", beetle: "rat", ghost: "ghost", ear: "what", crowd: "what", smile: "lizard",
+  ash: "ghost", axe: "stool", sword: "clink", bamboo: "leaf", bandage: "what", bed: "stool", boat: "splash", book: "paper", bowl: "clink", box: "clink", branch: "crack", calendar: "paper", car: "car", coin: "clink", comb: "tooth", door: "stool",
   fan: "ghost", fence: "stool", fire: "crack", flower: "leaf", leaf: "leaf", lock: "clink", medicine: "clink", mirror: "crack", mountain: "crack", mud: "splash", nail: "clink", net: "splash", paint: "splash", peanut: "crack",
   radio: "radio", rice: "leaf", root: "crack", rope: "leaf", sack: "stool", salt: "leaf", scarf: "paper", smoke: "ghost", stone: "crack", sugarcane: "crack", syringe: "tooth", tea: "clink", thermometer: "tooth", thread: "paper",
   tree: "leaf", tyre: "stool", vine: "leaf", wheat: "leaf",

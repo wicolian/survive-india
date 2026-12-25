@@ -1,0 +1,14 @@
+{
+  "ahmedabad-auto": ["mirror","bed","flower","box","milk","coin"],
+  "amritsar-auto": ["leaf","scarf","ear","fan","rope","fire","tea"],
+  "bengaluru-auto": ["lizard","rat","rice","lock","cat","tooth","stool"],
+  "bengaluru-flowers": ["axe","tea","crow","rice","lock","snake","nail"],
+  "bengaluru-fruit": ["stone","cat","tooth","wheat","boat","smile"],
+  "bhubaneswar-auto": ["bandage","ghost","calendar","flower","syringe","wheat","crowd"],
+  "chennai-auto": ["bandage","mountain","tooth","tiger","bull","leaf","cow"],
+  "delhi-auto": ["tiger","leaf","mirror","peacock","branch","cat","ghost"],
+  "hyderabad-auto": ["bandage","rice","book","radio","peanut","thread","car"],
+  "kochi-auto": ["mountain","wheat","thermometer","paint","stone","boat","beetle"],
+  "kolkata-taxi": ["ash","tree","bamboo","boat","net","fish","bowl"],
+  "mumbai-auto": ["flower","vine","smoke","tyre","door","horse","sugarcane"]
+}

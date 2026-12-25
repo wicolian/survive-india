@@ -148,6 +148,31 @@ function* horse() {
   });
 }
 
+function* bird(): Slow<THREE.BufferGeometry> {
+  // a parakeet of the city trees: round, green, red beak, and it waves
+  const LEAF: Look = { c: 0x58c02c, r: 0.42, g: 0.05 }, WING: Look = { c: 0x2f9a34, r: 0.42 }, BEAK: Look = { c: 0xf0382c, r: 0.25, g: 0.08 };
+  const k = new Kit();
+  yield* clay(k, (x, y, z) => {
+    let d = egg(x, y - 0.165, z, 0.092, 0.11, 0.085);
+    d = melt(d, egg(x - 0.012, y - 0.315, z - 0.02, 0.082, 0.078, 0.076), 0.045);
+    return melt(d, limb(x, y, z, [-0.03, 0.1, -0.05], [-0.15, 0.03, -0.12], 0.04, 0.02), 0.05);
+  }, [-0.19, 0.0, -0.16], [0.12, 0.41, 0.12], 0.0112, LEAF);
+  const g = paint(k.build(), (mix, x, y, z) => {
+    mix.lerp(new THREE.Color(0xd9ef6a), ramp(0.0, 0.07, z) * ramp(0.26, 0.2, y) * 0.85); // a lighter front
+    mix.lerp(new THREE.Color(0xf0708c), ramp(0.012, 0.004, Math.abs(y - 0.247)));
+    mix.lerp(new THREE.Color(0x16181c), ramp(0.01, 0.003, Math.abs(y - 0.262)));
+  });
+  const k2 = new Kit();
+  yield* clay(k2, (x, y, z) => melt(egg(x - 0.014, y - 0.315, z - 0.1, 0.03, 0.03, 0.032), limb(x, y, z, [0.014, 0.312, 0.122], [0.014, 0.274, 0.128], 0.02, 0.006), 0.014), [-0.03, 0.255, 0.055], [0.06, 0.355, 0.155], 0.0075, BEAK);
+  eyes(k2, 0.012, 0.343, 0.082, 0.041, 0.024);
+  for (let i = 0; i < 3; i++) pad(k2, [0.112 + i * 0.017, 0.262 - i * 0.034, -0.01], [0, 0, -0.62 - i * 0.24], [0.022, 0.085 - i * 0.013, 0.018], WING); // the wing that waves
+  pad(k2, [-0.088, 0.165, 0.012], [0.1, 0, -0.16], [0.02, 0.082, 0.056], WING);
+  for (const [i, c] of [0x2f9a34, 0x1f86c8, 0x58c02c].entries()) k2.bar([-0.1, 0.055 - i * 0.004, -0.085 + i * 0.012], [-0.215 - i * 0.018, 0.012 + i * 0.006, -0.16 + i * 0.022], 0.0125, { c, r: 0.45 }, 8);
+  for (let i = -1; i <= 1; i++) k2.bar([0.01, 0.385, 0.01], [0.01 + i * 0.022, 0.425 - Math.abs(i) * 0.008, -0.004], 0.0065, LEAF, 6);
+  for (const s of [-1, 1]) for (let i = -1; i <= 1; i++) k2.bar([s * 0.036, 0.055, 0.03], [s * 0.038 + i * 0.022, 0.008, 0.082], 0.0085, { c: 0xe88a48, r: 0.6 }, 6);
+  return merge(g, k2.build());
+}
+
 function* crow() {
   const INK: Look = { c: 0x1a1b26, r: 0.35 };
   const k = new Kit();
@@ -334,4 +359,4 @@ function* smile() {
   return merge(g, k2.build());
 }
 
-export const BEASTS = { cat, tiger, cow, bull, horse, crow, peacock, fish, snake, beetle, ghost, ear, crowd, smile } satisfies Record<string, Maker>;
+export const BEASTS = { cat, tiger, cow, bull, horse, bird, crow, peacock, fish, snake, beetle, ghost, ear, crowd, smile } satisfies Record<string, Maker>;

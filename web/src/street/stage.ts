@@ -3,7 +3,7 @@ import * as THREE from "three/webgpu";
 import type { NpcState, StreetLook, StreetOptions } from "./api";
 import { makeAuto, makeMeter, type Ride } from "./auto";
 import { makeCart } from "./cart";
-import { cityOf, type City } from "./cities";
+import { cityOf, heardIn, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
@@ -348,9 +348,10 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
 
   // ---- meter: the number runs to its new value and ticks
   let fareNow: number | null = null, fareTo: number | null = null, fareWait = 0, jump = 0, jumpSpeed = 0;
+  /** A spring breaks when one step is too long: then a slow phone loses the meter. So: short steps. */
+  const springs = (dt: number, move: (h: number) => void) => { const n = Math.ceil(dt / 0.02); for (let i = 0; i < n; i++) move(dt / n); };
   const count = (dt: number) => {
-    jumpSpeed += -jump * 420 * dt - jumpSpeed * 16 * dt;
-    jump += jumpSpeed * dt;
+    springs(dt, (h) => { jumpSpeed += (-jump * 420 - jumpSpeed * 16) * h; jump += jumpSpeed * h; });
     meter.group.scale.setScalar(1 + (calm ? 0 : jump));
     if (fareNow === fareTo || (fareWait -= dt) > 0) return;
     if (fareNow === null || fareTo === null || calm) fareNow = fareTo;
@@ -435,7 +436,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const idle = () => {
     // build the other props while nobody waits for them
     const pause = () => new Promise<void>((r) => { if ("requestIdleCallback" in window) requestIdleCallback(() => r(), { timeout: 120 }); else setTimeout(r, 24); });
-    void props.prepare(city.heard, pause).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
+    void props.prepare(heardIn(city), pause).then(() => prepareTaxi(pause)).catch(() => { /* a prop that is not ready is built when it is asked for */ });
   };
   let paused = false, alive = true, running = false;
   setLook("dusk");
