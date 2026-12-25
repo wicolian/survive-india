@@ -1,4 +1,4 @@
-# What the ear got wrong on real voices, with ear `6fee564`
+# What the ear got wrong on real voices, with ear `7819df9`
 
 For the owner of `crates/ear`. **Only sets that the ear was already tuned on are listed here.** What the ear got wrong on the clean sets is not in this repository:
 who reads those lines and then changes a rule makes the test worthless. For the clean sets, `REPORT.md` has the kinds of mistake.

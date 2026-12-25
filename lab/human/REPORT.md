@@ -1,6 +1,6 @@
 # The strict ear on real human voices
 
-Measured on 25 December 2026 with the ear of commit `6fee564` and Sarvam speech-to-text `saaras:v4`.
+Measured on 25 December 2026 with the ear of commit `7819df9` and Sarvam speech-to-text `saaras:v4`.
 The recordings are of real people. No native speaker has checked a recording, a word pair or a verdict for us yet.
 
 ## Short answer
@@ -16,7 +16,7 @@ The recordings are of real people. No native speaker has checked a recording, a 
 - **Planted slips in a real voice:** 28 splices in 1 language. The ear caught 12: **43%** (for 0 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 12, so it hid **43%** of the slips. These are spliced clips, not learners.
   16 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 12 it caught 12: **100%**.
 
-## Caught and false alarms together (ear `6fee564`)
+## Caught and false alarms together (ear `7819df9`)
 
 | Language | Spliced slips caught | Without the pairs that the ear treats as one word | Slips that plain Saaras hid | False alarms, words said right | 95% interval | Lines with a false alarm | Not sure | Clean test for false alarms? |
 |---|---|---|---|---|---|---|---|---|
@@ -26,11 +26,11 @@ The recordings are of real people. No native speaker has checked a recording, a 
 can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
 
 
-## Before and after the last changes of the ear (`34b6deb`, `ba11efc`, `6fee564`)
+## Before and after the last changes of the ear (`34b6deb`, `ba11efc`, `7819df9`)
 
 The change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. The change in `6fee564`: each slip says its proof. "Together": also a listen with a neighbour, or the line, wrote the wrong word. Then the game blames. "Alone": only the listens to the word alone did. Then the game blames nobody and asks for that one word once more. Same recordings, same day.
 
-| Test | Ear `34b6deb` | Ear `ba11efc` | Ear `6fee564` |
+| Test | Ear `34b6deb` | Ear `ba11efc` | Ear `7819df9` |
 |---|---|---|---|
 | Planted slips caught, computer voices | 11 of 24 (**46%**) | 14 of 24 (**58%**) | 14 of 24 (**58%**) |
 | Of these: the game asks once more | 0 | 0 | 4 |
@@ -73,10 +73,12 @@ In all sets of this page together, the proof "alone" stood under 4 planted slips
 | Kannada | `ba11efc` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
 | Kannada | `84f7cf2` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
 | Kannada | `6fee564` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
+| Kannada | `7819df9` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
 | Tamil | `34b6deb` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **0.0%** (0; 0.0 to 4.5) | **4.9%** (4; 1.2 to 9.8) | 194 |
 | Tamil | `ba11efc` | 80 | 81 (26 different) | **4.9%** (4; 1.2 to 10.3) | **0.0%** (0; 0.0 to 4.5) | **8.6%** (7; 3.7 to 14.6) | 289 |
 | Tamil | `84f7cf2` | 80 | 81 (26 different) | **4.9%** (4; 1.2 to 10.3) | **0.0%** (0; 0.0 to 4.5) | **8.6%** (7; 3.7 to 14.6) | 289 |
 | Tamil | `6fee564` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **7.4%** (6; 2.5 to 13.5) | 289 |
+| Tamil | `7819df9` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **8.6%** (7; 3.7 to 14.6) | 289 |
 
 Tamil: 75 people of OpenSLR 127. Kannada: 30 people of OpenSLR 126, and 21 lines of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0), which gives no speaker ids. Nobody tuned the ear on them.
 
@@ -97,7 +99,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Kannada | [Google crowdsourced Kannada, OpenSLR 79](https://www.openslr.org/79/) | CC BY-SA 4.0 | 150 | 57 | Volunteers, native speakers, who read sentences aloud | yes |
 | Tamil | [Google crowdsourced Tamil, OpenSLR 65](https://www.openslr.org/65/) | CC BY-SA 4.0 | 50 | 50 | Volunteers, native speakers, who read sentences aloud | yes |
 
-## False alarms on correct speech, clean test (ear `6fee564`)
+## False alarms on correct speech, clean test (ear `7819df9`)
 
 ![False alarms for each language](charts/false-alarms.svg)
 
@@ -109,7 +111,7 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
 
-## False alarms on the people the ear was tuned on (ear `6fee564`)
+## False alarms on the people the ear was tuned on (ear `7819df9`)
 
 **Not a clean test. Do not quote it.** The rules of the ear were chosen with these recordings.
 
@@ -118,18 +120,18 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Kannada | 150 | 57 | 75 / 75 / 0 | 753 | **1.2%** (9) | 0.5 to 2.1 | 9 | 0 | 4.6% | 3.2 to 6.3 | 6.0% (9) | 2.4 to 10.5 | 4.9 | 0.10 |
 | Tamil | 50 | 50 | 25 / 25 / 0 | 265 | **1.5%** (4) | 0.4 to 3.0 | 3 | 1 | 5.3% | 2.7 to 8.2 | 8.0% (4) | 2.0 to 16.0 | 5.2 | 0.10 |
 
-## Which slips the false alarms claim (ear `6fee564`)
+## Which slips the false alarms claim (ear `7819df9`)
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | retroflex | nasal | aspiration | vowel | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | retroflex | nasal | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada (clean) | 6 | 7 | 0 | 1 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 9 | 5 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
-| Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
-| Tamil (tuned on) | 1 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
+| Kannada (clean) | 6 | 7 | 0 | 1 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
+| Tamil (clean) | 3 | 5 | 9 | 5 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
+| Tamil (tuned on) | 1 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
 
-## Planted slips in a real voice (ear `6fee564`)
+## Planted slips in a real voice (ear `7819df9`)
 
 **These are spliced clips, not learners.** One person reads two lines. Word B is cut out of one line and put in the place of word A in the other line.
 
@@ -172,7 +174,8 @@ By kind of slip, all languages together (spliced clips, not learners):
    archives, only lines with a word from the ear's list of known pairs, to measure what the listen to such a word alone costs.
 3. **The ear.** The same loop as the product, through the `ear_jsonl` example of `crates/ear`: the whole line once with word times, then each word with its
    neighbour, then the words in doubt alone. Since ear `ba11efc` a word with a known near word is also heard alone from the start. Each cut gets 0.25 seconds of silence at both ends, as in the server.
-4. **False alarm.** The text of the set is taken as the truth. Every word that the ear calls a slip is a false alarm.
+4. **False alarm.** The text of the set is taken as the truth. Every word that the ear calls a slip is a false alarm. Since ear `6fee564` a slip says its proof. "Together" is blame at once.
+   "Alone" is a question: the game asks for the word once more. We always give both numbers.
 5. **Planted slips.** `plan_splices.py` finds two lines of one speaker that hold the two words of a near pair (`content/pairs` or `mined-pairs/`).
    `splice.py` cuts at the word times, moves each cut to the quietest 10 ms close by and to a zero crossing, and joins with an 8 ms crossfade.
    Pairs that are two spellings of one word are left out (`variants.json`, chosen by a model before the results). The ear has no say in the plan: a pair that the
@@ -203,8 +206,8 @@ cd lab/human && ./build_ear.sh $(cat EAR_VERSION) && export SARVAM_API_KEY=...
 The answers of the clean sets go into the private folder (`HUMAN_CLEAN_DIR`), and `report.py` writes the totals here. The test on words with a known near word:
 
 ```
-for v in 34b6deb ba11efc; do ./build_ear.sh $v; done && ./run.sh known.py pick kn ta
-EAR_BIN=$PWD/cache/bin/ear-34b6deb ./run.sh known.py run kn ta && ./run.sh known.py run kn ta
+for v in 34b6deb ba11efc 84f7cf2 6fee564; do ./build_ear.sh $v; done && ./run.sh known.py pick kn ta
+for v in 34b6deb ba11efc 84f7cf2 6fee564; do EAR_BIN=$PWD/cache/bin/ear-$v ./run.sh known.py run kn ta; done
 ```
 
 The tables alone, with no key and no money:
@@ -219,12 +222,12 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-4713 calls, 9933 seconds of sound, about **100 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+4884 calls, 10267 seconds of sound, about **104 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
 | Kannada | 2847 | 6139.4 | 61.47 |
 | Tamil | 1596 | 3248.2 | 33.12 |
-| Telugu | 9 | 38.7 | 0.35 |
+| Telugu | 180 | 372.0 | 3.8 |
 | Hindi | 261 | 507.0 | 5.48 |

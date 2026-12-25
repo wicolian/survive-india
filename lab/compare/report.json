@@ -1,5 +1,5 @@
 {
- "ear": "6fee564",
+ "ear": "7819df9",
  "saaras": "saaras:v4",
  "scribe": "scribe_v3",
  "voices": "eleven_v4",
@@ -858,40 +858,6 @@
   }
  },
  "accents": {
-  "German": {
-   "scribe": {
-    "slips": 6,
-    "fixed": 3,
-    "told slips": 6,
-    "told fixed": 3,
-    "words": 22,
-    "clips": 6,
-    "caught": 3,
-    "caught by rules": 2,
-    "proved slips": 3,
-    "proved caught": 3,
-    "proved caught by rules": 2,
-    "told caught": 3,
-    "told caught by rules": 2,
-    "false by letters": 1
-   },
-   "scribeWithTerms": {
-    "slips": 6,
-    "fixed": 3,
-    "told slips": 6,
-    "told fixed": 3,
-    "words": 22,
-    "clips": 6,
-    "caught": 3,
-    "caught by rules": 2,
-    "proved slips": 3,
-    "proved caught": 3,
-    "proved caught by rules": 2,
-    "told caught": 3,
-    "told caught by rules": 2,
-    "false by letters": 1
-   }
-  },
   "Irish": {
    "scribe": {
     "slips": 7,
@@ -931,6 +897,74 @@
     "false by letters": 6,
     "neither": 1,
     "told neither": 1
+   }
+  },
+  "French": {
+   "scribe": {
+    "slips": 6,
+    "fixed": 2,
+    "proved slips": 4,
+    "proved fixed": 1,
+    "told slips": 6,
+    "told fixed": 2,
+    "words": 21,
+    "clips": 6,
+    "caught": 4,
+    "caught by rules": 3,
+    "proved caught": 3,
+    "proved caught by rules": 2,
+    "told caught": 4,
+    "told caught by rules": 3,
+    "false by letters": 6
+   },
+   "scribeWithTerms": {
+    "slips": 6,
+    "caught": 4,
+    "caught by rules": 3,
+    "proved slips": 4,
+    "proved caught": 4,
+    "proved caught by rules": 3,
+    "told slips": 6,
+    "told caught": 4,
+    "told caught by rules": 3,
+    "words": 21,
+    "clips": 6,
+    "fixed": 2,
+    "told fixed": 2
+   }
+  },
+  "German": {
+   "scribe": {
+    "slips": 6,
+    "fixed": 3,
+    "told slips": 6,
+    "told fixed": 3,
+    "words": 22,
+    "clips": 6,
+    "caught": 3,
+    "caught by rules": 2,
+    "proved slips": 3,
+    "proved caught": 3,
+    "proved caught by rules": 2,
+    "told caught": 3,
+    "told caught by rules": 2,
+    "false by letters": 1
+   },
+   "scribeWithTerms": {
+    "slips": 6,
+    "fixed": 3,
+    "told slips": 6,
+    "told fixed": 3,
+    "words": 22,
+    "clips": 6,
+    "caught": 3,
+    "caught by rules": 2,
+    "proved slips": 3,
+    "proved caught": 3,
+    "proved caught by rules": 2,
+    "told caught": 3,
+    "told caught by rules": 2,
+    "false by letters": 1
    }
   },
   "Australian": {
@@ -1014,40 +1048,6 @@
     "clips blamed": 1,
     "neither": 1,
     "told neither": 1
-   }
-  },
-  "French": {
-   "scribe": {
-    "slips": 6,
-    "fixed": 2,
-    "proved slips": 4,
-    "proved fixed": 1,
-    "told slips": 6,
-    "told fixed": 2,
-    "words": 21,
-    "clips": 6,
-    "caught": 4,
-    "caught by rules": 3,
-    "proved caught": 3,
-    "proved caught by rules": 2,
-    "told caught": 4,
-    "told caught by rules": 3,
-    "false by letters": 6
-   },
-   "scribeWithTerms": {
-    "slips": 6,
-    "caught": 4,
-    "caught by rules": 3,
-    "proved slips": 4,
-    "proved caught": 4,
-    "proved caught by rules": 3,
-    "told slips": 6,
-    "told caught": 4,
-    "told caught by rules": 3,
-    "words": 21,
-    "clips": 6,
-    "fixed": 2,
-    "told fixed": 2
    }
   },
   "British": {

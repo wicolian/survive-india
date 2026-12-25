@@ -1,8 +1,8 @@
 {
  "all": {
-  "calls": 4713,
-  "seconds": 9933.3,
-  "rupees": 100.42
+  "calls": 4884,
+  "seconds": 10266.7,
+  "rupees": 103.86
  },
  "hi-IN": {
   "calls": 261,
@@ -75,13 +75,13 @@
   "rupees": 7.36
  },
  "te-IN": {
-  "calls": 9,
-  "seconds": 38.7,
-  "rupees": 0.35
+  "calls": 180,
+  "seconds": 372.0,
+  "rupees": 3.8
  },
  "te-IN right": {
-  "calls": 9,
-  "seconds": 38.7,
-  "rupees": 0.35
+  "calls": 180,
+  "seconds": 372.0,
+  "rupees": 3.8
  }
 }

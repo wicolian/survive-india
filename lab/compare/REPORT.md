@@ -1,6 +1,6 @@
 # Three listeners, the same clips
 
-Measured on 25 December 2026. Strict ear of commit `6fee564`, Sarvam `saaras:v4`, ElevenLabs `scribe_v3` (its newest model for recorded sound).
+Measured on 25 December 2026. Strict ear of commit `7819df9`, Sarvam `saaras:v4`, ElevenLabs `scribe_v3` (its newest model for recorded sound).
 Nobody in these clips is a learner, and no native speaker has checked them.
 
 - **Caught:** the listener shows that the wrong word was said. For a whole-line listener: its text does not hold the right word, but the planted word or a third word.
