@@ -64,7 +64,7 @@
       "vars": {
         "DAILY_RUPEES": "60",
         // The team tests from one address. 30 rupees of the day are always left for somebody on another one.
-        "DAILY_RUPEES_PER_ADDRESS": "30",
+        "DAILY_RUPEES_PER_ADDRESS": "60",
         "RP_ID": "survive-india-next.kelashik.workers.dev",
         "ORIGIN": "https://survive-india-next.kelashik.workers.dev",
         "ACCOUNT_DAILY_RUPEES": "10",
