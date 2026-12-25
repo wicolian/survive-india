@@ -63,7 +63,7 @@ bye | ശരി, പിന്നെ കാണാം | Okay, see you later
 
 trap | മഴ | മഴു | axe | axe | മഴുവോ?! മഴുവും കൊണ്ട് എന്റെ വണ്ടിയിൽ കയറല്ലേ! | An axe?! Please do not get in my auto with an axe!
 trap | വെള്ളം | വള്ളം | boat | boat | വള്ളമോ? വള്ളം കായലിലാ, ഇത് ഓട്ടോയാ! | A boat? Boats are on the backwater, this is an auto!
-trap | പണി | പനി | fever | thermometer | പനിയോ? എന്നാൽ ആദ്യം ഡോക്ടറെ കാണാം! | A fever? Then let us see a doctor first!
+trap | പണി | പനി | fever | thermometer | പനിയോ? എന്നാൽ ആദ്യം ഒരു ചുക്കുകാപ്പി കുടിക്കാം! | A fever? Then first let us drink a hot ginger coffee!
 trap | വില | വല | net | net | വലയോ? വല ഫോർട്ട് കൊച്ചിയിൽ ഉണ്ട്, എന്റെ വണ്ടിയിൽ ഇല്ല! | A net? There are nets in Fort Kochi, not in my auto!
 trap | ചായ | ചായം | paint, dye | paint | ചായമോ? എന്റെ ഓട്ടോയ്ക്ക് പുതിയ നിറം വേണോ? | Paint? Does my auto need a new colour?
 trap | വണ്ടി | വണ്ട് | beetle | beetle | വണ്ടോ? എവിടെ വണ്ട്? എനിക്ക് പേടിയാ! | A beetle? Where is the beetle? I am scared!

@@ -61,7 +61,7 @@ npc_leaves | இன்னைக்கு வேண்டாம், எனக்�
 bye | சரி, உங்க இஷ்டம். பத்திரமா போங்க | Okay, as you like. Go safely
 bye | சரிங்க, மறுபடியும் பார்க்கலாம் | Okay, see you again
 
-trap | வழி | வலி | pain | bandage | வலியா? எங்க வலி? ஆஸ்பத்திரிக்கு போலாமா? | Pain? Where does it hurt? Shall we go to the hospital?
+trap | வழி | வலி | pain | bandage | வலியா? மெதுவா ஓட்டுறேன், ஒரு பள்ளம் கூட தெரியாது! | Pain? I will drive so gently, you will not feel one pothole!
 trap | மழை | மலை | mountain | mountain | மலையா?! கடல் பக்கத்துல ஏது மலை? | A mountain?! What mountain is there next to the sea?
 trap | பால் | பல் | tooth | tooth | பல்லா? அப்போ முதல்ல பல் டாக்டர் கிட்ட போலாம்! | A tooth? Then let us go to the dentist first!
 trap | புளி | புலி | tiger | tiger | புலியா?! என் ஆட்டோல புலிக்கு சீட் இல்ல! | A tiger?! There is no seat for a tiger in my auto!

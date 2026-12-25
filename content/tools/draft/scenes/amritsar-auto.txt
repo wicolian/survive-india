@@ -62,7 +62,7 @@ bye | ਠੀਕ ਹੈ, ਜਿਵੇਂ ਤੁਹਾਡੀ ਮਰਜ਼ੀ। �
 bye | ਚੰਗਾ ਜੀ, ਫਿਰ ਮਿਲਾਂਗੇ | Okay ji, see you again
 
 trap | ਗੱਲ | ਗਲ | throat | scarf | ਗਲ? ਗਲ ਖਰਾਬ ਹੈ? ਗਰਮ ਦੁੱਧ ਪੀਓ ਜੀ! | Throat? Is your throat sore? Drink hot milk ji!
-trap | ਲੱਸੀ | ਰੱਸੀ | rope | rope | ਰੱਸੀ? ਰੱਸੀ ਨਾਲ ਕੀ ਬੰਨ੍ਹਣਾ ਹੈ ਜੀ? | A rope? What do you want to tie with a rope ji?
+trap | ਲੱਸੀ | ਰੱਸੀ | rope | rope | ਰੱਸੀ? ਮੇਰਾ ਆਟੋ ਗਾਂ ਨਹੀਂ ਜੀ, ਭੱਜੇਗਾ ਨਹੀਂ! | A rope? My auto is not a cow ji, it will not run away!
 trap | ਅੱਜ | ਅੱਗ | fire | fire | ਅੱਗ?! ਕਿੱਥੇ ਅੱਗ ਲੱਗੀ ਹੈ? | Fire?! Where is the fire?
 trap | ਪਿੰਡ | ਪੰਡ | big bundle | sack | ਪੰਡ? ਇੰਨੀ ਵੱਡੀ ਪੰਡ ਆਟੋ ਵਿੱਚ ਕਿੱਥੇ ਰੱਖੀਏ? | A bundle? Where do we put such a big bundle in the auto?
 trap | ਰਾਹ | ਚਾਹ | tea | tea | ਚਾਹ? ਚਲੋ, ਪਹਿਲਾਂ ਚਾਹ ਪੀਂਦੇ ਹਾਂ! | Tea? Come, let us drink tea first!

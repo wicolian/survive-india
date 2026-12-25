@@ -64,6 +64,6 @@ trap | అన్న | అన్నం | cooked rice | rice | అన్నమా?
 trap | పల్లె | పల్లి | peanut | peanut | పల్లీలా? తినండి, కానీ తొక్కలు ఆటోలో వేయొద్దు! | Peanuts? Eat them, but do not drop the shells in my auto!
 trap | దూరం | దారం | thread | thread | దారమా? నేను డ్రైవర్‌ని, టైలర్‌ని కాదు! | Thread? I am a driver, not a tailor!
 trap | బండి | బడి | school | book | బడికా? ఈ రోజు సెలవు కదా! | To school? But today is a holiday!
-trap | ముందు | మందు | medicine | medicine | మందా? ఒంట్లో బాగాలేదా? | Medicine? Are you not feeling well?
+trap | ముందు | మందు | medicine | medicine | మందా? ఇక్కడ అన్నిటికీ ఇరానీ చాయే మందు! | Medicine? Here Irani chai is the cure for everything!
 trap | పాత | పాట | song | radio | పాటా? నేను పాడితే మీరు దిగిపోతారు! | A song? If I sing, you will get out!
 trap | కాలు | కారు | car | car | కారా? కారు ఉంటే ఆటో ఎందుకు? | A car? If you have a car, why take an auto?

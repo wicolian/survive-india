@@ -62,9 +62,9 @@ bye | ଠିକ ଅଛି, ଆପଣଙ୍କ ଇଚ୍ଛା। ସାବଧା
 bye | ହଉ, ପୁଣି ଦେଖା ହେବ | Okay, we will meet again
 
 trap | ଖାଲି | କାଲି | tomorrow | calendar | କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା! | Tomorrow? Why tomorrow, let us go today!
-trap | ଟିକେ | ଟିକା | vaccine | syringe | ଟିକା? ଡାକ୍ତରଖାନା ଯିବା କି? | A vaccine? Shall we go to the hospital?
+trap | ଟିକେ | ଟିକା | vaccine | syringe | ଟିକା? ମୋତେ ଛୁଞ୍ଚିକୁ ବହୁତ ଡର ଲାଗେ! | A vaccine? I am very scared of needles!
 trap | ବସ | ବାସ | smell | flower | ବାସ? ମୋ ଅଟୋରୁ କିଛି ବାସ ଆସୁନାହିଁ! | A smell? No smell is coming from my auto!
-trap | ଗରମ | ଗହମ | wheat | wheat | ଗହମ? ଏହା ଅଟୋ, ଦୋକାନ ନୁହେଁ! | Wheat? This is an auto, not a shop!
+trap | ଗରମ | ଗହମ | wheat | wheat | ଗହମ? ତେବେ ରୁଟି କିଏ କରିବ? | Wheat? Then who will make the rotis?
 trap | ଭୋକ | ଲୋକ | people | crowd | ଲୋକ? କେତେ ଲୋକ? ଅଟୋରେ ଏତେ ଜାଗା ନାହିଁ! | People? How many people? There is not that much room in the auto!
 trap | ବାଟ | ବାଡ଼ | fence | fence | ବାଡ଼? ମୋ ଅଟୋ ବାଡ଼ ଡେଇଁ ପାରିବ ନାହିଁ! | A fence? My auto cannot jump over a fence!
 trap | ନୂଆ | କୁଆ | crow | crow | କୁଆ? କୁଆ ତ ଉଡ଼ି ଯାଏ, ଅଟୋ ଦରକାର ନାହିଁ! | A crow? A crow flies, it does not need an auto!

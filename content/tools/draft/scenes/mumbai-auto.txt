@@ -61,7 +61,7 @@ npc_leaves | आज राहू द्या, मला दुसरी सव�
 bye | ठीक आहे, तुमची मर्जी. सांभाळून जा | Okay, as you like. Go safely
 bye | बरं, पुन्हा भेटू | Okay, see you again
 
-trap | पूल | फूल | flower | flower | फूल? फुलांचं दुकान त्या बाजूला आहे! | A flower? The flower shop is on that side!
+trap | पूल | फूल | flower | flower | फूल? माझ्यासाठी? अहो, थँक्यू! | A flower? For me? Oh, thank you!
 trap | वेळ | वेल | creeper, vine | vine | वेल? कसली वेल? भोपळ्याची की काकडीची? | A vine? What vine? Pumpkin or cucumber?
 trap | दूर | धूर | smoke | smoke | धूर? कुठे धूर? माझी रिक्षा तापली का? | Smoke? Where is the smoke? Is my auto too hot?
 trap | भूक | भोक | hole | tyre | भोक? माझ्या टायरला भोक पडलं की काय?! | A hole? Is there a hole in my tyre?!
