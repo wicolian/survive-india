@@ -66,7 +66,7 @@ impl Trouble {
             Trouble::Here(f) => {
                 let reason = match f.kind {
                     Fail::Photo => "one_photo",
-                    Fail::Budget => "closed",
+                    Fail::Budget => f.why_closed(),
                     Fail::Gone => "hung_up",
                     Fail::Input => "app",
                     Fail::Audio if f.detail.as_deref() == Some("the clip is silent") => "silent",

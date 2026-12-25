@@ -270,7 +270,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       signal?.addEventListener("abort", () => (clearTimeout(t), no(new DOMException("cancelled", "AbortError"))));
     });
   const fail = (o: Outcome) => {
-    if (FAILS.has(o)) throw new NetError(o as Failure, undefined, o === "busy" ? 5 : undefined);
+    const full = o === "budget" ? (query.get("full") as "street" | "you" | "ever" | null) : null;
+    if (FAILS.has(o)) throw new NetError(o as Failure, undefined, o === "busy" ? 5 : full && full !== "ever" ? 9000 : undefined, undefined, full ?? undefined);
   };
 
   const tries = (query.get("drill") ?? "ok").split(",");
@@ -314,8 +315,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
 
   return {
     async open() {
-      const full = query.get("full") as "street" | "you" | null;
-      return full ? { open: false, full, retryAfter: 9000 } : { open: true };
+      const full = query.get("full") as "street" | "you" | "ever" | null;
+      if (!full) return { open: true };
+      return full === "ever" ? { open: false, full, reason: "used_up" } : { open: false, full, reason: "closed", retryAfter: 9000 };
     },
     async scenes() {
       await wait(ms / 2);

@@ -93,6 +93,6 @@ export function useEar() {
     void game.speaker.play(answer.clip.wav, part);
   };
 
-  const { mic, wrong, noMic, fail } = talk;
-  return { mic, wrong, noMic, turn, fail, answer, asks, open, setOpen, settled, word, clear, show, ask, tap, file, playWord };
+  const { mic, wrong, noMic, rest, fail } = talk;
+  return { mic, wrong, noMic, rest, turn, fail, answer, asks, open, setOpen, settled, word, clear, show, ask, tap, file, playWord };
 }

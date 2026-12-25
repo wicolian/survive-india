@@ -115,7 +115,7 @@ def money_limit(status, body):
         return None
     if no.get("error") != "budget":
         return None
-    whose = {"you": "of this address", "street": "of the day, for everybody"}.get(no.get("full"), "")
+    whose = {"you": "of this address", "street": "of the day, for everybody", "ever": "of all days together"}.get(no.get("full"), "")
     return f"refused by the money limit {whose}".rstrip() + f", opens in {(no.get('retryAfter') or 0) // 60} min"
 
 

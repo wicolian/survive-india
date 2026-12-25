@@ -44,6 +44,8 @@ pub enum Full {
     Street,
     /// The limit of this address.
     You,
+    /// The limit over all days. It does not open again at midnight.
+    Ever,
 }
 
 /// Seconds until the next day starts in India. Then all limits of the day are new.
@@ -151,6 +153,11 @@ impl Book {
             e.photo_at = now_ms + PHOTO;
         }
         answer
+    }
+
+    /// How many addresses paid today. A network and a developer's key are not addresses.
+    pub fn callers(&self) -> usize {
+        self.addresses.keys().filter(|name| !name.contains(':')).count()
     }
 
     /// A file that was no photo cost nothing, and the next one may come at once.

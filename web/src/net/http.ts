@@ -7,7 +7,7 @@ const LATE_MS = 40_000;
 /** The longest quiet time between two parts of a photo. A full menu is quiet for 20 s. */
 const PHOTO_MS = 45_000;
 
-function failed(body: Partial<StreetError & AdviceError> | null, status: number): NetError {
+function failed(body: Partial<Omit<AdviceError, "reason">> | null, status: number): NetError {
   const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[status] ?? "server");
   return new NetError(failure, body?.message, body?.retryAfter, body?.seen, body?.full, body?.advice);
 }

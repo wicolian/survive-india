@@ -6,6 +6,7 @@ import { useGame } from "../game/live";
 import type { Mic } from "../game/store";
 import { t } from "../i18n";
 import { NetError } from "../net/transport";
+import { useRest } from "./rest";
 
 /** What to do with the clip. `live` turns false when the page has moved on. */
 export type Got = (clip: Clip & { cut?: boolean }, live: () => boolean) => Promise<void>;
@@ -17,6 +18,8 @@ export function useTalk() {
   const [wrong, setWrong] = useState<string | null>(null);
   /** There is no microphone, or it stays closed. The page then asks for a recording. */
   const [noMic, setNoMic] = useState(false);
+  /** Live voice is at a limit. The page then offers the recorded ride in the place of the talk button. */
+  const [rest, setRest] = useRest();
   const turn = useRef(0);
 
   const clear = () => {
@@ -40,7 +43,8 @@ export function useTalk() {
     if (e instanceof MicError) {
       setNoMic(true);
       setWrong(t(`trouble.${e.problem}.title`));
-    } else if (e instanceof NetError) setWrong(e.advice ?? t(`trouble.${e.failure}.title`));
+    } else if (e instanceof NetError && e.failure === "budget") setRest({ full: e.full, retryAfter: e.retryAfter });
+    else if (e instanceof NetError) setWrong(e.advice ?? t(`trouble.${e.failure}.title`));
     else if (!(e instanceof DOMException && e.name === "AbortError")) setWrong(t("trouble.server.title"));
   };
 
@@ -75,5 +79,5 @@ export function useTalk() {
   const file = (sound: File, got: Got, seconds = FILE_SECONDS.line) =>
     void run("sending", () => clipFromFile(sound, seconds).catch(() => null), got);
 
-  return { mic, wrong, setWrong, noMic, turn, clear, fail, tap, file };
+  return { mic, wrong, setWrong, noMic, rest, turn, clear, fail, tap, file };
 }
