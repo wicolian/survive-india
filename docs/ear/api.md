@@ -7,7 +7,7 @@
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
 | **Key** | Not needed: the endpoint uses its own Sarvam key. With a developer's key, `Authorization: Bearer si_ear_...`, the call also counts against the limits of that key, and you can see what it cost |
-| **Address** | `https://survive-india-next.kelashik.workers.dev/v1/ear`. This is **staging**: it can change or stop at any time |
+| **Address** | `https://survive-india.kelashik.workers.dev/v1/ear`. It is a hackathon project with a small daily budget for everybody together. When the money of the day is used, the answer is `budget`, until midnight in India |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
 
