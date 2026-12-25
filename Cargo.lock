@@ -986,6 +986,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "reach"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "reqwest",
+ "sarvam",
+ "serde",
+ "serde_json",
+ "sha2",
+ "strict-ear",
+ "tokio",
+]
+
+[[package]]
 name = "reqwest"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

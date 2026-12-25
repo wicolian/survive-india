@@ -1,0 +1,438 @@
+[
+ {
+  "path": "doc-ai/v1/job/extract",
+  "body": {
+   "job_id": "01a2adcd-cd14-73cd-ae3a-e509284b59e9",
+   "status": "pending"
+  }
+ },
+ {
+  "path": "doc-ai/v1/job/01a2adcd-cd14-73cd-ae3a-e509284b59e9/results",
+  "body": {
+   "annotations": {
+    "lines": [
+     {
+      "text": {
+       "confidence": 1
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     },
+     {
+      "text": {
+       "confidence": 0.286
+      }
+     }
+    ]
+   },
+   "documents": [
+    {
+     "failed_pages": [],
+     "filename": "photo.jpg",
+     "language": "kn-IN",
+     "page_count": 1,
+     "partial": false,
+     "source_file": {
+      "expires_at": "2026-12-25T15:53:01Z",
+      "url": "https://saas-prod-akshar-uploads.s3.ap-south-1.amazonaws.com/019e90d8-b5cb-710e-8238-38d162924638/019e90d8-b601-760b-8d65-314f45995a9b/jobs/01a2adcd-cd14-73cd-ae3a-e509284b59e9/input/01a2adcd-cd14-74ff-93a2-7d53fa813929?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=ASIAXII5LRIZWARNFU4Z%2F20261225%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20261225T152458Z&X-Amz-Expires=1682&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEKr%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiSDBGAiEA%2BLCTaA2f%2BmXra%2BHNjFHGQEKPKqS2ZXQJBY%2FtxeC%2BhbwCIQC4SAfQxZjuarwVwV8Z%2BpeW52H9HxPebJnhUCJQTF8t9irDBQhyEAAaDDQ5ODgxNDY1MDkzMSIMsG6OKsVgdAu6PR2hKqAFSG2juM4lHEr%2FRSZGAtpJFv7R5oRIcqQmM907x6mwdt%2FVXwZu406gs3zaFKmA9bjgoUFpQKZw5ZRZtJXdq4AL25MekbGqPzc%2FneU0xbyqP9ybqCkE4Qa8WhzcGXYDtfqwoPNN0hhXwztVCzYnkWt3Y4w5vOA3KmD2LZRE051pqvWYkctbatT9Pl7Nxtw%2BsZKVZWSWhB2UQbUzni7IknYSj3kE4zlRJ9FsHPa1Xpa8YNxpErhmOxfQrSguNEPNmrMQgeghjvJ3reQnj1BA%2B9ImiN7vsCv5H8QHW75sXSn3FfdNu%2BRjYX75c%2FFfq7UQujZCpiftWysxtJIQAtpGfcbv9aF8wHUQhw8YR6eMitiOJ9XyzwBmbfV3OBXqqSmL4cAhNWPf%2BYELN1F0P90t%2FDA95ek0qV6E56eyJ0z6N88aHtpXGvXj0gUWjGsLRrV%2FnhhxAb3e%2Fj1B7XK58zF39MGOTzxWz1GKzvj4QyBn2TsTiNf4ZiXgWLtdrrCY6UujlcQJDEQhgZa2CC0Z7MnXnyyW4V7IOdaZKnwUa79EuQJK0irHkSdZcfXr5rs3rQSHfZxNXK306ZbmP5smuOMLiUXxF2fKUAIj1wc1wFOtKDrQNbd1W1CNOhhpMUxXDHmdRiUNPyWSolPgDhe43nf4z4IJr6pP61DKVeuFFDg8Pvc7Ydw5o%2By93cedyMTVka7KO%2FJV%2BViMDQ09%2BccLj%2F5gLcReVyegRtSK%2BOhBwgwD6i26%2FVbNpsl7JI%2FH3mn5kou62l%2BYhNMPKN5idt0HI62l9uugV5yRExoIkCfmAor5qEl8t3qYQLfdkadqRVz%2FXvxQFSMoRFvr02C6MTss3E4ghLO7NL71FhK8eRnIeMNV7ciw9g3rpDIBNJ9b6Bu1N%2FG0XFB6MMf8uNkGOo8BrQ%2B0Gmj8yr1EZAtJ7si7Hwp0Up9frn8nOCv6cNtrNprqvZZA%2BwR6YeYa9YQbfTGE%2F%2FZs4W%2FN0x7iAibPquAIVJBWfG1uzQjpNqBzponHPOognBW62%2BPgTqY5tY4QA83HaY7WrWmttRt6K6cFngKJSS1RtkZf092uG52Gmt0M3KOUsvhXajxucVV%2BRgXm5Ns%3D&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=d247fd832183a5a950182d7eee2b1e328d80432a6ab6ec1cebe16654921e4c1d"
+     },
+     "status": "completed"
+    }
+   ],
+   "job_id": "01a2adcd-cd14-73cd-ae3a-e509284b59e9",
+   "result": {
+    "lines": [
+     {
+      "text": "ಶ್ರೀ ಮಹಾಲಕ್ಷ್ಮಿ ಥಾನೀಸ್"
+     },
+     {
+      "text": "ಚೌ ಚೌ ಬಾತ್ 30"
+     },
+     {
+      "text": "ಖಾರ ಬಾತ್ 30"
+     },
+     {
+      "text": "ಕೇಸರಿ ಬಾತ್ 20"
+     },
+     {
+      "text": "ಇಡ್ಲಿ ವಡ 25"
+     },
+     {
+      "text": "ಉದ್ದಿನ ವಡ 07"
+     },
+     {
+      "text": "ಮಸಾಲಾ ವಡ 06"
+     },
+     {
+      "text": "ಪಕೋಡ 15"
+     },
+     {
+      "text": "ಬಜ್ಜಿ 15"
+     },
+     {
+      "text": "ಬನ್ಸ್ 20"
+     },
+     {
+      "text": "ಲೆಮನ್ ರೈಸ್ 25"
+     },
+     {
+      "text": "ರೈಸ್ ಬಾತ್ 25"
+     },
+     {
+      "text": "ಬಿಸಿಬೆಲೆ ಬಾತ್ 25"
+     },
+     {
+      "text": "ಪುಳಿಯೋಗರೆ 25"
+     },
+     {
+      "text": "ಪೊಂಗಲ್ 25"
+     },
+     {
+      "text": "ಚಪಾತಿ - 2 ಕ್ 20"
+     },
+     {
+      "text": "ಪರೋಟಾ - 2 ಕ್ 20"
+     },
+     {
+      "text": "ಮೊಸರು ಅನ್ನ 25"
+     },
+     {
+      "text": "ರವೆ ಇಡ್ಲಿ 25"
+     },
+     {
+      "text": "ಪೂರಿ 20"
+     },
+     {
+      "text": "ಮಸಾಲಾ ದೋಸೆ 30"
+     },
+     {
+      "text": "ಪ್ಲೇನ್ ದೋಸೆ 25"
+     },
+     {
+      "text": "ಸೆಟ್ ದೋಸೆ 30"
+     },
+     {
+      "text": "ಸೆಟ್ ಮಸಾಲಾ ದೋಸೆ 35"
+     },
+     {
+      "text": "ರಾಗಿ ದೋಸೆ 25"
+     },
+     {
+      "text": "ಈರುಳ್ಳಿ ದೋಸೆ 35"
+     },
+     {
+      "text": "ಪಾಲಕ್ ದೋಸೆ 35"
+     },
+     {
+      "text": "ರವೆ ದೋಸೆ 35"
+     },
+     {
+      "text": "ಅನ್ನ ಸಾಂಬಾರ್ 25"
+     },
+     {
+      "text": "ಕಾಫಿ 8"
+     },
+     {
+      "text": "ಟೀ 8"
+     },
+     {
+      "text": "ಮಾಲ್ಟ್ 8"
+     },
+     {
+      "text": "ಲೆಮನ್ ಟೀ 10"
+     },
+     {
+      "text": "ಹಾರ್ಲಿಕ್ಸ್ & ಬೂಸ್ಟ್ 10"
+     }
+    ]
+   },
+   "source_map": {
+    "01a2adcd-cd14-74ff-93a2-7d53fa813929:1": {
+     "document_id": "01a2adcd-cd14-74ff-93a2-7d53fa813929",
+     "filename": "photo.jpg"
+    }
+   },
+   "status": "completed",
+   "type": "extract",
+   "usage": {
+    "pages_discarded": 0,
+    "pages_failed": 0,
+    "pages_processed": 1,
+    "pages_succeeded": 1,
+    "pages_total": 1
+   },
+   "version": 1
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "kn-IN",
+   "translated_text": "Sri Mahalakshmi Thani's\nChow Chow Bath 30\nKhara Bath 30\nKesari Bath 20\nIdli Vada 25\nUrdina Vada 07\nMasala Vada 06\nPakoda 15\nBajji 15\nBuns 20\nLemon Rice 25\nRice Bath 25\nBisibele Bath 25\nPuliyogare 25\nPongal 25\nChapati - 2 times 20\nParota - 2 times 20\nCurd rice 25\nRava idli 25\nPuri 20\nMasala dosa 30\nPlain dosa 25\nSet dosa 30\nSet masala dosa 35\nRagi dosa 25\nOnion dosa 35\nPalak dosa 35\nRava dosa 35\nRice Sambar 25\nCoffee 8\nTea 8\nMalt 8\nLemon Tea 10\nHarleys & Boost 10"
+  }
+ },
+ {
+  "path": "v2/systemone",
+  "body": {
+   "answers": {
+    "place": {
+     "choice": "menu",
+     "confidence": 0.9271935820579528,
+     "probabilities": {
+      "menu": 0.9352831840515136,
+      "notice": 0.004472528584301472,
+      "place": 0.0048437840305268764,
+      "road": 0.005008917301893234,
+      "saying": 0.004693825263530016,
+      "shop": 0.03196994960308075,
+      "toilet": 0.0045522586442530155,
+      "transport": 0.004762943368405104,
+      "work": 0.004412604030221701
+     },
+     "type": "choice"
+    }
+   },
+   "model": "sarvam-prism",
+   "usage": {
+    "input_tokens": 421,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "path": "v2/chat/completions",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "content": "{\n  \"say\": [\n    {\n      \"english\": \"How much is the Masala Vada?\",\n      \"text\": \"ಮಸಾಲಾ ವಡದ ಬೆಲೆ ಎಷ್ಟು?\"\n    },\n    {\n      \"english\": \"I would like to order one Idli Vada.\",\n      \"text\": \"ಒಂದು ಇಡ್ಲಿ ವಡ ಕೊಡಿ.\"\n    },\n    {\n      \"english\": \"Can you make the Plain Dosa with less spice?\",\n      \"text\": \"ಪ್ಲೇನ್ ದೋಸೆಯಲ್ಲಿ ಖಾರ ಕಡಿಮೆ ಮಾಡಿ.\"\n    },\n    {\n      \"english\": \"Is the Rava Idli ready today?\",\n      \"text\": \"ರವೆ ಇಡ್ಲಿ ಇವತ್ತು ಸಿದ್ಧವಾಗಿದೆಯೇ?\"\n    }\n  ]\n}",
+      "role": "assistant"
+     }
+    }
+   ],
+   "id": "20261225_de2de4d8-74dc-4d56-8973-b4cb681dd4a3",
+   "model": "sarvam-105b-conversations",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 170,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "prompt_tokens": 819,
+    "prompt_tokens_details": {
+     "cached_tokens": 32
+    },
+    "total_tokens": 989
+   }
+  }
+ },
+ {
+  "path": "v2/systemone",
+  "body": {
+   "answers": {
+    "s0": {
+     "noul": 0.9343072175979614,
+     "type": "noul"
+    },
+    "s1": {
+     "noul": 0.974475085735321,
+     "type": "noul"
+    },
+    "s2": {
+     "noul": 0.049471937119960785,
+     "type": "noul"
+    },
+    "s3": {
+     "noul": 0.2945351004600525,
+     "type": "noul"
+    }
+   },
+   "model": "sarvam-prism",
+   "usage": {
+    "input_tokens": 388,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "kn-IN",
+   "translated_text": "Give me one idli vada"
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "kn-IN",
+   "translated_text": "Shree Mahalakshmi Thanees"
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "kn-IN",
+   "translated_text": "What is the price of masala vada?"
+  }
+ }
+]

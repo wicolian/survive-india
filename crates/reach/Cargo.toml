@@ -1,0 +1,27 @@
+[package]
+name = "reach"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The street outside the game: read a real sign, find the words for a wish, notice a slip into another language."
+
+[features]
+# A laptop: real requests, and a cache on disk so that a second run costs nothing.
+native = ["sarvam/native", "dep:reqwest", "dep:sha2"]
+
+[dependencies]
+sarvam = { path = "../sarvam" }
+strict-ear = { path = "../ear" }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", optional = true }
+sha2 = { version = "0.10", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["time", "rt", "macros"] }
+
+[[example]]
+name = "street"
+required-features = ["native"]

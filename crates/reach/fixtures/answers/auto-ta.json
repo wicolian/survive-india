@@ -1,0 +1,198 @@
+[
+ {
+  "path": "doc-ai/v1/job/extract",
+  "body": {
+   "job_id": "01a2adcd-cc7b-7237-8230-bac810e67fb1",
+   "status": "pending"
+  }
+ },
+ {
+  "path": "doc-ai/v1/job/01a2adcd-cc7b-7237-8230-bac810e67fb1/results",
+  "body": {
+   "annotations": {
+    "lines": [
+     {
+      "text": {
+       "confidence": 1
+      }
+     },
+     {
+      "text": {
+       "confidence": 1
+      }
+     },
+     {
+      "text": {
+       "confidence": 1
+      }
+     },
+     {
+      "text": {
+       "confidence": 1
+      }
+     }
+    ]
+   },
+   "documents": [
+    {
+     "failed_pages": [],
+     "filename": "photo.jpg",
+     "language": "ta-IN",
+     "page_count": 1,
+     "partial": false,
+     "source_file": {
+      "expires_at": "2026-12-25T16:51:30Z",
+      "url": "https://saas-prod-akshar-uploads.s3.ap-south-1.amazonaws.com/019e90d8-b5cb-710e-8238-38d162924638/019e90d8-b601-760b-8d65-314f45995a9b/jobs/01a2adcd-cc7b-7237-8230-bac810e67fb1/input/01a2adcd-cc7b-7500-99d5-e6c1187edceb?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=ASIAXII5LRIZ3ZNU3OWQ%2F20261225%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20261225T152439Z&X-Amz-Expires=5210&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEKv%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRjBEAiBdsXvCZGPx52ggILfKEZYczJvw2wA56mBfeIjg7l13sQIgKMDfcn%2F71DxcqyJ3438FzFhUKrwRwBt6a17GrTEOr0AqwwUIdBAAGgw0OTg4MTQ2NTA5MzEiDC6sBhQ6q6BdbkMc2CqgBdbev%2FHXyvnSjNCLE%2B7J1MhhxFuM7llCH%2FzdUjmKXOvtFyJaqZAD%2Fx7ap0rKTrddmrz1NfqQY5Ipu5xdYeZv6TZweqOTS56233xbgU4TqtoESfiDad3BW1ycFGlQfUPxT4xx5jIqljTyhRwRpKmMWVo5fOLV2wtGkz3Rd8Mxf5cVc8yLJiUE%2FaYx5gVLVF8IgNFVfLbKKQdi4%2Be%2F9UcIaoDMuh0L6zQArqIYKGHNSozAGyI86kJqb323YDuHWOAwraLP0L1aOfmJmmISnf081VUtDFv7IePGCzJ8ifs9vAlhb7MYmjkC8nOgj1H6twXusFEu8axyfqYU6MeRBQbzi6Yo0fzS4lbNON8XOIPGcGDrkvzmb4vKbA0bnxNFxSKZhsxU%2BCb68BXuR5I37Y1%2FaZwYIx6CqXhMp96YJxCpFj3hHf8yTvw8LU3zYOINAw58%2F9cdd%2FO885rrcU4unLGbTXnWnGxa80ohE8tJ0XCqywuHu0XYy9kk1BkBhtiblCYkK9qzlaUjfLOPKZ8E4pIraXvtLyUFZ%2BURRSlJdNdyNFspAI3MyZ6uxGOiP%2B5MqCFyYAv4NMIKt28TlEqNWgNL%2FyJ1%2Bs6n%2BVBYbJqvrrfLvlVY4%2Fv0hiJHvIeNHcxFPkyr3iY1DtjaBeo6RE8jIIhW%2FWTaADAnSi3EyV9z2Yn%2BBEQQ3BrBoeA8uhBFyLeKzBFuzqxbPMc2hr%2BXVqEAGXRgmops%2Byx%2B1Gx8Ufm%2FG%2FH5PKM9YYxGGlDTOo6XgwmhUsRoulcccs9SlDobPfu%2FLwp9bZU1sR%2Ftmn94paO1iSagJNk%2Bwbj5NvePRbG1jTqfgf4smR%2FjcZRxwW03NgQ2nUlM9KYmXM7mBY0%2BveKS7sjpOUhOld8FrSEP0%2BawUr95D6WzmjD8l7nZBjqRAYRARCfOMLEOYbkLvukefqWH263VAWeX6VrSu1JYYFSLPI%2Bby%2BVLs7KfB5Qsv2nBDHy7pHgbW2b6MZbrd5dIShX0Jbgfq4mXWBMuNsE%2FlZdTLQp5HUIYujxou0alknRQ5Ljf1DidACzja4qJE0ldB2jdnhRLq7cwlWRT%2FJqKXWi5RC8lOhIRsGazVLmRa5E1sOE%3D&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=4247ab1d06984be5299ef76bf1af6f29558e6256a4fc09d01066f96ed459e8b8"
+     },
+     "status": "completed"
+    }
+   ],
+   "job_id": "01a2adcd-cc7b-7237-8230-bac810e67fb1",
+   "result": {
+    "lines": [
+     {
+      "text": "NE 324"
+     },
+     {
+      "text": "சாலையை பார்த்தால் சமத்து"
+     },
+     {
+      "text": "சேலையை பார்த்தால் விபத்து"
+     },
+     {
+      "text": "FOR HIRE DIAL 103"
+     }
+    ]
+   },
+   "source_map": {
+    "01a2adcd-cc7b-7500-99d5-e6c1187edceb:1": {
+     "document_id": "01a2adcd-cc7b-7500-99d5-e6c1187edceb",
+     "filename": "photo.jpg"
+    }
+   },
+   "status": "completed",
+   "type": "extract",
+   "usage": {
+    "pages_discarded": 0,
+    "pages_failed": 0,
+    "pages_processed": 1,
+    "pages_succeeded": 1,
+    "pages_total": 1
+   },
+   "version": 1
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "ta-IN",
+   "translated_text": "If you look at the road, it's level.\nIf you look at the saree, it's an accident"
+  }
+ },
+ {
+  "path": "v2/systemone",
+  "body": {
+   "answers": {
+    "place": {
+     "choice": "saying",
+     "confidence": 0.8385133147239685,
+     "probabilities": {
+      "menu": 0.004954420495778322,
+      "notice": 0.02620645985007286,
+      "place": 0.007877886295318604,
+      "road": 0.03805272653698921,
+      "saying": 0.8564562797546387,
+      "shop": 0.02903015725314617,
+      "toilet": 0.006985440384596586,
+      "transport": 0.0167288426309824,
+      "work": 0.013707750476896765
+     },
+     "type": "choice"
+    }
+   },
+   "model": "sarvam-prism",
+   "usage": {
+    "input_tokens": 269,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "path": "v2/chat/completions",
+  "body": {
+   "choices": [
+    {
+     "finish_reason": "stop",
+     "index": 0,
+     "message": {
+      "content": "{\n  \"say\": [\n    {\n      \"english\": \"What does the word 'சமத்து' mean?\",\n      \"text\": \"சமத்து என்றால் என்ன அர்த்தம்?\"\n    },\n    {\n      \"english\": \"This line about the saree is good.\",\n      \"text\": \"சேலை விபத்து வரிசை நல்லா இருக்கு.\"\n    },\n    {\n      \"english\": \"Who wrote this line about the road?\",\n      \"text\": \"இந்த சாலை வரிசையை எழுதியவர் யார்?\"\n    }\n  ,\n  {\n      \"english\": \"I like the proverb about the saree.\",\n      \"text\": \"சேலை விபத்து அறிவுரை பிடிக்கும்.\"\n    }\n  ]\n}",
+      "role": "assistant"
+     }
+    }
+   ],
+   "id": "20261225_1b2a93e4-9f9c-4cc5-aedd-1394c261296e",
+   "model": "sarvam-105b-conversations",
+   "object": "chat.completion",
+   "usage": {
+    "completion_tokens": 161,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    },
+    "prompt_tokens": 290,
+    "prompt_tokens_details": {
+     "cached_tokens": 288
+    },
+    "total_tokens": 451
+   }
+  }
+ },
+ {
+  "path": "v2/systemone",
+  "body": {
+   "answers": {
+    "s0": {
+     "noul": 0.5505903959274292,
+     "type": "noul"
+    },
+    "s1": {
+     "noul": 0.12828221917152405,
+     "type": "noul"
+    },
+    "s2": {
+     "noul": 0.06776926666498184,
+     "type": "noul"
+    },
+    "s3": {
+     "noul": 0.0541844516992569,
+     "type": "noul"
+    }
+   },
+   "model": "sarvam-prism",
+   "usage": {
+    "input_tokens": 303,
+    "output_tokens": 0
+   }
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "ta-IN",
+   "translated_text": "What does 'samathu' mean?"
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "ta-IN",
+   "translated_text": "If you look at the saree, it's an accident"
+  }
+ },
+ {
+  "path": "translate",
+  "body": {
+   "source_language_code": "ta-IN",
+   "translated_text": "If you look at the road, it is level"
+  }
+ }
+]
