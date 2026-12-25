@@ -282,6 +282,9 @@ fn gap(ps: &[Phone], i: usize, lang: Lang) -> Cost {
         Sound::V { inherent: true, .. } if !is_dravidian(lang) && lang != Lang::Od => (0.1, None),
         // "bas" and "bassu", "maarkeT" and "maarkeTTu".
         Sound::V { q: Quality::U, long: false, .. } if last && is_dravidian(lang) => (0.2, None),
+        // Tamil writes the first sound of the next word at the end of this one:
+        // "paLLip paaTam". It is not heard as a sound of its own.
+        Sound::C { manner: Manner::Stop, voiced: false, .. } if last && i > 0 && lang == Lang::Ta => (0.1, None),
         // Two words run together lose the vowel at the seam: "haaLu aagide" is
         // said "haaLaagide".
         Sound::V { long: false, nasal: false, .. } if vowel_at(ps, i + 1) => (0.15, None),

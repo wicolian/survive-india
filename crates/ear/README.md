@@ -114,6 +114,8 @@ loop the way the product does.
 ## What it does not do
 
 - It judges the sounds that the script can write. It does not judge melody, rhythm or accent.
+- It does not judge the last vowel of a word in the southern languages (ದೂರ against ದೂರು), or the long and double sounds of
+  borrowed words. Native speakers and speech-to-text both vary there.
 - It can only find a slip that the speech-to-text can hear in a short cut. Some pairs are close even for people.
 - `rupees` reads numbers, not wishes: "I will not pay 220" gives 220.
 - No native speaker has checked the sound rules or the word pairs yet.

@@ -3,7 +3,7 @@
 use crate::compare::{compare, compare_seams, Comparison};
 use crate::prices::rupees;
 use crate::rivals::rivals;
-use crate::script::{group, words, Class};
+use crate::script::{group, words, Akshara, Class};
 use crate::sound::shares;
 use crate::*;
 
@@ -241,10 +241,7 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[WordHeard], asked: bool, lost: 
 fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
     let aksharas = group(meant);
     let last = aksharas.len().saturating_sub(1) as u32;
-    // Kannada and Telugu words end in a vowel. One that does not comes from
-    // English, and nobody agrees on its long and double sounds: "Tenis", "Tennis".
-    let borrowed = matches!(lang, Lang::Kn | Lang::Te)
-        && aksharas.last().is_some_and(|a| a.letters.last().is_some_and(|l| l.class == Class::Virama));
+    let borrowed = borrowed(&aksharas, lang);
     heard.with.near()
         && heard.with.differences.iter().all(|d| match d.kind {
             SlipKind::Double | SlipKind::Length => !borrowed,
@@ -254,6 +251,19 @@ fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
             SlipKind::Other => d.cost <= 0.35,
             _ => d.cost <= 0.5,
         })
+}
+
+/// Words from English and other languages. Nobody agrees on their long and double
+/// sounds: "Tenis" and "Tennis", "Shangaay" and "Shaangaay".
+fn borrowed(word: &[Akshara], lang: Lang) -> bool {
+    let has = |offs: &[u8]| word.iter().flat_map(|a| &a.letters).any(|l| offs.contains(&l.off));
+    // The vowels of "doctor" and "bat" have signs of their own in most scripts.
+    let english_vowel = matches!(lang, Lang::Hi | Lang::Mr | Lang::Gu) && has(&[0x0D, 0x11, 0x45, 0x49]);
+    // Kannada and Telugu words end in a vowel.
+    let bare_end = matches!(lang, Lang::Kn | Lang::Te) && word.last().is_some_and(|a| a.letters.last().is_some_and(|l| l.class == Class::Virama));
+    // Tamil has letters that only such words use: j, sh, s, h.
+    let grantha = lang == Lang::Ta && has(&[0x1C, 0x36, 0x37, 0x38, 0x39]);
+    english_vowel || bare_end || grantha
 }
 
 /// The share of aksharas heard as meant. Words in doubt do not count at all, so
@@ -321,6 +331,17 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
                     offer(joined(0..n - 2), 2.0 * TRIM, false, true);
                 }
             }
+            // Speech-to-text can join the word with a neighbour. Finding the word
+            // inside clears the speaker. A near word in there proves nothing.
+            if n > size + 1 && n <= size + LONGEST_NEIGHBOUR {
+                let cut = |r: std::ops::Range<usize>| parts[r].iter().map(|a| a.text.as_str()).collect::<String>();
+                for (part, before, after) in [(cut(0..size), false, true), (cut(n - size..n), true, false)] {
+                    let with = compare_seams(meant, &part, lang, before, after);
+                    if with.same() {
+                        return Some(WordHeard { text: part, with });
+                    }
+                }
+            }
             offer(text, 0.0, false, false);
         }
     }
@@ -331,6 +352,9 @@ pub fn hear_word(meant: &str, heard: &str, lang: Lang) -> Option<WordHeard> {
 
 /// The longest number in words: "two thousand five hundred and sixty".
 const MOST_NUMBER_WORDS: usize = 5;
+
+/// Aksharas that a joined neighbour can add.
+const LONGEST_NEIGHBOUR: usize = 8;
 
 fn has_digit(word: &str) -> bool {
     word.chars().any(char::is_numeric)
