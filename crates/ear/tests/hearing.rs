@@ -315,3 +315,16 @@ fn a_sound_from_the_word_before_is_not_three_opinions() {
     }
     assert_eq!(report(&plan, &heard).words[3].verdict, Verdict::Unsure);
 }
+
+/// Real answers for a computer voice that said "daam" (price) for "dam" (breath). The line and the listen with a neighbour
+/// wrote it too, and the first cut of the word alone was rough. So the tight cut is a new opinion, and the third one.
+#[test]
+fn a_second_cut_that_hears_more_than_the_first_still_counts() {
+    let plan = plan("सीढ़ी चढ़कर दम फूल गया", Lang::Hi);
+    let mut heard = vec![timed("सीढ़ी चढ़कर दाम फूल गया।")];
+    for (id, text) in [(1, "सीढ़ी चढ़कर"), (3, "दाम फूल गया।"), (103, "दंप"), (303, "दाम"), (203, "दंप।")] {
+        heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+    }
+    let w = &report(&plan, &heard).words[2];
+    assert_eq!((w.verdict, w.heard.as_str(), w.proof), (Verdict::Slip, "दाम", Some(Proof::Together)));
+}

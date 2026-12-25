@@ -232,10 +232,12 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
     let same = |l: &&WordHeard| l.with.same();
     let near = |l: &&WordHeard| l.with.near();
     let right = cuts.iter().map(|(_, l)| l).filter(same).count();
-    // The tight cut is the same sound as the first cut of the word alone. A sound that
-    // came in from the word before is in both. So it is no third opinion against the
-    // speaker. It counts only for a known near word, in `said_known`.
-    let votes = || cuts.iter().filter(|(id, _)| *id < ALONE_TIGHT).map(|(_, l)| l);
+    // The tight cut is nearly the same sound as the first cut of the word alone. A sound
+    // that came in from the word before is in both. So when both wrote the same word,
+    // that is one opinion and not two. A known near word has its own rule, `said_known`.
+    let first = cuts.iter().find(|(id, _)| (ALONE..ALONE_PLAIN).contains(id)).map(|(_, l)| l);
+    let again = |id: u32, l: &WordHeard| id >= ALONE_TIGHT && first.is_some_and(|f| compare(&f.text, &l.text, lang).same());
+    let votes = || cuts.iter().filter(|(id, l)| !again(*id, l)).map(|(_, l)| l);
     // The near word that most listens wrote. The whole line has a vote here: it
     // hides slips, but it does not make them up.
     let stories: Vec<&WordHeard> = votes().chain(whole).filter(near).collect();
