@@ -95,7 +95,20 @@ npx wrangler@4.177.0 d1 migrations apply survive-india-next --remote --env next
 The first deploy makes the database for the accounts. Without the secret or the tables the game and the ear still work, and
 only the sign-in and the keys say `server`.
 
-An unknown path gives `404.html` from `web/dist`. Only `/api/*` and `/v1/*` reach the Worker before the files.
+An unknown path gives `404.html` from `web/dist`. Only `/api/*`, `/v1/*` and the pages reach the Worker before the files: see
+`run_worker_first` in `wrangler.jsonc`. A new page must go on that list.
+
+### A front door
+
+A CDN of ours can stand before the Worker. Then `cf-connecting-ip` is the CDN, and all people would share one limit.
+
+| Name | Kind | What it does |
+|---|---|---|
+| `FRONT_DOOR_SECRET` | secret | The front door sends it as `x-front-door-secret`, and the visitor's address as `x-visitor-ip`. Only with the right secret does the Worker believe the address. Without this secret it ignores both headers. |
+| `HOME` | var | For example `https://survive.kelashik.in`. A page that comes past the front door gets a 302 to this address. `/api/*`, `/v1/*` and files never move. Without `HOME`, or without the secret, nothing moves. |
+
+The front door must set both headers itself, also when the visitor sent them, and it must pass on `origin`, `cookie`,
+`authorization`, `content-type`, `accept` and `x-ride`. It must keep no answer of `/api/*` and `/v1/*`.
 
 ## How it is built
 

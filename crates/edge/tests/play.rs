@@ -367,6 +367,17 @@ async fn one_lost_listen_does_not_put_a_word_in_doubt() {
     assert_eq!((none.reading.changed.len(), none.reading.in_doubt.len(), none.reading.correct), (0, 5, 5));
 }
 
+/// Nobody scored the ear in English. The app and other people's code can only be careful when the answer says so.
+#[tokio::test]
+async fn the_answer_says_when_nobody_measured_the_ear_in_this_language() {
+    let p = Player::new(mock());
+    for (lang, text, says) in [(strict_ear::Lang::En, "the ship is very far", Some(false)), (strict_ear::Lang::Kn, "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", None)] {
+        let report = Desk::new(&p.sarvam, &p.library).hear(&speech(text), text, lang).await.unwrap().report;
+        let answer = serde_json::to_value(p.street().ear_out(&report, "en-IN", 0, None).await).unwrap();
+        assert_eq!(answer.get("measured").map(|m| m.as_bool().unwrap()), says, "{text}");
+    }
+}
+
 /// "ok" is a promise: all listens to the word came back and agree. Under a full limit a slip can hide behind a lost one.
 #[tokio::test]
 async fn a_listen_gets_a_second_try_and_a_word_that_still_lost_one_is_never_right() {

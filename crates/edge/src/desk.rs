@@ -308,7 +308,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     pub async fn phrase(&self, clip: &Wav, lang: &HeardLanguage, phrase: &HeardPhrase) -> Result<PhraseHeard, Failure> {
         let since = self.now();
         let heard = self.listen_in(clip, &lang.lang, sarvam::Mode::Transcribe, &[], false, WHOLE).await?.text;
-        let (words, added) = engine::compare_plain(&phrase.text, &heard);
+        let (words, added) = engine::compare_in(&lang.lang, &phrase.text, &heard);
         if added.is_empty() && words.iter().all(|w| w.heard.is_none()) {
             return Err(Failure::with(Fail::Audio, "no words were heard"));
         }

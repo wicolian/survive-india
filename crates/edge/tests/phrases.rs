@@ -47,6 +47,18 @@ async fn no_words_is_a_matter_of_the_clip_and_a_wrong_name_is_refused_with_a_way
     assert!(why("ur-IN", "no_such").contains("GET /v1/phrases"));
 }
 
+#[tokio::test]
+async fn another_spelling_of_the_same_sound_is_shown_as_it_was_written_and_counts_as_the_same_word() {
+    let library = Library::built_in();
+    let sarvam = Sarvam::new(Mock::default(), "k");
+    let (lang, phrase) = phrase_of(&library, "sa-IN", "how_much").unwrap();
+    let wrote = phrase.text.replace("मूल्यं", "मूल्यम्");
+    assert_ne!(wrote, phrase.text);
+    let out = Desk::new(&sarvam, &library).phrase(&speech(&wrote), lang, phrase).await.unwrap();
+    assert!(out.words.iter().all(|w| w.state == State::Same), "{out:?}");
+    assert_eq!(out.words[1].heard.as_deref(), Some("मूल्यम्"));
+}
+
 /// The ear may learn some of these. Until real people showed that it seldom blames a right word there, nobody gets a verdict.
 #[test]
 fn the_strict_ear_refuses_every_language_of_the_phrases_by_name_and_shows_the_way() {

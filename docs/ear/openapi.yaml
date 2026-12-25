@@ -10,7 +10,7 @@ info:
     name: MIT
     identifier: MIT
 servers:
-  - url: https://survive-india.kelashik.workers.dev
+  - url: https://survive.kelashik.in
     description: The live site. It has a small daily budget for everybody together.
   - url: "{origin}"
     description: Your own copy, for example on your laptop.
@@ -270,6 +270,11 @@ components:
         lost:
           type: integer
           description: Close listens with no answer, also after a second try. Their words are `unsure`, never `ok`.
+        measured:
+          type: boolean
+          description: |
+            Only there when it is `false`, as for English: nobody scored the ear on real people in this language. Treat every
+            slip as a question, also when its `proof` is `together`.
         sarvam:
           $ref: "#/components/schemas/SarvamReceipt"
     SarvamReceipt:

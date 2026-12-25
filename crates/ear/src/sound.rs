@@ -358,6 +358,10 @@ fn settle_nasal(out: &mut Vec<Phone>, due: Option<(u32, u8)>, next: Option<Sound
     }
 }
 
+pub(crate) fn starts_with_vowel(word: &str, lang: Lang) -> bool {
+    matches!(phones(word, lang).first().map(|p| p.sound), Some(Sound::V { .. }))
+}
+
 /// How long each akshara of a word lasts, as shares that add up to 1.
 ///
 /// Rough lengths of sounds in slow, clear speech: a long vowel lasts about twice

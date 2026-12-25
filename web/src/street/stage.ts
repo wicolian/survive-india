@@ -257,7 +257,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const up = mixed(1.55, 1.42) - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift; // he is close, and a little taller than you
     if (near > 0) { // a seller walks round his cart, past the edge of a phone: the camera goes along with him
       const at = driver.root.position, cos = Math.cos(az), sin = Math.sin(az), side = (at.x - aim.x) * cos - (at.z - aim.z) * sin;
-      const half = tan * freeW * dist, soft = Math.min(0.8, half * 0.6), past = Math.abs(side) - Math.max(0.15, half - 0.95);
+      const depth = (at.x - aim.x) * sin + (at.z - aim.z) * cos; // the nearer he comes, the less of him fits
+      const half = tan * freeW * Math.max(1, dist - depth), soft = Math.min(0.8, half * 0.6), past = Math.abs(side) - Math.max(0.15, half - 0.95);
       const go = past <= 0 ? 0 : (past < soft ? (past * past) / (2 * soft) : past - soft / 2) * Math.sign(side);
       aim.x += cos * go;
       aim.z -= sin * go;
@@ -326,7 +327,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const was = aboard, wasNear = near;
     if (aboard !== aboardTo) aboard = calm ? aboardTo : aboardTo ? Math.min(1, aboard + dt / (flees && !ride.stand ? 0.34 : 0.5)) : Math.max(0, aboard - dt / (out ? 0.36 : 0.5));
     // The door of the taxi does not open. A cloud hides how he gets through it.
-    if (ride.stand && !calm && aboard !== was && (was === 0 || was === 1)) for (const [px, py, pz] of DOOR) smoke.puff(px, py, pz, 1.75);
+    if (ride.stand && !ride.walks && !calm && aboard !== was && (was === 0 || was === 1)) for (const [px, py, pz] of DOOR) smoke.puff(px, py, pz, 1.75);
     if (out ? aboard === 0 : near > 0) {
       const long = walks[city.vehicle.kind].getLength(), v = out ? 2.5 + long * 0.35 : flees ? long * 2 : 1.9;
       near = calm ? (out ? 1 : 0) : out ? Math.min(1, near + (v * dt) / long * (1.1 - near * near * 0.55)) : Math.max(0, near - (v * dt) / long);

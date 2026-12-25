@@ -120,13 +120,13 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 ## What is live today
 
-The live site is https://survive.kelashik.in (it opens https://survive-india.kelashik.workers.dev), with real Sarvam. One small wallet pays for it: 60 rupees a day for everybody, about 65 rides, and 20 rupees for one address. When the money of the day is used, the site says so and opens again at midnight in India. New builds go to a staging site first.
+The live site is https://survive.kelashik.in, with real Sarvam. One small wallet pays for it: 30 rupees a day for everybody, about 32 rides, and 15 rupees for one address. When the money of the day is used, the site says so and opens again at midnight in India. New builds go to a staging site first.
 
 | Part | State on 26 Dec |
 |---|---|
 | The game, 12 scenes in 10 languages, the 3D street | Live. Every scene moves in every state, in 3D and on the drawn street for phones without WebGL 2 |
 | How you say it: a rude "you" makes the driver get out and tell you off, "sorry" calms him, a kind word gets a better first price, and the end card teaches the polite word | Live. The word lists are in [`content/tone`](content/tone): two named sources for each word, mild words only, no native speaker has checked them |
-| Strict only where proven: Kannada is strict, the other nine ask for the word once more first | Live |
+| Strict only where proven: Kannada and Bengali are strict, the other eight ask for the word once more first | Live |
 | "Try the ear" and `POST /v1/ear` | Live |
 | The 12 languages that Sarvam hears and does not speak: `GET` and `POST /v1/phrases` | Live, with a screen: ten phrases for each language, and what Sarvam wrote under each word. One clip of a real person in each of the 12 got an answer (26 Dec, `5ff4462`, on staging). No native speaker has checked the phrases |
 | The recorded ride, plain Saaras next to the strict ear | Live |
