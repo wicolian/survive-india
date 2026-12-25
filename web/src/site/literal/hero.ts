@@ -29,7 +29,7 @@ function resting(r: StreetOpen) {
 }
 function restLine() {
   if (rest!.reason === "used_up" || rest!.full === "ever") return "Live voice is used up. The recordings still play.";
-  const back = rest!.retryAfter ? ` until ${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000))}` : "";
+  const back = rest!.retryAfter ? ` until ${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0")}` : "";
   return `Live voice is resting${back}. The recordings still play.`;
 }
 const startNote = () => (rest ? restLine() : START_NOTE);
@@ -423,19 +423,22 @@ sheet.addEventListener("pointercancel", () => { from = null; });
 function cover() {
   const box = $(".hero-street").getBoundingClientRect(), card = sheet.getBoundingClientRect();
   if (!box.height) return;
-  scene.cover(innerWidth < 1024 ? { bottom: Math.min(0.75, (box.bottom - card.top + 70) / box.height), top: 78 / box.height } : { bottom: 0.12, right: (box.right - card.left) / box.width });
+  const short = innerHeight < 720; // a short phone shows less of the auto, and shows it near
+  scene.cover(innerWidth < 1024 ? { bottom: Math.min(0.75, (box.bottom - card.top + (short ? 20 : 70)) / box.height), top: (short ? 48 : 78) / box.height } : { bottom: 0.12, right: (box.right - card.left) / box.width });
 }
 new ResizeObserver(cover).observe(sheet);
 choose(at);
 cover();
-const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise<void>((r) => addEventListener("load", () => r(), { once: true }));
-void loaded.then(async () => {
+// Not after "load": pictures and letters far down the page would hold the joke back on a slow phone.
+const poster = $<HTMLImageElement>(".hero-street picture img");
+const seen = (poster.complete ? Promise.resolve() : new Promise<void>((r) => { poster.onload = poster.onerror = () => r(); })).then(() => new Promise<void>((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 400); }));
+void seen.then(async () => {
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   const open = saves ? Promise.resolve(false) : new Promise<void>((r) => ("requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 100))).then(() => scene.open());
   void openNow().then((r) => { if (!r.open) resting(r); });
   // The line is read first. The 3D street has until its end, and a little more: then the drawn lizard comes.
-  const ready = Promise.race([open, wait(3500)]);
-  await wait(250);
+  const ready = Promise.race([open, wait(4000)]);
+  await wait(500);
   for (const m of ["right", "slip"] as const) void warmUp(clip(line, m)).catch(() => {});
   if (!touched && !document.hidden && scrollY < innerHeight / 2) void recorded("slip", false, "", ready);
 });

@@ -79,5 +79,13 @@ cards.forEach((c, i) => {
 });
 $("[data-more]").onclick = () => { n = (n + 1) % pairs.length; if (!n) found = 0; deal(); };
 $("[data-now]").onclick = () => { hush(); say(pair.line ?? "village"); };
-new IntersectionObserver(([e], o) => { if (e!.isIntersecting) { o.disconnect(); for (const p of pairs) for (const s of ["right", "slip"]) void warmUp(`/literal/${p.id}-${s}.mp3`).catch(() => {}); } }, { rootMargin: "50% 0px" }).observe(root);
+// The letters and the voices of the game come when somebody moves to it, so that they do not hold the hero back.
+const near = () => {
+  if ("near" in root.dataset) return;
+  root.dataset.near = "";
+  for (const p of pairs) for (const s of ["right", "slip"]) void warmUp(`/literal/${p.id}-${s}.mp3`).catch(() => {});
+};
+addEventListener("scroll", near, { once: true, passive: true });
+root.addEventListener("focusin", near, { once: true });
+setTimeout(near, 12000);
 deal();

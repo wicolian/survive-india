@@ -58,8 +58,14 @@ export function makeScene(root: HTMLElement): Scene {
     on = true;
     root.dataset.live = "";
     if (last.kind) { // the joke did not wait for the 3D street: the drawn thing gives its place to the real one
-      drawn.hidden = true;
-      if (last.kind !== "rain") made.big(last.kind, last.mood);
+      const { kind, mood } = last;
+      if (kind === "rain") drawn.hidden = true;
+      else void made.prepareBig([kind]).then(async () => {
+        if (last.kind !== kind || street !== made) return;
+        made.big(kind, mood);
+        if (!calm) await new Promise((r) => setTimeout(r, 420)); // it falls: the drawn one stays until it lands
+        if (last.kind === kind) drawn.hidden = true;
+      });
     } else void made.prepareBig(want);
     // The street rests when nobody looks at it.
     new IntersectionObserver(([e]) => (e!.isIntersecting ? made.resume() : made.pause())).observe(root);
@@ -85,7 +91,7 @@ export function makeScene(root: HTMLElement): Scene {
       // Rain is the one right thing that is not a thing.
       const next = kind === "rain" ? "night" : "dusk";
       if (next !== look) street?.look((look = next));
-      if (on) return street!.big(kind === "rain" ? null : kind, mood);
+      if (on) { drawn.hidden = true; return street!.big(kind === "rain" ? null : kind, mood); }
       const file = kind === null ? null : kind in DRAWN ? DRAWN[kind] : kind;
       drawn.hidden = !file;
       if (!file) return;

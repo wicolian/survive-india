@@ -7,8 +7,8 @@
 .hero-street[data-live] canvas { opacity: 1; }
 /* The night comes down from the sky, so that the words can be read on each city. */
 .hero-street::after { content: ""; position: absolute; inset: 0 0 auto; height: 13rem; background: linear-gradient(rgb(21 16 26 / 0.78), rgb(21 16 26 / 0.5) 55%, transparent); pointer-events: none; }
-.hero-street .thing { position: absolute; left: 50%; top: 9.5rem; width: 9rem; translate: -50%; animation: thud 620ms var(--settle); }
-.hero-street .thing[data-mood="right"] { width: 6.5rem; left: 74%; }
+.hero-street .thing { position: absolute; left: 50%; top: 4rem; width: 11rem; height: 6.25rem; object-fit: contain; object-position: 50% 100%; translate: -50%; animation: thud 620ms var(--settle); }
+.hero-street .thing[data-mood="right"] { width: 7rem; left: 80%; top: 11rem; }
 @keyframes thud { from { transform: translateY(-14rem) scale(0.5); } 45% { transform: scale(0.6, 0.5); } }
 
 .hero h1 { grid-area: 1 / 1; align-self: start; padding: 1.125rem var(--gap) 0; font-size: clamp(2rem, 9vw, 2.625rem); color: var(--jasmine); transition: opacity 160ms linear; }
@@ -122,6 +122,19 @@
 .bubble b { display: block; font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
 .bubble span { font: 700 1.1875rem/1.2 var(--board-type); }
 @keyframes speak { from { opacity: 0; transform: scale(0.7); } }
+
+/* A short phone, as in Safari with its bars: the driver stays in the picture, so the sheet says less. */
+@media (max-height: 45rem) and (max-width: 63.99rem) {
+  .hero { min-height: 33rem; }
+  .bubble { bottom: calc(100% + 0.375rem); padding-block: 0.4375rem 0.5rem; }
+  .bubble b, [data-face-of="out"] .means { display: none; }
+  .bubble span { font-size: 1.0625rem; }
+  .out-go:not(:has([data-voice])) { grid-template-columns: auto auto 1fr; }
+  .out-go :is([data-one], [data-clip]) { grid-column: auto; padding-inline: 1.125rem; }
+  .out-go :is([data-one], [data-clip]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .out-go .main { grid-column: auto; }
+  .hero[data-rest] .out-go:not(:has([data-voice])) { grid-template-columns: auto 1fr; }
+}
 
 @media (min-width: 64rem) {
   .hero { grid-template: 1fr / 1fr 30rem; min-height: 40rem; padding: 0 max(var(--gap), calc((100vw - var(--page)) / 2)); }
