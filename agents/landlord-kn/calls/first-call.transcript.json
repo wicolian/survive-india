@@ -1,0 +1,151 @@
+{
+  "agent": "landlord-kn",
+  "greeting": "ಹಲೋ, ಯಾರು ಮಾತಾಡ್ತಿರೋದು?",
+  "review": {
+    "best": 4,
+    "fits": 6,
+    "polite": 6,
+    "stayed": 5,
+    "tip": "stay",
+    "turns": [
+      {
+        "fits": true,
+        "polite": true,
+        "switched": null
+      },
+      {
+        "fits": true,
+        "polite": true,
+        "switched": null
+      },
+      {
+        "fits": true,
+        "polite": true,
+        "switched": "hi-IN"
+      },
+      {
+        "fits": true,
+        "polite": true,
+        "switched": null
+      },
+      {
+        "fits": true,
+        "polite": true,
+        "switched": null
+      },
+      {
+        "fits": true,
+        "polite": true,
+        "switched": null
+      }
+    ]
+  },
+  "rupees": {
+    "all": 1.466673,
+    "without_voice": 0.192673
+  },
+  "turns": [
+    {
+      "agent": {
+        "meaning": "Yes, the house is for rent. It has one bedroom, a hall, and a kitchen.",
+        "roman": "haudu, mane baaDigege ide. ondu beDruum, haal matte aDuge mane ide.",
+        "text": "ಹೌದು, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆ. ಒಂದು ಬೆಡ್‌ರೂಮ್, ಹಾಲ್ ಮತ್ತೆ ಅಡುಗೆ ಮನೆ ಇದೆ."
+      },
+      "agreed": false,
+      "caller": {
+        "heard": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?",
+        "lang": "kn-IN",
+        "meaning": "Hello madam, is the house for rent?",
+        "said": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?",
+        "sure": 1.0
+      },
+      "deposit": 0,
+      "move": "talk"
+    },
+    {
+      "agent": {
+        "meaning": "The monthly rent is ₹20000 and the advance is ₹100000. I'm glad to hear you speak Kannada.",
+        "roman": "tingaLa baaDige ippattu saavira matte aDvaans ondu lakSha aagutte. niivu kannaDa maataaDoodu keeLi khuShi aaytu.",
+        "text": "ತಿಂಗಳ ಬಾಡಿಗೆ ಇಪ್ಪತ್ತು ಸಾವಿರ ಮತ್ತೆ ಅಡ್ವಾನ್ಸ್ ಒಂದು ಲಕ್ಷ ಆಗುತ್ತೆ. ನೀವು ಕನ್ನಡ ಮಾತಾಡೋದು ಕೇಳಿ ಖುಷಿ ಆಯ್ತು."
+      },
+      "agreed": false,
+      "caller": {
+        "heard": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?",
+        "lang": "kn-IN",
+        "meaning": "How much is the rent? How much is the deposit?",
+        "said": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?",
+        "sure": 1.0
+      },
+      "deposit": 100000,
+      "move": "name"
+    },
+    {
+      "agent": {
+        "meaning": "You spoke in Hindi instead of Kannada, you see! Speak in Kannada, only then will I talk about the money.",
+        "roman": "niivu kannaDada badalu hindi maataaDidri nooDi! kannaDadalli heeLi, aagalee duDDina bagge maataaDtiini.",
+        "text": "ನೀವು ಕನ್ನಡದ ಬದಲು ಹಿಂದಿ ಮಾತಾಡಿದ್ರಿ ನೋಡಿ! ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ, ಆಗಲೇ ದುಡ್ಡಿನ ಬಗ್ಗೆ ಮಾತಾಡ್ತೀನಿ."
+      },
+      "agreed": false,
+      "caller": {
+        "heard": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।",
+        "lang": "hi-IN",
+        "meaning": "Madam, the deposit is very high, please lower it a little.",
+        "said": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।",
+        "sure": 1.0
+      },
+      "deposit": 100000,
+      "move": "switched"
+    },
+    {
+      "agent": {
+        "meaning": "Okay, an advance of ₹80000 is enough, the house is empty.",
+        "roman": "sari, aDvaans embattu saavira aadre saaku, mane khaaliyaagide.",
+        "text": "ಸರಿ, ಅಡ್ವಾನ್ಸ್ ಎಂಬತ್ತು ಸಾವಿರ ಆದ್ರೆ ಸಾಕು, ಮನೆ ಖಾಲಿಯಾಗಿದೆ."
+      },
+      "agreed": false,
+      "caller": {
+        "heard": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, 50,000 ಕೊಡ್ತೀನಿ.",
+        "lang": "kn-IN",
+        "meaning": "Sorry madam, I will give fifty thousand.",
+        "said": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, ಐವತ್ತು ಸಾವಿರ ಕೊಡ್ತೀನಿ.",
+        "sure": 1.0
+      },
+      "deposit": 80000,
+      "move": "lower"
+    },
+    {
+      "agent": {
+        "meaning": "Water comes every day, and the metro station is a 10-minute walk away.",
+        "roman": "dinaa niiru barutte, meTroo sTeeShan hattu nimiShada naDigeyallide.",
+        "text": "ದಿನಾ ನೀರು ಬರುತ್ತೆ, ಮೆಟ್ರೋ ಸ್ಟೇಷನ್ ಹತ್ತು ನಿಮಿಷದ ನಡಿಗೆಯಲ್ಲಿದೆ."
+      },
+      "agreed": false,
+      "caller": {
+        "heard": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?",
+        "lang": "kn-IN",
+        "meaning": "Does water come every day?",
+        "said": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?",
+        "sure": 1.0
+      },
+      "deposit": 80000,
+      "move": "talk"
+    },
+    {
+      "agent": {
+        "meaning": "Okay, the advance is ₹60000. Come and see the house tomorrow.",
+        "roman": "sari, aDvaans aravattu saavira. naaLe bandu mane nooDi.",
+        "text": "ಸರಿ, ಅಡ್ವಾನ್ಸ್ ಅರವತ್ತು ಸಾವಿರ. ನಾಳೆ ಬಂದು ಮನೆ ನೋಡಿ."
+      },
+      "agreed": true,
+      "caller": {
+        "heard": "ಸರಿ ಮೇಡಂ, 60,000 ಕೊಡ್ತೀನಿ.",
+        "lang": "kn-IN",
+        "meaning": "All right madam, I will give sixty thousand.",
+        "said": "ಸರಿ ಮೇಡಂ, ಅರವತ್ತು ಸಾವಿರ ಕೊಡ್ತೀನಿ.",
+        "sure": 1.0
+      },
+      "deposit": 60000,
+      "move": "agree"
+    }
+  ]
+}

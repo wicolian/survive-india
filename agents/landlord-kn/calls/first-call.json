@@ -1,0 +1,13 @@
+{
+  "about": "A test caller. Each line is spoken by another Bulbul voice, so that the call is real sound from end to end.",
+  "voice": "chetan_kn_conversation",
+  "voices": { "hi-IN": "kabir_hi_conversational" },
+  "says": [
+    { "lang": "kn-IN", "text": "ನಮಸ್ಕಾರ ಮೇಡಂ, ಮನೆ ಬಾಡಿಗೆಗೆ ಇದೆಯಾ?", "meaning": "Hello madam, is the house for rent?" },
+    { "lang": "kn-IN", "text": "ಬಾಡಿಗೆ ಎಷ್ಟು? ಅಡ್ವಾನ್ಸ್ ಎಷ್ಟು?", "meaning": "How much is the rent? How much is the deposit?" },
+    { "lang": "hi-IN", "text": "मैडम, एडवांस बहुत ज़्यादा है, थोड़ा कम कीजिए ना।", "meaning": "Madam, the deposit is very high, please lower it a little." },
+    { "lang": "kn-IN", "text": "ಕ್ಷಮಿಸಿ ಮೇಡಂ, ಐವತ್ತು ಸಾವಿರ ಕೊಡ್ತೀನಿ.", "meaning": "Sorry madam, I will give fifty thousand." },
+    { "lang": "kn-IN", "text": "ದಿನಾ ನೀರು ಬರುತ್ತಾ?", "meaning": "Does water come every day?" },
+    { "lang": "kn-IN", "text": "ಸರಿ ಮೇಡಂ, ಅರವತ್ತು ಸಾವಿರ ಕೊಡ್ತೀನಿ.", "meaning": "All right madam, I will give sixty thousand." }
+  ]
+}
