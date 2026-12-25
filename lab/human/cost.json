@@ -1,13 +1,13 @@
 {
  "all": {
-  "calls": 8126,
-  "seconds": 16475.5,
-  "rupees": 168.44
+  "calls": 8396,
+  "seconds": 16961.0,
+  "rupees": 173.52
  },
  "bn-IN": {
-  "calls": 369,
-  "seconds": 784.1,
-  "rupees": 7.9
+  "calls": 633,
+  "seconds": 1264.3,
+  "rupees": 12.91
  },
  "bn-IN check": {
   "calls": 20,
@@ -15,9 +15,9 @@
   "rupees": 0.21
  },
  "bn-IN right": {
-  "calls": 246,
-  "seconds": 502.2,
-  "rupees": 5.1
+  "calls": 510,
+  "seconds": 982.4,
+  "rupees": 10.11
  },
  "bn-IN splice": {
   "calls": 103,
@@ -45,9 +45,9 @@
   "rupees": 1.56
  },
  "hi-IN": {
-  "calls": 1032,
-  "seconds": 1901.2,
-  "rupees": 19.92
+  "calls": 1038,
+  "seconds": 1906.5,
+  "rupees": 19.98
  },
  "hi-IN check": {
   "calls": 48,
@@ -58,6 +58,11 @@
   "calls": 261,
   "seconds": 507.0,
   "rupees": 5.48
+ },
+ "hi-IN rescore": {
+  "calls": 6,
+  "seconds": 5.3,
+  "rupees": 0.07
  },
  "hi-IN right": {
   "calls": 240,
