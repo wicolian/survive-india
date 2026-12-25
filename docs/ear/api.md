@@ -39,6 +39,8 @@ Write a number in `text` the way it is said, in words.
   "lang": "kn-IN",
   "meant": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ",
   "heard": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
+  "plain": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.",
+  "plainRoman": "namma haLLi tumbaa duura ide.",
   "score": 90,
   "words": [
     {
@@ -46,6 +48,8 @@ Write a number in `text` the way it is said, in words.
       "meantRoman": "haLLi",
       "heard": "ಹಲ್ಲಿ",
       "heardRoman": "halli",
+      "plain": "ಹಳ್ಳಿ",
+      "plainRoman": "haLLi",
       "verdict": "slip",
       "start": 0.38,
       "end": 0.78,
@@ -81,6 +85,7 @@ This example shows one word of five. The numbers in it are examples.
 |---|---|
 | `lang`, `meant` | What you sent |
 | `heard` | The whole line as speech-to-text wrote it. It hides slips, as in the example. Read `words` for the truth |
+| `plain`, `plainRoman` | What a normal ear wrote for the whole clip: plain Saaras, in one listen. An older endpoint may not send it |
 | `score` | 0 to 100: the share of written syllables that were heard as meant. Words in doubt do not count |
 | `words` | One entry for each word of `text`, in order |
 | `reading` | The same answers, counted the way a teacher marks a passage read aloud. An older endpoint may not send it |
@@ -92,6 +97,7 @@ This example shows one word of five. The numbers in it are examples.
 |---|---|
 | `meant`, `meantRoman` | The word of your line, in its script and in Roman letters. A capital letter means: curl the tongue back |
 | `heard`, `heardRoman` | What was said in its place |
+| `plain`, `plainRoman` | What a normal ear wrote for this word, before the ear listened again. For a slip, show `meant`, `plain` and `heard` next to each other: they are the proof. It can be the same as `heard`, when the transcript shows the slip too. Missing when nothing in the transcript is close to the word |
 | `verdict` | `ok`, `slip`, `unsure` or `missing`. See [the four verdicts](index.md#the-four-verdicts) |
 | `start`, `end` | Seconds in the clip. Both 0 when the word was not found |
 | `slip` | Only when the verdict is `slip` |

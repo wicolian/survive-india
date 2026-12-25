@@ -1,5 +1,5 @@
 import { RATE, cut, peakLevel, readAudio, writeWav, type AudioInput, type Clip } from "./audio.js";
-import { next, plan, report, romans } from "./core.js";
+import { next, plainWords, plan, report, romans } from "./core.js";
 import { EarError, type EarErrorCode } from "./errors.js";
 import { SARVAM, listen, send, type Limit, type Line, type Sarvam, type Usage } from "./sarvam.js";
 import { tip } from "./tips.js";
@@ -76,6 +76,13 @@ export interface CheckWord {
   /** Present only when the verdict is `slip`. */
   slip?: CheckSlip;
   aksharas: CheckAkshara[];
+  /**
+   * What a normal ear wrote for this word: plain Saaras, the whole clip in one listen. For a slip, show `meant`, `plain`
+   * and `heard` next to each other. It can be the same as `heard`: then the transcript shows the slip too. It is missing
+   * when nothing in the transcript is close to the word.
+   */
+  plain?: string;
+  plainRoman?: string;
 }
 
 /** Marks for reading aloud. The numbers in the lists are indexes of `words`. */
@@ -101,6 +108,9 @@ export interface CheckReport {
   meant: string;
   /** The whole line as speech-to-text wrote it. It hides slips: read `words` for the truth. */
   heard: string;
+  /** What a normal ear wrote for the whole clip, and its Roman letters. An older endpoint does not send them. */
+  plain?: string;
+  plainRoman?: string;
   /** 0 to 100. The share of the line that was heard as meant. Words in doubt do not count. */
   score: number;
   words: CheckWord[];
@@ -156,8 +166,8 @@ export async function check(options: CheckOptions): Promise<CheckReport> {
     url: (options.sarvamUrl ?? SARVAM).replace(/\/+$/, ""),
     usage: { calls: 0, seconds: 0, rupees: 0, lost: 0 },
   };
-  const found = await hear(sarvam, meant, lang, clip, options.parallel ?? 16);
-  return { ...(await forPeople(found)), ms: Date.now() - started, usage: sarvam.usage };
+  const [found, plain] = await hear(sarvam, meant, lang, clip, options.parallel ?? 16);
+  return { ...(await forPeople(found, plain)), ms: Date.now() - started, usage: sarvam.usage };
 }
 
 async function hosted({ endpoint, meant, lang, ui }: Hosted, clip: Clip, line: Line): Promise<CheckReport> {
@@ -183,7 +193,7 @@ function endpointError(status: number, body: unknown, retryAfter?: number): EarE
 }
 
 /** The method: plan, then rounds of listens until the ear has enough. */
-async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, parallel: number): Promise<Report> {
+async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, parallel: number): Promise<[Report, (string | null)[]]> {
   const line = await plan(meant, lang);
   if (!line.words.length) throw new EarError("input", "meant holds no words");
   const heard: Answer[] = [];
@@ -205,23 +215,26 @@ async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, paral
       }
     })));
   }
-  return report(line, heard);
+  return Promise.all([report(line, heard), plainWords(line, heard)]);
 }
 
 /** Adds the Roman letters and the tips. */
-async function forPeople(r: Report): Promise<Omit<CheckReport, "ms">> {
+async function forPeople(r: Report, plain: (string | null)[]): Promise<Omit<CheckReport, "ms">> {
   const roman = await romans(r.words.flatMap((w) => [w.meant, w.heard, ...w.aksharas.map((a) => a.text)]), r.lang);
+  const plainRoman = await romans([r.heard, ...plain.map((p) => p ?? "")], r.lang);
   let at = 0;
   const { in_doubt: inDoubt, correct_per_minute: correctPerMinute, ...marks } = r.reading;
   return {
     ...r,
+    ...(r.heard && { plain: r.heard, plainRoman: plainRoman[0]! }),
     reading: { ...marks, inDoubt, correctPerMinute },
-    words: r.words.map(({ meant, heard, verdict, start, end, slip, aksharas }) => {
+    words: r.words.map(({ meant, heard, verdict, start, end, slip, aksharas }, i) => {
       const [meantRoman, heardRoman] = [roman[at++]!, roman[at++]!];
       return {
         meant, meantRoman, heard, heardRoman, verdict, start, end,
         ...(slip && { slip: { kind: slip.kind, at: slip.at, tip: tip(slip.kind, meantRoman) } }),
         aksharas: aksharas.map((a) => ({ text: a.text, roman: roman[at++]!, ok: a.ok, start: a.start, end: a.end })),
+        ...(plain[i] && { plain: plain[i], plainRoman: plainRoman[i + 1]! }),
       };
     }),
   };

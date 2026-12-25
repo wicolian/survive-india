@@ -46,6 +46,13 @@ pub fn report(plan: &str, heard: &str) -> Result<String, String> {
     write(&strict_ear::report_with_lost(&plan, &answers, &lost))
 }
 
+/// What the whole line alone wrote for each word. Takes a `Plan` and a list of `ProbeResult`, gives a list of strings,
+/// with null for a word that is not in the line.
+#[cfg_attr(feature = "js", wasm_bindgen)]
+pub fn plain_words(plan: &str, heard: &str) -> Result<String, String> {
+    write(&strict_ear::plain_words(&read::<Plan>("plan", plan)?, &read::<Vec<ProbeResult>>("heard", heard)?))
+}
+
 #[derive(Deserialize)]
 struct Failed {
     id: u32,

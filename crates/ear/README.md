@@ -94,6 +94,9 @@ These names are part of the interface and do not change. The ear is the source o
 When a word has two changes, `kind` names the larger one. A retroflex change that also changes the voice, such as
 వంట and వంద, is `retroflex`.
 
+`plain_words(&plan, &heard)` gives what the whole line alone wrote for each word. Show it next to `heard`: it is what a
+normal ear heard.
+
 Other functions: `compare` (how do two words differ in sound), `rivals` (the near words that an outsider can say),
 `rupees` (the price in a spoken line, in number words, digits or English), `roman` (one Roman spelling for all scripts).
 

@@ -41,6 +41,10 @@ export const next = (plan: Plan, heard: Answer[]): Promise<Probe[]> =>
 export const report = (plan: Plan, heard: Answer[]): Promise<Report> =>
   ear(() => JSON.parse(wasm.report(JSON.stringify(plan), JSON.stringify(heard))));
 
+/** What a normal ear wrote for each word: the whole line in one listen, which hides slips. Null: the word is not in there. */
+export const plainWords = (plan: Plan, heard: Answer[]): Promise<(string | null)[]> =>
+  ear(() => JSON.parse(wasm.plain_words(JSON.stringify(plan), JSON.stringify(heard))));
+
 /** The near words that a learner can say in place of a word, the most likely slip first. */
 export const rivals = (word: string, lang: Lang): Promise<Rival[]> => ear(() => JSON.parse(wasm.rivals(word, lang)));
 

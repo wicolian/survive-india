@@ -3,6 +3,7 @@
 export const memory: WebAssembly.Memory;
 export const aksharas: (a: number, b: number, c: number, d: number, e: number) => void;
 export const next: (a: number, b: number, c: number, d: number, e: number) => void;
+export const plain_words: (a: number, b: number, c: number, d: number, e: number) => void;
 export const plan: (a: number, b: number, c: number, d: number, e: number) => void;
 export const report: (a: number, b: number, c: number, d: number, e: number) => void;
 export const rivals: (a: number, b: number, c: number, d: number, e: number) => void;

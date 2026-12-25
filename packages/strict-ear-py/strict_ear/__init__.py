@@ -8,6 +8,6 @@
             print(word.meant, "was said as", word.heard)
 """
 from ._check import Added, Akshara, EarError, Reading, Report, Slip, Usage, Word, check
-from ._core import aksharas, next_probes, plan, report, rivals, roman
+from ._core import aksharas, next_probes, plain_words, plan, report, rivals, roman
 
-__all__ = ["Added", "Akshara", "EarError", "Reading", "Report", "Slip", "Usage", "Word", "aksharas", "check", "next_probes", "plan", "report", "rivals", "roman"]
+__all__ = ["Added", "Akshara", "EarError", "Reading", "Report", "Slip", "Usage", "Word", "aksharas", "check", "next_probes", "plain_words", "plan", "report", "rivals", "roman"]

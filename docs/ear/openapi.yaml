@@ -153,6 +153,14 @@ components:
         audio:
           type: string
           description: Only in the game. A link to the word, said slowly.
+        plain:
+          type: string
+          description: |
+            What a normal ear wrote for this word: plain Saaras, the whole clip in one listen. For a slip, show `meant`,
+            `plain` and `heard` next to each other. It can be the same as `heard`. Missing when nothing in the transcript is
+            close to the word, and from an older endpoint.
+        plainRoman:
+          type: string
     AddedWord:
       type: object
       description: A word that was said and is not in the text.
@@ -218,6 +226,11 @@ components:
             $ref: "#/components/schemas/EarWord"
         reading:
           $ref: "#/components/schemas/ReadingMarks"
+        plain:
+          type: string
+          description: What a normal ear wrote for the whole clip. An older endpoint does not send it.
+        plainRoman:
+          type: string
         ms:
           type: integer
           description: Milliseconds that the check took.

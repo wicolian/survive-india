@@ -63,6 +63,9 @@ for word in report.words:
 A word has one of four verdicts. `ok`: heard as meant. `slip`: a near word was heard. `missing`: not heard. `unsure`: the
 listens do not agree, or one of them failed. Do not blame the speaker for an `unsure` word. `report.usage.lost` counts the listens that failed.
 
+Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what the speaker meant, what a normal ear
+wrote, and what was said.
+
 `report.reading` counts the same answers the way a teacher marks a passage read aloud: `correct_per_minute`, `skipped`,
 `changed`, `added` and `in_doubt`. An endpoint may not send it.
 

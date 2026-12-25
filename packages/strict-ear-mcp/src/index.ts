@@ -54,6 +54,7 @@ server.registerTool(
           heard: z.string(),
           heardRoman: z.string(),
           verdict: z.enum(["ok", "slip", "unsure", "missing"]).describe("unsure: the listens do not agree. Do not blame the speaker"),
+          plain: z.string().optional().describe("What plain speech-to-text wrote for this word, before the ear listened again. It often repairs a slip"),
           start: z.number().describe("Seconds in the clip"),
           end: z.number(),
           slip: z.object({ kind, syllables: near.shape.syllables, tip: z.string() }).optional(),
@@ -66,8 +67,8 @@ server.registerTool(
     if (!audio_path === !audio_base64) throw new Error("give audio_path or audio_base64, one of the two");
     const audio = await readClip(audio_path, audio_base64, pcm_rate);
     const r = await check({ meant, lang, audio, signal: ctx.mcpReq.signal, ...where() } as CheckOptions);
-    const words = r.words.map(({ aksharas, slip, meant, meantRoman, heard, heardRoman, verdict, start, end }) => ({
-      meant, meantRoman, heard, heardRoman, verdict, start, end,
+    const words = r.words.map(({ aksharas, slip, meant, meantRoman, heard, heardRoman, verdict, start, end, plain }) => ({
+      meant, meantRoman, heard, heardRoman, verdict, ...(plain && { plain }), start, end,
       ...(slip && { slip: { kind: slip.kind, syllables: slip.at.flatMap((i) => aksharas[i]?.text ?? []), tip: slip.tip } }),
     }));
     const lines = words.flatMap((w) => {

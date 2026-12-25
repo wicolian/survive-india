@@ -214,3 +214,12 @@ fn a_word_joined_to_its_neighbour_is_no_slip() {
     }
     assert!(report(&plan, &heard).words.iter().all(|w| w.verdict == Verdict::Ok));
 }
+
+/// A player sees "you meant, a normal ear wrote, the street heard". The normal ear is the whole line alone.
+#[test]
+fn the_plain_words_are_what_the_whole_line_wrote_in_each_place() {
+    let plan = plan("ಹಳ್ಳಿ ದೂರ ಹಳ್ಳಿ ಅಣ್ಣ", Lang::Kn);
+    let plain = plain_words(&plan, &[timed("ಹಳ್ಳಿ ದೂರ ಹಲ್ಲಿ")]);
+    assert_eq!(plain, [Some("ಹಳ್ಳಿ".into()), Some("ದೂರ".into()), Some("ಹಲ್ಲಿ".into()), None]);
+    assert_eq!(plain_words(&plan, &[]), [None, None, None, None]);
+}

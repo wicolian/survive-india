@@ -2,13 +2,14 @@
 
     python3 stress.py                 all conditions, all languages below
     python3 stress.py --wrong         also print each false alarm
+    python3 stress.py --groups scene --hard clean      the lines that a player says, in all 10 languages
 
 Each line is said right by two voices, then made worse: street noise at 10 and 5 dB, a phone line, a clip with a
 cut end. The lines hold what real speakers say: one word, English words, names, prices. "slip" on any of them is
 a false alarm. "unsure" is the safe answer. The group "street" holds the words that an older ear called wrong in
 Bulbul's own voice, in lines that "Read the street" wrote, and words that lost their first sound in a cut.
 """
-import argparse, concurrent.futures as cf, subprocess
+import argparse, concurrent.futures as cf, glob, json, os, subprocess
 import numpy as np
 import ear, sarvam
 from measure import the_ear, RATE
@@ -34,6 +35,17 @@ LINES = {
               "street": ["சமத்து என்றால் என்ன அர்த்தம்?", "சேலை விபத்து வரிசை நல்லா இருக்கு.", "இந்த சாலை வரிசையை எழுதியவர் யார்?", "சேலை விபத்து அறிவுரை பிடிக்கும்.",
                          "எவ்வளவு நேரம் ஆகும்"]},
 }
+
+
+def scene_lines(lang):
+    """Every line that the scenes give a player to say, with a price in it."""
+    price = json.load(open(os.path.join(ear.REPO, "content", "numbers", f"{lang}.json")))["say"]["150"]
+    out = []
+    for f in sorted(glob.glob(os.path.join(ear.REPO, "content", "scenes", "*.json"))):
+        scene = json.load(open(f))
+        if scene["lang"] == lang:
+            out += [h["text"].replace("{offer}", price) for h in scene["hints"]]
+    return list(dict.fromkeys(out))
 
 
 def street(n, seed=7):
@@ -86,8 +98,10 @@ def main():
     ap.add_argument("--groups", nargs="*", default=["one word", "english", "names", "numbers", "street"])
     ap.add_argument("--wrong", action="store_true")
     o = ap.parse_args()
-    jobs = [(l, g, t, v, h) for l in o.langs or LINES for g in o.groups for t in LINES[l][g] for v in VOICES[l][:2] for h in o.hard]
-    with cf.ThreadPoolExecutor(10) as ex:
+    jobs = [(l, g, t, v, h) for l in o.langs or LINES for g in o.groups for t in LINES.get(l, {}).get(g, []) for v in VOICES[l][:2] for h in o.hard if g != "scene"]
+    if "scene" in o.groups:
+        jobs += [(l, "scene", t, VOICES[l][i % 4], h) for l in o.langs or VOICES for i, t in enumerate(scene_lines(l)) for h in o.hard]
+    with cf.ThreadPoolExecutor(16) as ex:
         done = list(ex.map(run, jobs))
 
     def row(name, rows):
@@ -99,6 +113,9 @@ def main():
     print()
     for g in o.groups:
         row(g, [d for d in done if d[0][1] == g])
+    print()
+    for l in VOICES:
+        row(l, [d for d in done if d[0][0] == l])
     if o.wrong:
         for (l, g, t, v, h), r in done:
             for w in r:

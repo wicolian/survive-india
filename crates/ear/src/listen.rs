@@ -401,6 +401,16 @@ struct Found {
     span: Option<(f32, f32)>,
 }
 
+/// What the whole line alone, listen 0, wrote for each word of the plan. That is
+/// what a normal ear heard: it hides slips. Show it next to `WordReport::heard`.
+/// `None`: nothing in the line can be this word, or a number was written in digits.
+pub fn plain_words(plan: &Plan, heard: &[ProbeResult]) -> Vec<Option<String>> {
+    let Some(whole) = heard.iter().find(|r| r.id == 0) else {
+        return vec![None; plan.words.len()];
+    };
+    locate(plan, whole).words.into_iter().map(|f| f.listen.map(|l| l.text)).collect()
+}
+
 struct Located {
     /// One for each meant word.
     words: Vec<Found>,

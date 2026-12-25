@@ -59,6 +59,11 @@ def report(plan, heard):
     return json.loads(_call("report", json.dumps(plan), json.dumps(heard)))
 
 
+def plain_words(plan, heard):
+    """What a normal ear wrote for each word: the whole line in one listen, which hides slips. None: not in there."""
+    return json.loads(_call("plain_words", json.dumps(plan), json.dumps(heard)))
+
+
 def rivals(word, lang):
     """The near words that a learner can say in place of a word, the most likely slip first."""
     return json.loads(_call("rivals", word, lang))

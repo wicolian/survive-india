@@ -13,7 +13,7 @@ from explore import cut, slow
 from voices import VOICES
 
 RATE = sarvam.RATE
-CALLS = cf.ThreadPoolExecutor(20)
+CALLS = cf.ThreadPoolExecutor(48)
 # The first pairs of these files were used by tune.py to choose the recipe.
 TUNED = {"kn-IN": 14, "hi-IN": 5, "ta-IN": 5}
 NAMES = {"kn-IN": "Kannada", "hi-IN": "Hindi", "ta-IN": "Tamil", "te-IN": "Telugu", "ml-IN": "Malayalam", "mr-IN": "Marathi",
@@ -153,7 +153,7 @@ def main():
     langs = o.langs or [l for l in NAMES if l in have]
     jobs = [c for l in langs for c in clips(l, o.pairs, o.voices, TUNED.get(l, 0) if o.unseen else 0)]
     rows = []
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(16) as ex:
         for f in cf.as_completed([ex.submit(run, c) for c in jobs]):
             try:
                 rows.append(f.result())

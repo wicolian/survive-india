@@ -12,6 +12,12 @@ export function aksharas(text: string, code: string): string;
 export function next(plan: string, heard: string): string;
 
 /**
+ * What the whole line alone wrote for each word. Takes a `Plan` and a list of `ProbeResult`, gives a list of strings,
+ * with null for a word that is not in the line.
+ */
+export function plain_words(plan: string, heard: string): string;
+
+/**
  * The plan for a line. Gives a `Plan`.
  */
 export function plan(meant: string, code: string): string;
@@ -40,6 +46,7 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly aksharas: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly next: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly plain_words: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly plan: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly report: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly rivals: (a: number, b: number, c: number, d: number, e: number) => void;

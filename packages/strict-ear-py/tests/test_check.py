@@ -138,6 +138,19 @@ class Check(unittest.TestCase):
         self.assertEqual(r.usage.calls, len(s.calls))
         self.assertEqual({(c["key"], c["form"]["model"], c["form"]["language_code"]) for c in s.calls}, {("k", "saaras:v4", "kn-IN")})
 
+    def test_a_report_shows_what_a_normal_ear_wrote(self):
+        with sarvam() as s:
+            r = check(wav(speech(SAID)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url)
+        self.assertEqual((r.plain, r.words[1].plain, r.words[1].plain_roman, r.words[1].heard), (MEANT, "ಹಳ್ಳಿ", "haLLi", "ಹಲ್ಲಿ"))
+        # An endpoint can send these fields. An older one does not, and its report is still read.
+        word = {"meant": "ಹಳ್ಳಿ", "meantRoman": "haLLi", "heard": "ಹಲ್ಲಿ", "heardRoman": "halli", "verdict": "unsure", "start": 0, "end": 1, "aksharas": []}
+        old = {"lang": "kn-IN", "meant": "ಹಳ್ಳಿ", "heard": "ಹಳ್ಳಿ", "score": 0, "ms": 1, "words": [word]}
+        new = {**old, "plain": "ಹಳ್ಳಿ", "plainRoman": "haLLi", "words": [{**word, "plain": "ಹಳ್ಳಿ", "plainRoman": "haLLi"}]}
+        for body, plain in (old, None), (new, "ಹಳ್ಳಿ"):
+            with Server(lambda *_: (200, body, {})) as s:
+                r = check(wav(speech(SAID)), "ಹಳ್ಳಿ", "kn-IN", endpoint=s.url)
+            self.assertEqual((r.plain, r.words[0].plain), (plain, plain))
+
     def test_a_word_whose_listen_fails_is_in_doubt(self):
         with sarvam(lambda said, _: (400, {"error": {"message": "bad"}}, {}) if said != SAID and "ಹಲ್ಲಿ" in said else None) as s:
             r = check(wav(speech(SAID)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url)

@@ -70,6 +70,11 @@ class Word:
     end: float
     slip: Optional[Slip]
     aksharas: List[Akshara]
+    #: What a normal ear wrote for this word: plain Saaras, the whole clip in one listen. For a slip, show ``meant``,
+    #: ``plain`` and ``heard`` next to each other. The same as ``heard`` when the transcript shows the slip too. None
+    #: when nothing in the transcript is close to the word.
+    plain: Optional[str] = None
+    plain_roman: Optional[str] = None
 
 
 @dataclass
@@ -124,6 +129,9 @@ class Report:
     reading: Optional[Reading] = None
     #: Only with your own key.
     usage: Optional[Usage] = None
+    #: What a normal ear wrote for the whole clip, and its Roman letters. An older endpoint does not send them.
+    plain: Optional[str] = None
+    plain_roman: Optional[str] = None
 
 
 def check(
@@ -228,7 +236,11 @@ def _hear(clip, meant, lang, key, url, parallel, usage):
                 usage["seconds"] += seconds
     usage["rupees"] = usage["seconds"] * RUPEES_PER_SECOND
     report = _core.report(plan, heard)
-    for w in report["words"]:
+    if report["heard"]:
+        report["plain"], report["plainRoman"] = report["heard"], _core.roman(report["heard"], lang)
+    for w, plain in zip(report["words"], _core.plain_words(plan, heard)):
+        if plain:
+            w["plain"], w["plainRoman"] = plain, _core.roman(plain, lang)
         w["meantRoman"], w["heardRoman"] = _core.roman(w["meant"], lang), _core.roman(w["heard"], lang)
         for a in w["aksharas"]:
             a["roman"] = _core.roman(a["text"], lang)
@@ -247,6 +259,7 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
             w["meant"], w["meantRoman"], w["heard"], w["heardRoman"], w["verdict"], w["start"], w["end"],
             Slip(s["kind"], s["at"], s["tip"], s.get("meantMeaning"), s.get("heardMeaning")) if s else None,
             [Akshara(a["text"], a["roman"], a["ok"]) for a in w["aksharas"]],
+            w.get("plain"), w.get("plainRoman"),
         ))
     m = r.get("reading")
     reading = Reading(
@@ -254,7 +267,7 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
         [Added(a["text"], a["at"], a["start"], a["end"]) for a in m["added"]], m["seconds"], m["correctPerMinute"],
     ) if m else None
     used = Usage(usage["calls"], usage["seconds"], usage["rupees"], usage.get("lost", 0)) if usage else None
-    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used)
+    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used, r.get("plain"), r.get("plainRoman"))
 
 
 def _sarvam_error(status, body, retry_after):

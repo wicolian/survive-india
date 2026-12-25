@@ -113,3 +113,13 @@ test("an answer that is not JSON is shown, with its status", async () => {
   await assert.rejects(ask("error code: 1010", 403), refused("input", /403: error code: 1010/));
   await assert.rejects(ask("<html>\n<title>Sign in</title>", 200), refused("server", /<html> <title>Sign in/));
 });
+
+test("a report shows what a normal ear wrote, next to what was said", async () => {
+  // The word is in the line twice. It is said right first, and wrong the second time.
+  const line = "ಹಳ್ಳಿ ದೂರ ಹಳ್ಳಿ";
+  const r = await check({ meant: line, lang, audio: speech("ಹಳ್ಳಿ ದೂರ ಹಲ್ಲಿ"), apiKey: "k", fetch: sarvam({ forgive }).fetch });
+  assert.deepEqual([r.plain, r.plainRoman], [line, "haLLi duura haLLi"]);
+  assert.deepEqual(r.words.map((w) => [w.verdict, w.plain, w.heard]), [["ok", "ಹಳ್ಳಿ", "ಹಳ್ಳಿ"], ["ok", "ದೂರ", "ದೂರ"], ["slip", "ಹಳ್ಳಿ", "ಹಲ್ಲಿ"]]);
+  const unforgiving = await check({ meant, lang, audio, apiKey: "k", fetch: sarvam().fetch });
+  assert.equal(unforgiving.words[1]!.plain, "ಹಲ್ಲಿ", "the transcript shows the slip too");
+});

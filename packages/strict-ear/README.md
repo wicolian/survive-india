@@ -70,6 +70,8 @@ One function, two ways to run it:
 
 It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node API. The WebAssembly module travels inside the package (about 100 KB with gzip), so there is no asset to set up.
 
+Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what the speaker meant, what a normal ear wrote, and what was said.
+
 `report.reading` counts the same answers the way a teacher marks a passage read aloud: words correct per minute, and which words were skipped, changed, added or are in doubt. See the [reading cookbook](../../docs/ear/cookbook/reading.md).
 
 ## The four verdicts
