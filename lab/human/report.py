@@ -3,7 +3,7 @@
     ./build_ear.sh $(cat EAR_VERSION) && python3 report.py
 """
 import collections, hashlib, json, os
-import client, corpora, sample, splice, stats, strict
+import client, corpora, languages, sample, splice, stats, strict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLUE, ORANGE, INK, SOFT, GRID, AXIS = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -145,7 +145,7 @@ def each_line(l, r, money):
 
 def false_table(rows, money):
     return table(["Language", "Lines", "People", "Women / men / not given", "Words", "Words called a slip", "95% interval", "Of these: blamed", "Of these: asked once more", "Not sure", "95% interval", "Lines with a false alarm", "95% interval", "Listens for a line", "Rupees for a line"],
-                 [[name_of(l), r["clips"], r["speakers"] or "not given", " / ".join(str(r["clipsBySex"].get(k, 0)) for k in ("female", "male", "not given")), r["words"],
+                 [[name_of(l), r["clips"], (str(r["speakers"] or "not given") + (f" and {r['noName']} lines with no name" if r.get("noName") else "")), " / ".join(str(r["clipsBySex"].get(k, 0)) for k in ("female", "male", "not given")), r["words"],
                    f"**{pc(r['falseAlarm'])}** ({r['slip']})", span(r["falseAlarm95"]), r["blamed"]["count"], r["askedOnceMore"]["count"], pc(r["unsureRate"]), span(r["unsure95"]), f"{pc(r['clipsWithFalseAlarmRate'])} ({r['clipsWithFalseAlarm']})",
                    span(r["clipsWithFalseAlarm95"]), *each_line(l, r, money)] for l, r in rows])
 
@@ -484,6 +484,7 @@ def main():
         chart_slips([(l, s) for l, s in planted.items() if s], ear)
     report(right, planted, money, ear)
     findings(wrong, ear)
+    languages.main()
     for l, r in right.items():
         s = planted.get(l)
         print(l, r["clips"], "clips", r["words"], "words", pc(r["falseAlarm"]), span(r["falseAlarm95"]), "lines", pc(r["clipsWithFalseAlarmRate"]), "not sure", pc(r["unsureRate"]),

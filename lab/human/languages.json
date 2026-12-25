@@ -1,0 +1,417 @@
+{
+ "ear": "7819df9",
+ "model": "saaras:v4",
+ "date": "2026-12-25",
+ "rule": {
+  "rightWords": 500,
+  "people": 20,
+  "blamedAtOnce": 0.02
+ },
+ "note": "Real people who read lines aloud. Nobody tuned the ear on them. The planted slips are spliced clips, not learners. No native speaker has checked the words. A rate is a part of 1, and ci95 is its 95% range.",
+ "languages": {
+  "kn-IN": {
+   "name": "Kannada",
+   "state": "strict",
+   "measured": true,
+   "why": "The clean test passes the rule",
+   "clean": {
+    "sets": [
+     {
+      "id": "openslr-126",
+      "name": "IISc-MILE Kannada, OpenSLR 126, test part",
+      "licence": "CC BY 2.0",
+      "link": "https://www.openslr.org/126/",
+      "lines": 150
+     }
+    ],
+    "people": 126,
+    "linesWithNoName": 0,
+    "lines": 150,
+    "rightWords": 1200,
+    "blamedAtOnce": {
+     "count": 18,
+     "rate": 0.015,
+     "ci95": [
+      0.00849,
+      0.02208
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.00319
+     ]
+    },
+    "notSure": {
+     "count": 63,
+     "rate": 0.0525
+    },
+    "linesBlamedAtOnce": {
+     "count": 17,
+     "rate": 0.11333,
+     "ci95": [
+      0.06494,
+      0.16447
+     ]
+    }
+   },
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 28,
+    "people": 11,
+    "caughtAtOnce": 12,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 12,
+     "rate": 0.42857,
+     "ci95": [
+      0.23077,
+      0.63636
+     ]
+    },
+    "notSure": 0,
+    "missed": 16,
+    "plainSaarasWroteTheRightWord": 12,
+    "earWasTunedOnThesePeople": true
+   }
+  },
+  "ta-IN": {
+   "name": "Tamil",
+   "state": "gentle",
+   "measured": true,
+   "why": "2.8% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "openslr-127",
+      "name": "IISc-MILE Tamil, OpenSLR 127, training part",
+      "licence": "CC BY 2.0",
+      "link": "https://www.openslr.org/127/",
+      "lines": 150
+     }
+    ],
+    "people": 150,
+    "linesWithNoName": 0,
+    "lines": 150,
+    "rightWords": 972,
+    "blamedAtOnce": {
+     "count": 27,
+     "rate": 0.02778,
+     "ci95": [
+      0.01733,
+      0.0398
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.00394
+     ]
+    },
+    "notSure": {
+     "count": 59,
+     "rate": 0.0607
+    },
+    "linesBlamedAtOnce": {
+     "count": 23,
+     "rate": 0.15333,
+     "ci95": [
+      0.1,
+      0.21333
+     ]
+    }
+   },
+   "slips": null
+  },
+  "te-IN": {
+   "name": "Telugu",
+   "state": "gentle",
+   "measured": true,
+   "why": "195 right words, the rule asks for 500; 2.1% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "openslr-66",
+      "name": "Google crowdsourced Telugu, OpenSLR 66",
+      "licence": "CC BY-SA 4.0",
+      "link": "https://www.openslr.org/66/",
+      "lines": 40
+     }
+    ],
+    "people": 40,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 195,
+    "blamedAtOnce": {
+     "count": 4,
+     "rate": 0.02051,
+     "ci95": [
+      0.00493,
+      0.04233
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01932
+     ]
+    },
+    "notSure": {
+     "count": 15,
+     "rate": 0.07692
+    },
+    "linesBlamedAtOnce": {
+     "count": 4,
+     "rate": 0.1,
+     "ci95": [
+      0.025,
+      0.2
+     ]
+    }
+   },
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 20,
+    "people": 9,
+    "caughtAtOnce": 12,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 12,
+     "rate": 0.6,
+     "ci95": [
+      0.35,
+      0.84211
+     ]
+    },
+    "notSure": 4,
+    "missed": 4,
+    "plainSaarasWroteTheRightWord": 3,
+    "earWasTunedOnThesePeople": false
+   }
+  },
+  "ml-IN": {
+   "name": "Malayalam",
+   "state": "gentle",
+   "measured": true,
+   "why": "224 right words, the rule asks for 500; 2.7% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "openslr-63",
+      "name": "Google crowdsourced Malayalam, OpenSLR 63",
+      "licence": "CC BY-SA 4.0",
+      "link": "https://www.openslr.org/63/",
+      "lines": 40
+     }
+    ],
+    "people": 38,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 224,
+    "blamedAtOnce": {
+     "count": 6,
+     "rate": 0.02679,
+     "ci95": [
+      0.00476,
+      0.05333
+     ]
+    },
+    "askedOnceMore": {
+     "count": 0,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.01686
+     ]
+    },
+    "notSure": {
+     "count": 12,
+     "rate": 0.05357
+    },
+    "linesBlamedAtOnce": {
+     "count": 5,
+     "rate": 0.125,
+     "ci95": [
+      0.02564,
+      0.23684
+     ]
+    }
+   },
+   "slips": null
+  },
+  "mr-IN": {
+   "name": "Marathi",
+   "state": "gentle",
+   "measured": false,
+   "why": "No test on real people yet",
+   "clean": null,
+   "slips": null
+  },
+  "gu-IN": {
+   "name": "Gujarati",
+   "state": "gentle",
+   "measured": false,
+   "why": "No test on real people yet",
+   "clean": null,
+   "slips": null
+  },
+  "bn-IN": {
+   "name": "Bengali",
+   "state": "gentle",
+   "measured": true,
+   "why": "228 right words, the rule asks for 500",
+   "clean": {
+    "sets": [
+     {
+      "id": "common-voice-17",
+      "name": "Mozilla Common Voice 17.0",
+      "licence": "CC0 1.0",
+      "link": "https://commonvoice.mozilla.org/",
+      "lines": 40
+     }
+    ],
+    "people": 40,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 228,
+    "blamedAtOnce": {
+     "count": 2,
+     "rate": 0.00877,
+     "ci95": [
+      0.0,
+      0.02242
+     ]
+    },
+    "askedOnceMore": {
+     "count": 1,
+     "rate": 0.00439,
+     "ci95": [
+      0.0,
+      0.01345
+     ]
+    },
+    "notSure": {
+     "count": 21,
+     "rate": 0.09211
+    },
+    "linesBlamedAtOnce": {
+     "count": 2,
+     "rate": 0.05,
+     "ci95": [
+      0.0,
+      0.125
+     ]
+    }
+   },
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 20,
+    "people": 5,
+    "caughtAtOnce": 10,
+    "askedOnceMore": 0,
+    "caughtOrAsked": {
+     "count": 10,
+     "rate": 0.5,
+     "ci95": [
+      0.5,
+      0.5
+     ]
+    },
+    "notSure": 5,
+    "missed": 5,
+    "plainSaarasWroteTheRightWord": 7,
+    "earWasTunedOnThesePeople": false
+   }
+  },
+  "hi-IN": {
+   "name": "Hindi",
+   "state": "gentle",
+   "measured": true,
+   "why": "220 right words, the rule asks for 500; 2.3% of the right words blamed at once, the rule allows 2.0%",
+   "clean": {
+    "sets": [
+     {
+      "id": "common-voice-17",
+      "name": "Mozilla Common Voice 17.0",
+      "licence": "CC0 1.0",
+      "link": "https://commonvoice.mozilla.org/",
+      "lines": 40
+     }
+    ],
+    "people": 30,
+    "linesWithNoName": 0,
+    "lines": 40,
+    "rightWords": 220,
+    "blamedAtOnce": {
+     "count": 5,
+     "rate": 0.02273,
+     "ci95": [
+      0.00518,
+      0.04464
+     ]
+    },
+    "askedOnceMore": {
+     "count": 2,
+     "rate": 0.00909,
+     "ci95": [
+      0.0,
+      0.0237
+     ]
+    },
+    "notSure": {
+     "count": 20,
+     "rate": 0.09091
+    },
+    "linesBlamedAtOnce": {
+     "count": 5,
+     "rate": 0.125,
+     "ci95": [
+      0.02857,
+      0.23684
+     ]
+    }
+   },
+   "slips": {
+    "kind": "spliced clips, not learners",
+    "planted": 22,
+    "people": 5,
+    "caughtAtOnce": 6,
+    "askedOnceMore": 2,
+    "caughtOrAsked": {
+     "count": 8,
+     "rate": 0.36364,
+     "ci95": [
+      0.1875,
+      0.53333
+     ]
+    },
+    "notSure": 6,
+    "missed": 8,
+    "plainSaarasWroteTheRightWord": 15,
+    "earWasTunedOnThesePeople": false
+   }
+  },
+  "pa-IN": {
+   "name": "Punjabi",
+   "state": "gentle",
+   "measured": false,
+   "why": "No test on real people yet",
+   "clean": null,
+   "slips": null
+  },
+  "od-IN": {
+   "name": "Odia",
+   "state": "gentle",
+   "measured": false,
+   "why": "No test on real people yet",
+   "clean": null,
+   "slips": null
+  }
+ }
+}

@@ -13,9 +13,9 @@ The recordings are of real people. No native speaker has checked a recording, a 
   said right: **2.8% of words** (95% interval 1.7 to 4.0). **15.3% of lines** had a false alarm (10.0 to 21.3). "Not sure": 6.1% of words (4.7 to 7.5).
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
-- **2 other languages, also not tuned on:** 11 of 415 words = **2.7%**, and 11 of 80 lines = 13.8%.
-- **Planted slips in a real voice:** 70 splices in 3 languages. The ear caught 32: **46%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 30, so it hid **43%** of the slips. These are spliced clips, not learners.
-  21 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 49 it caught 32: **65%**.
+- **4 other languages, also not tuned on:** 20 of 867 words = **2.3%**, and 19 of 160 lines = 11.9%.
+- **Planted slips in a real voice:** 90 splices in 4 languages. The ear caught 42: **47%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 37, so it hid **41%** of the slips. These are spliced clips, not learners.
+  21 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 69 it caught 42: **61%**.
 
 ## Caught and false alarms together (ear `7819df9`)
 
@@ -23,9 +23,10 @@ The recordings are of real people. No native speaker has checked a recording, a 
 |---|---|---|---|---|---|---|---|---|
 | Kannada | **43%** (12 of 28) | 12 of 12 | 43% (12) | **1.5%** (18 of 1200) | 0.8 to 2.2 | 11.3% (17 of 150) | 5.2% | yes |
 | Telugu | **60%** (12 of 20) | 12 of 18 | 15% (3) | **2.1%** (4 of 195) | 0.5 to 4.2 | 10.0% (4 of 40) | 7.7% | yes |
+| Bengali | **50%** (10 of 20) | 10 of 20 | 35% (7) | **1.3%** (3 of 228) | 0.0 to 2.8 | 7.5% (3 of 40) | 9.2% | yes |
 | Hindi | **36%** (8 of 22) | 8 of 19 | 68% (15) | **3.2%** (7 of 220) | 1.2 to 5.7 | 17.5% (7 of 40) | 9.1% | yes |
 
-**The limit:** 3 languages, 1615 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
+**The limit:** 4 languages, 1843 words that people read aloud from a page. The slips are spliced clips, not learners, about 20 to 30 for each language, so a difference between two languages
 can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
 
 
@@ -65,7 +66,7 @@ No rule on these listens can tell a hidden slip from a right word that was cut o
 That is why the game asks and does not blame there. "Asked once more" is not free: a speaker who was right must say the word again and sees one wrong picture.
 "Together" is not "certain" either: most false alarms on real people are of that kind.
 
-In all sets of this page together, the proof "alone" stood under 4 planted slips and under 5 right words. That is why the game asks and does not blame.
+In all sets of this page together, the proof "alone" stood under 4 planted slips and under 6 right words. That is why the game asks and does not blame.
 
 
 **The cost, on the words that the change is about.** For this we took new lines from the same clean archives. Each one holds a word from the list of known pairs, and a real person said it right. The rule for the choice stands in `known.py` and was fixed before the first listen. Only these words are counted.
@@ -102,6 +103,8 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Kannada | [Google crowdsourced Kannada, OpenSLR 79](https://www.openslr.org/79/) | CC BY-SA 4.0 | 150 | 57 | Volunteers, native speakers, who read sentences aloud | yes |
 | Tamil | [Google crowdsourced Tamil, OpenSLR 65](https://www.openslr.org/65/) | CC BY-SA 4.0 | 50 | 50 | Volunteers, native speakers, who read sentences aloud | yes |
 | Telugu | [Google crowdsourced Telugu, OpenSLR 66](https://www.openslr.org/66/) | CC BY-SA 4.0 | 40 | 40 | Volunteers, native speakers, who read sentences aloud | no |
+| Malayalam | [Google crowdsourced Malayalam, OpenSLR 63](https://www.openslr.org/63/) | CC BY-SA 4.0 | 40 | 38 | Volunteers, native speakers, who read sentences aloud | no |
+| Bengali | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 40 | 40 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 | Hindi | [Mozilla Common Voice 17.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 40 | 30 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 
 ## False alarms on correct speech, clean test (ear `7819df9`)
@@ -113,6 +116,8 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Kannada | 150 | 126 | 0 / 0 / 150 | 1200 | **1.5%** (18) | 0.8 to 2.2 | 18 | 0 | 5.2% | 3.9 to 6.7 | 11.3% (17) | 6.5 to 16.4 | 6.9 | 0.15 |
 | Tamil | 150 | 150 | 0 / 0 / 150 | 972 | **2.8%** (27) | 1.7 to 4.0 | 27 | 0 | 6.1% | 4.7 to 7.5 | 15.3% (23) | 10.0 to 21.3 | 6.1 | 0.13 |
 | Telugu | 40 | 40 | 20 / 20 / 0 | 195 | **2.1%** (4) | 0.5 to 4.2 | 4 | 0 | 7.7% | 3.6 to 12.2 | 10.0% (4) | 2.5 to 20.0 | 5.2 | 0.11 |
+| Malayalam | 40 | 38 | 20 / 20 / 0 | 224 | **2.7%** (6) | 0.5 to 5.3 | 6 | 0 | 5.4% | 2.3 to 8.9 | 12.5% (5) | 2.6 to 23.7 | 5.5 | 0.11 |
+| Bengali | 40 | 40 | 14 / 13 / 13 | 228 | **1.3%** (3) | 0.0 to 2.8 | 2 | 1 | 9.2% | 5.2 to 13.7 | 7.5% (3) | 0.0 to 15.0 | 5.9 | 0.11 |
 | Hindi | 40 | 30 | 20 / 20 / 0 | 220 | **3.2%** (7) | 1.2 to 5.7 | 5 | 2 | 9.1% | 5.2 to 13.7 | 17.5% (7) | 7.0 to 30.6 | 6.1 | 0.11 |
 
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
@@ -136,6 +141,8 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Kannada (clean) | 6 | 7 | 0 | 1 | 2 | 0 | 1 | 0 | 1 | 4.5% | 14.4% |
 | Tamil (clean) | 3 | 5 | 9 | 5 | 0 | 2 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
+| Malayalam | 1 | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
+| Bengali | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 3.9% | 11.8% |
 | Hindi | 3 | 0 | 0 | 1 | 2 | 1 | 0 | 0 | 0 | 3.2% | 6.4% |
 | Kannada (tuned on) | 7 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3.7% | 15.1% |
 | Tamil (tuned on) | 1 | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 3.4% | 16.6% |
@@ -150,6 +157,7 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 |---|---|---|---|---|---|---|---|---|---|---|
 | Kannada (voices the ear was tuned on) | 28 | 11 | **43%** (12) | 23 to 64 | 0 | 0 | 16 | 43% (12) | 23 to 62 | 15 |
 | Telugu | 20 | 9 | **60%** (12) | 35 to 84 | 0 | 4 | 4 | 15% (3) | 5 to 30 | 16 |
+| Bengali | 20 | 5 | **50%** (10) | 50 to 50 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
 | Hindi | 22 | 5 | **36%** (8) | 19 to 53 | 2 | 7 | 7 | 68% (15) | 41 to 87 | 6 |
 
 **Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
@@ -159,6 +167,7 @@ short vowel for both, so blame there would be unfair. These slips stay in the ta
 |---|---|---|---|---|---|---|---|
 | Kannada | 12 | **100%** (12) | 76 to 100 | 8% (1) | 16 | 0 | 11 |
 | Telugu | 18 | **67%** (12) | 39 to 89 | 11% (2) | 2 | 0 | 1 |
+| Bengali | 20 | **50%** (10) | 50 to 50 | 35% (7) | 0 | 0 | 0 |
 | Hindi | 19 | **42%** (8) | 23 to 64 | 68% (13) | 3 | 0 | 2 |
 
 **Listen check.** After the cut, speech-to-text wrote down the joined word alone. A splice is dropped when that text is empty or far from both words
@@ -169,6 +178,7 @@ speech-to-text. Read it as an upper limit.
 |---|---|---|---|---|---|---|---|
 | Kannada | 30 | 2 | 0 | 21 | 7 | 0 | 57% (12 of 21) |
 | Telugu | 24 | 2 | 2 | 18 | 1 | 1 | 61% (11 of 18) |
+| Bengali | 20 | 0 | 0 | 18 | 0 | 2 | 56% (10 of 18) |
 | Hindi | 24 | 0 | 2 | 17 | 2 | 3 | 41% (7 of 17) |
 
 By kind of slip, all languages together (spliced clips, not learners):
@@ -176,13 +186,13 @@ By kind of slip, all languages together (spliced clips, not learners):
 | Kind | Splices | Caught | The plain transcript wrote the right word |
 |---|---|---|---|
 | length | 28 | 14% | 64% |
-| nasal | 16 | 88% | 12% |
-| voicing | 8 | 75% | 12% |
+| nasal | 20 | 85% | 20% |
+| voicing | 10 | 70% | 10% |
+| vowel | 10 | 20% | 40% |
+| retroflex | 8 | 88% | 25% |
 | double | 4 | 75% | 50% |
-| retroflex | 4 | 75% | 50% |
-| vowel | 4 | 25% | 50% |
-| other | 2 | 0% | 0% |
-| aspiration | 2 | 50% | 100% |
+| other | 4 | 0% | 25% |
+| aspiration | 4 | 50% | 100% |
 | sibilant | 2 | 0% | 50% |
 
 ## Method
@@ -243,7 +253,7 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-5442 calls, 11338 seconds of sound, about **115 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+6041 calls, 12547 seconds of sound, about **127 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
@@ -251,5 +261,6 @@ This holds every call of this folder, also the first Kannada clips that ran on a
 | Kannada | 2847 | 6139.4 | 61.47 |
 | Tamil | 1596 | 3248.2 | 33.12 |
 | Telugu | 340 | 741.5 | 7.54 |
-| Bengali | 4 | 16.1 | 0.15 |
+| Malayalam | 245 | 498.0 | 5.13 |
+| Bengali | 358 | 727.0 | 7.39 |
 | Hindi | 655 | 1192.5 | 12.67 |

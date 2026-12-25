@@ -131,7 +131,8 @@ def right(lang, folder="answers", ids=None):
     sexes = {x: rate(sum(s["slip"] for s in speakers.values() if s["sex"] == x), sum(s["words"] for s in speakers.values() if s["sex"] == x))
              for x in sorted({s["sex"] for s in speakers.values()})}
     proof = lambda key: dict(count=(k := sum(s[key] for s in speakers.values())), rate=rate(k, n), ci95=by_group([(s[key], s["words"]) for s in speakers.values()]))
-    out = dict(clips=len(rows), speakers=len(speakers) if has_ids else None, clipsBySex=dict(collections.Counter(clips[r["id"]]["sex"] or "not given" for r in rows)),
+    out = dict(clips=len(rows), speakers=len({clips[r["id"]]["speaker"] for r in rows} - {""}) or None, noName=sum(not clips[r["id"]]["speaker"] for r in rows),
+               clipsBySex=dict(collections.Counter(clips[r["id"]]["sex"] or "not given" for r in rows)),
                sources=dict(collections.Counter(clips[r["id"]]["source"] for r in rows)), seconds=round(seconds, 1), words=n,
                slip=count["slip"], unsure=count["unsure"], missing=count["missing"],
                falseAlarm=rate(count["slip"], n), falseAlarm95=by_group(groups), falseAlarm95Wilson=wilson(count["slip"], n),

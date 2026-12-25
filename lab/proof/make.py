@@ -22,6 +22,34 @@ def span(ci):
     return f"{100 * ci[0]:.1f}% to {100 * ci[1]:.1f}%"
 
 
+def ten():
+    """One row for each of the 10 languages, the same columns, from ../human/languages.json."""
+    book = load("human", "languages.json")
+    assert book["ear"] == strict.VERSION, "run lab/human/languages.py with the same ear first"
+    cell = lambda v, n: f"**{v['count']}** ({pc(v['count'], n, 1)}, {span(v['ci95'])})"
+    rows = []
+    for v in book["languages"].values():
+        c, s = v["clean"], v["slips"]
+        row = [v["name"], f"**{v['state']}**"]
+        if c:
+            row += [", ".join(f"[{x['name']}]({x['link']}), {x['licence']}" for x in c["sets"]),
+                    str(c["people"]) + (f" and {c['linesWithNoName']} lines with no name" if c["linesWithNoName"] else ""), str(c["rightWords"]),
+                    cell(c["blamedAtOnce"], c["rightWords"]), cell(c["askedOnceMore"], c["rightWords"])]
+        else:
+            row += ["not measured yet", "", "", "", ""]
+        row += [str(s["planted"]) + (" (1)" if s["earWasTunedOnThesePeople"] else ""), f"**{s['caughtAtOnce']}** ({pc(s['caughtAtOnce'], s['planted'])})", f"{s['askedOnceMore']} ({pc(s['askedOnceMore'], s['planted'])})",
+                f"{s['plainSaarasWroteTheRightWord']} ({pc(s['plainSaarasWroteTheRightWord'], s['planted'])})"] if s else ["not measured yet", "", "", ""]
+        rows.append("| " + " | ".join(row) + " |")
+    head = ["Language", "State", "Real people: the set", "People", "Right words", "Blamed at once (95% range)", "Asked once more (95% range)", "Planted slips", "Caught at once", "Asked once more", "Plain Saaras wrote the right word"]
+    r = book["rule"]
+    return "\n".join(["| " + " | ".join(head) + " |", "|" + "---|" * len(head), *rows]) + f"""
+
+**Strict** means: at least {r['rightWords']} right words from at least {r['people']} people, and {100 * r['blamedAtOnce']:.1f}% or less of them blamed at once. There the game may name a slip at the first hearing.
+**Gentle** means: a slip is a question first. All people here are real people who read lines aloud, and nobody tuned the ear on them. The planted slips are spliced clips, not learners. No native speaker has checked the words.
+In the slips marked (1), the voices are of people the ear was tuned on.
+"""
+
+
 def one_slip():
     """The first clip, in the order of the set, where plain Saaras wrote the right word and the ear named the planted one."""
     about = {s["id"]: s for s in load("strict-ear", "set.json")}
@@ -67,7 +95,10 @@ def main():
 **The limit:** one language, Kannada, and {clean['speakers']} people who read {clean['words']} words aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them.
 The planted slips are computer voices and spliced clips, not learners. The 24 computer voice slips are the first set of the project. The builder of the ear knew them, and 5 of their 8 word pairs stand in the ear's own list of near words. No learner, phone or street was tested, and no native speaker has checked the words.
 
-Repeat the table: `lab/human/build_ear.sh {ear} && python3 lab/proof/make.py`. Repeat the test from the sound: "Run it again" in `lab/human/REPORT.md`.
+### The 10 languages, strict ear `{ear}`
+
+{ten()}
+Repeat both tables: `lab/human/build_ear.sh {ear} && python3 lab/proof/make.py`. Repeat the test from the sound: "Run it again" in `lab/human/REPORT.md`.
 """
     client.write(os.path.join(HERE, "README-TABLE.md"), out.encode())
     found = one_slip()
