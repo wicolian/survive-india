@@ -14,7 +14,8 @@ export function SayLine({ line, lang, busy, play }: { line: SayOut; lang: Lang; 
       <p className="say-own" lang={htmlLang(lang)}>
         {line.text}
       </p>
-      <p className="say-means">{line.meaning}</p>
+      {/* It is made from the line above, so it can differ from what was asked. */}
+      <p className="say-means">{t("say.back", { line: line.meaning })}</p>
       {line.audio && (
         <div className="ab">
           <button type="button" className="ab-button" data-tone="right" disabled={busy} onClick={() => hear(line.audio!)}>

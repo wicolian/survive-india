@@ -41,6 +41,8 @@ const en = {
   transcript: (word: string) => `Speech to text still wrote “${word}”.`,
   clear: (driver: string, word: string) => `That was right.\n${driver} heard “${word}”.`,
   tapMic: "Tap and say it",
+  tryAgain: "Try again",
+  nowYou: "Now you",
   another: "Another line",
   back: "Back to the line",
   tentative: (word: string) => `It sounded like “${word}”.`,
@@ -49,10 +51,10 @@ const en = {
   say: (w: Word) => `Say "${w.roman}"`,
 
   // The mic.
-  denied: "Allow the mic in your browser settings or hear the example.",
-  nomic: "No mic found. You can hear the example.",
+  denied: "Allow the mic in your browser settings, or tap Hear it.",
+  nomic: "No mic found. You can still tap Hear it.",
   micbusy: "Close other apps that use the mic and try again.",
-  unsupported: "This browser cannot record. You can hear the example.",
+  unsupported: "This browser cannot record. You can still tap Hear it.",
   cannotNow: "I cannot check your voice now.",
   openMic: "Opening the mic…",
   sayWord: (w: Word) => `Now say "${w.roman}".`,
@@ -175,6 +177,8 @@ const hi: typeof en = {
   transcript: (word) => `मशीन ने फिर भी “${word}” ही लिखा।`,
   clear: (driver, word) => `बिल्कुल सही।\n${driver} ने सुना “${word}”।`,
   tapMic: "दबाइए और बोलिए",
+  tryAgain: "फिर कोशिश कीजिए",
+  nowYou: "अब आपकी बारी",
   another: "दूसरी लाइन",
   back: "लाइन पर वापस",
   tentative: (word) => `“${word}” जैसा सुनाई दिया।`,
@@ -182,10 +186,10 @@ const hi: typeof en = {
   toBeSure: (alone, heard, meant) => `${alone ? "सिर्फ़ यह शब्द सुनने पर" : "यह"} ${heard.roman} जैसा लगा, यानी ${heard.en}। पक्का करने के लिए ${meant.roman} एक बार और बोलिए।`,
   say: (w) => `"${w.roman}" बोलिए`,
 
-  denied: "ब्राउज़र की सेटिंग में माइक की अनुमति दीजिए या उदाहरण सुनिए।",
-  nomic: "माइक नहीं मिला। उदाहरण सुन सकते हैं।",
+  denied: 'ब्राउज़र की सेटिंग में माइक की अनुमति दीजिए, या "सुनिए" दबाइए।',
+  nomic: 'माइक नहीं मिला। "सुनिए" दबा सकते हैं।',
   micbusy: "माइक इस्तेमाल करने वाले दूसरे ऐप बंद करके फिर कोशिश कीजिए।",
-  unsupported: "इस ब्राउज़र में रिकॉर्ड नहीं कर सकते। उदाहरण सुन सकते हैं।",
+  unsupported: 'इस ब्राउज़र में रिकॉर्ड नहीं कर सकते। "सुनिए" दबा सकते हैं।',
   cannotNow: "मैं अभी आपकी आवाज़ नहीं जाँच सकता।",
   openMic: "माइक खुल रहा है…",
   sayWord: (w) => `अब "${w.roman}" बोलिए।`,
@@ -286,7 +290,7 @@ type HindiPair = (typeof hindi.pairs)["ox"];
 export const lines: readonly Line[] = PAGE === "en" ? (allLines as Line[]) : (allLines as Line[]).map((l) => {
   const h = (hindi.lines as Record<string, HindiLine>)[l.id]!;
   return {
-    ...l, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, tip: h.tip,
+    ...l, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound },
     meant: { ...l.meant, en: h.meant }, heard: { ...l.heard, en: h.heard },
     reply: l.reply && { ...l.reply, en: h.reply }, yes: { ...l.yes, en: h.yes },
   };

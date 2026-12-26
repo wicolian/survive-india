@@ -23,7 +23,7 @@ There is one layout: `index.html`. `hi/index.html` only says "the front page in 
 - **Words of the page, the header and the footer:** `make/hi.json`. The key is the English text. `<1>...</1>` is a link or a bold part in it,
   and `<2/>` is a part that keeps its own words, for example a number. The order can change, but every number must be there.
 - **Words that a script writes** (hero, game, clip): `literal/words.ts`, English and Hindi next to each other.
-- **The meaning of each line, the tip and the driver's answer:** `literal/hi.json`.
+- **The meaning of each line, the tip for its sound and the driver's answer:** `literal/hi.json`.
 - **You changed an English text?** The build stops until `make/hi.json` has the new text as a key. `node src/site/make/check.mjs` prints every
   text that is missing, and every key that is not on the page any more.
 - `lang` or `translate="no"` on an element keeps its words as they are: the lines to practise.
@@ -34,10 +34,11 @@ There is one layout: `index.html`. `hi/index.html` only says "the front page in 
 ## The hero and the game (`literal/`)
 
 - **`hero.ts`** shows one phrase and the mic. The street can load behind the still picture without playing the example.
-  One short result replaces the phrase. The comparison, replay, clip and ride are under "Review the sound".
+  One short line names the sound beside its word (`sound` in `lines.json`). One short result replaces the phrase. After a slip it has
+  the same line, both words to hear and one button to try again. The clip and the cost are under "More".
 - **`language.ts`** opens the same keyboard accessible list for both tools. The lesson list includes two different Kannada phrases.
-- **A recording is always named as one.** "Hear an example" plays a computer voice and its stored result from `lines.json`.
-  "Hear the correct line" plays the correction and leaves the mic ready. Neither sends a voice request.
+- **A recording is always named as one.** "Hear it" plays the right line in a computer voice and leaves the mic ready. Then "Hear the mistake"
+  stands beside it: the same line with one wrong word, and its stored result from `lines.json`. Neither sends a voice request.
 - **A check that did not work is never a result.** No answer, no network or no money left: the hero says "I could not check your voice."
   No thing falls and nothing is red. "Try again" sends the same recording once more. The example plays only after a tap on it. We wait 20 s:
   an answer took 1.6 to 4.6 s in three live calls, and a clip of 4 s needs 10 s to go up at 100 kbit/s. After 4 s a line says that we still listen.

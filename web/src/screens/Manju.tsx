@@ -11,7 +11,7 @@ import { Map } from "../phone/Map";
 import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
-import { KANNADA, TONGUES, tongueOf } from "../phone/tongues";
+import { KANNADA, TONGUES, tongueOf, type Way } from "../phone/tongues";
 
 type Stage = "rings" | "opening" | "talk" | "after";
 
@@ -33,9 +33,12 @@ export function Manju() {
   const [spot, setSpot] = useState<Spot>("gate");
   const [turn, setTurn] = useState<Said["who"] | null>(null);
   const [seconds, setSeconds] = useState(0);
+  /** The recorded call waits at the temple or at the pump until the player says which way. */
+  const [asks, setAsks] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const map = useRef<HTMLDivElement>(null);
   const hangUp = useRef<HangUp | null>(null);
+  const ears = useRef<Hears | null>(null);
   /** A call that is over, or that we left, must not touch the next one. */
   const calls = useRef(0);
 
@@ -48,11 +51,11 @@ export function Manju() {
     [game],
   );
   useEffect(() => {
-    if (stage !== "talk") return;
-    const from = Date.now();
+    if (stage !== "talk" || asks) return;
+    const from = Date.now() - seconds * 1000;
     const timer = setInterval(() => setSeconds((Date.now() - from) / 1000), 250);
     return () => clearInterval(timer);
-  }, [stage]);
+  }, [stage, asks]);
 
   const answer = async (live: boolean) => {
     const mine = ++calls.current;
@@ -66,6 +69,7 @@ export function Manju() {
     setSpot("gate");
     setTurn(null);
     setSeconds(0);
+    setAsks(false);
     setRecorded(!live);
     setStage(live ? "opening" : "talk");
     const hears: Hears = {
@@ -81,6 +85,11 @@ export function Manju() {
       },
       turn: (who) => here() && setTurn(who),
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
+      asks: () => {
+        if (!here()) return;
+        setTurn(null);
+        setAsks(true);
+      },
       over: () => {
         if (!here()) return;
         calls.current++;
@@ -88,6 +97,7 @@ export function Manju() {
         setStage("after");
       },
     };
+    ears.current = hears;
     if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
     try {
       const stop = await dial(tongue, hears);
@@ -101,6 +111,11 @@ export function Manju() {
       else if (e instanceof NetError && e.failure === "budget") setWrong(t("manju.off"));
       else setWrong(t(e instanceof NetError && e.failure === "offline" ? "trouble.offline.title" : "trouble.server.title"));
     }
+  };
+
+  const go = (way: Way) => {
+    setAsks(false);
+    hangUp.current = replay(CALLS[lang], ears.current!, game.speaker, way);
   };
 
   const leave = () => {
@@ -215,10 +230,19 @@ export function Manju() {
       </div>
       <section className="sheet street">
         <div className="sheet-body">
-          <p className="line-turn" data-who={turn ?? undefined} role="status">
-            {t(turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
+          <p className="line-turn" data-who={asks ? "you" : (turn ?? undefined)} role="status">
+            {t(asks ? "manju.which" : turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
           </p>
-          {yours && !recorded ? (
+          {asks ? (
+            <div className="ab line-ways">
+              {(["left", "right"] as const).map((way) => (
+                <button type="button" key={way} className="ab-button" data-tone="unsure" onClick={() => go(way)}>
+                  <b>{roman(tongue.ways[way]) || tongue.ways[way]}</b>
+                  <small>{t(`manju.${way}`)}</small>
+                </button>
+              ))}
+            </div>
+          ) : yours && !recorded ? (
             <>
               <p className="line-heard" key={lines.indexOf(yours)}>
                 {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
@@ -293,7 +317,7 @@ function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: S
         {understood && check}
         <button type="button" className={understood ? "link" : "btn main wide"} onClick={again}>
           <Icon name="phone" />
-          {t(recorded ? "manju.answer" : "call.again")}
+          {t(recorded ? "manju.nowYou" : "call.again")}
         </button>
         {!understood && check}
       </div>

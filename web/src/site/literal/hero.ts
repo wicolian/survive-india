@@ -65,10 +65,18 @@ function write() {
     const li = document.createElement("li");
     if (i === line.at) li.dataset.key = "";
     li.append(el("b", w.own), el("i", w.roman, "en"));
+    // The letters of the hint are marked in the word that they belong to.
+    if (i === line.at) {
+      const { letters } = line.sound, from = w.roman.indexOf(letters);
+      li.lastElementChild!.replaceChildren(w.roman.slice(0, from), el("u", letters), w.roman.slice(from + letters.length));
+    }
     return li;
   }));
+  $("[data-hint]").replaceChildren(...sound());
   means.textContent = line.en.join("");
 }
+
+const sound = () => [el("u", line.sound.letters, "en"), `: ${line.sound.tip}`];
 
 // Captions for the optional share clip. The page itself shows one result.
 type Word = { own: string; roman?: string; en: string };
@@ -114,6 +122,9 @@ function wordAt(mood: Mood, second: number): number {
   return Math.min(n - 1, line.at + 1 + Math.floor(((second - to) / (c.seconds - to)) * (n - 1 - line.at)));
 }
 
+/** The lines that played right once. Only then the page offers the mistake: first the sound, then the slip. */
+const taught = new Set<string>();
+
 function choose(n: number) {
   turn++;
   drop();
@@ -129,6 +140,7 @@ function choose(n: number) {
   asked = kept = null;
   hero.dataset.state = "idle";
   delete hero.dataset.told;
+  $("[data-play=slip]").hidden = !taught.has(line.id);
   split.hidden = true;
   speak(null);
   scene.drop(null);
@@ -202,8 +214,12 @@ async function recorded(mood: Mood) {
   if (mine !== turn) return;
   light(words, -1);
   if (!played) return idle(copy.own.noSound);
-  // The correction leaves the phrase ready to repeat. It is not a score for the visitor.
-  if (mood === "right") return choose(at);
+  // The right line leaves the phrase ready to repeat. It is not a score for the visitor.
+  if (mood === "right") {
+    taught.add(line.id);
+    void warmUp(clip(line, "slip")).catch(() => {});
+    return choose(at);
+  }
   result(mine, { mood, heard: line.heard, thing: line.wrong, plain: keptPlain(mood), proof, own: null });
 }
 
@@ -219,7 +235,9 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   // A different slip has no matching audio. Never play the stock recording under its label.
   other.closest<HTMLElement>("div")!.hidden = heard !== line.heard;
   if (heard === line.heard) tile(other, heard);
-  $("[data-cue]").textContent = asked ? copy.toBeSure(proof === "alone", heard!, line.meant) : line.tip;
+  $("[data-sound]").hidden = !heard;
+  $("[data-cue]").replaceChildren(...(asked ? [copy.toBeSure(proof === "alone", heard!, line.meant)] : sound()));
+  $("[data-stock]").hidden = !liveCheck; // the line above says it for a recording
   const reply = heard ? (heard === line.heard ? line.reply : null) : line.yes;
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
   // The transcript is named only when it really did keep the intended word.
@@ -230,10 +248,9 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   const sister = heard ? -1 : lines.findIndex((l, i) => l.lang === line.lang && i !== at);
   next = sister < 0 ? at : sister;
   $("[data-face-of=out] > [data-again]").textContent = sister < 0 ? copy.back : copy.another;
-  $("[data-one] span").textContent = copy.say(line.meant);
-  $("[data-one]").hidden = !asked;
-  $("[data-play=right]").hidden = !heard || !!asked;
-  // A right line leads to the ride. A slip leads back to the sound.
+  // A right line leads to the ride. A slip leads to another try. After a recording it is the first one.
+  $("[data-try]").textContent = asked ? copy.say(line.meant) : liveCheck ? copy.tryAgain : copy.nowYou;
+  $("[data-try]").hidden = !heard;
   $("[data-face-of=out] > [data-again]").hidden = $("[data-face-of=out] > [data-ride]").hidden = !!heard;
   $("[data-face-of=out] details [data-again]").hidden = !heard;
   face("out");
@@ -499,13 +516,11 @@ whenResting(() => {
 const touch = () => { take(leave); openSound(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood); };
 mic.onclick = () => { touch(); void listen(false); };
-$("[data-one]").onclick = () => { touch(); void listen(true); };
+$("[data-try]").onclick = () => { touch(); void listen(asked !== null); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(hero.dataset.face === "out" ? next : at); };
 // The words under the mic are a part of it.
 note.onclick = () => { if (hero.dataset.state === "idle" && !resting()) mic.click(); };
 $("[data-retry]").onclick = () => { if (!kept) return; touch(); face("say"); scene.npc("listening"); void send(++turn); };
-const review = $<HTMLDetailsElement>("[data-face-of=out] details");
-review.ontoggle = () => { if (!review.open && review.querySelector("[data-word][data-now]")) hush(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
 const first = lines.flatMap((l, i) => (lines.findIndex((o) => o.lang === l.lang) === i ? [i] : []));
 languageList(language, first.map((i) => copy.languages[lines[i]!.lang]), () => first.findIndex((i) => lines[i]!.lang === line.lang), (i) => { take(leave); choose(first[i]!); });
@@ -530,7 +545,7 @@ void openNow().then((r) => { if (!r.open) setRest(r); });
 openWay();
 if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {
   void scene.open();
-  void warmUp(clip(line, "slip")).catch(() => {});
+  void warmUp(clip(line, "right")).catch(() => {});
 }
 /** From another part of the page: this line, on this street, ready for the mic. */
 export function say(id: string) {

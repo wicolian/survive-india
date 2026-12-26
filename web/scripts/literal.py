@@ -3,7 +3,7 @@ and the pairs of the game "Can you fool the transcript?": web/src/site/literal/g
 
   EAR_BIN=target/release/examples/ear_jsonl python3 web/scripts/literal.py [folder of lab/bench with its cache]
 
-Words, meanings, tips and the answers of the drivers come from content/. The clips are computer voices (Bulbul) that the
+Words, meanings and the answers of the drivers come from content/. The clips are computer voices (Bulbul) that the
 bench of the ear made earlier, and the reports are what the ear says about those same clips. This script makes no call to
 Sarvam: a clip or an answer that is not in the cache stops it. A line stays only when the ear passes every word of the
 right clip and catches the wrong word in the other one.
@@ -33,6 +33,20 @@ LINES = [
     ("old", "hyderabad-auto", "పాత", "పాట", "charan_te_companion", "This is an {old} vehicle", "radio", "car"),
     ("empty", "bhubaneswar-auto", "ଖାଲି", "କାଲି", "ipsita_or_customer", "The auto is {empty}", "calendar", None),
 ]
+# The letters of the word that change it, and what the mouth does for them: one short line, for beside the word. Ours too.
+SOUNDS = {
+    "village": ("LL", "curl your tongue back"),
+    "rain": ("zh", "curl your tongue back, touch nothing"),
+    "ox": ("ai", "open your mouth wider"),
+    "person": ("L", "curl your tongue back"),
+    "milk": ("aa", "hold it for two beats"),
+    "promise": ("kk", "no puff of air"),
+    "taxi": ("ch", "no puff of air"),
+    "bridge": ("p", "no puff of air"),
+    "vehicle": ("D", "curl your tongue back"),
+    "old": ("t", "touch your teeth with your tongue"),
+    "empty": ("kh", "with a puff of air"),
+}
 # A driver whose answer to this word is already in the repo as a recording. The others answer in writing.
 VOICED = {"village": "/watch/6d693d4a2f.mp3"}
 # He asks you in when you said it right. It is one of his own greetings. The street is at dusk, so not the ones about the sun.
@@ -62,7 +76,6 @@ def mp3(samples, path):
                    input=sarvam.wav_bytes(samples)[44:], check=True)
 
 
-TIPS = load("content/tips/en-IN.json")
 STATE = {code: l["state"] for code, l in load("lab/human/languages.json")["languages"].items()}
 
 
@@ -87,16 +100,15 @@ def one(id, scene, meant, heard, voice, en, wrong, right):
         assert name == "right" or got[at]["verdict"] == "slip", (id, name)
         mp3(x, os.path.join(REPO, f"web/public/literal/{id}-{name}.mp3"))
         clips[name] = {"seconds": round(len(x) / 16000, 2), "word": [round(got[at]["start"], 3), round(got[at]["end"], 3)], "plain": listens[0]["text"]}
-        if name == "slip":
-            lost = got[at]["aksharas"][got[at]["slip"]["at"][0]]["text"] if got[at]["slip"].get("at") else ""
-    tip = next((t for l, t in TIPS["letters"].get(lang, {}).items() if l in lost and l not in heard), None) or TIPS["tips"][pair["kind"]]
+    letters, tip = SOUNDS[id]
+    assert letters in roman(meant, lang), (id, "the word does not have these letters")
     return {
         "id": id, "lang": lang, "scene": scene, "driver": place["npc"]["name"],
         "ride": {"to": place["want"]["meaning"]["en-IN"], "newcomer": place["money"]["outsider"], "fair": place["money"]["fair"]}, "gentle": STATE[lang] != "strict",
         "words": [{"own": w, "roman": roman(w, lang)} for w in words], "at": at, "en": en.replace("}", "{").split("{"),
         "meant": {"own": meant, "roman": roman(meant, lang), "en": trap and trap.get("meantMeaning") or pair[a + "Meaning"].split(",")[0]},
         "heard": {"own": heard, "roman": roman(heard, lang), "en": (trap["meaning"]["en-IN"] if trap else pair[b + "Meaning"].split(",")[0])},
-        "tip": tip.replace("{word}", roman(meant, lang)), "wrong": wrong, "right": right,
+        "sound": {"letters": letters, "tip": tip}, "wrong": wrong, "right": right,
         "reply": {"own": trap["line"]["text"], "en": trap["line"]["meaning"]["en-IN"], **({"audio": VOICED[id]} if id in VOICED else {})} if trap else None,
         "yes": {"own": yes["text"], "en": yes["meaning"]["en-IN"], **({"audio": voice_of} if voice_of else {})},
         "clips": clips,
@@ -137,6 +149,6 @@ if __name__ == "__main__":
         json.dump([pair_of_clips(*x) for x in GAME], f, ensure_ascii=False, indent=1)
         f.write("\n")
     for x in out:
-        print(x["lang"], "gentle" if x["gentle"] else "strict", " ".join(w["roman"] for w in x["words"]), "|", x["meant"]["en"], ">", x["heard"]["en"], "| plain:", x["clips"]["slip"]["plain"], "|", x["tip"])
+        print(x["lang"], "gentle" if x["gentle"] else "strict", " ".join(w["roman"] for w in x["words"]), "|", x["meant"]["en"], ">", x["heard"]["en"], "| plain:", x["clips"]["slip"]["plain"], "|", x["sound"]["tip"])
     sys.stdout.flush()
     os._exit(0)  # the pool of the bench keeps threads alive

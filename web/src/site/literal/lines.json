@@ -48,7 +48,10 @@
    "roman": "halli",
    "en": "lizard"
   },
-  "tip": "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth.",
+  "sound": {
+   "letters": "LL",
+   "tip": "curl your tongue back"
+  },
   "wrong": "lizard",
   "right": "hut",
   "reply": {
@@ -121,7 +124,10 @@
    "roman": "malai",
    "en": "mountain"
   },
-  "tip": "Curl your tongue back but touch nothing, and let the sound flow, close to an English r.",
+  "sound": {
+   "letters": "zh",
+   "tip": "curl your tongue back, touch nothing"
+  },
   "wrong": "mountain",
   "right": "rain",
   "reply": {
@@ -200,7 +206,10 @@
    "roman": "bel",
    "en": "vine"
   },
-  "tip": "Copy the shape of the mouth first, then say the vowel and do not let it slide.",
+  "sound": {
+   "letters": "ai",
+   "tip": "open your mouth wider"
+  },
   "wrong": "vine",
   "right": "bull",
   "reply": null,
@@ -272,7 +281,10 @@
    "roman": "aal",
    "en": "banyan tree"
   },
-  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "sound": {
+   "letters": "L",
+   "tip": "curl your tongue back"
+  },
   "wrong": "tree",
   "right": "crowd",
   "reply": null,
@@ -344,7 +356,10 @@
    "roman": "hallu",
    "en": "tooth"
   },
-  "tip": "Hold the long vowel for two beats, and keep a short one quick.",
+  "sound": {
+   "letters": "aa",
+   "tip": "hold it for two beats"
+  },
   "wrong": "tooth",
   "right": "milk",
   "reply": {
@@ -420,7 +435,10 @@
    "roman": "pakkhaa",
    "en": "fan"
   },
-  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "sound": {
+   "letters": "kk",
+   "tip": "no puff of air"
+  },
   "wrong": "fan",
   "right": null,
   "reply": {
@@ -495,7 +513,10 @@
    "roman": "chhai",
    "en": "ash"
   },
-  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "sound": {
+   "letters": "ch",
+   "tip": "no puff of air"
+  },
   "wrong": "ash",
   "right": "car",
   "reply": {
@@ -566,7 +587,10 @@
    "roman": "phul",
    "en": "flower"
   },
-  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "sound": {
+   "letters": "p",
+   "tip": "no puff of air"
+  },
   "wrong": "flower",
   "right": "bridge",
   "reply": {
@@ -641,7 +665,10 @@
    "roman": "gaadi",
    "en": "cushion"
   },
-  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "sound": {
+   "letters": "D",
+   "tip": "curl your tongue back"
+  },
   "wrong": "bed",
   "right": "car",
   "reply": {
@@ -712,7 +739,10 @@
    "roman": "paaTa",
    "en": "song"
   },
-  "tip": "Curl the tip of your tongue back, touch the roof of your mouth, then let it drop.",
+  "sound": {
+   "letters": "t",
+   "tip": "touch your teeth with your tongue"
+  },
   "wrong": "radio",
   "right": "car",
   "reply": {
@@ -783,7 +813,10 @@
    "roman": "kaali",
    "en": "tomorrow"
   },
-  "tip": "Hold a palm to your lips: the sound with a puff must push air on it, the plain one must not.",
+  "sound": {
+   "letters": "kh",
+   "tip": "with a puff of air"
+  },
   "wrong": "calendar",
   "right": null,
   "reply": {

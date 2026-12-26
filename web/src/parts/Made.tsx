@@ -69,17 +69,16 @@ export function RideMade() {
   return of && <Made of={of} title="made.ride" />;
 }
 
-/** While you talk: what the ride has used at Sarvam so far. It opens to show each product. */
+/** While you talk: what the ride has used at Sarvam so far. The sum is one tap away, so nobody takes it for the fare. */
 export function RideMeter() {
   const of = useReceipt();
   if (!of?.used.length) return null;
   return (
     // A new sum makes a new line, so an open list closes when the next answer comes.
     <details key={of.rupees} className="burn made">
-      <summary aria-label={t("made.ride", { rupees: rupees(of.rupees) })}>
-        Sarvam <b>{rupees(of.rupees)}</b>
-      </summary>
+      <summary>{t("made.use")}</summary>
       <div className="burn-list">
+        <b>{t("made.ride", { rupees: rupees(of.rupees) })}</b>
         <Used of={of} />
         <KeyLink />
       </div>

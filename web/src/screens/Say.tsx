@@ -5,7 +5,6 @@ import { useEar } from "../ear/useEar";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
-import { EarRule } from "../parts/EarRule";
 import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
@@ -29,7 +28,6 @@ export function Say() {
   const { mic, wrong } = now;
   const noMic = wish.noMic || ear.noMic;
   const rest = wish.rest ?? ear.rest;
-  const language = languageName(lang, state.ui);
 
   const friend = useRef<HTMLDivElement>(null);
   const [talking, setTalking] = useState(false);
@@ -62,17 +60,13 @@ export function Say() {
 
   const onFile = (f: File) => (line ? ear.file(f, line.text, lang) : wish.file(f, find));
   useDrop(mic === "off" && !rest ? onFile : null);
+  const sending = line ? {} : { sending: t("say.translating") };
   const label = t(line ? (ear.answer ? "lab.again" : "say.now") : "say.tap");
 
   return (
     <main className="page sayit">
       <PageTop title={t("page.say")} />
-      {!line && (
-        <>
-          <h1>{t("say.title")}</h1>
-          <p className="lead">{t("say.lead", { language })}</p>
-        </>
-      )}
+      {!line && <h1>{t("say.title", { language: languageName(lang, state.ui) })}</h1>}
       <div className="lab">
         <Friend lang={lang} npc={npc} at={friend} />
         {line ? (
@@ -86,11 +80,7 @@ export function Say() {
             )}
           </>
         ) : !rest && (
-          <>
-            <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
-            <EarRule lang={lang} />
-            <p className="wish">{t("say.example")}</p>
-          </>
+          <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
         )}
         {wrong && (
           <p className="note" role="alert">
@@ -103,11 +93,12 @@ export function Say() {
           <div className="controls">
             <span />
             {noMic ? (
-              <FileTalk mic={mic} onFile={onFile} />
+              <FileTalk mic={mic} onFile={onFile} {...sending} />
             ) : (
               <TalkButton
                 key={line ? "line" : "wish"}
                 mic={mic}
+                {...sending}
                 max={ear.asks ? WORD.maxMs : LINE.maxMs}
                 label={ear.asks ? t("street.sayAgain", { word: ear.asks.meantRoman }) : label}
                 onTap={() => (line ? ear.tap(line.text, lang) : wish.tap(find))}

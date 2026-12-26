@@ -42,30 +42,35 @@
         <div class="hero-sheet">
           <div data-face-of="say">
             <p class="ask">Say this to <span data-driver>Manju</span>, your driver.</p>
-            <ol class="words" data-words lang="kn"><li><b>ನಮ್ಮ</b><i lang="en">namma</i></li><li data-key><b>ಹಳ್ಳಿ</b><i lang="en">haLLi</i></li><li><b>ತುಂಬಾ</b><i lang="en">tumbaa</i></li><li><b>ದೂರ</b><i lang="en">duura</i></li><li><b>ಇದೆ</b><i lang="en">ide</i></li></ol>
+            <ol class="words" data-words lang="kn"><li><b>ನಮ್ಮ</b><i lang="en">namma</i></li><li data-key><b>ಹಳ್ಳಿ</b><i lang="en">ha<u>LL</u>i</i></li><li><b>ತುಂಬಾ</b><i lang="en">tumbaa</i></li><li><b>ದೂರ</b><i lang="en">duura</i></li><li><b>ಇದೆ</b><i lang="en">ide</i></li></ol>
+            <p class="sound" data-hint><u>LL</u>: curl your tongue back</p>
             <p class="means" data-means>Our village is very far away</p>
             <div class="controls">
               <button type="button" class="mic" data-mic aria-label="Say the line with your own voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
               <p data-note role="status" aria-live="polite"></p>
-              <button type="button" class="listen" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear an example</button>
+              <div class="listens">
+                <button type="button" class="listen" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
+                <button type="button" class="listen" data-play="slip" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear the mistake</button>
+              </div>
               <a class="link" href="/play/?key" data-key>Use your own key</a>
             </div>
           </div>
           <div data-face-of="out" inert>
             <h2 data-title tabindex="-1" aria-live="polite" aria-describedby="origin"></h2>
             <p id="origin" class="small-print" data-from></p>
-            <a class="btn main" data-ride href="/play/">Now bargain for the fare</a>
-            <button type="button" class="link" data-again>Back to the line</button>
-            <button type="button" class="btn main" data-play="right" hidden>Hear the correct line</button>
-            <button type="button" class="btn main" data-one hidden><span></span></button>
-            <details>
-              <summary>Review the sound</summary>
+            <div data-sound hidden>
               <p class="cue" data-cue></p>
               <div class="two">
-                <div><button type="button" class="word" data-word="meant"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div>
-                <div><button type="button" class="word" data-word="heard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div>
+                <button type="button" class="word" data-word="meant"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button>
+                <button type="button" class="word" data-word="heard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button>
               </div>
-              <p class="small-print">Recorded computer voice</p>
+              <p class="small-print" data-stock>Recorded computer voice</p>
+            </div>
+            <a class="btn main" data-ride href="/play/">Now bargain for the fare</a>
+            <button type="button" class="link" data-again>Back to the line</button>
+            <button type="button" class="btn main" data-try hidden></button>
+            <details>
+              <summary>More</summary>
               <div class="out-go">
                 <button type="button" class="link" data-clip>Take a clip</button>
                 <button type="button" class="link" data-again>Back to the line</button>
@@ -78,7 +83,7 @@
             <p class="cue" id="why-missed" data-why></p>
             <div class="out-go">
               <button type="button" class="btn main" data-retry>Try again</button>
-              <button type="button" class="btn" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Play the example</button>
+              <button type="button" class="btn" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
             </div>
             <div class="out-go"><button type="button" class="link" data-again>Back to the line</button><a class="link" href="/play/?key" data-key>Use your own key</a></div>
           </div>
@@ -95,7 +100,7 @@
         <dialog class="film-done" aria-labelledby="clip-title">
           <h2 id="clip-title" data-clip-title></h2>
           <div data-film></div>
-          <p data-clip-cue>Tap the clip for sound. Made on this device, nothing is uploaded.</p>
+          <p data-clip-cue></p>
           <div class="film-go"><button type="button" class="btn main" data-share>Share</button><a class="btn" data-save>Save</a></div>
           <button type="button" class="link" data-clip-back>Back to the line</button>
         </dialog>
@@ -109,7 +114,7 @@
         </div>
         <figure>
           <video controls playsinline preload="none" poster="/site/manju-call.webp" width="720" height="1280" aria-label="A recorded call with Manju, 37 seconds. He drives to the petrol pump first, and then he finds the passenger." src="/site/manju-call.mp4"></video>
-          <figcaption>Recorded call with a computer voice as the passenger.</figcaption>
+          <figcaption>Recorded call with computer voices.</figcaption>
         </figure>
       </section>
 
@@ -154,7 +159,7 @@
       <section class="part ride">
         <div>
           <h2>Bargain with an auto driver</h2>
-          <p>He asks 300. A local pays 170. A wrong word costs you.</p>
+          <p>He asks 300. A local pays 170.</p>
           <a class="btn main" href="/play/">Play a ride</a>
         </div>
         <img src="/site/ride-fair.webp" alt="The driver smiles. The meter shows 170 rupees." width="960" height="720" loading="lazy" />
