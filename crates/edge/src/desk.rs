@@ -521,7 +521,10 @@ impl<'a, T: Transport> Desk<'a, T> {
                             came = true;
                             heard.push(result(probe.id, h));
                         }
-                        Err(_) => open.push(probe),
+                        Err(e) => {
+                            self.note(format!("a close listen: {e}"));
+                            open.push(probe);
+                        }
                     }
                 }
             }
