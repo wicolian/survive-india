@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from email.parser import BytesParser
 from email.policy import default
@@ -29,6 +31,9 @@ USER = {"is_bot": False, "id": PERSON, "language_code": "en"}
 events = queue.Queue()
 downloads = []
 notes = {}
+stall = threading.Event()
+release = threading.Event()
+recipient = PERSON
 
 
 def prepare(folder):
@@ -49,6 +54,10 @@ def prepare(folder):
         out = step["out"]
         words = out["ear"]["words"] if step["kind"] == "turn" else [out]
         corpus.append({"wav": str(wav), "words": [[w["heard"], w["start"], w["end"]] for w in words]})
+        if name == "greet-1":
+            notes["web"] = wav.read_bytes()
+            notes["hang"] = notes[name]
+    notes["invalid"] = Path("crates/edge/tests/data/invalid-opus.ogg").read_bytes()
     (folder / "clips.json").write_text(json.dumps(corpus))
 
 
@@ -61,6 +70,10 @@ def worker(folder, mode="open"):
     if mode != "off":
         args += ["--var", "TELEGRAM_TOKEN:" + TOKEN, "--var", "TELEGRAM_HOOK:" + HOOK,
                  "--var", f"TELEGRAM_BASE:{LOCAL}{PORT+3}"]
+    if mode == "share":
+        # With a fresh book this fits one start. A paid note leaves too little for the next chat.
+        args += ["--var", "TELEGRAM_DAILY_RUPEES:1.50"]
+        env["STATE"] = str(folder / "share")
     if mode == "closed":
         args += ["--var", "DAILY_RUPEES:0"]
     proc = subprocess.Popen(args, env=env, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -106,6 +119,14 @@ class Telegram(BaseHTTPRequestHandler):
             return
         name = self.path.split("/")[-1]
         downloads.append(name)
+        if name == "hang":
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(notes[name])))
+            self.end_headers()
+            self.wfile.flush()
+            stall.set()
+            release.wait(20)
+            return
         self.reply(notes[name], "audio/ogg")
 
     def do_POST(self):
@@ -119,7 +140,7 @@ class Telegram(BaseHTTPRequestHandler):
         if method == "sendVoice":
             form = BytesParser(policy=default).parsebytes(f"Content-Type: {kind}\r\n\r\n".encode() + raw)
             parts = {p.get_param("name", header="content-disposition"): p for p in form.iter_parts()}
-            assert int(parts["chat_id"].get_payload(decode=True)) == PERSON
+            assert int(parts["chat_id"].get_payload(decode=True)) == recipient
             assert parts["voice"].get_content_type() == "audio/mpeg"
             mp3 = parts["voice"].get_payload(decode=True)
             assert mp3.startswith(b"ID3")
@@ -132,7 +153,7 @@ class Telegram(BaseHTTPRequestHandler):
                 name = data["file_id"]
                 result = {"file_size": len(notes[name]), "file_path": f"voice/{name}"}
             elif method == "sendMessage":
-                assert data["chat_id"] == PERSON
+                assert data["chat_id"] == recipient
                 events.put(("text", data["text"], data.get("reply_markup", {})))
             elif method == "answerCallbackQuery":
                 events.put(("tap", data["callback_query_id"], None))
@@ -153,7 +174,7 @@ def send(number, content, secret=HOOK, status=200):
         headers[HEADER] = secret
     req = Request(f"{LOCAL}{PORT}/api/telegram", data=json.dumps(update).encode(), headers=headers)
     try:
-        with urlopen(req, timeout=5) as response:
+        with urlopen(req, timeout=15) as response:
             actual = response.status
     except HTTPError as error:
         actual = error.code
@@ -177,12 +198,17 @@ def note(name):
     return {"voice": {"file_id": name, "duration": 4, "file_size": len(notes[name])}}
 
 
-def spending():
+def pots():
     data = subprocess.check_output([sys.executable, "crates/edge/count.py", f"{LOCAL}{PORT}", "--mock", "--json"])
     pots = json.loads(data)
     assert pots["judges"]["total"] == 0
-    assert pots["public"]["addressesToday"] == 1
-    return pots["public"]["total"]
+    return pots["public"]
+
+
+def spending():
+    public = pots()
+    assert public["addressesToday"] == 1
+    return public["total"]
 
 
 def check_payer(folder):
@@ -206,6 +232,10 @@ def run():
     send(5, {"text": "hello"})
     expect("text", "12 seconds")
     send(6, {"text": "hello again"})
+    send(8, {"voice": {"duration": 13, "file_size": 800, "file_id": "too-long"}})
+    expect("text", "12 seconds")
+    send(9, {"voice": {"duration": 2, "file_size": 500000, "file_id": "too-big"}})
+    expect("text", "12 seconds")
     send(7, start)
     buttons = expect("voice", "Manju")
     turns = [
@@ -223,7 +253,9 @@ def run():
         print("player", name if index is not None else "free talk: " + name, flush=True)
         send(number+1, note(name))
         if name == "greet-1":
+            paid = spending()
             send(number+1, note(name))
+            assert spending() == paid
         expect("text", feedback)
         price = {3: "₹220", 4: "₹190", 5: "Deal! ₹160"}.get(i, "Manju")
         buttons = expect("voice", price)
@@ -249,6 +281,83 @@ def run():
     expect("voice", "Manju")
 
 
+def web_start():
+    req = Request(f"{LOCAL}{PORT}/api/start", data=b'{"city":"bengaluru","ui":"en-IN"}',
+                  headers={"Content-Type": "application/json"})
+    with urlopen(req, timeout=12) as response:
+        ride = json.load(response)
+    assert ride["turn"] == 0 and len(ride["session"]) == 32
+    return ride["session"]
+
+
+def resilience():
+    session = web_start()
+    send(40, {"text": "/start"})
+    expect("voice", "Manju")
+    send(41, note("invalid"))
+    expect("text", "12 seconds")
+    # Continue the same web ride with a real multipart turn.
+    body = (b'--ride\r\nContent-Disposition: form-data; name="session"\r\n\r\n' + session.encode()
+            + b'\r\n--ride\r\nContent-Disposition: form-data; name="audio"; filename="note.wav"\r\n'
+            + b'Content-Type: audio/wav\r\n\r\n' + notes["web"] + b'\r\n--ride--\r\n')
+    req = Request(f"{LOCAL}{PORT}/api/turn", data=body, headers={"Content-Type": "multipart/form-data; boundary=ride"})
+    with urlopen(req, timeout=15) as response:
+        turn = json.load(response)
+    assert turn["session"] == session and turn["turn"] == 1
+    print("Web ride continued after invalid Opus", flush=True)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        langs = ["en", "kn", "ta", "te", "ml", "hi", "bn", "mr"]
+        def privacy(i):
+            send(60-i, {"text": "/privacy", "from": {**USER, "language_code": langs[i]}})
+        list(pool.map(privacy, range(8)))
+        replies = [events.get_nowait()[1] for _ in langs]
+        assert len(set(replies)) == 8 and all("/privacy/" in t for t in replies) and events.empty()
+        print("8 concurrent updates, 8 distinct answers before acknowledgement", flush=True)
+        before = pots()["total"]
+        count = len(downloads)
+        send(11, note("greet-1"))  # paid earlier, across a restart and newer updates
+        assert len(downloads) == count and events.empty() and pots()["total"] == before
+        print("Late retry cost zero", flush=True)
+        try:
+            stuck = pool.submit(send, 61, note("hang"))
+            assert stall.wait(10) and not stuck.done()
+            start = time.monotonic()
+            send(62, {"text": "/stop"})
+            stuck.result(timeout=2)
+            elapsed = time.monotonic() - start
+            assert elapsed < 10, elapsed
+            expect("text", "try again")
+            expect("text", "Ride ended")
+            print(f"Stalled download followed by /stop in {elapsed:.2f}s", flush=True)
+        finally:
+            release.set()
+
+
+def bot_share():
+    global recipient
+    assert pots()["total"] == 0
+    send(100, {"text": "/new"})
+    expect("voice", "Manju")
+    send(101, note("greet-1"))
+    expect("text")
+    expect("voice", "Manju")
+    spent = spending()
+    assert 0 < spent < 1.50
+    recipient = PERSON + 1
+    send(102, {"chat": {**CHAT, "id": recipient}, "from": {**USER, "id": recipient}, "text": "/new"})
+    expect("text", "used up")
+    assert events.empty() and spending() == spent
+    recipient = PERSON
+    for number in range(200, 209):
+        send(number, {"voice": {"duration": 13, "file_size": 800, "file_id": "too-long"}})
+    assert events.qsize() == 8  # One more invalid note gets no reply.
+    for _ in range(8):
+        expect("text", "12 seconds")
+    web_start()
+    print("Fresh chat refused, web ride started", flush=True)
+
+
 if __name__ == "__main__":
     Path("target-edge").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir="target-edge") as temp, ThreadingHTTPServer(("127.0.0.1", PORT+3), Telegram) as server:
@@ -266,6 +375,10 @@ if __name__ == "__main__":
             expect("text", "https://survive.kelashik.in")
             assert spending() == before and not calls
             assert len(downloads) == 7 and events.empty()
+        with worker(folder):
+            resilience()
+        with worker(folder, "share"):
+            bot_share()
         with worker(folder, "off"):
             send(38, {"text": "/start"}, status=404)
         server.shutdown()

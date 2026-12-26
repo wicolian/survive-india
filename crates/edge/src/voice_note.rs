@@ -49,6 +49,7 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
     let mut skip = 0;
     let mut packets = Vec::new();
     let mut total = 0;
+    let mut previous = 0;
     let end = loop {
         let header = file.get(..27)?;
         let flags = header[5];
@@ -61,6 +62,7 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
             return None;
         }
         let granule = usize::try_from(u64::from_le_bytes(header[6..14].try_into().ok()?)).ok()?;
+        let page_start = total;
         let mut at = 27 + header[26] as usize;
         let sizes = file.get(27..at)?;
         if *sizes.last()? == 255 {
@@ -80,9 +82,6 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
                     && at == 27 + sizes.len() + 19 =>
                 {
                     skip = u16::from_le_bytes([packet[10], packet[11]]) as usize;
-                    if skip > CLOCK / 10 {
-                        return None;
-                    }
                 }
                 1 if start == 27 + sizes.len() && packet.starts_with(b"OpusTags") => (),
                 0 | 1 => return None,
@@ -102,13 +101,21 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
         }
         file = &file[at..];
         if flags == 4 {
-            if !file.is_empty() || granule > total || granule < total - packets.last()?.1 {
+            if !file.is_empty() {
                 return None;
             }
-            break granule;
+            // Phone clocks can jump between pages. Only use the final
+            // page's elapsed time to remove padding from its last packet.
+            // Never allocate silence for gaps or trim earlier packets.
+            let elapsed = granule.checked_sub(previous)?;
+            let padding = (total - page_start).saturating_sub(elapsed);
+            if padding > packets.last()?.1 {
+                return None;
+            }
+            break total - padding;
         }
-        if granule != total {
-            return None;
+        if seq >= 2 {
+            previous = granule;
         }
         seq += 1;
     };
@@ -122,11 +129,12 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
     let mut pcm = [0; MAX_PACKET_TICKS / 3];
     for (packet, n) in packets {
         let got = decoder.decode(packet, &mut pcm, false).ok()?;
-        if got * ratio != n {
+        if got != n / ratio {
             return None;
         }
-        samples.extend_from_slice(&pcm[..got]);
+        samples.extend_from_slice(pcm.get(..got)?);
     }
+    // The decoded count, after pre-skip and final padding, sets the limit.
     samples.truncate(end / ratio);
     samples.drain(..skip / ratio);
     clip(&Wav { rate: RATE, samples }.write(), LONGEST_CLIP).ok()
@@ -147,6 +155,8 @@ mod tests {
                 "-1",
                 "-i",
                 mp3,
+                "-af",
+                "aresample=48000,asetpts=N/SR/TB",
                 "-t",
                 seconds,
                 "-ar",
@@ -173,7 +183,43 @@ mod tests {
     }
 
     #[test]
+    fn refuses_invalid_opus_without_interrupting_the_player() {
+        assert!(decode(include_bytes!("../tests/data/invalid-opus.ogg")).is_none());
+    }
+
+    #[test]
+    fn a_gap_in_the_phone_clock_does_not_add_samples() {
+        let mut file = note("2.5");
+        let mut rest = file.as_mut_slice();
+        while !rest.is_empty() {
+            let sizes = &rest[27..27 + rest[26] as usize];
+            let size = 27 + sizes.len() + sizes.iter().map(|&n| n as usize).sum::<usize>();
+            let (page, tail) = rest.split_at_mut(size);
+            let time = u64::from_le_bytes(page[6..14].try_into().unwrap());
+            if time > 0 {
+                page[6..14].copy_from_slice(&(time + 240).to_le_bytes());
+                let crc = checksum(page);
+                page[22..26].copy_from_slice(&crc.to_le_bytes());
+            }
+            rest = tail;
+        }
+        assert_eq!(decode(&file).unwrap().samples.len(), 40_000);
+    }
+
+    #[test]
+    fn pre_skip_can_exceed_a_tenth_of_a_second() {
+        let mut file = note("1");
+        let header = &mut file[..27 + 1 + 19];
+        let skip = u16::from_le_bytes(header[38..40].try_into().unwrap());
+        header[38..40].copy_from_slice(&(skip + 9600).to_le_bytes());
+        let crc = checksum(header);
+        header[22..26].copy_from_slice(&crc.to_le_bytes());
+        assert_eq!(decode(&file).unwrap().samples.len(), 12_800);
+    }
+
+    #[test]
     fn refuses_a_long_truncated_or_corrupt_note() {
+        assert_eq!(decode(&note("11.9")).unwrap().samples.len(), 190_400);
         assert!(decode(&note("12.1")).is_none());
         let mut file = note("1");
         assert!(decode(&file[..file.len() - 1]).is_none());

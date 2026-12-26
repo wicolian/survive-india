@@ -46,6 +46,7 @@ impl Chat<'_> {
                 self.storage.delete(RIDE).await.map_err(broken)?;
                 self.bot.text(&self.line("bot.stop")).await
             }
+            Action::InvalidNote => Err(Fail::Audio.into()),
             Action::Other => self.bot.text(&self.line("bot.note")).await,
             Action::Cities => {
                 let shop = shop(self.env)?;

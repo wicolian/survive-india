@@ -12,3 +12,7 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
+
+# Checked redundancy lengths until the upstream decoder includes the fix.
+[patch.crates-io]
+opus-decoder = { path = "vendor/opus-decoder" }

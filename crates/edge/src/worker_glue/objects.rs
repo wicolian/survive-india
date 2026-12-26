@@ -452,6 +452,7 @@ impl Sounds {
 pub struct Guard {
     state: State,
     shares: Shares,
+    telegram_limit: Option<u64>,
     pots: RefCell<Option<Pots>>,
     /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
     door: RefCell<Door>,
@@ -500,7 +501,8 @@ impl DurableObject for Guard {
             public: Share { ever: of("TOTAL_RUPEES", 90.0), day: limits },
             judges: Share { ever: judges, day: Limits { day: judges, address: of("JUDGE_DAILY_RUPEES_PER_ADDRESS", 20.0), ..limits } },
         };
-        Guard { state, shares, pots: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
+        let telegram_limit = rupees("TELEGRAM_DAILY_RUPEES").map(micros);
+        Guard { state, shares, telegram_limit, pots: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -511,11 +513,12 @@ impl DurableObject for Guard {
         if self.pots.borrow().is_none() {
             // An error here goes up to the caller, and the caller reads it as "no".
             let storage = self.state.storage();
-            let stored = match storage.get::<Pots>("pots").await? {
+            let mut stored = match storage.get::<Pots>("pots").await? {
                 Some(pots) => pots,
                 // The version before this one had one book.
                 None => storage.get::<Book>("book").await?.map(Pots::from_a_book).unwrap_or_default(),
             };
+            stored.public.today.telegram_limit = self.telegram_limit;
             self.pots.borrow_mut().get_or_insert(stored);
         }
         let (path, body) = (req.path(), req.text().await?);

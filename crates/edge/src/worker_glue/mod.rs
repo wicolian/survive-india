@@ -97,7 +97,7 @@ impl Shop {
 async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let path = req.path();
     if path == "/api/telegram" {
-        return telegram::hook(req, env, ctx).await;
+        return telegram::hook(req, env).await;
     }
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
         if let Some(home) = home(&req, &env) {

@@ -4,6 +4,7 @@ mod api;
 mod ride;
 
 use super::{broken, hex, net::Payer, objects};
+use crate::budget::TELEGRAM;
 use crate::contract::{Fail, Failure};
 use crate::desk::{speaks, LONGEST_CLIP};
 use crate::play::LIFE_MS;
@@ -31,7 +32,7 @@ fn token(env: &Env) -> Option<String> {
     env.secret("TELEGRAM_TOKEN").ok().map(|t| t.to_string()).filter(|t| !t.is_empty())
 }
 
-pub(super) async fn hook(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
+pub(super) async fn hook(mut req: Request, env: Env) -> Result<Response> {
     let hook = env.secret("TELEGRAM_HOOK").ok().map(|t| t.to_string()).filter(|t| !t.is_empty());
     let (Some(token), Some(hook)) = (token(&env), hook) else { return Response::error("Not found", 404) };
     let sent = req.headers().get(HEADER)?.unwrap_or_default();
@@ -47,12 +48,13 @@ pub(super) async fn hook(mut req: Request, env: Env, ctx: Context) -> Result<Res
     // Keep the token and all client headers (including own keys and judge cookies) here.
     let key = env.secret("ACCOUNT_SECRET").ok().map(|k| k.to_string()).filter(|k| !k.is_empty()).unwrap_or(token);
     let digest = mac(&key, &format!("telegram:{}", update.chat)).finalize().into_bytes();
-    let id = format!("tg-{}", hex(&digest));
+    let id = format!("{TELEGRAM}{}", hex(&digest));
     let body = serde_json::to_vec(&update)?;
-    ctx.wait_until(async move {
-        let _ = objects::ask_session(&env, &id, "telegram", &[], body, None).await;
-    });
-    Response::empty()
+    // With one webhook connection the next update waits for this turn.
+    match objects::ask_session(&env, &id, "telegram", &[], body, None).await {
+        Ok(response) => Ok(response),
+        Err(_) => Response::error("Try again", 503),
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -71,6 +73,7 @@ enum Action {
     Privacy,
     Button { query: String, data: String },
     Note { file: String, size: usize },
+    InvalidNote,
     Other,
 }
 
@@ -97,10 +100,15 @@ impl Update {
             Action::Button { query: cb["id"].as_str()?.into(), data: cb["data"].as_str()?.into() }
         } else if let Some(voice) = message.get("voice") {
             let size = voice["file_size"].as_u64().unwrap_or(0);
-            if (1..=MAX_BYTES as u64).contains(&size) && voice["duration"].as_u64().is_some_and(|t| t <= LONGEST_CLIP as u64) {
-                Action::Note { file: voice["file_id"].as_str()?.into(), size: size as usize }
-            } else {
-                Action::Other
+            match voice["file_id"].as_str() {
+                Some(file)
+                    if !file.is_empty()
+                        && (1..=MAX_BYTES as u64).contains(&size)
+                        && voice["duration"].as_u64().is_some_and(|t| t <= LONGEST_CLIP as u64) =>
+                {
+                    Action::Note { file: file.into(), size: size as usize }
+                }
+                _ => Action::InvalidNote,
             }
         } else {
             match message["text"].as_str().unwrap_or("").split_whitespace().next().unwrap_or("").split('@').next()? {
@@ -115,11 +123,13 @@ impl Update {
     }
 }
 
-// Telegram holds undelivered updates for a day. Keep just the high-water
-// mark after /stop and expiry. Use one webhook connection for ordered delivery.
+// A retry can arrive after newer updates, even after /stop. Keep exact
+// receipts for Telegram's one-day delivery window, without chat details.
 #[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
 struct Cursor {
-    last: Option<u64>,
+    seen: Vec<(u64, u64)>,
+    bad_notes: Vec<u64>,
     until: u64,
     hint_after: u64,
 }
@@ -164,22 +174,29 @@ pub(super) async fn receive(env: &Env, storage: Storage, mut req: Request) -> Re
     let update: Update = serde_json::from_slice(&req.bytes().await?)?;
     let now = Date::now().as_millis();
     let mut cursor = storage.get::<Cursor>(CURSOR).await?.unwrap_or_default();
-    if cursor.until > now && cursor.last.is_some_and(|id| id >= update.id) {
+    cursor.seen.retain(|&(_, until)| until > now);
+    if cursor.seen.iter().any(|&(id, _)| id == update.id) {
         return Response::empty();
     }
-    cursor.last = Some(update.id);
-    cursor.until = now + DAY;
-    let skip = matches!(update.action, Action::Other) && now < cursor.hint_after;
-    if !skip && matches!(update.action, Action::Other) {
+    // Bound a single storage value without evicting unexpired receipts.
+    if cursor.seen.len() >= 2048 {
+        if matches!(update.action, Action::Stop) {
+            storage.delete(RIDE).await?;
+        }
+        return Response::empty();
+    }
+    if matches!(update.action, Action::Other) {
+        if now < cursor.hint_after {
+            return Response::empty();
+        }
         cursor.hint_after = now + 60_000;
     }
+    cursor.until = now + DAY;
+    cursor.seen.push((update.id, cursor.until));
     if storage.get_alarm().await?.is_none() {
         schedule(&storage, cursor.until).await?;
     }
     storage.put(CURSOR, &cursor).await?;
-    if skip {
-        return Response::empty();
-    }
 
     #[derive(Deserialize)]
     struct Address {
@@ -193,7 +210,16 @@ pub(super) async fn receive(env: &Env, storage: Storage, mut req: Request) -> Re
     if let Err(f) = chat.play(update.action, update.id).await {
         let text = match f.kind {
             Fail::Budget => format!("{} https://survive.kelashik.in", chat.line("advice.used_up")),
-            Fail::Audio => chat.line("advice.clip"),
+            Fail::Audio => {
+                // Independent of the one-minute hint for stray text.
+                cursor.bad_notes.retain(|&until| until > now);
+                if cursor.bad_notes.len() >= 8 {
+                    return Response::empty();
+                }
+                cursor.bad_notes.push(now + 60_000);
+                chat.storage.put(CURSOR, &cursor).await?;
+                chat.line("advice.clip")
+            }
             Fail::Gone => chat.line("bot.start"),
             _ => chat.line("advice.try_again"),
         };

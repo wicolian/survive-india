@@ -2,9 +2,12 @@
 //! transport errors, URLs or Telegram response bodies into logs.
 use super::{Fail, Failure, Outcome};
 use crate::voice_note::{self, MAX_BYTES};
+use futures_util::future::{select, Either};
 use futures_util::StreamExt;
 use sarvam::wav::Wav;
 use serde_json::{json, Value};
+use std::pin::pin;
+use std::time::Duration;
 use worker::{js_sys, wasm_bindgen::JsValue, web_sys, *};
 
 pub(super) struct Bot {
@@ -29,6 +32,36 @@ pub(super) async fn bounded(mut stream: ByteStream, limit: usize) -> Outcome<Vec
     Ok(bytes)
 }
 
+// Include the body in the deadline. A server can send headers and then stall.
+async fn fetch(request: Request, expected: Option<usize>) -> Outcome<(u16, Vec<u8>)> {
+    let controller = AbortController::default();
+    let signal = controller.signal();
+    let read = async move {
+        let mut response = Fetch::Request(request).send_with_signal(&signal).await.map_err(failed)?;
+        let status = response.status_code();
+        let limit = if let Some(size) = expected {
+            if status != 200 {
+                return Err(Fail::Server.into());
+            }
+            if response.headers().get("content-length").map_err(failed)?.is_some_and(|s| s.parse().ok() != Some(size)) {
+                return Err(Fail::Audio.into());
+            }
+            size.min(MAX_BYTES)
+        } else {
+            64 * 1024
+        };
+        let bytes = bounded(response.stream().map_err(failed)?, limit).await?;
+        Ok((status, bytes))
+    };
+    match select(pin!(read), Delay::from(Duration::from_secs(4))).await {
+        Either::Left((result, _)) => result,
+        Either::Right(_) => {
+            controller.abort();
+            Err(Fail::Server.into())
+        }
+    }
+}
+
 impl Bot {
     pub fn new(env: &Env, token: String, chat: u64) -> Self {
         let port =
@@ -48,13 +81,12 @@ impl Bot {
         // an explicit short refusal, never an ambiguous delivery failure.
         for attempt in 0..2 {
             let request = Request::new_with_init(&url, &init).map_err(failed)?;
-            let mut response = Fetch::Request(request).send().await.map_err(failed)?;
-            let bytes = bounded(response.stream().map_err(failed)?, 64 * 1024).await?;
+            let (status, bytes) = fetch(request, None).await?;
             let mut answer: Value = serde_json::from_slice(&bytes).map_err(failed)?;
-            if response.status_code() == 200 && answer["ok"] == true {
+            if status == 200 && answer["ok"] == true {
                 return Ok(answer["result"].take());
             }
-            if response.status_code() == 429 && attempt == 0 {
+            if status == 429 && attempt == 0 {
                 if let Some(seconds @ 1..=3) = answer["parameters"]["retry_after"].as_u64() {
                     Delay::from(std::time::Duration::from_secs(seconds)).await;
                     continue;
@@ -106,14 +138,7 @@ impl Bot {
         let mut init = RequestInit::new();
         init.with_redirect(RequestRedirect::Manual);
         let request = Request::new_with_init(&url, &init).map_err(failed)?;
-        let mut response = Fetch::Request(request).send().await.map_err(failed)?;
-        if response.status_code() != 200 {
-            return Err(Fail::Server.into());
-        }
-        if response.headers().get("content-length").map_err(failed)?.is_some_and(|s| s.parse().ok() != Some(size)) {
-            return Err(Fail::Audio.into());
-        }
-        let bytes = bounded(response.stream().map_err(failed)?, size.min(MAX_BYTES)).await?;
+        let (_, bytes) = fetch(request, Some(size)).await?;
         if bytes.len() != size {
             return Err(Fail::Audio.into());
         }
