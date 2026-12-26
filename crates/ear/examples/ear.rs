@@ -1,4 +1,4 @@
-//! Listens to one recording and prints what was really said.
+//! Listens to one recording and prints the likely slips, word by word.
 //!
 //! ```text
 //! export SARVAM_API_KEY=...

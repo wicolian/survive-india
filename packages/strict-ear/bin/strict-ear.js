@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { check, rivals, roman, EarError } from "../dist/index.js";
 
-const HELP = `What was really said, word by word.
+const HELP = `Flags likely slips, word by word.
 
   strict-ear check <clip.wav> "<the line>" --lang kn-IN [--json]
   strict-ear rivals <word> --lang kn-IN [--json]      the near words that a learner may say

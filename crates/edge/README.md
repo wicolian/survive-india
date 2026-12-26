@@ -4,7 +4,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 
 | Route | What it does |
 |---|---|
-| `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It gives back what was really said, word by word. |
+| `POST /v1/ear` | The strict ear for everybody: a WAV and the text that was meant. It checks the clip word by word and flags likely slips. |
 | `GET`, `POST /v1/phrases` | The 12 languages that Sarvam hears and does not speak: ten phrases each, and what was heard of one, word by word. No verdict, no score, no voice. The word error of the language is in each answer. |
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
