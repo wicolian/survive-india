@@ -38,6 +38,9 @@ interface Making {
   place?: OwnPlace;
 }
 
+/** With no line said, "the others" are all of them. */
+const sayKey = (missed: number): Key => (missed === 1 ? "own.sayLast" : missed === 2 ? "own.sayRest" : "own.again");
+
 /** "#talk/lines": the lines of all talks, on another day. */
 export const Talk = () => (usePart() === "lines" ? <Lines /> : <OwnTalkPage />);
 
@@ -370,7 +373,7 @@ function OwnTalkPage() {
             missed.length ? (
               <>
                 <button type="button" className="btn main wide" onClick={sayMissed}>
-                  {t(missed.length === 1 ? "own.sayLast" : "own.sayRest")}
+                  {t(sayKey(missed.length))}
                 </button>
                 <button type="button" className="link own-cancel" onClick={toCard}>
                   {t("own.card")}
@@ -695,7 +698,7 @@ function Pocket({ card, recorded, again, rest, other, hear, drop }: { card: Card
       {!recorded && <p className="note">{t("own.device")}</p>}
       <div className="own-dock stack">
         <button type="button" className="btn main wide" onClick={rest ?? again}>
-          {t(!rest ? "own.again" : said === 2 ? "own.sayLast" : "own.sayRest")}
+          {t(rest ? sayKey(3 - (said ?? 0)) : "own.again")}
         </button>
         <div className="own-more">
           <button type="button" className="link" onClick={other}>

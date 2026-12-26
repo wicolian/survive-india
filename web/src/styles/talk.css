@@ -36,6 +36,7 @@
 .own-about[data-tone="right"] { color: var(--right); }
 .own-line .ab { margin-top: 0.875rem; }
 .own-line .note { margin-top: 0.75rem; }
+.own-line .say + .note { margin-top: 0; }
 .own-pause { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
 .own-word { display: grid; gap: 0.625rem; }
 .own-word .tip { text-align: center; }
@@ -65,7 +66,7 @@
 .own-more { display: flex; justify-content: center; gap: 1.5rem; }
 
 /* "My lines": the meaning first, and the line on a tap */
-.lines-row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 3rem; margin-bottom: 1rem; }
+.lines-row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 3rem; margin-top: 0.75rem; }
 .lines-page .hint h1 { margin-top: 0.25rem; text-wrap: balance; }
 .lines-page .hint .say { margin-top: 0.75rem; }
 .lines-show { display: inline-flex; align-items: center; justify-self: center; gap: 0.5rem; }
