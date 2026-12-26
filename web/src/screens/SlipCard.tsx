@@ -7,6 +7,7 @@ import { htmlLang, languageName, t } from "../i18n";
 import { Icon } from "../parts/Icon";
 import { SayAgain } from "../parts/SayAgain";
 import { Compare, Proof } from "../parts/WordLines";
+import { KeepTry } from "../takes/KeepTry";
 
 /** The end of the ride: one slip, how it sounded, and one more try. A word that is not fixed yet comes first. */
 export function SlipCard({ watching = false }: { watching?: boolean }) {
@@ -75,6 +76,7 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
           {t("try.same")}
         </button>
       )}
+      {!watching && <KeepTry />}
     </div>
   );
 }

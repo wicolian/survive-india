@@ -1,5 +1,7 @@
 /** The ear wants 16 kHz, one channel, 16 bits. */
 export const EAR_RATE = 16_000;
+/** Seconds kept on each side of a word that is cut from a line. */
+export const PAD = 0.08;
 
 /** Floats in -1..1 to a WAV file (PCM, 16 bits, one channel). */
 export function encodeWav(samples: Float32Array, rate = EAR_RATE): Blob {
@@ -39,4 +41,24 @@ export async function toEarRate(samples: Float32Array<ArrayBuffer>, from: number
   node.connect(ctx.destination);
   node.start();
   return (await ctx.startRendering()).getChannelData(0);
+}
+
+/** A part of a sound that `encodeWav` made, as a sound of its own. Null when nothing is in that part, or it is another kind
+ *  of file. */
+export async function cutWav(wav: Blob, from = 0, to = Infinity): Promise<ArrayBuffer | null> {
+  const all = await wav.arrayBuffer();
+  if (all.byteLength <= 44) return null;
+  const head = new DataView(all);
+  if (head.getUint32(0) !== 0x52494646 || head.getUint16(22, true) !== 1 || head.getUint16(34, true) !== 16) return null;
+  const rate = head.getUint32(24, true);
+  const at = (seconds: number) => Math.min(44 + Math.max(0, Math.round(seconds * rate)) * 2, all.byteLength);
+  const [start, end] = [at(from), at(to)];
+  if (end <= start) return null;
+  const out = new Uint8Array(44 + end - start);
+  out.set(new Uint8Array(all, 0, 44));
+  out.set(new Uint8Array(all, start, end - start), 44);
+  const view = new DataView(out.buffer);
+  view.setUint32(4, 36 + end - start, true);
+  view.setUint32(40, end - start, true);
+  return out.buffer;
 }

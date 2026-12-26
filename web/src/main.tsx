@@ -9,6 +9,7 @@ import { loadUi } from "./i18n";
 import { askForKey } from "./own-key";
 import { street } from "./stage/street";
 import { stayOnPage } from "./parts/FilePick";
+import { takes } from "./takes";
 import "./styles/base.css";
 import "./styles/play.css";
 import "./styles/stage.css";
@@ -20,7 +21,9 @@ const query = new URLSearchParams(location.search);
 const watching = query.get("watch") === "1";
 const ui = watching ? "en-IN" : firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
-const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui), watch: null };
+// A recorded ride is not the voice of the player, so it never gets to the recordings.
+const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui, { takes }), watch: null };
+if (!watching) void takes.tidy();
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
 void game.loadScenes().then(() => {
   // The account link holds only the word key. The server checks that it is still open for this player.
