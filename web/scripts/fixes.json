@@ -355,7 +355,6 @@
     "street.boarding": "{who} ਨੂੰ ਲੱਭ ਰਹੇ ਹਾਂ, {role}।",
     "street.listen": "{who} ਬੋਲ ਰਹੇ ਹਨ",
     "meter.asks": "{who} ਮੰਗ ਰਹੇ ਹਨ",
-    "ear.playRight": "{who} ਕਹਿੰਦੇ ਹਨ",
     "ear.playOwn": "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਵਿੱਚ, ਸਹੀ",
     "numbers.of": "{a} / {of}",
     "numbers.range": "{a}-{b} / {of}",

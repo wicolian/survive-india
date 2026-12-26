@@ -38,8 +38,6 @@
 .own-line .note { margin-top: 0.75rem; }
 .own-line .say + .note { margin-top: 0; }
 .own-pause { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-.own-word { display: grid; gap: 0.625rem; }
-.own-word .tip { text-align: center; }
 .say.centre { text-align: center; }
 
 /* The card: the script of the street is the biggest thing, because it is held up to a person */
@@ -78,16 +76,16 @@
 @media (max-width: 22rem) {
   /* "Tap and say it" is one long word in Tamil. */
   .own.sayit .talk { min-width: 42vw; max-width: 42vw; }
-  :root:not(:lang(en)) .phone.own :is(.talk-says, .ab-button) { font-size: 0.8125rem; }
-  :root:not(:lang(en)) .phone.own .ab-button { padding-inline: 0.5rem; }
+  :root:not(:lang(en)) :is(.phone.own, .street[data-mode]) :is(.talk-says, .ab-button) { font-size: 0.8125rem; }
+  :root:not(:lang(en)) :is(.phone.own, .street[data-mode]) .ab-button { padding-inline: 0.5rem; }
   .pocket-own { font-size: 1.625rem; }
   .own-row { min-height: 3rem; padding-block: 0.375rem; }
 }
 /* A short phone scrolls as a page. The talk button stays in reach, and the line fits above it. */
 @media (max-height: 36em) and (max-width: 40em) {
-  .own .dock { position: sticky; bottom: 0; z-index: 2; }
-  .own .dock .talk-button { width: 68px; height: 68px; }
-  .own .ab { grid-auto-flow: column; }
-  .own .say { font-size: 1.375rem; }
+  :is(.own, .street[data-mode]) .dock { position: sticky; bottom: 0; z-index: 2; }
+  :is(.own, .street[data-mode]) .dock .talk-button { width: 68px; height: 68px; }
+  :is(.own, .street[data-mode]) .ab { grid-auto-flow: column; }
+  :is(.own, .street[data-mode]) .say { font-size: 1.375rem; }
   .own-line .ab { margin-top: 0.625rem; }
 }

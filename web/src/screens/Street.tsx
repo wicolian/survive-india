@@ -101,15 +101,11 @@ export function Street() {
     if (ear)
       return (
         <>
-          <EarStrip
-            key={turn?.turn}
-            report={ear.report}
-            open={reviewing ? ear.open : -1}
-            fixed={ear.fixed}
-            onOpen={watching ? undefined : game.openWord}
-            ready={reviewing}
-          />
-          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />}
+          {reviewing ? (
+            <WordCard key={ear.open} ear={ear} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />
+          ) : (
+            <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} />
+          )}
           {/* First the red words. When they are done, the word that nobody could tell. */}
           {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>

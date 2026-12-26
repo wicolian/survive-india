@@ -1,6 +1,6 @@
-import { use, useEffect, useRef, useState, type ReactNode } from "react";
+import { use, useEffect, useState, type ReactNode } from "react";
 import type { EarReport, EarWord, SarvamReceipt } from "../contract";
-import { canMishear } from "../ear/doubt";
+import { canMishear, inDoubt } from "../ear/doubt";
 import { checkLike, checkOf, evidence, type Evidence, type SavedCheck } from "../ear/listens";
 import { htmlLang, t } from "../i18n";
 import { useGame } from "../game/live";
@@ -95,17 +95,10 @@ function Listens({ check, onPlay }: { check: SavedCheck; onPlay?: ((clip: string
   );
 }
 
-function Quiet({ onOpen, children }: { onOpen?: (() => void) | undefined; children: ReactNode }) {
+function Quiet({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (open && onOpen) box.current?.scrollIntoView({ block: "start" });
-  }, [open]);
   return (
-    <details ref={box} className="why how" onToggle={(e) => {
-      setOpen(e.currentTarget.open);
-      if (e.currentTarget.open) onOpen?.();
-    }}>
+    <details className="why how" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t("how.title")}</summary>
       {open && <div className="how-body">{children}</div>}
     </details>
@@ -125,8 +118,8 @@ function useCheck(find: () => Promise<SavedCheck | null>, key: string) {
 }
 
 /** The evidence of a clip that is in the app, listen by listen. */
-export function HowSaved({ clip, onOpen }: { clip: string; onOpen?: () => void }) {
-  return <Quiet onOpen={onOpen}><Saved clip={clip} /></Quiet>;
+export function HowSaved({ clip }: { clip: string }) {
+  return <Quiet><Saved clip={clip} /></Quiet>;
 }
 function Saved({ clip }: { clip: string }) {
   const check = useCheck(() => checkOf(clip), clip);
@@ -137,7 +130,7 @@ function Saved({ clip }: { clip: string }) {
 function Own({ found, word, report, took }: { found: Evidence; word?: EarWord | undefined; report: EarReport; took: string | null }) {
   const { words, seconds, at, count, shown } = found;
   const lang = htmlLang(report.lang);
-  const other = word?.verdict !== "slip" || canMishear(report) ? "unsure" : "wrong";
+  const other = word?.verdict !== "slip" || inDoubt(word) || canMishear(report) ? "unsure" : "wrong";
   const mark = ({ says, own, words: held }: Evidence["shown"][number]) =>
     says === "meant" ? ({ text: word ? word.meantRoman : held.length > 1 ? t("how.all") : words[held[0]!]!.roman, tone: "right" } as const)
     : says === "near" ? ({ text: word!.heardRoman, tone: other } as const)
@@ -167,17 +160,16 @@ interface Props {
   report: EarReport;
   /** In a ride the receipt is with the turn, and not with the report. */
   sarvam?: SarvamReceipt | undefined;
-  onOpen?: () => void;
   onPlay?: (clip: string) => void;
 }
 
 /** The evidence that an answer holds: every listen, at its place, with what Saaras wrote. */
-export function HowHeard({ onOpen, ...answer }: Props) {
-  return <Quiet onOpen={onOpen}><Answer {...answer} /></Quiet>;
+export function HowHeard(answer: Props) {
+  return <Quiet><Answer {...answer} /></Quiet>;
 }
 /** The same evidence, open, for an answer that is on the screen to show it. */
-export const Heard = (answer: Omit<Props, "onOpen">) => <div className="how-body"><Answer {...answer} /></div>;
-function Answer({ word, report, sarvam = report.sarvam, onPlay }: Omit<Props, "onOpen">) {
+export const Heard = (answer: Props) => <div className="how-body"><Answer {...answer} /></div>;
+function Answer({ word, report, sarvam = report.sarvam, onPlay }: Props) {
   const saaras = sarvam?.cached ? undefined : sarvam?.used.find((u) => u.product === "Saaras");
   const found = evidence(report, word);
   if (!found) return word ? <Older word={word} report={report} saaras={saaras} onPlay={onPlay} /> : null;

@@ -1,79 +1,69 @@
 import { useGame } from "../game/live";
 import { inDoubt, canMishear } from "../ear/doubt";
 import { evidence } from "../ear/listens";
-import type { Ear, Heard } from "../game/store";
-import { languageName, t } from "../i18n";
-import { Icon } from "../parts/Icon";
-import { HowHeard } from "../parts/HowHeard";
-import { Compare, Why, WordLines } from "../parts/WordLines";
+import type { Ear, Heard as Sound } from "../game/store";
+import { htmlLang, languageName, t } from "../i18n";
+import { CorrectionCard } from "../parts/Correction";
+import { EarStrip } from "../parts/EarStrip";
+import { Heard } from "../parts/HowHeard";
+import { Proof } from "../parts/WordLines";
 
-/** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. `onCompare` and `onHow`: only
- *  in a recorded ride, which waits when the viewer looks closer. */
-export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string; onCompare?: (right: boolean) => void; onHow?: () => void }) {
+/** One word of the ride, in the look of every correction. `onCompare` and `onHow`: only in a recorded ride, which waits when
+ *  the viewer looks closer. */
+export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((right: boolean) => void) | undefined; onHow?: (() => void) | undefined }) {
   const { game, state } = useGame();
-  const word = ear.report.words[ear.open];
+  const { report } = ear;
+  const word = report.words[ear.open];
   if (!word) return null;
   const fixed = ear.fixed.includes(ear.open);
-  const soft = canMishear(ear.report);
+  const asks = inDoubt(word);
+  const slip = word.verdict === "slip";
   // One try did not pass, and the ear may be the reason. Then the player compares.
-  const tried = soft && word.verdict === "unsure" && ear.tries > 0;
-  const right = state.sample ? "own" : "right";
-  const buttons: { what: Heard; label: string; tone: "wrong" | "right" | "unsure" }[] = fixed
-    ? [
-        { what: "before", label: t("ear.playBefore"), tone: "wrong" },
-        { what: "yours", label: t("ear.playNow"), tone: "right" },
-      ]
+  const tried = canMishear(report) && word.verdict === "unsure" && ear.tries > 0;
+  const own = !!state.sample;
+  const sound = (what: Sound, label: string, tone: "wrong" | "right" | "unsure") => ({
+    label, tone, on: state.playing === what,
+    onTap: () => (onCompare ? onCompare(what === "right") : void game.listenTo(what)),
+  });
+  const yours = word.verdict === "ok" ? "right" : asks || word.verdict === "unsure" ? "unsure" : "wrong";
+  const sounds = fixed
+    ? [sound("before", t("ear.playBefore"), "wrong"), sound("yours", t("ear.playNow"), "right")]
     : [
-        {
-          what: "yours",
-          label: onCompare ? "Learner" : t(soft ? "try.yours" : "ear.playYours"),
-          tone: inDoubt(word) ? "unsure" : word.verdict === "slip" || word.verdict === "missing" ? "wrong" : word.verdict === "ok" ? "right" : "unsure",
-        },
-        ...(word.audio || right === "own"
-          ? [{ what: right, label: t(right === "own" ? "ear.playOwn" : "ear.playRight", { who }), tone: "right" } as const]
-          : []),
+        sound("yours", t(onCompare ? "sound.learner" : "ear.playYours"), yours),
+        ...(own ? [sound("own", t("ear.playOwn"), "right")] : word.audio ? [sound("right", t("sound.need"), "right")] : []),
       ];
-  const unlike = word.verdict === "slip" || word.verdict === "unsure";
   // First how it is right, then the own try.
-  if (tried) buttons.reverse();
+  if (tried) sounds.reverse();
+
+  const meant = word.meantRoman;
+  const tip = fixed ? t("ear.fixed", { meant })
+    : tried ? (ear.dropped ? t("try.open", { language: languageName(report.lang, state.ui) }) : t("try.compare"))
+    : ear.dropped ? t("ask.dropped")
+    : slip ? (!asks && ear.tries > 0 ? t(ear.tries > 1 ? "ear.takesTime" : "slip.notYet") : (word.slip?.tip ?? t("ask.line", { meant })))
+    : word.verdict === "missing" ? `${t("ear.missing", { meant })} ${t("ear.missingTip")}`
+    : word.verdict === "unsure" ? `${t("ear.unsure")} ${t("ear.unsureTip", { meant })}`
+    : t("ear.clear", { meant });
+  const listens = (slip || word.verdict === "unsure") && !!(onHow || evidence(report, word));
+  const several = report.words.length > 1;
 
   return (
     <div className="word-card" role="status">
-      <div className="word-lines">
-        {!onCompare && !fixed && ear.tries === 0 && word.verdict === "slip" && !inDoubt(word) && <p className="ask">{t("ask.line", { meant: word.meantRoman })}</p>}
-        {!tried ? (
-          <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} dropped={ear.dropped ?? false} />
-        ) : ear.dropped ? (
-          <p>{t("try.open", { language: languageName(ear.report.lang, state.ui) })}</p>
-        ) : (
-          <Compare word={word} report={ear.report} />
-        )}
-      </div>
-      <div className="ab">
-        {buttons.map(({ what, label, tone }) => (
-          <button
-            key={what}
-            type="button"
-            className="ab-button"
-            data-tone={tone}
-            aria-pressed={state.playing === what}
-            disabled={state.mic !== "off"}
-            onClick={() => onCompare ? onCompare(what === "right") : void game.listenTo(what)}
-          >
-            <Icon name={state.playing === what ? "stop" : "play"} size={20} />
-            {label}
-          </button>
+      <CorrectionCard
+        lang={report.lang} roman={meant} text={word.meant} meaning={word.slip?.meantMeaning}
+        sounds={sounds} busy={state.mic !== "off"} tip={tip} onOpen={onHow}
+        proof={(slip || listens || several) && (() => (
+          <>
+            {asks && <p>{t("ask.because")}</p>}
+            {slip && <Proof word={word} report={report} />}
+            {tried && word.heard && word.heard !== word.meant && (
+              <p>{t("try.heard")} <b>{word.heardRoman}</b> <span lang={htmlLang(report.lang)}>{word.heard}</span></p>
+            )}
+            {listens && <Heard word={word} report={report} sarvam={state.turn?.sarvam} />}
+            {several && <EarStrip report={report} open={ear.open} fixed={ear.fixed} onOpen={onCompare ? undefined : game.openWord} ready />}
+          </>
         ))}
-      </div>
-      {onHow || (unlike && evidence(ear.report, word)) ? (
-        <div className="whys">
-          {inDoubt(word) && <Why />}
-          {unlike && <HowHeard word={word} report={ear.report} sarvam={state.turn?.sarvam} onOpen={onHow} />}
-        </div>
-      ) : (
-        inDoubt(word) && <Why />
-      )}
-      {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && !inDoubt(word) && (
+      />
+      {state.voice === "unasked" && !state.byFile && !fixed && slip && !asks && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
           {t("ear.lend")}
         </button>

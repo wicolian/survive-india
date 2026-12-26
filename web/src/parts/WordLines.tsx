@@ -8,10 +8,6 @@ interface Props {
   word: EarWord;
   /** The line that the word is from. */
   report: EarReport;
-  /** The player just fixed this word. */
-  fixed?: boolean;
-  /** Tries on this word. After two the advice changes. */
-  tries?: number;
   /** One more try told nothing either. The word does not count. */
   dropped?: boolean;
 }
@@ -63,7 +59,7 @@ export const Why = () => (
 );
 
 /** One word and what to do about it. A word in doubt gets no blame. */
-export function WordLines({ word, report, fixed = false, tries = 0, dropped = false }: Props) {
+export function WordLines({ word, report, dropped = false }: Props) {
   const { lang } = report;
   const say = (roman: string, text: string, tone: "wrong" | "right" | "unsure"): ReactNode => (
     <strong className={tone}>
@@ -85,7 +81,7 @@ export function WordLines({ word, report, fixed = false, tries = 0, dropped = fa
     return (
       <>
         <Proof word={word} report={report} />
-        {tries > 0 ? <p className="tip">{t(tries > 1 ? "ear.takesTime" : "slip.notYet")}</p> : tip && <p className="tip">{tip}</p>}
+        {tip && <p className="tip">{tip}</p>}
       </>
     );
   }
@@ -104,5 +100,5 @@ export function WordLines({ word, report, fixed = false, tries = 0, dropped = fa
         <p className="tip">{t("ear.unsureTip", { meant: word.meantRoman })}</p>
       </>
     );
-  return <p>{rich(fixed ? "ear.fixed" : "ear.clear", { meant })}</p>;
+  return <p>{rich("ear.clear", { meant })}</p>;
 }
