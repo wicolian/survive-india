@@ -211,7 +211,10 @@ fn the_price_is_asked_once() {
     let twice = ["I need a bus to Whitefield", "What is the ticket price?", "How much is one ticket?"];
     let fault = engine::talk::fault_of(twice, "ticket clerk", false).expect("the price is asked twice");
     assert!(fault.contains(twice[1]) && fault.contains(twice[2]), "{fault}");
+    let told = ["What is the rent of the room?", "I need to know the rent", "Can you tell me the price?"];
+    assert!(engine::talk::fault_of(told, "landlord", false).is_some());
     for fine in [
+        ["What is the rent of the room?", "I have only a little money", "Can you lower the rent?"],
         ["I need a bus to Whitefield", "How much is the ticket?", "One ticket, please"],
         ["This price is too high", "I can pay less for it", "Can you lower the price?"],
         ["I need some milk", "Is it fresh today?", "How much is one packet?"],

@@ -157,7 +157,7 @@ pub fn fault_of(says: [&str; LINES], person: &str, last: bool) -> Option<String>
             let empty = lines.iter().position(|l| only_announces(l)).map(|i| format!("\"{}\" says nothing yet: say the thing itself there", says[i]));
             let twice = [(0, 1), (0, 2), (1, 2)].into_iter().find(|(a, b)| says_the_same(&lines[*a], &lines[*b]));
             let twice = || twice.map(|(a, b)| format!("\"{}\" and \"{}\" say the same thing: say something new in one of them", says[a], says[b]));
-            let priced: Vec<_> = (0..LINES).filter(|i| says[*i].trim_end().ends_with('?') && asks_the_price(&lines[*i])).collect();
+            let priced: Vec<_> = (0..LINES).filter(|i| asks_the_price(&lines[*i])).collect();
             let price = || (priced.len() > 1).then(|| format!(
                 "\"{}\" and \"{}\" both ask for the price: ask for it once, and let the other one be the purchase, for example \"One ticket, please\"",
                 says[priced[0]], says[priced[1]],
@@ -227,10 +227,11 @@ fn only_announces(line: &[String]) -> bool {
     line.iter().any(|w| ["ask", "tell", "say", "discuss", "talk"].contains(&w.as_str())) && line.last().is_some_and(|w| w == "something")
 }
 
-/// "How much is it?", "What is the fare?"
+/// "How much is it?", "What is the fare?", "Can you tell me the price?", "I need to know the rent".
 fn asks_the_price(line: &[String]) -> bool {
+    let has = |any: &[&str]| line.iter().any(|w| any.contains(&w.as_str()));
     line.windows(2).any(|two| two[0] == "how" && two[1] == "much")
-        || line.first().is_some_and(|w| w == "what") && line.iter().any(|w| ["price", "cost", "fare", "rate"].contains(&w.as_str()))
+        || has(&["price", "cost", "fare", "rate", "rent"]) && (line.first().is_some_and(|w| w == "what") || has(&["tell", "know"]))
 }
 
 /// "You can come now", "Please come now". Two words that carry the meaning are the least that can say a thing twice.
