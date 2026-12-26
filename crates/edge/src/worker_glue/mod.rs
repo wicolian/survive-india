@@ -14,7 +14,7 @@ use crate::sound::{Signer, PATH};
 use account::desk::{Reason, Refusal};
 use engine::{Library, EN};
 use futures_util::FutureExt;
-use net::{Net, Purse};
+use net::{Net, Payer, Purse, OWN_KEY};
 use sarvam::Sarvam;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -34,6 +34,8 @@ const ROOM_FOR_A_RIDE: u64 = 1_500_000;
 pub(crate) const RUPEES: &str = "x-sarvam-rupees";
 /// With GET /api/audio: the session that the sound is for, so that it goes on the receipt of that ride.
 const RIDE: &str = "x-ride";
+/// The requests of one address with an own key in an hour. They cost us no rupee, but they are work for the Worker.
+const OWN_CALLS: u32 = 1_200;
 
 /// What every request needs. Made once for each isolate.
 ///
@@ -81,12 +83,12 @@ pub(crate) fn shop(env: &Env) -> std::result::Result<Rc<Shop>, Failure> {
 
 impl Shop {
     /// A new client for each request, because the count of its calls is for one request.
-    pub fn sarvam(&self, env: &Env) -> Sarvam<Net> {
-        Sarvam::new(Net::with_relays(env), self.key.clone()).at(self.base.clone())
+    pub fn sarvam(&self, env: &Env, payer: &Payer) -> Sarvam<Net> {
+        Sarvam::new(Net::with_relays(env), payer.key().unwrap_or(&self.key)).at(self.base.clone())
     }
 
-    pub fn reach(&self, env: &Env) -> reach::Reach<Net> {
-        reach::Reach::new(Net::with_relays(env), self.key.clone()).at(&self.base)
+    pub fn reach(&self, env: &Env, payer: &Payer) -> reach::Reach<Net> {
+        reach::Reach::new(Net::with_relays(env), payer.key().unwrap_or(&self.key)).at(&self.base)
     }
 }
 
@@ -162,12 +164,20 @@ fn judge_code(env: &Env) -> Option<String> {
     env.secret("JUDGE_CODE").ok().map(|s| s.to_string())
 }
 
-/// Who pays: the address, and before it the mark of the judges for a browser that opened their link.
-fn payer(req: &Request, env: &Env) -> String {
+/// Who pays: a key that the caller brought, or else the site. For the site it is the address, and before it the mark of the
+/// judges for a browser that opened their link. A key that is refused never falls back to ours.
+async fn payer(req: &Request, env: &Env) -> std::result::Result<Payer, Failure> {
     let address = address(req, env);
+    if let Some(key) = req.headers().get(OWN_KEY).ok().flatten() {
+        let payer = Payer::own(key.trim()).ok_or(Fail::Key)?;
+        return match net::knock(env, &format!("own:{address}"), OWN_CALLS).await {
+            Some(_) => Err(Fail::Busy.into()),
+            None => Ok(payer),
+        };
+    }
     let cookies = req.headers().get("cookie").ok().flatten();
     let is_judge = judge::is_judge(judge_code(env).as_deref(), cookies.as_deref(), Date::now().as_millis());
-    if is_judge { format!("{JUDGE}{address}") } else { address }
+    Ok(Payer::site(if is_judge { format!("{JUDGE}{address}") } else { address }))
 }
 
 /// The address of this page at the home of the site, when it was opened somewhere else. A Worker without the secret of the front
@@ -222,28 +232,32 @@ pub(crate) fn broken(e: Error) -> Failure {
 
 /// Gives back the language of the player too, because the form can hold a better one than the link.
 async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answer) {
-    let address = payer(&req, env);
+    let payer = match payer(&req, env).await {
+        Ok(payer) => payer,
+        Err(f) => return (ui, Err(f)),
+    };
     match (req.method(), path) {
         (Method::Get, "/api/scenes") => {
             let all: Vec<_> = LIBRARY.with(|l| l.scenes.iter().map(|s| scene_info(s, &ui, l)).collect());
             (ui, Response::from_json(&all).map_err(broken))
         }
         (Method::Get, p) if p.starts_with(PATH) => {
-            let answer = objects::sound(env, &p[PATH.len()..], &address).await;
+            let answer = objects::sound(env, &p[PATH.len()..], &payer).await;
             (ui, answer)
         }
-        (Method::Get, "/v1/open") => (ui, open(env, &address).await),
+        (Method::Get, "/v1/open") => (ui, open(env, &payer).await),
+        (Method::Post, "/v1/sarvam-key") => (ui, try_key(env, &payer).await),
         (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),
         (Method::Get, "/api/count") => (ui, count(req, env).await),
-        (Method::Post, "/api/start") => start(req, env, &address, ui).await,
-        (Method::Post, "/v1/ear") => ear(req, env, &address, ui).await,
+        (Method::Post, "/api/start") => start(req, env, &payer, ui).await,
+        (Method::Post, "/v1/ear") => ear(req, env, &payer, ui).await,
         (Method::Get, "/v1/phrases") => (ui, phrases()),
-        (Method::Post, "/v1/phrases") => phrase(req, env, &address, ui).await,
-        (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &address, ui).await,
-        (Method::Post, "/api/turn") => (ui, turn(req, env, &address, "turn").await),
-        (Method::Post, "/api/drill") => (ui, turn(req, env, &address, "drill").await),
-        (Method::Post, "/api/carry-on") => (ui, carry_on(req, env, &address).await),
-        (Method::Post, "/api/voice") => (ui, turn(req, env, &address, "voice").await),
+        (Method::Post, "/v1/phrases") => phrase(req, env, &payer, ui).await,
+        (Method::Post, p) if reach::is_mine(p) => reach::answer(req, p, env, &payer, ui).await,
+        (Method::Post, "/api/turn") => (ui, turn(req, env, &payer, "turn").await),
+        (Method::Post, "/api/drill") => (ui, turn(req, env, &payer, "drill").await),
+        (Method::Post, "/api/carry-on") => (ui, carry_on(req, env, &payer).await),
+        (Method::Post, "/api/voice") => (ui, turn(req, env, &payer, "voice").await),
         _ => (ui, Err(Failure::with(Fail::Input, "no such path"))),
     }
 }
@@ -279,14 +293,14 @@ struct Ride {
 /// GET /api/receipt: what the whole ride used at Sarvam. For the end screen.
 async fn receipt(req: Request, env: &Env) -> Answer {
     let session = req.query::<Ride>().ok().map(|r| r.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
-    objects::ask_session(env, &session, "receipt", &[], vec![]).await
+    objects::ask_session(env, &session, "receipt", &[], vec![], None).await
 }
 
 /// POST /api/carry-on: the player does not say the asked word again. No money and no listen.
-async fn carry_on(mut req: Request, env: &Env, address: &str) -> Answer {
+async fn carry_on(mut req: Request, env: &Env, payer: &Payer) -> Answer {
     let ask = req.json::<Ride>().await.map_err(|_| Failure::with(Fail::Input, "send { session }"))?;
     let session = Some(ask.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
-    objects::ask_session(env, &session, "carry-on", &[("address", address)], vec![]).await
+    objects::ask_session(env, &session, "carry-on", &[], vec![], Some(payer)).await
 }
 
 #[derive(Deserialize)]
@@ -309,9 +323,9 @@ async fn count(req: Request, env: &Env) -> Answer {
 }
 
 /// GET /v1/open: can the street listen now? The app asks before it asks for the microphone.
-async fn open(env: &Env, address: &str) -> Answer {
+async fn open(env: &Env, payer: &Payer) -> Answer {
     let mut out = serde_json::json!({ "open": true });
-    if let Err(f) = Purse::look(env, address, ROOM_FOR_A_RIDE).await {
+    if let Err(f) = Purse::look(env, payer, ROOM_FOR_A_RIDE).await {
         let why = LIBRARY.with(|l| f.body(l, EN));
         out = serde_json::json!({ "open": false });
         for name in ["reason", "full", "retryAfter"] {
@@ -325,7 +339,24 @@ async fn open(env: &Env, address: &str) -> Answer {
     Ok(r)
 }
 
-async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+/// POST /v1/sarvam-key: does Sarvam know the key that the caller brought? The request to Sarvam has no text in it, so a good
+/// key is told that the text is missing, and nobody pays.
+async fn try_key(env: &Env, payer: &Payer) -> Answer {
+    let key = payer.key().ok_or_else(|| Failure::with(Fail::Input, format!("the header {OWN_KEY} is missing")))?;
+    let ask = sarvam::Request {
+        url: format!("{}/translate", shop(env)?.base),
+        headers: vec![("api-subscription-key", key.into()), ("content-type", "application/json".into())],
+        body: b"{}".to_vec(),
+    };
+    match sarvam::Transport::send(&Net::straight(), ask).await.map(|a| a.status) {
+        Ok(401 | 403) => Err(Fail::Key.into()),
+        Ok(402) => Err(Fail::Wallet.into()),
+        Ok(400 | 422) => Response::from_json(&serde_json::json!({ "ok": true })).map_err(broken),
+        _ => Err(Fail::Busy.into()),
+    }
+}
+
+async fn start(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (String, Answer) {
     let Ok(ask) = req.json::<StartAsk>().await else {
         return (ui, Err(Failure::with(Fail::Input, "send { city, scene?, ui }")));
     };
@@ -334,10 +365,10 @@ async fn start(mut req: Request, env: &Env, address: &str, ui: String) -> (Strin
         let library = LIBRARY.with(Rc::clone);
         let scene = library.in_city(&ask.city, ask.scene.as_deref()).ok_or_else(|| Failure::with(Fail::Input, "no such city or scene"))?;
         // Nobody starts a ride that the street cannot finish.
-        Purse::look(env, address, ROOM_FOR_A_RIDE).await?;
+        Purse::look(env, payer, ROOM_FOR_A_RIDE).await?;
         let mut id = [0u8; 16];
         getrandom::fill(&mut id).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
-        objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui), ("address", address)], vec![]).await
+        objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui)], vec![], Some(payer)).await
     };
     let answer = answer.await;
     (ui, answer)
@@ -379,7 +410,7 @@ impl Fields {
 ///
 /// The limits of the address hold for each call. A developer's key has limits of its own for a day, and pays too: a person
 /// with many keys gets no more than one with none. The limit of the day for all of us holds in every case.
-async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+async fn ear(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (String, Answer) {
     let fields = match Fields::read(&mut req, LARGEST_PASSAGE).await {
         Ok(f) => f,
         Err(e) => return (ui, Err(e)),
@@ -399,9 +430,9 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
         let worst = worst_case(seconds, words);
         // Only our own pages know that a clip is a sample file. Without the word, nothing of a clip is kept.
         let sample = fields.text("fixed").is_some_and(|f| f == "yes");
-        with_key(&req, env, address, worst, seconds, async |who| {
-            let ask = [("text", &*text), ("lang", &code), ("ui", &ui), ("address", who)];
-            objects::ask_ear(env, &ask, audio, sample).await
+        with_key(&req, env, payer, worst, seconds, async |who| {
+            let ask = [("text", &*text), ("lang", &code), ("ui", &ui)];
+            objects::ask_ear(env, &ask, audio, sample, &who).await
         })
         .await
     };
@@ -410,13 +441,16 @@ async fn ear(mut req: Request, env: &Env, address: &str, ui: String) -> (String,
 }
 
 /// Work that a developer's key can pay for, next to the limits of the address. `worst` is the most that it can cost.
-async fn with_key(req: &Request, env: &Env, address: &str, worst: u64, seconds: f32, work: impl AsyncFnOnce(&str) -> Answer) -> Answer {
+async fn with_key(req: &Request, env: &Env, payer: &Payer, worst: u64, seconds: f32, work: impl AsyncFnOnce(Payer) -> Answer) -> Answer {
+    if payer.is_own() {
+        return work(payer.clone()).await;
+    }
     let pass = match account::worker::open_ear(req, env, worst).await {
         Ok(pass) => pass,
         Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
     };
-    let who = pass.as_ref().map_or_else(|| address.to_string(), |p| format!("{address} {}", p.who()));
-    let answer = work(&who).await;
+    let who = pass.as_ref().map_or_else(|| payer.who.clone(), |p| format!("{} {}", payer.who, p.who()));
+    let answer = work(Payer::site(who)).await;
     if let Some(pass) = pass {
         let spent = match &answer {
             // An answer with no price did cost nothing: it was refused before the first listen.
@@ -437,7 +471,7 @@ fn phrases() -> Answer {
 }
 
 /// POST /v1/phrases: one listen, and what it wrote next to the phrase. The limits are those of /v1/ear.
-async fn phrase(mut req: Request, env: &Env, address: &str, ui: String) -> (String, Answer) {
+async fn phrase(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (String, Answer) {
     let fields = match Fields::read(&mut req, LARGEST_CLIP).await {
         Ok(f) => f,
         Err(e) => return (ui, Err(e)),
@@ -448,9 +482,9 @@ async fn phrase(mut req: Request, env: &Env, address: &str, ui: String) -> (Stri
         LIBRARY.with(|l| phrase_of(l, &code, &id).map(|_| ()))?;
         let audio = fields.file("audio", LARGEST_CLIP).await?;
         let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_CLIP);
-        with_key(&req, env, address, worst_listen(seconds), seconds, async |who| {
-            let ask = [("phrase", &*id), ("lang", &code), ("ui", &ui), ("address", who)];
-            objects::ask_ear(env, &ask, audio, false).await
+        with_key(&req, env, payer, worst_listen(seconds), seconds, async |who| {
+            let ask = [("phrase", &*id), ("lang", &code), ("ui", &ui)];
+            objects::ask_ear(env, &ask, audio, false, &who).await
         })
         .await
     };
@@ -459,7 +493,7 @@ async fn phrase(mut req: Request, env: &Env, address: &str, ui: String) -> (Stri
 }
 
 /// The three calls that belong to a session. The form is read here, and the session gets plain fields and bytes.
-async fn turn(mut req: Request, env: &Env, address: &str, what: &str) -> Answer {
+async fn turn(mut req: Request, env: &Env, payer: &Payer, what: &str) -> Answer {
     let (name, largest) = if what == "voice" { ("sample", LARGEST_SAMPLE) } else { ("audio", LARGEST_CLIP) };
     let fields = Fields::read(&mut req, largest).await?;
     let session = fields.need("session")?;
@@ -472,5 +506,5 @@ async fn turn(mut req: Request, env: &Env, address: &str, what: &str) -> Answer 
     let (line, word) = (fields.text("line").unwrap_or_default(), fields.text("word").unwrap_or_default());
     let loud = fields.text("loud").unwrap_or_default();
     let audio = fields.file(name, largest).await?;
-    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("loud", &loud), ("address", address)], audio).await
+    objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("loud", &loud)], audio, Some(payer)).await
 }

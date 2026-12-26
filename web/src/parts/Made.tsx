@@ -4,6 +4,7 @@ import { useGame } from "../game/live";
 import { t } from "../i18n";
 import { WatchContext } from "../watch/context";
 import { Icon } from "./Icon";
+import { KeyLink } from "./OwnKey";
 
 const COUNT: Partial<Record<SarvamUse["product"], "made.listens" | "made.lines" | "made.answers">> = {
   Saaras: "made.listens",
@@ -80,6 +81,7 @@ export function RideMeter() {
       </summary>
       <div className="burn-list">
         <Used of={of} />
+        <KeyLink />
       </div>
     </details>
   );

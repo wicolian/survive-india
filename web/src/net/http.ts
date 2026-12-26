@@ -1,14 +1,17 @@
 import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
+import { askForKey, paying } from "../own-key";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
-const KNOWN = new Set<string>(["busy", "budget", "audio", "input", "gone", "server", "photo", "words", "unclear"]);
+const KNOWN = new Set<string>(["busy", "budget", "audio", "input", "gone", "server", "photo", "words", "unclear", "sarvam_key", "sarvam_wallet"]);
 const LATE_MS = 40_000;
 /** The longest quiet time between two parts of a photo. A full menu is quiet for 20 s. */
 const PHOTO_MS = 45_000;
 
 function failed(body: Partial<Omit<AdviceError, "reason">> | null, status: number): NetError {
   const failure = body?.error && KNOWN.has(body.error) ? body.error : (BY_STATUS[status] ?? "server");
+  // Only the visitor can repair an own key, on every page in the same way.
+  if (failure === "sarvam_key" || failure === "sarvam_wallet") askForKey(failure);
   return new NetError(failure, body?.message, body?.retryAfter, body?.seen, body?.full, body?.advice);
 }
 
@@ -25,7 +28,8 @@ export function httpTransport(base = ""): Transport {
     signal?.addEventListener("abort", cancel);
     let res: Response;
     try {
-      res = await fetch(base + path, { ...init, signal: stop.signal });
+      const headers = init.method === "POST" || path === "/v1/open" ? paying(init.headers) : init.headers;
+      res = await fetch(base + path, { ...init, headers, signal: stop.signal });
     } catch (e) {
       if (signal?.aborted) throw e;
       throw new NetError(late ? "late" : "offline");

@@ -2,6 +2,7 @@ import { use, useEffect, useRef, type ReactNode } from "react";
 import { useGame } from "./game/live";
 import type { Screen } from "./game/store";
 import { usePage } from "./pages";
+import { KeySheet } from "./parts/OwnKey";
 import { Call } from "./screens/Call";
 import { End } from "./screens/End";
 import { EarPage } from "./screens/EarPage";
@@ -68,6 +69,7 @@ export function App() {
       {page === "say" && <Say />}
       {page === "call" && <Call />}
       {page === "gentle" && <Gentle />}
+      <KeySheet />
     </>
   );
 }

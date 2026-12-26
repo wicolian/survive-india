@@ -1,3 +1,4 @@
+import { paying } from "../own-key";
 import { audioRole } from "./session";
 import { encodeWav } from "./wav";
 
@@ -41,6 +42,13 @@ async function envelope(bytes: ArrayBuffer): Promise<Float32Array> {
   return out.map((v) => v / top);
 }
 
+/** Only a sound of our server can cost money, so only that one gets the key of the payer and the name of the ride. */
+export async function fetchSound(src: string, session?: string): Promise<Blob> {
+  const res = await fetch(src, src.includes("/api/audio/") ? { headers: paying(session ? { "x-ride": session } : {}) } : {});
+  if (!res.ok) throw new Error(`audio ${res.status}`);
+  return res.blob();
+}
+
 /** `ride` names the ride that a sound of the server is for. */
 export function createSpeaker(ride: () => string | undefined = () => undefined, el = new Audio()): Speaker {
   el.preload = "auto";
@@ -53,10 +61,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
     const open = async () => {
       let blob: Blob;
       if (typeof src === "string") {
-        const session = src.includes("/api/audio/") ? ride() : undefined;
-        const res = await fetch(src, session ? { headers: { "x-ride": session } } : {});
-        if (!res.ok) throw new Error(`audio ${res.status}`);
-        blob = await res.blob();
+        blob = await fetchSound(src, ride());
       } else blob = src;
       return {
         url: URL.createObjectURL(blob),

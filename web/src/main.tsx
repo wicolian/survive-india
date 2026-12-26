@@ -6,6 +6,7 @@ import { StartWatch, WatchContext, type Watch } from "./watch/context";
 import type { Game } from "./game/store";
 import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
+import { askForKey } from "./own-key";
 import { street } from "./stage/street";
 import { stayOnPage } from "./parts/FilePick";
 import "./styles/base.css";
@@ -27,6 +28,12 @@ void game.loadScenes().then(() => {
   // The demo and links marked go=1 already have a start button.
   if (watch && query.get("go") === "1") watch.play();
 });
+
+// The other pages have a link to this question. The link never holds a key.
+if (query.has("key")) {
+  askForKey();
+  history.replaceState(history.state, "", location.pathname + location.hash);
+}
 
 stayOnPage();
 

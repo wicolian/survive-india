@@ -21,6 +21,7 @@ servers:
 security:
   - {}
   - developerKey: []
+  - ownSarvamKey: []
 paths:
   /v1/ear:
     post:
@@ -80,6 +81,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+        "402":
+          description: Only with your own Sarvam key. Its wallet is empty (`sarvam_wallet`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Only with your own Sarvam key. Sarvam does not know it (`sarvam_key`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "429":
           description: The money of this endpoint for today is used up (`budget`).
           content:
@@ -104,6 +117,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: si_ear_...
+    ownSarvamKey:
+      type: apiKey
+      in: header
+      name: x-sarvam-key
+      description: Your own Sarvam key, from a server. Sarvam bills it, and our daily limits do not hold you.
   schemas:
     Lang:
       type: string
@@ -318,7 +336,7 @@ components:
       properties:
         error:
           type: string
-          enum: [busy, budget, audio, input, gone, key, server]
+          enum: [busy, budget, audio, input, gone, key, server, sarvam_key, sarvam_wallet]
         message:
           type: string
           description: In the language of `ui`. Safe to show.

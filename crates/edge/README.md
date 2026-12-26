@@ -23,6 +23,10 @@ The shapes are in [`web/src/contract.ts`](../../web/src/contract.ts).
 curl https://<address>/v1/ear -F audio=@me.wav -F "text=ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" -F lang=kn-IN -F ui=en-IN
 ```
 
+Your own Sarvam key works on every route: `-H "x-sarvam-key: sk_..."`. Then Sarvam bills that key, and the daily limits of this
+site do not count. The key goes to Sarvam and is not stored or logged. A key that Sarvam refuses gives `sarvam_key` (403) or
+`sarvam_wallet` (402), and never falls back to ours. `POST /v1/sarvam-key` with only that header checks a key for free.
+
 The WAV is 16-bit PCM, mono, 16 kHz. The text is one line or a passage: up to 60 words, 600 characters, 30 seconds, 1 MB.
 Any site may call it. No key is needed. With a developer's key (`-H "Authorization: Bearer si_ear_..."`) the limits of the key
 hold next to the limit of the address.
@@ -54,6 +58,7 @@ python3 crates/edge/eval/gentle.py                                        # /v1/
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
+python3 crates/edge/eval/own_key.py                                       # does an own key pay, and only for its visitor? (mock, free, 1 minute)
 python3 crates/edge/eval/people.py                                        # 1, 3, 5 and 10 people who ride at the same time (6 minutes)
 python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model

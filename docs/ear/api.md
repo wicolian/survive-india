@@ -7,6 +7,7 @@
 | **Body** | `multipart/form-data` |
 | **Answer** | JSON, an `EarReport` |
 | **Key** | Guests need no key. To track usage and set a cap, send your [Survive India key](https://survive.kelashik.in/developers/#keys) as `Authorization: Bearer $SURVIVE_INDIA_KEY` |
+| **Your own Sarvam key** | Optional, from a server and not from a web page: send it as `x-sarvam-key`. Then Sarvam bills your key, and our daily budgets do not hold you. We do not store it and we do not log it |
 | **Address** | `https://survive.kelashik.in/v1/ear`. We pay Sarvam. Guests and keys share the site and address budgets. Daily limits reset at midnight in India. Keys also have daily limits per key, per account and across all keys |
 | **From a web page** | Yes, CORS is open |
 | **Machine-readable** | [openapi.yaml](openapi.yaml) |
@@ -100,6 +101,8 @@ An answer that is not 2xx has this body:
 | `budget` | 429 | With the `reason` `closed`: the money for today is used up. `full` says whose: `street` (everybody together) or `you` (your address or your key) | Try again after `retryAfter` seconds |
 | `budget` | 429 | With the `reason` `used_up`: the money for all days together is spent. `full` is `ever`, and there is no `retryAfter` | Do not try again. Use [your own Sarvam key](cost-and-speed.md) |
 | `key` | 401 | The developer's key is wrong or revoked | Fix the key, or send none |
+| `sarvam_key` | 403 | Only with `x-sarvam-key`: Sarvam does not know this key. We never use ours in its place | Fix the key, or send none |
+| `sarvam_wallet` | 402 | Only with `x-sarvam-key`: the wallet of this key is empty | Fill it at Sarvam |
 | `busy` | 503 | Too many people at the same time | Wait for `retryAfter` seconds, then try again |
 | `server` | 500 | Our fault | Try again once |
 

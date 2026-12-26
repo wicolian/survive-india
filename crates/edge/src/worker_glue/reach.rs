@@ -1,7 +1,7 @@
 //! The routes of the `reach` crate: read a sign, how do I say this, the phone call, which language was it, and how the
 //! talk went. Each failure has a `reason` for the app and one line of `advice` in the player's language.
 
-use super::net::{Net, Purse};
+use super::net::{Net, Payer, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP, NO_VOICE};
@@ -62,8 +62,9 @@ impl Trouble {
     /// The body of the edge's own errors, with `reason` and `advice`.
     fn told(self, who: Who) -> (u16, Value) {
         let (failure, reason, advice) = match self {
-            Trouble::Reach(e) => (Failure::from(e.clone()), e.reason(), e.advice(who.street, who.player)),
+            Trouble::Reach(e) => (Failure::from(e.clone()).for_payer(who.own), e.reason(), e.advice(who.street, who.player)),
             Trouble::Here(f) => {
+                let f = f.for_payer(who.own);
                 let reason = match f.kind {
                     Fail::Photo => "one_photo",
                     Fail::Budget => f.why_closed(),
@@ -75,6 +76,14 @@ impl Trouble {
                 };
                 (f, reason, line(&format!("advice.{reason}"), who.player, who.street, None))
             }
+        };
+        // The message says what to do about an own key. The advice about the call would be wrong.
+        let (reason, advice) = match failure.kind {
+            Fail::Key | Fail::Wallet => {
+                let name = failure.kind.name();
+                (name, super::LIBRARY.with(|l| l.error(name, code(who.player))))
+            }
+            _ => (reason, advice),
         };
         if failure.kind == Fail::Server {
             console_error!("server error: {}", failure.detail.as_deref().unwrap_or("no detail"));
@@ -95,6 +104,8 @@ impl Trouble {
 struct Who {
     street: Lang,
     player: Lang,
+    /// The caller brought a key.
+    own: bool,
 }
 
 type Done = std::result::Result<Response, Trouble>;
@@ -103,14 +114,14 @@ pub fn is_mine(path: &str) -> bool {
     matches!(path, "/v1/street" | "/v1/say" | "/v1/call" | "/v1/habit" | "/v1/review")
 }
 
-pub async fn answer(req: Request, path: &str, env: &Env, address: &str, ui: String) -> (String, Answer) {
-    let mut who = Who { street: Lang::En, player: speaks(&ui).unwrap_or(Lang::En) };
+pub async fn answer(req: Request, path: &str, env: &Env, payer: &Payer, ui: String) -> (String, Answer) {
+    let mut who = Who { street: Lang::En, player: speaks(&ui).unwrap_or(Lang::En), own: payer.is_own() };
     let done = match path {
-        "/v1/street" => street(req, env, address, &mut who).await,
-        "/v1/say" => say(req, env, address, &mut who).await,
-        "/v1/call" => call(req, env, address, &mut who).await,
-        "/v1/habit" => habit(req, env, address, &mut who).await,
-        _ => review(req, env, address, &mut who).await,
+        "/v1/street" => street(req, env, payer, &mut who).await,
+        "/v1/say" => say(req, env, payer, &mut who).await,
+        "/v1/call" => call(req, env, payer, &mut who).await,
+        "/v1/habit" => habit(req, env, payer, &mut who).await,
+        _ => review(req, env, payer, &mut who).await,
     };
     let answer = done.or_else(|t| {
         let (status, body) = t.told(who);
@@ -200,7 +211,7 @@ fn put(belt: &SharedBelt, part: std::result::Result<Value, Trouble>, over: bool)
 
 /// POST /v1/street: the body is the photo. With `accept: application/x-ndjson` each part comes when it is ready, one JSON
 /// object on a line. Without it there is one answer at the end.
-async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+async fn street(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let ask: StreetAsk = req.query().map_err(broken)?;
     who.player = ask.player.as_deref().and_then(speaks).unwrap_or(who.player);
     who.street = need_lang(ask.lang)?;
@@ -215,8 +226,8 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
         return Err(too_large().into());
     }
     let (shop, who) = (shop(env)?, *who);
-    let reach = shop.reach(env);
-    let purse = Purse::open_for_photo(env, address, WORST_PHOTO).await?;
+    let reach = shop.reach(env, payer);
+    let purse = Purse::open_for_photo(env, payer, WORST_PHOTO).await?;
     if !live {
         let read = reach.read_street(&photo, who.street, who.player).await;
         let spent = settle(purse, &reach, &read, WORST_PHOTO, 0);
@@ -260,13 +271,13 @@ async fn street(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
 }
 
 /// POST /v1/say, a form with `audio`, `lang` and `ui`: "How do I say this?"
-async fn say(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+async fn say(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
     who.street = need_lang(fields.text("lang"))?;
     let (wav, seconds) = voice(&fields).await?;
     let shop = shop(env)?;
-    let reach = shop.reach(env);
-    let purse = Purse::open(env, address, WORST_CLIP, 1).await?;
+    let reach = shop.reach(env, payer);
+    let purse = Purse::open(env, payer, WORST_CLIP, 1).await?;
     let done = reach.how_do_i_say(&wav, seconds, who.street, who.player, QUICK).await;
     let spent = settle(purse, &reach, &done, WORST_CLIP, 1);
     let done = done?;
@@ -287,13 +298,13 @@ async fn say(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done 
 }
 
 /// POST /v1/habit, a form with `audio`, `lang` and `ui`: which language did the player speak?
-async fn habit(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+async fn habit(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
     who.street = need_lang(fields.text("lang"))?;
     let (wav, seconds) = voice(&fields).await?;
-    let reach = shop(env)?.reach(env);
+    let reach = shop(env)?.reach(env, payer);
     let worst = Cost::listen(seconds).micros;
-    let purse = Purse::open(env, address, worst, 1).await?;
+    let purse = Purse::open(env, payer, worst, 1).await?;
     let done = reach.which_language(&wav, seconds, QUICK).await;
     let spent = settle(purse, &reach, &done, worst, 1);
     let done = done?;
@@ -349,7 +360,7 @@ fn call_out(shop: &Shop, agent: &Agent, call: Call, npc: Value) -> Value {
 
 /// POST /v1/call, a form. Without `call` the phone is picked up: send `agent` and `ui`. Then each turn is `call`, `audio`
 /// and `ui`.
-async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+async fn call(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
     let shop = shop(env)?;
     let link = |agent: &Agent, text: &str| {
@@ -358,9 +369,9 @@ async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done
         let sound = Sound { text: text.into(), lang: code(agent.lang).into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace };
         let url = shop.signer.url(&sound);
         // Made now, so that it is ready when the app asks for it.
-        let (env, key, address) = (env.clone(), url.trim_start_matches(PATH).to_string(), address.to_string());
+        let (env, key, payer) = (env.clone(), url.trim_start_matches(PATH).to_string(), payer.clone());
         wait_until(async move {
-            let _ = objects::sound(&env, &key, &address).await;
+            let _ = objects::sound(&env, &key, &payer).await;
         });
         url
     };
@@ -377,8 +388,8 @@ async fn call(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done
         return Err(Failure::with(Fail::Gone, "this call is over").into());
     }
     let (wav, seconds) = voice(&fields).await?;
-    let reach = shop.reach(env);
-    let purse = Purse::open_for_a_talk(env, address, WORST_CLIP, 1, 1).await?;
+    let reach = shop.reach(env, payer);
+    let purse = Purse::open_for_a_talk(env, payer, WORST_CLIP, 1, 1).await?;
     let done = reach.answer_call(&agent, &mut call, &wav, seconds, who.player).await;
     let spent = settle(purse, &reach, &done, WORST_CLIP, 1);
     let done = done?;
@@ -409,7 +420,7 @@ struct ReviewAsk {
 }
 
 /// POST /v1/review, JSON: how the talk went. Either `call`, or `lang`, `place` and `turns`.
-async fn review(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Done {
+async fn review(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let size = req.headers().get("content-length").ok().flatten().and_then(|v| v.parse::<usize>().ok());
     if size.is_some_and(|s| s > LARGEST_CLIP) {
         return Err(Failure::with(Fail::Input, "the talk is too long").into());
@@ -434,8 +445,8 @@ async fn review(mut req: Request, env: &Env, address: &str, who: &mut Who) -> Do
     if turns.is_empty() || turns.len() > MOST_TURNS || long(&place) || turns.iter().any(|t| long(&t.text) || long(&t.before)) {
         return Err(Failure::with(Fail::Input, format!("send 1 to {MOST_TURNS} turns, each line {LONGEST_LINE} characters at most")).into());
     }
-    let reach = shop.reach(env);
-    let purse = Purse::open(env, address, WORST_REVIEW, 0).await?;
+    let reach = shop.reach(env, payer);
+    let purse = Purse::open(env, payer, WORST_REVIEW, 0).await?;
     let done = reach.review(&turns, &place, who.street, QUICK).await;
     let spent = settle(purse, &reach, &done, WORST_REVIEW, 0);
     let done = done?;

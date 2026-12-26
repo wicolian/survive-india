@@ -1,7 +1,7 @@
 //! The Durable Objects: a play, the spend guard, the store of spoken lines, the public ear, and the
 //! relays.
 
-use super::net::{Net, Purse, RELAY_TO};
+use super::net::{Net, Payer, Purse, OWN_KEY, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
@@ -46,27 +46,32 @@ fn query(fields: &[(&str, &str)]) -> String {
     fields.iter().map(|(k, v)| format!("{k}={}", String::from(encode_uri_component(v)))).collect::<Vec<_>>().join("&")
 }
 
-async fn ask(stub: Stub, url: String, body: Vec<u8>) -> Answer {
+/// `url` must not hold the key of a payer: a link can end in a log.
+async fn ask(stub: Stub, url: String, body: Vec<u8>, payer: Option<&Payer>) -> Answer {
+    let headers = Headers::new();
+    if let Some(key) = payer.and_then(Payer::key) {
+        headers.set(OWN_KEY, key).map_err(broken)?;
+    }
     let mut init = RequestInit::new();
-    init.with_method(Method::Post).with_body(Some(Uint8Array::from(body.as_slice()).into()));
+    init.with_method(Method::Post).with_headers(headers).with_body(Some(Uint8Array::from(body.as_slice()).into()));
     let request = Request::new_with_init(&url, &init).map_err(broken)?;
     stub.fetch_with_request(request).await.map_err(broken)
 }
 
-pub async fn ask_session(env: &Env, id: &str, what: &str, fields: &[(&str, &str)], body: Vec<u8>) -> Answer {
+pub async fn ask_session(env: &Env, id: &str, what: &str, fields: &[(&str, &str)], body: Vec<u8>, payer: Option<&Payer>) -> Answer {
     let stub = env.durable_object("PLAY").and_then(|n| n.get_by_name(id)).map_err(broken)?;
-    let url = format!("https://play/{what}?id={id}&{}", query(fields));
-    ask(stub, url, body).await
+    let url = format!("https://play/{what}?id={id}&{}&{}", query(fields), query(&[("address", payer.map_or("", |p| &p.who))]));
+    ask(stub, url, body, payer).await
 }
 
 /// The sound of a link, from the store or fresh from Bulbul. `key` is the last part of the link.
-pub async fn sound(env: &Env, key: &str, address: &str) -> Answer {
+pub async fn sound(env: &Env, key: &str, payer: &Payer) -> Answer {
     // The signature is checked before a store is opened, so a made-up link costs nothing.
     shop(env)?.signer.open(key).ok_or_else(|| Failure::with(Fail::Input, "this link was not made here"))?;
     let hash = Sha256::digest(key);
     let stub = env.durable_object("SOUNDS").and_then(|n| n.get_by_name(&format!("shelf-{}", hash[0] % 8))).map_err(broken)?;
-    let url = format!("https://sounds/?{}", query(&[("key", key), ("hash", &hex(&hash)), ("address", address)]));
-    ask(stub, url, vec![]).await
+    let url = format!("https://sounds/?{}", query(&[("key", key), ("hash", &hex(&hash)), ("address", &payer.who)]));
+    ask(stub, url, vec![], Some(payer)).await
 }
 
 #[derive(Default, Deserialize)]
@@ -145,7 +150,7 @@ fn voiced(link_key: &str, env: &Env) -> Option<Bill> {
 
 /// Tells a ride that the app fetched a sound that had to be made.
 pub async fn note_sound(env: &Env, ride: &str, key: &str) {
-    if let Err(f) = ask_session(env, ride, "heard", &[("key", key)], vec![]).await {
+    if let Err(f) = ask_session(env, ride, "heard", &[("key", key)], vec![], None).await {
         console_error!("a sound is not on the receipt: {f:?}");
     }
 }
@@ -163,9 +168,10 @@ impl DurableObject for Play {
             return refuse(&Fail::Busy.into(), engine::EN);
         }
         let mut ui = engine::EN.to_string();
+        let own = req.headers().has(OWN_KEY)?;
         let answer = self.serve(req, &mut ui).await;
         self.busy.set(false);
-        answer.or_else(|f| refuse(&f, &ui))
+        answer.or_else(|f| refuse(&f.for_payer(own), &ui))
     }
 
     /// The play is over: nothing of it stays.
@@ -205,8 +211,9 @@ impl Play {
 
     async fn serve(&self, mut req: Request, ui: &mut String) -> Answer {
         let f: Fields = req.query().map_err(broken)?;
+        let payer = Payer::passed_on(&f.address, &req);
         let shop = shop(&self.env)?;
-        let sarvam = shop.sarvam(&self.env);
+        let sarvam = shop.sarvam(&self.env, &payer);
         let desk = Desk::new(&sarvam, &shop.library).with_loudness(f.loud.parse().ok());
         let mut street = Street { desk, signer: &shop.signer };
         let storage = self.state.storage();
@@ -220,7 +227,7 @@ impl Play {
             // A little after its end, so that the last word can still be drilled.
             storage.set_alarm(Duration::from_millis(LIFE_MS + 60_000)).await.map_err(broken)?;
             if let Some(link) = &out.npc.audio {
-                self.warm(link, &f.address);
+                self.warm(link, &payer);
             }
             return Response::from_json(&out).map_err(broken);
         }
@@ -236,7 +243,7 @@ impl Play {
             if !(8.0..=15.0).contains(&seconds) {
                 return Err(Failure::with(Fail::Audio, "the voice sample must be 8 to 15 seconds"));
             }
-            let purse = Purse::open(&self.env, &f.address, WORST_COPY, 0).await?;
+            let purse = Purse::open(&self.env, &payer, WORST_COPY, 0).await?;
             let sound = street.own_voice(&session, line, word, body, now).await;
             let spent = street.desk.spent().micros;
             self.state.wait_until(purse.close(spent, 0));
@@ -261,7 +268,7 @@ impl Play {
             };
             storage.put(SESSION, &next).await.map_err(broken)?;
             if let Some(link) = link {
-                self.warm(&link, &f.address);
+                self.warm(&link, &payer);
             }
             return answer.map_err(broken);
         }
@@ -274,7 +281,7 @@ impl Play {
         let since = street.desk.now();
         // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
         let purse = if word.is_some() && asked.is_none() {
-            Purse::open(&self.env, &f.address, worst, listens).await?
+            Purse::open(&self.env, &payer, worst, listens).await?
         } else {
             // The answer to an asked word decides if somebody is blamed, so all its listens matter.
             let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
@@ -283,7 +290,7 @@ impl Play {
                 (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
                 _ => 1,
             };
-            Purse::open_for_a_talk(&self.env, &f.address, worst, listens, first).await?
+            Purse::open_for_a_talk(&self.env, &payer, worst, listens, first).await?
         };
         if purse.listens < listens {
             street.desk = street.desk.with_room(purse.listens);
@@ -296,11 +303,11 @@ impl Play {
                 let mut out = street.drill(&mut next, word, &clip, now).await?;
                 out.sarvam = Some(street.desk.receipt(since));
                 if let Some(link) = out.turn.as_ref().and_then(|t| t.npc.audio.as_ref()) {
-                    self.warm(link, &f.address);
+                    self.warm(link, &payer);
                 }
                 Response::from_json(&out)
             } else {
-                let mut out = street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &f.address)).await?;
+                let mut out = street.turn_with(&mut next, &clip, line, now, |link| self.warm(link, &payer)).await?;
                 out.sarvam = Some(street.desk.receipt(since));
                 Response::from_json(&out)
             };
@@ -320,13 +327,13 @@ impl Play {
     }
 
     /// Starts to make the character's sound now, so that it is ready when the app asks for it.
-    fn warm(&self, link: &str, address: &str) {
+    fn warm(&self, link: &str, payer: &Payer) {
         let Some(key) = link.strip_prefix(PATH).map(String::from) else { return };
-        let (env, address, ride, storage) = (self.env.clone(), address.to_string(), self.ride.clone(), self.state.storage());
+        let (env, payer, ride, storage) = (self.env.clone(), payer.clone(), self.ride.clone(), self.state.storage());
         ride.open.set(ride.open.get() + 1);
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.
-            let made = sound(&env, &key, &address).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
+            let made = sound(&env, &key, &payer).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
             if let Some(bill) = voiced(&key, &env).filter(|_| made) {
                 ride.add(&storage, &bill, 0).await;
             }
@@ -370,7 +377,8 @@ impl DurableObject for Sounds {
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
-        self.serve(req).await.or_else(|f| refuse(&f, engine::EN))
+        let own = req.headers().has(OWN_KEY)?;
+        self.serve(req).await.or_else(|f| refuse(&f.for_payer(own), engine::EN))
     }
 }
 
@@ -385,6 +393,7 @@ impl Sounds {
 
     async fn serve(&self, req: Request) -> Answer {
         let f: SoundAsk = req.query().map_err(broken)?;
+        let payer = Payer::passed_on(&f.address, &req);
         for _ in 0..500 {
             if let Some(bytes) = self.stored(&f.hash).await? {
                 return mp3(bytes, KEEP);
@@ -395,22 +404,22 @@ impl Sounds {
             // Somebody is making it: wait for their copy, do not pay twice.
             Delay::from(Duration::from_millis(8)).await;
         }
-        let made = self.make(&f).await;
+        let made = self.make(&f, &payer).await;
         self.making.borrow_mut().remove(&f.hash);
         let (bytes, cost) = made?;
         priced(mp3(bytes, KEEP)?, cost)
     }
 
-    async fn make(&self, f: &SoundAsk) -> std::result::Result<(Vec<u8>, u64), Failure> {
+    async fn make(&self, f: &SoundAsk, payer: &Payer) -> std::result::Result<(Vec<u8>, u64), Failure> {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
         let cost = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, &f.address, cost, 0).await?;
+        let purse = Purse::open(&self.env, payer, cost, 0).await?;
         let speak = Speak {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
-        let made = shop.sarvam(&self.env).speak(speak, Limit::new(8_000, 3)).await;
+        let made = shop.sarvam(&self.env, payer).speak(speak, Limit::new(8_000, 3)).await;
         let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
         self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;
@@ -575,14 +584,15 @@ fn any_ear(env: &Env) -> std::result::Result<Stub, Failure> {
 }
 
 /// `sample`: the clip is a file of a page, so the answer may be a kept one.
-pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>, sample: bool) -> Answer {
+pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>, sample: bool, payer: &Payer) -> Answer {
+    let link = format!("https://ears/?{}&{}", query(fields), query(&[("address", &payer.who)]));
     if !sample {
-        return ask(any_ear(env)?, format!("https://ears/?{}", query(fields)), audio).await;
+        return ask(any_ear(env)?, link, audio, Some(payer)).await;
     }
     let field = |name: &str| fields.iter().find(|f| f.0 == name).map_or("", |f| f.1);
     let key = kept::key(field("text"), field("lang"), field("ui"), &audio);
     let ears = env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("kept-{}", key[0] % 4))).map_err(broken)?;
-    ask(ears, format!("https://ears/?{}&keep={}", query(fields), hex(&key)), audio).await
+    ask(ears, format!("{link}&keep={}", hex(&key)), audio, Some(payer)).await
 }
 
 #[derive(Deserialize)]
@@ -605,31 +615,32 @@ impl DurableObject for Ears {
 
     async fn fetch(&self, req: Request) -> Result<Response> {
         let ask: EarAsk = req.query()?;
-        self.serve(req, &ask).await.or_else(|f| refuse(&f, &ask.ui))
+        let payer = Payer::passed_on(&ask.address, &req);
+        self.serve(req, &ask, &payer).await.or_else(|f| refuse(&f.for_payer(payer.is_own()), &ask.ui))
     }
 }
 
 impl Ears {
     /// The work of POST /v1/phrases.
-    async fn phrase(&self, mut req: Request, ask: &EarAsk, id: &str) -> Answer {
+    async fn phrase(&self, mut req: Request, ask: &EarAsk, id: &str, payer: &Payer) -> Answer {
         let clip = clip(&req.bytes().await.map_err(broken)?, LONGEST_CLIP)?;
         let shop = shop(&self.env)?;
         let (lang, phrase) = phrase_of(&shop.library, &ask.lang, id)?;
-        let purse = Purse::open(&self.env, &ask.address, worst_listen(clip.seconds()), 1).await?;
-        let sarvam = shop.sarvam(&self.env);
+        let purse = Purse::open(&self.env, payer, worst_listen(clip.seconds()), 1).await?;
+        let sarvam = shop.sarvam(&self.env, payer);
         let desk = Desk::new(&sarvam, &shop.library);
         let out = patient(|| desk.phrase(&clip, lang, phrase)).await;
         self.state.wait_until(purse.close(desk.spent().micros, desk.listens()));
         let out = match out {
             Ok(out) => Response::from_json(&out),
-            Err(f) => refuse(&f, &ask.ui),
+            Err(f) => refuse(&f.for_payer(payer.is_own()), &ask.ui),
         };
         priced(out.map_err(broken)?, desk.spent().micros)
     }
 
-    async fn serve(&self, mut req: Request, ask: &EarAsk) -> Answer {
+    async fn serve(&self, mut req: Request, ask: &EarAsk, payer: &Payer) -> Answer {
         if let Some(id) = &ask.phrase {
-            return self.phrase(req, ask, id).await;
+            return self.phrase(req, ask, id, payer).await;
         }
         let version = self.env.get_binding::<WorkerVersionMetadata>("CF_VERSION_METADATA").map(|v| v.id()).unwrap_or_default();
         if let Some(key) = &ask.keep {
@@ -646,8 +657,8 @@ impl Ears {
         let words = ask.text.split_whitespace().count();
         fits(words, clip.seconds())?;
         let listens = listens_for(words, clip.seconds());
-        let purse = Purse::open(&self.env, &ask.address, worst_case(clip.seconds(), words), listens).await?;
-        let sarvam = shop.sarvam(&self.env);
+        let purse = Purse::open(&self.env, payer, worst_case(clip.seconds(), words), listens).await?;
+        let sarvam = shop.sarvam(&self.env, payer);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let since = street.desk.now();
         let out = match patient(|| street.desk.hear(&clip, &ask.text, lang)).await {
@@ -665,7 +676,7 @@ impl Ears {
         // A failure can cost money too, and a developer's key must pay for it.
         let out = match out {
             Ok(out) => Response::from_json(&out),
-            Err(f) => refuse(&f, &ask.ui),
+            Err(f) => refuse(&f.for_payer(payer.is_own()), &ask.ui),
         };
         priced(out.map_err(broken)?, street.desk.spent().micros)
     }

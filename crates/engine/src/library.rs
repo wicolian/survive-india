@@ -287,6 +287,8 @@ fn english_error(name: &str) -> &'static str {
         "photo" => "One photo at a time. Give us a few seconds, then show the next one.",
         "words" => "We found no words in this street's script. Try another sign.",
         "unclear" => "This sign is hard for us to read. Try a closer photo.",
+        "sarvam_key" => "Sarvam does not know this key. Check it, or use the key of this site.",
+        "sarvam_wallet" => "The Sarvam wallet of this key is empty. Fill it, or use the key of this site.",
         _ => "Something broke on our side. Try again.",
     }
 }

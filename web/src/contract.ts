@@ -32,6 +32,9 @@
 // v18 26 Dec  EarReport.measured: false for English. HeardWord "same" also holds two spellings of one sound, in eight languages.
 // v19 26 Dec  Limits over all days: `full` can be "ever", and `reason` says "closed" (back at midnight in India) or "used_up" (not
 //             coming back, and no retryAfter) on every "budget" error and on GET /v1/open.
+// v20 26 Dec  Your own key of Sarvam: the header `x-sarvam-key` on every request that costs money. Then Sarvam bills that key, and
+//             the limits of this site for a day do not count. A key that Sarvam refuses is an error, and never falls back to ours.
+//             POST /v1/sarvam-key, with only that header, says { ok: true } for a good key and costs nothing.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -551,9 +554,12 @@ export interface HeardWord {
 //
 // Audio that you send: WAV, 16-bit PCM, mono, 16 kHz, up to 12 s and 400 KB (the voice sample: up to 15 s and 500 KB).
 
-/** Every answer that is not 2xx. audio and input: 400. gone: 410. budget: 429. busy: 503. server: 500. */
+/**
+ * Every answer that is not 2xx. audio and input: 400. gone: 410. budget: 429. busy: 503. server: 500.
+ * Only with the header `x-sarvam-key`: sarvam_key, 403: Sarvam does not know the key. sarvam_wallet, 402: its wallet is empty.
+ */
 export interface ApiError {
-  error: "busy" | "budget" | "audio" | "input" | "gone" | "server";
+  error: "busy" | "budget" | "audio" | "input" | "gone" | "server" | "sarvam_key" | "sarvam_wallet";
   /** In the player's language, safe to show. */
   message: string;
   /** Seconds. For "budget": until midnight in India. Missing for "used_up". */

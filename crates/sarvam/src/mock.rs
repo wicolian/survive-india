@@ -155,6 +155,12 @@ impl Mock {
         if r.header("api-subscription-key").unwrap_or("").is_empty() {
             return refuse(403, "no key");
         }
+        // Two keys that show how a refusal looks.
+        match r.header("api-subscription-key") {
+            Some("sk_wrong_key_of_the_mock") => return refuse(403, "Invalid or missing authentication credentials"),
+            Some("sk_empty_key_of_the_mock") => return refuse(402, "No credits"),
+            _ => {}
+        }
         let path = r.url.splitn(4, '/').nth(3).unwrap_or("");
         let body: Value = serde_json::from_slice(&r.body).unwrap_or_default();
         match path {
@@ -202,6 +208,8 @@ impl Mock {
                     _ => refuse(400, "exactly one of ref_audio or voice_id must be provided"),
                 }
             }
+            // Like the real one: it looks at the key first, and then it misses the text.
+            "translate" if body["input"].as_str().is_none() => refuse(400, "input: Field required"),
             "translate" => {
                 let input = body["input"].as_str().unwrap_or("");
                 let known = self.translations.borrow().get(input).cloned();

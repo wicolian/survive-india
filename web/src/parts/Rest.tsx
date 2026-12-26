@@ -3,6 +3,7 @@ import type { Resting } from "../ear/rest";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
 import type { Lang } from "../contract";
+import { askForKey } from "../own-key";
 import { WatchButton } from "../watch/WatchParts";
 
 /** The clock of the reader, wherever that is. */
@@ -26,6 +27,9 @@ export function Rest({ full, retryAfter, children }: Resting & { children?: Reac
       )}
       <div className="stack">
         <WatchButton className="btn main wide" label={t("trouble.budget.watch")} />
+        <button type="button" className="btn wide" aria-haspopup="dialog" onClick={() => askForKey("closed")}>
+          {t("key.offer")}
+        </button>
         {children}
       </div>
     </div>

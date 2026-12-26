@@ -1,4 +1,5 @@
 import type { EarReport, Lang, StreetOpen } from "../contract";
+import { paying } from "../own-key";
 import { encodeWav, toEarRate } from "../audio/wav";
 
 export interface Answer {
@@ -44,7 +45,7 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
   form.set("text", line.text);
   form.set("lang", line.lang as Lang);
   form.set("ui", "en-IN");
-  const res = await fetch("/v1/ear", { method: "POST", body: form, signal });
+  const res = await fetch("/v1/ear", { method: "POST", headers: paying(), body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {
     type No = Partial<Omit<StreetOpen, "open">> & { code?: string };
@@ -62,4 +63,4 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
 
 /** Is there live voice now? It costs nothing. No answer counts as yes: then the ear itself says it. */
 export const openNow = (): Promise<StreetOpen> =>
-  fetch("/v1/open").then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? (r.json() as Promise<StreetOpen>) : { open: true })).catch(() => ({ open: true }));
+  fetch("/v1/open", { headers: paying() }).then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? (r.json() as Promise<StreetOpen>) : { open: true })).catch(() => ({ open: true }));

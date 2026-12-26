@@ -12,6 +12,8 @@ In our [Kannada test](lab/proof/README-TABLE.md), the ear caught **12 of 28** sl
 
 ## Bargain in Kannada
 
+Free for a limited time: we pay Sarvam, about one rupee a ride. Or tap **Use your own Sarvam key** and play with no daily limit. We do not store the key and we do not log it.
+
 You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *halli* (lizard). Manju hears the difference. Try that one word again, then agree on a fare. The receipt compares his first quote with what you paid.
 
 The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.

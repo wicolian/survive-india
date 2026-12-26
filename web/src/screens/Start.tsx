@@ -7,6 +7,7 @@ import { openPage } from "../pages";
 import { Board, byRoute, cityName, LETTERS } from "../parts/Board";
 import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
+import { KeyLink } from "../parts/OwnKey";
 import { WatchButton } from "../watch/WatchParts";
 import { TroubleCard } from "../parts/TroubleCard";
 
@@ -77,6 +78,7 @@ export function Start() {
               </button>
               <More sounds={sounds.length} />
             </div>
+            <KeyLink className="link payer" />
           </div>
         )}
       </section>

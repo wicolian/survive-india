@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { StreetOpen } from "../contract";
 import { useGame } from "../game/live";
 import type { Transport } from "../net/transport";
+import { useNewPayer, useOwnKey } from "../parts/OwnKey";
 
 /** Live voice is at a limit. `full` is missing when the reason is not known. */
 export type Resting = Pick<StreetOpen, "full" | "retryAfter">;
@@ -17,12 +18,18 @@ const room = (net: Transport) => {
 export function useRest() {
   const { game } = useGame();
   const [rest, setRest] = useState<Resting | null>(null);
+  // An own key opens the live voice at once.
+  const own = useOwnKey();
+  useNewPayer(() => {
+    asked = undefined;
+    setRest(null);
+  });
   useEffect(() => {
     let gone = false;
     void room(game.net).then((r) => !gone && r?.open === false && setRest(r));
     return () => {
       gone = true;
     };
-  }, [game]);
+  }, [game, own]);
   return [rest, setRest] as const;
 }

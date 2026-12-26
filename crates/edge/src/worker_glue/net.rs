@@ -109,9 +109,51 @@ fn incoming(mut answer: Response) -> std::result::Result<In, NetError> {
 /// The header that tells a relay where to send a call. Relays can only be reached from inside the Worker.
 pub const RELAY_TO: &str = "x-relay-to";
 
+/// The header with the caller's own key of Sarvam. It is not in the list of [`super::open_to_all`], so no other site can
+/// send it from a browser. Inside the Worker the same header takes the key to the Durable Objects.
+pub const OWN_KEY: &str = "x-sarvam-key";
+
+/// Who pays Sarvam for a request.
+///
+/// An own key lives as long as its request. It goes to Sarvam and to nobody else: it is not stored, and this type cannot be
+/// printed, so it is not in a log.
+#[derive(Clone)]
+pub struct Payer {
+    /// The name in the book of the guard.
+    pub who: String,
+    own: Option<String>,
+}
+
+impl Payer {
+    /// The site pays, from the limits of this name.
+    pub fn site(who: String) -> Payer {
+        Payer { who, own: None }
+    }
+
+    /// `None` when this cannot be a key.
+    pub fn own(key: &str) -> Option<Payer> {
+        let fits = (16..=200).contains(&key.len()) && key.bytes().all(|b| b.is_ascii_graphic());
+        fits.then(|| Payer { who: "own".into(), own: Some(key.into()) })
+    }
+
+    /// Inside a Durable Object: the name is a field of the link, and the key is a header.
+    pub fn passed_on(who: &str, req: &Request) -> Payer {
+        Payer { who: who.into(), own: req.headers().get(OWN_KEY).ok().flatten() }
+    }
+
+    pub fn key(&self) -> Option<&str> {
+        self.own.as_deref()
+    }
+
+    pub fn is_own(&self) -> bool {
+        self.own.is_some()
+    }
+}
+
 /// Money that was taken from the guard for one request.
 pub struct Purse {
-    guard: Stub,
+    /// `None`: the caller pays with an own key. Our pots and our listens of a minute have nothing to do with it.
+    guard: Option<Stub>,
     address: String,
     taken: u64,
     /// The listens that may go at once. In a full minute a turn gets fewer than it asked for.
@@ -123,27 +165,34 @@ pub struct Purse {
 impl Purse {
     /// Takes the worst case before anything is spent, and waits for a place in the lane of listens. No answer from the
     /// guard means no.
-    pub async fn open(env: &Env, address: &str, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens})).await
+    pub async fn open(env: &Env, payer: &Payer, micros: u64, listens: u32) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, payer, json!({"address": payer.who, "micros": micros, "listens": listens})).await
     }
 
     /// For a turn of the game. `first` is how many of the listens matter most: see [`crate::budget::Lanes::enter_a_turn`].
-    pub async fn open_for_a_talk(env: &Env, address: &str, micros: u64, listens: u32, first: u32) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, json!({"address": address, "micros": micros, "listens": listens, "first": first})).await
+    pub async fn open_for_a_talk(env: &Env, payer: &Payer, micros: u64, listens: u32, first: u32) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, payer, json!({"address": payer.who, "micros": micros, "listens": listens, "first": first})).await
     }
 
     /// For a photo. A second one from the same address has to wait.
-    pub async fn open_for_photo(env: &Env, address: &str, micros: u64) -> std::result::Result<Purse, Failure> {
-        Purse::take(env, json!({"address": address, "micros": micros, "listens": 0, "photo": true})).await
+    pub async fn open_for_photo(env: &Env, payer: &Payer, micros: u64) -> std::result::Result<Purse, Failure> {
+        Purse::take(env, payer, json!({"address": payer.who, "micros": micros, "listens": 0, "photo": true})).await
     }
 
     /// Is there room for this much money today? It takes nothing.
-    pub async fn look(env: &Env, address: &str, micros: u64) -> std::result::Result<(), Failure> {
-        let full: Option<Full> = post(&guard(env)?, "look", &json!({"address": address, "micros": micros, "listens": 0})).await.map_err(closed)?;
+    pub async fn look(env: &Env, payer: &Payer, micros: u64) -> std::result::Result<(), Failure> {
+        if payer.is_own() {
+            return Ok(());
+        }
+        let full: Option<Full> = post(&guard(env)?, "look", &json!({"address": payer.who, "micros": micros, "listens": 0})).await.map_err(closed)?;
         full.map_or(Ok(()), |whose| Err(is_full(whose)))
     }
 
-    async fn take(env: &Env, mut ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
+    async fn take(env: &Env, payer: &Payer, mut ask: serde_json::Value) -> std::result::Result<Purse, Failure> {
+        if payer.is_own() {
+            let listens = ask["listens"].as_u64().unwrap_or(0) as u32;
+            return Ok(Purse { guard: None, address: String::new(), taken: 0, listens, day: 0, photo: false });
+        }
         let guard = guard(env)?;
         let mut waited = 0;
         let (answer, day, listens, full) = loop {
@@ -159,7 +208,7 @@ impl Purse {
         };
         match answer {
             Answer::Yes => Ok(Purse {
-                guard,
+                guard: Some(guard),
                 address: ask["address"].as_str().unwrap_or_default().into(),
                 taken: ask["micros"].as_u64().unwrap_or(0),
                 listens,
@@ -175,9 +224,10 @@ impl Purse {
     /// Gives back what was not used. When this fails, the guard only thinks that we spent more.
     pub fn close(self, spent: u64, listens: u32) -> impl Future<Output = ()> + 'static {
         async move {
+            let Some(guard) = &self.guard else { return };
             let body = json!({"address": self.address, "taken": self.taken, "spent": spent, "day": self.day,
                 "planned": self.listens, "listens": listens, "photo": self.photo});
-            if let Err(e) = post::<serde_json::Value>(&self.guard, "settle", &body).await {
+            if let Err(e) = post::<serde_json::Value>(guard, "settle", &body).await {
                 console_error!("the guard did not settle: {e}");
             }
         }

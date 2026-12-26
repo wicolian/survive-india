@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useGame } from "../game/live";
 import type { Trouble } from "../game/store";
 import { t, type Key } from "../i18n";
+import { askForKey } from "../own-key";
 import { openPage } from "../pages";
 import { WatchButton } from "../watch/WatchParts";
+import { useNewPayer } from "./OwnKey";
 import { Rest } from "./Rest";
 
 /** The microphone is not there. The ride goes on without it, so no person is stuck here. */
@@ -31,6 +33,8 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
   }, [trouble]);
 
   const { code } = trouble;
+  const aboutKey = code === "sarvam_key" || code === "sarvam_wallet";
+  useNewPayer(() => (code === "budget" || aboutKey) && trouble.again());
   const body: Key =
     code === "denied"
       ? isApple
@@ -85,11 +89,11 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
             type="button"
             className="btn main wide"
             disabled={left > 0}
-            onClick={() => (code === "gone" ? game.board() : trouble.again())}
+            onClick={() => (aboutKey ? askForKey(code) : code === "gone" ? game.board() : trouble.again())}
           >
             {left > 0
               ? t("trouble.wait", { n: left })
-              : t(code === "gone" ? "trouble.newRide" : code === "offline" && state.turn ? "trouble.send" : "trouble.again")}
+              : t(aboutKey ? "key.change" : code === "gone" ? "trouble.newRide" : code === "offline" && state.turn ? "trouble.send" : "trouble.again")}
           </button>
         )}
         {noMic && (

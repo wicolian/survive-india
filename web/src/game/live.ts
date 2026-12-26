@@ -1,7 +1,7 @@
 import { createContext, use, useSyncExternalStore } from "react";
 import type { Lang } from "../contract";
 import { createRecorder } from "../audio/recorder";
-import { createSpeaker } from "../audio/speaker";
+import { createSpeaker, fetchSound } from "../audio/speaker";
 import { chime } from "../audio/chime";
 import { clipFromFile, FILE_SECONDS } from "../audio/file";
 import { guessUi, loadUi, uiLangs } from "../i18n";
@@ -61,7 +61,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
         chime(kind);
       },
       async clipOf(sound) {
-        const file = typeof sound === "string" ? await fetch(sound).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))) : sound;
+        const file = typeof sound === "string" ? await fetchSound(sound, game.get().turn?.session) : sound;
         return clipFromFile(file, FILE_SECONDS.line);
       },
       loadUi,

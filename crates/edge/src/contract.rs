@@ -325,6 +325,10 @@ pub enum Fail {
     Words,
     /// The photo cannot be read well enough.
     Unclear,
+    /// Sarvam refuses the key that the caller brought.
+    Key,
+    /// The wallet of the key that the caller brought is empty.
+    Wallet,
 }
 
 impl Fail {
@@ -339,12 +343,16 @@ impl Fail {
             Fail::Photo => "photo",
             Fail::Words => "words",
             Fail::Unclear => "unclear",
+            Fail::Key => "sarvam_key",
+            Fail::Wallet => "sarvam_wallet",
         }
     }
 
     pub fn status(self) -> u16 {
         match self {
             Fail::Audio | Fail::Input => 400,
+            Fail::Wallet => 402,
+            Fail::Key => 403,
             Fail::Gone => 410,
             Fail::Words | Fail::Unclear => 422,
             Fail::Budget | Fail::Photo => 429,
@@ -363,11 +371,13 @@ pub struct Failure {
     pub seen: Option<&'static str>,
     /// For [`Fail::Budget`]: whose limit it is, and the seconds until midnight in India.
     pub full: Option<(Full, u32)>,
+    /// Sarvam refused the key. It is our fault, until [`Failure::for_payer`] knows that the caller brought it.
+    pub refused: bool,
 }
 
 impl From<Fail> for Failure {
     fn from(kind: Fail) -> Failure {
-        Failure { kind, detail: None, seen: None, full: None }
+        Failure { kind, detail: None, seen: None, full: None, refused: false }
     }
 }
 
@@ -379,6 +389,17 @@ impl Failure {
     /// For [`Fail::Budget`]: does the live voice come back by itself? `closed`: yes, at midnight in India. `used_up`: no.
     pub fn why_closed(&self) -> &'static str {
         if matches!(self.full, Some((Full::Ever, _))) { "used_up" } else { "closed" }
+    }
+
+    /// What a refusal of Sarvam means depends on whose key it was. The caller can repair an own key and its wallet (`own`).
+    /// A refusal of the key of this site stays a fault of the server.
+    pub fn for_payer(self, own: bool) -> Failure {
+        match (self.kind, self.full) {
+            _ if !own => self,
+            _ if self.refused => Fail::Key.into(),
+            (Fail::Budget, Some((Full::Ever, _))) => Fail::Wallet.into(),
+            _ => self,
+        }
     }
 
     /// The body of ApiError.
@@ -419,6 +440,7 @@ impl From<sarvam::Error> for Failure {
             Busy { .. } | Timeout => Fail::Busy.into(),
             // Our wallet, not theirs. It is empty until somebody fills it, and that is not at midnight.
             NoCredit => Failure { full: Some((Full::Ever, 0)), ..Fail::Budget.into() },
+            Key => Failure { refused: true, ..Failure::with(Fail::Server, "sarvam: 403") },
             // It names no key and holds nothing of the player: a status and Sarvam's own message.
             e => Failure::with(Fail::Server, format!("sarvam: {e}")),
         }

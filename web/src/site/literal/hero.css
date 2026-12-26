@@ -86,8 +86,8 @@
 .hero[data-rest] [data-play="slip"] { background: var(--auto-yellow); color: var(--meter-black); }
 .hero[data-rest] [data-one] { display: none; }
 .hero[data-rest] [data-clip] { grid-column: 1 / -1; }
+.hero-links { display: flex; flex-wrap: wrap; justify-content: center; }
 .hero-sheet .small-print { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.35; text-align: center; text-wrap: balance; }
-[data-face-of="say"] > .link { display: table; margin: 0 auto; }
 
 .two { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
 .two > div { flex: 1; min-width: 0; }
