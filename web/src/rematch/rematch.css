@@ -1,0 +1,95 @@
+/* The rematch: one question on the screen. The bar is the road with its yellow kerb: it fills up as the friend goes on. */
+.rematch { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; }
+.rematch > .page { padding-top: 2rem; }
+
+.rm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(0.5rem + var(--safe-t)) max(1.25rem, env(safe-area-inset-right)) 0.75rem max(1.25rem, env(safe-area-inset-left));
+  background: var(--night);
+  color: var(--jasmine);
+}
+.rm-brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; font: 700 1.125rem/1 var(--board-type); }
+.rm-place { font-weight: 650; font-variant-numeric: tabular-nums; }
+.rm-road { position: absolute; inset: auto 0 0; height: 0.25rem; background: rgb(253 248 236 / 0.16); }
+.rm-road i { display: block; height: 100%; transform-origin: 0 50%; background: var(--auto-yellow); transition: scale 400ms var(--settle); }
+
+.rm-main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 30rem; margin: 0 auto; padding: 1.75rem 1.25rem 1rem; }
+.rm-ask { flex: 1; display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.rm-ask > .talk { justify-self: center; margin-top: 1rem; }
+.rm-ask h1 { font-size: clamp(1.75rem, 8vw, 2.125rem); line-height: 1.08; outline: none; }
+.rm-ask h2 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: 0; }
+.rm-part { margin-bottom: -0.625rem; font-weight: 600; color: var(--right); }
+.rm-word { color: var(--right); font-weight: inherit; }
+.rm-wrong { color: var(--wrong); font-weight: 550; }
+.rm-wrong:empty { display: none; }
+.rm-link { overflow-wrap: anywhere; user-select: text; }
+
+/* The one thing to do is always at the thumb. */
+.rm-do { display: grid; justify-items: center; gap: 0.75rem; padding-top: 1.5rem; }
+.rm-do > .btn { min-height: 3.5rem; border-radius: 1.75rem; }
+.rm-why { color: var(--ink-2); text-align: center; }
+.rm-foot { display: grid; justify-items: center; padding: 0 1.25rem calc(0.75rem + var(--safe-b)); }
+.rm-foot .link { font-size: 0.9375rem; }
+.rm-main:last-child { padding-bottom: calc(1.5rem + var(--safe-b)); }
+
+.rm-ticks { display: grid; gap: 0.5rem; }
+.rm-tick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.875rem; min-height: 3.5rem; padding: 0.75rem 0.875rem; border-radius: var(--r-card); background: var(--well); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rm-tick:active { background: var(--well-pressed); }
+.rm-tick input { width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--right); }
+.rm-tick b { display: block; font-weight: 600; line-height: 1.3; }
+.rm-tick small { display: block; margin-top: 0.125rem; font-size: 0.9375rem; color: var(--ink-2); }
+
+.rm-line { display: grid; gap: 0.375rem; padding: 1.25rem 1rem; border-radius: var(--r-card); background: var(--well); text-align: center; }
+.rm-line b { font-size: clamp(1.625rem, 8vw, 2rem); font-weight: 650; line-height: 1.25; text-wrap: balance; overflow-wrap: break-word; }
+.rm-line span { color: var(--ink-2); }
+
+.rm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; width: 100%; }
+.rm-pair .btn { display: grid; justify-items: center; align-content: center; gap: 0.25rem; min-height: 4.5rem; padding: 0.75rem 0.5rem; border-radius: var(--r-card); }
+.rm-pair b { font-size: 1.5rem; line-height: 1.25; }
+.rm-pair small { font-size: 1rem; font-weight: 500; color: var(--ink-2); }
+.rm-pair .btn:disabled { opacity: 1; }
+.rm-pair .btn:disabled:not([data-tone]) { color: var(--ink-3); background: var(--well); box-shadow: none; }
+.rm-pair .btn[data-tone], .rm-pair .btn[data-tone]:hover { box-shadow: none; }
+.rm-pair .btn[data-tone="right"], .rm-pair .btn[data-tone="right"]:hover { background: var(--right-wash); color: var(--right); }
+.rm-pair .btn[data-tone="wrong"], .rm-pair .btn[data-tone="wrong"]:hover { background: var(--wrong-wash); color: var(--wrong); }
+.rm-pair [data-tone] small { color: inherit; }
+.btn[data-on], .rm-play[data-on] { background: var(--auto-yellow); color: var(--meter-black); }
+.btn[data-on] small { color: inherit; }
+.rm-model { justify-self: center; min-height: 3rem; }
+.rm-heard { padding: 0.875rem 1rem; border-radius: var(--r-card); background: var(--well); }
+.rm-heard[data-tone="right"] { background: var(--right-wash); }
+.rm-heard[data-tone="wrong"] { background: var(--wrong-wash); }
+
+.rm-steps { display: grid; gap: 0.75rem; }
+.rm-steps li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem; }
+.rm-steps span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-tile); font-weight: 700; color: var(--meter-black); background: var(--auto-yellow); }
+
+.rm-moments { display: grid; gap: 1.25rem; }
+.rm-moments ul { display: grid; margin-top: 0.25rem; }
+.rm-moments li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.875rem; padding: 0.5rem 0; border-top: 1px solid var(--seam); }
+.rm-moments b { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+.rm-moments small { display: block; font-size: 0.9375rem; color: var(--ink-2); }
+.rm-moments [data-tone="right"] { color: var(--right); }
+.rm-moments [data-tone="wrong"] { color: var(--wrong); }
+.rm-moments [data-tone="unsure"] { color: var(--unsure); }
+.rm-play { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--well); transition: scale 120ms var(--settle), background 120ms; }
+.rm-play:active { scale: 0.94; }
+.rm-more summary { min-height: 2.75rem; align-content: center; font-weight: 600; cursor: pointer; }
+.rm-more p { margin-bottom: 1rem; color: var(--ink-2); }
+
+.rm-sure { width: min(24rem, calc(100% - 2.5rem)); padding: 1.5rem; border: 0; border-radius: var(--r-sheet); color: var(--ink); background: var(--sheet-solid); }
+.rm-sure[open] { display: grid; gap: 0.875rem; }
+.rm-sure::backdrop { background: rgb(21 16 26 / 0.6); }
+.rm-sure h2 { font-size: 1.5rem; }
+.rm-danger { color: var(--wrong); }
+
+@media (max-height: 42rem) {
+  .rm-main { padding-top: 1.125rem; }
+  .rm-ask { gap: 0.75rem; }
+  .rm-do { padding-top: 0.875rem; }
+}
