@@ -81,6 +81,10 @@ pub struct Game {
     patience: i32,
     called_back: bool,
     last_offer: Option<u32>,
+    /// The highest price that the player named, also before the first quote or next to a "no". Only the suggested lines use
+    /// it. It decides nothing about money.
+    #[serde(default)]
+    named: Option<u32>,
     /// Trap words that the character already reacted to.
     sprung: Vec<String>,
     /// Words that slipped and are not fixed yet.
@@ -176,7 +180,7 @@ impl Game {
     pub fn start(scene: &Scene) -> (Game, Turn) {
         let game = Game {
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
-            fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, sprung: vec![],
+            fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, named: None, sprung: vec![],
             slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![],
         };
         (game, act(Move::Greet, None, Mood::Idle))
@@ -280,6 +284,10 @@ impl Game {
 
     /// What the character makes of the words alone.
     fn answer(&mut self, scene: &Scene, said: &Said) -> Turn {
+        // A price for another place says nothing about this ride.
+        if said.place != Place::Other {
+            self.named = self.named.max(said.offer);
+        }
         let act = match self.stage {
             Stage::Greet | Stage::Want => self.before_the_price(scene, said),
             Stage::Bargain => self.bargain(scene, said),
@@ -572,22 +580,28 @@ impl Game {
             }
             _ => {
                 let out = if turn % 2 == 0 { Says::Leave } else { Says::No };
-                [(Says::Offer, Some(self.next_bid(scene))), (Says::Yes, None), (out, None)]
-                    .into_iter()
+                let bid = self.next_bid(scene).map(|bid| (Says::Offer, Some(bid)));
+                bid.into_iter()
+                    .chain([(Says::Yes, None), (out, None)])
                     .filter_map(|(says, bid)| Some((one(says, None, turn)?, bid)))
                     .collect()
             }
         }
     }
 
-    /// A sensible bid: near what a local pays first, then a small step up each time. Never the price on the table.
-    fn next_bid(&self, scene: &Scene) -> u32 {
+    /// A sensible bid: near what a local pays first, then a small step up each time. A price that the player named before
+    /// the first quote was not answered yet, so it comes first. Never the price on the table. `None` when no bid makes sense:
+    /// it would be less than the player already offered, or the same offer that was refused and still is not enough.
+    fn next_bid(&self, scene: &Scene) -> Option<u32> {
         let m = scene.money;
+        let named = self.named.max(self.last_offer).unwrap_or(0);
         let bid = match self.last_offer {
-            None => m.floor,
-            Some(last) => round(last.max(m.floor - m.floor / 4)) + 10,
+            None => m.floor.max(named.div_ceil(10) * 10),
+            Some(_) => round(named.max(m.floor - m.floor / 4)) + 10,
         };
-        bid.min(self.asked.saturating_sub(10)).max(10)
+        let bid = bid.min(self.asked.saturating_sub(10)).max(10);
+        let refused = self.last_offer.is_some_and(|last| bid <= last) && bid < lowest_price(m, self.local).min(self.asked);
+        (bid >= named && !refused).then_some(bid)
     }
 }
 

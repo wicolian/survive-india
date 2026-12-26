@@ -268,3 +268,32 @@ fn money_rules_hold_in_every_talk() {
     }
     assert!(won > 100);
 }
+
+/// The price in the offer that the player can say next. `None`: no offer is suggested.
+fn suggested(g: &Game, s: &Scene) -> Option<u32> {
+    g.hints(s).into_iter().find_map(|(_, bid)| bid)
+}
+
+/// "Will you come to Majestic for 170?" He says 260. To suggest 150 now would take back what the player said.
+#[test]
+fn a_suggested_offer_is_never_less_than_what_the_player_offered() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let numbers = lib.numbers(s.lang).unwrap();
+    let ask = s.hints.iter().find(|h| h.id == "want-1").unwrap();
+    let line = from_hint(ask, None, 1.0, "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ?", s, numbers).unwrap();
+
+    let (mut g, _) = Game::start(s);
+    assert_eq!(g.step(s, &line, None).mv, Move::Quote);
+    assert_eq!(suggested(&g, s), Some(170), "he asks {}", g.asked);
+    // A lower bid after it does not bring the suggestion down either.
+    g.step(s, &bid(120), None);
+    assert_eq!(suggested(&g, s), Some(180), "he asks {}", g.asked);
+
+    // "Not 300, 200." He says 200 back. A yes is the next step, and not 150 or 190.
+    let mut g = to_the_price(s, &clean());
+    let back = g.step(s, &Said { doubt: true, ..bid(200) }, None);
+    assert_eq!((back.mv, back.price), (Move::Counter, Some(200)));
+    assert_eq!(suggested(&g, s), None);
+    assert_eq!(g.hints(s)[0].0.says, Says::Yes);
+}

@@ -154,6 +154,10 @@ pub fn from_hint(hint: &Hint, offer: Option<u32>, clear: f32, transcript: &str, 
             return None;
         }
         said.place = Place::Right;
+        // "Will you come to Majestic for 170?" The quote does not depend on it, and the next lines remember it.
+        if !text.refuses {
+            said.offer = text.amounts.last().map(|a| a.value);
+        }
     }
     if hint.says == Says::Offer {
         // They may read our line with their own price.
