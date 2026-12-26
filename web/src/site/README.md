@@ -10,8 +10,8 @@
 **Type.** Anek for native scripts and headings, system type for running text.
 **Colour.** Yellow marks the main action. The page follows the phone's colour scheme.
 
-The first screen holds the name, a language selector, one sentence, the street, the phrase, a mic and a quiet example.
-Below it are the visitor's own sentence, the ride, a listening test, Manju's call and the measured limits of the check.
+The first screen holds the name, a language selector, what you get, who it is for, the street, the phrase, a mic with its words and a quiet example.
+Below it are Manju's call, the visitor's own sentence, the ride, a listening test and the measured limits of the check.
 Keep the page at rest under 300 words and 3,600 px on a 390 px phone.
 
 **Built with** `vite.ts` (a plugin): shared head and footer, docs from `docs/ear`, numbers from `lab`. No word of the docs and no number is typed twice.

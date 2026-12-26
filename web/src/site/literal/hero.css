@@ -1,14 +1,16 @@
 .hero {
   display: grid;
-  grid-template: auto minmax(10rem, 1fr) auto / minmax(0, 1fr);
-  min-height: min(100svh, 68rem);
+  grid-template: auto clamp(10rem, 32svh, 18rem) auto / minmax(0, 1fr);
   padding: calc(0.75rem + var(--safe-t)) var(--side) calc(1rem + var(--safe-b));
   gap: clamp(0.875rem, 3svh, 2.25rem);
 }
 .mast { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.mast h1 { font: 700 clamp(1.625rem, 5vw, 2rem)/1.2 var(--board-type); }
+.mast h1 { font: 700 1.1875rem/1.2 var(--board-type); }
 .mast .language { margin-right: -0.5rem; }
 .intro p { color: var(--ink-2); max-width: 28rem; text-wrap: balance; font-size: clamp(1rem, 2.5vw, 1.1875rem); }
+.intro .lead { margin-top: 0.625rem; color: var(--ink); font: 650 clamp(1.5rem, 6.6vw, 2.5rem)/1.15 var(--board-type); }
+.ask { margin-bottom: 0.5rem; color: var(--ink-2); font-size: 0.9375rem; }
+.hero:not([data-rest])[data-state="idle"] [data-note] { min-height: 2rem; cursor: pointer; font-weight: 600; }
 .hero-street { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--well); }
 .hero-street :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-street picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
@@ -73,6 +75,7 @@
 .word[data-now] { outline: 2px solid var(--ink); }
 
 @media (max-height: 39rem) {
+  .hero { grid-template-rows: auto clamp(7rem, 24svh, 10rem) auto; }
   .hero { padding-block: calc(0.375rem + var(--safe-t)) calc(0.375rem + var(--safe-b)); gap: 0.75rem; }
   .controls { margin-top: 1rem; }
 }

@@ -263,30 +263,39 @@ export function Manju() {
 }
 
 function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: Said[]; won: boolean; lang: string; seconds: number; recorded: boolean; roman: (text: string) => string; again: () => void }) {
+  const understood = won && !recorded;
+  const check = (
+    <button type="button" className={understood ? "btn main wide" : "link"} onClick={() => openPage("ear")}>
+      {t("manju.checkSounds")}
+    </button>
+  );
   return (
     <section className="sheet won">
-      <div className="sheet-body">
-        <h1 className="small">{t(won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
-        <p className="lead">{t(recorded ? "manju.wasRecorded" : won ? "manju.wonHow" : "manju.lostHow")}</p>
+      <div className="sheet-body centre">
+        <h1 className="small">{t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
+        {!understood && <p className="lead">{t(recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
         {lines.length > 0 && (
-          <ol className="line-said-all">
-            {lines.map(({ who, text }, i) => (
-              <li key={i} data-who={who}>
-                <span lang={lang}>{text}</span>
-                <small>{roman(text)}</small>
-              </li>
-            ))}
-          </ol>
+          <details className="why">
+            <summary>{t("manju.transcript")}</summary>
+            {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
+            <ol className="line-said-all">
+              {lines.map(({ who, text }, i) => (
+                <li key={i} data-who={who}>
+                  <span lang={lang}>{text}</span>
+                  <small>{roman(text)}</small>
+                </li>
+              ))}
+            </ol>
+          </details>
         )}
       </div>
       <div className="dock stack">
-        <button type="button" className="btn main wide" onClick={again}>
+        {understood && check}
+        <button type="button" className={understood ? "link" : "btn main wide"} onClick={again}>
           <Icon name="phone" />
           {t(recorded ? "manju.answer" : "call.again")}
         </button>
-        <button type="button" className="link" onClick={() => openPage("ear")}>
-          {t("manju.checkSounds")}
-        </button>
+        {!understood && check}
       </div>
     </section>
   );

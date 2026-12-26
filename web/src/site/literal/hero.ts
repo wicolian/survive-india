@@ -21,10 +21,11 @@ const mic = $<HTMLButtonElement>("[data-mic]"), language = $<HTMLButtonElement>(
 const scene = makeScene($(".hero-street"));
 const micLabel = mic.getAttribute("aria-label")!;
 
-const startNote = () => (resting() ? restLine() : "");
+const startNote = () => (resting() ? restLine() : copy.tapMic);
 
 let at = Math.max(0, lines.findIndex((l) => l.id === new URLSearchParams(location.search).get("line")));
 let line = lines[at]!;
+let next = at; // where "Back to the line" goes after a result
 let turn = 0; // a newer tap ends everything that an older one started
 
 /**
@@ -133,7 +134,7 @@ function choose(n: number) {
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
   $("[data-driver]").textContent = line.driver;
-  language.textContent = copy.languages[line.lang];
+  $("[data-tongue]").textContent = language.textContent = copy.languages[line.lang];
   mic.setAttribute("aria-label", micLabel);
   note.textContent = startNote();
   write();
@@ -205,15 +206,13 @@ async function recorded(mood: Mood) {
   result(mine, { mood, heard: line.heard, thing: line.wrong, plain: keptPlain(mood), proof, own: null });
 }
 
-// A transcript is named only when it really did contain the intended word.
 function result(mine: number, answer: Shot, liveCheck?: string) {
   shot = answer;
   const { heard, plain } = answer;
-  const source = plain.own === line.meant.own ? copy.transcript : copy.intended;
   hero.dataset.state = answer.mood;
   $("[data-title]").textContent = !heard ? copy.clear(line.driver, line.meant.en)
     : proof !== "fact" ? copy.tentative(heard.en)
-    : copy.contrast(source, line.meant.en, line.driver, heard.en);
+    : copy.contrast(!!liveCheck, line.meant.en, line.driver, heard.en);
   const other = $<HTMLButtonElement>("[data-word=heard]");
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   // A different slip has no matching audio. Never play the stock recording under its label.
@@ -222,7 +221,14 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   $("[data-cue]").textContent = asked ? copy.toBeSure(proof === "alone", heard!, line.meant) : line.tip;
   const reply = heard ? (heard === line.heard ? line.reply : null) : line.yes;
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
-  $("[data-from]").textContent = liveCheck ? liveCheck + driver : copy.resultOfRecording;
+  // The transcript is named only when it really did keep the intended word.
+  const missed = heard && plain.own === line.meant.own ? copy.transcript(line.meant.en) : "";
+  $("[data-from]").textContent = [liveCheck ? "" : copy.resultOfRecording, missed].filter(Boolean).join(" ");
+  $("[data-how]").textContent = liveCheck ? liveCheck + driver : "";
+  // After a right line comes the next line of the same language, when there is one.
+  const sister = heard ? -1 : lines.findIndex((l, i) => l.lang === line.lang && i !== at);
+  next = sister < 0 ? at : sister;
+  $("[data-face-of=out] > [data-again]").textContent = sister < 0 ? copy.back : copy.another;
   $("[data-one] span").textContent = copy.say(line.meant);
   $("[data-one]").hidden = !asked;
   $("[data-play=right]").hidden = !heard || !!asked;
@@ -493,15 +499,15 @@ const touch = () => { take(leave); openSound(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood); };
 mic.onclick = () => { touch(); void listen(false); };
 $("[data-one]").onclick = () => { touch(); void listen(true); };
-for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(at); };
+for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(hero.dataset.face === "out" ? next : at); };
+// The words under the mic are a part of it.
+note.onclick = () => { if (hero.dataset.state === "idle" && !resting()) mic.click(); };
 $("[data-retry]").onclick = () => { if (!kept) return; touch(); face("say"); scene.npc("listening"); void send(++turn); };
 const review = $<HTMLDetailsElement>("[data-face-of=out] details");
 review.ontoggle = () => { if (!review.open && review.querySelector("[data-word][data-now]")) hush(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
-languageList(language, lines.map((l) => {
-  const name = copy.languages[l.lang];
-  return lines.some((other) => other.lang === l.lang && other !== l) ? `${name} (${l.meant.en})` : name;
-}), () => at, (i) => { take(leave); choose(i); });
+const first = lines.flatMap((l, i) => (lines.findIndex((o) => o.lang === l.lang) === i ? [i] : []));
+languageList(language, first.map((i) => copy.languages[lines[i]!.lang]), () => first.findIndex((i) => lines[i]!.lang === line.lang), (i) => { take(leave); choose(first[i]!); });
 $("[data-clip]").onclick = () => { if (!shot) return; touch(); if (shot?.own) { turn++; hush(); $("[data-clip-source]").textContent = ""; clipStep("ask"); } else void makeClip(false); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.onclick = () => { touch(); void makeClip(b.dataset.voice === "own"); };
 $("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };

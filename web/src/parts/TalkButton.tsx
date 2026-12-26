@@ -64,7 +64,7 @@ interface Props {
 /** Tap to talk, and it stops by itself. Not "hold": a held thumb covers the words you read, iOS opens its own
  *  menu on a long press, and a person who cannot hold still can use a tap. */
 export function TalkButton({ mic, onTap, label, listening, sending: own, max, slow = false, disabled = false }: Props) {
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLSpanElement>(null);
   useEffect(
     () =>
       onLevel((level, ms) => {
@@ -76,27 +76,17 @@ export function TalkButton({ mic, onTap, label, listening, sending: own, max, sl
   const sending = useSending(mic, slow, own);
   const says = mic === "off" && label ? label : mic === "listening" && listening ? listening : mic === "sending" ? sending : t(SAYS[mic]);
   return (
-    <div className="talk" data-mic={mic}>
-      <button
-        ref={button}
-        type="button"
-        className="talk-button"
-        onClick={onTap}
-        disabled={disabled}
-        aria-label={says}
-        aria-busy={mic === "sending"}
-      >
+    <button type="button" className="talk" data-mic={mic} onClick={onTap} disabled={disabled} aria-busy={mic === "sending"}>
+      <span ref={button} className="talk-button" aria-hidden="true">
         <span className="talk-halo" />
-        <svg className="talk-ring" viewBox="0 0 100 100" aria-hidden="true">
+        <svg className="talk-ring" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="47" pathLength="1" />
         </svg>
         <span className="talk-face">
           <Icon name={mic === "listening" ? "stop" : listening ? "play" : "mic"} size={34} />
         </span>
-      </button>
-      <p className="talk-says" aria-live="polite">
-        {says}
-      </p>
-    </div>
+      </span>
+      <span className="talk-says" aria-live="polite">{says}</span>
+    </button>
   );
 }
