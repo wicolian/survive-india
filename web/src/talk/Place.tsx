@@ -2,9 +2,27 @@ import type { OwnPlace } from "../contract";
 import { PEOPLE, Person } from "../stage/Person";
 import { Still } from "../stage/Still";
 
+/** The server knows only "counter". Their role and the goal, in the language of the page, tell when it is about fruit and vegetables. */
+const MARKET = new RegExp(
+  [
+    "market|vegetable|fruit|tomato|onion|potato",
+    "बाज\u093c?ार|सब्ज|फलवाल|फल वि|भाजी|फळ|मंडई|टमाटर|टोमॅटो|प्याज|कांद",
+    "ಮಾರುಕಟ್ಟೆ|ತರಕಾರಿ|ಹಣ್ಣು|ಟೊಮೆಟೊ|ಟೊಮ್ಯಾಟೊ|ಈರುಳ್ಳಿ",
+    "சந்தை|காய்கறி|பழக்|பழம்|தக்காளி|வெங்காய",
+    "మార్కెట్|కూరగాయ|పండ్ల|టమాట|టమోటా|ఉల్లిపాయ",
+    "ചന്ത|മാർക്കറ്റ|പച്ചക്കറി|പഴക്കച്ച|പഴങ്ങ|തക്കാളി|ഉള്ളി",
+    "বাজার|সবজি|ফলওয়াল|ফল বি|টমেটো|পেঁয়াজ",
+    "બજાર|શાક|ફળ|ટામેટ|ડુંગળી",
+    "ਬਾਜ\u0a3c?ਾਰ|ਮੰਡੀ|ਸਬਜ|ਫਲ|ਟਮਾਟਰ|ਪਿਆਜ",
+    "ବଜାର|ପରିବା|ଫଳ|ଟମାଟ|ପିଆଜ",
+  ].join("|"),
+  "i",
+);
+export const isMarket = ({ role = "", goal = "" }: { role?: string; goal?: string }) => MARKET.test(`${role} ${goal}`.normalize("NFC"));
+
 /** Where the person of an own talk stands. The same flat style as the street, in the last light of the day, and few things: the
  *  person and the words are what counts. An auto is only there for a driver. */
-export function Place({ place, city = "bengaluru" }: { place: OwnPlace; city?: string | undefined }) {
+export function Place({ place, market = false, city = "bengaluru" }: { place: OwnPlace; market?: boolean; city?: string | undefined }) {
   if (place === "ride") return <Still city={city} />;
   const looks = PEOPLE[city] ?? PEOPLE.bengaluru!;
   const { towel: _, ...plain } = looks;
@@ -16,14 +34,14 @@ export function Place({ place, city = "bengaluru" }: { place: OwnPlace; city?: s
         <rect x="-800" width="2800" height="900" fill={wall} />
         <rect x="-800" y="430" width="2800" height="470" fill={low} />
         <rect x="-800" y="600" width="2800" height="300" fill={floor} />
-        {place === "home" ? <Door /> : place === "clinic" ? <Clinic /> : <Shelves />}
+        {place === "home" ? <Door /> : place === "clinic" ? <Clinic /> : null}
         <g transform="translate(600 254) scale(2.12)">
           {place !== "counter" && <ellipse cy="163" rx="46" ry="6" fill="#0b070d" opacity="0.3" />}
           <path d="M-28 54h56l4 108H8L0 84l-8 78h-24Z" fill={looks.sari?.[0] ?? "#2c2430"} />
           <Person key={city} looks={place === "home" ? looks : place === "clinic" ? { ...plain, shirt: "#f4efe4" } : plain} />
           {place === "clinic" && <path d="M-11 8c0 14 4 20 11 24 7-4 11-10 11-24M0 32v10" fill="none" stroke="#2c2430" strokeWidth="2.600" strokeLinecap="round" />}
         </g>
-        {place === "counter" && <Counter />}
+        {place === "counter" && <Counter market={market} />}
       </g>
     </svg>
   );
@@ -31,7 +49,7 @@ export function Place({ place, city = "bengaluru" }: { place: OwnPlace; city?: s
 
 const ROOMS = {
   home: { wall: "#b9694a", low: "#a65a40", floor: "#6b3c33" },
-  counter: { wall: "#7d4a55", low: "#7d4a55", floor: "#4a2c38" },
+  counter: { wall: "#7d4a55", low: "#6f404c", floor: "#4a2c38" },
   clinic: { wall: "#5f8f86", low: "#4d7b74", floor: "#36534f" },
 } as const;
 
@@ -62,35 +80,40 @@ function Door() {
   );
 }
 
-/** Shelves behind the counter. Boxes and folders: a shop, a bank and an office all have them. */
-function Shelves() {
-  const row = (y: number) => (
-    <g key={y} transform={`translate(0 ${y})`}>
-      <path d="M130 92h316v12H130ZM754 92h316v12H754Z" fill="#c99a5c" />
-      <path d="M152 28h44v64h-44ZM262 40h62v52h-62ZM776 40h62v52h-62ZM946 24h34v68h-34Z" fill="#d9b27c" />
-      <path d="M200 16h26v76h-26ZM380 22h40v70h-40ZM846 20h40v72h-40ZM1010 36h40v56h-40Z" fill="#1f7d6c" />
-      <path d="M230 24h22v68h-22ZM336 46h34v46h-34ZM896 44h40v48h-40ZM984 30h20v62h-20Z" fill="#e2a03a" />
-    </g>
-  );
-  return (
-    <>
-      <path d="M118 40h340v430H118ZM742 40h340v430H742Z" fill="#643845" />
-      {[52, 188, 324].map(row)}
-    </>
-  );
-}
-
-function Counter() {
+/** A shop, a bank and an office all have a plain counter. In the market a crate of vegetables stands on it. */
+function Counter({ market }: { market: boolean }) {
   return (
     <>
       <path d="M-800 500h2800v34H-800Z" fill="#e0b47a" />
       <path d="M-800 534h2800v366H-800Z" fill="#94573f" />
       <path d="M-800 534h2800v12H-800Z" fill="#0b070d" opacity="0.18" />
       <path d="M210 580h230v210H210ZM485 580h230v210H485ZM760 580h230v210H760Z" fill="#a5654a" />
-      {/* a bill book and a pen */}
-      <path d="M770 486h112l10 14H760Z" fill="#fdf8ec" />
-      <path d="M846 482l34-22" stroke="#1c5f57" strokeWidth="6" strokeLinecap="round" />
+      {market ? (
+        <Crate />
+      ) : (
+        <>
+          {/* a bill book and a pen */}
+          <path d="M770 486h112l10 14H760Z" fill="#fdf8ec" />
+          <path d="M846 482l34-22" stroke="#1c5f57" strokeWidth="6" strokeLinecap="round" />
+        </>
+      )}
     </>
+  );
+}
+
+/** Tomatoes and two bunches of greens */
+function Crate() {
+  return (
+    <g transform="translate(-34 40) scale(0.92 0.92)">
+      <path d="M716 420c-14-34-8-58 6-74 14 18 18 44 10 74ZM738 420c-4-38 8-62 28-76 8 24 2 52-12 76Z" fill="#3f8a4d" stroke="#2f6d3c" strokeWidth="3" />
+      <g fill="#d2452f">
+        <circle cx="784" cy="408" r="22" /><circle cx="828" cy="404" r="23" /><circle cx="872" cy="408" r="22" /><circle cx="806" cy="382" r="21" /><circle cx="850" cy="380" r="21" />
+      </g>
+      <path d="M799 366l7-6 7 6M843 364l7-6 7 6M777 390l7-6 7 6M821 385l7-6 7 6M865 390l7-6 7 6" fill="none" stroke="#2f6d3c" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M692 416h214v84H692Z" fill="#a8733f" />
+      <path d="M692 416h214v22H692ZM692 447h214v22H692ZM692 478h214v22H692Z" fill="#d9a866" />
+      <path d="M692 416h14v84h-14ZM892 416h14v84h-14Z" fill="#c08d4e" />
+    </g>
   );
 }
 

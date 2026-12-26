@@ -1,5 +1,6 @@
 import type { Lang, Line, OwnTalk, OwnWord, SayOut } from "../contract";
 import { ENOUGH } from "../game/saves";
+import type { OpenWord } from "./cards";
 
 /** "My lines": what the player wants to be able to say. They stay in this browser, with no sign-in, and go nowhere.
  *
@@ -55,8 +56,9 @@ export function keepLines(lang: Lang, news: New[], now = Date.now()) {
   if (fresh.length) write([...fresh, ...all]);
 }
 
-/** The end of a talk: its three lines, and each word that sounded like another one. */
-export const keepTalk = (talk: OwnTalk, watch: OwnWord[]) => keepLines(talk.lang, [...talk.lines, ...watch.filter((w) => w.meaning)]);
+/** The end of a talk: its three lines, each word that sounded like another one, and each word that is still open. */
+export const keepTalk = (talk: OwnTalk, watch: OwnWord[], open: OpenWord[] = [], now = Date.now()) =>
+  keepLines(talk.lang, [...talk.lines, ...watch.filter((w) => w.meaning), ...open], now);
 
 export const dropLine = (line: MyLine) => write(lines().filter((l) => !same(l, line)));
 
@@ -68,10 +70,27 @@ export function dueLines(now = Date.now()): MyLine[] {
   return lines().filter((l) => !resting(l) && day(last(l)) < day(now)).sort((a, b) => last(a) - last(b));
 }
 
-/** The ear could tell. Gives the line back as it is now. */
+/** All of these were said today and are not done, so tomorrow is their day. Only then may a page promise it. */
+export function comeTomorrow(lang: Lang, texts: string[], now = Date.now()): boolean {
+  const all = lines();
+  return texts.every((text) => {
+    const l = all.find((o) => same(o, { lang, text }));
+    return !!l && !resting(l) && day(Math.max(l.at, l.rightAt ?? 0)) === day(now);
+  });
+}
+
+/** Right, but the player had looked at the line. It is done for today, and it is not one of the rights. */
+export function lookedLine(line: MyLine, now = Date.now()): MyLine {
+  const next = { ...line, at: now };
+  write(lines().map((l) => (same(l, line) ? next : l)));
+  return next;
+}
+
+/** The ear could tell. Gives the line back as it is now. One day has one right, also when a talk is practised twice. */
 export function saidLine(line: MyLine, right: boolean, now = Date.now()): MyLine {
   const { rightAt: _, ...rest } = line;
-  const next: MyLine = right ? { ...line, right: line.right + 1, rightAt: now } : { ...rest, right: 0, at: now };
+  const again = line.rightAt !== undefined && day(line.rightAt) === day(now);
+  const next: MyLine = right ? { ...line, right: line.right + (again ? 0 : 1), rightAt: now } : { ...rest, right: 0, at: now };
   write(lines().map((l) => (same(l, line) ? next : l)));
   return next;
 }

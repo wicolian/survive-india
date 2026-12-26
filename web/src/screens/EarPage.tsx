@@ -42,10 +42,10 @@ export function EarPage() {
   );
 }
 
-export function PageTop({ title }: { title: string }) {
+export function PageTop({ title, back = closePage }: { title: string; back?: () => void }) {
   return (
     <header className="page-top">
-      <button type="button" className="round plain" aria-label={t("back")} onClick={closePage}>
+      <button type="button" className="round plain" aria-label={t("back")} onClick={back}>
         <Icon name="back" />
       </button>
       <span>{title}</span>

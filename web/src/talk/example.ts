@@ -54,6 +54,9 @@ export async function openExample(ui: Lang): Promise<Example> {
   };
 }
 
+/** The talk itself tells, because it plays on from the tap that opened it, and that moment knows no recording yet. */
+export const isExample = ({ talk }: OwnTalk) => talk === "example";
+
 /** The wish that this talk would come from. */
 export const exampleWish = (ui: Lang): string => (words as Record<string, Record<string, string>>)[ui]?.wish ?? words["en-IN"].wish;
 export const exampleTag = () => t("own.recorded");
