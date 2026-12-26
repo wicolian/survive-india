@@ -352,7 +352,8 @@
 .talk { display: grid; justify-items: center; gap: 0.75rem; min-width: min(9.5rem, 44vw); max-width: 13rem; }
 @media (max-width: 22.4rem) { .talk { min-width: 36vw; max-width: 36vw; } }
 .talk-button { --level: 0; --spent: 0; position: relative; width: 88px; height: 88px; border-radius: 50%; }
-.talk-button:focus-visible { outline-offset: 6px; }
+button.talk { border-radius: var(--r-card); }
+.talk-button:focus-visible, button.talk:focus-visible { outline-offset: 6px; }
 .talk-face {
   position: absolute;
   inset: 6px;
@@ -363,12 +364,12 @@
   background: var(--auto-yellow);
   transition: scale 160ms var(--settle), background 160ms;
 }
-.talk-button:active .talk-face { scale: 0.94; background: var(--auto-yellow-pressed); }
+:is(.talk-button, button.talk):active .talk-face { scale: 0.94; background: var(--auto-yellow-pressed); }
 .talk-halo { position: absolute; inset: 6px; border-radius: 50%; background: var(--auto-yellow); opacity: 0; transition: opacity 200ms, scale 90ms linear; }
 .talk-ring { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--auto-yellow); stroke-width: 3; stroke-linecap: round; opacity: 0; }
 .talk-ring circle { stroke-dasharray: 1; }
 .talk-says { font-size: 0.9375rem; font-weight: 600; text-align: center; text-wrap: balance; }
-.talk-button:disabled .talk-face { background: var(--well-pressed); color: var(--ink-3); }
+:is(.talk-button, button.talk):disabled .talk-face { background: var(--well-pressed); color: var(--ink-3); }
 
 /* Not yet: grey, like every button that waits. Yellow again means: now. */
 .talk[data-mic="opening"] .talk-face { scale: 0.92; background: var(--well-pressed); color: var(--ink-2); }
