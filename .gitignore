@@ -7,6 +7,8 @@ build/
 *.wav
 *.mp3
 !web/public/**/*.mp3
+# Voices of friends. They can take them back, and git never forgets.
+web/public/rematch/result/
 !content/**/*.mp3
 wav/
 cut/

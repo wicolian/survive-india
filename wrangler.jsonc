@@ -25,7 +25,7 @@
       "/api/*", "/v1/*",
       "/", "/play", "/play/", "/docs", "/docs/*", "/demo", "/demo/", "/developers", "/developers/",
       "/signs", "/signs/", "/account", "/account/", "/privacy", "/privacy/", "/judge/*",
-      "/rematch", "/rematch/", "/rematch/judge", "/rematch/judge/"
+      "/rematch", "/rematch/", "/rematch/judge", "/rematch/judge/", "/rematch/result", "/rematch/result/"
     ]
   },
   // 00:10 in India: the rematch asks the ear again for what it missed, and deletes everything after its last day.

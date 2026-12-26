@@ -9,9 +9,12 @@
 //   <!--site:clips-->            one tile for each clip of the first test
 //   <!--site:n forgiven-->       a number of numbers.json
 //   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
+//   <!--site:result-->           the page of the rematch, from content/rematch/result.json
+//   <!--site:tested-->           its line on the first page. Nothing while there is no such file
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { codeBlock, esc, markdown } from "./markdown";
+import { resultLine, resultPage } from "./result";
 import { foot, head, top } from "./shell";
 
 const WEB = path.resolve(process.cwd(), existsSync("src/site") ? "." : "web");
@@ -34,6 +37,11 @@ const NAMES = {
   "cookbook/reading.md": "Grade reading aloud",
   "cookbook/voice-agent.md": "A strict voice bot",
 };
+
+/** Made by `crates/edge/rematch.py publish`, when the test is over. */
+const RESULT = path.join(ROOT, "content/rematch/result.json");
+/** A page that waits for its file. It is not built. */
+export const unfinished = (page) => page.replaceAll("\\", "/") === "rematch/result/index.html" && !existsSync(RESULT);
 
 const urlOf = (file) => `/docs/${file === "index.md" ? "" : `${file.replace(/\.md$/, "")}/`}`;
 const read = (file) => readFileSync(file, "utf8");
@@ -243,6 +251,13 @@ function fill(html) {
     if (part === "start") return startTabs();
     if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
     if (part === "n") return esc(fact(arg).value);
+    if (part === "tested") return existsSync(RESULT) ? resultLine(JSON.parse(read(RESULT))) : "";
+    if (part === "result") {
+      const result = JSON.parse(read(RESULT));
+      const here = result.pairs.flatMap((p) => [...p.before, ...p.next_day]).every((c) => existsSync(path.join(WEB, "public", c.audio)));
+      if (!here) console.warn("The recordings of /rematch/result/ are not in this checkout, so the page has none. Run crates/edge/rematch.py publish here before a deploy.");
+      return resultPage(result, JSON.parse(read(path.join(ROOT, "content/rematch/lines.json"))).lines, here);
+    }
     if (part === "proof") return `${REPO}/blob/${fact(arg).commit}/${fact(arg).report}`;
     throw new Error(`a page asks for "site:${part}", and nobody makes that`);
   });
@@ -279,8 +294,8 @@ export function site() {
       rmSync(path.join(options.dir, "src"), { recursive: true });
     },
     configureServer(server) {
-      server.watcher.add([DOCS, path.join(WEB, "src/site")]);
-      server.watcher.on("change", (f) => (f.startsWith(DOCS) || f.endsWith("numbers.json")) && server.ws.send({ type: "full-reload" }));
+      server.watcher.add([DOCS, path.join(WEB, "src/site"), path.dirname(RESULT)]);
+      server.watcher.on("change", (f) => (f.startsWith(DOCS) || f.endsWith("numbers.json") || f === RESULT) && server.ws.send({ type: "full-reload" }));
       server.middlewares.use((req, res, next) => {
         const name = req.url?.match(/^\/docs\/files\/([\w.-]+)$/)?.[1];
         if (!name || !filesOf().includes(name)) return next();
