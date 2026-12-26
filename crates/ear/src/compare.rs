@@ -100,7 +100,22 @@ pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, 
     if after && c.differences.last().is_some_and(|d| d.at == last && melts(d.kind)) {
         c.cost -= c.differences.pop().map_or(0.0, |d| d.cost);
     }
+    if loan_in_o(&a, lang) {
+        let loose = |d: &Difference| matches!(d.kind, SlipKind::Length | SlipKind::Double);
+        c.cost -= c.differences.iter().filter(|d| loose(d)).map(|d| d.cost).sum::<f32>();
+        c.differences.retain(|d| !loose(d));
+        c.distance = c.cost / a.len().max(b.len()) as f32;
+    }
     c
+}
+
+/// Tomato, auto, photo: Kannada and Telugu have no words of their own that end like this. ಟೊಮೆಟೊ and ಟೊಮೇಟೊ are one
+/// word, and nobody agrees on what is long in it.
+fn loan_in_o(word: &[Phone], lang: Lang) -> bool {
+    let [.., t, o] = word else { return false };
+    matches!(lang, Lang::Kn | Lang::Te)
+        && matches!(o.sound, Sound::V { q: Quality::O, .. })
+        && matches!(t.sound, Sound::C { place: Place::Retroflex, manner: Manner::Stop, voiced: false, long: false, .. })
 }
 
 /// The south ends a borrowed word in a consonant or in a short u, as it likes:

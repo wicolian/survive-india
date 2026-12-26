@@ -160,3 +160,13 @@ fn hindi_writes_a_nasal_vowel_before_s_in_two_ways() {
     let c = compare("किनसे", "किसे", Lang::Hi);
     assert!(!c.same() && c.near(), "{c:?}");
 }
+
+/// Four voices said tomato right, and three of them were told that it was wrong: the spelling with a long e is as good.
+#[test]
+fn a_loan_word_in_o_has_no_right_length() {
+    assert!(compare("ಟೊಮೆಟೊ", "ಟೊಮೇಟೊ", Lang::Kn).same());
+    assert!(compare("ఆటో", "ఆటొ", Lang::Te).same());
+    // Its other sounds still count, and so does the length in a word of the language.
+    assert!(!compare("ಟೊಮೆಟೊ", "ತೊಮೆಟೊ", Lang::Kn).same());
+    assert!(!compare("ಬೇಕು", "ಬೆಕು", Lang::Kn).same());
+}
