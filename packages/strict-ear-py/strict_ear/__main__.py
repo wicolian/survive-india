@@ -13,7 +13,7 @@ COLORS = {"ok": 32, "slip": 31, "unsure": 33, "missing": 31}
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="strict_ear", description="What was really said, word by word.")
+    parser = argparse.ArgumentParser(prog="strict_ear", description="Flags likely slips, word by word.")
     commands = parser.add_subparsers(dest="command", required=True)
     c = commands.add_parser("check", help="listen to a WAV file", description="Set SARVAM_API_KEY to your Sarvam key, or EAR_ENDPOINT to the URL of an ear.")
     c.add_argument("audio", help="a WAV file")

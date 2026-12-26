@@ -14,13 +14,14 @@ import { NO_FARE } from "./YourPick";
 
 export function WatchButton({ className, label }: { className: string; label?: string }) {
   const start = use(StartWatch);
+  const { state } = useGame();
   const [loading, setLoading] = useState(false);
   return (
     <button type="button" className={className} disabled={loading} onClick={() => {
       setLoading(true);
       void start().catch(() => location.assign("/play/?watch=1&go=1"));
     }}>
-      <Icon name="play" size={18} />{loading ? "Loading ride..." : (label ?? t("trouble.watch"))}
+      <Icon name="play" size={18} />{loading ? "Loading ride..." : `${label ?? t("trouble.watch")}${state.ui === "en-IN" ? "" : ` ${t("watch.english")}`}`}
     </button>
   );
 }

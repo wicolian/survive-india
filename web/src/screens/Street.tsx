@@ -1,7 +1,8 @@
-import { use, useCallback, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useGame } from "../game/live";
 import { firstRed, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
+import { whenHeld } from "../one-player";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
@@ -31,6 +32,8 @@ export function Street() {
     watch?.pause(value);
     setPaused(value);
   };
+  // Another film started on the page around the ride, and the ride stopped.
+  useEffect(() => (watching ? whenHeld(() => setPaused(true)) : undefined), [watching]);
   /** The viewer of a recorded ride says this line. */
   const [pick, setPick] = useState<Pick | null>(null);
   const named = useNamed(pick);
@@ -159,6 +162,7 @@ export function Street() {
             {state.byFile && mode === "yours" && turn?.turn === 0 && !state.badFile && !state.quiet && (
               <p className="note">{t("file.how")}</p>
             )}
+            {reviewing && ear.takes[ear.open]?.computer && <p className="note" role="status">{t("file.notCounted")}</p>}
             {allDone ? (
               <button type="button" className="btn main wide" onClick={game.carryOn} autoFocus>
                 {t("street.carryOn")}
@@ -168,17 +172,17 @@ export function Street() {
                 <button type="button" className="btn main wide" onClick={game.carryOn}>
                   {t("try.later")}
                 </button>
-                <SayAgain byFile={state.byFile} mic={mic} onTap={game.talk} onFile={onFile} />
+                <SayAgain word={word!.meantRoman} byFile={state.byFile} mic={mic} onTap={game.talk} onFile={onFile} />
               </div>
             ) : (
               <div className="controls">
                 <span>
-                  {state.byFile && !reviewing && (line?.audio ?? line?.slow) ? (
+                  {state.byFile && (reviewing ? word?.audio : (line?.audio ?? line?.slow)) ? (
                     <button
                       type="button"
                       className="side"
-                      disabled={mic !== "off" || mode !== "yours"}
-                      onClick={() => void game.voiceLine()}
+                      disabled={mic !== "off" || (mode !== "yours" && !reviewing)}
+                      onClick={() => void (reviewing ? game.voiceWord() : game.voiceLine())}
                     >
                       <Icon name="voice" />
                       {t("file.voice")}
@@ -201,7 +205,7 @@ export function Street() {
                     slow={state.slow}
                     onFile={onFile}
                     disabled={mode !== "yours" && !reviewing}
-                    label={state.playing === "voice" ? t("file.voiceSays") : mode === "over" ? t("lost.title", { who }) : mode === "npc" ? t("street.listen", { who }) : undefined}
+                    label={state.playing === "voice" ? t(reviewing ? "file.voice" : "file.voiceSays") : reviewing && word ? t("file.word", { word: word.meantRoman }) : mode === "over" ? t("lost.title", { who }) : mode === "npc" ? t("street.listen", { who }) : undefined}
                   />
                 ) : (
                 <TalkButton

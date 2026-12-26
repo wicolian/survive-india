@@ -149,7 +149,7 @@ const WHOLE: Limit = { ms: 20_000, tries: 9 };
 const WORD: Limit = { ms: 12_000, tries: 9 };
 
 /**
- * Listens to a recording and tells, word by word, what was really said.
+ * Listens to a recording and flags likely slips, word by word.
  *
  * ```ts
  * const report = await check({ meant: "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", lang: "kn-IN", audio, apiKey });

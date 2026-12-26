@@ -1,5 +1,7 @@
 // The first ten seconds: one line, one street. Say it, and the word that the street heard becomes real.
 import type { EarReport, StreetOpen } from "../../contract";
+import { decide, inDoubt } from "../../ear/doubt";
+import { isThisLine } from "../../ear/other-line";
 import { ask, EarError, openNow } from "../ear";
 import all from "./lines.json";
 import { calm, makeScene, type Mood } from "./scene";
@@ -27,10 +29,17 @@ function resting(r: StreetOpen) {
   document.querySelector("[data-now]")!.textContent = "See it on the street";
   if (hero.dataset.state === "idle") note.textContent = restLine();
 }
+const usedUp = () => rest!.reason === "used_up" || rest!.full === "ever";
+const backAt = () => (rest!.retryAfter ? new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0") : "");
 function restLine() {
-  if (rest!.reason === "used_up" || rest!.full === "ever") return "Live voice is used up. The recordings still play.";
-  const back = rest!.retryAfter ? ` until ${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0")}` : "";
-  return `Live voice is resting${back}. The recordings still play.`;
+  if (usedUp()) return "Live voice is used up. The recordings still play.";
+  return `Live voice is resting${backAt() && ` until ${backAt()}`}. The recordings still play.`;
+}
+/** The same for somebody who spoke, or wanted to: whose limit it is, and when it ends. */
+function restReason() {
+  if (usedUp()) return "The money for live voice is used up.";
+  const why = rest!.full === "you" ? "You used your live voice of today." : rest!.full === "street" ? "Today's money for live voice is used up." : "Live voice is closed now.";
+  return backAt() ? `${why} It is back at ${backAt()}.` : why;
 }
 const startNote = () => (rest ? restLine() : START_NOTE);
 
@@ -39,15 +48,30 @@ let line = lines[at]!;
 let turn = 0; // a newer tap ends everything that an older one started
 let touched = false, muted = false;
 
+/**
+ * How sure we are of the word that did not land. "fact": the ear says it at once, or the word said once more said it again.
+ * "alone": only the word cut out alone sounded like it. "sounded": the same question in a gentle language. The ride counts
+ * only a fact, and it asks for the word once more for the other two (`counts` and `gentle` in crates/engine/src/game.rs).
+ */
+type Proof = "fact" | "alone" | "sounded";
+const HEARD: Record<Proof, string> = { fact: "The street heard", alone: "Alone, the street heard", sounded: "It sounded like" };
+let proof: Proof = "fact";
+const tone = () => (proof === "fact" ? "slip" : "ask");
+/** A recording never asks for the word once more: nobody spoke. */
+const ofRecording = (l: Line): Proof => (l.gentle ? "sounded" : "fact");
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clip = (l: Line, mood: Mood) => `/literal/${l.id}-${mood}.mp3`;
 const el = (tag: string, text: string, lang?: string) => Object.assign(document.createElement(tag), { textContent: text, ...(lang ? { lang } : {}) });
 
 // ---- what the sheet shows
 
-function face(name: "say" | "out" | "clip") {
+function face(name: "say" | "out" | "miss" | "clip") {
+  const held = document.activeElement?.closest<HTMLElement>("[data-face-of]");
   hero.dataset.face = name;
   for (const f of hero.querySelectorAll<HTMLElement>("[data-face-of]")) f.inert = f.dataset.faceOf !== name;
+  // The button that had the focus is gone. The keyboard and the screen reader go on at the new title, or at the mic.
+  if (held && held.dataset.faceOf !== name) (name === "say" ? mic : $(`[data-face-of=${name}] h2`)).focus({ preventScroll: true });
 }
 
 /** The line in its own script, in Roman letters, and in English. It is always the line to say: with `heard`, what he heard
@@ -63,14 +87,14 @@ function write(heard: { own: string; roman: string; en: string } | null = null) 
   said.replaceChildren(...meaning(heard?.en ?? null));
   if (!heard) return means.replaceChildren(...meaning(null));
   const now = el("strong", `${heard.roman}, ${heard.en}`);
-  now.dataset.flip = line.gentle ? "ask" : "slip";
-  means.replaceChildren(line.gentle ? "It sounded like " : `${line.driver} heard `, now);
+  now.dataset.flip = tone();
+  means.replaceChildren(proof === "fact" ? `${line.driver} heard ` : `${HEARD[proof]} `, now);
 }
 function meaning(heard: string | null): (Node | string)[] {
   const [before, word, after] = line.en as [string, string, string];
   if (heard === null) return [before, word, after];
   const now = el("strong", heard);
-  now.dataset.flip = line.gentle ? "ask" : "slip";
+  now.dataset.flip = tone();
   return [before, el("s", word), " ", now, after];
 }
 
@@ -103,10 +127,11 @@ function slim() {
   split.dataset.slim = "";
   wrote.querySelector("span")!.textContent = "Speech to text";
   if (heardTile.dataset.tone !== "ask") heardTile.querySelector("span")!.textContent = "The street";
+  else if (proof === "alone") heardTile.querySelector("span")!.textContent = "Alone, heard";
 }
 function showHeard(w: Word, mood: Mood) {
-  fill(heardTile, mood === "slip" && line.gentle ? "It sounded like" : "The street heard", w);
-  heardTile.dataset.tone = mood === "right" ? "ok" : line.gentle ? "ask" : "slip";
+  fill(heardTile, mood === "slip" ? HEARD[proof] : HEARD.fact, w);
+  heardTile.dataset.tone = mood === "right" ? "ok" : tone();
   heardTile.hidden = false;
 }
 
@@ -126,7 +151,10 @@ function choose(n: number) {
   hush();
   at = (n + lines.length) % lines.length;
   line = lines[at]!;
+  proof = ofRecording(line);
+  asked = kept = null;
   hero.dataset.state = "idle";
+  delete hero.dataset.told;
   split.hidden = true;
   speak(null);
   scene.drop(null);
@@ -160,7 +188,8 @@ async function happen(mine: number, heard: Line["heard"] | null, thing: string |
   showHeard(heard ?? line.meant, mood);
   write(heard);
   scene.drop(thing, mood);
-  if (heard) scene.npc(line.gentle ? "confused" : "annoyed");
+  const puzzled = proof === "fact" ? "annoyed" : "confused";
+  if (heard) scene.npc(puzzled);
   else { scene.warm(); }
   await wait(calm ? 200 : 560);
   if (mine !== turn) return;
@@ -179,19 +208,22 @@ async function happen(mine: number, heard: Line["heard"] | null, thing: string |
     while (mine === turn && performance.now() < until) { scene.mouth(Math.max(0, Math.sin(performance.now() / 62) * 0.55 + Math.sin(performance.now() / 107) * 0.4)); await wait(33); }
     scene.mouth(0);
   }
-  if (mine === turn) scene.npc(!heard ? "happy" : line.gentle ? "confused" : "annoyed");
+  if (mine === turn) scene.npc(!heard ? "happy" : puzzled);
 }
 
 /** A recorded voice says the line, and the street runs from the answer that the ear gave for this same clip. No request is sent. */
 async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unknown> = Promise.resolve()) {
   const mine = ++turn;
   hush();
+  proof = ofRecording(line);
+  asked = null;
   split.hidden = true;
   speak(null);
   scene.drop(null);
   write();
   face("say");
   hero.dataset.state = "playing";
+  delete hero.dataset.told;
   scene.npc("listening");
   note.textContent = why || (aloud ? "A computer voice says it." : "A recording, without sound.");
   const each = (t: number) => light(words, wordAt(mood, t));
@@ -201,9 +233,8 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   light(words, -1);
   const shown = happen(mine, mood === "slip" ? line.heard : null, mood === "slip" ? line.wrong : line.right, aloud, keptPlain(mood), ready);
   if (touched) {
-    shot = { mood, heard: mood === "slip" ? line.heard : null, thing: mood === "slip" ? line.wrong : line.right, plain: keptPlain(mood), own: null };
+    shot = { mood, heard: mood === "slip" ? line.heard : null, thing: mood === "slip" ? line.wrong : line.right, plain: keptPlain(mood), proof, own: null };
     await wait(calm ? 300 : 1900);
-    // Somebody who just spoke must know that this was not their own voice.
     if (mine === turn) result(shot.heard, why ? why.replace("The recordings still play.", "This is a recording.") : "A computer voice, and the answer that the ear gave for it.");
   }
   await shown;
@@ -215,13 +246,17 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
 
 // ---- the answer
 
+/** `asked`: the word is a question now, and the way on is to say it once more. */
 function result(heard: Line["heard"] | null, from: string) {
-  $("[data-title]").textContent = heard ? "Tap to hear the two words" : "Tap to hear the word";
+  hero.toggleAttribute("data-asks", asked !== null);
+  $("[data-one]").classList.toggle("main", asked !== null);
+  $(".out-go [data-ride]").classList.toggle("main", asked === null);
+  $("[data-title]").textContent = asked ? `Say ${line.meant.roman} once more` : heard ? "Tap to hear the two words" : "Tap to hear the word";
   const other = $<HTMLButtonElement>("[data-word=heard]");
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   other.closest<HTMLElement>("div")!.hidden = !heard;
-  if (heard) { tile(other, heard); other.dataset.tone = line.gentle ? "ask" : "slip"; }
-  $("[data-cue]").textContent = heard ? line.tip : `${line.driver} understood you. Now the fare to ${line.ride.to}: newcomers are asked up to ₹${line.ride.newcomer}, and ₹${line.ride.fair} is fair.`;
+  if (heard) { tile(other, heard); other.dataset.tone = tone(); }
+  $("[data-cue]").textContent = asked ? `${proof === "alone" ? "Alone, this" : "This"} sounded like ${heard!.roman}, ${heard!.en}. Say ${line.meant.roman} once more to be sure.` : heard ? line.tip : `${line.driver} understood you. Now the fare to ${line.ride.to}: newcomers are asked up to ₹${line.ride.newcomer}, and ₹${line.ride.fair} is fair.`;
   $("[data-from]").textContent = from;
   $("[data-one] span").textContent = `Say "${line.meant.roman}"`;
   face("out");
@@ -254,25 +289,39 @@ const TROUBLE = {
   unsupported: "This browser gives no mic. Tap one of the two buttons: a recording says it.",
 };
 let stop: (() => void) | null = null;
+/**
+ * How long we wait for an answer. The server gives the first listen 6 s and the close listens of a line 4 s (crates/edge/src/desk.rs),
+ * and a line of 4 s is 125 KB: 10 s more at 100 kbit/s, a very slow phone. Most answers take 1 to 5 s in all.
+ */
+const PATIENCE = 20_000, SLOW = 4000;
+/** The recording waits here for a second try, on this device. The next line and the next recording put it away. */
+let kept: { wav: Blob; only: boolean } | null = null;
+/** What the ear heard for the word that is a question now. */
+let asked: string | null = null;
 
 async function listen(only: boolean) {
   if (stop) return stop();
-  if (rest) return recorded("slip", true, restLine());
-  const mine = ++turn;
+  if (hero.dataset.state === "checking") return;
+  if (rest) return missed("I cannot check your voice now.", restReason());
+  const mine = ++turn, question = only ? asked : null;
+  kept = null;
   hush();
   openSound();
   const { createRecorder, MicError } = await import("../../audio/recorder");
   const recorder = createRecorder();
   face("say");
+  proof = ofRecording(line);
   write();
   speak(null);
-  scene.drop(null);
+  // The thing of a question stays until the word is said once more: it goes when the word is right.
+  if (!question) scene.drop(null);
   scene.sound(false);
   scene.npc("listening");
   split.hidden = true;
   hero.dataset.state = "opening";
+  delete hero.dataset.told;
   note.textContent = "Open the mic.";
-  stop = () => recorder.finish();
+  const mineToStop = (stop = () => recorder.finish());
   try {
     const got = await recorder.record({
       onOpen: () => { hero.dataset.state = "listening"; note.textContent = only ? `Now say "${line.meant.roman}".` : "Now say the line."; if (only) light(words, line.at); },
@@ -280,65 +329,106 @@ async function listen(only: boolean) {
     });
     if (mine !== turn) return;
     light(words, -1);
-    if (!got.spoke) { idle("I heard nothing. Come closer and say it once more."); return; }
-    hero.dataset.state = "checking";
-    note.textContent = "The street listens to each word.";
-    const report = await ask({ lang: line.lang, text: only ? line.meant.own : line.words.map((w) => w.own).join(" ") }, got.wav, AbortSignal.timeout(9000));
-    const own = only ? null : await openSound().decodeAudioData(await got.wav.arrayBuffer()).catch(() => null);
+    if (!got.spoke) return idle("I heard nothing. Come closer and say it once more.");
+    kept = { wav: got.wav, only };
+  } catch (e) {
+    if (mine === turn) idle(e instanceof MicError ? TROUBLE[e.problem] : startNote(), e instanceof MicError);
+    return;
+  } finally {
+    if (stop === mineToStop) stop = null;
+    mic.style.removeProperty("--level");
+  }
+  await send(mine);
+}
+
+/** Asks the ear about the recording that is kept: once after it was made, and again for each "Try again". */
+async function send(mine: number) {
+  const { wav, only } = kept!;
+  hero.dataset.state = "checking";
+  note.textContent = "The street listens to each word.";
+  const slow = setTimeout(() => { if (mine === turn) note.textContent = "Still listening. A slow network takes a little longer."; }, SLOW);
+  try {
+    const report = await ask({ lang: line.lang, text: only ? line.meant.own : line.words.map((w) => w.own).join(" ") }, wav, AbortSignal.timeout(PATIENCE));
+    const own = only ? null : await openSound().decodeAudioData(await wav.arrayBuffer()).catch(() => null);
     if (mine === turn) await answer(mine, report, only, own);
   } catch (e) {
     if (mine !== turn) return;
-    if (e instanceof MicError) idle(TROUBLE[e.problem]);
-    else if (e instanceof DOMException && e.name === "AbortError") idle(startNote());
-    // The voice money of today is used up, or the ear is away: the recording takes over by itself.
-    else {
-      if (!muted) scene.sound(true);
-      if (e instanceof EarError && e.rest) resting(e.rest);
-      void recorded("slip", true, rest ? restLine() : "The ear did not answer. This is a recording.");
-    }
+    if (e instanceof EarError && e.rest) resting(e.rest);
+    // The server got the recording and cannot use it: the same one again does not help.
+    if (e instanceof EarError && (e.reason === "audio" || e.reason === "input")) return idle("I could not use that recording. Say it once more.");
+    const why = rest ? restReason() : !navigator.onLine ? "There is no internet." : e instanceof DOMException && e.name === "TimeoutError" ? "The ear took too long." : e instanceof EarError && e.reason === "busy" ? "Too many people speak now. Wait a few seconds." : "The ear did not answer.";
+    missed("I could not check your voice.", rest ? why : `${why} Your recording is still here, so you do not have to say it again.`);
   } finally {
-    stop = null;
-    mic.style.removeProperty("--level");
+    clearTimeout(slow);
   }
 }
-function idle(text: string) {
+/** No answer about this voice. So nothing is said about it, and nothing lands on the street: the example comes only after a tap. */
+function missed(title: string, why: string) {
+  turn++;
+  hush();
+  split.hidden = true;
+  speak(null);
+  scene.drop(null);
+  if (!muted) scene.sound(true);
+  idle("", false);
+  $("[data-missed]").textContent = title;
+  $("[data-why]").textContent = why;
+  $("[data-retry]").hidden = rest !== null;
+  face("miss");
+}
+/** `told`: this is about the visitor's own try, so it stands larger than the small print. */
+function idle(text: string, told = true) {
   hero.dataset.state = "idle";
+  hero.toggleAttribute("data-told", told);
   scene.npc("idle");
   note.textContent = text;
 }
 
 /** What this one answer used at Sarvam stands next to it. */
-const checked = ({ sarvam }: EarReport) => `Your own voice, checked just now.${sarvam?.rupees ? ` About ₹${sarvam.rupees.toFixed(2)} at Sarvam.` : ""}`;
+const checked = ({ sarvam }: EarReport, twice = false) => `Your own voice, ${twice ? "heard twice" : "checked just now"}.${sarvam?.rupees ? ` About ₹${sarvam.rupees.toFixed(2)} at Sarvam.` : ""}`;
 
 async function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer | null) {
-  const w = report.words[only ? 0 : line.at], other = report.words.find((x) => x.verdict === "slip");
-  const text = w?.plain ?? "";
-  const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w?.plainRoman ?? "", en: "" };
+  const question = only ? asked : null;
+  asked = null;
   if (!muted) scene.sound(true);
-  if (w?.verdict === "ok" && !other) {
-    shot = { mood: "right", heard: null, thing: line.right, plain, own };
+  if (!only && !isThisLine(report)) return again(report.heard ? `That was not this line. Say it in ${LANGUAGE[line.lang]}: the small letters show how.` : "I heard no words. Come closer and say it once more.");
+  const w = report.words[only ? 0 : line.at]!, other = report.words.find((x) => x !== w && x.verdict === "slip");
+  const text = w.plain ?? "";
+  const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w.plainRoman ?? "", en: "" };
+  if (w.verdict === "ok" && !other) {
+    shot = { mood: "right", heard: null, thing: line.right, plain, proof, own };
     const shown = happen(mine, null, line.right, true, plain);
     await wait(calm ? 300 : 1500);
     if (mine === turn) result(null, checked(report));
     return shown;
   }
-  if (w?.verdict === "slip") {
+  // The second listen decides, as in the ride: a slip after all, or a word that nobody can tell. There is no third question.
+  if (w.verdict === "slip" && (!only || decide(w).end === "slip")) {
     const known = w.heard === line.heard.own;
     const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? "something else" };
-    shot = { mood: "slip", heard, thing: known ? line.wrong : "?", plain, own };
+    proof = !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
+    shot = { mood: "slip", heard, thing: known ? line.wrong : "?", plain, proof, own };
     const shown = happen(mine, heard, known ? line.wrong : "?", true, plain);
     await wait(calm ? 300 : 1900);
-    if (mine === turn) result(heard, checked(report));
+    if (mine === turn) {
+      asked = proof === "fact" ? null : w.heard;
+      result(heard, checked(report, question === w.heard));
+    }
     return shown;
   }
+  if (other) return again(inDoubt(other) ? `Alone, "${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more to be sure.` : `"${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more.`);
+  again(question ? `I cannot tell if that was "${line.meant.roman}". It does not count as a slip.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`);
+}
+/** Nothing is shown on the street, and the mic waits. */
+function again(text: string) {
+  scene.drop(null);
+  idle(text);
   scene.npc("confused");
-  hero.dataset.state = "idle";
-  note.textContent = other ? `"${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`;
 }
 
 // ---- the clip to take away
 
-interface Shot { mood: Mood; heard: Line["heard"] | null; thing: string | null; plain: Word; own: AudioBuffer | null }
+interface Shot { mood: Mood; heard: Line["heard"] | null; thing: string | null; plain: Word; proof: Proof; own: AudioBuffer | null }
 let shot: Shot | null = null, reel: Reel | null = null, film: File | null = null;
 const clipFace = $("[data-face-of=clip]"), shown = $("[data-film]"), done = $<HTMLDialogElement>(".film-done");
 
@@ -350,6 +440,7 @@ function clipStep(step: "ask" | "make") {
 /** The same scene once more, and this time it is recorded. `own`: the visitor said yes to the own voice. */
 async function makeClip(own: boolean) {
   const s = shot!, voice = own ? s.own : null;
+  proof = s.proof;
   const mine = ++turn;
   hush();
   clipStep("make");
@@ -397,7 +488,7 @@ function moving(src: string) {
 }
 function shareText() {
   const s = shot!, wroteWord = s.plain.en || s.plain.own;
-  return `Speech to text: ${wroteWord}. ${s.heard && line.gentle ? "It sounded like" : "The street"}: ${(s.heard ?? line.meant).en}.`;
+  return `Speech to text: ${wroteWord}. ${s.heard && s.proof !== "fact" ? HEARD[s.proof] : "The street"}: ${(s.heard ?? line.meant).en}.`;
 }
 
 // ---- hands
@@ -406,7 +497,8 @@ const touch = () => { touched = true; openSound(); if (!muted) scene.sound(true)
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood, true); };
 mic.onclick = () => { touch(); void listen(false); };
 $("[data-one]").onclick = () => { touch(); void listen(true); };
-$("[data-again]").onclick = () => { touch(); choose(at); };
+for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(at); };
+$("[data-retry]").onclick = () => { if (!kept) return; touch(); face("say"); scene.npc("listening"); void send(++turn); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
 $("[data-back]").onclick = () => { touch(); choose(at - 1); };
 $("[data-next]").onclick = () => { touch(); choose(at + 1); };

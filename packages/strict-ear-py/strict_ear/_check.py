@@ -174,7 +174,7 @@ def check(
     sarvam_url: str = SARVAM,
     parallel: int = 16,
 ) -> Report:
-    """Listens to a recording and tells, word by word, what was really said.
+    """Listens to a recording and flags likely slips, word by word.
 
     audio: a WAV file, as a path or as bytes. 0.2 to 30 seconds.
     meant: the line that the speaker wanted to say, in the script of the language. Up to 60 words.
