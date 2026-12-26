@@ -183,7 +183,7 @@ impl DurableObject for Play {
     /// The play is over: nothing of it stays.
     async fn alarm(&self) -> Result<Response> {
         let _lock = self.notes.lock().await;
-        super::telegram::alarm(&self.state.storage()).await?;
+        super::telegram::alarm(&self.env, &self.state.storage()).await?;
         Response::ok("")
     }
 }

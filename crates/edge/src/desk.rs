@@ -64,6 +64,8 @@ pub struct Desk<'a, T> {
     pub sarvam: &'a Sarvam<T>,
     pub library: &'a Library,
     bill: RefCell<Bill>,
+    /// Micros: the most that the calls on their way now can cost.
+    open: Cell<u64>,
     listens: Cell<u32>,
     lost: Cell<u32>,
     marks: RefCell<Vec<(&'static str, u32)>>,
@@ -187,7 +189,7 @@ pub fn listens_for(words: usize, seconds: f32) -> u32 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, fixed_only: false, loud: None }
+        Desk { sarvam, library, bill: RefCell::default(), open: Cell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, fixed_only: false, loud: None }
     }
 
     /// Use only the scene's lines for replies. The sound store can then never
@@ -199,6 +201,24 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     pub fn spent(&self) -> Cost {
         self.bill.borrow().total()
+    }
+
+    /// The most that can be on Sarvam's bill by now: what was used, and the worst case of each call that has no answer yet.
+    pub fn at_most(&self) -> u64 {
+        self.spent().micros + self.open.get()
+    }
+
+    /// Counts a call as open until the guard is dropped.
+    fn sent(&self, worst: Cost, tries: u32) -> impl Drop + '_ {
+        struct Open<'a>(&'a Cell<u64>, u64);
+        impl Drop for Open<'_> {
+            fn drop(&mut self) {
+                self.0.set(self.0.get() - self.1);
+            }
+        }
+        let micros = worst.micros * tries.max(1) as u64;
+        self.open.set(self.open.get() + micros);
+        Open(&self.open, micros)
     }
 
     /// What was used so far, product by product.
@@ -298,8 +318,11 @@ impl<'a, T: Transport> Desk<'a, T> {
     async fn listen_in(&self, wav: &Wav, lang: &str, mode: sarvam::Mode, terms: &[String], times: bool, limit: Limit) -> Result<Heard, Error> {
         let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang, mode, keyterms: terms, times };
         self.listens.set(self.listens.get() + 1);
+        let worst = Cost::listen(wav.seconds());
+        let open = self.sent(worst, limit.tries as u32);
         let answer = self.sarvam.listen(ask, limit).await;
-        let mut heard = self.settle(Product::Saaras, Cost::listen(wav.seconds()), answer)?;
+        drop(open);
+        let mut heard = self.settle(Product::Saaras, worst, answer)?;
         for text in std::iter::once(&mut heard.text).chain(heard.words.iter_mut().map(|w| &mut w.text)) {
             *text = one_form(text);
         }
@@ -477,7 +500,11 @@ impl<'a, T: Transport> Desk<'a, T> {
                 break;
             }
             let ask = Chat { model: TALK, system, messages: &messages, max_tokens: max, temperature: heat, schema: Some(schema.clone()) };
-            match self.settle(Product::Sarvam105B, Cost::chat(size, max), self.sarvam.chat(ask, Limit::new(left, limit.tries)).await) {
+            let worst = Cost::chat(size, max);
+            let open = self.sent(worst, limit.tries as u32);
+            let answer = self.sarvam.chat(ask, Limit::new(left, limit.tries)).await;
+            drop(open);
+            match self.settle(Product::Sarvam105B, worst, answer) {
                 Ok(text) => {
                     if let Ok(answer) = serde_json::from_str(&text) {
                         return Some(answer);

@@ -1,14 +1,18 @@
-use super::{broken, objects, schedule, Action, Chat, Fail, Outcome, LIFE_MS, RIDE};
+use super::{broken, objects, schedule, Action, Chat, Fail, Outcome, HOLD, LIFE_MS, RIDE};
 use crate::contract::{EarWord, Line, StageName, TurnOut};
 use crate::desk::{code, Desk};
 use crate::play::{Session, Street};
 use crate::sound::PATH;
+use crate::worker_glue::net::Hold;
 use crate::worker_glue::{shop, Purse, ROOM_FOR_A_RIDE};
 use engine::Mood;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::future::{poll_fn, Future};
+use std::pin::pin;
+use std::task::Poll;
 use strict_ear::{roman, Proof, Verdict};
-use worker::Date;
+use worker::{console_error, Date};
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct Ride {
@@ -16,6 +20,21 @@ pub(super) struct Ride {
     menu: u64,
     choice: Option<Choice>,
     retry: Option<String>,
+    #[serde(default)]
+    unsent: Option<Unsent>,
+}
+
+/// The answer to a turn, until it is in the chat. The turn is paid for, so the same answer goes out again.
+#[derive(Serialize, Deserialize)]
+struct Unsent {
+    feedback: Option<String>,
+    caption: String,
+    /// Title and data of each button.
+    rows: Vec<(String, String)>,
+    /// The end of the link to the sound.
+    key: String,
+    /// The ride ends with this answer.
+    over: bool,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -70,8 +89,14 @@ impl Chat<'_> {
                 }
                 let mut ride = self.current().await?;
                 let Some(index) = data.strip_prefix(&format!("{}/", ride.menu)) else {
-                    return self.bot.text(&self.line("bot.latest")).await;
+                    // The newest buttons may never have arrived.
+                    return match ride.unsent {
+                        Some(_) => self.deliver(ride).await,
+                        None => self.bot.text(&self.line("bot.latest")).await,
+                    };
                 };
+                // Who taps the newest buttons has them.
+                ride.unsent = None;
                 let scene = shop(self.env)?.library.scene(&ride.session.game.scene).ok_or(Fail::Gone)?.lang;
                 let message = if index == "word" {
                     let word = ride.retry.as_ref().ok_or(Fail::Gone)?;
@@ -110,7 +135,12 @@ impl Chat<'_> {
     }
 
     async fn turn(&self, file: &str, size: usize, id: u64) -> Outcome<()> {
-        let Ride { mut session, choice, .. } = self.current().await?;
+        let ride = self.current().await?;
+        if ride.unsent.is_some() {
+            // The player has not heard the last answer, so this note cannot be a reply to it.
+            return self.deliver(ride).await;
+        }
+        let Ride { mut session, choice, .. } = ride;
         let _ = self.bot.call("sendChatAction", json!({"action":"record_voice"})).await;
         let clip = self.bot.download(file, size).await?;
         let shop = shop(self.env)?;
@@ -124,7 +154,9 @@ impl Chat<'_> {
         let asked = word.is_some() && word == session.game.asking();
         let (street, purse) =
             objects::for_turn(self.env, &self.payer, street, &session, (line, word), asked, clip.seconds()).await?;
-        let result: Outcome<_> = async {
+        let mut hold = purse.hold();
+        self.note(&hold).await;
+        let work = async {
             if let Some(w) = word {
                 let mut drill = street.drill(&mut session, w, &clip, now()).await?;
                 let out = match drill.turn.take() {
@@ -145,11 +177,44 @@ impl Chat<'_> {
             } else {
                 Ok((street.turn(&mut session, &clip, line, now()).await?, None))
             }
+        };
+        let result: Outcome<_> = {
+            let mut work = pin!(work);
+            loop {
+                // Each time the possible bill changes, write it down. Then a retry knows what to give back.
+                let step = poll_fn(|cx| match work.as_mut().poll(cx) {
+                    Poll::Ready(result) => Poll::Ready(Some(result)),
+                    Poll::Pending if street.desk.at_most() != hold.spent => Poll::Ready(None),
+                    Poll::Pending => Poll::Pending,
+                });
+                if let Some(result) = step.await {
+                    break result;
+                }
+                hold.spent = street.desk.at_most();
+                self.note(&hold).await;
+            }
+        };
+        // A note that stays is settled by the next update or by the alarm. Never settle twice.
+        if self.storage.delete(HOLD).await.is_ok() {
+            purse.close(street.desk.spent().micros, street.desk.listens()).await;
         }
-        .await;
-        purse.close(street.desk.spent().micros, street.desk.listens()).await;
         let (out, drill) = result?;
         self.reply(session, out, drill, id).await
+    }
+
+    async fn note(&self, hold: &Hold) {
+        if let Err(e) = self.storage.put(HOLD, hold).await {
+            console_error!("the money of a note was not written down: {e}");
+        }
+    }
+
+    /// The Worker died in the middle of this update. An answer that was ready goes out. Anything else is not done again,
+    /// because it may be paid for already.
+    pub(super) async fn after_death(&self, id: u64) -> Outcome<()> {
+        match self.current().await {
+            Ok(ride) if ride.menu == id && ride.unsent.is_some() => self.deliver(ride).await,
+            _ => Err(Fail::Server.into()),
+        }
     }
 
     async fn reply(&self, session: Session, out: TurnOut, drill: Option<EarWord>, id: u64) -> Outcome<()> {
@@ -169,30 +234,31 @@ impl Chat<'_> {
                 caption = format!("{}\n{}", ask.word, ask.roman);
             }
         }
+        // Without a sound there is no answer, and the ride stays where it was.
+        let key = link.and_then(|u| u.strip_prefix(PATH)).ok_or(Fail::Server)?.to_owned();
         let mut rows = Vec::new();
-        if out.stage == StageName::Talk {
+        let over = out.stage != StageName::Talk;
+        if !over {
             if out.money.asked > 0 {
                 caption.push_str(&format!("\n₹{}", out.money.asked));
             }
             if let Some(w) = &retry {
-                rows.push(json!([button(&format!("{} {}", self.line("bot.again"), w), format!("{id}/word"))]));
+                rows.push((format!("{} {}", self.line("bot.again"), w), format!("{id}/word")));
             }
             if let Some(first) = out.say.first() {
                 caption.push_str(&format!("\n\n{}\n{}", self.line("bot.choose"), show(first)));
             }
             for (i, l) in out.say.iter().enumerate() {
-                rows.push(json!([button(&l.meaning, format!("{id}/{i}"))]));
+                rows.push((l.meaning.clone(), format!("{id}/{i}")));
             }
-            self.storage.put(RIDE, &Ride { session, menu: id, choice: None, retry }).await.map_err(broken)?;
         } else {
-            self.storage.delete(RIDE).await.map_err(broken)?;
             if let Some(receipt) = out.receipt {
                 caption.push_str(&format!("\n{} ₹{}", self.line("bot.deal"), receipt.paid));
             }
             caption.push_str("\n/new");
         }
-        if out.turn != 0 {
-            let feedback = if let Some(w) = slip {
+        let feedback = (out.turn != 0).then(|| {
+            if let Some(w) = slip {
                 let s = w.slip.as_ref();
                 let meant = s.and_then(|s| s.meant_meaning.as_deref()).unwrap_or(&w.meant);
                 let heard = s.and_then(|s| s.heard_meaning.as_deref()).unwrap_or(&w.heard);
@@ -201,13 +267,36 @@ impl Chat<'_> {
                 self.line("bot.unsure")
             } else {
                 self.line("bot.ok")
-            };
-            self.bot.text(&feedback).await?;
+            }
+        });
+        let unsent = Some(Unsent { feedback, caption, rows, key, over });
+        let ride = Ride { session, menu: id, choice: None, retry, unsent };
+        self.storage.put(RIDE, &ride).await.map_err(broken)?;
+        self.deliver(ride).await
+    }
+
+    /// Sends the answer that waits in the ride. What does not arrive waits on.
+    async fn deliver(&self, mut ride: Ride) -> Outcome<()> {
+        let Some(mut unsent) = ride.unsent.take() else { return Ok(()) };
+        let sent = self.send(&mut unsent).await;
+        if sent.is_ok() && unsent.over {
+            self.storage.delete(RIDE).await.map_err(broken)?;
+        } else {
+            ride.unsent = sent.is_err().then_some(unsent);
+            self.storage.put(RIDE, &ride).await.map_err(broken)?;
         }
-        let key = link.and_then(|u| u.strip_prefix(PATH)).ok_or(Fail::Server)?;
-        let mut sound = objects::sound(self.env, key, &self.payer).await?;
+        sent
+    }
+
+    async fn send(&self, unsent: &mut Unsent) -> Outcome<()> {
+        if let Some(feedback) = &unsent.feedback {
+            self.bot.text(feedback).await?;
+            unsent.feedback = None;
+        }
+        let mut sound = objects::sound(self.env, &unsent.key, &self.payer).await?;
+        let rows = unsent.rows.iter().map(|(title, data)| json!([button(title, data.clone())])).collect();
         match sound.status_code() {
-            200 => self.bot.voice(&sound.bytes().await.map_err(broken)?, &caption, rows).await,
+            200 => self.bot.voice(&sound.bytes().await.map_err(broken)?, &unsent.caption, rows).await,
             429 => Err(Fail::Budget.into()),
             _ => Err(Fail::Server.into()),
         }

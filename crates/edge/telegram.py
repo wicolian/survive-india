@@ -34,6 +34,9 @@ notes = {}
 stall = threading.Event()
 release = threading.Event()
 recipient = PERSON
+live = None  # the process group of the Worker and the mock
+refuse_voices = 0
+stuck_voice, hold_voice = threading.Event(), False
 
 
 def prepare(folder):
@@ -63,6 +66,7 @@ def prepare(folder):
 
 @contextmanager
 def worker(folder, mode="open"):
+    global live
     env = {**os.environ, "STATE": str(folder / "state"), "SARVAM_MOCK_CLIPS": str(folder / "clips.json"),
            "WRANGLER_SEND_METRICS": "false", "CI": "1"}
     env.pop("SARVAM_API_KEY", None)
@@ -77,6 +81,7 @@ def worker(folder, mode="open"):
     if mode == "closed":
         args += ["--var", "DAILY_RUPEES:0"]
     proc = subprocess.Popen(args, env=env, start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    live = proc.pid
     calls = []
     started = threading.Event()
 
@@ -90,7 +95,8 @@ def worker(folder, mode="open"):
                 print(line.replace(TOKEN, "***").replace(HOOK, "***").strip(), flush=True)
         started.set()
 
-    threading.Thread(target=output, daemon=True).start()
+    reader = threading.Thread(target=output, daemon=True)
+    reader.start()
     try:
         if not started.wait(420) or proc.poll() is not None:
             raise RuntimeError("local Worker did not start")
@@ -99,6 +105,7 @@ def worker(folder, mode="open"):
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGTERM)
         proc.wait(timeout=15)
+        reader.join(5)
         proc.stdout.close()
 
 
@@ -130,6 +137,7 @@ class Telegram(BaseHTTPRequestHandler):
         self.reply(notes[name], "audio/ogg")
 
     def do_POST(self):
+        global refuse_voices
         if not self.path.startswith(f"/bot{TOKEN}/"):
             self.send_error(404)
             return
@@ -146,6 +154,14 @@ class Telegram(BaseHTTPRequestHandler):
             assert mp3.startswith(b"ID3")
             caption = parts["caption"].get_payload(decode=True).decode()
             rows = json.loads(parts["reply_markup"].get_payload(decode=True))["inline_keyboard"] if "reply_markup" in parts else []
+            if hold_voice:
+                stuck_voice.set()
+                time.sleep(30)
+                return
+            if refuse_voices:
+                refuse_voices -= 1
+                self.send_error(502)
+                return
             events.put(("voice", caption, [r[0] for r in rows]))
         else:
             data = json.loads(raw)
@@ -164,7 +180,7 @@ class Telegram(BaseHTTPRequestHandler):
 
 def send(number, content, secret=HOOK, status=200):
     update = {"update_id": number}
-    if "callback_query" in content:
+    if "callback_query" in content or "edited_message" in content:
         update.update(content)
     else:
         update["message"] = {"chat": CHAT, "from": USER, **content}
@@ -334,8 +350,119 @@ def resilience():
             release.set()
 
 
+def someone(offset):
+    """Another private chat, with a memory of its own."""
+    global recipient
+    recipient = PERSON + offset
+    return {"chat": {**CHAT, "id": recipient}, "from": {**USER, "id": recipient}}
+
+
+def quiet():
+    assert events.empty(), events.get_nowait()
+
+
+def not_their_own_words():
+    who = someone(2)
+    send(300, {**who, **note("greet-1"), "forward_origin": {"type": "user"}})
+    expect("text", "12 seconds")
+    who = someone(3)
+    send(301, {**who, "chat": {"id": -1, "type": "group"}, "photo": [{}]})
+    send(302, {"edited_message": {**who, "photo": [{}]}})
+    quiet()
+    send(303, {**who, "photo": [{}]})
+    expect("text", "12 seconds")
+    send(304, {**who, "photo": [{}]})
+    quiet()
+    print("Forwarded notes and photos get one hint, groups and edits none", flush=True)
+
+
+def lost_voices():
+    """The voice of a paid turn does not arrive. An old button or a new note brings it, and nobody pays again."""
+    global refuse_voices
+    who = someone(4)
+    send(310, {**who, "text": "/start"})
+    old = expect("voice", "Manju")
+    for number, press in ((311, True), (314, False)):
+        refuse_voices = 1
+        send(number, {**who, **note("greet-1")})
+        expect("text")
+        expect("text", "try again")
+        quiet()
+        paid, heard = pots()["total"], len(downloads)
+        if press:
+            send(number+1, {"callback_query": {"id": "1", "from": who["from"], "message": who, "data": old[0]["callback_data"]}})
+            expect("tap")
+        else:
+            send(number+1, {**who, **note("greet-1")})
+        rows = expect("voice", "Manju")
+        assert rows and pots()["total"] == paid and len(downloads) == heard
+        send(number+2, {"callback_query": {"id": "2", "from": who["from"], "message": who, "data": rows[0]["callback_data"]}})
+        expect("tap")
+        expect("text", "mic")
+        quiet()
+    print("Lost voices came later, at no cost", flush=True)
+
+
+def die():
+    """Kill the Worker while one answer is on its way to Telegram and while Sarvam hears another note."""
+    global hold_voice
+    ready = someone(6)
+    send(330, {**ready, "text": "/start"})
+    expect("voice", "Manju")
+    hold_voice = True
+
+    def cut(number, who):
+        try:
+            send(number, {**who, **note("greet-1")})
+        except (OSError, AssertionError):
+            pass
+    threading.Thread(target=cut, args=(331, ready), daemon=True).start()
+    expect("text", "got it")
+    assert stuck_voice.wait(10)
+    hold_voice = False
+    heard = someone(7)
+    send(340, {**heard, "text": "/start"})
+    expect("voice", "Manju")
+    before = pots()["total"]
+    mock = subprocess.check_output(["pgrep", "-g", str(live), "-f", "debug/sarvam-mock"], text=True).split()
+    for pid in mock:
+        os.kill(int(pid), signal.SIGSTOP)
+    threading.Thread(target=cut, args=(341, heard), daemon=True).start()
+    for _ in range(100):
+        held = pots()["total"]
+        if held > before:
+            break
+        time.sleep(0.05)
+    assert held > before
+    time.sleep(0.3)
+    os.killpg(live, signal.SIGKILL)
+    return before, held
+
+
+def after_death(before, held):
+    listened = len(downloads)
+    send(331, {**someone(6), **note("greet-1")})
+    expect("text", "got it")
+    expect("voice", "Manju")
+    assert pots()["total"] == held
+    who = someone(7)
+    send(341, {**who, **note("greet-1")})
+    expect("text", "try again")
+    total = pots()["total"]
+    print(f"Rupees before the note {before}, held when it died {held}, after the retry {total}", flush=True)
+    assert before < total < held  # one listen may be on the bill, the rest comes back
+    send(341, {**who, **note("greet-1")})
+    quiet()
+    assert len(downloads) == listened and pots()["total"] == total
+    send(342, {**who, **note("greet-1")})
+    expect("text", "got it")
+    expect("voice", "Manju")
+    print("A dead turn was told once and not paid twice", flush=True)
+
+
 def bot_share():
     global recipient
+    recipient = PERSON
     assert pots()["total"] == 0
     send(100, {"text": "/new"})
     expect("voice", "Manju")
@@ -377,6 +504,11 @@ if __name__ == "__main__":
             assert len(downloads) == 7 and events.empty()
         with worker(folder):
             resilience()
+            not_their_own_words()
+            lost_voices()
+            money = die()
+        with worker(folder):
+            after_death(*money)
         with worker(folder, "share"):
             bot_share()
         with worker(folder, "off"):
