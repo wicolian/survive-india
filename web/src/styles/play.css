@@ -352,6 +352,7 @@
 .side:disabled { opacity: 0.4; }
 
 .talk { display: grid; justify-items: center; gap: 0.75rem; min-width: min(9.5rem, 44vw); max-width: 13rem; }
+@media (max-width: 22.4rem) { .talk { min-width: 36vw; max-width: 36vw; } }
 .talk-button { --level: 0; --spent: 0; position: relative; width: 88px; height: 88px; border-radius: 50%; }
 .talk-button:focus-visible { outline-offset: 6px; }
 .talk-face {

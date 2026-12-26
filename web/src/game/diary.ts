@@ -12,7 +12,8 @@ export interface Diary {
 
 /** Writes each finished play, and each word that the player chose to practise. A red word that the player passed by is
  *  not written: the ear can be wrong, and then it is not the player's word. Where the ear can mishear one word, it is written only when
- *  a try passed: one that never passes can be the ear. The game never waits for this: see saves.ts. */
+ *  a try passed: one that never passes can be the ear. A computer voice is not the player: its words are not written, and a ride
+ *  in which it spoke is not a play of the player. The game never waits for this: see saves.ts. */
 export function keepDiary(game: Game, diary: Diary, newId: () => string, { write, newRide }: Saves = createSaves()) {
   let was = game.get();
   /** The slips of this ride that the account has already. */
@@ -25,7 +26,7 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string, { write
       newRide();
     }
     if (turn && scene) {
-      if (now.screen === "receipt" && was.screen !== "receipt") {
+      if (now.screen === "receipt" && was.screen !== "receipt" && !now.computer) {
         const { fair, outsider, paid } = turn.money;
         // Made once: the server knows a play that comes twice by its id.
         const play: Play = {
@@ -41,8 +42,8 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string, { write
         // After such a try the tiles have no slip. The ride still has it.
         const word = soft ? was.slips.find((s) => s.word.meant === open?.meant)?.word : open;
         const { lang } = ear.report;
-        const fixed = ear.fixed.length > before.fixed.length;
-        const first = soft ? fixed : before.tries === 0;
+        const fixed = ear.fixed.length > before.fixed.length && !ear.takes[before.open]?.computer;
+        const first = !ear.clip.computer && (soft ? fixed : before.tries === 0);
         if (word?.verdict === "slip" && (first || fixed)) {
           const { meant } = word;
           const mine = asSlip(word, lang);

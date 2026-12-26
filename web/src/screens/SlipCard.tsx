@@ -70,7 +70,7 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
         </p>
       )}
       {!fixed && !watching && (
-        <SayAgain byFile={state.byFile} mic={state.mic} onTap={() => void game.talkAgain(meant)} onFile={(f) => void game.useFile(f, meant)} />
+        <SayAgain word={word.meantRoman} byFile={state.byFile} mic={state.mic} onTap={() => void game.talkAgain(meant)} onFile={(f) => void game.useFile(f, meant)} />
       )}
       {compare && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={() => game.sameToMe(meant)}>

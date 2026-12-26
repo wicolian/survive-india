@@ -161,6 +161,8 @@ export interface State {
   fresh: Fresh | null;
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
   byFile: boolean;
+  /** A computer voice said something in this ride. Then the ride does not count as the player's own: see diary.ts. */
+  computer: boolean;
   /** Came back to the first screen from a ride. */
   rode: boolean;
   /** The last file was not a sound. */
@@ -256,6 +258,7 @@ export function createGame(d: Deps, ui: Lang) {
     cleared: [],
     fresh: null,
     byFile: false,
+    computer: false,
     rode: false,
     badFile: false,
   };
@@ -388,6 +391,7 @@ export function createGame(d: Deps, ui: Lang) {
       slips: [],
       unsure: [],
       cleared: [],
+      computer: false,
       fresh: null,
     });
     voice = 0;
@@ -574,8 +578,11 @@ export function createGame(d: Deps, ui: Lang) {
       d.buzz(good ? "good" : "slip");
       if (!good) return;
       const slip = state.slips.find((s) => s.word.meant === word.meant)?.word ?? word;
-      keep(slip, ear.report.lang);
-      mend(word.meant, clip);
+      // The street heard the word, so the ride goes on. The player has not said it yet, so it stays open for the end.
+      if (!clip.computer) {
+        keep(slip, ear.report.lang);
+        mend(word.meant, clip);
+      }
       if (state.prop) set({ prop: null });
       // The word lands, and the price moves with it.
       charge(money, local);
@@ -634,8 +641,8 @@ export function createGame(d: Deps, ui: Lang) {
     } else {
       set({ prop: null });
       act(end === "right" ? "happy" : "idle");
-      if (end === "right" && clip) {
-        d.buzz("good");
+      if (end === "right" && clip) d.buzz("good");
+      if (end === "right" && clip && !clip.computer) {
         // The first take, as the street heard it, and the try that was right.
         const once = { word: ear.report.words[at]!, report: ear.report, lang: report.lang, before: { clip: ear.clip, span: ear.spans[at] }, now: { clip }, fixed: true };
         set({ cleared: [...state.cleared.filter((s) => s.word.meant !== word.meant), once] });
@@ -861,8 +868,15 @@ export function createGame(d: Deps, ui: Lang) {
   /** A computer voice says the line on the sheet, out loud, and the street hears it like any other voice. */
   async function voiceLine(): Promise<void> {
     const line = state.turn?.say[state.hint];
-    const src = line?.audio ?? line?.slow;
-    if (!line || !src || state.mic !== "off" || state.mode !== "yours") return;
+    if (line && state.mode === "yours") await computerSays(line.audio ?? line.slow, (clip) => sendLine(clip, line.id));
+  }
+  /** The same for the one word that is open. */
+  async function voiceWord(): Promise<void> {
+    const at = state.ear?.open ?? -1;
+    if (state.mode === "review") await computerSays(state.ear?.report.words[at]?.audio, (clip) => sendWord(clip, at));
+  }
+  async function computerSays(src: string | undefined, send: (clip: Clip) => Promise<void>): Promise<void> {
+    if (!src || state.mic !== "off") return;
     d.speaker.unlock();
     const id = begin();
     set({ quiet: false, badFile: false });
@@ -871,9 +885,11 @@ export function createGame(d: Deps, ui: Lang) {
       clip.catch(() => {});
       await sound(id, "voice", src);
       const c = await clip;
-      if (id === flow) await sendLine(c, line.id);
+      if (id !== flow) return;
+      set({ computer: true });
+      await send({ ...c, computer: true });
     } catch {
-      if (id === flow) trouble(new NetError("server"), () => void voiceLine());
+      if (id === flow) trouble(new NetError("server"), () => void computerSays(src, send));
     }
   }
 
@@ -1059,6 +1075,7 @@ export function createGame(d: Deps, ui: Lang) {
     },
     useFile,
     voiceLine,
+    voiceWord,
     talkAgain,
     /** "It sounds the same to me": the player's own ear decides, and the word stays open. */
     sameToMe(meant?: string) {

@@ -37,7 +37,7 @@ export function FileTalk({ mic, onFile, label, sending: own, slow = false, disab
         <span className="talk-face">
           <Icon name="file" size={34} />
         </span>
-        <span className="sr">{t("file.pick")}</span>
+        <span className="sr">{label ?? t("file.pick")}</span>
       </FilePick>
       <p className="talk-says" aria-live="polite">
         {mic === "sending" ? sending : (label ?? t("file.pick"))}
