@@ -4,7 +4,7 @@ import toldHindi from "../../../agents/phone/prompt.hi.md?raw";
 import toldTamil from "../../../agents/phone/prompt.ta.md?raw";
 import { found, moves, type Spot } from "./read";
 import { CALLS, RECORDED } from "./recorded";
-import { HINDI, TAMIL } from "./tongues";
+import { HINDI, KANNADA, TAMIL } from "./tongues";
 
 /** The page has only the words of Manju to know where he is. These are the words of one real call. */
 it("the auto goes where Manju says that he is, and a question does not move it", () => {
@@ -36,4 +36,15 @@ it.each([
 it("the auto turns when he says that he is turning, and not when he asks", () => {
   expect(moves("சரி, இடது பக்கம் திரும்புறேன். அங்க என்ன இருக்கு?", "temple", TAMIL)).toBe("turned");
   expect(moves("இடது பக்கம் திரும்பணுமா?", "temple", TAMIL)).toBe("temple");
+});
+
+/** A question moved the auto before he had turned, and "I found the temple" ended the call as a win. */
+it.each([
+  [KANNADA, "ದೇವಸ್ಥಾನಕ್ಕೆ ಬಂದೆ, ಎಡಕ್ಕೆ ತಿರುಗ್ಲಾ?", "ಪೆಟ್ರೋಲ್ ಬಂಕ್ ಹತ್ರ ಇದ್ದೀರಾ?", "ದೇವಸ್ಥಾನ ಸಿಕ್ತು!"],
+  [HINDI, "मंदिर पहुँच गया, बाएँ मुड़ना है क्या?", "आपको पेट्रोल पंप दिख रहा है?", "मंदिर मिल गया!"],
+  [TAMIL, "கோயிலுக்கு வந்துட்டேன், இடது பக்கம் திரும்பவா?", "பெட்ரோல் பங்க் பக்கத்துல இருக்கீங்களா?", "கோயில பாத்துட்டேன்!"],
+])("$lang: a question does not move the auto, and the temple is not the passenger", (tongue, arrives, asks, sees) => {
+  expect(moves(arrives, "gate", tongue)).toBe("temple");
+  expect(moves(asks, "temple", tongue)).toBe("temple");
+  expect(moves(sees, "gate", tongue)).toBe("temple");
 });

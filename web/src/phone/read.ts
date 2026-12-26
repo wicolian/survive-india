@@ -10,13 +10,19 @@ const same = (line: string) => line.normalize("NFC");
 /** He says this only when he knows the bakery and the turn. `agents/phone` holds the same word. */
 export const found = (line: string, { words }: Tongue = KANNADA) => words.found.test(same(line));
 
+/** "I came to the temple, shall I turn left?" is a fact and then a question. Only a fact moves the auto. */
+const facts = (line: string) => (line.match(/[^.!?।,]+[.!?।,]*/g) ?? []).filter((part) => !part.includes("?"));
+
+/** "Here is only a pump where are you?" often comes without a comma. "Do you see a pump?" is a question about you. */
+const atPump = (line: string, { pump, where }: Tongue["words"]) => pump.test(line) && (where.test(line) || facts(line).some((f) => pump.test(f)));
+
 /** The map follows what Manju says that he sees. It never follows what the passenger said: maybe he did not get it. */
 export function moves(said: string, from: Spot, tongue: Tongue = KANNADA): Spot {
   const line = same(said);
-  const { left, right, came, temple, pump } = tongue.words;
+  const { left, right, came, temple } = tongue.words;
   if (found(line, tongue)) return "bakery";
-  if (pump.test(line)) return "pump";
-  if (left.test(line) && !right.test(line) && came.test(line)) return "turned";
+  if (atPump(line, tongue.words)) return "pump";
+  if (facts(line).some((f) => left.test(f) && !right.test(f) && came.test(f))) return "turned";
   if (temple.test(line) && from !== "turned") return "temple";
   return from;
 }
@@ -24,12 +30,12 @@ export function moves(said: string, from: Spot, tongue: Tongue = KANNADA): Spot 
 /** What a line of Manju is about. It looks for a few words, so it is a help and no translation. Null when no word is known. */
 export function gist(said: string, tongue: Tongue = KANNADA): Key | null {
   const line = same(said);
-  const { left, right, pump, language, hello, again, near, where } = tongue.words;
+  const { left, right, language, hello, again, near, where } = tongue.words;
   if (found(line, tongue)) return "manju.saysFound";
   if (language.test(line)) return "manju.saysLanguage";
   if (hello.test(line)) return "manju.saysHello";
   if (again.test(line)) return "manju.saysAgain";
-  if (pump.test(line)) return "manju.saysPump";
+  if (atPump(line, tongue.words)) return "manju.saysPump";
   if (left.test(line) && right.test(line)) return "manju.saysWhich";
   if (near.test(line)) return "manju.saysNear";
   if (where.test(line)) return "manju.saysWhere";
