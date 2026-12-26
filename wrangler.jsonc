@@ -14,6 +14,9 @@
   // The account is on Workers Paid: 30 s of CPU and 10,000 calls for a request. The heaviest request is a Telegram note of
   // 12 s: about 0.2 s of CPU to decode on our own machine. So a runaway stops early. A photo makes the most calls: about 20.
   "limits": { "cpu_ms": 10000, "subrequests": 1000 },
+  // Sarvam is in India. A POST through the front door can reach Cloudflare in Los Angeles or Singapore, and then each call to Sarvam
+  // crossed the ocean and back: 0.6 s for a listen that takes 0.1 s from India. So the Worker always runs next to Mumbai.
+  "placement": { "region": "aws:ap-south-1" },
   "assets": {
     "directory": "web/dist",
     "binding": "ASSETS",
@@ -73,6 +76,7 @@
     // Staging: `wrangler deploy --env next`. Bindings and vars are not inherited, so they are here again.
     "next": {
       "name": "survive-india-next",
+      "placement": { "region": "aws:ap-south-1" },
       "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": {
         "bindings": [

@@ -277,7 +277,13 @@ pub async fn knock(env: &Env, who: &str, most: u32) -> Option<u32> {
 
 /// What each pot has given: see [`crate::pots`].
 pub async fn count(env: &Env) -> std::result::Result<serde_json::Value, Failure> {
-    post(&guard(env)?, "count", &json!(null)).await.map_err(closed)
+    let guard = guard(env)?;
+    let mut all: serde_json::Value = post(&guard, "count", &json!(null)).await.map_err(closed)?;
+    // How far the guard is: each paid request waits for one such way. The first call can have opened the guard, so this is the second.
+    let from = Date::now().as_millis();
+    let _: serde_json::Value = post(&guard, "count", &json!(null)).await.map_err(closed)?;
+    all["guardMs"] = json!(Date::now().as_millis() - from);
+    Ok(all)
 }
 
 fn closed(e: Error) -> Failure {

@@ -33,11 +33,14 @@ def main():
     where = next((a for a in sys.argv[1:] if not a.startswith("--")), "live")
     ask = urllib.request.Request(SITES.get(where, where) + "/api/count", headers={"authorization": f"Bearer {proof()}", "user-agent": "count"})
     pots = json.load(urllib.request.urlopen(ask, timeout=20))
+    far = pots.pop("guardMs", None)
     if "--json" in sys.argv:
-        return print(json.dumps(pots))
+        return print(json.dumps({**pots, "guardMs": far}))
     print(f"{'rupees':8}{'total':>9}{'of':>7}{'left':>9}{'today':>9}{'of':>7}{'one address':>13}{'addresses today':>17}")
     for name, p in pots.items():
         print(f"{name:8}{p['total']:9.2f}{p['totalLimit']:7g}{max(0, p['totalLimit'] - p['total']):9.2f}{p['today']:9.2f}{p['todayLimit']:7g}{p['addressLimit']:13g}{p['addressesToday']:17}")
+    if far is not None:
+        print(f"the guard answers the Worker in {far} ms")
 
 
 if __name__ == "__main__":
