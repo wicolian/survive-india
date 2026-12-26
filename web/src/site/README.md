@@ -34,6 +34,8 @@ You say one line to a driver. Speech to text writes the right word. The street h
   (`ear/other-line.ts`; its test replays 240 lines of real people).
 - **A word that only sounded wrong alone** (`proof: "alone"`) is a question, as in the ride. The thing falls and the driver says his line, in
   amber, and the mic asks for that one word. The second listen decides (`ear/doubt.ts`): the same slip makes it red, the right word takes the thing away.
+- **Not sure, and why:** when the listens to the word wrote both words, the hero counts them ("3 of 5 listens wrote haLLi, 2 wrote halli"),
+  from `listens` of that one answer.
 - **One player at a time** (`one-player.ts`): a film, a clip or the ride in its frame pauses the others.
 - **`game.ts`**: "Can you fool the transcript?" Three pairs of recordings with the same text. Its voices and letters load after the first scroll.
 - **`clip.ts`**: a 720 x 1280 clip of 6 to 8 seconds, made in the browser. Nothing is uploaded. The player's own voice goes in only after a yes.

@@ -1,6 +1,7 @@
 // The first ten seconds: one line, one street. Say it, and the word that the street heard becomes real.
-import type { EarReport, StreetOpen } from "../../contract";
+import type { EarReport, EarWord, StreetOpen } from "../../contract";
 import { decide, inDoubt } from "../../ear/doubt";
+import { evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
 import { ask, EarError, openNow } from "../ear";
 import all from "./lines.json";
@@ -391,6 +392,7 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
   const question = only ? asked : null;
   asked = null;
   if (!muted) scene.sound(true);
+  note.textContent = "Your own voice, checked just now.";
   if (!only && !isThisLine(report)) return again(report.heard ? `That was not this line. Say it in ${LANGUAGE[line.lang]}: the small letters show how.` : "I heard no words. Come closer and say it once more.");
   const w = report.words[only ? 0 : line.at]!, other = report.words.find((x) => x !== w && x.verdict === "slip");
   const text = w.plain ?? "";
@@ -417,7 +419,15 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
     return shown;
   }
   if (other) return again(inDoubt(other) ? `Alone, "${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more to be sure.` : `"${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more.`);
-  again(question ? `I cannot tell if that was "${line.meant.roman}". It does not count as a slip.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`);
+  const split = disagree(report, w);
+  again(question ? `I cannot tell if that was "${line.meant.roman}". ${split || "It does not count as a slip."}` : split ? `Not sure. ${split} Say the line once more.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`);
+}
+/** Why the ear is not sure, when its listens to the word wrote both words. The numbers come from this one answer. */
+function disagree(report: EarReport, w: EarWord): string {
+  if (w.verdict !== "unsure" || w.heard === w.meant) return "";
+  const said = evidence(report, w)?.shown.map((l) => l.says) ?? [];
+  const meant = said.filter((s) => s === "meant").length, near = said.filter((s) => s === "near").length;
+  return meant && near ? `${meant} of ${said.length} listens wrote ${w.meantRoman}, ${near} wrote ${w.heardRoman}.` : "";
 }
 /** Nothing is shown on the street, and the mic waits. */
 function again(text: string) {

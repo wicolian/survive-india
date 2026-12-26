@@ -198,5 +198,6 @@
 }
 @media (max-width: 21.4rem) {
   .hero { min-height: 37rem; }
+  .hero h1 { font-size: 1.625rem; } /* so that the sound button never stands on its last word */
   .controls .btn { padding-inline: 0.125rem; font-size: 0.875rem; }
 }
