@@ -47,6 +47,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const offer = freshOffer(state) !== null;
   // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
   const listens = !offer && !state.fresh && scene.lang === "kn-IN";
+  const [listening, setListening] = useState(false);
 
   // The win comes first. Then the question, once.
   const [saving, setSaving] = useState(false);
@@ -106,7 +107,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
         ) : (
           <div className="dock stack">
             <Offer />
-            {listens && <Village onOpen={game.speaker.stop} />}
+            {listens && <Village onOpen={() => { game.speaker.stop(); setListening(true); }} onClose={() => setListening(false)} />}
             <button
               type="button"
               className={offer || listens ? "link" : "btn main wide"}
@@ -127,7 +128,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           </div>
         )}
       </section>
-      {saving && SaveSheet && (
+      {saving && !listening && SaveSheet && (
         <Suspense>
           <SaveSheet onClose={() => setSaving(false)} />
         </Suspense>

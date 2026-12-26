@@ -1,95 +1,135 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createSpeaker, type Speaker } from "../audio/speaker";
+import { t } from "../i18n";
 import { Icon } from "./Icon";
-import village from "../../../packages/strict-ear/examples/clips/village.wav?url";
-import lizard from "../../../packages/strict-ear/examples/clips/lizard.wav?url";
+import { countRight, lastScore, questions, rounds, saveScore, type Answer, type Pair, type Word } from "./listening";
 import "./village.css";
 
-// Same speaker and sentence, only the second word changes. See examples/clips/README.md.
-const clips = { village, lizard };
-type Word = keyof typeof clips;
-const key = "street.listen.kn.village.v1";
-type Result = "learned" | "practice";
-let inMemory: Result | null = null;
-function result() {
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved === "learned" || saved === "practice") return saved;
-  } catch { /* Private browsing can block storage. */ }
-  return inMemory;
-}
+const roman = { village: "haLLi", lizard: "halli", house: "mane", stool: "maNe" };
+const meaning = (word: Word) => t(`listen.${word}`);
 
-export function Village({ onOpen }: { onOpen?: () => void }) {
+export function Village({ onOpen, onClose }: { onOpen?: () => void; onClose?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const speaker = useRef<Speaker | null>(null);
-  const [score, setScore] = useState(result);
-  const [word, setWord] = useState<Word>("village");
+  const [score, setScore] = useState(lastScore);
+  const [pair, setPair] = useState<Pair>(rounds[0]);
+  const [lines, setLines] = useState<ReturnType<typeof questions>>([]);
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<Answer[]>([]);
   const [audio, setAudio] = useState<"playing" | "ready" | "failed">("playing");
-  const [guess, setGuess] = useState<Word | null>(null);
+  const [playing, setPlaying] = useState<Word>();
+  const current = lines[index];
+  const guess = answers[index];
+  const last = index === lines.length - 1;
   const attempt = useRef(0);
+
   const stop = () => {
     attempt.current++;
     speaker.current?.stop();
   };
   useEffect(() => stop, []);
+  useLayoutEffect(() => {
+    if (!lines.length) return;
+    if (!dialog.current?.open) dialog.current?.showModal();
+    title.current?.focus();
+  }, [lines, index, guess]);
 
-  async function hear(which: Word) {
+  async function hear(line: string, word: Word) {
     const id = ++attempt.current;
     const voice = speaker.current ??= createSpeaker();
     voice.unlock();
+    setPlaying(word);
     setAudio("playing");
-    const played = await voice.play(clips[which]);
+    const played = await voice.play(`/listen/${line}-${word}.mp3`);
     if (id === attempt.current) setAudio(played === "played" ? "ready" : "failed");
   }
 
-  function open() {
-    onOpen?.();
-    const next = Math.random() < 0.5 ? "village" : "lizard";
-    setWord(next);
-    setGuess(null);
-    dialog.current?.showModal();
-    void hear(next);
+  function start(next: Pair) {
+    const round = questions(next);
+    setPair(next);
+    setLines(round);
+    setIndex(0);
+    setAnswers([]);
+    void hear(round[0]!.line, round[0]!.word);
   }
 
-  function choose(answer: Word) {
+  function choose(answer: Answer) {
     if (guess || audio !== "ready") return;
-    setGuess(answer);
-    // A replay after feedback is practice. A skip or failed clip gives no answer and changes nothing.
-    if (result()) return;
-    inMemory = answer === word ? "learned" : "practice";
-    setScore(inMemory);
-    try { localStorage.setItem(key, inMemory); } catch { /* Keep the result in this tab. */ }
+    const all = [...answers, answer];
+    setAnswers(all);
+    if (last) setScore(saveScore(countRight(lines, all)));
+  }
+
+  function next() {
+    stop();
+    setIndex(index + 1);
+    const line = lines[index + 1];
+    if (line) void hear(line.line, line.word);
   }
 
   return (
     <>
-      <button type="button" className="btn main" aria-haspopup="dialog" onClick={open}>
-        <Icon name="sound" size={20} /> {score ? "Practise village and lizard" : "Find “village” in a new sentence"}
+      <button type="button" className="btn main listen-open" aria-haspopup="dialog" onClick={() => {
+        onOpen?.();
+        start(rounds[0]);
+      }}>
+        <Icon name="ear" size={22} /> {t("listen.open")}
       </button>
-      {score === "learned" && <small className="learned">Learned on this device. Village or lizard by ear.</small>}
-      <dialog className="village" ref={dialog} aria-labelledby="village-title" onClose={stop}>
-        <h2 id="village-title">Which word did you hear?</h2>
-        <p>Listen to a new Kannada sentence.</p>
-        <button className="btn" type="button" disabled={audio === "playing"} onClick={() => void hear(word)}>
-          <Icon name="sound" /> {audio === "playing" ? "Playing the line..." : "Hear it again"}
-        </button>
-        {audio === "failed" && <p role="alert">The clip did not play. Try again or skip it.</p>}
-        <div>
-          {(["village", "lizard"] as const).map((option) => (
-            <button className="btn" type="button" key={option} aria-pressed={guess === option}
-              disabled={audio !== "ready" || guess !== null} onClick={() => choose(option)}>
-              {option === "village" ? "Village" : "Lizard"}
-            </button>
-          ))}
+      {score && <small className="listen-last">{t("listen.last", {
+        n: score.right,
+        date: new Date(score.date).toLocaleDateString(typeof document === "undefined" ? "en-IN" : document.documentElement.lang || undefined, { dateStyle: "medium" }),
+      })}</small>}
+      <dialog className="village" ref={dialog} aria-labelledby="village-title" onClose={() => {
+        stop();
+        setLines([]);
+        onClose?.();
+      }}>
+        <div className="listen-top">
+          {current && <span id="listen-step">{t("gentle.step", { n: index + 1, all: lines.length })}</span>}
+          <button type="button" className="link" aria-label={t("tell.close")} onClick={() => dialog.current?.close()}>
+            <Icon name="close" />
+          </button>
         </div>
-        <p role="status">
-          {guess ? <>
-            <b>{guess === word ? "Right!" : "Listen again."}</b>{" "}
-            {word === "village" ? "haLLi means village." : "halli means lizard."} Curl your tongue back for the LL in haLLi.
-            {score === "learned" && guess === word && " Learned by ear on this device."}
-          </> : "Free listening check. No mic. Only your first answer counts on this device."}
-        </p>
-        <button type="button" className="btn" onClick={() => dialog.current?.close()}>{guess ? "Done" : "Not sure, skip"}</button>
+        {current ? <>
+          <h2 id="village-title" ref={title} tabIndex={-1} aria-describedby="listen-step">
+            {!guess ? t("listen.ask") : <>
+              <span className={guess === current.word ? "right" : ""}>
+                {t(guess === current.word ? "listen.right" : guess === "unsure" ? "listen.answer" : "listen.wrong")}
+              </span>{" "}
+              {roman[current.word]}, {meaning(current.word)}
+            </>}
+          </h2>
+          {guess ? <p>{t("listen.compare")}</p> :
+            <button className="btn main" type="button" aria-disabled={audio === "playing"}
+              onClick={() => audio !== "playing" && void hear(current.line, current.word)}>
+              <Icon name="sound" /> {t(audio === "playing" ? "listen.playing" : audio === "failed" ? "trouble.again" : "listen.replay")}
+            </button>}
+          {audio === "failed" && <p role="alert">{t("listen.failed")}</p>}
+          <div className="listen-words">
+            {pair.words.map((word) => (
+              <button className="btn" type="button" key={word} disabled={!guess && audio !== "ready"}
+                data-heard={(guess && word === current.word) || undefined}
+                aria-label={guess ? `${t("street.hearIt")} ${roman[word]}, ${meaning(word)}` : undefined}
+                onClick={() => guess ? void hear(current.line, word) : choose(word)}>
+                <b>{roman[word]}</b>
+                <span>{meaning(word)}</span>
+                {guess && <Icon name={audio === "playing" && playing === word ? "voice" : "sound"} size={20} />}
+              </button>
+            ))}
+          </div>
+          {guess ? <button type="button" className="btn main" onClick={next}>
+            {t(last ? "listen.result" : "listen.next")} <Icon name="on" size={20} />
+          </button> : <button type="button" className="link" disabled={audio !== "ready"} onClick={() => choose("unsure")}>
+            {t("listen.unsure")}
+          </button>}
+        </> : lines.length > 0 && score && <>
+          <h2 id="village-title" ref={title} tabIndex={-1}>{t("listen.score", { n: score.right })}</h2>
+          <p>{t("listen.tip", { sound: pair.sound })}</p>
+          <button type="button" className="btn main" onClick={() => start(pair === rounds[0] ? rounds[1] : rounds[0])}>
+            {t("listen.again")} <Icon name="on" size={20} />
+          </button>
+        </>}
       </dialog>
     </>
   );
