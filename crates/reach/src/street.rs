@@ -285,8 +285,9 @@ impl<T: Transport + Get> Reach<T> {
         }
         let file = if kind == "image/png" { "photo.png" } else { "photo.jpg" };
         let (form_kind, body) = form(fields, (file, kind, photo));
-        let job: Job = self.post(&format!("/doc-ai/v1/job/{what}"), &form_kind, &body, until).await?;
-        self.paid(sarvam::Product::DocumentAi, price(if what == "parse" { 500 } else { 1000 }));
+        let (product, page) = (sarvam::Product::DocumentAi, price(if what == "parse" { 500 } else { 1000 }));
+        let job: Job = self.post(&format!("/doc-ai/v1/job/{what}"), &form_kind, &body, until, (product, page)).await?;
+        self.paid(product, page);
         // The id goes into a URL.
         if !job.job_id.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)) {
             return Err(sarvam::Error::Shape("a job id with odd letters".into()).into());
@@ -355,8 +356,9 @@ impl<T: Transport + Get> Reach<T> {
             translated_text: String,
         }
         let until = self.now() + limit.ms as u64;
-        let raw: Raw = self.post("/translate", "application/json", body.to_string().as_bytes(), until).await?;
-        Ok((raw.translated_text.trim().into(), self.paid(sarvam::Product::Mayura, Cost::translate(text))))
+        let (product, cost) = (sarvam::Product::Mayura, Cost::translate(text));
+        let raw: Raw = self.post("/translate", "application/json", body.to_string().as_bytes(), until, (product, cost)).await?;
+        Ok((raw.translated_text.trim().into(), self.paid(product, cost)))
     }
 
     /// Prism picks the kind of place.

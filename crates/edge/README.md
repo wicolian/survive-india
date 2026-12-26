@@ -10,6 +10,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
+| `POST /api/telegram` | [Private voice notes](../../docs/telegram.md). Off until the owner adds a bot. |
 | `POST /api/carry-on` | The player does not say the asked word again. No listen, no cost. |
 | `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
 | `/v1/account/*`, `/v1/keys`, `/v1/usage` | Sign-in with a passkey, saved progress and developer keys: [`crates/account`](../account). |
@@ -23,7 +24,7 @@ The shapes are in [`web/src/contract.ts`](../../web/src/contract.ts).
 curl https://<address>/v1/ear -F audio=@me.wav -F "text=ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ" -F lang=kn-IN -F ui=en-IN
 ```
 
-Your own Sarvam key works on every route: `-H "x-sarvam-key: sk_..."`. Then Sarvam bills that key, and the daily limits of this
+The Telegram bot always uses the public pot. For the game and ear APIs you can bring your own Sarvam key with `-H "x-sarvam-key: sk_..."`. Then Sarvam bills that key, and the daily limits of this
 site do not count. The key goes to Sarvam and is not stored or logged. A key that Sarvam refuses gives `sarvam_key` (403) or
 `sarvam_wallet` (402), and never falls back to ours. `POST /v1/sarvam-key` with only that header checks a key for free.
 

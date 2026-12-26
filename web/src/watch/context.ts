@@ -1,5 +1,6 @@
 import { createContext } from "react";
 
+import type { SlipWord } from "../account/api";
 import type { Played } from "../audio/speaker";
 import type { SavedLine } from "./lines";
 import type { Deck } from "./tape";
@@ -22,5 +23,7 @@ export interface Watch extends Pick<Deck, "check" | "live"> {
 }
 
 export const StartWatch = createContext<() => Promise<void>>(async () => {});
+/** The missed word, in the demo of its next day. Null everywhere else. */
+export const TomorrowContext = createContext<SlipWord | null>(null);
 /** Null in a normal game. */
 export const WatchContext = createContext<Watch | null>(null);

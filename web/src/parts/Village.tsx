@@ -8,7 +8,7 @@ import "./village.css";
 const roman = { village: "haLLi", lizard: "halli", house: "mane", stool: "maNe" };
 const meaning = (word: Word) => t(`listen.${word}`);
 
-export function Village({ onOpen, onClose }: { onOpen?: () => void; onClose?: () => void }) {
+export function Village({ main = true, onOpen, onClose }: { /** The big button of the screen. */ main?: boolean; onOpen?: () => void; onClose?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const speaker = useRef<Speaker | null>(null);
@@ -70,7 +70,7 @@ export function Village({ onOpen, onClose }: { onOpen?: () => void; onClose?: ()
 
   return (
     <>
-      <button type="button" className="btn main listen-open" aria-haspopup="dialog" onClick={() => {
+      <button type="button" className={main ? "btn main listen-open" : "btn listen-open"} aria-haspopup="dialog" onClick={() => {
         onOpen?.();
         start(rounds[0]);
       }}>

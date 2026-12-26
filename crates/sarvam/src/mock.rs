@@ -76,7 +76,43 @@ pub enum Fault {
 
 type ChatFn = Box<dyn Fn(&Value) -> String>;
 
+/// A known recording and its word times. Unlike the square waves of speech(),
+/// these can pass through a lossy codec. Match whole clips and cuts by their
+/// 10 ms volume envelope, never by request order or a hint from the caller.
+#[derive(serde::Deserialize)]
+pub struct Recording {
+    pub wav: String,
+    pub words: Vec<(String, f32, f32)>,
+}
+
+fn levels(wav: &Wav) -> Vec<f32> {
+    wav.samples.chunks(160).map(|c| (c.iter().map(|s| (*s as f32).powi(2)).sum::<f32>() / c.len() as f32).sqrt()).collect()
+}
+
+struct Sample {
+    levels: Vec<f32>,
+    words: Vec<(String, f32, f32)>,
+}
+
+impl Sample {
+    fn matches(&self, clip: &[f32]) -> Option<(f32, usize)> {
+        let power = clip.iter().map(|a| a * a).sum::<f32>();
+        if power == 0.0 || clip.is_empty() {
+            return None;
+        }
+        self.levels
+            .windows(clip.len())
+            .enumerate()
+            .filter_map(|(at, part)| {
+                let delta = part.iter().zip(clip).map(|(a, b)| (a - b).powi(2)).sum::<f32>() / power;
+                (delta < 0.15).then_some((delta, at))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+    }
+}
+
 pub struct Mock {
+    samples: Vec<Sample>,
     /// Heard word to the word that a forgiving listener writes.
     forgive: RefCell<HashMap<String, String>>,
     /// See [`Mock::strict_only_alone`].
@@ -94,6 +130,7 @@ pub struct Mock {
 impl Default for Mock {
     fn default() -> Mock {
         Mock {
+            samples: vec![],
             forgive: RefCell::default(),
             only_alone: Cell::default(),
             faults: RefCell::default(),
@@ -107,6 +144,45 @@ impl Default for Mock {
 }
 
 impl Mock {
+    pub fn with_recordings(mut self, files: Vec<Recording>) -> std::io::Result<Self> {
+        for file in files {
+            let wav = Wav::read(&std::fs::read(file.wav)?)
+                .and_then(|w| w.expect_rate(RATE))
+                .map_err(|e| std::io::Error::other(e.to_string()))?;
+            self.samples.push(Sample { levels: levels(&wav), words: file.words });
+        }
+        Ok(self)
+    }
+
+    fn listen(&self, clip: &Wav) -> Vec<(String, f32, f32)> {
+        if self.samples.is_empty() {
+            return hear(clip);
+        }
+        let envelope = levels(clip);
+        let pad = envelope.iter().take_while(|x| **x == 0.0).count().min(25);
+        let end = envelope.len().saturating_sub(envelope.iter().rev().take_while(|x| **x == 0.0).count().min(25));
+        let Some(sound) = envelope.get(pad..end) else {
+            return vec![];
+        };
+        let best = self
+            .samples
+            .iter()
+            .filter_map(|s| s.matches(sound).map(|(d, at)| (d, at, s)))
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((_, at, sample)) = best else {
+            return hear(clip);
+        };
+        let from = at as f32 / 100.0;
+        let to = from + sound.len() as f32 / 100.0;
+        let offset = pad as f32 / 100.0 - from;
+        sample
+            .words
+            .iter()
+            .filter(|(_, a, b)| (from..to).contains(&((a + b) * 0.5)))
+            .map(|(word, a, b)| (word.clone(), (a + offset).max(0.0), (b + offset).min(clip.seconds())))
+            .collect()
+    }
+
     pub fn forgive(self, said: &str, written: &str) -> Self {
         self.forgive.borrow_mut().insert(said.into(), written.into());
         self
@@ -180,7 +256,7 @@ impl Mock {
                 if terms.len() < all {
                     return refuse(400, "Keyterms must not contain duplicates.");
                 }
-                let mut words = hear(&clip);
+                let mut words = self.listen(&clip);
                 if words.len() > 2 || (self.only_alone.get() && (words.len() > 1 || text("timestamp_granularity") == "word")) {
                     let table = self.forgive.borrow();
                     for w in &mut words {

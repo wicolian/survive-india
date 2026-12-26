@@ -88,6 +88,25 @@ async fn a_busy_or_broken_server_is_tried_again_and_a_refusal_is_not() {
 }
 
 #[tokio::test]
+async fn each_try_that_may_be_on_the_bill_counts() {
+    let clip = speech("a");
+    let table: Vec<(Vec<Fault>, u64)> = vec![
+        (vec![], 1),
+        (vec![Fault::Status(429); 3], 0),
+        (vec![Fault::Status(429)], 1),
+        (vec![Fault::Status(503), Fault::Network], 3),
+        // The last answer costs nothing, but the two before it may.
+        (vec![Fault::Status(503), Fault::Status(503), Fault::Status(429)], 2),
+    ];
+    for (faults, charged) in table {
+        let s = client(Mock::default());
+        faults.iter().for_each(|f| s.net.fault(STT, f.clone()));
+        let answer = s.listen(listen(&clip, &[]), LIMIT).await;
+        assert_eq!(s.charged(&answer), charged, "{faults:?}");
+    }
+}
+
+#[tokio::test]
 async fn the_time_limit_covers_the_whole_call() {
     let clip = speech("a");
     let s = client(Mock::default());

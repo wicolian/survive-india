@@ -51,9 +51,10 @@ impl<T: Transport + Get> Reach<T> {
         let start = self.now();
         let fields = [("model", EARS), ("mode", "transcribe"), ("language_code", "unknown")];
         let (kind, body) = form(&fields, ("clip.wav", "audio/wav", wav));
-        let raw: Raw = self.post("/speech-to-text", &kind, &body, start + limit.ms as u64).await?;
+        let price = (sarvam::Product::Saaras, Cost::listen(seconds));
+        let raw: Raw = self.post("/speech-to-text", &kind, &body, start + limit.ms as u64, price).await?;
         let value =
             Spoken { text: raw.transcript.trim().into(), lang: raw.language_code.and_then(|c| lang_of(&c)), sure: raw.language_probability.unwrap_or(0.0) };
-        Ok(Reply { value, cost: self.paid(sarvam::Product::Saaras, Cost::listen(seconds)), ms: (self.now() - start) as u32 })
+        Ok(Reply { value, cost: self.paid(price.0, price.1), ms: (self.now() - start) as u32 })
     }
 }

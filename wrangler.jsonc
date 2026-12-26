@@ -9,9 +9,10 @@
     "watch_dir": "crates/edge/src"
   },
   // Our own log lines only. The log of each request would keep its headers for days, and one of them is the IP address.
-  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
-  // The account is on Workers Paid: 30 s of CPU and 10,000 calls for a request. No request here needs even 1 s of CPU,
-  // so a runaway stops early. A photo makes the most calls: about 20.
+  // Telegram includes the bot token in the path of each outbound request. Never trace it.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
+  // The account is on Workers Paid: 30 s of CPU and 10,000 calls for a request. The heaviest request is a Telegram note of
+  // 12 s: about 0.2 s of CPU to decode on our own machine. So a runaway stops early. A photo makes the most calls: about 20.
   "limits": { "cpu_ms": 10000, "subrequests": 1000 },
   "assets": {
     "directory": "web/dist",
@@ -67,6 +68,7 @@
     // Staging: `wrangler deploy --env next`. Bindings and vars are not inherited, so they are here again.
     "next": {
       "name": "survive-india-next",
+      "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false }, "traces": { "enabled": false } },
       "durable_objects": {
         "bindings": [
           { "name": "PLAY", "class_name": "Play" },

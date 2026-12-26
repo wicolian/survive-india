@@ -200,9 +200,19 @@ impl<T: Transport> Sarvam<T> {
         Sarvam { net, base: SARVAM.into(), key: key.into(), resent: Cell::new(0) }
     }
 
+    /// The same client for one call. When calls run at the same time, each counts its own second tries.
+    pub fn one(&self) -> Sarvam<&T> {
+        Sarvam { net: &self.net, base: self.base.clone(), key: self.key.clone(), resent: Cell::new(0) }
+    }
+
     /// How many calls were sent again since the last time you asked, after an answer that may be on the bill too.
     pub fn resent(&self) -> u32 {
         self.resent.take()
+    }
+
+    /// How many calls may be on the bill for this answer: the ones that were sent again, and the last one.
+    pub fn charged<V>(&self, answer: &Result<Reply<V>, Error>) -> u64 {
+        self.resent() as u64 + answer.as_ref().err().is_none_or(Error::may_cost) as u64
     }
 
     /// For the mock server.

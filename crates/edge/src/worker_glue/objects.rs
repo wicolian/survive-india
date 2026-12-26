@@ -84,6 +84,7 @@ struct Fields {
     word: String,
     address: String,
     key: String,
+    rupees: String,
     /// See [`Desk::with_loudness`].
     loud: String,
 }
@@ -93,6 +94,7 @@ pub struct Play {
     state: State,
     env: Env,
     busy: Cell<bool>,
+    notes: futures_util::lock::Mutex<()>,
     ride: Rc<Ride>,
 }
 
@@ -140,27 +142,35 @@ impl Ride {
     }
 }
 
-/// What this sound cost, when it was made for this answer. A sound from the store has no price.
-fn voiced(link_key: &str, env: &Env) -> Option<Bill> {
+/// What this sound cost, when it was made for this answer. A sound from the store has no price. `rupees` is the price on
+/// the answer: with second tries it is more than one call.
+fn voiced(link_key: &str, env: &Env, rupees: &str) -> Option<Bill> {
     let sound = shop(env).ok()?.signer.open(link_key)?;
+    let once = Cost::speak(&sound.text, &sound.model);
+    let tries = (rupees.parse::<f64>().ok()? / once.rupees()).round().clamp(1.0, TRIES as f64) as u32;
     let mut bill = Bill::default();
-    bill.add(Product::Bulbul, Cost::speak(&sound.text, &sound.model));
+    (0..tries).for_each(|_| bill.add(Product::Bulbul, once));
     Some(bill)
 }
 
 /// Tells a ride that the app fetched a sound that had to be made.
-pub async fn note_sound(env: &Env, ride: &str, key: &str) {
-    if let Err(f) = ask_session(env, ride, "heard", &[("key", key)], vec![], None).await {
+pub async fn note_sound(env: &Env, ride: &str, key: &str, rupees: &str) {
+    if let Err(f) = ask_session(env, ride, "heard", &[("key", key), ("rupees", rupees)], vec![], None).await {
         console_error!("a sound is not on the receipt: {f:?}");
     }
 }
 
 impl DurableObject for Play {
     fn new(state: State, env: Env) -> Self {
-        Play { state, env, busy: Cell::new(false), ride: Rc::default() }
+        Play { state, env, busy: Cell::new(false), notes: Default::default(), ride: Rc::default() }
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
+        if req.path() == "/telegram" {
+            // Serialize a button, its note and /stop across all network waits.
+            let _lock = self.notes.lock().await;
+            return super::telegram::receive(&self.env, self.state.storage(), req).await;
+        }
         if matches!(req.path().as_str(), "/heard" | "/receipt") {
             return self.count(&req).await.or_else(|f| refuse(&f, engine::EN));
         }
@@ -176,7 +186,8 @@ impl DurableObject for Play {
 
     /// The play is over: nothing of it stays.
     async fn alarm(&self) -> Result<Response> {
-        self.state.storage().delete_all().await?;
+        let _lock = self.notes.lock().await;
+        super::telegram::alarm(&self.env, &self.state.storage()).await?;
         Response::ok("")
     }
 }
@@ -193,7 +204,7 @@ impl Play {
         let session: Option<Session> = storage.get(SESSION).await.map_err(broken)?;
         session.ok_or(Fail::Gone)?;
         if req.path() == "/heard" {
-            if let Some(bill) = voiced(&f.key, &self.env) {
+            if let Some(bill) = voiced(&f.key, &self.env, &f.rupees) {
                 self.ride.add(&storage, &bill, 0).await;
             }
             return Response::empty().map_err(broken);
@@ -215,7 +226,7 @@ impl Play {
         let shop = shop(&self.env)?;
         let sarvam = shop.sarvam(&self.env, &payer);
         let desk = Desk::new(&sarvam, &shop.library).with_loudness(f.loud.parse().ok());
-        let mut street = Street { desk, signer: &shop.signer };
+        let street = Street { desk, signer: &shop.signer };
         let storage = self.state.storage();
         let now = now_ms();
         let path = req.path();
@@ -273,28 +284,8 @@ impl Play {
             return answer.map_err(broken);
         }
         let clip = clip?;
-        let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
-        // The whole line, and about one listen for each word of it.
-        let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
-        let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
-        let worst = worst_case(clip.seconds(), words);
         let since = street.desk.now();
-        // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
-        let purse = if word.is_some() && asked.is_none() {
-            Purse::open(&self.env, &payer, worst, listens).await?
-        } else {
-            // The answer to an asked word decides if somebody is blamed, so all its listens matter.
-            let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
-            let first = match (word, read, lang) {
-                (Some(_), ..) => listens,
-                (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
-                _ => 1,
-            };
-            Purse::open_for_a_talk(&self.env, &payer, worst, listens, first).await?
-        };
-        if purse.listens < listens {
-            street.desk = street.desk.with_room(purse.listens);
-        }
+        let (street, purse) = for_turn(&self.env, &payer, street, &session, (line, word), asked.is_some(), clip.seconds()).await?;
         street.desk.mark("guard", since);
         let answer = patient(|| async {
             let mut next = session.clone();
@@ -333,13 +324,42 @@ impl Play {
         ride.open.set(ride.open.get() + 1);
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.
-            let made = sound(&env, &key, &payer).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
-            if let Some(bill) = voiced(&key, &env).filter(|_| made) {
+            let price = sound(&env, &key, &payer).await.ok().and_then(|r| r.headers().get(RUPEES).ok()?);
+            if let Some(bill) = price.and_then(|p| voiced(&key, &env, &p)) {
                 ride.add(&storage, &bill, 0).await;
             }
             ride.open.set(ride.open.get() - 1);
         });
     }
+}
+
+/// The web game and Telegram reserve the same worst case and share the lane of listens.
+pub(super) async fn for_turn<'a>(
+    env: &Env, payer: &Payer, mut street: Street<'a, Net>, session: &Session,
+    (line, word): (Option<&str>, Option<&str>), asked: bool, seconds: f32,
+) -> std::result::Result<(Street<'a, Net>, Purse), Failure> {
+    let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
+    // The whole line, and about one listen for each word of it.
+    let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
+    let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
+    let worst = worst_case(seconds, words);
+    // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
+    let purse = if word.is_some() && !asked {
+        Purse::open(env, payer, worst, listens).await?
+    } else {
+        // The answer to an asked word decides if somebody is blamed, so all its listens matter.
+        let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
+        let first = match (word, read, lang) {
+            (Some(_), ..) => listens,
+            (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
+            _ => 1,
+        };
+        Purse::open_for_a_talk(env, payer, worst, listens, first).await?
+    };
+    if purse.listens < listens {
+        street.desk = street.desk.with_room(purse.listens);
+    }
+    Ok((street, purse))
 }
 
 /// What this answer cost at Sarvam, for the people who measure it.
@@ -382,6 +402,10 @@ impl DurableObject for Sounds {
     }
 }
 
+/// How many times a sound may be asked for, and the milliseconds for all of them.
+const TRIES: u32 = 3;
+const MAKING_MS: u32 = 8_000;
+
 /// The same link always gives the same sound, so a browser may keep it.
 const KEEP: &str = "public, max-age=604800, immutable";
 
@@ -394,7 +418,8 @@ impl Sounds {
     async fn serve(&self, req: Request) -> Answer {
         let f: SoundAsk = req.query().map_err(broken)?;
         let payer = Payer::passed_on(&f.address, &req);
-        for _ in 0..500 {
+        // A little longer than a sound can take to make.
+        for _ in 0..MAKING_MS / 8 + 250 {
             if let Some(bytes) = self.stored(&f.hash).await? {
                 return mp3(bytes, KEEP);
             }
@@ -413,21 +438,23 @@ impl Sounds {
     async fn make(&self, f: &SoundAsk, payer: &Payer) -> std::result::Result<(Vec<u8>, u64), Failure> {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
-        let cost = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, payer, cost, 0).await?;
+        // Nobody knows if Sarvam bills a try that failed, so each one counts.
+        let once = Cost::speak(&sound.text, &sound.model).micros;
+        let purse = Purse::open(&self.env, payer, once * TRIES as u64, 0).await?;
         let speak = Speak {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
-        let made = shop.sarvam(&self.env, payer).act(speak, sound.acting(), Limit::new(8_000, 3)).await;
-        let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
+        let sarvam = shop.sarvam(&self.env, payer);
+        let made = sarvam.act(speak, sound.acting(), Limit::new(MAKING_MS, TRIES)).await;
+        let spent = once * sarvam.charged(&made);
         self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;
         let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
         if let Err(e) = kept {
             console_error!("a sound was not kept: {e}");
         }
-        Ok((bytes, cost))
+        Ok((bytes, spent))
     }
 }
 
@@ -436,6 +463,7 @@ impl Sounds {
 pub struct Guard {
     state: State,
     shares: Shares,
+    telegram_limit: Option<u64>,
     pots: RefCell<Option<Pots>>,
     /// Not stored. Only the object with the name "door" uses it, so a crowd there never slows down the game.
     door: RefCell<Door>,
@@ -484,7 +512,8 @@ impl DurableObject for Guard {
             public: Share { ever: of("TOTAL_RUPEES", 90.0), day: limits },
             judges: Share { ever: judges, day: Limits { day: judges, address: of("JUDGE_DAILY_RUPEES_PER_ADDRESS", 20.0), ..limits } },
         };
-        Guard { state, shares, pots: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
+        let telegram_limit = rupees("TELEGRAM_DAILY_RUPEES").map(micros);
+        Guard { state, shares, telegram_limit, pots: RefCell::default(), door: RefCell::default(), lanes: RefCell::default() }
     }
 
     async fn fetch(&self, mut req: Request) -> Result<Response> {
@@ -495,11 +524,12 @@ impl DurableObject for Guard {
         if self.pots.borrow().is_none() {
             // An error here goes up to the caller, and the caller reads it as "no".
             let storage = self.state.storage();
-            let stored = match storage.get::<Pots>("pots").await? {
+            let mut stored = match storage.get::<Pots>("pots").await? {
                 Some(pots) => pots,
                 // The version before this one had one book.
                 None => storage.get::<Book>("book").await?.map(Pots::from_a_book).unwrap_or_default(),
             };
+            stored.public.today.telegram_limit = self.telegram_limit;
             self.pots.borrow_mut().get_or_insert(stored);
         }
         let (path, body) = (req.path(), req.text().await?);

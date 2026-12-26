@@ -20,6 +20,10 @@ async fn main() -> std::io::Result<()> {
         .forgive("ಹಲ್ಲಿ", "ಹಳ್ಳಿ")
         .translation("ಹಲ್ಲಿ", "lizard")
         .translation("ಹಳ್ಳಿ", "village");
+    let mock = match std::env::var_os("SARVAM_MOCK_CLIPS") {
+        Some(path) => mock.with_recordings(serde_json::from_slice(&std::fs::read(path)?)?)?,
+        None => mock,
+    };
     let door = TcpListener::bind(("127.0.0.1", port)).await?;
     println!("mock Sarvam on http://127.0.0.1:{port}");
     loop {

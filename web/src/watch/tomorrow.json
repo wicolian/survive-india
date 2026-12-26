@@ -1,0 +1,88 @@
+{
+ "clip": "/listen/look-village.mp3",
+ "meaning": "Look at that village",
+ "report": {
+  "lang": "kn-IN",
+  "meant": "ಆ ಹಳ್ಳಿ ನೋಡಿ",
+  "heard": "ಆ ಹಳ್ಳಿ ನೋಡಿ.",
+  "score": 100,
+  "words": [
+   {
+    "meant": "ಆ",
+    "meantRoman": "aa",
+    "heard": "ಆ",
+    "heardRoman": "aa",
+    "verdict": "ok",
+    "start": 0.098,
+    "end": 0.301,
+    "aksharas": [
+     {
+      "text": "ಆ",
+      "roman": "aa",
+      "ok": true
+     }
+    ],
+    "plain": "ಆ",
+    "plainRoman": "aa"
+   },
+   {
+    "meant": "ಹಳ್ಳಿ",
+    "meantRoman": "haLLi",
+    "heard": "ಹಳ್ಳಿ",
+    "heardRoman": "haLLi",
+    "verdict": "ok",
+    "start": 0.304,
+    "end": 0.651,
+    "aksharas": [
+     {
+      "text": "ಹ",
+      "roman": "ha",
+      "ok": true
+     },
+     {
+      "text": "ಳ್ಳಿ",
+      "roman": "LLi",
+      "ok": true
+     }
+    ],
+    "plain": "ಹಳ್ಳಿ",
+    "plainRoman": "haLLi"
+   },
+   {
+    "meant": "ನೋಡಿ",
+    "meantRoman": "nooDi",
+    "heard": "ನೋಡಿ",
+    "heardRoman": "nooDi",
+    "verdict": "ok",
+    "start": 0.651,
+    "end": 1.067,
+    "aksharas": [
+     {
+      "text": "ನೋ",
+      "roman": "noo",
+      "ok": true
+     },
+     {
+      "text": "ಡಿ",
+      "roman": "Di",
+      "ok": true
+     }
+    ],
+    "plain": "ನೋಡಿ",
+    "plainRoman": "nooDi"
+   }
+  ],
+  "reading": {
+   "correct": 3,
+   "skipped": [],
+   "changed": [],
+   "added": [],
+   "seconds": 0.96900004,
+   "inDoubt": [],
+   "correctPerMinute": 186
+  },
+  "plain": "ಆ ಹಳ್ಳಿ ನೋಡಿ.",
+  "plainRoman": "aa haLLi nooDi.",
+  "ms": 441
+ }
+}

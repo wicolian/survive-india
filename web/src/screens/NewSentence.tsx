@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
 import type { Line } from "../contract";
 import { inDoubt } from "../ear/doubt";
 import { useGame } from "../game/live";
@@ -12,6 +12,8 @@ import { TroubleCard } from "../parts/TroubleCard";
 import { Proof } from "../parts/WordLines";
 import type { Kept } from "../takes/box";
 import { rowsOf, TwoTakes } from "../takes/TwoTakes";
+import { TomorrowContext } from "../watch/context";
+import { TomorrowEnd } from "../watch/TomorrowParts";
 
 /** After the ride: the word that slipped, in a sentence that was not in the ride. To say the same word again is an echo. To
  *  say it right in a new sentence shows that the player has it. */
@@ -24,7 +26,9 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
   useEffect(() => title.current?.focus(), [end === "right"]);
   const word = slip.word.meantRoman;
   const practice = !("before" in slip);
+  const demo = use(TomorrowContext) !== null;
   const right = () => {
+    if (demo) return `${word}: right today. Day ${fresh.days}!`;
     if ("before" in slip) return inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right");
     if (fresh.unsaved || !fresh.days) return t("ear.fixed", { meant: word });
     return fresh.days === 1 ? t("practice.first", { word }) : t("practice.days", { n: fresh.days, word });
@@ -50,7 +54,8 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
               {practice ? (
                 <>
                   <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
-                  {fresh.then && fresh.now?.clip.live && <ThenNow then={fresh.then} />}
+                  {fresh.then && (demo || fresh.now?.clip.live) && <ThenNow then={fresh.then} />}
+                  {demo && <p className="note">One computer voice says both. Right three times in a row, and the word stops coming back.</p>}
                   {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
                 </>
               ) : (
@@ -61,14 +66,18 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
                 </>
               )}
             </div>
-            <div className="dock stack">
-              <button type="button" className="btn main wide" onClick={() => history.back()}>
-                {t("fresh.done")}
-              </button>
-              <button type="button" className="link" onClick={() => openPage("sounds")}>
-                {t("won.sounds")}
-              </button>
-            </div>
+            {demo ? (
+              <TomorrowEnd />
+            ) : (
+              <div className="dock stack">
+                <button type="button" className="btn main wide" onClick={() => history.back()}>
+                  {t("fresh.done")}
+                </button>
+                <button type="button" className="link" onClick={() => openPage("sounds")}>
+                  {t("won.sounds")}
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -77,6 +86,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
                 {t("fresh.title", { word })}
               </h1>
               <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
+              {demo && <p className="note">The game has three other sentences for {word}. This one has a saved recording.</p>}
               <Says fresh={fresh} />
             </div>
             <Speak over={freshOver(fresh)} />
@@ -131,6 +141,7 @@ function Says({ fresh }: { fresh: Fresh }) {
 function Speak({ over }: { over: boolean }) {
   const { game, state } = useGame();
   const { mic, playing, fresh, slow } = state;
+  const demo = use(TomorrowContext) !== null;
   const on = playing === "fresh line";
   const hear = (
     <button type="button" className="side" disabled={mic !== "off"} aria-pressed={on} onClick={() => void game.playFresh("line")}>
@@ -153,10 +164,10 @@ function Speak({ over }: { over: boolean }) {
         {state.byFile ? (
           <FileTalk mic={mic} slow={slow} onFile={(f) => void game.useFile(f)} />
         ) : (
-          <TalkButton mic={mic} slow={slow} onTap={() => void game.talkFresh()} max={10_000} label={t("hello.tap")} />
+          <TalkButton mic={mic} slow={slow} onTap={() => void game.talkFresh()} max={10_000} label={demo ? "Let the learner say it" : t("hello.tap")} listening={demo ? "The learner speaks" : undefined} />
         )}
         <span>
-          {state.screen === "practice" && !state.byFile && mic === "off" && (
+          {state.screen === "practice" && !demo && !state.byFile && mic === "off" && (
             <FilePick className="side" onFile={(file) => void game.useFile(file)}>
               <Icon name="file" size={20} />
               {t("file.pick")}
@@ -193,10 +204,13 @@ function Moment({ slip }: { slip: RideSlip }) {
 /** The voice of an earlier day and the voice of today. */
 function ThenNow({ then }: { then: Kept }) {
   const { game, state } = useGame();
+  const demo = use(TomorrowContext) !== null;
+  const rows = rowsOf(then, state.ui, t("then.today"), (day) => t("then.sounded", { day }));
   return (
     <TwoTakes
-      title={t("then.title")}
-      {...rowsOf(then, state.ui, t("then.today"), (day) => t("then.sounded", { day }))}
+      title={demo ? "The learner, then and now" : t("then.title")}
+      {...rows}
+      {...(demo && { first: { ...rows.first, label: "Yesterday" } })}
       playing={state.playing === "fresh then" ? "first" : state.playing === "fresh now" ? "last" : null}
       onPlay={(which) => void game.playFresh(which === "first" ? "before" : "now")}
     />

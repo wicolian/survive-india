@@ -387,8 +387,9 @@ impl<'a, T: Transport> Street<'a, T> {
         };
         let text = text.ok_or_else(|| Failure::with(Fail::Input, "no such line or word in this turn"))?;
         let ask = CopyVoice { text, lang: code(scene.lang), sample, pace: 0.85 };
-        let answer = self.desk.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await;
-        Ok(self.desk.settle(Product::Bulbul, Cost::copy_voice(text), answer)?)
+        let call = self.desk.call(Product::Bulbul, Cost::copy_voice(text), 1);
+        let answer = call.sarvam.copy_voice(ask, Limit::new(15_000, 1)).await;
+        Ok(call.settle(answer)?)
     }
 
     /// The character's answer: the model's words when they are good, else a line of the scene file.

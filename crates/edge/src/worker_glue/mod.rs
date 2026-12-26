@@ -3,6 +3,7 @@
 mod net;
 mod objects;
 mod reach;
+mod telegram;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
@@ -95,6 +96,9 @@ impl Shop {
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let path = req.path();
+    if path == "/api/telegram" {
+        return telegram::hook(req, env, &ctx).await;
+    }
     if !path.starts_with("/api/") && !path.starts_with("/v1/") {
         if let Some(home) = home(&req, &env) {
             // Nobody keeps it: the home can change.
@@ -149,9 +153,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     work.await;
     let (ui, answer) = done.take().ok_or("the work gave no answer")?;
     if let (Some(ride), Some(key), Ok(r)) = (ride, path.strip_prefix(PATH), &answer) {
-        if r.headers().has(RUPEES)? {
+        if let Some(price) = r.headers().get(RUPEES)? {
             let key = key.to_string();
-            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key).await });
+            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key, &price).await });
         }
     }
     open_to_all(match answer {
