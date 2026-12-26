@@ -75,8 +75,12 @@
 }
 @media (max-height: 30rem) and (min-width: 40rem) {
   .play.line { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 24rem; }
-  .line-map { grid-area: 1 / 1 / 4 / 2; }
-  .line > .caption { grid-area: 3 / 1; }
+  /* His words stand under the map and not on it. */
+  .line-map { grid-area: 1 / 1 / 3 / 2; padding: 2.75rem 0.5rem 0; }
+  .line > .caption { grid-area: 3 / 1; background: none; }
+  .line .caption-line { font-size: 1.0625rem; }
+  .line-roman, .line .caption-means { font-size: 0.875rem; }
+  .line .caption > .caption-box { gap: 0; padding: 0.25rem 0.75rem 0.5rem; }
   .line > .sheet { grid-area: 1 / 2 / 4 / 3; max-height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
