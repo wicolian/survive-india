@@ -447,7 +447,7 @@ button.talk { border-radius: var(--r-card); }
 /* Three rows of tiles, the word, the tip, the proof and both sounds fit a phone together. */
 .sheet[data-review] .strip { row-gap: 0.25rem; }
 .sheet[data-review] .word-button { padding-block: 0.125rem; }
-.sheet[data-review] .word-card { gap: 0.625rem; margin-top: 0.625rem; }
+.sheet[data-review] .word-card { gap: 0.25rem; margin-top: 0; }
 .sheet[data-review] .word:is([data-verdict="ok"]:not([data-fixed]), [data-verdict="ask"]) .word-mark { display: none; }
 .word[data-verdict="slip"] .word-turn { transform: rotateX(180deg); animation: turn-over 620ms var(--flip-at) var(--turn) backwards; }
 .word[data-verdict="unsure"] .tile { background: var(--well); color: var(--ink-2); animation: settle 420ms var(--d) var(--settle) backwards; }
@@ -462,6 +462,9 @@ button.talk { border-radius: var(--r-card); }
 @keyframes turn-over { from { transform: none; } }
 @keyframes turn-back { from { transform: rotateX(180deg); } }
 
+/* One look for every correction: the word, both sounds, one tip, one fold. */
+.fix-card { display: grid; gap: 0.625rem; }
+.fix-card .tip { margin: 0; text-align: center; text-wrap: balance; }
 .word-card { display: grid; gap: 0.875rem; margin-top: 0.875rem; animation: rise 360ms var(--settle); }
 .word-lines { display: grid; gap: 0.125rem; text-align: center; font-size: 1.125rem; text-wrap: balance; }
 .word-lines strong { font-weight: 700; }

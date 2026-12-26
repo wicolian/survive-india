@@ -1047,3 +1047,32 @@ async fn every_turn_says_what_he_heard_but_an_insult_is_not_shown_again() {
     assert_eq!((own.text.as_str(), own.meaning), ("ಮಳೆ ಬಂತು", None));
     assert_eq!(p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap().heard, None);
 }
+
+/// "Brother, I must go to Majestic" is how everybody here talks to a driver, and speech-to-text can write "rice" for "brother".
+/// In a line of their own he takes it as "brother": no "Rice?", and the rice never gets to the model. In the line that is on the
+/// screen the word is still a word to learn.
+#[tokio::test]
+async fn he_is_called_brother_and_never_asks_about_rice_in_a_line_of_their_own() {
+    for forgives in [true, false] {
+        let read = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
+        let seen = read.clone();
+        let other = Mock::default().chat(move |b| {
+            seen.borrow_mut().push_str(&b["messages"].to_string());
+            json!({"act": "other", "place": "none", "offer": null, "off": null, "tone": "plain", "tone_word": null}).to_string()
+        });
+        let mut p = Player::new(if forgives { other.forgive("ಅನ್ನ", "ಅಣ್ಣ") } else { other });
+        p.library = Library::built_in();
+        (p.session, p.last) = p.street().start(p.library.scene("bengaluru-auto").unwrap(), "0".repeat(32), "en-IN", NOW);
+        let start = (p.session.clone(), p.last.clone());
+        let out = p.read("greet", Some(("ಅಣ್ಣ", "ಅನ್ನ"))).await;
+        assert_eq!(out.misheard.as_ref().map(|m| m.prop.as_str()), Some("rice"), "forgives: {forgives}");
+
+        (p.session, p.last) = start;
+        let line = p.last.say[0].id.clone();
+        let out = p.play(speech("ಅನ್ನ, ನಮ್ಮ ಬಸ್ ಇವತ್ತು ಯಾಕೆ ಇಲ್ಲ"), Some(&line)).await.unwrap().clone();
+        assert_eq!((out.ask.map(|a| a.word), out.misheard.map(|m| m.prop)), (None, None), "forgives: {forgives}");
+        let heard = out.heard.unwrap();
+        assert!(heard.text.starts_with("ಅಣ್ಣ,") && heard.wrong.is_none(), "{heard:?}");
+        assert!(read.borrow().contains("ನಮ್ಮ ಬಸ್") && !read.borrow().contains("ಅನ್ನ, ನಮ್ಮ"), "the model reads \"brother\"");
+    }
+}

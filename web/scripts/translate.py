@@ -98,7 +98,6 @@ NOTES = {
     "trouble.sarvam_key.body": "'Line' is the sentence that the player said. 'Key' is an API key.",
     "trouble.sarvam_wallet.title": "The visitor's account at the company Sarvam has no money left.",
     "trouble.sarvam_wallet.body": "'Line' is the sentence that the player said. 'Key' is an API key.",
-    "ear.playRight": "Label of a play button: how {who} says the word.",
     "ear.playOwn": "Label of a play button: your own voice, saying the word right.",
     "ear.fixed": "The player said the word {meant} right at last.",
     "strip.gone": "A word that was not heard.",

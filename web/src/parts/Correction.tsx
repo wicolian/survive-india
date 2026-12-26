@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PAD } from "../audio/wav";
 import { useGame } from "../game/live";
-import type { OwnTalk, OwnTurn, OwnWord } from "../contract";
+import type { Lang, OwnTalk, OwnTurn, OwnWord } from "../contract";
 import { inDoubt } from "../ear/doubt";
 import { htmlLang, t } from "../i18n";
 import { CapitalHint } from "./CapitalHint";
@@ -9,6 +9,73 @@ import { EarStrip } from "./EarStrip";
 import { Heard } from "./HowHeard";
 import { Icon } from "./Icon";
 import { Proof } from "./WordLines";
+
+interface Sound {
+  label: string;
+  tone: "wrong" | "right" | "unsure";
+  /** It plays now. A tap stops it. */
+  on?: boolean;
+  onTap: () => void;
+}
+interface CardProps {
+  lang: Lang;
+  roman: string;
+  text: string;
+  meaning?: string | undefined;
+  sounds: Sound[];
+  busy: boolean;
+  tip: ReactNode;
+  /** Everything else, folded under "How we know". It is made when it opens. */
+  proof?: (() => ReactNode) | false | undefined;
+  onOpen?: (() => void) | undefined;
+}
+
+/** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
+export function CorrectionCard({ lang, roman, text, meaning, sounds, busy, tip, proof, onOpen }: CardProps) {
+  const [open, setOpen] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const fold = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (open) fold.current?.scrollIntoView({ block: "start" });
+  }, [open]);
+  // On short phones the mic stays at the bottom while the page scrolls. Keep the tip above it.
+  useEffect(() => {
+    const panel = card.current;
+    if (!panel) return;
+    const dock = panel.closest(".sheet")?.querySelector(".dock");
+    if (dock && getComputedStyle(dock).position === "sticky") {
+      panel.style.scrollMarginBottom = `${dock.clientHeight + 8}px`;
+      panel.scrollIntoView({ block: "nearest" });
+    }
+  }, [text]);
+  return (
+    <div ref={card} className="fix-card">
+      <div className="hint">
+        <p className="say">{roman} <span className="say-own" lang={htmlLang(lang)}>{text}</span></p>
+        {meaning && <p className="say-means">{meaning}</p>}
+        <CapitalHint text={roman} />
+      </div>
+      <div className="ab">
+        {sounds.map(({ label, tone, on, onTap }) => (
+          <button key={label} type="button" className="ab-button" data-tone={tone} aria-pressed={on} disabled={busy} onClick={onTap}>
+            <Icon name={on ? "stop" : "play"} size={20} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="tip">{tip}</p>
+      {proof && (
+        <details ref={fold} className="why how" onToggle={(event) => {
+          setOpen(event.currentTarget.open);
+          if (event.currentTarget.open) onOpen?.();
+        }}>
+          <summary>{t("sound.proof")}</summary>
+          {open && <div className="how-body">{proof()}</div>}
+        </details>
+      )}
+    </div>
+  );
+}
 
 interface Props {
   own: OwnTalk;
@@ -25,65 +92,34 @@ export function OneWord({ own, turn, word, busy, hear, clip }: Props) {
   const { ear, step } = turn;
   const slip = ear?.words.find((w) => w.meant === word.text);
   const unsure = step === "ask" || (slip && inDoubt(slip));
-  const [open, setOpen] = useState(false);
-  const card = useRef<HTMLDivElement>(null);
-  const proof = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (open) proof.current?.scrollIntoView({ block: "start" });
-  }, [open]);
-  // On short phones the mic stays at the bottom while the page scrolls. Keep the tip above it.
-  useEffect(() => {
-    const panel = card.current;
-    if (!panel) return;
-    const dock = panel.closest(".sheet")?.querySelector(".dock");
-    if (dock && getComputedStyle(dock).position === "sticky") {
-      panel.style.scrollMarginBottom = `${dock.clientHeight + 8}px`;
-      panel.scrollIntoView({ block: "nearest" });
-    }
-  }, [word]);
   // The player hears just the word here, and can still replay the whole sentence inside the proof.
   const part = ear && ear.words.length > 1 && slip && slip.end > slip.start
     ? { from: Math.max(0, slip.start - PAD), to: slip.end + PAD }
     : undefined;
-  const play = (label: string, tone: string, onClick: () => void) => (
-    <button type="button" className="ab-button" data-tone={tone} disabled={busy} onClick={onClick}>
-      <Icon name="play" size={20} />
-      {label}
-    </button>
-  );
+  const sounds: Sound[] = [];
+  if (clip) sounds.push({ label: t(typeof clip === "string" ? "sound.learner" : "ear.playYours"), tone: unsure ? "unsure" : "wrong",
+    onTap: () => void (part ? game.speaker.play(clip, part) : hear(clip)) });
+  if (word.audio) sounds.push({ label: t("sound.need"), tone: "right", onTap: () => void hear(word.audio) });
+  if (!clip && word.audio) sounds.push({ label: t("say.slow"), tone: "unsure", onTap: () => void hear(word.audio, "helper", 0.72) });
   return (
-    <div ref={card} className="own-word">
-      <div className="hint">
-        <p className="say">{word.roman} <span className="say-own" lang={htmlLang(own.lang)}>{word.text}</span></p>
-        <CapitalHint text={word.roman} />
-      </div>
-      <div className="ab">
-        {clip && play(t(typeof clip === "string" ? "sound.learner" : "ear.playYours"), unsure ? "unsure" : "wrong",
-          () => void (part ? game.speaker.play(clip, part) : hear(clip)))}
-        {word.audio && play(t("sound.need"), "right", () => void hear(word.audio))}
-        {!clip && word.audio && play(t("say.slow"), "unsure", () => void hear(word.audio, "helper", 0.72))}
-      </div>
-      <p className="tip">{slip?.slip?.tip ?? (step === "repeat" ? t("slip.notYet") : t("ask.line", { meant: word.roman }))}</p>
-      {ear && (
-        <details ref={proof} className="why how" onToggle={(event) => setOpen(event.currentTarget.open)}>
-          <summary>{t("sound.proof")}</summary>
-          {open && (
-            <div className="how-body">
-              {unsure && <p>{t("ask.because")}</p>}
-              {clip && part && (
-                <button type="button" className="link" disabled={busy} onClick={() => void hear(clip)}>
-                  <Icon name="play" size={18} />
-                  {t("how.whole")}
-                </button>
-              )}
-              {slip && <Proof word={slip} report={ear} />}
-              {/* A word replay has its own listens. Otherwise show every listen to the line, including disagreements. */}
-              <Heard report={ear} word={ear.listens?.length && !slip?.listens ? undefined : slip} sarvam={turn.sarvam} />
-              {ear.words.length > 1 && <EarStrip report={ear} open={slip ? ear.words.indexOf(slip) : -1} />}
-            </div>
+    <CorrectionCard
+      lang={own.lang} roman={word.roman} text={word.text} sounds={sounds} busy={busy}
+      tip={slip?.slip?.tip ?? (step === "repeat" ? t("slip.notYet") : t("ask.line", { meant: word.roman }))}
+      proof={ear && (() => (
+        <>
+          {unsure && <p>{t("ask.because")}</p>}
+          {clip && part && (
+            <button type="button" className="link" disabled={busy} onClick={() => void hear(clip)}>
+              <Icon name="play" size={18} />
+              {t("how.whole")}
+            </button>
           )}
-        </details>
-      )}
-    </div>
+          {slip && <Proof word={slip} report={ear} />}
+          {/* A word replay has its own listens. Otherwise show every listen to the line, including disagreements. */}
+          <Heard report={ear} word={ear.listens?.length && !slip?.listens ? undefined : slip} sarvam={turn.sarvam} />
+          {ear.words.length > 1 && <EarStrip report={ear} open={slip ? ear.words.indexOf(slip) : -1} />}
+        </>
+      ))}
+    />
   );
 }
