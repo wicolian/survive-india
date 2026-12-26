@@ -161,6 +161,8 @@
   .hero-sheet { grid-area: 3 / 2; align-self: center; margin-right: 1.5rem; padding: 1.5rem; border-radius: var(--r-card); }
   /* He speaks from the pavement: the lizard has the roof and the sky. */
   .bubble { bottom: -3.25rem; left: auto; right: calc(100% + 1.5rem); width: max-content; transform-origin: 0 0; }
+  /* The answer makes the sheet taller. Then the bubble must stay above the end of the street. */
+  .hero[data-face="out"] .bubble { bottom: -1.25rem; }
   .bubble::before { left: 2.5rem; }
   .hero-street .thing { left: 31%; top: 5.5rem; width: 15rem; height: 8.5rem; }
   .hero-street .thing[data-mood="right"] { left: 50%; top: 58%; }
