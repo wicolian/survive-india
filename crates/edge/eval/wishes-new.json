@@ -1,0 +1,17 @@
+{
+  "what": "12 more wishes. They were new for the first run of the new planner. Two rules came out of that run (thanks end without a question, and he or she needs somebody who was named), so they are not new any more.",
+  "rows": [
+    {"id": "gym", "kind": "tell", "lang": "kn-IN", "hears": "the trainer", "wish": "tell my gym trainer that I hurt my knee"},
+    {"id": "gas", "kind": "ask", "lang": "hi-IN", "hears": "the gas man", "wish": "ask the gas delivery man to come after five in the evening"},
+    {"id": "donate", "kind": "refuse", "lang": "ta-IN", "hears": "the man at the door", "wish": "say no politely to the man who asks for a donation at my door"},
+    {"id": "driver-thanks", "kind": "thank", "lang": "te-IN", "hears": "the driver", "wish": "thank the bus driver, he waited for my old mother"},
+    {"id": "water", "kind": "complain", "lang": "kn-IN", "hears": "the building manager", "wish": "complain to the building manager, no water since morning"},
+    {"id": "bank", "kind": "report", "lang": "hi-IN", "hears": "a bank clerk", "wish": "my bank card is stuck in the machine, I need to tell the bank"},
+    {"id": "plumber-wife", "kind": "third person", "lang": "kn-IN", "hears": "the plumber", "wish": "tell the plumber my wife is at home, he can come now"},
+    {"id": "teacher-son", "kind": "third person", "lang": "ta-IN", "hears": "the teacher", "wish": "ask the teacher to tell my son to drink more water"},
+    {"id": "mechanic", "kind": "in Hindi", "lang": "te-IN", "hears": "the mechanic", "wish": "मैकेनिक से पूछना है कि मेरी बाइक कब तक ठीक होगी"},
+    {"id": "aunt", "kind": "in Tamil", "lang": "kn-IN", "hears": "the aunt", "wish": "அத்தைகிட்ட நான் இந்த வாரம் வர முடியாதுன்னு சொல்லணும்"},
+    {"id": "maid-early", "kind": "in Hinglish", "lang": "mr-IN", "hears": "the maid", "wish": "kaam wali didi ko bolna hai kal thoda jaldi aa jaye, mehmaan aa rahe hain"},
+    {"id": "salon", "kind": "complain", "lang": "bn-IN", "hears": "the hairdresser", "wish": "tell the hairdresser he cut my hair too short last time"}
+  ]
+}

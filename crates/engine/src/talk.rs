@@ -138,6 +138,152 @@ pub fn check_each(answers: &[String], lang: Lang, library: &Library) -> Result<(
     answers.iter().try_for_each(|answer| spoken(answer, lang, TO_HEAR, LONGEST_TO_HEAR, library))
 }
 
+/// What is wrong with the three things to say, still in English, in words for the model that wrote them. `person` hears them.
+/// `last`: there is no other try after this one, so only a line that nobody can say to this person is a fault.
+pub fn fault_of(says: [&str; LINES], person: &str, last: bool) -> Option<String> {
+    let lines = says.map(words);
+    let person = words(person);
+    let past = (0..LINES).find(|i| about_the_listener(&lines[*i], &person) || nobody_yet(&lines[..=*i]) || !last && (passes_it_on(&lines[*i]) || nobody_like_that(&lines[..=*i])));
+    let thanks = lines.iter().any(|l| l.iter().any(|w| w.starts_with("thank")));
+    match past {
+        Some(i) => Some(format!(
+            "\"{}\" is not said to the {who}. The {who} stands in front of the newcomer, hears everything and is \"you\". Say there what \
+             the {who} can do, or ask if it is all right", says[i], who = person.join(" "),
+        )),
+        None if last => None,
+        None => {
+            let empty = lines.iter().position(|l| only_announces(l)).map(|i| format!("\"{}\" says nothing yet: say the thing itself there", says[i]));
+            let twice = [(0, 1), (0, 2), (1, 2)].into_iter().find(|(a, b)| says_the_same(&lines[*a], &lines[*b]));
+            let twice = || twice.map(|(a, b)| format!("\"{}\" and \"{}\" say the same thing: say something new in one of them", says[a], says[b]));
+            let asks = || (thanks && says[2].ends_with('?')).then(|| "after thanks there is nothing to ask: end with the thanks".to_string());
+            empty.or_else(twice).or_else(asks)
+        }
+    }
+}
+
+const RELAY: [&str; 4] = ["tell", "inform", "notify", "let"];
+
+/// "Please inform my boss" is no line to say to the boss.
+fn about_the_listener(line: &[String], person: &[String]) -> bool {
+    let Some(job) = person.last() else { return false };
+    (0..line.len().saturating_sub(1)).any(|i| {
+        let named = ["the", "my", "our"].contains(&line[i].as_str());
+        // "You are my friend" is said to the friend.
+        let as_you = i > 0 && ["are", "as", "be"].contains(&line[i - 1].as_str());
+        // For the clerk of a school, "tell the school" is a message to the clerk. "I want no insurance" is fine for an insurance agent.
+        let sent = i > 0 && RELAY.contains(&line[i - 1].as_str());
+        named && !as_you && (line[i + 1] == *job || line[i + 1..].starts_with(person) || sent && person.contains(&line[i + 1]))
+    })
+}
+
+/// "His dog barks", or "Thank you for waiting" and then "He waited": nobody was named yet, so "he" can only be who hears it.
+fn nobody_yet(lines: &[Vec<String>]) -> bool {
+    let Some((line, before)) = lines.split_last() else { return false };
+    let he = line.first().is_some_and(|w| ["he", "she", "his", "her", "they", "their"].contains(&w.as_str()));
+    he && !before.iter().flatten().any(|w| ["my", "our", "a", "an", "the"].contains(&w.as_str()))
+}
+
+/// "I will not lend my scooter" and then "She wants to borrow it", or "My wife is at home" and then "He can come now": no line named a
+/// man or a woman who fits. There are more words for people than these, so this alone is no proof either.
+fn nobody_like_that(lines: &[Vec<String>]) -> bool {
+    const HE: [&str; 9] = ["son", "father", "brother", "husband", "uncle", "grandfather", "man", "boy", "dad"];
+    const SHE: [&str; 9] = ["daughter", "mother", "sister", "wife", "aunt", "grandmother", "woman", "girl", "mom"];
+    const BOTH: [&str; 11] = ["cousin", "friend", "child", "baby", "guest", "colleague", "neighbour", "roommate", "doctor", "driver", "kid"];
+    let Some((line, before)) = lines.split_last() else { return false };
+    let fit = match line.first().map(String::as_str) {
+        Some("he" | "his") => HE,
+        Some("she" | "her") => SHE,
+        _ => return false,
+    };
+    !before.iter().flatten().any(|w| fit.contains(&w.as_str()) || BOTH.contains(&w.as_str()))
+}
+
+/// "Please tell him to stop", "please inform the residents". Sometimes that is the wish ("ask the teacher to tell my son..."), so this
+/// alone is a reason to ask again and no proof.
+fn passes_it_on(line: &[String]) -> bool {
+    let asks = line.iter().any(|w| w == "please") || matches!(line.first().map(String::as_str), Some("can" | "could" | "will" | "would"));
+    asks && line.windows(2).enumerate().any(|(i, two)| {
+        let rest = &line[i + 2..];
+        match (two[0].as_str(), two[1].as_str()) {
+            ("pass", "this" | "it") => rest.first().is_some_and(|w| w == "on"),
+            ("tell" | "inform" | "notify" | "ask" | "remind", "him" | "her" | "them") => true,
+            ("tell" | "inform" | "notify", "me" | "us") => false,
+            ("tell" | "inform" | "notify", _) => !rest.iter().any(|w| w == "to"),
+            ("let", who) => !["me", "us"].contains(&who) && rest.iter().any(|w| w == "know"),
+            _ => false,
+        }
+    })
+}
+
+/// "I must ask you something" is a line about the talk, and one of three is lost.
+fn only_announces(line: &[String]) -> bool {
+    line.iter().any(|w| ["ask", "tell", "say", "discuss", "talk"].contains(&w.as_str())) && line.last().is_some_and(|w| w == "something")
+}
+
+/// "You can come now", "Please come now". Two words that carry the meaning are the least that can say a thing twice.
+fn says_the_same(a: &[String], b: &[String]) -> bool {
+    const SMALL: [&str; 46] = [
+        "i", "me", "my", "we", "us", "our", "you", "your", "he", "she", "it", "him", "her", "his", "they", "them", "this", "that", "a", "an", "the", "is", "am", "are",
+        "was", "be", "do", "does", "did", "not", "no", "can", "could", "will", "would", "please", "to", "for", "of", "in", "on", "at", "with", "and", "have", "has",
+    ];
+    let carry = |l: &[String]| l.iter().filter(|w| !SMALL.contains(&w.as_str())).cloned().collect::<Vec<_>>();
+    let (a, b) = (carry(a), carry(b));
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    let both = short.iter().filter(|w| long.contains(w)).count();
+    both >= 2 && both * 3 >= short.len() * 2
+}
+
+/// "Your" and "with you" in the polite and the close form, as the words start. A space ends a word. "You" alone is not here: a
+/// request can name it.
+fn yours(lang: Lang) -> &'static [&'static str] {
+    match lang {
+        Lang::Kn => &["ನಿಮ್ಮ", "ನಿಮಗ", "ನಿನ್ನ", "ನಿನಗ"],
+        Lang::Hi => &["आपक", "आपस", "तुम्ह"],
+        Lang::Ta => &["உங்க", "உன்"],
+        Lang::Te => &["మీ ", "మీకు", "మీతో", "నీ ", "నీకు", "నీతో"],
+        Lang::Mr => &["तुमच", "तुम्हाल"],
+        Lang::Bn => &["আপনার", "আপনাক", "তোমার", "তোমাক"],
+        Lang::Ml => &["നിങ്ങളുട", "നിങ്ങൾക്ക", "നിങ്ങളോട", "നിന്റെ"],
+        Lang::Gu => &["તમાર", "તમને"],
+        Lang::Pa => &["ਤੁਹਾ"],
+        Lang::Od => &["ଆପଣଙ୍କ", "ତୁମ"],
+        _ => &[],
+    }
+}
+
+/// "Can he stay with me?" came back as "can he stay with you?". `plain` is the line in English.
+pub fn swaps_the_sides(plain: &str, line: &str, lang: Lang) -> bool {
+    let to_them = words(plain).iter().any(|w| ["you", "your", "yours", "please"].contains(&w.as_str()));
+    !to_them && words(line).iter().any(|w| yours(lang).iter().any(|y| format!("{w} ").starts_with(y)))
+}
+
+/// "I", "my" and "me". Whoever gives a sentence back turns them round, so they say nothing about it.
+fn mine(lang: Lang) -> &'static [&'static str] {
+    match lang {
+        Lang::Kn => &["ನಾನು", "ನನ್ನ", "ನನಗೆ", "ನಮ್ಮ", "ನಮಗೆ"],
+        Lang::Hi => &["मैं", "मेरा", "मेरी", "मेरे", "मुझे", "हम", "हमारा", "हमारी", "हमारे", "हमें"],
+        Lang::Ta => &["நான்", "என்", "எனக்கு", "எங்க", "எங்களுக்கு", "நாங்க"],
+        Lang::Te => &["నేను", "నా", "నాకు", "మా", "మాకు"],
+        Lang::Mr => &["मी", "माझा", "माझी", "माझे", "मला", "आम्ही", "आम्हाला"],
+        Lang::Bn => &["আমি", "আমার", "আমাকে", "আমাদের"],
+        Lang::Ml => &["ഞാൻ", "എന്റെ", "എനിക്ക്", "ഞങ്ങളുടെ"],
+        Lang::Gu => &["હું", "મારો", "મારી", "મારું", "મને", "અમારા"],
+        Lang::Pa => &["ਮੈਂ", "ਮੇਰਾ", "ਮੇਰੀ", "ਮੇਰੇ", "ਮੈਨੂੰ"],
+        Lang::Od => &["ମୁଁ", "ମୋର", "ମୋତେ", "ଆମର"],
+        _ => &[],
+    }
+}
+
+/// Is most of what the player said in this answer, with something around it? "I see that you will be late tomorrow". A question asks
+/// for more, so it does not count.
+fn gives_back(answer: &str, said: &str, lang: Lang) -> bool {
+    let told: String = answer.split_inclusive(['?', '!', '.', '।']).filter(|part| !part.ends_with('?')).collect();
+    let (told, mut said) = (words(&told), words(said));
+    said.retain(|w| !mine(lang).contains(&w.as_str()));
+    let taken = said.iter().filter(|s| told.iter().any(|t| alike(t, s))).count();
+    taken >= 2 && taken * 3 >= said.len() * 2
+}
+
 /// The person's answer to what the player really said. `before`: all that the person said so far.
 pub fn check_reply(text: &str, said: &str, before: &[&str], plan: &Draft, lang: Lang, library: &Library) -> Result<String, Unfit> {
     let text = tidy(text);
@@ -145,7 +291,11 @@ pub fn check_reply(text: &str, said: &str, before: &[&str], plan: &Draft, lang: 
     let known = plan.lines.iter().map(String::as_str).chain([said]).chain(before.iter().copied());
     match () {
         _ if known.into_iter().any(|other| same(&text, other)) => Err(Unfit::Copied),
-        _ if parrots(&text, said) || before.iter().any(|b| parrots(&text, b)) => Err(Unfit::Copied),
+        _ if parrots(&text, said) || before.iter().any(|b| parrots(&text, b) || gives_back(&text, b, lang)) => Err(Unfit::Copied),
+        // A line that the player said before, or that they say next.
+        _ if plan.lines.iter().any(|line| parrots(&text, line)) => Err(Unfit::Copied),
+        // "Please give me leave tomorrow", "Yes, I give you leave tomorrow": a yes to the last line takes its words.
+        _ if !plan.lines.last().is_some_and(|wish| same(wish, said)) && gives_back(&text, said, lang) => Err(Unfit::Copied),
         _ => Ok(text),
     }
 }
@@ -153,11 +303,6 @@ pub fn check_reply(text: &str, said: &str, before: &[&str], plan: &Draft, lang: 
 /// Is a sentence of this answer mostly what the player said, as a statement or as a question? "Water is leaking? Since when?" is
 /// how a parrot talks. To take up one word ("Tomorrow? The plumber comes at ten") is how people talk.
 pub fn parrots(answer: &str, said: &str) -> bool {
-    // Another ending is the same word: "leaking" and "leaking?" differ at the end in most languages of the street.
-    let alike = |a: &String, b: &String| {
-        let start = a.chars().zip(b.chars()).take_while(|(x, y)| x == y).count();
-        a == b || start >= 3 && start * 3 >= a.chars().count().max(b.chars().count()) * 2
-    };
     let said = words(said);
     let most = |part: &str| {
         let part = words(part);
@@ -165,6 +310,12 @@ pub fn parrots(answer: &str, said: &str) -> bool {
         taken >= 2 && taken * 5 >= part.len() * 3
     };
     most(answer) || answer.split(['?', '!', '.', '।']).any(most)
+}
+
+/// Another ending is the same word: "leaking" and "leaking?" differ at the end in most languages of the street.
+fn alike(a: &str, b: &str) -> bool {
+    let start = a.chars().zip(b.chars()).take_while(|(x, y)| x == y).count();
+    a == b || start >= 3 && start * 3 >= a.chars().count().max(b.chars().count()) * 2
 }
 
 /// The words of a slip are this near or nearer. Two words of everyday speech that have nothing to do with each other are 0.4 or more

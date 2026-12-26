@@ -172,3 +172,27 @@ fn an_answer_that_says_the_sentence_of_the_player_back_is_not_spoken() {
         assert_eq!(check(text), Err(why), "{text}");
     }
 }
+
+#[test]
+fn an_answer_that_only_wraps_what_was_said_or_repeats_the_person_is_an_echo() {
+    // Real answers of the model. Each one got through before.
+    let library = Library::built_in();
+    let check = |lang, lines: [&str; 3], said: usize, before: &[&str], text: &str| {
+        let plan = Draft { lines: lines.map(String::from).into(), ..plan() };
+        check_reply(text, lines[said], before, &plan, lang, &library).map(|_| ())
+    };
+    let late = ["ನಾನು ಡಾಕ್ಟರ್ ಹತ್ತಿರ ಹೋಗಬೇಕು.", "ನಾಳೆ ನನಗೆ ತಡವಾಗುತ್ತದೆ.", "ದಯವಿಟ್ಟು ನನಗೆ ತಡವಾಗಿ ಬರಲು ಬಿಡಿ."];
+    assert_eq!(check(Lang::Kn, late, 1, &[], "ನಾಳೆ ನಿಮಗೆ ತಡವಾಗುತ್ತದೆ ಎಂದು ತಿಳಿಯಿತು."), Err(Unfit::Copied), "I hear you will be late tomorrow");
+    let cousin = ["ನನ್ನ ಕಸಿನ್ ಇವತ್ತು ರಾತ್ರಿ ಬರ್ತಾರೆ.", "ಅವರು ಸಂಜೆ ಬರ್ತಾರೆ.", "ದಯವಿಟ್ಟು ಅವರನ್ನು ಒಳಗೆ ಬಿಡಿ."];
+    let gate = "ನಾನು ಅವರಿಗೆ ಗೇಟ್ ತೆರೆಯುತ್ತೇನೆ.";
+    assert_eq!(check(Lang::Kn, cousin, 2, &[gate], "ನಾನು ಇಂದು ರಾತ್ರಿ ಗೇಟ್ ತೆರೆಯುತ್ತೇನೆ ಸರ್."), Err(Unfit::Copied), "I open the gate, twice");
+    let brother = ["ನನ್ನ ತಮ್ಮ ನಿಮ್ಮಲ್ಲಿಗೆ ಬರಬೇಕು.", "ಅವರಿಗೆ ಉಳಿದುಕೊಳ್ಳಲು ಒಂದು ಜಾಗ ಬೇಕು.", "ಅವರು ಒಂದು ವಾರ ನಿಮ್ಮಲ್ಲಿ ಇರಬಹುದೇ?"];
+    assert_eq!(check(Lang::Kn, brother, 1, &[], "ನಿಮ್ಮ ತಮ್ಮ ಒಂದು ವಾರ ಇರಬಹುದೇ?"), Err(Unfit::Copied), "the next line of the player");
+    let spicy = ["আমার বাবার পেট ব্যথা করছে", "দয়া করে খাবারটা কম ঝাল করুন", "আপনার কি এতে আপত্তি আছে?"];
+    assert_eq!(check(Lang::Bn, spicy, 0, &[], "আপনার বাবার পেটে ব্যথা হচ্ছে শুনে দুঃখিত।"), Err(Unfit::Copied), "sorry to hear that your father has stomach pain");
+    // A yes takes the words of the wish, and a question asks for more.
+    let leave = ["मेरी बहन की शादी है।", "मुझे कल जाना है।", "कल छुट्टी दे दीजिए।"];
+    assert_eq!(check(Lang::Hi, leave, 2, &[], "जी, कल सुबह छुट्टी दे दूँगा।"), Ok(()));
+    let fever = ["మా అమ్మకు జ్వరం ఉంది", "నిన్నటి నుంచి మొదలైంది", "దయచేసి ఈరోజు సహాయం చేయండి"];
+    assert_eq!(check(Lang::Te, fever, 0, &[], "జ్వరం ఎప్పటి నుంచి మొదలైంది?"), Ok(()));
+}

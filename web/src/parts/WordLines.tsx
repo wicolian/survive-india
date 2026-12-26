@@ -36,17 +36,12 @@ export function Proof({ word, report }: Pick<Props, "word" | "report">) {
   );
 }
 
-/** A try that did not pass, in a language where the ear can be wrong: what came out, and the player's own ear. */
-export function Compare({ word, report }: Pick<Props, "word" | "report">) {
+/** A try that did not pass, in a language where the ear can be wrong: what came out of it. */
+export function Compared({ word, report }: Pick<Props, "word" | "report">) {
   return (
-    <>
-      <p>{t("try.compare")}</p>
-      {word.heard && word.heard !== word.meant && (
-        <p className="tip">
-          {t("try.heard")} <b>{word.heardRoman}</b> <span lang={htmlLang(report.lang)}>{word.heard}</span>
-        </p>
-      )}
-    </>
+    <p>
+      {t("try.heard")} <b>{word.heardRoman}</b> <span lang={htmlLang(report.lang)}>{word.heard}</span>
+    </p>
   );
 }
 

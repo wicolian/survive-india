@@ -159,3 +159,73 @@ async fn an_answer_that_may_not_be_spoken_gives_way_to_the_prepared_one() {
     let npc = good.npc.unwrap();
     assert!(good.step == "goes" && !npc.text.contains("ಕೆಟ್ಟಿದೆ") && !npc.meaning.is_empty(), "{npc:?}");
 }
+
+/// The answer of the mock with one field changed.
+fn with(body: &Value, field: &str, text: &str) -> String {
+    let mut answer: Value = serde_json::from_str(&own_talk(body).unwrap()).unwrap();
+    answer[field] = json!(text);
+    answer.to_string()
+}
+
+fn asked_for(room: &Room, field: &str) -> Vec<Value> {
+    let all = room.sarvam.net.calls(CHAT).into_iter().map(|c| serde_json::from_slice::<Value>(&c.body).unwrap());
+    all.filter(|b| asks(b, field)).collect()
+}
+
+#[tokio::test]
+async fn a_line_that_sends_a_message_to_its_own_listener_is_never_written() {
+    // "Tell my landlord that..." gave these lines for the landlord, and the second one passed as it was.
+    for (field, past) in [("e_say3", "Please inform my landlord"), ("e_say3", "Please tell him about it"), ("e_say3", "I must tell you something"), ("e_say1", "His tap is broken"), ("e_say2", "She wants it again")] {
+        let tries = Cell::new(0);
+        let room = Room::new(move |b| match asks(b, "e_say3") && tries.replace(tries.get() + 1) < 2 {
+            true => with(b, field, past),
+            false => own_talk(b).unwrap(),
+        });
+        room.talk(Lang::Kn).await;
+        let written = asked_for(&room, "line1")[0]["messages"][1]["content"].to_string();
+        assert!(written.contains("The tap in our house is broken") && written.contains("Please get it repaired tomorrow") && !written.contains(past), "{written}");
+    }
+}
+
+#[tokio::test]
+async fn my_home_does_not_become_your_home() {
+    let room = Room::new(|b| match asks(b, "line1") {
+        true => with(b, "line1", "ನಿಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ"),
+        false => own_talk(b).unwrap(),
+    });
+    assert_eq!(room.talk(Lang::Kn).await.plan.lines[0], "ಮನೆ ನಲ್ಲಿ ಸರಿ ಇಲ್ಲ");
+}
+
+#[tokio::test]
+async fn nobody_waits_for_another_try_after_an_echo() {
+    let room = Room::new(|b| match asks(b, "a_fits") {
+        true => json!({"a_fits": "yes", "b_thought": "I see that the tap is broken", "c_line": "ನಿಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ ಅಂತ ಗೊತ್ತಾಯ್ತು"}).to_string(),
+        false => own_talk(b).unwrap(),
+    });
+    let mut own = room.talk(Lang::Kn).await;
+    let good = say(&room, &mut own, None).await;
+    assert_eq!((good.step, good.npc.unwrap().meaning.as_str()), ("goes", "Oh no, since when is it like this?"));
+    assert_eq!(asked_for(&room, "a_fits").len(), 1);
+}
+
+#[tokio::test]
+async fn a_talk_with_usable_answers_is_not_lost_when_the_model_goes_silent() {
+    let tries = Cell::new(0);
+    let room = Room::new(move |b| match asks(b, "answer1") {
+        // The first answer takes up the words of the line, so a better one is asked for.
+        true if tries.replace(tries.get() + 1) == 0 => with(b, "answer1", "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆಯಾ? ಯಾವಾಗಿಂದ?"),
+        true => "-".into(),
+        false => own_talk(b).unwrap(),
+    });
+    assert_eq!(room.talk(Lang::Kn).await.plan.lines.len(), 3);
+}
+
+#[tokio::test]
+async fn the_word_card_shows_the_meaning_that_our_word_pairs_know() {
+    let room = Room::new(|b| own_talk(b).unwrap_or_default());
+    let mut own = room.talk(Lang::Kn).await;
+    // What was heard is no word, so nobody asked for its meaning.
+    let turn = say(&room, &mut own, Some(("ಮನೆ", "ಮಾನೆ"))).await;
+    let words: Vec<_> = turn.watch.iter().chain(&turn.word).map(|w| (w.text.as_str(), w.meaning.as_deref())).collect();
+    assert_eq!(words, [("ಮನೆ", Some("house"))]);
+}
