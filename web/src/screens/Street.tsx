@@ -25,13 +25,20 @@ const HELPED_TURNS = 2;
 
 /** One quiet line: the words that he acted on, so nobody has to guess who was wrong. */
 function HeHeard({ heard, who }: { heard: HeardLine; who: string }) {
-  const { roman, wrong } = heard;
-  const meaning = wrong ? wrong.meaning : heard.meaning;
+  const { roman, wrong, meaning } = heard;
+  // The meaning of the wrong word stands right after it, so nobody reads it as the meaning of the whole line.
+  const [before, ...after] = wrong ? roman.split(wrong.roman) : [roman];
   return (
     <span className="caption-heard">
-      {t("call.heard", { who })}:{" "}
-      {wrong ? roman.split(wrong.roman).flatMap((part, i) => (i ? [<mark key={i}>{wrong.roman}</mark>, part] : [part])) : roman}
-      {meaning && ` (${meaning})`}
+      {t("call.heard", { who })}: {before}
+      {wrong && after.length > 0 && (
+        <>
+          <mark>{wrong.roman}</mark>
+          {wrong.meaning && ` (${wrong.meaning})`}
+          {after.join(wrong.roman)}
+        </>
+      )}
+      {!wrong && meaning && ` (${meaning})`}
     </span>
   );
 }
