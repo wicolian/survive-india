@@ -85,7 +85,7 @@ def main():
             full = [voice(pas)[1].get("full"), ask(edge, "/v1/ear", ip, line, sound, **head)[1].get("full")]
             check(f"{who} who uses both ways has one limit", full == ["you", "you"] and min(n) > 1, (n, full))
 
-        pas = way("192.0.2.60")["pass"]
+        pas, empty = way("192.0.2.60")["pass"], spent()["public"]
         s, start, _ = ask(edge, "/v1/near", body={"city": "bengaluru", "ui": "en-IN"}, x_way=pas, x_for="/api/start")
         check("a ride starts straight", s == 200 and start["turn"] == 0, s)
         number, before = uuid.uuid4().hex, spent()
@@ -99,6 +99,8 @@ def main():
         check("  and the ride goes on by the front door", s == 200 and two["turn"] == 2, (s, two and two.get("turn")))
         s, receipt, _ = ask(edge, f"/api/receipt?session={start['session']}", "192.0.2.60")
         check("  and its receipt has the turns and the sounds", s == 200 and {"Saaras", "Bulbul"} <= {u["product"] for u in receipt["used"]}, receipt)
+        used = spent()["public"] - empty
+        check("  and it is what the guard counted for this ride", s == 200 and abs(receipt["rupees"] - used) < 0.02, (receipt["rupees"], round(used, 2)))
 
         for path in ("/v1/account/me", "/v1/keys", "/api/voice", "/judge/x"):
             s, b, _ = ask(edge, "/v1/near", method="POST", x_for=path)

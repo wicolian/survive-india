@@ -43,7 +43,7 @@ pub async fn turn(env: &Env, ask: Turn<'_>, clip: &Wav, payer: &Payer) -> Answer
     if begun.status_code() != 200 {
         return Ok(begun);
     }
-    let place = begun.headers().get(PLACE).ok().flatten().map(|city| format!(";desc=\"{city}\"")).unwrap_or_default();
+    let place = begun.headers().get(PLACE).ok().flatten().map(|city| format!(", ride-city;desc=\"{city}\"")).unwrap_or_default();
     let Begun { ticket, session, purse, listens } = begun.json().await.map_err(broken)?;
     let purse = Purse::handed_over(env, purse, listens)?;
     let needed = Need::of(&shop.library, &session, ask.line, ask.word, clip.seconds()).listens;

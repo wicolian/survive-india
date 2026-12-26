@@ -166,7 +166,9 @@ def main():
     for what, all_steps in told.items():
         parts = []
         for step, seen in all_steps.items():
-            place = next((x.split('"')[1] for _, t in seen for x in t.split(";") if x.strip().startswith('desc="')), "")
+            if step.endswith("-city"):
+                continue
+            place = next((t.split('"')[1] for _, t in all_steps.get(f"{step}-city", []) if '"' in t), "")
             parts.append(f"{step}{f' ({place})' if place else ''} {statistics.median(n for n, _ in seen):.0f}")
         print(f"{what}, median ms of each step on the server: {', '.join(parts)}")
     if a.check:

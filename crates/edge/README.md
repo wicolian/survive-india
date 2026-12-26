@@ -87,7 +87,7 @@ real Sarvam, the Worker on a server in Hyderabad: **median 0.95 s, 90 % under 1.
 synthetic. Not measured: a phone on a mobile network. A play cost 0.34 rupees at Sarvam.
 
 The header `server-timing` of `/v1/ear`, of each turn of a ride and of an own talk tells where the time went: `ride` or `guard`
-(with the city of that object), `listen`, `ear` or `near` (the second listens), `words` or `reply`, `save` and `total`. `total`
+(`ride-city` and `guard-city` are where these objects run), `listen`, `ear` or `near` (the second listens), `words` or `reply`, `save` and `total`. `total`
 starts when the request reaches the Worker, so the last part of the way of the clip is in it.
 
 `eval/near.py` measures the wait by each way in, on the live site. From a computer in Hyderabad, late on 26 Dec 2026, **before**

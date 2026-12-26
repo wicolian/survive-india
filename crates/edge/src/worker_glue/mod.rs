@@ -191,7 +191,7 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
 fn timed(answer: Response, ms: u64) -> Result<Response> {
     if let Some(steps) = answer.headers().get("server-timing")? {
         let city = net::guard_city();
-        let steps = if city.is_empty() { steps } else { steps.replace("guard;", &format!("guard;desc=\"{city}\";")) };
+        let steps = if city.is_empty() || !steps.contains("guard;") { steps } else { format!("{steps}, guard-city;desc=\"{city}\"") };
         answer.headers().set("server-timing", &format!("{steps}, total;dur={ms}"))?;
     }
     Ok(answer)
