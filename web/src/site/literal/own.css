@@ -24,14 +24,6 @@
 .own [data-example] .own-get { padding-right: 5rem; }
 .own[data-rest] .hear, .own[data-rest] [data-hear] { background: var(--auto-yellow); color: var(--meter-black); }
 
-/* The line is on its way: its place is there, and it is empty. */
-.own [data-asked]:empty { min-height: 1.5em; }
-.own [data-line]:empty { min-height: 4.5rem; }
-.own [data-asked]:empty::before, .own [data-line]:empty::before { content: ""; align-self: center; display: block; width: 7rem; max-width: 100%; height: 0.75rem; border-radius: 0.375rem; background: var(--ink); opacity: 0.14; }
-.own [data-line]:empty::before { width: 70%; }
-.own[data-state="checking"] :is([data-asked], [data-line]):empty::before { animation: own-wait 900ms ease-in-out infinite alternate; }
-@keyframes own-wait { from { opacity: 0.05; } }
-
 /* One tile for each word. After the visitor spoke, each tile says what the ear heard there. */
 .own .words { gap: 0.375rem; margin: 0.25rem 0 0; }
 .own .words li { align-content: start; padding: 0.125rem 0.5rem 0.3125rem; }
@@ -50,18 +42,16 @@
 .own-says strong { font: 650 1.25rem/1.3 var(--board-type); }
 .own-says p { color: var(--ink-2); }
 
-.own .controls { gap: 0.875rem; margin-top: 1.25rem; scroll-margin-top: 6rem; }
+.own .controls { gap: 0.875rem; margin-top: 1.25rem; }
 
-.own-line > .own-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0; padding: 0; background: none; scroll-margin-bottom: 1rem; }
-.own-next .btn span { color: inherit; font-size: inherit; }
-.own-line > .own-next:not(:has(> :not([hidden]))) { display: none; }
 .own .mic { width: 4.5rem; }
 .own-note:empty { display: none; }
 .own .controls .btn:disabled { opacity: 0.5; }
 .own .controls [data-on] { outline: 3px solid var(--ring); outline-offset: 2px; }
 .own-note { margin-top: 0.875rem; text-align: center; text-wrap: balance; color: var(--ink-2); }
 .own[data-told] .own-note { font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
-.own-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block: 0.5rem 1.25rem; }
+.own-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-block: 0.5rem 1.25rem; scroll-margin-bottom: 1rem; }
+.own-more .btn:disabled { opacity: 0.6; }
 .own-more:not(:has(> :not([hidden]))) { display: none; }
 @media (max-width: 25rem) {
   .own .controls .btn { padding-inline: 0.5rem; }

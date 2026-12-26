@@ -9,7 +9,7 @@ import { ask, askLine, EarError } from "../ear";
 import { languageList } from "./language";
 import { holds, take } from "./floor";
 import { resting, restLine, restReason, setRest, whenResting } from "./rest";
-import { keepLines } from "../../talk/lines";
+import { comeTomorrow, keepLines, lines } from "../../talk/lines";
 import { calm } from "./scene";
 import { firstToTell, toneOf } from "./tone";
 import { hush, openSound, play } from "./voice";
@@ -49,6 +49,9 @@ const language = () => copy.languages[lang() as keyof typeof copy.languages];
 const tag = (l: string) => (l === "od-IN" ? "or" : l.split("-")[0]!);
 const el = (name: string, content: string, l?: string) => Object.assign(document.createElement(name), { textContent: content, ...(l ? { lang: l } : {}) });
 
+/** The visitor saved this line, now or on another day. It stays in this browser. */
+const isSaved = () => line !== null && lines().some((l) => l.lang === lang() && l.text === line!.text);
+
 /** A button that goes away must not take the keyboard with it. */
 function show(what: string, on: boolean) {
   const e = $(what), held = e.contains(document.activeElement);
@@ -66,27 +69,27 @@ function set(state: State, tell: string, told = false) {
   hear.disabled = slow.disabled = busy;
   show("[data-resend]", !busy && kept !== null && !resting());
   show("[data-other]", !busy && line !== null);
-  show("[data-again-own]", !busy && answer !== null && !resting());
+  show("[data-save-line]", !busy && line !== null);
+  if (line) showSaved();
   show("[data-own-key]", !busy && resting());
-  // While the visitor speaks, the place of the example is theirs. Without an answer the example comes back.
-  const mine = busy || line !== null;
-  $("[data-example]").hidden = mine;
-  yours.hidden = !mine;
+  // The line stands above the mic, so it comes only when it is there: a mic that moves while it is open cannot be tapped.
+  $("[data-example]").hidden = busy || line !== null;
+  yours.hidden = line === null;
   show("[data-pick]", line === null);
   if (!line) blank();
 }
 const still = () => (line ? text.lineStill : text.exampleStill);
 const start = () => (resting() ? (line ? `${restReason()} ${still()}` : restLine()) : line ? text.nowYou : "");
 
-/** The two boxes while the line is on its way. */
+function showSaved() {
+  const save = $<HTMLButtonElement>("[data-save-line]"), done = isSaved(), held = save === document.activeElement;
+  save.disabled = done;
+  save.textContent = done ? text.saved : text.save;
+  if (held && done) mic.focus({ preventScroll: true });
+}
+
+/** No line yet, so there is nothing to hear. */
 function blank() {
-  $("[data-spoken]").textContent = text.youSay;
-  $("[data-asked]").textContent = "";
-  $("[data-get]").textContent = text.youGet(language());
-  $("[data-meaning]").textContent = "";
-  tiles.replaceChildren();
-  says.replaceChildren();
-  show("[data-computer]", false);
   show("[data-hear]", false);
   show("[data-slow]", false);
 }
@@ -127,12 +130,11 @@ function showAnswer({ report, words, asks }: NonNullable<typeof answer>) {
   }));
   const w = words[firstToTell(words, report)], tone = w && toneOf(w, report);
   const meaning = w?.slip?.heardMeaning ?? "", tip = w?.slip?.tip ?? "";
-  const [title, cue] = !w ? [text.allClear, text.allClearCue]
+  const [title, cue] = !w ? [text.allClear(words.length), ""]
     : tone === "slip" ? [text.heard(w.heardRoman, meaning), text.heardCue(w.meantRoman, tip)]
     : tone === "ask" ? [text.sounded(w.meantRoman, w.heardRoman, meaning), asks ? text.askCue(w.meantRoman) : text.soundedCue(tip)]
     : [tone === "missing" ? text.missing(w.meantRoman) : text.unsure(w.meantRoman), text.againCue];
-  says.replaceChildren(el("strong", title), el("p", cue));
-  $("[data-again-own] span").textContent = asks ? copy.say({ roman: asks.meantRoman, en: "" }) : text.again;
+  says.replaceChildren(el("strong", title), ...(cue ? [el("p", cue)] : []));
 }
 
 /** On a phone the answer can stand under the end of the screen. */
@@ -247,10 +249,9 @@ async function gotLine(found: SayOut) {
   if (!found.sure || !found.text) return set("idle", found.advice ?? text.notUnderstood, true);
   line = found;
   answer = null;
-  keepLines(lang(), [found]);
   set("idle", start());
   showLine(found);
-  inSight(yours);
+  inSight($(".own-more"));
   // The visitor can be at the driver by now. Then the line waits, without a sound.
   if (found.audio && holds(leave)) await sayIt(found.audio, hear);
 }
@@ -276,7 +277,7 @@ function gotAnswer(report: EarReport, what: Job, also: string) {
   }
   showAnswer(answer);
   set("idle", also ? `${checked} ${also}` : checked);
-  inSight($(".own-next"));
+  inSight($(".own-more"));
 }
 
 /** No answer about this voice, so nothing is said about it. */
@@ -295,7 +296,12 @@ function failed(e: unknown, what: Job) {
 // ---- hands
 
 mic.onclick = tap;
-$("[data-again-own]").onclick = () => { mic.focus({ preventScroll: true }); inSight($(".controls")); tap(); };
+$("[data-save-line]").onclick = () => {
+  if (!line) return;
+  keepLines(lang(), [line]);
+  showSaved();
+  note.textContent = !isSaved() ? text.notSaved : comeTomorrow(lang(), [line.text]) ? text.tomorrow : text.saved;
+};
 example.onclick = () => void sayIt("/site/own-line.mp3", example);
 const sample = $<HTMLDetailsElement>("[data-example]");
 sample.ontoggle = () => { if (!sample.open && holds(leave) && example.hasAttribute("data-on")) hush(); };
