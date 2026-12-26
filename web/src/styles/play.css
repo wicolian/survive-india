@@ -448,6 +448,10 @@
 .ab-button[data-tone="unsure"] { color: var(--ink); background: var(--well); }
 .ab-button:active { scale: 0.97; }
 .ab-button:disabled { opacity: 0.45; }
+/* The word is with the account, or not yet */
+.tomorrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.5rem; padding-top: 0.875rem; border-top: 1px solid var(--seam); }
+.tomorrow .link { margin-right: -0.75rem; }
+
 /* Keep this try? A quiet question under the word */
 .keep-try { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; padding-top: 0.875rem; border-top: 1px solid var(--seam); }
 .keep-try p:focus { outline: none; }

@@ -123,6 +123,8 @@
   "then.title": "Your voice, then and now",
   "then.today": "Today",
   "then.sounded": "{day}, it sounded like",
+  "saved.kept": "{word} is saved. It comes back tomorrow.",
+  "saved.failed": "{word} is not saved for tomorrow yet.",
   "keep.ask": "Keep how you said {word} today? When you get it right on another day, you can hear both.",
   "keep.how": "It stays only on this device, for 30 days. The next words that slip are kept too.",
   "keep.yes": "Keep it",

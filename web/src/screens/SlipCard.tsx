@@ -1,6 +1,7 @@
-import { use, useState } from "react";
+import { use, useState, useSyncExternalStore } from "react";
 import { WatchContext } from "../watch/context";
 import { canMishear } from "../ear/doubt";
+import { saves } from "../game/saves";
 import { pieceName, type RideSlip } from "../game/store";
 import { useGame } from "../game/live";
 import { htmlLang, languageName, t } from "../i18n";
@@ -76,7 +77,26 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
           {t("try.same")}
         </button>
       )}
+      {!watching && <Tomorrow slip={slip} />}
       {!watching && <KeepTry />}
+    </div>
+  );
+}
+
+/** Does this word come back tomorrow? Only what the account said is on the screen. */
+function Tomorrow({ slip: { word, lang } }: { slip: RideSlip }) {
+  const { state } = useGame();
+  useSyncExternalStore(saves.watch, saves.get);
+  const how = saves.how({ lang, meant: word.meant });
+  if (!how) return null;
+  return (
+    <div className="tomorrow" data-how={how} role="status">
+      <p>{t(how === "kept" ? "saved.kept" : "saved.failed", { word: word.meantRoman })}</p>
+      {how === "failed" && (
+        <button type="button" className="link" disabled={state.mic !== "off"} onClick={() => void saves.retry()}>
+          {t("trouble.again")}
+        </button>
+      )}
     </div>
   );
 }

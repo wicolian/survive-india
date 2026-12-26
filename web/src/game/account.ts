@@ -2,6 +2,7 @@ import { lazy, type ComponentType } from "react";
 import { account, newPlayId } from "../account/api";
 import { takes } from "../takes";
 import { keepDiary } from "./diary";
+import { saves } from "./saves";
 import type { Game } from "./store";
 
 type Sheet = ComponentType<{ onClose: (saved: boolean) => void }>;
@@ -20,7 +21,7 @@ export function writeDiary(game: Game) {
     }
     return words;
   };
-  keepDiary(game, { addPlay: account.addPlay, addSlips }, newPlayId);
+  keepDiary(game, { addPlay: account.addPlay, addSlips }, newPlayId, saves);
   let boarding = false;
   game.watch(() => {
     const now = game.get().mode === "boarding" && game.get().screen === "street";
