@@ -369,6 +369,14 @@ pub(crate) fn starts_with_vowel(word: &str, lang: Lang) -> bool {
     matches!(phones(word, lang).first().map(|p| p.sound), Some(Sound::V { .. }))
 }
 
+/// A small y or v slides in before a word that starts with a vowel: "aDugege avu" is said "aDugegeyavu". That is how the
+/// languages of the south are spoken, so it is never held against the speaker.
+pub(crate) fn slides_in(meant: &str, heard: &str, lang: Lang) -> bool {
+    is_dravidian(lang)
+        && starts_with_vowel(meant, lang)
+        && matches!(phones(heard, lang).first().map(|p| p.sound), Some(Sound::C { manner: Manner::Glide, .. }))
+}
+
 /// How long each akshara of a word lasts, as shares that add up to 1.
 ///
 /// Rough lengths of sounds in slow, clear speech: a long vowel lasts about twice

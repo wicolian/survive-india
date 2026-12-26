@@ -48,8 +48,10 @@ pub enum Unfit {
     Copied,
 }
 
-fn tidy(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ").trim_matches(['"', '“', '”', ' ']).to_string()
+/// One line without the marks that the model puts around it: "\"Cooking?\"", ": Cooking?".
+pub fn tidy(text: &str) -> String {
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    text.trim_matches(['"', '“', '”', ' ']).trim_start_matches([':', ';', ',', '.', ' ']).to_string()
 }
 
 fn words(text: &str) -> Vec<String> {

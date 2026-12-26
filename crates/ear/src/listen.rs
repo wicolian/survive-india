@@ -6,7 +6,7 @@ use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
 use crate::settings::settings;
-use crate::sound::{shares, starts_with_stop, starts_with_vowel};
+use crate::sound::{shares, slides_in, starts_with_stop, starts_with_vowel};
 use crate::*;
 
 /// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
@@ -368,6 +368,7 @@ fn to_blame(meant: &str, heard: &WordHeard, lang: Lang) -> bool {
     let tiny = aksharas.len() == 1 && settings(lang).judge_tiny_words;
     let borrowed = borrowed(&aksharas, lang);
     heard.with.near()
+        && !slides_in(meant, &heard.text, lang)
         && heard.with.differences.iter().all(|d| match d.kind {
             SlipKind::Double | SlipKind::Length => !borrowed,
             // "biiga" for "beega". The last vowel of a word is grammar, and long

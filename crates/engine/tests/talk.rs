@@ -1,6 +1,6 @@
 //! "Practise your own talk": which words of the model may be used, and who speaks next.
 
-use engine::talk::{check_answers, check_funny, check_plan, check_reply, tried, Draft, Step, Talk, Unfit, Why};
+use engine::talk::{check_answers, check_funny, check_plan, check_reply, tidy, tried, Draft, Step, Talk, Unfit, Why};
 use engine::{gentle, pick, Library};
 use serde_json::json;
 use strict_ear::{Lang, Proof, Report, Slip, SlipKind, Verdict, WordReport};
@@ -153,6 +153,13 @@ fn a_talk_is_whole_only_when_each_line_was_said() {
     assert_eq!((t.over(), t.at), (false, 1));
     assert_eq!(t.said(&right(), false, |_| true), Step::Goes(1));
     assert_eq!((t.over(), t.missed()), (true, vec![]));
+}
+
+/// The model wrote ": Cooking?" one time, and the page showed it.
+#[test]
+fn a_mark_before_an_answer_is_not_a_part_of_it() {
+    assert_eq!(tidy(": ಅಡುಗೆ ಮಾಡ್ತಿದ್ದೀರಾ?"), "ಅಡುಗೆ ಮಾಡ್ತಿದ್ದೀರಾ?");
+    assert_eq!(tidy(" \"Oh no, since when?\" "), "Oh no, since when?");
 }
 
 #[test]

@@ -219,6 +219,17 @@ fn a_word_joined_to_its_neighbour_is_no_slip() {
     assert!(report(&plan, &heard).words.iter().all(|w| w.verdict == Verdict::Ok));
 }
 
+/// A native voice said this line right, and was told that "avu" (them) was "yaavu" (which).
+#[test]
+fn a_y_that_slides_in_between_two_vowels_is_no_slip() {
+    let line = "ನನ್ನ ಅಡುಗೆಗೆ ಅವು ಬೇಕು";
+    let slid = hear(line, line, |i| if i == 2 { "ಯಾವು".into() } else { nth(line, i) });
+    assert_ne!(slid.words[2].verdict, Verdict::Slip);
+    // Another first sound is still one.
+    let other = hear(line, line, |i| if i == 3 { "ಬೆಕು".into() } else { nth(line, i) });
+    assert_eq!(other.words[3].verdict, Verdict::Slip);
+}
+
 /// A player sees "you meant, a normal ear wrote, the street heard". The normal ear is the whole line alone.
 #[test]
 fn the_plain_words_are_what_the_whole_line_wrote_in_each_place() {

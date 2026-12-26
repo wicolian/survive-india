@@ -4,7 +4,7 @@
 use crate::contract::{EarReport, EarState, Fail, Failure, Line, OwnTalkOut, OwnTurn, OwnWord};
 use crate::desk::{code, name, speaks, Desk};
 use crate::play::{Offered, Street};
-use engine::talk::{check_answers, check_each, check_funny, check_lines, check_meaning, check_plan, check_reply, fault_of, parrots, swaps_the_sides, tried, Draft, Step, Talk, Unfit, Why, LINES};
+use engine::talk::{check_answers, check_each, check_funny, check_lines, check_meaning, check_plan, check_reply, fault_of, parrots, swaps_the_sides, tidy, tried, Draft, Step, Talk, Unfit, Why, LINES};
 use engine::{pick, Moment, Move, Scene};
 use futures_util::join;
 use sarvam::wav::Wav;
@@ -502,7 +502,7 @@ impl<T: Transport> Desk<'_, T> {
             if *fits.get_or_insert(raw.a_fits) == Fits::No {
                 return (false, None);
             }
-            let meaning = raw.d_meaning.unwrap_or(raw.b_thought).trim().to_string();
+            let meaning = tidy(&raw.d_meaning.unwrap_or(raw.b_thought));
             let checked = check_reply(&raw.c_line, said, &before, &own.plan, scene.lang, self.library)
                 .and_then(|text| check_meaning(&meaning, player, self.library).map(|_| text));
             // An echo of a line has a good answer that waits already, so nobody waits for another try. A sentence of their own has none.
@@ -515,7 +515,7 @@ impl<T: Transport> Desk<'_, T> {
                     Some([means, _]) if *means < MEANT => "your line did not say what you thought: use easier words",
                     Some([_, echo]) if *echo > ECHO => "you said their sentence back: react to it",
                     // Without an answer of Prism the line stays: the player reads what it means.
-                    _ => return (true, Some((text, if player == scene.lang { raw.c_line.trim().into() } else { meaning }))),
+                    _ => return (true, Some((text, if player == scene.lang { tidy(&raw.c_line) } else { meaning }))),
                 },
                 Err(Unfit::Copied) => "you said a sentence of the visitor, or your own one again: react to it in other words",
                 Err(Unfit::Length) => "it was too long: 6 words at most",
