@@ -312,6 +312,7 @@ async function run(job) {
     await go("/play/?ms=0&say=slip,win&drill=slip,ok");
     await see(".city-list select");
     if ((await p.locator(".chip select").inputValue()) !== job + "-IN") throw Error("Wrong interface language");
+    const city = await p.locator(".city-list select").inputValue();
     await scan("start");
     await scan("city");
     for (const [button, screen] of [
@@ -337,6 +338,7 @@ async function run(job) {
       await p.evaluate(() => (location.hash = ""));
       await p.waitForSelector("main.page", { state: "detached" });
     }
+    if ((await p.locator(".city-list select").inputValue()) !== city) throw Error("Resize changed the selected city");
     await click(".start .main");
     await see(".hello");
     await scan("hello");
