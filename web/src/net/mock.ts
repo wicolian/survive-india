@@ -339,6 +339,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   const tries = (query.get("drill") ?? "ok").split(",");
   /** What the ear hears in the new sentence after the ride: `?fresh=slip,unsure,ok`. */
   const fresh = (query.get("fresh") ?? "ok").split(",") as Outcome[];
+  /** What it hears at the end of an own talk, without looking: `?recall=ok,slip,unsure,ok`. */
+  const recall = (query.get("recall") ?? "ok").split(",") as Outcome[];
   let turn = 0;
   let calls = 0;
   let phraseTries = 0;
@@ -537,7 +539,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const { name: who } = scene.npc;
       const said = ([text, roman, meaning]: [string, string, string]): Line => ({ id: "opening", text, roman, meaning, audio: hum(9) });
       const place = (query.get("place") ?? "home") as OwnPlace;
-      const about = { role: "landlord", goal: "Get the tap repaired tomorrow", place };
+      const about = { role: query.get("role") ?? "landlord", goal: "Get the tap repaired tomorrow", place };
       onPart?.({ opening: said(OWN_SAYS[0]!), who, ...about });
       await wait(ms * 2, signal);
       fail(then as Outcome);
@@ -591,6 +593,13 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         const outcome = fresh.length > 1 ? fresh.shift()! : fresh[0]!;
         fail(outcome);
         return listen(`again ${line}`, outcome, lang);
+      }
+      const own = OWN.find((id) => hint(id).text.includes(text));
+      if (own) {
+        const outcome = recall.length > 1 ? recall.shift()! : recall[0]!;
+        fail(outcome);
+        const heard = listen(own, outcome, lang);
+        return { ...heard, meant: text, words: heard.words.filter((w) => text.split(" ").includes(w.meant)) };
       }
       const again = last?.words.find((w) => w.meant === text);
       const outcome = again ? (tries[0] as Outcome) : plan[0]!;

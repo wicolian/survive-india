@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EarReport } from "../contract";
 import { chime } from "../audio/chime";
 import { WORD, LINE } from "../audio/endpoint";
@@ -9,10 +9,10 @@ import { htmlLang, languageName, t } from "../i18n";
 import { closePage } from "../pages";
 import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
-import { Icon } from "../parts/Icon";
+import { Icon, type IconName } from "../parts/Icon";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
-import { dropLine, dueLines, lines, resting, saidLine, type MyLine } from "../talk/lines";
+import { dropLine, dueLines, lines, lookedLine, resting, saidLine, type MyLine } from "../talk/lines";
 import { EarSays } from "./EarSays";
 import { PageTop } from "./EarPage";
 
@@ -30,42 +30,65 @@ export function Lines() {
   const [todo] = useState(dueLines);
   const [at, setAt] = useState(0);
   const line = todo[at];
+  const next = () => setAt(at + 1);
   return (
     <main className="page sayit own lines-page">
       <PageTop title={t("lines.title")} />
-      {line ? <SayIt key={at} line={line} n={at + 1} of={todo.length} next={() => setAt(at + 1)} /> : <All done={todo.length > 0} />}
+      {line ? <SayIt key={at} line={line} n={at + 1} of={todo.length} next={next} side={{ icon: "bin", label: t("lines.drop"), onTap: () => (dropLine(line), next()) }} /> : <All done={todo.length > 0} />}
     </main>
   );
 }
 
-function SayIt({ line, n, of, next }: { line: MyLine; n: number; of: number; next: () => void }) {
+interface SayItProps {
+  line: MyLine;
+  n: number;
+  of: number;
+  next: () => void;
+  /** The button at the left of the microphone. */
+  side: { icon: IconName; label: string; onTap: () => void };
+  /** The line is on the screen from the start. */
+  open?: boolean;
+  /** What to say about a right line. */
+  praise?: (looked: boolean) => string;
+  /** What the ear said about each recording. `looked`: the line was on the screen before it. */
+  heard?: (report: EarReport, looked: boolean) => void;
+  /** The way on while live voice rests. */
+  resting?: ReactNode;
+}
+
+/** Only the meaning is there, and the player says the line. For the lines of another day, and for the end of a talk. */
+export function SayIt({ line, n, of, next, side, open = false, praise, heard, resting: wayOn }: SayItProps) {
   const { game } = useGame();
   const ear = useEar();
   const { mic, wrong, noMic, rest, answer, asks, settled } = ear;
   const known = !line.meaning || line.meaning === line.text;
-  const [shown, setShown] = useState(known);
+  const [shown, setShown] = useState(known || open);
   const [now, setNow] = useState(line);
-  const right = now.right > line.right;
+  /** Right at last: with the line on the screen before, or without. */
+  const [right, setRight] = useState<"looked" | "without" | null>(null);
 
   // One recording counts once, and only when the ear can tell. A word in doubt waits for its second try.
   const counted = useRef<unknown>(null);
+  /** An answer shows the whole line, so only the first recording can be one without looking. */
+  const first = useRef<unknown>(null);
   useEffect(() => {
+    if (answer) first.current ??= answer.clip;
     if (!answer || !settled || asks || counted.current === answer.clip) return;
+    counted.current = answer.clip;
+    const looked = shown || first.current !== answer.clip;
+    heard?.(answer.report, looked);
     const how = told(answer.report);
     if (how === null) return;
-    counted.current = answer.clip;
-    setNow(saidLine({ ...line, right: how ? line.right : 0 }, how));
-    if (how) chime("good");
+    // A line with no meaning is always on the screen, so there is nothing to look at.
+    setNow(how && looked && !known ? lookedLine(now) : saidLine({ ...line, right: how ? line.right : 0 }, how));
+    if (!how) return;
+    setRight(looked ? "looked" : "without");
+    chime("good");
   }, [answer, settled, asks]);
 
   const onFile = (f: File) => ear.file(f, line.text, line.lang);
   useDrop(mic === "off" && !rest && !right ? onFile : null);
   const hear = (rate: number) => (game.speaker.unlock(), void game.speaker.play(line.audio!, { rate }));
-  const forget = () => {
-    ear.clear();
-    dropLine(line);
-    next();
-  };
   const onNext = () => {
     ear.clear();
     next();
@@ -92,7 +115,7 @@ function SayIt({ line, n, of, next }: { line: MyLine; n: number; of: number; nex
           {right ? (
             <p className="own-about" data-tone="right">
               <Icon name="check" size={18} />
-              {t(resting(now) ? "lines.rests" : "lines.right")}
+              {praise ? praise(right === "looked") : t(resting(now) ? "lines.rests" : "lines.right")}
             </p>
           ) : (
             settled && <EarSays ear={ear} />
@@ -125,7 +148,7 @@ function SayIt({ line, n, of, next }: { line: MyLine; n: number; of: number; nex
         </p>
       )}
       {rest ? (
-        <Rest {...rest} />
+        <Rest {...rest} first={wayOn} />
       ) : right ? (
         <button type="button" className="btn main wide" onClick={onNext}>
           {t(n < of ? "lines.next" : "fresh.done")}
@@ -134,9 +157,9 @@ function SayIt({ line, n, of, next }: { line: MyLine; n: number; of: number; nex
         <div className="controls">
           <span>
             {mic === "off" && (
-              <button type="button" className="side" onClick={forget}>
-                <Icon name="bin" />
-                {t("lines.drop")}
+              <button type="button" className="side" onClick={() => (ear.clear(), side.onTap())}>
+                <Icon name={side.icon} />
+                {side.label}
               </button>
             )}
           </span>

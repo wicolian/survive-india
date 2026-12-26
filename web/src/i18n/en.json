@@ -626,5 +626,14 @@
   "lines.none": "Nothing to say today",
   "lines.empty": "No lines yet",
   "lines.device": "Your lines stay on this device.",
-  "lines.drop": "Delete"
+  "lines.drop": "Delete",
+  "recall.go": "Now without looking",
+  "recall.right": "Right, without looking.",
+  "recall.looked": "Right, after a look.",
+  "recall.n": "{n} of {of} without looking",
+  "recall.try": "Try {word} again",
+  "recall.tomorrow": "These lines come back tomorrow.",
+  "own.they": "The driver understood.",
+  "own.theirs": "Three lines from this talk",
+  "own.now": "Now you"
 }

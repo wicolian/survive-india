@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Lang, Line, OwnNo, OwnPart, OwnPlace, OwnTalk, OwnTurn, OwnWord } from "../contract";
+import type { EarReport, Lang, Line, OwnNo, OwnPart, OwnPlace, OwnTalk, OwnTurn, OwnWord } from "../contract";
 import { account } from "../account/api";
 import { chime } from "../audio/chime";
 import { LINE, WORD } from "../audio/endpoint";
@@ -17,12 +17,12 @@ import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
-import { keepTalk, lines } from "../talk/lines";
-import { Place } from "../talk/Place";
-import { cards, dropCard, keepCard, type Card } from "../talk/cards";
-import { exampleWish, openExample, type Example } from "../talk/example";
+import { comeTomorrow, keepLines, keepTalk, lines, type MyLine } from "../talk/lines";
+import { isMarket, Place } from "../talk/Place";
+import { cards, dropCard, isReady, keepCard, saidAgain, stillOpen, type Card, type OpenWord } from "../talk/cards";
+import { exampleWish, isExample, openExample, type Example } from "../talk/example";
 import { notHeard } from "./EarSays";
-import { Lines } from "./Lines";
+import { Lines, SayIt } from "./Lines";
 import { PageTop } from "./EarPage";
 
 /** The same sound, slower. It is played on the phone, so nobody pays for a second one. */
@@ -36,6 +36,7 @@ interface Making {
   role?: string;
   opening?: Line;
   place?: OwnPlace;
+  goal?: string;
 }
 
 /** With no line said, "the others" are all of them. */
@@ -48,7 +49,7 @@ export const Talk = () => (usePart() === "lines" ? <Lines /> : <OwnTalkPage />);
 function OwnTalkPage() {
   const { game, state } = useGame();
   const part = usePart();
-  const [stage, setStage] = useState<"wish" | "talk" | "card">("wish");
+  const [stage, setStage] = useState<"wish" | "talk" | "card" | "recall" | "word">("wish");
   const [lang, setLang] = useState<Lang>("kn-IN");
   const [no, setNo] = useState<OwnNo | null>(null);
   const [making, setMaking] = useState<Making>({});
@@ -71,6 +72,8 @@ function OwnTalkPage() {
   const face = useRef<HTMLDivElement>(null);
   /** The voice of the player and not a file, for the words that come back tomorrow. */
   const voice = useRef(false);
+  /** The words of this talk that did not pass yet. */
+  const open = useRef<OpenWord[]>([]);
 
   const plays = useRef(0);
   const hear = async (sound: string | Blob | undefined, by: "person" | "helper" = "helper", rate = 1) => {
@@ -90,6 +93,7 @@ function OwnTalkPage() {
     setSpoke(null);
     setClip(null);
     setMaking({});
+    open.current = [];
     setStage("talk");
     const got = (p: OwnPart) => {
       if (!live() || "talk" in p || "no" in p) return;
@@ -127,10 +131,10 @@ function OwnTalkPage() {
   };
 
   const finish = (from: OwnTalk, out: OwnTurn) => {
-    const done = cardOf(from, out);
-    if (!example) {
+    const done = cardOf(from, out, open.current);
+    if (!isExample(from)) {
       keepCard(done);
-      keepTalk(from, out.watch);
+      keepTalk(from, out.watch, open.current);
     }
     setCard(done);
     if (done.ready) chime("good");
@@ -139,12 +143,17 @@ function OwnTalkPage() {
   const answered = (from: OwnTalk, out: OwnTurn, live: () => boolean) => {
     // A word that was wrong, and right on the next try in the player's own voice, can come back on another day.
     const fixed = voice.current && turn?.word && out.watch.find((w) => w.text === turn.word?.text && w.fixed && w.practice);
-    if (fixed && !example) remember(fixed, from.lang);
+    if (fixed && !isExample(from)) remember(fixed, from.lang);
+    // Another sentence was no test of these words.
+    if (out.ear && out.step !== "again" && out.step !== "aside") {
+      const { word } = out;
+      open.current = stillOpen(open.current, out.ear).map((o) => (o.text === word?.text ? { ...o, audio: word.audio, ...(word.meaning ? { meaning: word.meaning } : {}) } : o));
+    }
     setTurn(out);
     if (out.npc) setSpoke(out.npc);
     if (out.over) finish(from, out);
-    // With a line that was skipped the talk stays open, and it can still be said.
-    return hear(out.npc?.audio, "person").then(() => live() && out.over && !out.missed?.length && setStage("card"));
+    // The recorded talk ends by itself. An own talk waits: the lines can be said once more, without looking.
+    return hear(out.npc?.audio, "person").then(() => live() && out.over && isExample(from) && setStage("card"));
   };
 
   const line = async (said: { wav: Blob }, live: () => boolean) => {
@@ -211,6 +220,7 @@ function OwnTalkPage() {
       if (live()) await playOn(e, live);
     });
   const begin = (from: OwnTalk) => {
+    open.current = [];
     setOwn(from);
     setTurn(null);
     setSpoke(null);
@@ -250,10 +260,25 @@ function OwnTalkPage() {
     talk.clear();
     setLearner(false);
     if (!own) return;
-    const early = turn?.over ? cardOf(own, turn) : { at: Date.now(), talk: own, watch: turn?.watch ?? [], ready: false };
-    if (!example) keepCard(early);
+    const early = turn?.over ? cardOf(own, turn, open.current) : { at: Date.now(), talk: own, watch: turn?.watch ?? [], ready: false, open: open.current };
+    if (!example) {
+      keepCard(early);
+      keepLines(own.lang, early.open ?? []);
+    }
     setCard(early);
     setStage("card");
+  };
+
+  const recall = () => {
+    talk.clear();
+    setStage("recall");
+  };
+  /** A line or a word of the card was said again, after the talk. */
+  const said = (from: Card, line: string | null, report: EarReport, looked: boolean) => {
+    const now = saidAgain(from, line, report, looked);
+    keepCard(now);
+    keepLines(now.talk.lang, now.open ?? []);
+    setCard(now);
   };
 
   // Each stage begins at its top, also when a small phone has scrolled the one before.
@@ -277,10 +302,24 @@ function OwnTalkPage() {
     voice.current = true;
     talk.tap(now, stage === "talk" && turn?.word ? WORD : LINE);
   };
-  useDrop(mic === "off" && !rest && !example && stage !== "card" && (stage === "wish" || own !== null) ? onFile : null);
+  useDrop(mic === "off" && !rest && !example && (stage === "wish" || (stage === "talk" && own !== null)) ? onFile : null);
+
+  if ((stage === "recall" || stage === "word") && card) return <Again card={card} word={stage === "word" ? card.open?.[0] : undefined} said={(line, report, looked) => said(card, line, report, looked)} done={() => setStage("card")} />;
 
   if (stage === "card" && card)
-    return <Pocket card={card} recorded={example !== null} again={again} rest={turn?.over && turn.missed?.length ? sayMissed : undefined} other={fresh} hear={(s, slow) => (game.speaker.unlock(), void hear(s, "helper", slow ? SLOW : 1))} drop={() => (dropCard(card), fresh())} />;
+    return (
+      <Pocket
+        card={card}
+        recorded={example !== null}
+        again={again}
+        rest={turn?.over && turn.missed?.length ? sayMissed : undefined}
+        recall={recall}
+        word={() => (talk.clear(), setStage("word"))}
+        other={fresh}
+        hear={(s, slow) => (game.speaker.unlock(), void hear(s, "helper", slow ? SLOW : 1))}
+        drop={() => (dropCard(card), fresh())}
+      />
+    );
 
   if (stage === "wish")
     return (
@@ -320,9 +359,11 @@ function OwnTalkPage() {
       {t("own.card")}
     </button>
   );
+  /** The one thing to do after the last line, and the card below it. */
+  const last = missed.length ? { label: t(sayKey(missed.length)), act: sayMissed } : own && hidden(own) ? { label: t("recall.go"), act: recall } : null;
   return (
     <main className="play phone own" data-stage="talk">
-      <Corner at={face} npc={mic === "listening" || learner ? "listening" : talking ? "talking" : mood} place={own?.place ?? making.place ?? "home"} lang={own?.lang ?? lang} city={own?.city} />
+      <Corner at={face} npc={mic === "listening" || learner ? "listening" : talking ? "talking" : mood} place={own?.place ?? making.place ?? "home"} about={own ?? making} lang={own?.lang ?? lang} city={own?.city} />
       <header className="top on-street">
         <button type="button" className="round" aria-label={t("back")} onClick={own && turn ? toCard : fresh}>
           <Icon name="close" />
@@ -331,19 +372,17 @@ function OwnTalkPage() {
       </header>
       <div className="caption on-street">
         {role && <span className="caller">{t("own.your", { role })}</span>}
-        <button type="button" key={npc.text} data-long={npc.text.length > LONG_LINE || undefined} aria-live="polite" onClick={() => void hear(npc.audio, "person")}>
-          <span className="caption-line" lang={htmlLang(own?.lang ?? lang)}>
-            {npc.text}
-          </span>
-          {npc.meaning && npc.meaning !== npc.text && <span className="caption-means">{npc.meaning}</span>}
-        </button>
+        <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} hear={() => void hear(npc.audio, "person")} />
       </div>
       <section className="sheet street" data-review={word ? true : undefined}>
         <div className="sheet-body">
           {!own ? (
             <Writing />
           ) : turn?.over ? (
-            <p className="say centre">{missed.length ? t("own.said", { n: 3 - missed.length, of: 3 }) : t("own.ready")}</p>
+            <div className="hint">
+              <p className="say">{example ? t("own.they") : t("own.said", { n: 3 - missed.length, of: 3 })}</p>
+              {turn.ear && notHeard(turn.ear) && <p className="note">{notHeard(turn.ear)}</p>}
+            </div>
           ) : word && turn ? (
             <OneWord own={own} turn={turn} word={word} busy={mic !== "off" || learner} hear={hear} clip={clip} />
           ) : (
@@ -361,7 +400,11 @@ function OwnTalkPage() {
               {t("street.cancel")}
             </button>
           ) : example ? (
-            turn?.over ? cards : (
+            turn?.over ? (
+              <button type="button" className="btn main wide" onClick={fresh}>
+                {t("own.now")}
+              </button>
+            ) : (
               <button type="button" className="btn wide own-pause" onClick={paused ? () => void goOn() : pause}>
                 <Icon name={paused ? "play" : "pause"} size={20} />
                 {t(paused ? "own.goOn" : "own.pause")}
@@ -370,10 +413,10 @@ function OwnTalkPage() {
           ) : rest ? (
             <Rest {...rest} first={cards} />
           ) : turn?.over ? (
-            missed.length ? (
+            last ? (
               <>
-                <button type="button" className="btn main wide" onClick={sayMissed}>
-                  {t(sayKey(missed.length))}
+                <button type="button" className="btn main wide" onClick={last.act}>
+                  {last.label}
                 </button>
                 <button type="button" className="link own-cancel" onClick={toCard}>
                   {t("own.card")}
@@ -421,8 +464,58 @@ function OwnTalkPage() {
 }
 
 /** Ready is only who said all three lines. */
-function cardOf(talk: OwnTalk, { watch, missed = [] }: OwnTurn): Card {
-  return { at: Date.now(), talk, watch, ready: !missed.length, ...(missed.length ? { said: 3 - missed.length } : {}) };
+function cardOf(talk: OwnTalk, { watch, missed = [] }: OwnTurn, open: OpenWord[]): Card {
+  return { at: Date.now(), talk, watch, open, ready: !missed.length, ...(missed.length ? { said: 3 - missed.length } : {}) };
+}
+
+/** A reader of the language of the talk has the line itself as its meaning, so there is nothing to hide. */
+const hidden = ({ lines }: OwnTalk) => lines.every((l) => l.meaning && l.meaning !== l.text);
+
+/** The end of a talk: its three lines with only the meaning on the screen, or the one word that is still open. */
+function Again({ card, word: asked, said, done }: { card: Card; word?: OpenWord | undefined; said: (line: string | null, report: EarReport, looked: boolean) => void; done: () => void }) {
+  const { talk } = card;
+  const [word] = useState(asked);
+  const [at, setAt] = useState(0);
+  // With the days that it has in "My lines".
+  const [todo] = useState(() =>
+    (word ? [{ meaning: "", ...word }] : talk.lines).map(({ text, roman, meaning, audio }): MyLine => ({
+      at: Date.now(), right: 0, ...lines().find((o) => o.lang === talk.lang && o.text === text), lang: talk.lang, text, roman, meaning, ...(audio ? { audio } : {}),
+    })),
+  );
+  return (
+    <main className="page sayit own lines-page">
+      <PageTop title={word ? t("recall.try", { word: word.roman }) : t("recall.go")} back={done} />
+      <SayIt
+        key={at}
+        line={todo[at]!}
+        n={at + 1}
+        of={todo.length}
+        open={!!word}
+        next={() => (at + 1 < todo.length ? setAt(at + 1) : done())}
+        side={{ icon: "list", label: t("own.card"), onTap: done }}
+        praise={(looked) => (word ? t("own.fixed", { word: word.roman }) : t(looked ? "recall.looked" : "recall.right"))}
+        heard={(report, looked) => said(word ? null : talk.lines[at]!.id, report, looked)}
+        resting={
+          <button type="button" className="btn main wide" onClick={done}>
+            {t("own.card")}
+          </button>
+        }
+      />
+    </main>
+  );
+}
+
+/** What the person says. A small phone has room for one line of it, and a tap opens the rest. */
+function Reply({ npc, lang, hear }: { npc: Line; lang: Lang; hear: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <button type="button" data-long={npc.text.length > LONG_LINE || undefined} data-open={open || undefined} aria-live="polite" onClick={() => (setOpen(!open), hear())}>
+      <span className="caption-line" lang={htmlLang(lang)}>
+        {npc.text}
+      </span>
+      {npc.meaning && npc.meaning !== npc.text && <span className="caption-means">{npc.meaning}</span>}
+    </button>
+  );
 }
 
 function remember(w: OwnWord, lang: Lang) {
@@ -434,7 +527,7 @@ function remember(w: OwnWord, lang: Lang) {
 }
 
 /** The person of this language, in the place of their role. */
-function Corner({ at, npc, place, lang, city }: { at: React.RefObject<HTMLDivElement | null>; npc: string; place: OwnPlace; lang: Lang; city?: string | undefined }) {
+function Corner({ at, npc, place, about, lang, city }: { at: React.RefObject<HTMLDivElement | null>; npc: string; place: OwnPlace; about: { role?: string; goal?: string }; lang: Lang; city?: string | undefined }) {
   const { state } = useGame();
   // The floor of the picture ends where the words begin.
   useEffect(() => {
@@ -453,7 +546,7 @@ function Corner({ at, npc, place, lang, city }: { at: React.RefObject<HTMLDivEle
   });
   return (
     <div ref={at} className="stage" data-near data-npc={npc} aria-hidden="true">
-      <Place place={place} city={city ?? state.scenes?.find((s) => s.lang === lang)?.city} />
+      <Place place={place} market={isMarket(about)} city={city ?? state.scenes?.find((s) => s.lang === lang)?.city} />
     </div>
   );
 }
@@ -492,7 +585,7 @@ function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn |
   const ear = turn?.ear;
   const missed = turn?.step === "again";
   const clear = turn?.step === "goes" && ear && ear.words.every((w) => w.verdict === "ok");
-  const about = missed ? t("own.part") : turn?.step === "aside" ? t("own.aside") : clear ? t(ear.words.length > 1 ? "own.clear" : "own.fixed", { word: ear.words[0]!.meantRoman }) : ear && notHeard(ear);
+  const about = missed ? t("own.part") : turn?.step === "aside" ? t("own.aside") : clear ? t(ear.words.length > 1 ? (hear ? "own.clear" : "own.they") : "own.fixed", { word: ear.words[0]!.meantRoman }) : ear && notHeard(ear);
   return (
     <div className="hint own-line" key={at}>
       {about && (
@@ -630,16 +723,49 @@ function Wishes({ lang, onLang, talk, no, failed, retry, ask, example, open, onT
 }
 
 /** Three lines to say, or to hold up to somebody. */
-function Pocket({ card, recorded, again, rest, other, hear, drop }: { card: Card; recorded: boolean; again: () => void; rest?: (() => void) | undefined; other: () => void; hear: (sound: string, slow: boolean) => void; drop: () => void }) {
-  const { talk, watch, ready, said } = card;
+interface PocketProps {
+  card: Card;
+  recorded: boolean;
+  again: () => void;
+  rest?: (() => void) | undefined;
+  recall: () => void;
+  word: () => void;
+  other: () => void;
+  hear: (sound: string, slow: boolean) => void;
+  drop: () => void;
+}
+
+function Pocket({ card, recorded, again, rest, recall, word, other, hear, drop }: PocketProps) {
+  const { talk, ready, said, without, open = [] } = card;
+  const bold = isReady(card);
+  const count = without && t("recall.n", { n: without.length, of: 3 });
+  const unclear = open[0];
+  const watch = card.watch.filter((w) => w.text !== unclear?.text);
+  const tomorrow = !recorded && comeTomorrow(talk.lang, [...talk.lines, ...open].map((l) => l.text));
+  /** One thing to do next: what was not said yet, then the lines without looking, then the word that is open. */
+  const next = recorded
+    ? { label: t("own.now"), act: other }
+    : rest
+      ? { label: t(sayKey(3 - (said ?? 0))), act: rest }
+      : ready && !without && hidden(talk)
+        ? { label: t("recall.go"), act: recall }
+        : unclear
+          ? { label: t("recall.try", { word: unclear.roman }), act: word }
+          : { label: t("own.again"), act: again };
   const lang = htmlLang(talk.lang);
   const saved = watch.find((w) => w.fixed && w.practice && saves.how({ lang: talk.lang, meant: w.text }) === "kept");
   return (
     <main className="page own pocket-page">
       <PageTop title={t("page.talk")} />
       {recorded && <p className="own-tag">{t("own.recorded")}</p>}
-      <h1>{ready ? t("own.ready") : said === undefined ? t("own.yours") : t("own.said", { n: said, of: 3 })}</h1>
-      <p className="lead">{t("own.pocket", { role: talk.role })}</p>
+      <h1>{recorded ? t("own.theirs") : bold ? t("own.ready") : (count ?? (ready || said !== undefined ? t("own.said", { n: said ?? 3, of: 3 }) : t("own.yours")))}</h1>
+      {bold && <p className="lead">{count}</p>}
+      {unclear && (
+        <p className="lead">
+          {unclear.heard ? rich("own.not", { meant: <b>{unclear.roman}</b>, heard: unclear.heardRoman }) : t("ear.notHeard", { word: unclear.roman })}
+        </p>
+      )}
+      {tomorrow && <p className="note">{t("recall.tomorrow")}</p>}
       <ol className="pocket">
         {talk.lines.map((l) => (
           <li key={l.id}>
@@ -695,22 +821,36 @@ function Pocket({ card, recorded, again, rest, other, hear, drop }: { card: Card
           {saved && <p className="note">{t("saved.kept", { word: saved.roman })}</p>}
         </section>
       )}
-      {!recorded && <p className="note">{t("own.device")}</p>}
+      {!recorded && (
+        <>
+          <p className="note">
+            {t("own.pocket", { role: talk.role })}
+            <br />
+            {t("own.device")}
+          </p>
+          <button type="button" className="link own-forget" onClick={drop}>
+            {t("own.forget")}
+          </button>
+        </>
+      )}
       <div className="own-dock stack">
-        <button type="button" className="btn main wide" onClick={rest ?? again}>
-          {t(rest ? sayKey(3 - (said ?? 0)) : "own.again")}
+        <button type="button" className="btn main wide" onClick={next.act}>
+          {next.label}
         </button>
         <div className="own-more">
-          <button type="button" className="link" onClick={other}>
-            {t("own.other")}
-          </button>
-          {recorded ? (
+          {next.act !== again && (
+            <button type="button" className="link" onClick={again}>
+              {t(recorded ? "watch.again" : "own.again")}
+            </button>
+          )}
+          {!recorded && (
+            <button type="button" className="link" onClick={other}>
+              {t("own.other")}
+            </button>
+          )}
+          {recorded && (
             <button type="button" className="link" onClick={closePage}>
               {t("call.street")}
-            </button>
-          ) : (
-            <button type="button" className="link" onClick={drop}>
-              {t("own.forget")}
             </button>
           )}
         </div>

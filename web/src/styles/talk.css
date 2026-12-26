@@ -61,7 +61,7 @@
 .pocket-page { padding-bottom: 0; }
 .own-dock { position: sticky; bottom: 0; margin: 1.25rem -1.25rem 0; padding: 0.75rem 1.25rem calc(0.5rem + var(--safe-b)); background: linear-gradient(to top, var(--sheet-solid) 82%, transparent); }
 .page .own-dock .btn.main { margin-top: 0; }
-.own-more { display: flex; justify-content: center; gap: 1.5rem; }
+.own-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
 
 /* "My lines": the meaning first, and the line on a tap */
 .lines-row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 3rem; margin-top: 0.75rem; }
@@ -69,6 +69,10 @@
 .lines-page .hint .say { margin-top: 0.75rem; }
 .lines-show { display: inline-flex; align-items: center; justify-self: center; gap: 0.5rem; }
 .lines-page .own-about { margin-top: 0.75rem; }
+.lines-page .ab-button { min-width: 0; }
+/* What the ear says can be long. The talk button stays in reach below it. */
+@media (min-height: 30em) { .own.sayit.lines-page .controls { position: sticky; } }
+.own-forget { display: block; margin: 0.25rem auto 0; }
 .lines-all { margin-block: 1.25rem; }
 .lines-all li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding-block: 0.625rem; }
 .lines-all li + li { border-top: 1px solid var(--seam); }
@@ -88,4 +92,15 @@
   :is(.own, .street[data-mode]) .ab { grid-auto-flow: column; }
   :is(.own, .street[data-mode]) .say { font-size: 1.375rem; }
   .own-line .ab { margin-top: 0.625rem; }
+}
+/* A small phone: the line to say, its meaning and the button come first. The person has one line, and a tap opens it. */
+@media (max-height: 42rem) and (max-width: 40em) {
+  .phone.own .top { flex-wrap: nowrap; }
+  .phone.own .own-tag { align-self: center; font-size: 0.8125rem; line-height: 1.25; }
+  .phone.own .caption > button { grid-template-columns: minmax(0, 1fr); padding-bottom: 0.75rem; }
+  .phone.own .caption > button .caption-line { font-size: 1.125rem; }
+  .phone.own .caption > button .caption-means { font-size: 0.9375rem; }
+  .phone.own .caption > button:not([data-open]) :is(.caption-line, .caption-means) { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+  .phone.own .sheet-body { padding-top: 0.875rem; }
+  .phone.own .own-about { margin-bottom: 0.25rem; }
 }
