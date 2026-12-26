@@ -8,7 +8,7 @@ import { check } from "strict-ear";
  * @param turn.hear  records the caller until they stop, and gives the audio
  * @param turn.say   gets a word of the report, and says "only this word again" to the caller
  * @param turn.tries how many times to ask for one word
- * @returns the report of the line, and the words that are still wrong
+ * @returns the report of the line, the words that are still wrong (open), and the words in doubt (unsure)
  */
 export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
   const report = await check({ meant, lang, audio: await hear(), ...ear });
@@ -24,5 +24,7 @@ export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
     }
     if (!good) open.push(word);
   }
-  return { report, open };
+  // Not wrong, and not proved right. Say so to a person when the word matters.
+  const unsure = report.words.filter((w) => w.verdict === "unsure");
+  return { report, open, unsure };
 }

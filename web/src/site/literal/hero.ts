@@ -14,6 +14,7 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
 const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]"), said = $("[data-said]");
+const before = $("[data-ask] [data-before]"), after = $("[data-ask] [data-after]");
 const mic = $<HTMLButtonElement>("[data-mic]"), sheet = $(".hero-sheet"), quiet = $<HTMLButtonElement>("[data-quiet]");
 const scene = makeScene($(".hero-street"));
 const START_NOTE = note.textContent!;
@@ -61,6 +62,9 @@ function write(heard: { own: string; roman: string; en: string } | null = null) 
     return li;
   }));
   for (const box of [means, said]) box.replaceChildren(...meaning(heard?.en ?? null));
+  // The heading names the word under it, so nobody learns the wrong one from "Say this".
+  before.hidden = heard !== null;
+  after.hidden = heard === null;
 }
 function meaning(heard: string | null): (Node | string)[] {
   const [before, word, after] = line.en as [string, string, string];

@@ -1,6 +1,6 @@
 # Cookbook: a strict mode for a voice bot
 
-Your bot needs one line from the caller, said right: a practice sentence, a consent line, the name of a village. A voice bot reads a transcript, and the transcript repairs what the caller said. With the strict ear, the bot asks again, and only for the word that was wrong.
+Your bot needs one line from the caller, said right: a practice sentence, or the name of a village. A voice bot reads a transcript, and the transcript repairs what the caller said. With the strict ear, the bot asks again, and only for the word that was wrong.
 
 ```text
 bot     Please say: namma haLLi tumbaa duura ide
@@ -35,7 +35,9 @@ export async function strictTurn({ meant, lang, ear, hear, say, tries = 2 }) {
     }
     if (!good) open.push(word);
   }
-  return { report, open };
+  // Not wrong, and not proved right. Say so to a person when the word matters.
+  const unsure = report.words.filter((w) => w.verdict === "unsure");
+  return { report, open, unsure };
 }
 ```
 
@@ -87,6 +89,7 @@ agent.unmute();
 
 ## Good to know
 
+- **Not for legal consent or any line that must be exact.** An empty `open` list does not mean that every word was heard as written: the ear passes a word that it is not sure about. Those words are in `unsure`. Keep a person in the loop where it matters.
 - **Do not keep a caller in a loop.** Two tries for a word, then thank them and go on. `open` tells you what is still wrong.
 - **More than two wrong words?** Ask for the whole line again. It is faster and kinder.
 - **Prices and numbers.** Write them in words, in the line for the ear and in the text for Bulbul. In our tests Bulbul v4 Flash read `150 ರೂಪಾಯಿ` as "one hundred" in Kannada.

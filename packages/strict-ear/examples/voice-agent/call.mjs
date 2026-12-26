@@ -25,6 +25,7 @@ async function say(word) {
   console.log(`bot     ${text}   (heard ${word.heardRoman}, not ${word.meantRoman})`);
 }
 
-const { report, open } = await strictTurn({ meant: "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", lang, ear: { apiKey: key }, hear, say });
+const { report, open, unsure } = await strictTurn({ meant: "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", lang, ear: { apiKey: key }, hear, say });
 console.log(`the transcript alone said: ${report.heard}`);
 console.log(open.length ? `still wrong: ${open.map((w) => w.meant).join(" ")}` : "the line is right now");
+if (unsure.length) console.log(`not sure: ${unsure.map((w) => w.meant).join(" ")}`);
