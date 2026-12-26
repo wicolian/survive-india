@@ -27,12 +27,15 @@ function Board({ x, y, own, said, lang }: { x: number; y: number; own: string; s
   return (
     <g transform={`translate(${x} ${y})`} textAnchor="middle">
       <rect x="-52" y="0" width="104" height="39" rx="6" className="line-board" />
-      <text y="16" className="line-own" lang={lang}>
+      {/* The page can be in the language of the call. Then one word is enough. */}
+      <text y={own === said ? 25 : 16} className="line-own" lang={lang}>
         {own}
       </text>
-      <text y="32" className="line-said">
-        {said}
-      </text>
+      {own !== said && (
+        <text y="32" className="line-said">
+          {said}
+        </text>
+      )}
     </g>
   );
 }

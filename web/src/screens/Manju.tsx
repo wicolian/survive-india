@@ -8,7 +8,7 @@ import { closePage, openPage, swapPage, usePart } from "../pages";
 import { Icon } from "../parts/Icon";
 import { dial, replay, type HangUp, type Hears, type Said } from "../phone/line";
 import { Map } from "../phone/Map";
-import { clock, found, gist, moves, type Spot } from "../phone/read";
+import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
 import { KANNADA, TONGUES, tongueOf } from "../phone/tongues";
@@ -197,6 +197,7 @@ export function Manju() {
   const his = lines.findLast((l) => l.who === "manju");
   const yours = lines.findLast((l) => l.who === "you");
   const about = his && gist(his.text, tongue);
+  const over = about === "manju.saysFound";
   return (
     <main className="play line" data-stage="talk">
       <Map at={map} spot={spot} talks={turn} tongue={tongue} />
@@ -217,7 +218,22 @@ export function Manju() {
           <p className="line-turn" data-who={turn ?? undefined} role="status">
             {t(turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
           </p>
-          {yours ? (
+          {yours && !recorded ? (
+            <>
+              <p className="line-heard" key={lines.indexOf(yours)}>
+                {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
+              </p>
+              {!over && (
+                <ul className="line-crib" data-next aria-label={t("street.youCanSay")}>
+                  {[help[answerTo(his?.text ?? "", spot, tongue)]!, help[2]!].map(({ own, means }) => (
+                    <li key={own}>
+                      <b>{roman(own) || own}</b> <span>{t(means)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : yours ? (
             <div className="hint" key={lines.indexOf(yours)}>
               <p className="cue">{t("manju.heard")}</p>
               <p className="say heard">{roman(yours.text) || yours.text}</p>

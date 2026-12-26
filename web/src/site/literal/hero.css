@@ -11,10 +11,12 @@
 .hero-street .thing[data-mood="right"] { width: 7rem; left: 80%; top: 11rem; }
 @keyframes thud { from { transform: translateY(-14rem) scale(0.5); } 45% { transform: scale(0.6, 0.5); } }
 
-.hero h1 { grid-area: 1 / 1; align-self: start; padding: 1.125rem var(--gap) 0; font-size: clamp(2rem, 9vw, 2.625rem); color: var(--jasmine); transition: opacity 160ms linear; }
+.hero-words { grid-area: 1 / 1; align-self: start; padding: 1.125rem var(--gap) 0; color: var(--jasmine); transition: opacity 160ms linear; }
+.hero h1 { font-size: clamp(2rem, 9vw, 2.625rem); }
 .hero h1 span { display: block; }
-.hero-lead { display: none; }
-.hero:is([data-state="slip"], [data-state="right"]) h1 { opacity: 0; }
+.hero-lead { max-width: 26rem; margin-top: 0.5rem; line-height: 1.35; text-wrap: balance; }
+.hero-lead span { display: none; } /* a phone needs the street here, not a third line */
+.hero:is([data-state="slip"], [data-state="right"]) .hero-words { opacity: 0; }
 
 /* The split. The left tile is the good news. The right one lands on it. */
 .split { grid-area: 1 / 1; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.875rem var(--gap) 0; }
@@ -177,8 +179,10 @@
 @media (min-width: 64rem) {
   /* The words stand on paper, and the street is one picture in the column under them. */
   .hero { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 28rem; min-height: 46rem; max-height: 62rem; padding: clamp(2rem, 5svh, 3.5rem) var(--side) 0; background: none; overflow: visible; }
-  .hero h1, .hero:is([data-state="slip"], [data-state="right"]) h1 { grid-area: 1 / 1 / 2 / 3; padding: 0; font-size: clamp(3rem, 5vw, 4.25rem); text-align: center; color: var(--ink); opacity: 1; }
-  .hero-lead { display: block; grid-area: 2 / 1 / 3 / 3; margin: 1rem 0 2rem; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
+  .hero .hero-words { display: contents; }
+  .hero h1 { grid-area: 1 / 1 / 2 / 3; font-size: clamp(3rem, 5vw, 4.25rem); text-align: center; color: var(--ink); }
+  .hero-lead span { display: inline; }
+  .hero-lead { max-width: none; grid-area: 2 / 1 / 3 / 3; margin: 1rem 0 2rem; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
   .hero-street { grid-area: 3 / 1 / 4 / 3; border-radius: var(--r-sheet); overflow: hidden; }
   .hero-street::after { display: none; }
   .split { grid-area: 3 / 1; justify-self: start; padding: 1.5rem 0 0 1.5rem; grid-template-columns: repeat(2, 12rem); }
@@ -213,7 +217,7 @@
 /* Leave separate room for the text, sound switch and answer at high text sizes. */
 @media (max-width: 19em) {
   .hero { height: auto; max-height: none; grid-template-rows: minmax(18rem, auto) auto; grid-template-columns: minmax(0, 1fr); }
-  .hero h1 { padding-bottom: 4rem; }
+  .hero-words { padding-bottom: 4rem; }
   .hero .split { grid-template-columns: 1fr; padding-bottom: 7rem; }
   .hero-sheet > [inert] { display: none; }
   .say-top, .two { flex-direction: column; align-items: stretch; gap: 0.5rem; }

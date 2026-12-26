@@ -42,5 +42,12 @@ export function gist(said: string, tongue: Tongue = KANNADA): Key | null {
   return null;
 }
 
+/** Which of the three help lines answers him: 0 is the place, 1 is the turn. A beginner has no words when he asks. */
+export function answerTo(said: string, spot: Spot, tongue: Tongue = KANNADA): 0 | 1 {
+  const about = gist(said, tongue);
+  if (about === "manju.saysNear") return 0;
+  return about === "manju.saysWhich" || about === "manju.saysPump" || spot === "temple" || spot === "pump" ? 1 : 0;
+}
+
 /** 75 seconds is "1:15". */
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

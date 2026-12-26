@@ -46,7 +46,9 @@ export function Street() {
 
   const lang = htmlLang(scene.lang);
   const who = scene.npc.name;
-  const helped = watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
+  // The joke is for everybody: nobody should have to tap to learn why a lizard is on the auto.
+  const joke = mode === "npc" && !!ear?.report.words.some((w) => w.verdict !== "ok");
+  const helped = joke || watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
   const line = turn?.say[state.hint];
   const lesson = line && holds(line.text, state.lesson) ? state.lesson : null;
   const sorry = owesSorry(turn);

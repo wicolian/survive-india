@@ -350,6 +350,7 @@ async function send(mine: number) {
   const slow = setTimeout(() => { if (mine === turn) note.textContent = "Still listening. A slow network takes a little longer."; }, SLOW);
   try {
     const report = await ask({ lang: line.lang, text: only ? line.meant.own : line.words.map((w) => w.own).join(" ") }, wav, AbortSignal.timeout(PATIENCE));
+    clearTimeout(slow); // the answer is here: it must not be written over while he speaks
     const own = only ? null : await openSound().decodeAudioData(await wav.arrayBuffer()).catch(() => null);
     if (mine === turn) await answer(mine, report, only, own);
   } catch (e) {

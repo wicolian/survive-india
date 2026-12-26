@@ -38,6 +38,8 @@ pub enum Refused {
     Marks,
     /// The character never insults the player.
     Insult,
+    /// The customer's own line, given back as if it were the character's.
+    Echo,
 }
 
 /// "rupees", as it is said after a number.
@@ -106,6 +108,20 @@ pub fn names_a_price(text: &str, lang: Lang) -> bool {
     let start: String = rupees(lang).chars().take(3).collect();
     let words: Vec<&str> = text.split_whitespace().collect();
     (1..words.len()).any(|i| words[i].starts_with(&start) && named(words[i.saturating_sub(3)..i].join(" ").rsplit('|').next().unwrap_or_default()))
+}
+
+/// Is this the customer's own line, given back? "Our village bus is at Majestic, let us go quickly" is no answer of a driver.
+/// To repeat a few words, or to ask back ("You want to go to Majestic?"), is how people talk, and stays allowed.
+pub fn echoes(line: &str, said: &str) -> bool {
+    let words = |text: &str| -> Vec<String> {
+        let text = text.replace(['\u{200c}', '\u{200d}'], "");
+        text.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।').filter(|w| !w.is_empty()).map(str::to_lowercase).collect()
+    };
+    let told: String = line.split_inclusive(['?', '!', '.', '।']).filter(|part| !part.ends_with('?')).collect();
+    let (line, said) = (words(&told), words(said));
+    let same = said.iter().filter(|w| line.contains(w)).count();
+    // Three words can be a greeting, and a greeting comes back.
+    (same >= 4 && same * 5 >= said.len() * 3) || (same >= 3 && line.iter().all(|w| said.contains(w) || w.contains("price")))
 }
 
 /// The model may talk a little longer than a fixed line.

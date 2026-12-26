@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import told from "../../../agents/phone/prompt.md?raw";
 import toldHindi from "../../../agents/phone/prompt.hi.md?raw";
 import toldTamil from "../../../agents/phone/prompt.ta.md?raw";
-import { found, moves, type Spot } from "./read";
+import { answerTo, found, moves, type Spot } from "./read";
 import { CALLS, RECORDED } from "./recorded";
 import { HINDI, KANNADA, TAMIL } from "./tongues";
 
@@ -47,4 +47,11 @@ it.each([
   expect(moves(arrives, "gate", tongue)).toBe("temple");
   expect(moves(asks, "temple", tongue)).toBe("temple");
   expect(moves(sees, "gate", tongue)).toBe("temple");
+});
+
+/** The help shows one phrase at a time. The wrong one sends the auto to the pump. The passenger of each real call says: place, turn, turn, place. */
+it.each([KANNADA, HINDI, TAMIL])("$lang: the phrase on the screen is the one that answers him", (tongue) => {
+  let spot: Spot = "gate";
+  const his = CALLS[tongue.lang].lines.filter(([, who]) => who === "manju").slice(0, -1);
+  expect(his.map(([, , line]) => answerTo(line, (spot = moves(line, spot, tongue)), tongue))).toEqual([0, 1, 1, 0]);
 });

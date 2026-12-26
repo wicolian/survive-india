@@ -65,19 +65,7 @@
 .boards li { display: grid; justify-items: center; padding: 0.75rem 1.25rem 0.625rem; border-radius: var(--r-tile); background: var(--board-green); color: var(--board-cream); box-shadow: inset 0 0 0 2px var(--board-green), inset 0 0 0 4px rgb(246 231 189 / 0.55); }
 .boards b { font-size: 1.625rem; font-weight: 700; line-height: 1.4; }
 .boards span { font-size: 0.9375rem; }
-/* The same boards before the painter filled them in: no voice yet. Each one opens its page. */
 .film-in { max-width: 44rem; margin-top: 1.5rem; color: var(--ink-2); }
-.by-ear { margin-top: 3rem; }
-.by-ear + p { max-width: 44rem; margin-top: 0.75rem; color: var(--ink-2); }
-.boards[data-ear] { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
-@media (min-width: 40rem) { .boards[data-ear] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 64rem) { .boards[data-ear] { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.boards[data-ear] li { padding: 0; background: none; box-shadow: none; }
-.boards[data-ear] a { display: grid; justify-items: center; align-content: center; width: 100%; height: 100%; padding: 0.75rem 1rem 0.625rem; border-radius: var(--r-tile); color: var(--board-green); box-shadow: inset 0 0 0 2px var(--board-green); text-decoration: none; transition: scale 120ms var(--settle); }
-.boards[data-ear] a:active { scale: 0.97; }
-.boards[data-ear] a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .boards[data-ear] a:hover { background: var(--right-wash); } }
-@media (prefers-color-scheme: dark) { .boards[data-ear] a { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink-3); } }
 .boards b[lang] { font-family: Names, EarNames, var(--sans); }
 .boards b[dir="rtl"] { font-size: 1.5rem; line-height: 1.9; }
 @media (max-width: 39.99rem) { .boards li { padding-inline: 0.5rem; } .boards b[lang]:not([dir]) { font-size: 1.5rem; } }
@@ -105,15 +93,8 @@
 @container (max-width: 42rem) { .pair i { width: calc(var(--n) * 4.4); } }
 @container (max-width: 18rem) { .pair i { width: calc(var(--n) * 4); } }
 @container (max-width: 15rem) { .pair dd { flex-wrap: wrap; } }
-/* What it blames, next to what it misses. */
-.fails { display: grid; gap: 1.5rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
-.fails .pair { margin: 0 0 1.25rem; }
-@media (min-width: 60rem) { .fails { grid-template-columns: 1fr 1fr; } }
-.limits-list { display: grid; gap: 0.625rem; max-width: 44rem; padding-left: 1.125rem; list-style: disc; color: var(--ink-2); }
-
-.part > .small-print, .fails .small-print { margin-top: 1rem; }
-@media (max-width: 22.5rem) { .boards[data-ear] a { padding-inline: 0.5rem; } }
+.part > .small-print { margin-top: 1rem; }
 @media (max-width: 19em) {
-  .boards, .boards[data-ear], .fool .pair-cards { grid-template-columns: minmax(0, 1fr); }
+  .boards, .fool .pair-cards { grid-template-columns: minmax(0, 1fr); }
   .hero-go .btn { white-space: normal; }
 }

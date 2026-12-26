@@ -129,6 +129,21 @@ fn a_price_in_words_is_found_in_every_language_and_our_own_lines_have_none() {
     }
 }
 
+/// Seen live, two rides of two: after the repair Manju said the learner's line as his own, with the fare behind it.
+#[test]
+fn the_customers_own_line_is_no_answer_and_a_repeated_place_is() {
+    let said = "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್\u{200c}ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ";
+    assert!(voice::echoes("ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ. {price} ರೂಪಾಯಿ.", said));
+    assert!(!voice::echoes("ಮೆಜೆಸ್ಟಿಕ್\u{200c}ನಲ್ಲಿ ಬಸ್ ಇದ್ಯಾ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಆಗುತ್ತೆ.", said));
+    let lib = Library::built_in();
+    for scene in &lib.scenes {
+        let hints: Vec<_> = scene.hints.iter().map(|h| h.text.as_str()).collect();
+        for line in scene.lines.values().flatten() {
+            assert!(!hints.iter().any(|h| voice::echoes(&line.text, h)), "{}: {}", scene.id, line.text);
+        }
+    }
+}
+
 #[test]
 fn a_bad_content_file_is_named_and_the_others_still_play() {
     let good = include_str!("fixtures/bengaluru-auto.json");
