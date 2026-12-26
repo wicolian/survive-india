@@ -198,11 +198,13 @@ export function SayIt({ line, n, of, next, side, open = false, praise, heard, re
 function All({ done }: { done: boolean }) {
   const { game, state } = useGame();
   const [all, setAll] = useState(lines);
+  /** None waits today, so each line that does not rest was said today, and its day is tomorrow. */
+  const comeBack = all.some((l) => !resting(l));
   return (
     <>
-      <h1>{t(done ? "lines.done" : all.length ? "lines.none" : "lines.empty")}</h1>
+      <h1>{t(done ? "lines.done" : comeBack ? "lines.tomorrow" : all.length ? "lines.none" : "lines.empty")}</h1>
       <p className="lead">{t("lines.device")}</p>
-      {all.some((l) => !resting(l)) && (
+      {comeBack && (
         <div className="own-tomorrow">
           <Remind />
         </div>

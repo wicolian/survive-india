@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { EarReport, OwnTalk } from "../contract";
 import { mockTransport } from "../net/mock";
-import { isReady, saidAgain, stillOpen, type Card } from "./cards";
+import { goalOf, isReady, saidAgain, stillOpen, type Card } from "./cards";
 import { comeTomorrow, dueLines, keepTalk, lines, lookedLine, saidLine, toSay } from "./lines";
 
 const kept = new Map<string, string>();
@@ -88,4 +88,16 @@ it("a line rests after three days: not after three times on one day, and a look 
   expect(now().right).toBe(1);
   expect(dueLines(today + DAY).some((l) => l.text === text)).toBe(false);
   expect(dueLines(today + 2 * DAY).some((l) => l.text === text)).toBe(true);
+});
+
+it("the goal beside the waiting lines is of the newest talk that has one of them", async () => {
+  const old = await finished();
+  const other = { ...old.talk, goal: "Buy tomatoes", lines: old.talk.lines.map((l) => ({ ...l, text: `${l.text} ಬೇಕು` })) };
+  keepTalk(old.talk, [], [], today - DAY);
+  keepTalk(other, [], [], today);
+  const talks = [{ ...old, talk: other }, old];
+  expect(goalOf(talks, dueLines(today))).toBe(old.talk.goal);
+  expect(goalOf(talks, dueLines(today + DAY))).toBe("Buy tomatoes");
+  // A single sentence from the front page has no goal.
+  expect(goalOf(talks, [{ lang: "kn-IN", text: "ನಾಳೆ ಬನ್ನಿ" }])).toBeUndefined();
 });

@@ -1,6 +1,6 @@
 // "Can you fool the transcript?" Two recordings of one line, one with a wrong word. Speech to text wrote the same text for both.
 // Every answer here was given for these clips before, and is kept with them. The game sends no request.
-import { say } from "./hero";
+import { languageNow, onLanguage, say } from "./hero";
 import { holds, take } from "./floor";
 import { calm } from "./scene";
 import { hush, openSound, play, warmUp } from "./voice";
@@ -11,19 +11,23 @@ const root = document.querySelector<HTMLElement>("[data-game]")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => root.querySelector<T>(what)!;
 const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
 
-let n = 0, found = 0, sides: Side[] = [], pair: Pair = pairs[0]!;
+let n = 0, found = 0, sides: Side[] = [], round = pairs, pair: Pair = pairs[0]!;
 const lang = () => pair.lang.slice(0, 2);
 const url = (side: Side) => `/literal/${pair.id}-${side}.mp3`;
 const own = (box: HTMLElement, text: string) => { box.lang = lang(); box.textContent = text; };
 
+/** The pairs of the language at the top come first. The others keep their order. */
+const inOrder = () => { const here = languageNow(); return [...pairs].sort((a, b) => Number(b.lang === here) - Number(a.lang === here)); };
+
 function deal() {
   hush();
-  pair = pairs[n]!;
+  if (!n) round = inOrder();
+  pair = round[n]!;
   sides = Math.random() < 0.5 ? ["right", "slip"] : ["slip", "right"];
   root.dataset.state = "ask";
   own($("[data-text]"), pair.clips.slip.whole.replace(/[.।]$/, ""));
   $("[data-meaning]").textContent = lang() === PAGE ? "" : pair.en.join(""); // a Hindi line on the Hindi page needs no translation
-  $("[data-round]").textContent = words.round(n + 1, pairs.length);
+  $("[data-round]").textContent = words.round(n + 1, pairs.length, words.languages[pair.lang as keyof typeof words.languages]);
   $("[data-verdict]").textContent = "";
   for (const c of cards) {
     delete c.dataset.side;
@@ -89,3 +93,5 @@ test.ontoggle = () => {
   else if (holds(hush)) hush();
 };
 deal();
+// Another language at the top: the test starts there too. A round that has an answer goes on as it is.
+onLanguage(() => { if (!n && root.dataset.state === "ask" && inOrder()[0] !== pair) deal(); });

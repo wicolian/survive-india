@@ -7,6 +7,7 @@ import { cityName, cityOwnName } from "../parts/Board";
 import { account, type Me, type PasskeyInfo, type Progress, type SlipWord } from "./api";
 import { takes } from "../takes";
 import type { Mine as Voice } from "../takes/takes";
+import { dueLines, lines, resting } from "../talk/lines";
 import { Dialog } from "./Dialog";
 import { Door } from "./Door";
 import { KeysStay, useLiveKeys, type LiveKeys } from "./KeysStay";
@@ -53,6 +54,8 @@ export function AccountPage() {
   }, [here, ask]);
 
   const keys = useLiveKeys(here?.who === "account");
+  /** The lines are in this browser, so they are here with no sign-in and with no answer of the server. */
+  const said = lines().length > 0;
 
   const leave = (next: Me, said: string) => {
     setMe(next);
@@ -73,6 +76,7 @@ export function AccountPage() {
             Play now
           </a>
         </div>
+        <Lines />
       </Shell>
     );
   if (!me || (here && !mine)) return <Waiting />;
@@ -80,12 +84,30 @@ export function AccountPage() {
   if (!here || !mine || (here.who === "guest" && mine.progress.plays === 0 && !mine.slips.length))
     return (
       <Shell title="My progress" news={news}>
-        <p className="lead">Finish one ride and it shows here, with the words to practise. You can play without an account.</p>
-        <div className="acts">
-          <a className="btn main" href="/play/">
-            Play now
-          </a>
-        </div>
+        {said ? (
+          <>
+            <p className="lead">Your lines are here. You have not finished a ride yet.</p>
+            <Lines />
+            <section className="mine-part">
+              <h2>Your rides</h2>
+              <p>Finish one ride and it shows here, with the words to practise. You can play without an account.</p>
+              <div className="acts">
+                <a className="btn" href="/play/">
+                  Play now
+                </a>
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            <p className="lead">Finish one ride and it shows here, with the words to practise. You can play without an account.</p>
+            <div className="acts">
+              <a className="btn main" href="/play/">
+                Play now
+              </a>
+            </div>
+          </>
+        )}
         <Listening />
         <section className="mine-part">
           <h2>I played on another device</h2>
@@ -107,9 +129,11 @@ export function AccountPage() {
     setMine((m) => m && { ...m, slips });
   };
 
+  const onlyLines = said && mine.progress.plays === 0;
   return (
-    <Shell title={summary(mine.progress)} name="My progress" news={news}>
-      <p className="lead">{row(mine.progress)}</p>
+    <Shell title={onlyLines ? "My progress" : summary(mine.progress)} name={onlyLines ? undefined : "My progress"} news={news}>
+      <p className="lead">{onlyLines ? `Your lines${mine.slips.length ? " and the words that you kept" : ""} are below.` : row(mine.progress)}</p>
+      <Lines />
       {here.who === "guest" && (
         <section className="mine-save" aria-label="Save my progress">
           <h2>Only this browser can open these rides</h2>
@@ -131,6 +155,32 @@ export function AccountPage() {
       {here.who === "account" && <WaysIn me={here} keys={keys} setMe={setMe} say={setNews} />}
       <MyData me={here} mine={mine} keys={keys} leave={leave} />
     </Shell>
+  );
+}
+
+/** What the player wants to be able to say, from their own talks. Nothing here for somebody who has no lines. */
+function Lines() {
+  const all = lines();
+  if (!all.length) return null;
+  const due = dueLines().length;
+  // A line with no meaning is always on the screen, so nobody said it without looking.
+  const known = all.filter((l) => l.right > 0 && l.meaning && l.meaning !== l.text).length;
+  return (
+    <section className="mine-part">
+      <h2>My lines</h2>
+      <p>
+        You said {known} of {many(all.length, "line")} without looking. They stay on this device.
+      </p>
+      {due > 0 ? (
+        <div className="acts">
+          <a className="btn main" href="/play/#talk/lines">
+            {due === 1 ? "1 line to say again" : `${due} lines to say again`}
+          </a>
+        </div>
+      ) : (
+        <p>{all.every(resting) ? "You said each one right on three days. They can rest." : "Say them again tomorrow."}</p>
+      )}
+    </section>
   );
 }
 

@@ -632,6 +632,7 @@
   "lines.next": "Next line",
   "lines.done": "Done for today",
   "lines.none": "Nothing to say today",
+  "lines.tomorrow": "Next time: tomorrow",
   "lines.empty": "No lines yet",
   "lines.device": "Your lines stay on this device.",
   "lines.drop": "Delete",

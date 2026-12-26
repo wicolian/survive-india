@@ -13,6 +13,9 @@ const en = {
   clockOf: "en-IN",
   languages: { "kn-IN": "Kannada", "ta-IN": "Tamil", "ml-IN": "Malayalam", "pa-IN": "Punjabi", "hi-IN": "Hindi", "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "te-IN": "Telugu", "od-IN": "Odia" } as Record<Lang, string>,
 
+  // The lines of an own talk that wait today, as "lines.one" and "lines.due" of the app.
+  due: (n: number) => (n === 1 ? "1 line to say again" : `${n} lines to say again`),
+
   // Live voice rests, or is used up.
   seeIt: "See it on the street",
   usedUp: "Live voice is used up. The recordings still play.",
@@ -93,7 +96,7 @@ const en = {
   doesNot: "The street does not.",
 
   // "Can you fool the transcript?"
-  round: (n: number, all: number) => `Pair ${n} of ${all}`,
+  round: (n: number, all: number, language: string) => `Pair ${n} of ${all}, in ${language}`,
   rightWord: "The right word.",
   unsure: "Not sure. It asks for the line once more.",
   soundedLike: (word: string) => `It sounded like ${word}.`,
@@ -153,6 +156,8 @@ const hi: typeof en = {
   clock: { hour: "numeric", minute: "2-digit", dayPeriod: "short" },
   clockOf: "hi-IN",
   languages: { "kn-IN": "कन्नड़", "ta-IN": "तमिल", "ml-IN": "मलयालम", "pa-IN": "पंजाबी", "hi-IN": "हिन्दी", "bn-IN": "बंगाली", "mr-IN": "मराठी", "gu-IN": "गुजराती", "te-IN": "तेलुगू", "od-IN": "ओड़िया" },
+
+  due: (n) => (n === 1 ? "1 लाइन फिर से बोलनी है" : `${n} लाइनें फिर से बोलनी हैं`),
 
   seeIt: "सड़क पर देखिए",
   usedUp: "लाइव आवाज़ ख़त्म हो गई है। रिकॉर्डिंग अब भी चलती हैं।",
@@ -226,7 +231,7 @@ const hi: typeof en = {
   forgives: "मशीन गलती माफ़ कर देती है।",
   doesNot: "सड़क नहीं।",
 
-  round: (n, all) => `${all} में से जोड़ी ${n}`,
+  round: (n, all, language) => `${all} में से जोड़ी ${n}, ${language} में`,
   rightWord: "सही शब्द।",
   unsure: "पक्का नहीं। वह लाइन एक बार और बुलवाता है।",
   soundedLike: (word) => `${word} जैसा सुनाई दिया।`,
