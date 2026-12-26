@@ -198,6 +198,7 @@ pub(super) async fn receive(env: &Env, storage: Storage, mut req: Request) -> Re
     let now = Date::now().as_millis();
     let mut cursor = storage.get::<Cursor>(CURSOR).await?.unwrap_or_default();
     cursor.seen.retain(|&(_, until)| until > now);
+    cursor.bad_notes.retain(|&until| until > now);
     cursor.started.retain(|id| cursor.seen.iter().any(|(seen, _)| seen == id));
     settle_the_dead(env, &storage).await?;
     // Started and not done, and this request has the lock: the Worker died in the middle of it.
@@ -246,7 +247,6 @@ pub(super) async fn receive(env: &Env, storage: Storage, mut req: Request) -> Re
             Fail::Budget => Some(format!("{} https://survive.kelashik.in", chat.line("advice.used_up"))),
             Fail::Audio => {
                 // Independent of the one-minute hint for stray text.
-                cursor.bad_notes.retain(|&until| until > now);
                 let room = cursor.bad_notes.len() < 8;
                 if room {
                     cursor.bad_notes.push(now + 60_000);

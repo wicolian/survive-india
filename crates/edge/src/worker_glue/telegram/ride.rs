@@ -74,7 +74,7 @@ impl Chat<'_> {
                     .scenes
                     .iter()
                     .filter(|s| s.id.ends_with("-auto") || s.id.ends_with("-taxi"))
-                    .map(|s| button(&s.city, format!("city/{}", s.city)))
+                    .map(|s| button(&s.city, format!("city/{id}/{}", s.city)))
                     .collect();
                 let rows: Vec<_> = cities.chunks(2).collect();
                 self.bot
@@ -84,16 +84,17 @@ impl Chat<'_> {
             }
             Action::Start(city) => self.start(&city, id).await,
             Action::Button { data, .. } => {
-                if let Some(city) = data.strip_prefix("city/") {
-                    return self.start(city, id).await;
+                if let Some(list) = data.strip_prefix("city/") {
+                    let (menu, city) = list.split_once('/').unwrap_or(("0", list));
+                    return match self.current().await {
+                        // A list from before the last answer: that answer may be paid for and still on its way.
+                        Ok(ride) if menu.parse::<u64>().map_or(true, |menu| menu < ride.menu) => self.old_button(ride).await,
+                        _ => self.start(city, id).await,
+                    };
                 }
                 let mut ride = self.current().await?;
                 let Some(index) = data.strip_prefix(&format!("{}/", ride.menu)) else {
-                    // The newest buttons may never have arrived.
-                    return match ride.unsent {
-                        Some(_) => self.deliver(ride).await,
-                        None => self.bot.text(&self.line("bot.latest")).await,
-                    };
+                    return self.old_button(ride).await;
                 };
                 // Who taps the newest buttons has them.
                 ride.unsent = None;
@@ -111,6 +112,14 @@ impl Chat<'_> {
                 self.bot.text(&format!("{message}\n\n{}", self.line("bot.note"))).await
             }
             Action::Note { file, size } => self.turn(&file, size, id).await,
+        }
+    }
+
+    /// The newest buttons may never have arrived.
+    async fn old_button(&self, ride: Ride) -> Outcome<()> {
+        match ride.unsent {
+            Some(_) => self.deliver(ride).await,
+            None => self.bot.text(&self.line("bot.latest")).await,
         }
     }
 

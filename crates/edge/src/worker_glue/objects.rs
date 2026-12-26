@@ -398,6 +398,9 @@ impl DurableObject for Sounds {
     }
 }
 
+/// How many times a sound may be asked for.
+const TRIES: u32 = 3;
+
 /// The same link always gives the same sound, so a browser may keep it.
 const KEEP: &str = "public, max-age=604800, immutable";
 
@@ -429,21 +432,23 @@ impl Sounds {
     async fn make(&self, f: &SoundAsk, payer: &Payer) -> std::result::Result<(Vec<u8>, u64), Failure> {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
-        let cost = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, payer, cost, 0).await?;
+        // Nobody knows if Sarvam bills a try that failed, so each one counts.
+        let once = Cost::speak(&sound.text, &sound.model).micros;
+        let purse = Purse::open(&self.env, payer, once * TRIES as u64, 0).await?;
         let speak = Speak {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
-        let made = shop.sarvam(&self.env, payer).act(speak, sound.acting(), Limit::new(8_000, 3)).await;
-        let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
+        let sarvam = shop.sarvam(&self.env, payer);
+        let made = sarvam.act(speak, sound.acting(), Limit::new(8_000, TRIES)).await;
+        let spent = once * sarvam.charged(&made);
         self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;
         let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
         if let Err(e) = kept {
             console_error!("a sound was not kept: {e}");
         }
-        Ok((bytes, cost))
+        Ok((bytes, spent))
     }
 }
 

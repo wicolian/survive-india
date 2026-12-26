@@ -400,6 +400,27 @@ def lost_voices():
         expect("tap")
         expect("text", "mic")
         quiet()
+    # The same with a city from a list that is older than the lost answer.
+    send(320, {**who, "text": "/cities"})
+    cities = [c for row in expect("text", "Where")["inline_keyboard"] for c in row]
+    chennai = next(c["callback_data"] for c in cities if "chennai" in c["callback_data"].lower())
+    refuse_voices = 1
+    send(321, {**who, **note("greet-1")})
+    expect("text")
+    expect("text", "try again")
+    paid = pots()["total"]
+    for number, answer in ((322, ("voice", "Manju")), (323, ("text", "latest voice note"))):
+        send(number, {"callback_query": {"id": "3", "from": who["from"], "message": who, "data": chennai}})
+        expect("tap")
+        expect(*answer)
+        quiet()
+    assert pots()["total"] == paid
+    send(324, {**who, "text": "/cities"})
+    cities = [c for row in expect("text", "Where")["inline_keyboard"] for c in row]
+    chennai = next(c["callback_data"] for c in cities if "chennai" in c["callback_data"].lower())
+    send(325, {"callback_query": {"id": "4", "from": who["from"], "message": who, "data": chennai}})
+    expect("tap")
+    expect("voice", "Selvam")
     print("Lost voices came later, at no cost", flush=True)
 
 
