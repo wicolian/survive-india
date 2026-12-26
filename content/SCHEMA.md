@@ -8,6 +8,7 @@ Owner of this file: edge. Owner of the content: content. The engine (`crates/eng
 | `content/numbers/<lang>.json` | How each price is said in the language |
 | `content/tips/<ui>.json` | How to fix each kind of slip, and the error texts |
 | `content/pairs/<lang>.json` | Near words, for the meanings of a slip and for word cards |
+| `content/again/<lang>.json` | A new sentence for each word that can slip on a ride, for the end of the ride |
 | `content/gentle/<lang>.json` | Word pairs and survival phrases for the 12 languages that the ear only hears. The engine does not read them |
 
 Rules for all files
@@ -36,6 +37,25 @@ pairs      array
 this file. The game shows a slip only when the ear gave it for this turn. `node content/tools/ask-ear.mjs` fills in the field.
 The ear's answers for the slips of a scene are in `content/tools/ear.json`, and `content/validate.mjs` holds the rules: a scene file has
 no field for them, and the engine refuses fields that it does not know.
+
+## New sentence file
+
+After a ride the player can say the word that slipped in a sentence that was not in the ride. The word in a new place shows more
+than the same word said again. `content/again/<lang>.json`:
+
+```text
+lang       string   "kn-IN"
+note       string   says that no native speaker has checked the file
+lines      array    one for each slip word. A word with no line is fine: then the app does not make the offer
+  word     string   `meant` of a slip in a scene of this language, letter for letter
+  text     string   3 to 5 everyday words, with `word` in it one time. Not the near word, no digit, and no three words in a
+                    row from a line of the ride
+  en       string   what it means. It is the key in meanings.json
+  checked  string   "model", or "speaker" for a native speaker
+```
+
+`content/again/meanings.json`: `{ "texts": { "<the en text, letter for letter>": { "hi-IN": "...", and the nine others } } }`.
+Sentences in two languages can share one meaning. A file that breaks a rule is left out, and the ride goes on without the offer.
 
 ## Scene file
 

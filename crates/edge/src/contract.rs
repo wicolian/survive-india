@@ -49,6 +49,9 @@ pub struct EarWord {
     pub plain: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plain_roman: Option<String>,
+    /// Only for a slip in the game: this word in a sentence that is not in the ride, for after it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub again: Option<Line>,
     /// Only on the answer of a drill: a fixed word can lower the price.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub money: Option<Money>,

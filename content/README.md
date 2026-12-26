@@ -6,6 +6,7 @@ What the street says, and the near words that the ear listens for.
 |---|---|
 | `scenes/` | One file for each street character. The shape is in `SCHEMA.md` |
 | `pairs/<lang>.json` | Pairs of real words that differ by one sound, with a short street line for each word |
+| `again/<lang>.json`, `again/meanings.json` | A new sentence of 3 to 5 words for each word that can slip on a ride. The player says it after the ride. A model wrote them, and no native speaker has checked them |
 | `tools/draft/<lang>.txt` | The words before the check. A row that failed stays here and does not reach `pairs/` |
 | `tools/check-pairs.mjs` | The check. `sh content/tools/run.sh kn-IN` |
 | `numbers/<lang>.json` | Every price from 10 to 500 in words. The voice never gets digits |

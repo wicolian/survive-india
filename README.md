@@ -22,7 +22,9 @@ You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *hal
 
 The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.
 
-On the receipt, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. You can skip for free. Only a correct first answer earns “Learned” for that listening check on this device. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
+After a ride with a slip, the end screen offers that word in a sentence that was not in the ride. Hear it from the character, say it, and the same strict ear judges it. A right word goes to your sounds, a near word gives you another try, and "not sure" blames nobody. [All 79 sentences](content/again) were written with a model, and no native speaker has checked them.
+
+On the receipt of a Kannada ride with no new sentence to offer, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. You can skip for free. Only a correct first answer earns “Learned” for that listening check on this device. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill.
 

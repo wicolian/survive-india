@@ -1,0 +1,22 @@
+{
+  "lang": "kn-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"ಹಳ್ಳಿ","text":"ಈ ಹಳ್ಳಿ ತುಂಬಾ ಚಿಕ್ಕದು","en":"This village is very small","checked":"model"},
+    {"word":"ಇಲ್ಲಿ","text":"ಇಲ್ಲಿ ಸ್ವಲ್ಪ ಹೊತ್ತು ಕೂತ್ಕೊಳ್ಳಿ","en":"Sit here for a while","checked":"model"},
+    {"word":"ಅಣ್ಣ","text":"ನನ್ನ ಅಣ್ಣ ನಾಳೆ ಬರ್ತಾನೆ","en":"My elder brother comes tomorrow","checked":"model"},
+    {"word":"ಬೇಗ","text":"ನಾಳೆ ಬೇಗ ಬನ್ನಿ","en":"Come early tomorrow","checked":"model"},
+    {"word":"ಬೇಕು","text":"ನನಗೆ ಸ್ವಲ್ಪ ನೀರು ಬೇಕು","en":"I need a little water","checked":"model"},
+    {"word":"ಹಾಲು","text":"ಹಾಲು ತುಂಬಾ ಬಿಸಿ ಇದೆ","en":"The milk is very hot","checked":"model"},
+    {"word":"ಮನೆ","text":"ನಮ್ಮ ಮನೆ ತುಂಬಾ ಚಿಕ್ಕದು","en":"Our house is very small","checked":"model"},
+    {"word":"ಕಟ್ಟಿ","text":"ಹಗ್ಗ ಬಿಗಿಯಾಗಿ ಕಟ್ಟಿ","en":"Tie the rope tightly","checked":"model"},
+    {"word":"ಕೊಡಿ","text":"ಒಂದು ಲೋಟ ನೀರು ಕೊಡಿ","en":"Give me a glass of water","checked":"model"},
+    {"word":"ಹಾಕಿ","text":"ಟೀಗೆ ಸಕ್ಕರೆ ಕಡಿಮೆ ಹಾಕಿ","en":"Put less sugar in the tea","checked":"model"},
+    {"word":"ಹೂವು","text":"ಈ ಹೂವು ತುಂಬಾ ಕೆಂಪಗಿದೆ","en":"This flower is very red","checked":"model"},
+    {"word":"ಮಳೆ","text":"ನಿನ್ನೆ ಜೋರು ಮಳೆ ಬಂತು","en":"It rained hard yesterday","checked":"model"},
+    {"word":"ಕಾಲು","text":"ಈ ಕುರ್ಚಿಯ ಕಾಲು ಮುರಿದಿದೆ","en":"The leg of this chair is broken","checked":"model"},
+    {"word":"ಬೆಲೆ","text":"ಇವತ್ತು ಈರುಳ್ಳಿ ಬೆಲೆ ಕಡಿಮೆ","en":"The price of onions is low today","checked":"model"},
+    {"word":"ನಾಳೆ","text":"ನಾಳೆ ಶಾಲೆಗೆ ರಜೆ ಇದೆ","en":"School is closed tomorrow","checked":"model"},
+    {"word":"ಮಗು","text":"ಈ ಮಗು ತುಂಬಾ ಮುದ್ದಾಗಿದೆ","en":"This baby is very cute","checked":"model"}
+  ]
+}

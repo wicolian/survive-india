@@ -1,4 +1,5 @@
 import type { Play, Slip } from "../account/api";
+import type { EarWord, Lang } from "../contract";
 import { canMishear } from "../ear/doubt";
 import type { Game } from "./store";
 
@@ -16,9 +17,12 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string) {
   let off = false;
   const write = (work: Promise<unknown>) => void work.catch(() => (off = true));
   let was = game.get();
+  /** The slips of this ride that the account has already. */
+  let told: string[] = [];
   game.watch(() => {
     const now = game.get();
     const { ear, turn, scene } = now;
+    if (now.mode === "boarding") told = [];
     if (!off && turn && scene) {
       if (now.screen === "receipt" && was.screen !== "receipt") {
         const { fair, outsider, paid } = turn.money;
@@ -39,14 +43,25 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string) {
         const fixed = ear.fixed.length > before.fixed.length;
         const first = soft ? fixed : before.tries === 0;
         if (word?.verdict === "slip" && (first || fixed)) {
-          const { meant, heard, meantRoman, heardRoman, slip } = word;
-          const { kind, meantMeaning, heardMeaning } = slip ?? {};
-          const mine = { lang, meant, heard, meantRoman, heardRoman, ...(kind && { kind }), ...(meantMeaning && { meantMeaning }), ...(heardMeaning && { heardMeaning }) };
+          const { meant } = word;
+          const mine = asSlip(word, lang);
+          if (first) told.push(meant);
           // One line for the slip, on the first try, or on the one that passed. A good try counts for the word as well.
           write(diary.addSlips({ ...(first && { slips: [mine] }), ...(fixed && { right: [{ lang, meant }] }) }));
         }
       }
+      // The word was right in a new sentence. A word that only sounded wrong alone was no slip, so it has no line of its own.
+      if (now.fresh?.end === "right" && was.fresh?.end !== "right") {
+        const { word, lang } = now.fresh.slip;
+        const slipped = now.slips.some((s) => s.word.meant === word.meant) && !told.includes(word.meant);
+        write(diary.addSlips({ ...(slipped && { slips: [asSlip(word, lang)] }), right: [{ lang, meant: word.meant }] }));
+      }
     }
     was = now;
   });
+}
+
+function asSlip({ meant, heard, meantRoman, heardRoman, slip }: EarWord, lang: Lang): Slip {
+  const { kind, meantMeaning, heardMeaning } = slip ?? {};
+  return { lang, meant, heard, meantRoman, heardRoman, ...(kind && { kind }), ...(meantMeaning && { meantMeaning }), ...(heardMeaning && { heardMeaning }) };
 }

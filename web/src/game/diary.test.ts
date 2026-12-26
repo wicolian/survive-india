@@ -83,3 +83,42 @@ it("in a language where the ear can be wrong, writes a word when a try passed, a
   }
   expect(diary.addSlips.mock.calls[0]![0]).toMatchObject({ slips: [{ heardRoman: "ilinda" }], right: [{}] });
 });
+
+it("writes a red word that the player passed by when it is right in a new sentence, once", async () => {
+  const nothing = () => {};
+  const game = createGame(
+    {
+      clipOf: async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true }),
+      net: mockTransport(new URLSearchParams("ms=0&say=slip,win&fresh=slip,ok")),
+      recorder: { record: async () => ({ wav: new Blob(["line"]), seconds: 2, spoke: true }), finish: nothing, cancel: nothing },
+      speaker: { unlock: nothing, stop: nothing, play: async () => "played" },
+      wait: () => new Promise((r) => setTimeout(r, 0)),
+      onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, save: nothing,
+      loadUi: async () => {}, load: () => null,
+    },
+    "en-IN",
+  );
+  const diary = { addPlay: vi.fn<Diary["addPlay"]>(async () => {}), addSlips: vi.fn<Diary["addSlips"]>(async () => {}) };
+  keepDiary(game, diary, () => "play-0003");
+  const until = (ok: (s: State) => boolean) => vi.waitFor(() => expect(ok(game.get())).toBe(true));
+  await game.loadScenes();
+  game.board();
+  await until((s) => s.mode === "yours");
+  game.talk();
+  await until((s) => s.mode === "review");
+  game.carryOn();
+  game.talk();
+  await until((s) => s.screen === "receipt");
+
+  game.openFresh();
+  void game.talkFresh();
+  await until((s) => s.fresh?.tries === 1 && s.mic === "off");
+  expect(diary.addSlips).not.toHaveBeenCalled();
+  void game.talkFresh();
+  await until((s) => s.fresh?.end === "right");
+  game.closeFresh();
+  expect(diary.addSlips).toHaveBeenCalledExactlyOnceWith({
+    slips: [expect.objectContaining({ meantRoman: "haLLi", heardRoman: "halli", kind: "retroflex" })],
+    right: [{ lang: "kn-IN", meant: "ಹಳ್ಳಿ" }],
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "lang": "pa-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"ਪਤਾ","text":"ਮੈਨੂੰ ਉਸਦਾ ਨਾਂ ਨਹੀਂ ਪਤਾ","en":"I do not know his name","checked":"model"},
+    {"word":"ਗੱਲ","text":"ਇਹ ਗੱਲ ਬਿਲਕੁਲ ਸੱਚ ਹੈ","en":"This is completely true","checked":"model"},
+    {"word":"ਕੰਮ","text":"ਮੇਰਾ ਕੰਮ ਖ਼ਤਮ ਹੋ ਗਿਆ","en":"My work is done","checked":"model"},
+    {"word":"ਪੱਕਾ","text":"ਅਸੀਂ ਕੱਲ੍ਹ ਪੱਕਾ ਆਵਾਂਗੇ","en":"We will surely come tomorrow","checked":"model"},
+    {"word":"ਲੱਸੀ","text":"ਇਹ ਲੱਸੀ ਬਹੁਤ ਮਿੱਠੀ ਹੈ","en":"This lassi is very sweet","checked":"model"},
+    {"word":"ਅੱਜ","text":"ਅੱਜ ਸਾਡੇ ਘਰ ਮਹਿਮਾਨ ਹਨ","en":"There are guests at our house today","checked":"model"},
+    {"word":"ਰਾਹ","text":"ਇਹ ਰਾਹ ਸਟੇਸ਼ਨ ਜਾਂਦਾ ਹੈ","en":"This road goes to the station","checked":"model"}
+  ]
+}

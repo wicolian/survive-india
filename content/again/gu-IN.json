@@ -1,0 +1,13 @@
+{
+  "lang": "gu-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"મોડું","text":"તમે બહુ મોડું કર્યું","en":"You came very late","checked":"model"},
+    {"word":"ગાડી","text":"ગાડી ઘરની સામે છે","en":"The car is in front of the house","checked":"model"},
+    {"word":"પુલ","text":"આ પુલ બહુ જૂનો છે","en":"This bridge is very old","checked":"model"},
+    {"word":"ડાબી","text":"મારી ડાબી આંખ દુખે છે","en":"My left eye hurts","checked":"model"},
+    {"word":"દૂર","text":"મારું ઘર અહીંથી દૂર છે","en":"My house is far from here","checked":"model"},
+    {"word":"પતંગ","text":"લાલ પતંગ ઊંચે ઊડે છે","en":"The red kite flies high","checked":"model"},
+    {"word":"રસ્તો","text":"આ રસ્તો સ્ટેશન જાય છે","en":"This road goes to the station","checked":"model"}
+  ]
+}

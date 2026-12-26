@@ -1,0 +1,13 @@
+{
+  "lang": "te-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"పదండి","text":"త్వరగా పదండి, బస్సు వచ్చింది","en":"Come quickly, the bus is here","checked":"model"},
+    {"word":"అన్న","text":"మా అన్న రేపు వస్తాడు","en":"My elder brother comes tomorrow","checked":"model"},
+    {"word":"బండి","text":"బండి ఇంటి ముందు ఉంది","en":"The car is in front of the house","checked":"model"},
+    {"word":"పాత","text":"ఇది చాలా పాత ఇల్లు","en":"This is a very old house","checked":"model"},
+    {"word":"పల్లె","text":"ఈ పల్లె చాలా చిన్నది","en":"This village is very small","checked":"model"},
+    {"word":"దూరం","text":"మా ఇల్లు ఇక్కడికి దూరం","en":"My house is far from here","checked":"model"},
+    {"word":"కాలు","text":"ఈ కుర్చీ కాలు విరిగింది","en":"The leg of this chair is broken","checked":"model"}
+  ]
+}

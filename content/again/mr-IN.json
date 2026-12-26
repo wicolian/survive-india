@@ -1,0 +1,13 @@
+{
+  "lang": "mr-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"पूल","text":"हा पूल खूप जुना आहे","en":"This bridge is very old","checked":"model"},
+    {"word":"वेळ","text":"मला अजून थोडा वेळ द्या","en":"Give me a little more time","checked":"model"},
+    {"word":"दूर","text":"माझं घर इथून दूर आहे","en":"My house is far from here","checked":"model"},
+    {"word":"भूक","text":"बाळाला खूप भूक लागली","en":"The child is very hungry","checked":"model"},
+    {"word":"दर","text":"आज कांद्याचा दर कमी आहे","en":"The price of onions is low today","checked":"model"},
+    {"word":"थोडे","text":"चहात थोडे दूध घाला","en":"Put a little milk in the tea","checked":"model"},
+    {"word":"ऊन","text":"दुपारी ऊन खूप असतं","en":"The sun is strong in the afternoon","checked":"model"}
+  ]
+}

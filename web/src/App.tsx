@@ -34,7 +34,12 @@ export function App() {
   useEffect(() => {
     const back = () => {
       if (history.state) return;
-      const { screen } = game.get();
+      const { screen, fresh } = game.get();
+      // From the new sentence, back is the end of the ride.
+      if (screen === "receipt" && fresh?.open) {
+        history.pushState({ ride: true }, "");
+        return game.closeFresh();
+      }
       // From the voice question, back is the word it came from.
       if (screen === "lend") {
         history.pushState({ ride: true }, "");

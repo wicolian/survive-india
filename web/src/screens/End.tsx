@@ -2,7 +2,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import type { Receipt, SceneInfo } from "../contract";
 import { SaveSheet, shouldAsk } from "../game/account";
 import { useGame } from "../game/live";
-import { notSure } from "../game/store";
+import { freshOffer, notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -13,6 +13,7 @@ import { TellLink } from "../parts/Tell";
 import { WatchContext } from "../watch/context";
 import { CheckClip, WatchDock } from "../watch/WatchParts";
 import { Manners, Unsure } from "./Manners";
+import { NewSentence } from "./NewSentence";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
 
@@ -22,6 +23,7 @@ export function End() {
   const { turn, scene } = state;
   if (!turn || !scene) return null;
   const { receipt } = turn;
+  if (state.fresh?.open) return <NewSentence fresh={state.fresh} />;
   return (
     <>
       <header className="top on-street">
@@ -42,6 +44,9 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const [saved, setSaved] = useState(false);
   const { firstQuote } = state;
   const kept = firstQuote - receipt.paid;
+  const offer = freshOffer(state) !== null;
+  // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
+  const listens = !offer && !state.fresh && scene.lang === "kn-IN";
 
   // The win comes first. Then the question, once.
   const [saving, setSaving] = useState(false);
@@ -100,10 +105,11 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <WatchDock />
         ) : (
           <div className="dock stack">
-            {scene.lang === "kn-IN" && <Village onOpen={game.speaker.stop} />}
+            <Offer />
+            {listens && <Village onOpen={game.speaker.stop} />}
             <button
               type="button"
-              className={scene.lang === "kn-IN" ? "link" : "btn main wide"}
+              className={offer || listens ? "link" : "btn main wide"}
               disabled={!card}
               onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
             >
@@ -130,8 +136,21 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   );
 }
 
+/** The word that slipped, in a sentence that was not in the ride. */
+function Offer() {
+  const { game, state } = useGame();
+  const slip = freshOffer(state);
+  if (!slip) return null;
+  return (
+    <button type="button" className="btn main wide" disabled={state.mic !== "off"} onClick={game.openFresh}>
+      {t("fresh.offer", { word: slip.word.meantRoman })}
+    </button>
+  );
+}
+
 function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
-  const rude = wasRude(useGame().state.turn);
+  const { state } = useGame();
+  const rude = wasRude(state.turn);
   return (
     <section className="sheet lost">
       <div className="sheet-body">
@@ -145,7 +164,8 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <TellLink />
       </div>
       <div className="dock stack">
-        <button type="button" className="btn main wide" onClick={again}>
+        <Offer />
+        <button type="button" className={freshOffer(state) ? "btn wide" : "btn main wide"} onClick={again}>
           {t("lost.again")}
         </button>
         <button type="button" className="link" onClick={() => openPage("sounds")}>

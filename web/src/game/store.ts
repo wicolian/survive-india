@@ -3,6 +3,7 @@ import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions
 import type { Speaker } from "../audio/speaker";
 import { WORD } from "../audio/endpoint";
 import { askOnly, decide, firstOpen, inDoubt, canMishear, leftOpen } from "../ear/doubt";
+import { judgeFresh, type FreshEnd } from "../ear/fresh";
 import { NetError, type Failure, type Transport } from "../net/transport";
 import { loudness } from "../audio/loud";
 import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
@@ -68,6 +69,34 @@ export interface RideSlip {
 export const pieceName = (slip: RideSlip, what: "before" | "now" | "right" | "miss") => `${what} ${slip.word.meant}`;
 type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
+/** After the ride: the word that slipped, in a sentence that was not in the ride. */
+export interface Fresh {
+  /** The word as it was in the ride. */
+  slip: RideSlip;
+  line: Line;
+  /** The step is on the screen. The tries stay when the player goes back and comes again. */
+  open: boolean;
+  /** Tries that were heard and did not pass. */
+  tries: number;
+  /** The last try. */
+  end: FreshEnd | null;
+  /** The near word again: what was heard, and the line that it is from. */
+  near?: { word: EarWord; report: EarReport } | undefined;
+  /** The word, cut from the sentence that passed. */
+  now?: Piece;
+}
+/** As many tries as one word has at the end of a ride. */
+export const freshMost = ({ slip }: Fresh) => (canMishear(slip) ? OPEN_TRIES : LATER_TRIES);
+export const freshOver = (f: Fresh) => f.end === "right" || f.tries >= freshMost(f);
+
+/** The word to offer a new sentence for: one that is not fixed yet, then the last one. A word that only sounded wrong alone
+ *  was never a slip, and it can be practised too. Null: no word, no sentence for it, or the offer was used. */
+export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh">): RideSlip | null {
+  if (s.fresh) return freshOver(s.fresh) ? null : s.fresh.slip;
+  const has = (w: RideSlip) => !!w.word.again;
+  return s.slips.find((w) => !w.fixed && has(w)) ?? s.slips.findLast(has) ?? s.cleared.findLast(has) ?? null;
+}
+
 export interface FixedSound {
   kind: SlipKind;
   meant: string;
@@ -117,6 +146,8 @@ export interface State {
   unsure: { word: string; roman: string }[];
   /** Words that only sounded wrong alone, and were right when they were said once more. Not slips: the end shows them on their own. */
   cleared: RideSlip[];
+  /** The new sentence after the ride. Null until the player takes the offer. */
+  fresh: Fresh | null;
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
   byFile: boolean;
   /** Came back to the first screen from a ride. */
@@ -205,6 +236,7 @@ export function createGame(d: Deps, ui: Lang) {
     slips: [],
     unsure: [],
     cleared: [],
+    fresh: null,
     byFile: false,
     rode: false,
     badFile: false,
@@ -332,6 +364,7 @@ export function createGame(d: Deps, ui: Lang) {
       slips: [],
       unsure: [],
       cleared: [],
+      fresh: null,
     });
     voice = 0;
     try {
@@ -692,6 +725,68 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
+  const patchFresh = (next: Partial<Fresh>) => {
+    if (state.fresh) set({ fresh: { ...state.fresh, ...next } });
+  };
+
+  /** The new sentence. The ear hears all of it, and only the word that slipped counts. */
+  async function sendFresh(clip: Clip): Promise<void> {
+    const id = begin();
+    const { fresh } = state;
+    if (!fresh || freshOver(fresh)) return;
+    const { slip, line } = fresh;
+    set({ mic: "sending", trouble: null });
+    try {
+      const report = await patient(id, d.net.ear({ audio: clip.wav, text: line.text, lang: slip.lang, ui: state.ui }, abort!.signal));
+      if (id !== flow) return;
+      const { end, word } = judgeFresh(report, slip.word.meant);
+      act(end === "right" ? "happy" : "idle");
+      if (end !== "right" || !word) {
+        if (end === "near") d.buzz("slip");
+        set({ mic: "off" });
+        return patchFresh({ end, tries: fresh.tries + 1, near: end === "near" && word ? { word, report } : undefined });
+      }
+      d.buzz("good");
+      const now: Piece = { clip, ...(word.end > word.start ? { span: [word.start, word.end] as [number, number] } : {}) };
+      keep(slip.word, slip.lang);
+      set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now, fixed: true } : s)) });
+      patchFresh({ end, now, near: undefined });
+    } catch (e) {
+      if (id !== flow) return;
+      if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
+      else trouble(e, () => void sendFresh(clip));
+    }
+  }
+
+  async function talkFresh(): Promise<void> {
+    d.speaker.unlock();
+    if (state.mic === "listening") return d.recorder.finish();
+    if (state.mic !== "off" || !state.fresh || freshOver(state.fresh)) return;
+    const id = begin();
+    try {
+      const clip = await listen(id);
+      if (!clip) return;
+      d.buzz("stop");
+      if (!clip.spoke) return set({ mic: "off", quiet: true });
+      await sendFresh(clip);
+    } catch (e) {
+      if (id === flow) trouble(e, () => void talkFresh());
+    }
+  }
+
+  /** The sentence in the voice of the character, or the word as it was in the ride and as it is now. */
+  async function playFresh(what: "line" | "before" | "now"): Promise<void> {
+    const { fresh } = state;
+    if (!fresh || state.mic !== "off") return;
+    if (what === "before") return playSlip(fresh.slip, "before");
+    const name = `fresh ${what}`;
+    if (state.playing === name) return d.speaker.stop();
+    if (what === "line") {
+      const src = fresh.line.audio ?? fresh.line.slow;
+      if (src) await sound(flow, name, src, { onLevel: d.onMouth });
+    } else if (fresh.now) await playPiece(name, fresh.now);
+  }
+
   /** A recording does what the microphone does: it is the line, the red word, or the word at the end. */
   async function useFile(file: Blob, meant?: string): Promise<void> {
     if (state.mic !== "off") return;
@@ -705,6 +800,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (id !== flow) return;
     if (!clip) return set({ mic: "off", badFile: true });
     if (!clip.spoke) return set({ mic: "off", quiet: true });
+    if (screen === "receipt" && state.fresh?.open) return sendFresh(clip);
     if (screen === "receipt") return meant === undefined ? set({ mic: "off" }) : sendAgain(clip, meant);
     return mode === "review" ? sendWord(clip, at) : sendLine(clip, line);
   }
@@ -827,7 +923,9 @@ export function createGame(d: Deps, ui: Lang) {
       return;
     }
     const piece = slip[what];
-    if (!piece) return;
+    if (piece) await playPiece(name, piece);
+  }
+  async function playPiece(name: string, piece: Piece): Promise<void> {
     const cut = piece.span && { from: Math.max(0, piece.span[0] - PAD), to: piece.span[1] + PAD };
     await sound(flow, name, piece.clip.wav, cut);
   }
@@ -856,6 +954,7 @@ export function createGame(d: Deps, ui: Lang) {
       quiet: false,
       badFile: false,
       again: null,
+      fresh: null,
       slow: false,
       playing: null,
       saying: null,
@@ -902,7 +1001,7 @@ export function createGame(d: Deps, ui: Lang) {
     withoutMic() {
       d.speaker.unlock();
       set({ byFile: true, trouble: null });
-      if (state.screen === "street" && state.turn) begin();
+      if ((state.screen === "street" && state.turn) || state.fresh?.open) begin();
       else void board();
     },
     useFile,
@@ -916,6 +1015,26 @@ export function createGame(d: Deps, ui: Lang) {
       else closeSlip(meant);
     },
     playSlip,
+    /** The offer after the ride: say the word in a new sentence. */
+    openFresh() {
+      const slip = freshOffer(state);
+      const line = slip?.word.again;
+      if (!slip || !line || state.mic !== "off") return;
+      begin();
+      set({
+        fresh: state.fresh ? { ...state.fresh, open: true } : { slip, line, open: true, tries: 0, end: null },
+        again: null, quiet: false, badFile: false, trouble: null, playing: null,
+      });
+    },
+    closeFresh() {
+      begin();
+      d.onLevel(0, 0);
+      act("idle");
+      set({ mic: "off", slow: false, quiet: false, badFile: false, trouble: null, playing: null });
+      patchFresh({ open: false });
+    },
+    talkFresh,
+    playFresh,
     /** From a red word: the player can lend the voice, and comes back to the same word. */
     askVoice() {
       begin();

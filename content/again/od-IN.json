@@ -1,0 +1,13 @@
+{
+  "lang": "od-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"ବାଟ","text":"ଏହି ବାଟ ଷ୍ଟେସନ ଯାଏ","en":"This road goes to the station","checked":"model"},
+    {"word":"ଦର","text":"ଆଜି ପିଆଜ ଦର କମ ଅଛି","en":"The price of onions is low today","checked":"model"},
+    {"word":"ଖାଲି","text":"ଏହି ଚେୟାର ଖାଲି ଅଛି","en":"This chair is free","checked":"model"},
+    {"word":"ବସ","text":"ଆଜି ବସ ଡେରିରେ ଆସିବ","en":"The bus will come late today","checked":"model"},
+    {"word":"ଟିକେ","text":"ଚାହାରେ ଟିକେ କ୍ଷୀର ଦିଅନ୍ତୁ","en":"Put a little milk in the tea","checked":"model"},
+    {"word":"ଗରମ","text":"ଏହି ଚାହା ବହୁତ ଗରମ","en":"This tea is very hot","checked":"model"},
+    {"word":"ଭୋକ","text":"ପିଲାଟିକୁ ବହୁତ ଭୋକ ଲାଗିଲାଣି","en":"The child is very hungry","checked":"model"}
+  ]
+}
