@@ -21,7 +21,7 @@
     {"word":"കാൽ","text":"കാൽ മണിക്കൂർ കാത്തിരിക്കൂ","en":"Wait a quarter of an hour","checked":"model"},
     {"word":"വെള്ളം","text":"കുറച്ച് വെള്ളം തരൂ","en":"Please give me some water","checked":"model"},
     {"word":"വെള്ളം","text":"ഇവിടെ വെള്ളം കിട്ടുമോ","en":"Can I get some water here?","checked":"model"},
-    {"word":"വണ്ടി","text":"വണ്ടി എവിടെ ഉണ്ട്","en":"Where is the vehicle?","checked":"model"},
+    {"word":"വണ്ടി","text":"വണ്ടി എവിടെയാണ്","en":"Where is the vehicle?","checked":"model"},
     {"word":"വണ്ടി","text":"വണ്ടി ഇവിടെ നിർത്തൂ","en":"Stop the vehicle here","checked":"model"}
   ]
 }
