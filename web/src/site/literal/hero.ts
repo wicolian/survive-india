@@ -226,7 +226,8 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   $("[data-one] span").textContent = copy.say(line.meant);
   $("[data-one]").hidden = !asked;
   $("[data-play=right]").hidden = !heard || !!asked;
-  $("[data-face-of=out] > [data-again]").hidden = !!heard;
+  // A right line leads to the ride. A slip leads back to the sound.
+  $("[data-face-of=out] > [data-again]").hidden = $("[data-face-of=out] > [data-ride]").hidden = !!heard;
   $("[data-face-of=out] details [data-again]").hidden = !heard;
   face("out");
   void happen(mine, answer);

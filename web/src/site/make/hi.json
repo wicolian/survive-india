@@ -55,7 +55,7 @@
   "Code on GitHub": "GitHub पर कोड",
   "Example, in a computer voice: \"What time does the milkman come in the morning?\"": "उदाहरण, कंप्यूटर की आवाज़ में।",
   "Survive India": "Survive India",
-  "Practise the local language with <1>Manju</1> before your trip.": "यात्रा से पहले <1>मंजू</1> के साथ स्थानीय भाषा बोलने का अभ्यास कीजिए।",
+  "Speak an Indian language out loud. <1>Manju</1> hears what you really said.": "भारतीय भाषा बोलकर सीखिए। <1>मंजू</1> वही सुनता है जो आपने सच में बोला।",
   "Hear an example": "उदाहरण सुनिए",
   "Review the sound": "आवाज़ फिर से सुनिए",
   "Recorded computer voice": "कंप्यूटर की रिकॉर्ड की हुई आवाज़",
@@ -74,5 +74,10 @@
   "<1/> people said <2/> Kannada words correctly. We marked <3/> as wrong (<4/>).": "<1/> लोगों ने कन्नड़ के <2/> शब्द सही बोले। हमने उनमें से <3/> को गलत बताया (<4/>)।",
   "We also miss some mistakes. Native speakers have yet to check our lines.": "कुछ गलतियाँ हमसे छूट भी जाती हैं। इन भाषाओं को बचपन से बोलने वालों ने अभी हमारे वाक्य नहीं जाँचे हैं।",
   "See all results": "सभी नतीजे देखिए",
-  "Practise speaking an Indian language with a local driver before your trip.": "यात्रा से पहले किसी स्थानीय ड्राइवर के साथ भारतीय भाषा बोलने का अभ्यास कीजिए।"
+  "Speak an Indian language out loud. The driver hears what you really said, and shows you the sound that slipped.": "भारतीय भाषा बोलकर सीखिए। ड्राइवर वही सुनता है जो आपने सच में बोला, और बताता है कि कौन सी आवाज़ फिसली।",
+  "Now bargain for the fare": "अब किराये का मोलभाव कीजिए",
+  "He asks 300. Pay 170.": "वह 300 माँगता है। आप 170 दीजिए।",
+  "Talk the price down in his language. A wrong word costs you.": "उसी की भाषा में दाम कम कराइए। गलत शब्द महँगा पड़ता है।",
+  "The driver smiles. The meter shows 170 rupees.": "ड्राइवर मुस्कुरा रहा है। मीटर पर 170 रुपये हैं।",
+  "Practise a whole talk": "पूरी बातचीत का अभ्यास कीजिए"
 }

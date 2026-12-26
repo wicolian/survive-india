@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!--site:head title="Survive India" description="Practise speaking an Indian language with a local driver before your trip." path="/"-->
+    <!--site:head title="Survive India" description="Speak an Indian language out loud. The driver hears what you really said, and shows you the sound that slipped." path="/"-->
     <link rel="stylesheet" href="/src/site/landing.css" />
     <link rel="stylesheet" href="/src/site/literal/hero.css" />
     <link rel="stylesheet" href="/src/site/literal/game.css" />
@@ -18,7 +18,7 @@
             <h1>Survive India</h1>
             <button class="language" data-language type="button" aria-haspopup="dialog">Kannada</button>
           </div>
-          <p>Practise the local language with <span data-driver>Manju</span> before your trip.</p>
+          <p>Speak an Indian language out loud. <span data-driver>Manju</span> hears what you really said.</p>
         </div>
         <div class="hero-street">
           <picture>
@@ -52,7 +52,8 @@
           <div data-face-of="out" inert>
             <h2 data-title tabindex="-1" aria-live="polite" aria-describedby="origin"></h2>
             <p id="origin" class="small-print" data-from></p>
-            <button type="button" class="btn main" data-again>Back to the line</button>
+            <a class="btn main" data-ride href="/play/">Now bargain for the fare</a>
+            <button type="button" class="link" data-again>Back to the line</button>
             <button type="button" class="btn main" data-play="right" hidden>Hear the correct line</button>
             <button type="button" class="btn main" data-one hidden><span></span></button>
             <details>
@@ -65,7 +66,6 @@
               </div>
               <div class="out-go">
                 <button type="button" class="link" data-clip>Take a clip</button>
-                <a class="link" data-ride href="/play/">Play a ride</a>
                 <button type="button" class="link" data-again>Back to the line</button>
               </div>
             </details>
@@ -132,7 +132,17 @@
             <div class="own-next"><button type="button" class="btn" data-again-own hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button><button type="button" class="btn" data-other hidden>Another sentence</button></div>
           </div>
           <input type="file" accept="audio/*" data-sound tabindex="-1" hidden />
+          <a class="text-link" href="/play/#talk">Practise a whole talk</a>
         </div>
+      </section>
+
+      <section class="part ride">
+        <div>
+          <h2>He asks 300. Pay 170.</h2>
+          <p>Talk the price down in his language. A wrong word costs you.</p>
+          <a class="btn main" href="/play/">Play a ride</a>
+        </div>
+        <img src="/site/ride-fair.webp" alt="The driver smiles. The meter shows 170 rupees." width="960" height="720" loading="lazy" />
       </section>
 
       <section class="part fool" id="fool" data-game>
