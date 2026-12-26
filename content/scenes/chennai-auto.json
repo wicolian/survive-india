@@ -79,7 +79,12 @@
     "voice": {
       "model": "bulbul:v4-flash",
       "speaker": "arun_ta_customer",
-      "pace": 1
+      "pace": 1,
+      "acting": {
+        "talk": { "pace": 1.08, "pitch": 0.12, "loudness": 1.2, "temperature": 0.9 },
+        "angry": { "pace": 1.12, "pitch": -0.05, "loudness": 1.8, "temperature": 0.9 },
+        "line": { "pace": 0.92, "pitch": 0, "loudness": 1, "temperature": 0.6, "rest": true }
+      }
     },
     "persona": "Selvam has driven an auto in Chennai since he was twenty. He is loud, quick and kind. He talks like an elder brother, says the sea breeze is free but petrol is not, and is happy when somebody tries to speak Tamil. He never laughs at a mistake: he answers what he heard, puzzled, and then helps. He grumbles about the heat and the traffic, not about people."
   },

@@ -3,7 +3,7 @@
 use crate::contract::*;
 use crate::desk::{code, Desk, Feel, Label, Worded};
 use crate::sound::{Signer, Sound};
-use engine::{from_hint, pick, understand, Asked, Fixed, Game, Library, Manners, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
+use engine::{from_hint, pick, understand, Asked, Fixed, Game, Library, Manners, Moment, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -109,8 +109,8 @@ impl<'a, T: Transport> Street<'a, T> {
             None => None,
         };
         let told = RefCell::new(String::new());
-        let voice = |npc: &Offered| {
-            let link = self.link(scene, npc, false);
+        let voice = |turn: &Turn, npc: &Offered| {
+            let link = self.link(scene, npc, moment(turn), false);
             if *told.borrow() != link {
                 voice(&link);
                 told.replace(link);
@@ -119,7 +119,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let salt = session.game.turn as usize + 1 + session.id.len() + session.started_ms as usize % 7;
         let start = self.desk.now();
         let (transcript, said, report, draft, manner) = match &line {
-            Some(l) => self.read_line(scene, session, l, clip, |turn, words| voice(&self.answer(scene, turn, words, &session.ui, salt))).await?,
+            Some(l) => self.read_line(scene, session, l, clip, |turn, words| voice(turn, &self.answer(scene, turn, words, &session.ui, salt))).await?,
             None => self.free_line(scene, &session.game, clip).await?,
         };
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
@@ -135,7 +135,7 @@ impl<'a, T: Transport> Street<'a, T> {
             };
             self.desk.mark(if worded.is_some() { "words" } else { "fixed" }, from);
             let npc = self.answer(scene, &turn, worded.as_ref(), &session.ui, salt);
-            voice(&npc);
+            voice(&turn, &npc);
             npc
         };
         let (npc, ear) = join(answer, async {
@@ -440,18 +440,21 @@ impl<'a, T: Transport> Street<'a, T> {
         say
     }
 
-    fn link(&self, scene: &Scene, line: &Offered, slow: bool) -> String {
-        self.signer.url(&Sound::new(&line.text, code(scene.lang), &scene.npc.voice, slow))
+    fn link(&self, scene: &Scene, line: &Offered, moment: Moment, slow: bool) -> String {
+        let voice = &scene.npc.voice;
+        let rest = moment == Moment::Line && voice.acting.get(&moment).is_some_and(|a| a.rest);
+        let text = if rest { rested(&line.text, scene) } else { line.text.clone() };
+        self.signer.url(&Sound::acted(&text, code(scene.lang), voice, moment, slow))
     }
 
-    fn line(&self, scene: &Scene, line: &Offered, slow: bool) -> Line {
+    fn line(&self, scene: &Scene, line: &Offered, moment: Moment) -> Line {
         Line {
             id: line.id.clone(),
             text: line.text.clone(),
             roman: roman(&line.text, scene.lang),
             meaning: line.meaning.clone(),
-            audio: Some(self.link(scene, line, false)),
-            slow: slow.then(|| self.link(scene, line, true)),
+            audio: Some(self.link(scene, line, moment, false)),
+            slow: (moment == Moment::Line).then(|| self.link(scene, line, moment, true)),
         }
     }
 
@@ -468,8 +471,8 @@ impl<'a, T: Transport> Street<'a, T> {
             session: session.id.clone(),
             turn: game.turn,
             scene: scene_info(scene, &session.ui, self.desk.library),
-            npc: self.line(scene, &session.npc, false),
-            say: session.say.iter().map(|l| self.line(scene, l, true)).collect(),
+            npc: self.line(scene, &session.npc, moment(turn)),
+            say: session.say.iter().map(|l| self.line(scene, l, Moment::Line)).collect(),
             money: self::money(scene, game),
             local: game.local,
             ear,
@@ -590,4 +593,22 @@ pub fn scene_info(scene: &Scene, ui: &str, library: &Library) -> SceneInfo {
 /// The lines that are said when no model is asked, so that a caller can make their sound before the show.
 pub fn opening(scene: &Scene) -> &[engine::Spoken] {
     scene.lines.get(&Move::Greet).map_or(&[], Vec::as_slice)
+}
+
+/// The spoken text of a line to repeat, with a comma after the word that is easy to get wrong: Bulbul makes a short rest
+/// there. The line on the screen has no comma.
+fn rested(text: &str, scene: &Scene) -> String {
+    let words: Vec<&str> = text.split(' ').collect();
+    let hard = words.iter().take(words.len() - 1).position(|w| scene.traps.iter().any(|t| t.meant == *w));
+    let with = |(i, w): (usize, &&str)| if Some(i) == hard { format!("{w},") } else { w.to_string() };
+    words.iter().enumerate().map(with).collect::<Vec<_>>().join(" ")
+}
+
+/// How the driver says the answer of this turn. The early link and the last one must agree, or a line is paid twice.
+fn moment(turn: &Turn) -> Moment {
+    match turn {
+        Turn { mood: Mood::Angry, .. } => Moment::Angry,
+        Turn { trap: Some(_), .. } => Moment::Shock,
+        _ => Moment::Talk,
+    }
 }

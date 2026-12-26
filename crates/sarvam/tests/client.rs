@@ -137,3 +137,13 @@ async fn chat_asks_for_json_when_there_is_a_schema_and_counts_real_tokens() {
     s.net.fault("/v2/chat/completions", Fault::Body(r#"{"choices":[{"message":{"content":null}}]}"#));
     assert!(matches!(s.chat(chat(None), LIMIT).await, Err(Error::Shape(_))));
 }
+
+/// A plain voice sends none of the three (see above), and one with feeling sends round numbers.
+#[tokio::test]
+async fn a_voice_with_feeling_says_how() {
+    let s = client(Mock::default());
+    let ask = Speak { text: "ಬನ್ನಿ", lang: "kn-IN", model: VOICE, speaker: "a_kn_b", pace: 1.08, codec: Codec::Mp3 };
+    s.act(ask, Some(Acting { pitch: -0.05, loudness: 1.8, temperature: 0.9 }), LIMIT).await.unwrap();
+    let sent: Value = serde_json::from_slice(&s.net.calls("/text-to-speech/stream")[0].body).unwrap();
+    assert_eq!((&sent["pace"], &sent["pitch"], &sent["loudness"], &sent["temperature"]), (&json!(1.08), &json!(-0.05), &json!(1.8), &json!(0.9)));
+}

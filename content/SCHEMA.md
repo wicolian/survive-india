@@ -50,6 +50,8 @@ npc        object   the character
   name       string   in Roman letters, shown to the player
   role       words map
   voice      object   { model: "bulbul:v4-flash", speaker: "chetan_kn_conversation", pace: 1.0 }
+    acting     object   optional: how this person acts in a moment. Keys: talk, shock (heard another word), angry (the player was rude), line (to repeat)
+                        { pace, pitch -0.5 to 0.5, loudness 0.1 to 2.5, temperature 0.01 to 1, speaker?: another voice, rest?: a short rest after a trap word }
   look       string   optional, English: how this person looks, for the people who draw the street. The game does not read it
   persona    string   English, 2 to 5 sentences, for the model: how this person talks, what they like, what annoys them
 money      object   whole rupees, each a multiple of 10

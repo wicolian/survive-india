@@ -366,7 +366,7 @@ async fn call(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done
     let link = |agent: &Agent, text: &str| {
         let voice = &agent.voice;
         let pace = (voice.pace * 100.0).round() as u16;
-        let sound = Sound { text: text.into(), lang: code(agent.lang).into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace };
+        let sound = Sound { text: text.into(), lang: code(agent.lang).into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None };
         let url = shop.signer.url(&sound);
         // Made now, so that it is ready when the app asks for it.
         let (env, key, payer) = (env.clone(), url.trim_start_matches(PATH).to_string(), payer.clone());

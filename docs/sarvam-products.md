@@ -105,6 +105,7 @@ A product is marked **used** only when a real call from our code did a real job.
 
 ## Bulbul (text-to-speech)
 
+- **Feeling (26 Dec).** Bulbul has no way to mark one word, so a scene file says how its driver acts in a moment: talk, shock, anger, and a line to repeat (`npc.voice.acting`: pace, pitch, loudness, temperature, or another voice). A person listened and chose the settings for the Chennai and Bengaluru auto drivers. The other drivers still have the plain voice. A comma after the hard word gives a short rest there.
 - **What it is.** 11 languages, 2 rupees for 1,000 characters (`bulbul:v4-flash`).
 - **Status: used** in the game and as the landlord's voice.
 - **Does the strict ear agree with this voice?** 18 lines from "Read the street", 77 words (Kannada, Hindi, Tamil): 71 passed, 1 unsure, **5 called a slip (6%)**: ವಡದ, फास्ट, कहाँ, சாலை, நேரம். The ear would blame a player who copies the teacher on these words. We do not know if the voice or the ear is wrong. No native speaker has listened. We measured this before the ear got its rule of three listens that agree, and did not repeat it.

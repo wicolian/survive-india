@@ -156,6 +156,17 @@ pub struct Speak<'a> {
     pub codec: Codec,
 }
 
+/// How a line is acted. Bulbul has no way to mark one word, these are for the whole line.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Acting {
+    /// -0.5 to 0.5, 0 is normal.
+    pub pitch: f32,
+    /// 0.1 to 2.5, 1 is normal.
+    pub loudness: f32,
+    /// 0.01 to 1. Higher is livelier, 0.6 is Sarvam's own.
+    pub temperature: f32,
+}
+
 pub struct CopyVoice<'a> {
     pub text: &'a str,
     pub lang: &'a str,
@@ -244,8 +255,13 @@ impl<T: Transport> Sarvam<T> {
 
     /// The whole sound at once.
     pub async fn speak(&self, ask: Speak<'_>, limit: Limit) -> Result<Reply<Vec<u8>>, Error> {
+        self.act(ask, None, limit).await
+    }
+
+    /// The same, with feeling.
+    pub async fn act(&self, ask: Speak<'_>, acting: Option<Acting>, limit: Limit) -> Result<Reply<Vec<u8>>, Error> {
         let cost = Cost::speak(ask.text, ask.model);
-        let (bytes, ms) = self.whole("/text-to-speech/stream", JSON.into(), speech(&ask)?, limit).await?;
+        let (bytes, ms) = self.whole("/text-to-speech/stream", JSON.into(), speech(&ask, acting)?, limit).await?;
         if bytes.len() < 100 {
             return Err(Error::Shape("a voice with no sound".into()));
         }
@@ -256,7 +272,7 @@ impl<T: Transport> Sarvam<T> {
     pub async fn speak_stream(&self, ask: Speak<'_>, limit: Limit) -> Result<Reply<Bytes>, Error> {
         let cost = Cost::speak(ask.text, ask.model);
         let start = self.net.now_ms();
-        let answer = self.send("/text-to-speech/stream", JSON.into(), speech(&ask)?, limit).await?;
+        let answer = self.send("/text-to-speech/stream", JSON.into(), speech(&ask, None)?, limit).await?;
         Ok(Reply { value: answer.body, cost, ms: self.since(start) })
     }
 
@@ -404,18 +420,28 @@ impl<T: Transport> Sarvam<T> {
 
 const JSON: &str = "application/json";
 
-fn speech(ask: &Speak<'_>) -> Result<Vec<u8>, Error> {
+fn speech(ask: &Speak<'_>, acting: Option<Acting>) -> Result<Vec<u8>, Error> {
     if ask.text.trim().is_empty() || ask.text.chars().count() > 3500 {
         return Err(Error::Input("a voice takes 1 to 3,500 characters"));
     }
     let mut body = json!({
         "text": ask.text, "language_code": ask.lang, "model": ask.model, "speaker": ask.speaker,
-        "pace": (ask.pace * 100.0).round() as f64 / 100.0, "output_audio_codec": ask.codec.name(),
+        "pace": hundredths(ask.pace), "output_audio_codec": ask.codec.name(),
     });
+    if let Some(a) = acting {
+        body["pitch"] = json!(hundredths(a.pitch));
+        body["loudness"] = json!(hundredths(a.loudness));
+        body["temperature"] = json!(hundredths(a.temperature));
+    }
     if ask.codec == Codec::Mp3 {
         body["output_audio_bitrate"] = json!("64k");
     }
     Ok(body.to_string().into_bytes())
+}
+
+/// 0.8 as an f32 would be sent as 0.800000011920929.
+fn hundredths(x: f32) -> f64 {
+    (x * 100.0).round() as f64 / 100.0
 }
 
 fn parse<'a, V: Deserialize<'a>>(bytes: &'a [u8]) -> Result<V, Error> {

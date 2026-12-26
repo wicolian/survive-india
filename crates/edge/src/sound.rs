@@ -2,7 +2,8 @@
 //! of their own, and no table of lines is needed.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use engine::Voice;
+use engine::{Moment, Voice};
+use sarvam::Acting;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -22,13 +23,31 @@ pub struct Sound {
     /// In hundredths, so that the same line always has the same link.
     #[serde(rename = "p")]
     pub pace: u16,
+    /// Pitch, loudness and temperature, in hundredths too. Not in the link of a plain voice.
+    #[serde(rename = "f", default, skip_serializing_if = "Option::is_none")]
+    pub acting: Option<[i16; 3]>,
 }
 
 impl Sound {
     pub fn new(text: &str, lang: &str, voice: &Voice, slow: bool) -> Sound {
         let pace = if slow { voice.pace * 0.7 } else { voice.pace };
         let pace = (pace.clamp(0.5, 2.0) * 100.0).round() as u16;
-        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace }
+        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None }
+    }
+
+    /// The line as this person acts it in that moment.
+    pub fn acted(text: &str, lang: &str, voice: &Voice, moment: Moment, slow: bool) -> Sound {
+        let Some(a) = voice.acting.get(&moment) else {
+            return Sound::new(text, lang, voice, slow);
+        };
+        let speaker = a.speaker.clone().unwrap_or_else(|| voice.speaker.clone());
+        let whole = |x: f32| (x * 100.0).round() as i16;
+        let acting = Some([whole(a.pitch), whole(a.loudness), whole(a.temperature)]);
+        Sound { acting, ..Sound::new(text, lang, &Voice { speaker, pace: a.pace, ..voice.clone() }, slow) }
+    }
+
+    pub fn acting(&self) -> Option<Acting> {
+        self.acting.map(|a| a.map(|x| f32::from(x) / 100.0)).map(|[pitch, loudness, temperature]| Acting { pitch, loudness, temperature })
     }
 }
 

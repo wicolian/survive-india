@@ -64,6 +64,37 @@ pub struct Voice {
     pub model: String,
     pub speaker: String,
     pub pace: f32,
+    /// How this person acts in a moment. A moment that is not here has the plain voice.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub acting: BTreeMap<Moment, Delivery>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Moment {
+    /// The talk of the street.
+    Talk,
+    /// They heard another word: "A lizard?!"
+    Shock,
+    /// The player was rude.
+    Angry,
+    /// A line for the player to repeat. It must stay clear.
+    Line,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Delivery {
+    /// Another voice for this moment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speaker: Option<String>,
+    pub pace: f32,
+    pub pitch: f32,
+    pub loudness: f32,
+    pub temperature: f32,
+    /// For a line to repeat: a short rest after the word that is easy to get wrong.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub rest: bool,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -186,6 +217,10 @@ impl Scene {
         need(self.strings.contains_key(EN), "strings: en-IN is missing".into());
         need(english(&self.npc.role), "npc.role: en-IN is missing".into());
         need((0.5..=2.0).contains(&self.npc.voice.pace), "npc.voice.pace: 0.5 to 2".into());
+        for (moment, a) in &self.npc.voice.acting {
+            let fits = (0.5..=2.0).contains(&a.pace) && (-0.5..=0.5).contains(&a.pitch) && (0.1..=2.5).contains(&a.loudness) && (0.01..=1.0).contains(&a.temperature);
+            need(fits, format!("npc.voice.acting.{moment:?}: Bulbul takes pace 0.5 to 2, pitch -0.5 to 0.5, loudness 0.1 to 2.5, temperature 0.01 to 1"));
+        }
         need(english(&self.want.meaning), "want.meaning: en-IN is missing".into());
         need(!self.want.words.is_empty(), "want.words: at least one".into());
         need(self.keyterms.len() <= 20, "keyterms: 20 at most".into());

@@ -419,7 +419,7 @@ impl Sounds {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
-        let made = shop.sarvam(&self.env, payer).speak(speak, Limit::new(8_000, 3)).await;
+        let made = shop.sarvam(&self.env, payer).act(speak, sound.acting(), Limit::new(8_000, 3)).await;
         let spent = if made.as_ref().err().is_some_and(|e| !e.may_cost()) { 0 } else { cost };
         self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;

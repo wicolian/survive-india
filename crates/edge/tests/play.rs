@@ -771,3 +771,44 @@ async fn in_a_gentle_language_an_unsure_near_word_is_a_question_and_stays_on_the
         }
     }
 }
+
+/// Each moment has its own voice, and the link that goes out early is the one of the answer: else one line is paid twice.
+#[tokio::test]
+async fn the_driver_sounds_shocked_angry_and_calm_and_each_line_is_made_once() {
+    let mut p = Player::new(mock());
+    let open = |p: &Player, link: &str| p.signer.open(link.strip_prefix(PATH).unwrap()).unwrap();
+    let voice = Library::built_in().scene("bengaluru-auto").unwrap().npc.voice.clone();
+    p.library = library().with_manners(&[("kn-IN", include_str!("../../engine/tests/fixtures/tone-kn.json"))]);
+    p.library.scenes[0].npc.voice = voice.clone();
+    let mut heard = vec![];
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().clone();
+    for (said, id, moment) in [
+        (level3.text.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"), Some(level3.id.as_str()), engine::Moment::Shock),
+        ("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ".to_string(), None, engine::Moment::Angry),
+    ] {
+        let mut session = p.session.clone();
+        let early = std::cell::RefCell::new(vec![]);
+        let out = p.street().turn_with(&mut session, &speech(&said), id, NOW + 1_000, |l| early.borrow_mut().push(l.to_string())).await.unwrap();
+        let link = out.npc.audio.unwrap();
+        assert_eq!(early.borrow().last().unwrap_or(&link), &link, "{moment:?}");
+        assert_eq!(open(&p, &link), Sound::acted(&out.npc.text, "kn-IN", &voice, moment, false));
+        heard.push(open(&p, &link).acting);
+    }
+    heard.push(open(&p, p.last.npc.audio.as_ref().unwrap()).acting);
+    assert!(heard.iter().all(Option::is_some) && heard[0] != heard[1] && heard[1] != heard[2] && heard[0] != heard[2], "{heard:?}");
+}
+
+/// The rest is only in the voice. The player reads the line as it is written.
+#[test]
+fn a_line_to_repeat_rests_after_the_hard_word() {
+    let (library, sarvam, signer) = (Library::built_in(), Sarvam::new(mock(), "k"), Signer::new("k"));
+    let scene = library.scene("chennai-auto").unwrap();
+    let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
+    let line = (0..9).find_map(|i| {
+        let (_, out) = street.start(scene, format!("{i:032}"), "en-IN", NOW + i);
+        out.say.into_iter().find(|l| l.text.contains("மழை "))
+    }).expect("a line about rain");
+    let sound = signer.open(line.audio.unwrap().strip_prefix(PATH).unwrap()).unwrap();
+    assert!(!line.text.contains("மழை,") && sound.text == line.text.replace("மழை ", "மழை, "), "{}", sound.text);
+}
