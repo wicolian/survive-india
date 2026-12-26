@@ -15,6 +15,8 @@ pub(crate) const DAY: i64 = 24 * HOUR;
 const REST: i64 = 30 * DAY;
 /// An account signs in again after this, also with a visit every day.
 const LONGEST: i64 = 180 * DAY;
+/// What a player told us, see `notes.rs`. The privacy page says 90 days.
+const KEEP_NOTES: i64 = 90 * DAY;
 /// How long a passkey counts as "just used".
 const FRESH: i64 = 10 * MINUTE;
 /// A larger body is not read.
@@ -318,6 +320,7 @@ impl<D: Db> Desk<D> {
             ("GET", "account/slips") => self.slips(ask).await,
             ("POST", "account/slips") => self.add_slips(ask).await,
             ("POST", "account/slips/forget") => self.forget_slip(ask).await,
+            ("POST", "account/note") => self.add_note(ask).await,
             ("GET", "keys") => self.keys(ask).await,
             ("POST", "keys") => self.make_key(ask).await,
             ("DELETE", "keys") => self.revoke_all_keys(ask).await,
@@ -370,7 +373,7 @@ impl<D: Db> Desk<D> {
         if counts.passed(&rows) { Ok(()) } else { Err(counts.refusal(now)) }
     }
 
-    /// Removes what is over. It runs with each request that adds a guest or a challenge, a part at a time.
+    /// Removes what is over. It runs with each request that adds a guest, a challenge or a note, a part at a time.
     pub(crate) fn sweep(&self, now: i64) -> Vec<Sql> {
         vec![
             sql!("DELETE FROM challenges WHERE ends_at < ?1", now),
@@ -378,6 +381,7 @@ impl<D: Db> Desk<D> {
             sql!("DELETE FROM sessions WHERE hash IN (SELECT hash FROM sessions WHERE seen_at < ?1 LIMIT 50)", now - REST),
             sql!("DELETE FROM players WHERE id IN (SELECT id FROM players WHERE saved_at IS NULL AND seen_at < ?1 LIMIT 50)", now - REST),
             sql!("DELETE FROM key_totals WHERE day < ?1", crate::day::day(now) - 1),
+            sql!("DELETE FROM notes WHERE at < ?1", now - KEEP_NOTES),
         ]
     }
 }

@@ -9,7 +9,7 @@
 
 import { AccountError } from "./error";
 import { create, forgetPasskey, get, type CreateOptions, type GetOptions } from "./passkey";
-import type { ApiKey, Me, Play, Progress, Reason, Slip, SlipWord, Usage } from "./types";
+import type { ApiKey, Me, Note, Play, Progress, Reason, Slip, SlipWord, Usage } from "./types";
 
 export { AccountError } from "./error";
 export { passkeysWork } from "./passkey";
@@ -104,6 +104,9 @@ export const account = {
   remove: () => call<Me>("DELETE", "account"),
   /** Everything that we hold about this player. An account needs a fresh sign-in, so it is a call and not a link. */
   exportData: () => call<Record<string, unknown>>("GET", "account/export"),
+
+  /** "Did something feel wrong?" It needs no player, and the server does not keep who wrote it. */
+  note: (note: Note) => call<{ kept: true }>("POST", "account/note", note),
 
   progress: () => call<Progress>("GET", "account/progress"),
   addPlay: (play: Play) => asPlayer(() => call<Progress>("POST", "account/plays", play)),

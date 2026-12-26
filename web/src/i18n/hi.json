@@ -418,5 +418,20 @@
   "trouble.sarvam_key.title": "Sarvam ने आपकी key नहीं मानी",
   "trouble.sarvam_key.body": "आपकी लाइन सुरक्षित है। key बदलें, या इस साइट की key इस्तेमाल करें।",
   "trouble.sarvam_wallet.title": "आपका Sarvam वॉलेट खाली है",
-  "trouble.sarvam_wallet.body": "आपकी लाइन सुरक्षित है। वॉलेट भरें, या इस साइट की key इस्तेमाल करें।"
+  "trouble.sarvam_wallet.body": "आपकी लाइन सुरक्षित है। वॉलेट भरें, या इस साइट की key इस्तेमाल करें।",
+  "tell.open": "कुछ गड़बड़ लगी?",
+  "tell.title": "क्या गड़बड़ लगी?",
+  "tell.heard": "इसने मुझे गलत सुना",
+  "tell.line": "कोई लाइन गलत लगती है",
+  "tell.broken": "यह टूट गया या अटक गया",
+  "tell.other": "कुछ और",
+  "tell.more": "चाहें तो और बताएँ",
+  "tell.speak": "मैं {language} अच्छी तरह बोल सकता/सकती हूँ",
+  "tell.safe": "हम यह नोट, सवारी और आपकी भाषा 90 दिन रखते हैं। न नाम, न पता, न रिकॉर्डिंग।",
+  "tell.send": "भेजें",
+  "tell.sending": "भेज रहे हैं...",
+  "tell.thanks": "शुक्रिया। हम हर नोट पढ़ते हैं।",
+  "tell.fail": "यह नहीं गया। फिर से कोशिश करें।",
+  "tell.pick": "एक चुनें, या कुछ शब्द लिखें।",
+  "tell.close": "बंद करें"
 }

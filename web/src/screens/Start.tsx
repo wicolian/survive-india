@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
 import { EAR_ONLY, EAR_ONLY_LANGS, isEarOnly } from "../gentle/languages";
@@ -8,12 +8,13 @@ import { Board, byRoute, cityName, LETTERS } from "../parts/Board";
 import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink } from "../parts/OwnKey";
+import { Tell, TellLink } from "../parts/Tell";
 import { WatchButton } from "../watch/WatchParts";
 import { TroubleCard } from "../parts/TroubleCard";
 
 export function Start() {
   const { game, state } = useGame();
-  const { scenes, scene, ui, trouble, sounds } = state;
+  const { scenes, scene, ui, trouble, sounds, rode } = state;
 
   // The boards use small fonts. The ride needs the full font of its city, so it comes while the person reads.
   const lang = scene?.lang;
@@ -78,6 +79,7 @@ export function Start() {
               </button>
               <More sounds={sounds.length} />
             </div>
+            {rode && <TellLink />}
             <KeyLink className="link payer" />
           </div>
         )}
@@ -89,6 +91,7 @@ export function Start() {
 /** Everything beside the ride, behind one word. */
 function More({ sounds }: { sounds: number }) {
   const sheet = useRef<HTMLDialogElement>(null);
+  const [telling, setTelling] = useState(false);
   const row = (page: "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string) => (
     <button type="button" onClick={() => (sheet.current?.close(), openPage(page))}>
       <Icon name={icon} />
@@ -111,11 +114,18 @@ function More({ sounds }: { sounds: number }) {
           {row("ear", "ear", t("start.how"), t("more.ear"))}
           {row("gentle", "globe", t("more.gentle"), t("more.gentleHow"))}
           {sounds > 0 && row("sounds", "check", t("more.sounds"), t("start.sounds", { n: sounds }))}
+          <button type="button" aria-haspopup="dialog" onClick={() => (sheet.current?.close(), setTelling(true))}>
+            <Icon name="pen" />
+            <span>
+              <b>{t("tell.open")}</b>
+            </span>
+          </button>
           <button type="button" className="btn wide" onClick={() => sheet.current?.close()}>
             {t("street.cancel")}
           </button>
         </div>
       </dialog>
+      {telling && <Tell onClose={() => setTelling(false)} />}
     </>
   );
 }

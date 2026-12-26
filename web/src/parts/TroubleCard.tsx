@@ -7,6 +7,7 @@ import { openPage } from "../pages";
 import { WatchButton } from "../watch/WatchParts";
 import { useNewPayer } from "./OwnKey";
 import { Rest } from "./Rest";
+import { TellLink } from "./Tell";
 
 /** The microphone is not there. The ride goes on without it, so no person is stuck here. */
 const NO_MIC = new Set<string>(["denied", "nomic", "micbusy", "unsupported"]);
@@ -110,6 +111,7 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
         )}
         {(code === "busy" || code === "offline" || (state.screen === "start" && !noMic)) && watch}
         {leave}
+        {code !== "offline" && <TellLink />}
       </div>
     </div>
   );

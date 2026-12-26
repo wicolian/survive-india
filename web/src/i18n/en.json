@@ -418,5 +418,20 @@
   "trouble.sarvam_key.title": "Sarvam did not take your key",
   "trouble.sarvam_key.body": "Your line is not lost. Change the key, or use the key of this site.",
   "trouble.sarvam_wallet.title": "Your Sarvam wallet is empty",
-  "trouble.sarvam_wallet.body": "Your line is not lost. Fill the wallet, or use the key of this site."
+  "trouble.sarvam_wallet.body": "Your line is not lost. Fill the wallet, or use the key of this site.",
+  "tell.open": "Did something feel wrong?",
+  "tell.title": "What felt wrong?",
+  "tell.heard": "It heard me wrong",
+  "tell.line": "A line sounds wrong",
+  "tell.broken": "It broke or got stuck",
+  "tell.other": "Something else",
+  "tell.more": "Tell us more, if you like",
+  "tell.speak": "I speak {language} well",
+  "tell.safe": "We keep this note, the ride and your language for 90 days. No name, no address, no recording.",
+  "tell.send": "Send it",
+  "tell.sending": "Sending...",
+  "tell.thanks": "Thank you. We read every note.",
+  "tell.fail": "It did not go out. Try again.",
+  "tell.pick": "Pick one, or write a few words.",
+  "tell.close": "Close"
 }

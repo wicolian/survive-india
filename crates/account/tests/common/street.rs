@@ -27,6 +27,7 @@ impl Sqlite {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch("PRAGMA foreign_keys = ON").unwrap();
         db.execute_batch(include_str!("../../../../migrations/0001_account.sql")).unwrap();
+        db.execute_batch(include_str!("../../../../migrations/0002_notes.sql")).unwrap();
         Sqlite(Rc::new(RefCell::new(db)))
     }
 

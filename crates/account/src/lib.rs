@@ -5,6 +5,7 @@ pub mod db;
 pub mod desk;
 pub mod door;
 mod keys;
+mod notes;
 pub mod passkey;
 mod progress;
 mod sign_in;

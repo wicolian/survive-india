@@ -9,6 +9,7 @@ import { openPage } from "../pages";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
+import { TellLink } from "../parts/Tell";
 import { WatchContext } from "../watch/context";
 import { CheckClip, WatchDock } from "../watch/WatchParts";
 import { Manners, Unsure } from "./Manners";
@@ -93,6 +94,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           {watching && <CheckClip />}
           <Unsure />
           <RideMade />
+          {!watching && <TellLink />}
         </div>
         {watching ? (
           <WatchDock />
@@ -140,6 +142,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <OnceCard />
         <Unsure />
         <RideMade />
+        <TellLink />
       </div>
       <div className="dock stack">
         <button type="button" className="btn main wide" onClick={again}>

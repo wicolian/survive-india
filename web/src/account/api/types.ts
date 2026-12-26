@@ -113,3 +113,6 @@ export type Reason =
   /** This browser or this address cannot use passkeys. */
   | "unsupported"
   | "offline";
+
+/** What felt wrong. `words` is 600 letters at most, and "other" needs them. */
+export type Note = { about: "heard" | "line" | "broken" | "other"; scene?: string; ui: string; speaks: boolean; words: string };

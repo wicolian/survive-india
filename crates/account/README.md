@@ -30,6 +30,7 @@ own page: the `Origin` header is checked. There is no CORS on these routes, on p
 | `GET /v1/account/slips?lang=kn-IN&limit=20` | | `{ v: 1, slips: SlipWord[] }`, the words to practise first come first |
 | `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 20 of each at most. |
 | `POST /v1/account/slips/forget` | `{ lang, meant, heard }` | the same list, without this word |
+| `POST /v1/account/note` | `{ about: "heard" \| "line" \| "broken" \| "other", scene?, ui, speaks?, words? }` | `{ kept: true }`. What felt wrong. It needs no session. |
 | `GET /v1/account/export` | | everything we hold about this player, as a JSON file. An account needs a fresh sign-in. |
 | `DELETE /v1/account` | | `Me` with `who: "nobody"`. All rows are gone and all keys stop. An account needs a fresh sign-in. |
 | `GET /v1/keys` | | `{ keys: Key[] }` |
@@ -137,6 +138,7 @@ In [`migrations/`](../../migrations). Every table with a `player` column loses i
 | `api_keys` | SHA-256 of the key, name, limit | with the player |
 | `key_days` | for each key and day: calls, seconds, rupees | with the player |
 | `key_totals` | rupees of deleted accounts for one day, with no name or id | after 2 days |
+| `notes` | what felt wrong: a choice, words, scene, language. No player and no address. | after 90 days |
 | `limits` | counts for each address and each IPv6 network (a keyed hash, not the address) | after the hour or day |
 
 No sound is stored. Our code stores no IP address: the tables hold a keyed hash of it, for an hour or a day. The request
@@ -152,6 +154,7 @@ than this.
 | passkey requests | 60 | 300 | 10,000 | hour |
 | sign-ins | 60 | 300 | 10,000 | hour |
 | plays and slip words saved | 1,200 | 6,000 | 100,000 | hour |
+| notes about what felt wrong | 10 | 50 | 300 | hour |
 | new accounts | 100 | 500 | 5,000 | day |
 | keys made (and 20 for one account) | 100 | 500 | 2,000 | day |
 

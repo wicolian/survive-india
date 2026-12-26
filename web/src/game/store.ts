@@ -119,6 +119,8 @@ export interface State {
   cleared: RideSlip[];
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
   byFile: boolean;
+  /** Came back to the first screen from a ride. */
+  rode: boolean;
   /** The last file was not a sound. */
   badFile: boolean;
 }
@@ -204,6 +206,7 @@ export function createGame(d: Deps, ui: Lang) {
     unsure: [],
     cleared: [],
     byFile: false,
+    rode: false,
     badFile: false,
   };
   const watchers = new Set<() => void>();
@@ -966,7 +969,7 @@ export function createGame(d: Deps, ui: Lang) {
       set({ trouble: null });
     },
     /** A new start tries the microphone again: it may be there now. */
-    home: () => leave("start", { byFile: false }),
+    home: () => leave("start", { byFile: false, rode: state.rode || state.turn !== null }),
   };
 }
 
