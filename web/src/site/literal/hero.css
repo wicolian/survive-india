@@ -201,3 +201,23 @@
   .hero h1 { font-size: 1.625rem; } /* so that the sound button never stands on its last word */
   .controls .btn { padding-inline: 0.125rem; font-size: 0.875rem; }
 }
+
+/* Leave separate room for the text, sound switch and answer at high text sizes. */
+@media (max-width: 19em) {
+  .hero { height: auto; max-height: none; grid-template-rows: minmax(18rem, auto) auto; grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { padding-bottom: 4rem; }
+  .hero .split { grid-template-columns: 1fr; padding-bottom: 7rem; }
+  .hero-sheet > [inert] { display: none; }
+  .say-top, .two { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .hero-links { margin-inline: 0; }
+  .pager { justify-content: space-between; margin-right: 0; }
+  .pager .link { width: 44px; height: 44px; flex: none; }
+  .say-top .link { margin-right: 0; white-space: normal; }
+  .controls { grid-template-columns: 1fr; }
+  .mic { justify-self: center; }
+  .controls .btn, .out-go .btn { white-space: normal; }
+  .hero .out-go:not(:has([data-voice])), .out-go { grid-template-columns: 1fr; }
+  .hero .out-go :is([data-one], [data-clip]) span { position: static; width: auto; height: auto; clip-path: none; }
+  .film-done[open] { height: auto; grid-template-rows: auto 50dvh auto auto auto; }
+  .film-go { flex-wrap: wrap; }
+}

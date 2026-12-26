@@ -517,7 +517,7 @@ for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.oncl
 $("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };
 $("[data-clip-back]").onclick = () => done.close();
 // Escape and the back gesture of Android close it too.
-done.onclose = () => { shown.replaceChildren(); touch(); choose(at); };
+done.onclose = () => { shown.replaceChildren(); touch(); choose(at); mic.focus({ preventScroll: true }); };
 quiet.onclick = () => { muted = !muted; quiet.setAttribute("aria-pressed", String(muted)); scene.sound(!muted); };
 for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); } catch { /* the game starts in Bengaluru */ } });
 
