@@ -23,6 +23,14 @@
 .ride p { margin-top: 0.5rem; color: var(--ink-2); }
 @media (min-width: 48rem) { .ride { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.25rem); } }
 
+/* The phone call is at night: one dark panel, and the phone stands in it. */
+.call > div { display: grid; gap: 2rem; padding: clamp(1.75rem, 6vw, 4rem); border-radius: var(--r-sheet); background: var(--night); color: var(--jasmine); --ring: var(--jasmine); }
+.call h2 { max-width: 12ch; }
+.call h2 + p { max-width: 30rem; margin-top: 1rem; font-size: 1.125rem; color: var(--jasmine-dim); }
+.call .small-print { max-width: 30rem; margin-top: 1.25rem; color: var(--jasmine-dim); }
+.call video { display: block; width: 100%; max-width: 19rem; height: auto; aspect-ratio: 9 / 16; margin-inline: auto; border-radius: var(--r-card); background: var(--meter-black); box-shadow: 0 0 0 0.375rem rgb(253 248 236 / 0.12); }
+@media (min-width: 46rem) { .call > div { grid-template-columns: 7fr 5fr; align-items: center; } }
+
 /* One word over the days: a rail with a stop for each time it comes back. */
 .days { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
 .days h2 { max-width: 14ch; }

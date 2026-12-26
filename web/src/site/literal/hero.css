@@ -146,6 +146,12 @@
 .bubble span { font: 700 1.1875rem/1.2 var(--board-type); }
 @keyframes speak { from { opacity: 0; transform: scale(0.7); } }
 
+/* On a phone his bubble would cover his face, so the street moves up while he talks. */
+@media (max-width: 63.99rem) {
+  .hero-street { transition: translate 320ms var(--settle); }
+  .hero[data-face="out"] .hero-street { translate: 0 -3.5rem; }
+}
+
 /* A short phone, as in Safari with its bars: the driver stays in the picture, so the sheet says less. */
 @media (max-height: 45rem) and (max-width: 63.99rem) {
   .hero { min-height: 33rem; }
@@ -157,6 +163,7 @@
   .out-go :is([data-one], [data-clip]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .out-go .main { grid-column: auto; }
   .hero[data-rest] .out-go:not(:has([data-voice])) { grid-template-columns: auto 1fr; }
+  .hero[data-rest] .out-go [data-clip] { grid-column: auto; }
   .hero-sheet > [data-face-of="miss"] { align-self: start; }
   .hero[data-told] [data-note] { font-size: 1rem; text-wrap: wrap; }
   .hero[data-asks] .out-go:has([data-one]) { grid-template-columns: 1fr auto; }
