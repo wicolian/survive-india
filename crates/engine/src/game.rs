@@ -49,7 +49,7 @@ pub struct Asking {
 }
 
 /// The whole line, as one listen wrote it, has this word right.
-fn right_in_the_line(report: &Report, w: &WordReport) -> bool {
+pub(crate) fn right_in_the_line(report: &Report, w: &WordReport) -> bool {
     let bare = |t: &str| one_form(t).chars().filter(|c| c.is_alphanumeric() || !c.is_ascii()).collect::<String>();
     let meant = bare(&w.meant);
     report.heard.split_whitespace().any(|t| bare(t) == meant)

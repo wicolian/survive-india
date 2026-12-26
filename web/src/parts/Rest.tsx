@@ -12,8 +12,8 @@ const clock = (seconds: number, ui: Lang) =>
     new Date(Math.round((Date.now() + seconds * 1000) / 60_000) * 60_000),
   );
 
-/** A limit is reached. Nothing is broken: say so quietly, say when it ends, and offer the recorded ride at once. */
-export function Rest({ full, retryAfter, children }: Resting & { children?: ReactNode }) {
+/** A limit is reached. Nothing is broken: say so quietly, say when it ends, and offer the recorded ride at once, or what the page has. */
+export function Rest({ full, retryAfter, first, children }: Resting & { first?: ReactNode; children?: ReactNode }) {
   const { state } = useGame();
   const ever = full === "ever";
   return (
@@ -26,7 +26,7 @@ export function Rest({ full, retryAfter, children }: Resting & { children?: Reac
         </p>
       )}
       <div className="stack">
-        <WatchButton className="btn main wide" label={t("trouble.budget.watch")} />
+        {first ?? <WatchButton className="btn main wide" label={t("trouble.budget.watch")} />}
         <button type="button" className="btn wide" aria-haspopup="dialog" onClick={() => askForKey("closed")}>
           {t("key.offer")}
         </button>

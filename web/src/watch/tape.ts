@@ -102,6 +102,8 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
       voice: none,
       street: none,
       ear: none,
+      plan: none,
+      own: none,
       phrases: none,
       phrase: none,
       open: async () => ({ open: true }),

@@ -1,4 +1,4 @@
-import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
+import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, OwnPart, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
 import { askForKey, paying } from "../own-key";
 import { NetError, type Failure, type Transport } from "./transport";
 
@@ -110,6 +110,17 @@ export function httpTransport(base = ""): Transport {
     call: (a, signal) => json<CallOut>("/v1/call", form(a), signal),
     review: (a) =>
       json<ReviewOut>("/v1/review", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) }),
+    async plan(a, signal, onPart) {
+      const res = await call("/v1/talk", form(a), signal);
+      for await (const part of lines<OwnPart | StreetError>(res, LATE_MS, signal)) {
+        if ("error" in part) throw failed(part, 200);
+        onPart?.(part);
+        if ("talk" in part) return part.talk;
+        if ("no" in part) return part;
+      }
+      throw new NetError("offline");
+    },
+    own: (a, signal) => json<OwnTurn>("/v1/talk/turn", form(a), signal),
     ear: (a, signal) => json<EarReport>("/v1/ear", form(a), signal),
     phrases: () => json<HeardLanguage[]>("/v1/phrases"),
     phrase: (a, signal) => json<PhraseHeard>("/v1/phrases", form(a), signal),

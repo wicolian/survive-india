@@ -10,6 +10,7 @@ mod heard;
 mod library;
 mod numbers;
 mod scene;
+pub mod talk;
 mod tone;
 mod understand;
 pub mod voice;

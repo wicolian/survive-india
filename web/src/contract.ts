@@ -38,6 +38,8 @@
 // v21 26 Dec  EarWord.again on a slip in the game: the same word in a sentence that was not in the ride, as a Line. The app sends the
 //             player's clip of it to POST /v1/ear with that text, and looks at the one word.
 // v22 26 Dec  `listens` on EarReport and DrillOut: every listen behind the answer, with its place in the clip and what Saaras wrote.
+// v23 26 Dec  "Practise your own talk": POST /v1/talk makes a talk of three lines from a wish, and POST /v1/talk/turn hears one line
+//             of it. OwnPart, OwnTalk, OwnTurn and OwnWord are new. Nothing else changed.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -568,6 +570,78 @@ export interface HeardWord {
   heard?: string;
   /** Only with notCompared. digits: a number came back as digits. script: it came back in another script. */
   why?: "digits" | "script";
+}
+
+/**
+ * POST /v1/talk    multipart { audio (wav) or wish (text, 300 characters at most), lang (of the street), ui }
+ * The answer is one JSON object on a line, as soon as each is ready: what was heard (only with audio), the first line of the
+ * person, and the whole talk. Or `no` in the place of the last two. An error after the first part comes as a line too.
+ */
+export type OwnPart =
+  | { heard: string; spoken: Lang | null }
+  /** `who` of our street plays `role`. The meaning of the opening is still blank here. */
+  | { opening: Line; who: string; role: string; goal: string }
+  | { talk: OwnTalk }
+  | { no: OwnNo };
+
+/** no_talk: there is nobody to speak to in this wish. harmful: this talk would hurt somebody. */
+export type OwnNo = "no_talk" | "harmful";
+
+export interface OwnTalk {
+  /** Signed. It comes back with the first line, and again when the talk is practised once more. It is good for 30 days. */
+  talk: string;
+  lang: Lang;
+  ear: "strict" | "gentle";
+  who: string;
+  scene: string;
+  city: string;
+  role: string;
+  goal: string;
+  /** With doctor, police and law the app says that this is no advice. */
+  topic: "doctor" | "police" | "law" | "other";
+  opening: Line;
+  /** Always three. Rust checked the count, the length, the script, the digits, the manners and that no line comes twice. */
+  lines: Line[];
+  sarvam?: SarvamReceipt;
+}
+
+/**
+ * POST /v1/talk/turn    multipart { talk, audio (wav) or skip: "yes", ui }
+ * `audio` is line `at` of the talk, or only `word` when the last answer had one.
+ */
+export interface OwnTurn {
+  /** Send this one with the next line. */
+  talk: string;
+  /**
+   * again: most of the line was not there. ask: only the word alone sounded different, so say it once more, and nobody is
+   * blamed. wrong: the person heard another word and acts on it. repeat: the word was not right yet. goes: the talk goes on.
+   */
+  step: "again" | "ask" | "wrong" | "repeat" | "goes";
+  /** The line to say now, from 0. 3 when the talk is over. */
+  at: number;
+  over: boolean;
+  npc?: Line;
+  /** Say only this word now. */
+  word?: OwnWord;
+  /** The words of this talk that sounded like another one. */
+  watch: OwnWord[];
+  ear?: EarReport;
+  sarvam?: SarvamReceipt;
+}
+
+export interface OwnWord {
+  text: string;
+  roman: string;
+  meaning?: string;
+  heard?: string;
+  heardRoman?: string;
+  heardMeaning?: string;
+  /** The word, said slowly. */
+  audio: string;
+  /** Only in `watch`: it was right in the end. */
+  fixed?: boolean;
+  /** Our own sentences hold this word, so the account can ask for it on another day. */
+  practice: boolean;
 }
 
 // POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { createContext, use, useId, type CSSProperties } from "react";
 import { PEOPLE, Person, type Looks } from "./Person";
 import { Thing } from "./Thing";
 
@@ -68,46 +68,52 @@ const PLACES: Record<string, { air: string; landmark: string }> = {
   },
 };
 
+/** Two of these pictures can be on one page, and one of them hidden. A shared name would then point at the hidden colours,
+ *  and those paint nothing. So each picture has colours of its own. */
+const Own = createContext("");
+
 /** The street as a still picture, drawn by hand: an auto at the kerb, a sodium lamp, the last light.
  *  Shown first on every phone, and kept on phones that cannot run the 3D street. */
 export function Still({ city = "bengaluru", scene, thing = null }: { city?: string | undefined; scene?: string | undefined; thing?: string | null }) {
   const stall = scene?.match(/-(fruit|flowers)$/)?.[1] as "fruit" | "flowers" | undefined;
   const place = PLACES[city] ?? PLACES.bengaluru!;
+  const own = useId();
   return (
+    <Own value={own}>
     <svg className="still" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${own}sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1b1430" />
           <stop offset="0.45" stopColor="#57294f" />
           <stop offset="0.78" stopColor="#c05a3c" />
           <stop offset="1" stopColor="#f2a24e" />
         </linearGradient>
-        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${own}road`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#3d2c33" />
           <stop offset="0.35" stopColor="#241a21" />
           <stop offset="1" stopColor="#130e15" />
         </linearGradient>
-        <radialGradient id="glow">
+        <radialGradient id={`${own}glow`}>
           <stop offset="0" stopColor="#ffcf7d" stopOpacity="0.95" />
           <stop offset="0.25" stopColor="#ffa845" stopOpacity="0.4" />
           <stop offset="1" stopColor="#ff9430" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${own}cone`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffb658" stopOpacity="0.42" />
           <stop offset="1" stopColor="#ffb658" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${own}hood`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffd84a" />
           <stop offset="1" stopColor="#d99a12" />
         </linearGradient>
-        <linearGradient id="tub" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${own}tub`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#1f7d4c" />
           <stop offset="1" stopColor="#0c3d27" />
         </linearGradient>
       </defs>
 
       <g className="still-cam" data-wide={city === "kolkata" || undefined}>
-      <rect width="1200" height="560" fill="url(#sky)" />
+      <rect width="1200" height="560" fill={`url(#${own}sky)`} />
       <rect className="still-air" width="1200" height="560" fill={place.air} />
       {/* left of the lamp, where a narrow phone still shows it */}
       <g transform="translate(-372 -92) scale(1.06)">
@@ -125,7 +131,7 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
         <path d="M176 352h16v20h-16zM206 352h16v20h-16zM206 388h16v20h-16zM398 402h14v18h-14zM770 420h15v18h-15zM800 420h15v18h-15zM1010 346h16v20h-16zM1040 346h16v20h-16zM1040 384h16v20h-16zM1122 420h14v18h-14z" />
       </g>
 
-      <rect y="500" width="1200" height="400" fill="url(#road)" />
+      <rect y="500" width="1200" height="400" fill={`url(#${own}road)`} />
       <path d="M0 500h1200v10H0z" fill="#8d5b41" opacity="0.55" />
       <g fill="#c79a5a" opacity="0.4">
         <path d="M60 640h150l-14 12H40zM330 640h150l-6 12H322zM720 640h150l8 12H726zM990 640h150l20 12H1002z" />
@@ -138,7 +144,7 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
         <circle cx="12" cy="502" r="10" fill="#120b14" />
         <circle cx="62" cy="502" r="10" fill="#120b14" />
         <path d="M10 494 22 476l30 2 14 18-30 4ZM34 478c-2-18 4-28 14-28s12 10 10 28ZM38 440a8 8 0 1 1 16 0 8 8 0 0 1-16 0Z" fill="#1c1120" />
-        <circle cx="8" cy="484" r="30" fill="url(#glow)" />
+        <circle cx="8" cy="484" r="30" fill={`url(#${own}glow)`} />
       </g>
       <g className="still-folk" fill="#1b1022">
         <g transform="translate(418 516)">
@@ -157,11 +163,11 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
         </g>
       </g>
 
-      <path className="still-lamp" d="M690 152 540 604h340L720 152Z" fill="url(#cone)" />
+      <path className="still-lamp" d="M690 152 540 604h340L720 152Z" fill={`url(#${own}cone)`} />
       <g>
         <path d="M744 160h9v352h-9z" fill="#150d18" />
         <path d="M748 164c-4-20-18-26-44-24" fill="none" stroke="#150d18" strokeWidth="8" />
-        <circle className="still-lamp" cx="706" cy="148" r="78" fill="url(#glow)" />
+        <circle className="still-lamp" cx="706" cy="148" r="78" fill={`url(#${own}glow)`} />
         <ellipse cx="704" cy="146" rx="17" ry="7" fill="#fff0cb" />
         <g className="still-moths" fill="#ffe9bf">
           <circle cx="690" cy="164" r="2" />
@@ -194,10 +200,12 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
         </g>
       </g>
     </svg>
+    </Own>
   );
 }
 
 function Auto({ looks }: { looks: Looks }) {
+  const own = use(Own);
   return (
     <g transform="translate(430 318)">
       <ellipse cx="176" cy="254" rx="190" ry="15" fill="#0b070d" opacity="0.7" />
@@ -212,12 +220,12 @@ function Auto({ looks }: { looks: Looks }) {
       </g>
       <path d="M206 120h88v64h-88z" fill="#7a2f2a" />
 
-      <path d="M96 36C104 16 118 8 142 8h136c30 0 44 14 46 46l4 74h-24l-6-62c-1-10-6-14-16-14H190l-4 76h-9l1-76h-64L80 128l-12-2Z" fill="url(#hood)" />
+      <path d="M96 36C104 16 118 8 142 8h136c30 0 44 14 46 46l4 74h-24l-6-62c-1-10-6-14-16-14H190l-4 76h-9l1-76h-64L80 128l-12-2Z" fill={`url(#${own}hood)`} />
       <path d="M100 32h222" stroke="#a66d08" strokeWidth="3" opacity="0.55" />
-      <path d="M66 124c-20 10-32 34-34 62 0 14 8 20 20 20l20 4h34c-2-22 4-34 18-34h54c16 0 20-10 20-26v-22h130l4 62c0 10-6 16-16 16h-24a30 30 0 0 0-60 0H104l-38-6Z" fill="url(#tub)" />
+      <path d="M66 124c-20 10-32 34-34 62 0 14 8 20 20 20l20 4h34c-2-22 4-34 18-34h54c16 0 20-10 20-26v-22h130l4 62c0 10-6 16-16 16h-24a30 30 0 0 0-60 0H104l-38-6Z" fill={`url(#${own}tub)`} />
       <path d="M36 170c34 6 62 8 88 6M200 150h126" stroke="#f7c51e" strokeWidth="5" fill="none" />
       <circle cx="42" cy="156" r="9" fill="#fff3cf" />
-      <circle className="still-beam" cx="42" cy="156" r="56" fill="url(#glow)" opacity="0.75" style={{ transformOrigin: "42px 156px" }} />
+      <circle className="still-beam" cx="42" cy="156" r="56" fill={`url(#${own}glow)`} opacity="0.75" style={{ transformOrigin: "42px 156px" }} />
       <path d="M34 208c4-22 18-32 36-32 16 0 28 10 32 28l-12 2c-4-12-12-18-22-18-12 0-20 8-22 22Z" fill="#14563a" />
       <g transform="translate(142 116)">
         <Person looks={looks} only="near" />
@@ -254,6 +262,7 @@ function Smoke({ x, y }: { x: number; y: number }) {
 
 /** The round yellow taxi of Kolkata. */
 function Taxi() {
+  const own = use(Own);
   return (
     <g transform="translate(396 318)">
       <ellipse cx="204" cy="254" rx="230" ry="15" fill="#0b070d" opacity="0.7" />
@@ -262,13 +271,13 @@ function Taxi() {
       <Wheel x={352} y={222} r={30} hub="#c9bfae" />
       <g className="still-putter">
       <path d="M128 132 160 70c6-10 14-14 26-14h92c14 0 22 4 30 14l38 60Z" fill="#170f18" />
-      <path d="M16 216c-8-2-10-10-9-22 1-22 8-38 26-46 22-10 54-16 86-18l30-60c8-16 20-24 40-24h92c20 0 34 8 44 22l42 58c30 4 48 14 54 34 5 16 6 34 4 48 0 6-4 8-10 8h-36a34 34 0 0 0-68 0H122a34 34 0 0 0-68 0Zm118-86h98V62h-42c-14 0-22 4-28 14Zm110 0h96l-36-52c-8-12-16-16-30-16h-30Z" fill="url(#hood)" fillRule="evenodd" />
+      <path d="M16 216c-8-2-10-10-9-22 1-22 8-38 26-46 22-10 54-16 86-18l30-60c8-16 20-24 40-24h92c20 0 34 8 44 22l42 58c30 4 48 14 54 34 5 16 6 34 4 48 0 6-4 8-10 8h-36a34 34 0 0 0-68 0H122a34 34 0 0 0-68 0Zm118-86h98V62h-42c-14 0-22 4-28 14Zm110 0h96l-36-52c-8-12-16-16-30-16h-30Z" fill={`url(#${own}hood)`} fillRule="evenodd" />
       <path d="M10 184c60-8 330-10 424 0M238 134v76M134 134c-8 24-8 50-4 76" fill="none" stroke="#a66d08" strokeWidth="3" opacity="0.6" />
       <path d="M252 152h18M144 152h16" stroke="#8a5a06" strokeWidth="5" strokeLinecap="round" />
       <path d="M196 46v-12c0-4 2-6 6-6h52c4 0 6 2 6 6v12Z" fill="#fff0cb" />
       <path d="M2 206c0-5 4-8 9-8h34v14H11c-5 0-9-1-9-6ZM400 198h34c5 0 8 3 8 8s-3 6-8 6h-34Z" fill="#c9bfae" />
       <circle cx="26" cy="168" r="11" fill="#fff3cf" />
-      <circle className="still-beam" cx="26" cy="168" r="56" fill="url(#glow)" opacity="0.75" style={{ transformOrigin: "26px 168px" }} />
+      <circle className="still-beam" cx="26" cy="168" r="56" fill={`url(#${own}glow)`} opacity="0.75" style={{ transformOrigin: "26px 168px" }} />
       <path d="M430 160h8v18h-8z" fill="#b8322a" />
       {/* the driver, out of the window */}
       <g transform="translate(188 116)">
@@ -281,15 +290,16 @@ function Taxi() {
 
 /** A push cart under one bulb, with the seller behind it: bananas, or strings of jasmine. */
 function Cart({ kind }: { kind: "fruit" | "flowers" }) {
+  const own = use(Own);
   const strings = [40, 64, 88, 112, 240, 264, 288, 312];
   return (
     <g transform="translate(424 318)">
       <ellipse cx="176" cy="254" rx="196" ry="15" fill="#0b070d" opacity="0.7" />
       <path d="M22 0h7v150h-7zM323 0h7v150h-7z" fill="#5a3a22" />
       {/* the cloth roof */}
-      <path d="M8-34h336l14 38c-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-6 5-12 7-18 7Z" fill="url(#hood)" />
+      <path d="M8-34h336l14 38c-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-12 10-24 10-36 0-6 5-12 7-18 7Z" fill={`url(#${own}hood)`} />
       <path d="M52-34 42 4c12 10 24 10 36 0l8-38ZM120-34l-6 38c12 10 24 10 36 0l2-38ZM188-34l-2 38c12 10 24 10 36 0l-4-38ZM256-34l2 38c12 10 24 10 36 0l-8-38Z" fill="#1f7d4c" />
-      <circle cx="176" cy="22" r="60" fill="url(#glow)" opacity="0.8" />
+      <circle cx="176" cy="22" r="60" fill={`url(#${own}glow)`} opacity="0.8" />
       <circle cx="176" cy="20" r="6" fill="#fff3cf" />
       <g transform="translate(176 92)">
         <Person looks={PEOPLE[kind]!} />
@@ -316,7 +326,7 @@ function Cart({ kind }: { kind: "fruit" | "flowers" }) {
         </g>
       )}
       {/* the cart */}
-      <path d="M10 142h332l-8 40H18Z" fill="url(#tub)" />
+      <path d="M10 142h332l-8 40H18Z" fill={`url(#${own}tub)`} />
       <path d="M12 150h328" stroke="#f7c51e" strokeWidth="5" />
       <path d="M342 156h44" stroke="#5a3a22" strokeWidth="8" strokeLinecap="round" />
       {[84, 268].map((x) => (

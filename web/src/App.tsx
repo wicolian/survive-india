@@ -16,6 +16,7 @@ import { Sign } from "./screens/Sign";
 import { Sounds } from "./screens/Sounds";
 import { Start } from "./screens/Start";
 import { Street } from "./screens/Street";
+import { Talk } from "./screens/Talk";
 import { Stage } from "./stage/Stage";
 import { WatchContext } from "./watch/context";
 import { TomorrowTag } from "./watch/TomorrowParts";
@@ -84,6 +85,7 @@ export function App() {
       {page === "call" && <Call />}
       {page === "manju" && <Manju />}
       {page === "gentle" && <Gentle />}
+      {page === "talk" && <Talk />}
       <KeySheet />
     </>
   );

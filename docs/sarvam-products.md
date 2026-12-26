@@ -112,6 +112,12 @@ A product is marked **used** only when a real call from our code did a real job.
 - **Proof.** `cargo run -p reach --example voice --features native -- kn-IN chetan_kn_conversation < lines.txt`. 2.32 rupees for all 18 lines, with the ear.
 - **Pronunciation dictionary: not used.** `POST /text-to-speech/pronunciation-dictionary`, at most 10 for one user. Make one only when we hear a wrong place name.
 
+## Practise your own talk
+
+- **Status: built, tested on our stand-in for Sarvam only.** [On this screen](https://survive.kelashik.in/play/#talk): Saaras hears the wish, 105B writes the person, the goal, the opening and three lines, Bulbul speaks, and the strict ear checks each line. Rust decides if the plan is good, whose turn it is and when it ends.
+- **Cost, computed and not measured.** About 0.60 rupees for a talk with no slip, about 0.85 with one slip and its repair. It uses the price list, the length of a sample talk and the listens that real rides needed.
+- **Proof.** `cargo test -p engine --test talk`, `cargo test -p edge --test talk`. The recorded talk in the app is three lines of our recorded ride, put together by us. No model planned it.
+
 ## Dictate
 
 - **What it is.** Speech in, finished text out: no "um", the corrected version of what you said, in the form that you ask for.

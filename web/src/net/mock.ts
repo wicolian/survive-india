@@ -1,6 +1,6 @@
 /** A canned street, so that every screen and every state can be seen without a server.
  *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
-import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
+import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, OwnNo, OwnTalk, OwnTurn, OwnWord, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
@@ -96,6 +96,35 @@ const SAY: Record<string, { says: string; meaning: string; trap: Trap }> = {
     },
   },
 };
+
+/** An own talk with a landlord. The same lines as in the mock of the server: `own_talk` in crates/sarvam/src/mock.rs. */
+const PUZZLED: Trap["answer"] = ["ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ", "eenandri? innondsala heeLi", "What did you say? Say it once more"];
+const OWN = ["own-1", "own-2", "own-3"];
+SAY["own-1"] = {
+  says: "ನ:na ಮ್ಮ:mma|ಮ:ma ನೆ:ne|ನ:na ಲ್ಲಿ:lli|ಕೆ:ke ಟ್ಟಿ:TTi ದೆ:de",
+  meaning: "The tap in our house is broken",
+  trap: {
+    word: 1, heard: "ಮ:ma ಣೆ:Ne", kind: "retroflex", at: [1], meant: "house", meaning: "low wooden stool",
+    tip: "Keep the tongue flat, right behind the teeth.",
+    answer: ["ಮಣೆನಾ? ಮಣೆಗೆ ಯಾಕೆ ನಲ್ಲಿ?", "maNenaa? maNege yaake nalli?", "A stool? Why does a stool need a tap?"],
+  },
+};
+SAY["own-2"] = {
+  says: "ನೀ:nii ರು:ru|ತುಂ:tum ಬಾ:baa|ಸೋ:soo ರು:ru ತ್ತಿ:tti ದೆ:de",
+  meaning: "A lot of water is leaking",
+  trap: { word: 0, heard: "ನಿ:ni ರು:ru", kind: "length", at: [0], meant: "water", meaning: "", tip: "Make the ii long: count two beats.", answer: PUZZLED },
+};
+SAY["own-3"] = {
+  says: "ದ:da ಯ:ya ವಿ:vi ಟ್ಟು:TTu|ನಾ:naa ಳೆ:Le|ಸ:sa ರಿ:ri|ಮಾ:maa ಡಿ:Di ಸಿ:si",
+  meaning: "Please get it repaired tomorrow",
+  trap: { word: 1, heard: "ನಾ:naa ಲೆ:le", kind: "retroflex", at: [1], meant: "tomorrow", meaning: "", tip: "Curl the tongue back for L.", answer: PUZZLED },
+};
+const OWN_SAYS: [string, string, string][] = [
+  ["ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "namaskaara, heeLi, eenaaytu?", "Hello, tell me, what happened?"],
+  ["ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗಾಗಿದೆ?", "ayyoo, yaavaaginda hiigaagide?", "Oh no, since when is it like this?"],
+  ["ಹೌದಾ? ಬಕೆಟ್ ಇಟ್ಟಿದ್ದೀರಾ?", "haudaa? bakeT iTTiddiiraa?", "Really? Did you put a bucket there?"],
+  ["ಆಯ್ತು, ಬೆಳಿಗ್ಗೆ ಪ್ಲಂಬರ್ ಬರ್ತಾರೆ", "aaytu, beLigge plambar bartaare", "Fine, the plumber comes in the morning"],
+];
 
 /** The new sentences of `content/again` for the first two words that can slip. The word of `want-1` has none here, so the end
  *  of a ride with no offer can be seen too. */
@@ -312,6 +341,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   let turn = 0;
   let calls = 0;
   let phraseTries = 0;
+  let ownTurns = 0;
   let local = 40;
   /** What the fixed words took off the price. */
   let off = 0;
@@ -488,6 +518,58 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       await wait(ms * 6, signal);
       if (query.get("sign2")) throw new NetError(query.get("sign2") as Failure, undefined, 8);
       return all;
+    },
+    /** `?wish=no_talk`, `harmful`, or a failure. A failure after a comma comes when the opening was heard: `?wish=ok,busy`. */
+    async plan({ wish, lang, ui }, signal, onPart) {
+      const [first = "ok", then = "ok"] = (query.get("wish") ?? "ok").split(",");
+      await wait(ms, signal);
+      // The next try is good, so that "Try again" can be seen too.
+      query.delete("wish");
+      fail(first as Outcome);
+      if (!wish) onPart?.({ heard: "My tap at home is leaking and I have to tell the landlord to repair it", spoken: "en-IN" });
+      await wait(ms * 1.5, signal);
+      if (first === "no_talk" || first === "harmful") return { no: first as OwnNo };
+      const scene = SCENES.find((s) => s.lang === lang) ?? SCENES[0]!;
+      const { name: who } = scene.npc;
+      const said = ([text, roman, meaning]: [string, string, string]): Line => ({ id: "opening", text, roman, meaning, audio: hum(9) });
+      const about = { role: "landlord", goal: "Get the tap repaired tomorrow" };
+      onPart?.({ opening: said(OWN_SAYS[0]!), who, ...about });
+      await wait(ms * 2, signal);
+      fail(then as Outcome);
+      ownTurns = 0;
+      const topic = wish && /doctor|डॉक्टर/i.test(wish) ? "doctor" : "other";
+      const talk: OwnTalk = {
+        talk: "0", lang: "kn-IN", ear: scene.ear ?? "strict", who, scene: scene.id, city: scene.city, ...about, topic, opening: said(OWN_SAYS[0]!),
+        lines: OWN.map((id) => ({ ...hint(id), audio: hum(8) })).map(({ slow: _, ...l }) => l),
+      };
+      void ui;
+      return talk;
+    },
+    /** `?own=wrong,repeat,ok,ask,ok,again,ok`: what happens with each clip. */
+    async own({ talk, skip }, signal) {
+      await wait(skip ? ms / 2 : ms * 1.4, signal);
+      const all = (query.get("own") ?? "wrong,ok,ok,unsure").split(",");
+      const outcome = skip ? "ok" : all[ownTurns++ % all.length]!;
+      fail(outcome as Outcome);
+      const { at, word, watch } = (talk === "0" ? { at: 0, watch: [] } : JSON.parse(talk)) as { at: number; word?: OwnWord; watch: OwnWord[] };
+      const id = OWN[at]!;
+      const ear = listen(id, outcome === "wrong" || outcome === "repeat" ? "slip" : outcome === "again" ? "missing" : (outcome as Outcome));
+      const slip = ear.words[SAY[id]!.trap.word]!;
+      const now: OwnWord = {
+        text: slip.meant, roman: slip.meantRoman, heard: slip.heard, heardRoman: slip.heardRoman, audio: hum(4), practice: true,
+        meaning: SAY[id]!.trap.meant, ...(slip.slip?.heardMeaning ? { heardMeaning: slip.slip.heardMeaning } : {}),
+      };
+      const next = (step: OwnTurn["step"], to: number, w?: OwnWord, seen = watch, npc?: [string, string, string]): OwnTurn => ({
+        talk: JSON.stringify({ at: to, word: w, watch: seen }), step, at: to, over: to > 2, watch: seen, ...(w ? { word: w } : {}),
+        ...(npc ? { npc: { id: step, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(9) } } : {}),
+        ...(skip ? {} : { ear: word ? { ...ear, words: [slip] } : ear }),
+      });
+      if (outcome === "again") return next("again", at);
+      if (outcome === "ask") return next("ask", at, now);
+      if (outcome === "repeat") return next("repeat", at, word ?? now);
+      if (outcome === "wrong") return next("wrong", at, now, [...watch, { ...now, fixed: false }], SAY[id]!.trap.answer);
+      const right = outcome === "ok" && !skip;
+      return next("goes", at + 1, undefined, watch.map((w) => (w.text === word?.text ? { ...w, fixed: right } : w)), OWN_SAYS[at + 1]);
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);

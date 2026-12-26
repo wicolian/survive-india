@@ -305,6 +305,43 @@ impl Mock {
     }
 }
 
+/// What the model answers about "Practise your own talk", found by the shape that it is asked for. `None`: another question.
+/// The talk is about a tap in Kannada, and about a shirt in every other language, in Hindi words.
+pub fn own_talk(body: &Value) -> Option<String> {
+    let asks = |field: &str| body["response_format"]["json_schema"]["schema"]["properties"].get(field).is_some();
+    let (rules, user) = (body["messages"][0]["content"].as_str().unwrap_or(""), body["messages"][1]["content"].as_str().unwrap_or(""));
+    let kannada = rules.contains("Kannada");
+    let v = if asks("line1") {
+        let kind = if user.contains("joke") { "no_talk" } else if user.contains("beat") { "harmful" } else { "talk" };
+        match (kind, kannada) {
+            ("talk", true) => json!({"kind": kind, "topic": "other", "role": "landlord", "goal": "Get the tap repaired tomorrow",
+                "opening": "ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "line1": "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "line2": "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ", "line3": "ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ"}),
+            ("talk", false) => json!({"kind": kind, "topic": "other", "role": "shopkeeper", "goal": "Change the shirt for a bigger one",
+                "opening": "नमस्ते, बताइए, क्या चाहिए?", "line1": "यह कमीज़ छोटी है", "line2": "कल यहीं से ली थी", "line3": "कृपया बड़ी वाली दीजिए"}),
+            _ => json!({"kind": kind, "topic": "other", "role": "-", "goal": "-", "opening": "-", "line1": "-", "line2": "-", "line3": "-"}),
+        }
+    } else if asks("answer1") && kannada {
+        json!({"answer1": "ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗಾಗಿದೆ?", "meaning1": "Oh no, since when is it like this?",
+            "answer2": "ಹೌದಾ? ಬಕೆಟ್ ಇಟ್ಟಿದ್ದೀರಾ?", "meaning2": "Really? Did you put a bucket there?",
+            "answer3": "ಆಯ್ತು, ಬೆಳಿಗ್ಗೆ ಪ್ಲಂಬರ್ ಬರ್ತಾರೆ", "meaning3": "Fine, the plumber comes in the morning"})
+    } else if asks("answer1") {
+        json!({"answer1": "अच्छा, कब ली थी आपने?", "meaning1": "I see, when did you buy it?",
+            "answer2": "हाँ, याद आया, तो अब?", "meaning2": "Yes, I remember, so what now?",
+            "answer3": "ठीक है, अभी निकालता हूँ", "meaning3": "All right, I will take one out now"})
+    } else if asks("d") && kannada {
+        json!({"a": "Hello, tell me, what happened?", "b": "The tap in our house is broken", "c": "A lot of water is leaking", "d": "Please get it repaired tomorrow"})
+    } else if asks("d") {
+        json!({"a": "Hello, tell me, what do you need?", "b": "This shirt is small", "c": "I bought it here yesterday", "d": "Please give me a bigger one"})
+    } else if asks("line") && user.contains("you_heard") {
+        json!({"line": "ಮಣೆನಾ? ಮಣೆಗೆ ಯಾಕೆ ನೀರು?", "meaning": "A stool? Why does a stool need water?"})
+    } else if asks("b") && user.contains("ಮಣೆ") {
+        json!({"a": {"real": true, "meaning": "house"}, "b": {"real": true, "meaning": "low stool"}})
+    } else {
+        return None;
+    };
+    Some(v.to_string())
+}
+
 /// Not real sound, but it starts like an MP3 and holds the text, so a test can see what was said.
 fn mp3(text: &str) -> Vec<u8> {
     let mut b = b"ID3\x04\0\0\0\0\0\0".to_vec();

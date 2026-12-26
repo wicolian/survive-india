@@ -25,7 +25,7 @@ type Answer = std::result::Result<Response, Failure>;
 
 /// Sarvam counts the listens of the whole account in a minute. A crowded moment passes, and a person rather waits a few
 /// seconds than sees an error. Work that ends in `busy` has changed nothing, so it can run again.
-async fn patient<V, F: Future<Output = std::result::Result<V, Failure>>>(mut work: impl FnMut() -> F) -> std::result::Result<V, Failure> {
+pub(super) async fn patient<V, F: Future<Output = std::result::Result<V, Failure>>>(mut work: impl FnMut() -> F) -> std::result::Result<V, Failure> {
     for wait in [1_200, 2_500] {
         match work().await {
             Err(f) if f.kind == Fail::Busy => {

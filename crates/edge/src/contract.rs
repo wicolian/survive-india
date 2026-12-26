@@ -319,6 +319,67 @@ pub struct Phrase {
     pub meaning: String,
 }
 
+/// "Practise your own talk": the person, the goal and the three lines.
+#[derive(Clone, Debug, Serialize)]
+pub struct OwnTalkOut {
+    /// The whole talk under a seal. It comes back with each line.
+    pub talk: String,
+    pub lang: Lang,
+    pub ear: EarState,
+    /// Who of our street plays the person.
+    pub who: String,
+    pub scene: String,
+    pub city: String,
+    pub role: String,
+    pub goal: String,
+    pub topic: crate::talk::Topic,
+    pub opening: Line,
+    pub lines: Vec<Line>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
+}
+
+/// A word of an own talk that sounded like another one.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OwnWord {
+    pub text: String,
+    pub roman: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meaning: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard_roman: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard_meaning: Option<String>,
+    pub audio: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed: Option<bool>,
+    /// Our own sentences hold this word, so the account can ask for it on another day.
+    pub practice: bool,
+}
+
+/// One turn of an own talk.
+#[derive(Clone, Debug, Serialize)]
+pub struct OwnTurn {
+    pub talk: String,
+    pub step: &'static str,
+    /// The line to say now, from 0. 3 when the talk is over.
+    pub at: u32,
+    pub over: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub npc: Option<Line>,
+    /// The one word to say now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub word: Option<OwnWord>,
+    pub watch: Vec<OwnWord>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ear: Option<EarReport>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sarvam: Option<SarvamReceipt>,
+}
+
 /// The `error` names of ApiError.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Fail {
