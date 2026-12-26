@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import type { NpcState } from "../street/api";
 import type { Lang } from "../contract";
 import { PEOPLE, Person } from "./Person";
@@ -8,12 +7,12 @@ const HOME: Partial<Record<Lang, string>> = {
   "mr-IN": "mumbai", "ml-IN": "kochi", "gu-IN": "ahmedabad", "pa-IN": "amritsar", "od-IN": "bhubaneswar",
 };
 
-/** Someone from the street of this language, close by, on a page that has no street: they listen, say the line, and
- *  show with the face what the ear found. `--mouth` on `at` moves the mouth. */
-export function Friend({ lang, npc, at }: { lang: Lang; npc: NpcState; at?: RefObject<HTMLDivElement | null> }) {
+/** Someone from the street of this language, close by, on a page that has no street: they listen,
+ *  and the face shows when nothing was understood. */
+export function Friend({ lang, npc }: { lang: Lang; npc: NpcState }) {
   const city = HOME[lang] ?? "bengaluru";
   return (
-    <div ref={at} className="friend" data-npc={npc} aria-hidden="true">
+    <div className="friend" data-npc={npc} aria-hidden="true">
       <svg viewBox="0 0 360 128" preserveAspectRatio="xMidYMax meet">
         <defs>
           <linearGradient id="friend-sky" x1="0" y1="0" x2="0" y2="1">

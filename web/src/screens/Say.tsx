@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang, SayOut } from "../contract";
 import { LINE, WORD } from "../audio/endpoint";
 import { useEar } from "../ear/useEar";
@@ -17,7 +17,8 @@ import { EarSays } from "./EarSays";
 import { keepLines } from "../talk/lines";
 import { PageTop } from "./EarPage";
 
-/** "How do I say this?" Speak any language, get the line for the street, hear it, and say it to the ear. */
+/** "How do I say this?" Speak any language, get the line for the street, hear it, and say it to the ear. With a line the
+ *  microphone is the one big button, and the two sounds stand at its sides. */
 export function Say() {
   const { game, state } = useGame();
   const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
@@ -29,19 +30,13 @@ export function Say() {
   const noMic = wish.noMic || ear.noMic;
   const rest = wish.rest ?? ear.rest;
 
-  const friend = useRef<HTMLDivElement>(null);
-  const [talking, setTalking] = useState(false);
-  const plays = useRef(0);
-  const play = async (sound: string) => {
-    const mine = ++plays.current;
-    setTalking(true);
-    await game.speaker.play(sound, { onLevel: (l) => friend.current?.style.setProperty("--mouth", l.toFixed(2)) });
-    if (mine !== plays.current) return;
-    setTalking(false);
-    friend.current?.style.setProperty("--mouth", "0");
-  };
-  const said = ear.settled ? ear.answer?.report : null;
-  const npc = mic === "listening" ? "listening" : talking ? "talking" : wrong || ear.asks ? "confused" : !said ? "idle" : said.words.every((w) => w.verdict === "ok") ? "happy" : "confused";
+  /** On a short phone the answer would stand behind the microphone. */
+  const answered = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ear.settled) answered.current?.scrollIntoView?.({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
+  }, [ear.settled]);
+
+  const play = (sound: string) => void game.speaker.play(sound);
 
   const fresh = () => {
     wish.clear();
@@ -55,12 +50,20 @@ export function Say() {
     if (!found.sure) return wish.setWrong(found.advice ?? t("trouble.server.title"));
     setLine(found);
     keepLines(lang, [found]);
-    if (found.audio) void play(found.audio);
+    if (found.audio) play(found.audio);
   };
 
   const onFile = (f: File) => (line ? ear.file(f, line.text, lang) : wish.file(f, find));
   useDrop(mic === "off" && !rest ? onFile : null);
   const sending = line ? {} : { sending: t("say.translating") };
+  const open = mic === "listening" || mic === "opening";
+  const sound = (url: string | null | undefined, key: "say.hear" | "say.slow") =>
+    url && (
+      <button type="button" className="side" disabled={mic !== "off"} onClick={() => play(url)}>
+        <Icon name="sound" />
+        {t(key)}
+      </button>
+    );
   const label = t(line ? (ear.answer ? "lab.again" : "say.now") : "say.tap");
 
   return (
@@ -68,19 +71,21 @@ export function Say() {
       <PageTop title={t("page.say")} />
       {!line && <h1>{t("say.title", { language: languageName(lang, state.ui) })}</h1>}
       <div className="lab">
-        <Friend lang={lang} npc={npc} at={friend} />
         {line ? (
           <>
-            <SayLine line={line} lang={lang} busy={mic !== "off"} play={play} />
+            <SayLine line={line} lang={lang} busy={mic !== "off"} silent />
             {ear.answer && (
-              <div role="status" className="lab-answer">
+              <div ref={answered} role="status" className="lab-answer">
                 <EarStrip report={ear.answer.report} open={ear.settled ? ear.open : -1} onOpen={ear.setOpen} ready={ear.settled} />
                 {ear.settled && <EarSays ear={ear} />}
               </div>
             )}
           </>
-        ) : !rest && (
-          <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />
+        ) : (
+          <>
+            <Friend lang={lang} npc={mic === "listening" ? "listening" : wrong ? "confused" : "idle"} />
+            {!rest && <Letters lang={lang} label={t("say.to")} onPick={(l) => (wish.clear(), setLang(l))} />}
+          </>
         )}
         {wrong && (
           <p className="note" role="alert">
@@ -91,7 +96,7 @@ export function Say() {
           <Rest {...rest} />
         ) : (
           <div className="controls">
-            <span />
+            <span>{line && sound(line.audio, "say.hear")}</span>
             {noMic ? (
               <FileTalk mic={mic} onFile={onFile} {...sending} />
             ) : (
@@ -105,21 +110,21 @@ export function Say() {
               />
             )}
             <span>
-              {mic === "listening" || mic === "opening" ? (
+              {open ? (
                 <button type="button" className="side" onClick={now.clear}>
                   <Icon name="close" />
                   {t("street.cancel")}
                 </button>
               ) : (
-                line && (
-                  <button type="button" className="side" disabled={mic !== "off"} onClick={fresh}>
-                    <Icon name="next" />
-                    {t("say.other")}
-                  </button>
-                )
+                line && sound(line.slow, "say.slow")
               )}
             </span>
           </div>
+        )}
+        {line && (
+          <button type="button" className="link say-other" disabled={mic !== "off"} onClick={fresh}>
+            {t("say.other")}
+          </button>
         )}
       </div>
     </main>
