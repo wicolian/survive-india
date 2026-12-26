@@ -505,7 +505,7 @@ fn a_last_vowel_that_melts_into_the_next_word_is_not_blamed_without_a_witness() 
     }
 }
 
-/// Real answers for a person who said "halli" (lizard) for "haLLi" (village) into the microphone of the live site. The line, the
+/// Real answers for a computer voice that said "halli" (lizard) for "haLLi" (village) into the microphone of the live site. The line, the
 /// listen with a neighbour and the tight cut wrote the village. The word alone wrote the lizard, in both ways of writing.
 /// The listens are split, so nobody may say "I understood you", and nobody may blame the speaker.
 #[test]
