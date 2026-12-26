@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, SceneInfo } from "../contract";
 import { useGame } from "../game/live";
 import { EAR_ONLY, EAR_ONLY_LANGS, isEarOnly } from "../gentle/languages";
@@ -9,6 +9,7 @@ import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink } from "../parts/OwnKey";
 import { Tell, TellLink } from "../parts/Tell";
+import { TomorrowContext } from "../watch/context";
 import { WatchButton } from "../watch/WatchParts";
 import { PracticeCard } from "./PracticeCard";
 import { TroubleCard } from "../parts/TroubleCard";
@@ -16,6 +17,8 @@ import { TroubleCard } from "../parts/TroubleCard";
 export function Start() {
   const { game, state } = useGame();
   const { scenes, scene, ui, trouble, sounds, rode } = state;
+  // In the demo of the next day only the word that waits can be used.
+  const demo = use(TomorrowContext) !== null;
 
   // The boards use small fonts. The ride needs the full font of its city, so it comes while the person reads.
   const lang = scene?.lang;
@@ -27,7 +30,7 @@ export function Start() {
 
   return (
     <>
-      <header className="top on-street">
+      <header className="top on-street" inert={demo}>
         <p className="wordmark">{t("app.name")}</p>
         <label className="chip picker">
           <Icon name="globe" size={18} />
@@ -52,22 +55,22 @@ export function Start() {
       </header>
       <section className="sheet start">
         <div className="sheet-body">
-          {!trouble && scene && import.meta.env.VITE_TRANSPORT !== "mock" && <PracticeCard />}
+          {!trouble && scene && (demo || import.meta.env.VITE_TRANSPORT !== "mock") && <PracticeCard />}
           <h1>{t("start.title")}</h1>
           {trouble ? (
             <TroubleCard trouble={trouble} />
           ) : (
-            <>
+            <div inert={demo}>
               <p className="lead">
                 {scene ? t("start.job", { goal: scene.goal, language: languageName(scene.lang, ui) }) : t("start.loading")}
               </p>
               {scenes ? <Cities scenes={scenes} now={scene} onPick={game.pick} /> : <span className="board ghost" />}
               {scene && <EarRule lang={scene.lang} />}
-            </>
+            </div>
           )}
         </div>
         {!trouble && (
-          <div className="dock stack">
+          <div className="dock stack" inert={demo}>
             <div className="start-actions">
               <button type="button" className="btn main" disabled={!scene || state.mic !== "off"} onClick={game.go}>
                 {t("start.go")}

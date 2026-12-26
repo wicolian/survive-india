@@ -44,7 +44,7 @@ A ride takes three minutes. A new sound takes days. So a slip is not the end of 
 |---|---|
 | In the ride | Manju hears *halli*, lizard. You say that one word again until he hears *haLLi*. |
 | After the ride | The same word in a sentence that was not in the ride. The same strict ear listens. |
-| Tomorrow | If you tried the word again, it waits on the first screen, in another sentence. The game counts the days you said it right. With your yes, you can play the day you missed it next to the day you got it. [Those recordings](web/src/takes/box.ts) stay in your browser and are never sent. |
+| Tomorrow | If you tried the word again, it waits on the first screen, in another sentence ([see it now](https://survive.kelashik.in/play/?watch=tomorrow), a demo with saved recordings). The game counts the days you said it right. With your yes, you can play the day you missed it next to the day you got it. [Those recordings](web/src/takes/box.ts) stay in your browser and are never sent. |
 | Right three times in a row | It stops coming back. A new slip starts it again. |
 
 Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)), not a model. "Not sure" blames nobody. All [79 words have three sentences](content/again), written with a model. No native speaker has checked them. We cannot say yet how long people keep a sound.
