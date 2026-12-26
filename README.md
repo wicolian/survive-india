@@ -2,6 +2,8 @@
 
 **Speech to text forgives you. The street does not.**
 
+**[Watch the film](https://survive.kelashik.in/demo/)**, 91 seconds, with captions.
+
 <img src="docs/media/lizard.gif" width="300" alt="Someone says: our village is very far away. Speech to text wrote village. The street heard lizard, so a big lizard lands on the auto. The driver says: there is no seat for a lizard in my auto.">
 
 You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. Speech to text writes "village" for both, so nobody tells you. This street does.

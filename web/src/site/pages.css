@@ -3,6 +3,11 @@
 .lost img { width: min(24rem, 100%); height: auto; border-radius: var(--r-card); }
 @media (min-width: 48rem) { .lost { grid-template-columns: 1fr auto; } .lost img { order: 1; max-height: calc(100svh - 14rem); width: auto; } }
 
+/* The film. The height limit keeps the whole picture and its buttons on a laptop screen. */
+.reel { padding: clamp(2rem, 5vw, 3.5rem) var(--side) clamp(1.5rem, 3vw, 2.5rem); }
+.reel video { display: block; width: min(100%, calc((100svh - 13rem) * 16 / 9)); min-width: min(100%, 40rem); height: auto; aspect-ratio: 16 / 9; margin-top: 1.5rem; border-radius: var(--r-card); background: var(--night); }
+.reel .small-print { max-width: 42rem; margin-top: 1rem; }
+
 /* The demo: words, and a phone that the game runs in. */
 .demo { width: 100%; padding: clamp(2rem, 5vw, 4rem) var(--side) 0; display: grid; gap: 2.5rem; justify-items: center; }
 .demo .lead { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
