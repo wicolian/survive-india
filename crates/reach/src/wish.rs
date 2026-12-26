@@ -3,6 +3,7 @@
 
 use crate::call::{form, Get};
 use crate::{code, lang_of, name, script, writes, Error, Reach};
+use futures_util::future::join;
 use sarvam::{Cost, Limit, Reply, Transport};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -57,11 +58,16 @@ impl<T: Transport + Get> Reach<T> {
             return Err(sarvam::Error::Shape(format!("Dictate gave no clean {} line", code(lang))).into());
         }
         let left = || Limit::new(until.saturating_sub(self.now()).max(1) as u32, 1);
-        let (meaning, c) = if player == lang { (text.clone(), Cost::default()) } else { self.mayura(&text, lang, player, left()).await? };
-        cost += c;
+        let meaning = async {
+            if player == lang { Ok((text.clone(), Cost::default())) } else { self.mayura(&text, lang, player, left()).await }
+        };
         let same = json!({"same": {"type": "noul", "instructions":
             "Do `said` and `line` mean the same?"}});
-        let sure = match self.prism(json!({"said": heard, "line": text}), same, left()).await {
+        // The visitor waits for both, so both start now.
+        let (meaning, same) = join(meaning, self.prism(json!({"said": heard, "line": text}), same, left())).await;
+        let (meaning, c) = meaning?;
+        cost += c;
+        let sure = match same {
             Ok((answers, c)) => {
                 cost += c;
                 answers["same"]["noul"].as_f64().unwrap_or(0.0) >= 0.3
