@@ -18,7 +18,8 @@
             <h1>Survive India</h1>
             <button class="language" data-language type="button" aria-haspopup="dialog">Kannada</button>
           </div>
-          <p>Speak an Indian language out loud. <span data-driver>Manju</span> hears what you really said.</p>
+          <p class="lead">Speak <span data-tongue>Kannada</span> and be understood.</p>
+          <p>For your first weeks in a new city.</p>
         </div>
         <div class="hero-street">
           <picture>
@@ -40,6 +41,7 @@
         </div>
         <div class="hero-sheet">
           <div data-face-of="say">
+            <p class="ask">Say this to <span data-driver>Manju</span>, your driver.</p>
             <ol class="words" data-words lang="kn"><li><b>ನಮ್ಮ</b><i lang="en">namma</i></li><li data-key><b>ಹಳ್ಳಿ</b><i lang="en">haLLi</i></li><li><b>ತುಂಬಾ</b><i lang="en">tumbaa</i></li><li><b>ದೂರ</b><i lang="en">duura</i></li><li><b>ಇದೆ</b><i lang="en">ide</i></li></ol>
             <p class="means" data-means>Our village is very far away</p>
             <div class="controls">
@@ -59,15 +61,16 @@
             <details>
               <summary>Review the sound</summary>
               <p class="cue" data-cue></p>
-              <p class="small-print">Recorded computer voice</p>
               <div class="two">
                 <div><button type="button" class="word" data-word="meant"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div>
                 <div><button type="button" class="word" data-word="heard"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg><b></b><i></i><span data-en></span></button></div>
               </div>
+              <p class="small-print">Recorded computer voice</p>
               <div class="out-go">
                 <button type="button" class="link" data-clip>Take a clip</button>
                 <button type="button" class="link" data-again>Back to the line</button>
               </div>
+              <p class="small-print" data-how></p>
             </details>
           </div>
           <div data-face-of="miss" inert>
@@ -98,13 +101,25 @@
         </dialog>
       </section>
 
+      <section class="part call">
+        <div>
+          <h2>Manju is calling</h2>
+          <p>He cannot find you. Give him directions in Kannada.</p>
+          <a class="btn main" href="/play/#manju">Answer his call</a>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" poster="/site/manju-call.webp" width="720" height="1280" aria-label="A recorded call with Manju, 37 seconds. He drives to the petrol pump first, and then he finds the passenger." src="/site/manju-call.mp4"></video>
+          <figcaption>Recorded call with a computer voice as the passenger.</figcaption>
+        </figure>
+      </section>
+
       <section class="part own" id="own" data-state="idle">
         <div>
           <h2>Say your own sentence</h2>
           <p>Speak in a language you know. Hear the translation and try it yourself.</p>
         </div>
         <div class="own-box">
-          <p class="own-street" data-pick><span id="destination">The street speaks</span><button type="button" class="language" aria-haspopup="dialog" aria-labelledby="destination own-street" id="own-street">Kannada</button></p>
+          <p class="own-street" data-pick><span id="destination">Translate to</span><button type="button" class="language" aria-haspopup="dialog" aria-labelledby="destination own-street" id="own-street">Kannada</button></p>
           <div class="controls">
             <button type="button" class="btn" data-hear hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
             <button type="button" class="mic" data-say aria-label="Say what you need, in a language you know"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
@@ -132,14 +147,14 @@
             <div class="own-next"><button type="button" class="btn" data-again-own hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button><button type="button" class="btn" data-other hidden>Another sentence</button></div>
           </div>
           <input type="file" accept="audio/*" data-sound tabindex="-1" hidden />
-          <a class="text-link" href="/play/#talk">Practise a whole talk</a>
+          <a class="btn own-talk" href="/play/#talk">Practise my own talk</a>
         </div>
       </section>
 
       <section class="part ride">
         <div>
-          <h2>He asks 300. Pay 170.</h2>
-          <p>Talk the price down in his language. A wrong word costs you.</p>
+          <h2>Bargain with an auto driver</h2>
+          <p>He asks 300. A local pays 170. A wrong word costs you.</p>
           <a class="btn main" href="/play/">Play a ride</a>
         </div>
         <img src="/site/ride-fair.webp" alt="The driver smiles. The meter shows 170 rupees." width="960" height="720" loading="lazy" />
@@ -148,7 +163,7 @@
       <section class="part fool" id="fool" data-game>
         <div>
           <h2>Can you hear the difference?</h2>
-          <p>Both recordings have the same transcript. One word sounds wrong.</p>
+          <p>One of two recordings has a wrong word. Speech to text misses it.</p>
         </div>
         <details>
           <summary>Try the listening test</summary>
@@ -185,18 +200,6 @@
           <p data-verdict tabindex="-1" aria-live="polite"></p>
           <div class="fool-go"><button type="button" class="btn main" data-now>Now you</button><button type="button" class="btn" data-more>Next pair</button></div>
         </details>
-      </section>
-
-      <section class="part call">
-        <div>
-          <h2>Manju is calling</h2>
-          <p>He cannot find you. Give him directions in Kannada.</p>
-          <a class="btn" href="/play/#manju">Answer his call</a>
-        </div>
-        <figure>
-          <video controls playsinline preload="none" poster="/site/manju-call.webp" width="720" height="1280" aria-label="A recorded call with Manju, 37 seconds. He drives to the petrol pump first, and then he finds the passenger." src="/site/manju-call.mp4"></video>
-          <figcaption>Recorded call with a computer voice as the passenger.</figcaption>
-        </figure>
       </section>
 
       <section class="part trust">
