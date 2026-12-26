@@ -120,6 +120,28 @@ function hum(beats: number): string {
   return url;
 }
 
+/** The first try of the recorded ride, with made-up listens: one that agrees with nobody and one that got no answer. `?bus=kept`
+ *  gives it as a saved answer, and `?bus=budget` refuses it. */
+async function busLine(text: string): Promise<EarReport | null> {
+  const { steps } = (await import("../watch/ride.json")).default as unknown as { steps: { out: { ear?: EarReport } }[] };
+  const ear = steps.find((s) => s.out.ear?.meant === text)?.out.ear;
+  if (!ear) return null;
+  const [namma, , bas] = ear.words;
+  const three = { words: [0, 1, 2], from: 0, to: 1.18 };
+  const alone = { words: [1], from: 0.28, to: 0.84 };
+  return {
+    ...ear,
+    listens: [
+      { words: ear.words.map((_, i) => i), from: 0, to: 3.36, mode: "transcribe", text: ear.meant, wrote: ear.words.map((w) => w.meant) },
+      { ...three, mode: "verbatim", text: "ನಮ್ಮ ಹಲ್ಲಿ ಬಸ್", roman: "namma halli bas", wrote: [namma!.meant, "ಹಲ್ಲಿ", bas!.meant] },
+      { ...three, mode: "transcribe", text: "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್", roman: "namma haLLi bas", wrote: [namma!.meant, "ಹಳ್ಳಿ", bas!.meant] },
+      { ...alone, mode: "verbatim", text: "ಹಲ್ಲಿ", roman: "halli", wrote: ["ಹಲ್ಲಿ"] },
+      { ...alone, mode: "transcribe", text: "", failed: true },
+      { words: [4, 5, 6], from: 1.86, to: 3.3, mode: "verbatim", text: "ಇದೆ ಬೇಗ ಹೋಗೋಣ", roman: "ide beega hoogooNa", wrote: ear.words.slice(4).map((w) => w.meant) },
+    ],
+  };
+}
+
 const syllables = (word: string): EarAkshara[] =>
   word.split(" ").map((a) => {
     const [text = "", roman = ""] = a.split(":");
@@ -469,6 +491,11 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);
+      const bus = await busLine(text);
+      if (bus) {
+        fail(query.get("bus") as Outcome);
+        return query.get("bus") === "kept" ? { ...bus, sarvam: { used: [], rupees: 0, ms: 0, cached: true } } : bus;
+      }
       const line = Object.keys(AGAIN).find((id) => hint(`again ${id}`).text === text);
       if (line) {
         const outcome = fresh.length > 1 ? fresh.shift()! : fresh[0]!;

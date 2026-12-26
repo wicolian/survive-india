@@ -1,6 +1,6 @@
 import { use, useCallback, useState } from "react";
 import { useGame } from "../game/live";
-import { firstRed, LATER_TRIES } from "../game/store";
+import { firstRed, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { EarStrip } from "../parts/EarStrip";
@@ -115,6 +115,7 @@ export function Street() {
           <button
             type="button"
             key={pick === "wrong" ? "he heard it" : saying.id}
+            data-long={saying.text.length > LONG_LINE || undefined}
             onClick={() => {
               if (watch) { pause(true); watch.caption(); return; }
               setOpened(saying.id);
@@ -141,7 +142,7 @@ export function Street() {
       <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
         {/* It stays there under the choice, so the tiles do not turn again when the ride goes on. */}
         <div className="sheet-body" inert={pick !== null}>{sheet()}</div>
-        {pick && <YourPick who={who} pick={pick} onPick={setPick} onClose={() => { setPick(null); setPicked(true); pause(false); }} />}
+        {pick && <YourPick who={who} word={word} pick={pick} onPick={setPick} onClose={() => { setPick(null); setPicked(true); pause(false); }} />}
         {watching && !pick && mode !== "boarding" && (
           <Playback focus={picked} paused={paused} onPause={pause} onTry={canPick ? () => { watch.hold(); setPick("open"); } : undefined} />
         )}

@@ -20,16 +20,19 @@ export function createSaves() {
   let queue: Write[] = [];
   let aside: Write[] = [];
   let busy = false;
+  let running = Promise.resolve();
   const watchers = new Set<() => void>();
   const show = (next: typeof words) => {
     words = next;
     for (const w of watchers) w();
   };
 
-  /** The account answers with its list. A word that is done there does not come back, so nothing is promised. */
+  /** The account answers with its list. A word that is done there does not come back, and a word that is not in the list was
+   *  not confirmed, so nothing is promised for either. Nothing failed, so there is nothing to send again. */
   function howOf(word: Word, answer: unknown): How | undefined {
-    const mine = Array.isArray(answer) ? (answer as (Word & { right?: number })[]).find((w) => key(w) === key(word)) : undefined;
-    return (mine?.right ?? 0) >= ENOUGH ? undefined : "kept";
+    if (!Array.isArray(answer)) return "kept";
+    const mine = (answer as (Word & { right?: number })[]).find((w) => key(w) === key(word));
+    return mine && (mine.right ?? 0) < ENOUGH ? "kept" : undefined;
   }
 
   async function run(): Promise<void> {
@@ -53,7 +56,8 @@ export function createSaves() {
   function again(...more: Write[]) {
     queue = [...aside, ...queue, ...more];
     aside = [];
-    return run();
+    if (!busy) running = run();
+    return running;
   }
 
   return {
@@ -61,6 +65,8 @@ export function createSaves() {
     retry: () => again(),
     /** The end of a ride shows only its own words. What failed still goes with the next write. */
     newRide: () => show({}),
+    /** All writes had their answer, a good one or a bad one. */
+    idle: () => running,
     how: (word: Word) => words[key(word)],
     get: () => words,
     watch(w: () => void) {

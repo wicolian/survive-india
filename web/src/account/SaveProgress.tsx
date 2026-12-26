@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { account, type Me } from "./api";
-import { Dialog } from "./Dialog";
 import { Note } from "./Note";
 import { canSave, useTask } from "./use";
 import { t } from "../i18n";
@@ -11,82 +10,94 @@ const isWhy = (r: string): r is (typeof WHY)[number] => (WHY as readonly string[
 
 type Account = Extract<Me, { who: "account" }>;
 
-/** After a good ride, over the receipt: "Keep this ride?" One tap, then the phone asks for the face or the finger. */
-export default function SaveProgress({ onClose }: { onClose: (saved: boolean) => void }) {
+/** After a good ride, on the receipt: "Keep this ride?" It covers nothing and waits. One tap, then the phone asks for the
+ *  face or the finger. */
+export default function SaveProgress({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const { busy, wrong, run } = useTask();
   const [saved, setSaved] = useState<Account | null>(null);
   const [here, setHere] = useState(false);
 
-  // Saved in another tab, or signed in meanwhile: say so, and do not ask again.
+  // Saved or signed in on another tab while this offer waited: say so, and do not ask again.
   useEffect(() => {
-    let gone = false;
-    account.me().then(
-      (me) => {
-        if (gone || me.who !== "account") return;
-        setHere(true);
-        setSaved(me);
-      },
-      () => {}, // The button tells what is wrong when somebody uses it.
-    );
-    return () => {
-      gone = true;
+    if (saved) return;
+    const look = () => {
+      if (document.hidden || busy) return;
+      account.me().then(
+        (me) => {
+          if (me.who !== "account") return;
+          setHere(true);
+          setSaved(me);
+          onSaved();
+        },
+        () => {}, // The button tells what is wrong when somebody uses it.
+      );
     };
-  }, []);
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, [saved, busy]);
 
-  const go = (how: "save" | "signIn") => run(how, how, async () => setSaved(await account[how]()));
+  const go = (how: "save" | "signIn") =>
+    run(how, how, async () => {
+      setSaved(await account[how]());
+      onSaved();
+    });
   const signInFirst = wrong?.door === "signIn";
   const says = wrong && { ...wrong, text: isWhy(wrong.reason) ? t(`save.why.${wrong.reason}`) : wrong.text };
 
   if (saved)
     return (
-      <Dialog title={t(here ? "save.here" : saved.merged ? "save.back" : "save.done")} onClose={() => onClose(true)}>
+      <Card title={t(here ? "save.here" : saved.merged ? "save.back" : "save.done")} answer={!here}>
         <p>
           {saved.merged && `${t("save.merged")} `}
           {t("save.waits")}
         </p>
-        {saved.passkeys.every((p) => !p.synced) && (
-          <p className="keep-small">{t("save.oneDevice")}</p>
-        )}
-        <div className="keep-acts wide">
-          <button type="button" className="btn main" onClick={() => onClose(true)}>
-            {t("save.toRide")}
-          </button>
-          <a className="btn" href="/account/">
-            {t("save.open")}
-          </a>
-        </div>
-      </Dialog>
+        {saved.passkeys.every((p) => !p.synced) && <p className="keep-small">{t("save.oneDevice")}</p>}
+        <a className="btn" href="/account/">
+          {t("save.open")}
+        </a>
+      </Card>
     );
 
   if (!canSave())
     return (
-      <Dialog title={t("save.noLock")} onClose={() => onClose(false)}>
+      <Card title={t("save.noLock")}>
         <p>{t("save.noLockBody")}</p>
-        <div className="keep-acts wide">
-          <button type="button" className="btn main" onClick={() => onClose(false)}>
-            {t("save.toRide")}
-          </button>
-        </div>
-      </Dialog>
+      </Card>
     );
 
   return (
-    <Dialog title={t("save.title")} onClose={() => onClose(false)} locked={busy !== null}>
+    <Card title={t("save.title")}>
       <p>{t("save.body")}</p>
       <Note wrong={says}>{busy ? t("save.asks") : null}</Note>
-      <div className="keep-acts wide">
-        <button type="button" className="btn main" aria-disabled={busy !== null} onClick={() => go(signInFirst ? "signIn" : "save")}>
-          {t(signInFirst ? "save.signIn" : "save.go")}
-        </button>
-        <button type="button" className="btn" disabled={busy !== null} onClick={() => onClose(false)}>
+      <button type="button" className="btn" aria-disabled={busy !== null} onClick={() => go(signInFirst ? "signIn" : "save")}>
+        {t(signInFirst ? "save.signIn" : "save.go")}
+      </button>
+      <div className="keep-links">
+        {!signInFirst && (
+          <button type="button" className="link" disabled={busy !== null} onClick={() => go("signIn")}>
+            {t("save.have")}
+          </button>
+        )}
+        <button type="button" className="link" disabled={busy !== null} onClick={onClose}>
           {t("save.later")}
         </button>
       </div>
-      {!signInFirst && (
-        <button type="button" className="link keep-other" disabled={busy !== null} onClick={() => go("signIn")}>
-          {t("save.have")}
-        </button>
-      )}
-    </Dialog>
+    </Card>
+  );
+}
+
+/** `answer`: it says what became of a tap, so a screen reader goes to it. An offer never takes the focus. */
+function Card({ title, answer = false, children }: { title: string; answer?: boolean; children: ReactNode }) {
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (answer) head.current?.focus();
+  }, [answer]);
+  return (
+    <section className="slip-card keep-card" aria-labelledby="keep-card">
+      <h2 id="keep-card" ref={head} tabIndex={-1}>
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }

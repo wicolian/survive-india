@@ -1,15 +1,15 @@
 import { lazy, type ComponentType } from "react";
-import { account, newPlayId } from "../account/api";
+import { account, newPlayId, passkeysWork } from "../account/api";
 import { takes } from "../takes";
 import { keepDiary } from "./diary";
 import { saves } from "./saves";
 import type { Game } from "./store";
 
-type Sheet = ComponentType<{ onClose: (saved: boolean) => void }>;
+type Offer = ComponentType<{ onClose: () => void; onSaved: () => void }>;
 
-/** The sheet of the account pages. The glob is empty until that file is there, and then nothing is offered. */
-const [load] = Object.values(import.meta.glob<{ default: Sheet }>("../account/SaveProgress.tsx"));
-export const SaveSheet = load ? lazy(load) : null;
+/** The offer to save the ride. The glob is empty until that file is there, and then nothing is offered. */
+const [load] = Object.values(import.meta.glob<{ default: Offer }>("../account/SaveProgress.tsx"));
+export const SaveOffer = load ? lazy(load) : null;
 
 export function writeDiary(game: Game) {
   const addSlips: typeof account.addSlips = async (o) => {
@@ -30,12 +30,16 @@ export function writeDiary(game: Game) {
   });
 }
 
-let asked = false;
-/** Once in a visit, and only to a player whose plays are kept for a guest. */
-export async function shouldAsk(): Promise<boolean> {
-  if (asked || !SaveSheet) return false;
+let answered = false;
+/** The player saved, or said "Not now". The offer does not come back in this visit. */
+export const saveAnswered = () => void (answered = true);
+/** Only to a player whose plays are kept for a guest. The first write of a ride makes the guest, so that comes first. */
+export async function offersSave(): Promise<boolean> {
+  if (answered || !SaveOffer) return false;
+  await saves.idle();
   const me = await account.me().catch(() => null);
-  if (asked || me?.who !== "guest") return false;
-  asked = true;
+  if (answered || me?.who !== "guest") return false;
+  // This browser cannot save. It says so once.
+  if (!passkeysWork()) answered = true;
   return true;
 }

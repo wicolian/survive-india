@@ -1,10 +1,13 @@
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState, type Ref } from "react";
+import type { EarReport } from "../contract";
 import { useGame } from "../game/live";
-import { t } from "../i18n";
+import { htmlLang, t } from "../i18n";
 import { NetError } from "../net/transport";
+import { Heard } from "../parts/HowHeard";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { StartWatch, WatchContext } from "./context";
+import { LINE_WORD } from "./lines";
 
 export function WatchButton({ className, label }: { className: string; label?: string }) {
   const start = use(StartWatch);
@@ -71,56 +74,100 @@ export function WatchTag() {
   return <p className="watch-tag" role="status">{t("watch.recorded")}</p>;
 }
 
-/** This is the only paid action on the recording. Keep it apart from the saved verdict. */
+/** What came back for Before. `seconds` is null when it is an answer that was kept. */
+type Checked = { report: EarReport; seconds: number | null };
+
+/** The only paid action on the recording. It always sends the first try, so everything here is about Before. */
 export function CheckClip() {
   const watch = use(WatchContext)!;
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState("");
-  const status = useRef<HTMLParagraphElement>(null);
+  const [checked, setChecked] = useState<Checked | null>(null);
+  const [failed, setFailed] = useState("");
+  const part = useRef<HTMLDivElement>(null);
+  const answer = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (result) status.current?.scrollIntoView({ block: "nearest" });
-  }, [result]);
+    // The answer, or why there is none: on a phone both are below the edge.
+    const card = answer.current ?? (failed ? part.current : null);
+    const sheet = card?.closest(".sheet-body");
+    // Only the sheet moves. `scrollIntoView` takes the whole page with it.
+    if (card && sheet) sheet.scrollTop += card.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 16;
+  }, [checked, failed]);
   async function check() {
     setBusy(true);
-    setResult("");
+    setChecked(null);
+    setFailed("");
     try {
       const report = await watch.check();
-      const word = report.words.find((w) => w.meantRoman === "haLLi");
-      const heard = word?.verdict === "ok" ? "The word passed."
-        : word?.verdict === "slip" && word.heardRoman
-          ? word.proof === "alone" ? `Alone it sounded like ${word.heardRoman}. Ask again.` : `It sounded like ${word.heardRoman}.`
-          : "It could not tell.";
-      const seconds = watch.live();
-      const source = seconds === null ? "Saved answer." : t("watch.live", { s: seconds.toFixed(1) });
-      setResult(`${source} ${heard}`);
+      setChecked({ report, seconds: watch.live() });
     } catch (e) {
       const limit = e instanceof NetError && e.failure === "budget";
-      const why = !limit ? "Live check failed" : t(e.full === "ever" ? "trouble.budget.ever" : "trouble.budget.title");
-      setResult(`${why}. Saved answer shown.`);
+      const why = !limit ? t("watch.failed") : t(e.full === "ever" ? "trouble.budget.ever" : "trouble.budget.title");
+      setFailed(`${why}. ${t("watch.noNew")}`);
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="check-clip">
+    <div ref={part} className="check-clip">
       <button type="button" className="link" disabled={busy} onClick={check} aria-describedby="check-cost">
-        {busy ? "Checking the village line..." : "Check this clip live"}
+        {t(busy ? "watch.rechecking" : "watch.recheck")}
       </button>
-      <p className="note" id="check-cost">Uses the live voice budget.</p>
-      <p ref={status} role="status" className="note">{result}</p>
+      <p className="note" id="check-cost">{t("watch.recheckCost")}</p>
+      <p role="status" className="note">{failed}</p>
+      {checked && <Rechecked ref={answer} {...checked} />}
     </div>
   );
 }
 
-export function WatchDock() {
+function Rechecked({ report, seconds, ref }: Checked & { ref: Ref<HTMLElement> }) {
+  const { line } = use(WatchContext)!.slip;
+  const word = report.words.find((w) => w.meant === LINE_WORD);
+  const says = !word ? null
+    : word.verdict === "ok" ? t("ear.clear", { meant: word.meantRoman })
+    : word.verdict === "slip" && word.heardRoman ? t(word.proof === "alone" ? "strip.ask" : "strip.slip", { meant: word.meantRoman, heard: word.heardRoman })
+    : t("ear.notHeard", { word: word.meantRoman });
+  return (
+    <section ref={ref} className="slip-card recheck" aria-labelledby="recheck">
+      <h2 id="recheck">{t("watch.recheckOf")}</h2>
+      {line && (
+        <div>
+          <p>{line.roman}</p>
+          <p lang={htmlLang(report.lang)}>{line.text}</p>
+          <p className="recheck-means">{line.meaning}</p>
+        </div>
+      )}
+      <div role="status">
+        <p><b>{says}</b></p>
+        <p>{seconds === null ? t("watch.kept") : t("watch.live", { s: seconds.toFixed(1) })}</p>
+      </div>
+      {word && <Heard word={word} report={report} />}
+      <p className="note">{t("watch.onlyBefore")}</p>
+    </section>
+  );
+}
+
+export function WatchDock({ onTry }: { onTry: () => void }) {
   const { game } = useGame();
   const watch = use(WatchContext)!;
   const on = watch.passed();
+  // Who let the ride play can still choose. The yellow button is for that, until the lizard is gone.
   return (
     <div className="dock stack">
-      {on > 0 && <p className="note passed">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>}
-      <a className="btn main" href="/play/?watch=tomorrow">Preview tomorrow</a>
-      <Village main={false} onOpen={game.speaker.stop} />
+      {on > 0 ? (
+        <>
+          <p className="note passed">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>
+          <a className="btn main" href="/play/?watch=tomorrow">Preview tomorrow</a>
+          <Village main={false} onOpen={game.speaker.stop} />
+        </>
+      ) : (
+        <>
+          <button type="button" className="btn main" onClick={onTry}><Icon name="voice" size={20} />{t("watch.try")}</button>
+          <div className="pair">
+            <a className="btn" href="/play/?watch=tomorrow">Preview tomorrow</a>
+            <div className="stack"><Village main={false} onOpen={game.speaker.stop} /></div>
+          </div>
+        </>
+      )}
       <div className="pair">
         <YourTurn className="link" />
         <button type="button" className="link" onClick={watch.play}>

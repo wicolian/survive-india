@@ -1,8 +1,8 @@
-import { Suspense, use, useEffect, useState } from "react";
-import type { Receipt, SceneInfo } from "../contract";
-import { SaveSheet, shouldAsk } from "../game/account";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import type { Line, Receipt, SceneInfo } from "../contract";
+import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { useGame } from "../game/live";
-import { freshOffer, notSure } from "../game/store";
+import { freshOffer, LONG_LINE, notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -12,6 +12,7 @@ import { RideMade } from "../parts/Made";
 import { TellLink } from "../parts/Tell";
 import { WatchContext } from "../watch/context";
 import { CheckClip, WatchDock } from "../watch/WatchParts";
+import { YourPick, type Pick } from "../watch/YourPick";
 import { Manners, Unsure } from "./Manners";
 import { NewSentence } from "./NewSentence";
 import { OnceCard, SlipCard } from "./SlipCard";
@@ -39,7 +40,9 @@ export function End() {
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { game, state } = useGame();
   const { slips, cleared, turn } = state;
-  const watching = use(WatchContext) !== null;
+  const watch = use(WatchContext);
+  const watching = watch !== null;
+  const [pick, setPick] = useState<Pick | null>(null);
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
   const { firstQuote } = state;
@@ -47,17 +50,22 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const offer = freshOffer(state) !== null;
   // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
   const listens = !offer && !state.fresh && scene.lang === "kn-IN";
-  const [listening, setListening] = useState(false);
 
-  // The win comes first. Then the question, once.
+  // It stands on the receipt, under the word. It covers nothing, and it waits for as long as the player likes.
   const [saving, setSaving] = useState(false);
+  const head = useRef<HTMLHeadingElement>(null);
+  const chose = useRef(false);
+  useEffect(() => {
+    // Back from the choice: the bill can take the focus only when it is on the screen again.
+    if (chose.current && !pick) head.current?.focus({ preventScroll: true });
+    chose.current = pick !== null;
+  }, [pick]);
   useEffect(() => {
     if (watching) return;
     let gone = false;
-    const timer = setTimeout(() => void shouldAsk().then((yes) => !gone && setSaving(yes)), 9000);
+    void offersSave().then((yes) => !gone && setSaving(yes));
     return () => {
       gone = true;
-      clearTimeout(timer);
     };
   }, [watching]);
 
@@ -69,9 +77,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
 
   return (
     <>
+      {watch && pick === "wrong" && <Again line={watch.slip.answer} lang={htmlLang(scene.lang)} />}
       <section className="sheet won">
-        <div className="sheet-body">
-          <h1 className="small">{watching ? "Recorded ride to Majestic" : t(kept > 0 ? "won.better" : "won.there")}</h1>
+        <div className="sheet-body" inert={pick !== null}>
+          <h1 ref={head} tabIndex={-1} className="small">{watching ? "Recorded ride to Majestic" : t(kept > 0 ? "won.better" : "won.there")}</h1>
           <div className="receipt">
             {!watching && <p className="receipt-place">{scene.title}</p>}
             <dl>
@@ -98,16 +107,42 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <Manners />
           <OnceCard />
           {watching && <CheckClip />}
+          {saving && SaveOffer && (
+            <Suspense>
+              <SaveOffer
+                onSaved={saveAnswered}
+                onClose={() => {
+                  saveAnswered();
+                  setSaving(false);
+                  head.current?.focus({ preventScroll: true });
+                }}
+              />
+            </Suspense>
+          )}
           <Unsure />
           <RideMade />
           {!watching && <TellLink />}
         </div>
-        {watching ? (
-          <WatchDock />
+        {watch ? (
+          pick ? (
+            <YourPick
+              who={scene.npc.name}
+              word={cleared.at(-1)?.word}
+              pick={pick}
+              back={t("watch.toBill")}
+              onPick={setPick}
+              onClose={() => {
+                watch.leave();
+                setPick(null);
+              }}
+            />
+          ) : (
+            <WatchDock onTry={() => { watch.meet(); setPick("open"); }} />
+          )
         ) : (
           <div className="dock stack">
             <Offer />
-            {listens && <Village onOpen={() => { game.speaker.stop(); setListening(true); }} onClose={() => setListening(false)} />}
+            {listens && <Village onOpen={game.speaker.stop} />}
             <button
               type="button"
               className={offer || listens ? "link" : "btn main wide"}
@@ -128,14 +163,19 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           </div>
         )}
       </section>
-      {saving && !listening && SaveSheet && (
-        <Suspense>
-          <SaveSheet onClose={() => setSaving(false)} />
-        </Suspense>
-      )}
     </>
   );
 }
+
+/** What the driver answers when the viewer picks the near word: the same words as in the ride. */
+const Again = ({ line, lang }: { line: Line; lang: string }) => (
+  <div className="caption on-street" aria-live="polite">
+    <div className="caption-box" data-long={line.text.length > LONG_LINE || undefined}>
+      <span className="caption-line" lang={lang}>{line.text}</span>
+      <span className="caption-means">{line.meaning}</span>
+    </div>
+  </div>
+);
 
 /** The word that slipped, in a sentence that was not in the ride. */
 function Offer() {

@@ -8,7 +8,7 @@ import "./village.css";
 const roman = { village: "haLLi", lizard: "halli", house: "mane", stool: "maNe" };
 const meaning = (word: Word) => t(`listen.${word}`);
 
-export function Village({ main = true, onOpen, onClose }: { /** The big button of the screen. */ main?: boolean; onOpen?: () => void; onClose?: () => void }) {
+export function Village({ main = true, onOpen }: { /** The big button of the screen. */ main?: boolean; onOpen?: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const speaker = useRef<Speaker | null>(null);
@@ -83,7 +83,6 @@ export function Village({ main = true, onOpen, onClose }: { /** The big button o
       <dialog className="village" ref={dialog} aria-labelledby="village-title" onClose={() => {
         stop();
         setLines([]);
-        onClose?.();
       }}>
         <div className="listen-top">
           {current && <span id="listen-step">{t("gentle.step", { n: index + 1, all: lines.length })}</span>}

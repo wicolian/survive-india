@@ -3,11 +3,13 @@ import type { CallOut, ReviewOut, SayOut } from "../contract";
 import { chime } from "../audio/chime";
 import { useTalk } from "../ear/useTalk";
 import { useGame } from "../game/live";
+import { LONG_LINE } from "../game/store";
 import { htmlLang, languageName, t } from "../i18n";
 import { NetError } from "../net/transport";
 import { closePage } from "../pages";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
+import { MeterBox } from "../parts/Meter";
 import { Rest } from "../parts/Rest";
 import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
@@ -164,20 +166,21 @@ export function Call() {
       <header className="top on-street">
         {back}
         {call.deposit !== null && (
-          <div className="meter">
-            <span className="meter-who">{t("call.deposit")}</span>
-            <span className="meter-digits">{rupees(call.deposit)}</span>
-            {off > 0 && (
+          <MeterBox
+            less={off > 0 && (
               <span className="meter-less" key={call.deposit}>
                 {t("call.less", { n: rupees(off) })}
               </span>
             )}
-          </div>
+          >
+            <span className="meter-who">{t("call.deposit")}</span>
+            <span className="meter-digits">{rupees(call.deposit)}</span>
+          </MeterBox>
         )}
       </header>
       <div className="caption on-street">
         <span className="caller">{WHO.name}</span>
-        <button type="button" key={lines} aria-live="polite" onClick={() => (setMeaning(true), void game.speaker.play(npc.audio))}>
+        <button type="button" key={lines} data-long={npc.text.length > LONG_LINE || undefined} aria-live="polite" onClick={() => (setMeaning(true), void game.speaker.play(npc.audio))}>
           <span className="caption-line" lang={htmlLang(WHO.lang)}>
             {npc.text}
           </span>

@@ -2,6 +2,7 @@ import { createContext } from "react";
 
 import type { SlipWord } from "../account/api";
 import type { Played } from "../audio/speaker";
+import type { Line } from "../contract";
 import type { SavedLine } from "./lines";
 import type { Deck } from "./tape";
 
@@ -18,6 +19,11 @@ export interface Watch extends Pick<Deck, "check" | "live"> {
   hear(line: SavedLine): Promise<Played>;
   /** The driver answers from the tape: the right line sends the lizard away. */
   say(line: SavedLine): Promise<void>;
+  /** The choice once more, when the ride is over: the lizard is back. */
+  meet(): void;
+  leave(): void;
+  /** The line of the slip, and what the driver answered to it. */
+  slip: { line: Line | undefined; answer: Line };
   /** The try on which the viewer picked the right line. 0: never. */
   passed(): number;
 }

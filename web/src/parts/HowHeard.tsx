@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { use, useEffect, useRef, useState, type ReactNode } from "react";
 import type { EarReport, EarWord, SarvamReceipt } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { checkLike, checkOf, evidence, type Evidence, type SavedCheck } from "../ear/listens";
 import { htmlLang, t } from "../i18n";
+import { useGame } from "../game/live";
+import { WatchContext } from "../watch/context";
 import { Icon } from "./Icon";
 import { rupees } from "./Made";
 
@@ -173,6 +175,8 @@ interface Props {
 export function HowHeard({ onOpen, ...answer }: Props) {
   return <Quiet onOpen={onOpen}><Answer {...answer} /></Quiet>;
 }
+/** The same evidence, open, for an answer that is on the screen to show it. */
+export const Heard = (answer: Omit<Props, "onOpen">) => <div className="how-body"><Answer {...answer} /></div>;
 function Answer({ word, report, sarvam = report.sarvam, onPlay }: Omit<Props, "onOpen">) {
   const saaras = sarvam?.cached ? undefined : sarvam?.used.find((u) => u.product === "Saaras");
   const found = evidence(report, word);
@@ -182,9 +186,12 @@ function Answer({ word, report, sarvam = report.sarvam, onPlay }: Omit<Props, "o
   return <><p>{t("how.lead")}</p><Own found={found} word={word} report={report} took={took} /></>;
 }
 
-/** An answer from before the listens were in it, for example one that was kept. It says so, and a saved check shows what they look like. */
+/** An answer from before the listens were in it, for example one that was kept. It says so, and a saved check shows what they look like.
+ *  Not in the recorded ride: there another recording would look like the reason for this answer. */
 function Older({ word, report, saaras, onPlay }: { word: EarWord; report: EarReport; saaras: SarvamReceipt["used"][number] | undefined; onPlay: Props["onPlay"] }) {
-  const check = useCheck(() => checkLike(report.lang, word), `${report.lang} ${word.meant} ${word.verdict}`);
+  const { state } = useGame();
+  const watching = use(WatchContext) !== null;
+  const check = useCheck(async () => (watching ? null : checkLike(report.lang, word)), `${report.lang} ${word.meant} ${word.verdict}`);
   const words = report.words.map((w) => ({ roman: w.meantRoman, start: w.start, end: w.end }));
   const seconds = Math.max(...words.map((w) => w.end));
   const other = word.verdict === "unsure" || canMishear(report) ? "unsure" : "wrong";
@@ -201,6 +208,7 @@ function Older({ word, report, saaras, onPlay }: { word: EarWord; report: EarRep
         </ol>
       )}
       {saaras && <p>{t("how.took", { n: saaras.calls, s: (report.ms / 1000).toFixed(1), rupees: rupees(saaras.rupees) })}</p>}
+      {watching && <p>{t("watch.noCuts")} {state.screen === "street" && t("watch.cutsLater")}</p>}
       {check && (
         <>
           <p className="how-saved">{t("how.notKept")}</p>
