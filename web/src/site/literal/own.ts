@@ -98,8 +98,8 @@ function showLine(l: SayOut) {
   asked.textContent = l.heard;
   if (spoken) asked.lang = tag(spoken);
   $("[data-get]").textContent = text.sayThis(language());
-  // Somebody who asks in Hindi on the Hindi page, for a street that speaks Hindi, needs no translation.
-  $("[data-meaning]").textContent = tag(lang()) === PAGE ? "" : l.meaning;
+  // The meaning comes from our line, so it can differ from what was asked. Somebody who asks in Hindi on the Hindi page, for a street that speaks Hindi, needs no translation.
+  $("[data-meaning]").textContent = tag(lang()) === PAGE ? "" : text.back(l.meaning);
   const own = l.text.trim().split(/\s+/), roman = l.roman.trim().split(/\s+/);
   tiles.lang = tag(lang());
   tiles.replaceChildren(...(own.length === roman.length ? own.map((o, i) => tile(o, roman[i]!)) : [tile(l.text, l.roman)]));
