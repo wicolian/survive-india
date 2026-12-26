@@ -8,6 +8,20 @@
     {"word":"ਪੱਕਾ","text":"ਅਸੀਂ ਕੱਲ੍ਹ ਪੱਕਾ ਆਵਾਂਗੇ","en":"We will surely come tomorrow","checked":"model"},
     {"word":"ਲੱਸੀ","text":"ਇਹ ਲੱਸੀ ਬਹੁਤ ਮਿੱਠੀ ਹੈ","en":"This lassi is very sweet","checked":"model"},
     {"word":"ਅੱਜ","text":"ਅੱਜ ਸਾਡੇ ਘਰ ਮਹਿਮਾਨ ਹਨ","en":"There are guests at our house today","checked":"model"},
-    {"word":"ਰਾਹ","text":"ਇਹ ਰਾਹ ਸਟੇਸ਼ਨ ਜਾਂਦਾ ਹੈ","en":"This road goes to the station","checked":"model"}
+    {"word":"ਰਾਹ","text":"ਇਹ ਰਾਹ ਸਟੇਸ਼ਨ ਜਾਂਦਾ ਹੈ","en":"This road goes to the station","checked":"model"},
+    {"word":"ਪਤਾ","text":"ਮੈਨੂੰ ਪਤਾ ਦੱਸੋ","en":"Tell me the address","checked":"model"},
+    {"word":"ਪਤਾ","text":"ਇੱਥੇ ਪਤਾ ਲਿਖੋ","en":"Write the address here","checked":"model"},
+    {"word":"ਗੱਲ","text":"ਇੱਕ ਗੱਲ ਦੱਸੋ","en":"Tell me one thing","checked":"model"},
+    {"word":"ਗੱਲ","text":"ਕੀ ਗੱਲ ਹੈ","en":"What is the matter?","checked":"model"},
+    {"word":"ਕੰਮ","text":"ਅੱਜ ਕੰਮ ਹੈ ਕੀ","en":"Is there work today?","checked":"model"},
+    {"word":"ਕੰਮ","text":"ਕੱਲ੍ਹ ਕੰਮ ਨਹੀਂ ਹੈ","en":"There will be no work tomorrow","checked":"model"},
+    {"word":"ਪੱਕਾ","text":"ਕੀ ਸਮਾਂ ਪੱਕਾ ਹੈ","en":"Is the time fixed?","checked":"model"},
+    {"word":"ਪੱਕਾ","text":"ਕੀ ਕਿਰਾਇਆ ਪੱਕਾ ਹੈ","en":"Is the fare fixed?","checked":"model"},
+    {"word":"ਲੱਸੀ","text":"ਇੱਕ ਲੱਸੀ ਦਿਓ","en":"Please give me a lassi","checked":"model"},
+    {"word":"ਲੱਸੀ","text":"ਇੱਥੇ ਲੱਸੀ ਮਿਲੇਗੀ","en":"Can I get a lassi here?","checked":"model"},
+    {"word":"ਅੱਜ","text":"ਅੱਜ ਦਾਲ ਮਿਲੇਗੀ","en":"Is there some dal today?","checked":"model"},
+    {"word":"ਅੱਜ","text":"ਅੱਜ ਸਮਾਂ ਹੈ ਕੀ","en":"Is there some time today?","checked":"model"},
+    {"word":"ਰਾਹ","text":"ਬਾਜ਼ਾਰ ਜਾਣ ਦਾ ਰਾਹ ਦੱਸੋ","en":"Show me the way to the market","checked":"model"},
+    {"word":"ਰਾਹ","text":"ਸਟੇਸ਼ਨ ਦਾ ਰਾਹ ਕਿੱਥੇ ਹੈ","en":"Where is the road to the station?","checked":"model"}
   ]
 }

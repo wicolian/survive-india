@@ -8,6 +8,20 @@
     {"word":"ବସ","text":"ଆଜି ବସ ଡେରିରେ ଆସିବ","en":"The bus will come late today","checked":"model"},
     {"word":"ଟିକେ","text":"ଚାହାରେ ଟିକେ କ୍ଷୀର ଦିଅନ୍ତୁ","en":"Put a little milk in the tea","checked":"model"},
     {"word":"ଗରମ","text":"ଏହି ଚାହା ବହୁତ ଗରମ","en":"This tea is very hot","checked":"model"},
-    {"word":"ଭୋକ","text":"ପିଲାଟିକୁ ବହୁତ ଭୋକ ଲାଗିଲାଣି","en":"The child is very hungry","checked":"model"}
+    {"word":"ଭୋକ","text":"ପିଲାଟିକୁ ବହୁତ ଭୋକ ଲାଗିଲାଣି","en":"The child is very hungry","checked":"model"},
+    {"word":"ବାଟ","text":"ବଜାର ବାଟ ଦେଖାନ୍ତୁ","en":"Show me the way to the market","checked":"model"},
+    {"word":"ବାଟ","text":"ଷ୍ଟେସନ ବାଟ କେଉଁଠି","en":"Where is the road to the station?","checked":"model"},
+    {"word":"ଦର","text":"ଏହାର ଦର କେତେ","en":"How much does this cost?","checked":"model"},
+    {"word":"ଦର","text":"ଦର ଟିକେ କମାନ୍ତୁ","en":"Lower the price a little","checked":"model"},
+    {"word":"ଖାଲି","text":"ଏହି ସିଟ ଖାଲି କି","en":"Is this seat free?","checked":"model"},
+    {"word":"ଖାଲି","text":"ଖାଲି ଗାଡ଼ି ଅଛି କି","en":"Is a vehicle free?","checked":"model"},
+    {"word":"ବସ","text":"ବସ କେଉଁଠି ଅଛି","en":"Where is the bus?","checked":"model"},
+    {"word":"ବସ","text":"ବସ ପାଖରେ ଅଛି କି","en":"Is the bus nearby?","checked":"model"},
+    {"word":"ଟିକେ","text":"ଟିକେ ପାଣି ଦିଅନ୍ତୁ","en":"Please give me some water","checked":"model"},
+    {"word":"ଟିକେ","text":"ମୋତେ ଟିକେ ସମୟ ଦରକାର","en":"I need some time","checked":"model"},
+    {"word":"ଗରମ","text":"ଗରମ ଚା ଦିଅନ୍ତୁ","en":"Please give me hot tea","checked":"model"},
+    {"word":"ଗରମ","text":"ଗରମ ପାଣି ମିଳିବ କି","en":"Can I get hot water here?","checked":"model"},
+    {"word":"ଭୋକ","text":"ମୋତେ ଏବେ ଭୋକ ଲାଗୁଛି","en":"I am hungry","checked":"model"},
+    {"word":"ଭୋକ","text":"ଆପଣଙ୍କୁ ଭୋକ ଲାଗୁଛି କି","en":"Are you hungry?","checked":"model"}
   ]
 }

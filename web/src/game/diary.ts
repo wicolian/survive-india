@@ -51,7 +51,7 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string) {
         }
       }
       // The word was right in a new sentence. A word that only sounded wrong alone was no slip, so it has no line of its own.
-      if (now.fresh?.end === "right" && was.fresh?.end !== "right") {
+      if (now.fresh?.end === "right" && "before" in now.fresh.slip && was.fresh?.end !== "right") {
         const { word, lang } = now.fresh.slip;
         const slipped = now.slips.some((s) => s.word.meant === word.meant) && !told.includes(word.meant);
         write(diary.addSlips({ ...(slipped && { slips: [asSlip(word, lang)] }), right: [{ lang, meant: word.meant }] }));
@@ -61,7 +61,7 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string) {
   });
 }
 
-function asSlip({ meant, heard, meantRoman, heardRoman, slip }: EarWord, lang: Lang): Slip {
+export function asSlip({ meant, heard, meantRoman, heardRoman, slip }: EarWord, lang: Lang): Slip {
   const { kind, meantMeaning, heardMeaning } = slip ?? {};
   return { lang, meant, heard, meantRoman, heardRoman, ...(kind && { kind }), ...(meantMeaning && { meantMeaning }), ...(heardMeaning && { heardMeaning }) };
 }

@@ -1,3 +1,5 @@
+import { account, AccountError, type SlipKey } from "../account/api";
+import { asSlip } from "./diary";
 import type { DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKind, TurnOut } from "../contract";
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
@@ -12,7 +14,7 @@ import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
 const FIRST_SCENE = "bengaluru-auto";
 
 /** Where the player is. One at a time, no router. */
-export type Screen = "start" | "mic" | "lend" | "street" | "receipt";
+export type Screen = "start" | "mic" | "lend" | "street" | "receipt" | "practice";
 
 /** What the street is doing.
  *  boarding: the scene loads. npc: the character talks. yours: your turn.
@@ -71,8 +73,10 @@ type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
 /** After the ride: the word that slipped, in a sentence that was not in the ride. */
 export interface Fresh {
-  /** The word as it was in the ride. */
-  slip: RideSlip;
+  /** A saved word has no old recording. */
+  slip: RideSlip | { lang: Lang; word: Pick<EarWord, "meant" | "meantRoman" | "heard"> };
+  days?: number;
+  unsaved?: boolean;
   line: Line;
   /** The step is on the screen. The tries stay when the player goes back and comes again. */
   open: boolean;
@@ -92,7 +96,7 @@ export const freshOver = (f: Fresh) => f.end === "right" || f.tries >= freshMost
 /** The word to offer a new sentence for: one that is not fixed yet, then the last one. A word that only sounded wrong alone
  *  was never a slip, and it can be practised too. Null: no word, no sentence for it, or the offer was used. */
 export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh">): RideSlip | null {
-  if (s.fresh) return freshOver(s.fresh) ? null : s.fresh.slip;
+  if (s.fresh) return freshOver(s.fresh) || !("before" in s.fresh.slip) ? null : s.fresh.slip;
   const has = (w: RideSlip) => !!w.word.again;
   return s.slips.find((w) => !w.fixed && has(w)) ?? s.slips.findLast(has) ?? s.cleared.findLast(has) ?? null;
 }
@@ -741,6 +745,15 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       const { end, word } = judgeFresh(report, slip.word.meant);
       act(end === "right" ? "happy" : "idle");
+      if (!("before" in slip) && word && (end === "right" || end === "near")) {
+        // Only the guarded ear can make this decision. A failed save must not repeat a paid listen.
+        const { lang } = slip;
+        const { meant, heard } = slip.word;
+        const saved = await account.practiseResult(end === "right" ? { right: [{ lang, meant }] } : { slips: [asSlip(word, lang)] }).catch(() => null);
+        if (id !== flow) return;
+        const days = saved?.find((s) => s.lang === lang && s.meant === meant && s.heard === heard)?.days;
+        patchFresh({ unsaved: days === undefined, ...(days !== undefined && { days }) });
+      }
       if (end !== "right" || !word) {
         if (end === "near") d.buzz("slip");
         set({ mic: "off" });
@@ -748,8 +761,10 @@ export function createGame(d: Deps, ui: Lang) {
       }
       d.buzz("good");
       const now: Piece = { clip, ...(word.end > word.start ? { span: [word.start, word.end] as [number, number] } : {}) };
-      keep(slip.word, slip.lang);
-      set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now, fixed: true } : s)) });
+      keep("before" in slip ? slip.word : word, slip.lang);
+      if ("before" in slip) {
+        set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now, fixed: true } : s)) });
+      } else set({ mic: "off" });
       patchFresh({ end, now, near: undefined });
     } catch (e) {
       if (id !== flow) return;
@@ -778,7 +793,7 @@ export function createGame(d: Deps, ui: Lang) {
   async function playFresh(what: "line" | "before" | "now"): Promise<void> {
     const { fresh } = state;
     if (!fresh || state.mic !== "off") return;
-    if (what === "before") return playSlip(fresh.slip, "before");
+    if (what === "before" && "before" in fresh.slip) return playSlip(fresh.slip, "before");
     const name = `fresh ${what}`;
     if (state.playing === name) return d.speaker.stop();
     if (what === "line") {
@@ -800,7 +815,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (id !== flow) return;
     if (!clip) return set({ mic: "off", badFile: true });
     if (!clip.spoke) return set({ mic: "off", quiet: true });
-    if (screen === "receipt" && state.fresh?.open) return sendFresh(clip);
+    if (state.fresh?.open) return sendFresh(clip);
     if (screen === "receipt") return meant === undefined ? set({ mic: "off" }) : sendAgain(clip, meant);
     return mode === "review" ? sendWord(clip, at) : sendLine(clip, line);
   }
@@ -1015,6 +1030,27 @@ export function createGame(d: Deps, ui: Lang) {
       else closeSlip(meant);
     },
     playSlip,
+    async practise(key: SlipKey) {
+      if (state.screen !== "start" || state.mic !== "off") return;
+      d.speaker.unlock();
+      const id = begin();
+      set({ mic: "sending", trouble: null });
+      try {
+        const room = await d.net.open();
+        if (id !== flow) return;
+        if (!room.open) throw new NetError("budget", undefined, room.retryAfter, undefined, room.full);
+        const { line, lang, meant, heard, meantRoman } = await account.practise(key, state.ui);
+        if (id !== flow) return;
+        if (!line) throw new NetError("gone");
+        const slip = { lang, word: { meant, heard, meantRoman: meantRoman ?? meant } };
+        leave("practice", { fresh: { slip, line, open: true, tries: 0, end: null } });
+      } catch (e) {
+        if (id !== flow) return;
+        const gone = e instanceof AccountError && (e.reason === "not_found" || e.reason === "session");
+        const failure = e instanceof NetError ? e : new NetError(gone ? "gone" : e instanceof AccountError && e.reason === "offline" ? "offline" : "server");
+        trouble(failure, () => void loadScenes());
+      }
+    },
     /** The offer after the ride: say the word in a new sentence. */
     openFresh() {
       const slip = freshOffer(state);

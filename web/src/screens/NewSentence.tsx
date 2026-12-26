@@ -2,9 +2,10 @@ import { useEffect, useRef } from "react";
 import type { Line } from "../contract";
 import { inDoubt } from "../ear/doubt";
 import { useGame } from "../game/live";
-import { freshOver, pieceName, type Fresh } from "../game/store";
+import { freshOver, pieceName, type Fresh, type RideSlip } from "../game/store";
 import { htmlLang, rich, t } from "../i18n";
 import { openPage } from "../pages";
+import { FilePick } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
@@ -20,6 +21,12 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), [end === "right"]);
   const word = slip.word.meantRoman;
+  const practice = !("before" in slip);
+  const right = () => {
+    if ("before" in slip) return inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right");
+    if (fresh.unsaved || !fresh.days) return t("ear.fixed", { meant: word });
+    return fresh.days === 1 ? t("practice.first", { word }) : t("practice.days", { n: fresh.days, word });
+  };
   return (
     <>
       <header className="top on-street">
@@ -36,11 +43,20 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
           <>
             <div className="sheet-body centre">
               <h1 className="small" ref={title} tabIndex={-1}>
-                {inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right")}
+                {right()}
               </h1>
-              <p className="lead">{t("fresh.rightBody", { word })}</p>
-              <Moment fresh={fresh} />
-              <p className="note">{t("fresh.kept", { word })}</p>
+              {practice ? (
+                <>
+                  <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
+                  {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
+                </>
+              ) : (
+                <>
+                  <p className="lead">{t("fresh.rightBody", { word })}</p>
+                  <Moment slip={slip} />
+                  <p className="note">{t("fresh.kept", { word })}</p>
+                </>
+              )}
             </div>
             <div className="dock stack">
               <button type="button" className="btn main wide" onClick={() => history.back()}>
@@ -93,13 +109,15 @@ function Says({ fresh }: { fresh: Fresh }) {
   const fault = state.badFile ? "file.bad" : state.quiet ? "street.quiet" : null;
   return (
     <div className="fresh-says" role="status">
+      {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
       {!fault && near && <Proof word={near.word} report={near.report} />}
       {fault ? (
         <p className="note">{t(fault)}</p>
       ) : (
         end && (
           <p className="note">
-            {end === "near" ? t(over ? "ear.takesTime" : "slip.notYet") : over ? t("fresh.open") : end === "part" ? rich("fresh.part", { word }) : t("fresh.unsure")}
+            {end === "near" && !("before" in slip) && near?.word.heard === slip.word.heard ? t("practice.near", { word: near.word.heardRoman }) :
+             end === "near" ? t(over ? "ear.takesTime" : "slip.notYet") : over ? t("fresh.open") : end === "part" ? rich("fresh.part", { word }) : t("fresh.unsure")}
           </p>
         )
       )}
@@ -135,6 +153,12 @@ function Speak({ over }: { over: boolean }) {
           <TalkButton mic={mic} slow={slow} onTap={() => void game.talkFresh()} max={10_000} label={t("hello.tap")} />
         )}
         <span>
+          {state.screen === "practice" && !state.byFile && mic === "off" && (
+            <FilePick className="side" onFile={(file) => void game.useFile(file)}>
+              <Icon name="file" size={20} />
+              {t("file.pick")}
+            </FilePick>
+          )}
           {(mic === "listening" || mic === "opening") && (
             <button type="button" className="side" onClick={game.cancelTalk}>
               <Icon name="close" />
@@ -148,9 +172,8 @@ function Speak({ over }: { over: boolean }) {
 }
 
 /** Before and now, one above the other. Each line plays its own sound: the proof is what the player hears. */
-function Moment({ fresh }: { fresh: Fresh }) {
+function Moment({ slip }: { slip: RideSlip }) {
   const { game, state } = useGame();
-  const { slip } = fresh;
   const { word } = slip;
   const row = (what: "before" | "now", name: string, label: string, roman: string, text: string, meaning: string | undefined, tone: string) => {
     const on = state.playing === name;

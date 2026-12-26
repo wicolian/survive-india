@@ -55,7 +55,7 @@ struct Heard {
 }
 
 #[derive(Deserialize)]
-struct Forget {
+struct SlipKey {
     lang: String,
     meant: String,
     heard: String,
@@ -153,6 +153,51 @@ impl<D: Db> Desk<D> {
         self.progress_of(&here.player, ask.now).await
     }
 
+    /// The Worker and D1 can roll out in either order. Never retry a write to detect the schema.
+    pub(crate) async fn has_practice(&self) -> Outcome<bool> {
+        let rows = self.db.run(vec![sql!("PRAGMA table_info(players)")]).await?;
+        Ok(rows[0].iter().any(|r| r.str("name") == "skipped_day"))
+    }
+
+    pub(crate) async fn due(&self, ask: &Ask) -> Outcome {
+        let here = self.need(ask).await?;
+        if !self.has_practice().await? {
+            return Ok(Answer::json(json!({"v": 1, "due": []})));
+        }
+        let rows = self.db.run(vec![sql!(
+            "SELECT * FROM slips WHERE player = ?1 AND right_since < 3
+             AND MAX(last_at, COALESCE(right_at, last_at)) < ?2
+             AND NOT EXISTS (SELECT 1 FROM players WHERE id = ?1 AND skipped_day = ?3)
+             ORDER BY MAX(last_at, COALESCE(right_at, last_at)), lang, meant, heard",
+            &here.player, day::midnight(ask.now), day::day(ask.now)
+        )]).await?;
+        Ok(Answer::json(json!({"v": 1, "due": rows[0].iter().map(slip_json).collect::<Vec<_>>(),
+            "refreshAfter": day::seconds_left(ask.now)})))
+    }
+
+    pub(crate) async fn later(&self, ask: &Ask) -> Outcome {
+        let here = self.need(ask).await?;
+        self.write_limit(ask).await?;
+        if self.has_practice().await? {
+            self.db.run(vec![sql!("UPDATE players SET skipped_day = ?2 WHERE id = ?1", &here.player, day::day(ask.now))]).await?;
+        }
+        Ok(Answer::json(json!({"v": 1})))
+    }
+
+    pub(crate) async fn practise(&self, ask: &Ask) -> Outcome {
+        let here = self.need(ask).await?;
+        let word: SlipKey = read(ask)?;
+        self.write_limit(ask).await?;
+        if !self.has_practice().await? { return Err(Reason::NotFound.into()); }
+        let rows = self.db.run(vec![sql!(
+            "UPDATE slips SET sentences = sentences + 1
+             WHERE player = ?1 AND lang = ?2 AND meant = ?3 AND heard = ?4 AND right_since < 3 RETURNING *",
+            &here.player, word.lang, word.meant, word.heard
+        )]).await?;
+        let row = rows[0].first().ok_or(Reason::NotFound)?;
+        Ok(Answer::json(slip_json(row)))
+    }
+
     pub(crate) async fn slips(&self, ask: &Ask) -> Outcome {
         let here = self.need(ask).await?;
         let find = |name: &str| ask.query.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str());
@@ -185,6 +230,7 @@ impl<D: Db> Desk<D> {
         if heard.slips.len() > MOST_AT_ONCE || heard.right.len() > MOST_AT_ONCE {
             return Err(wrong(format!("at most {MOST_AT_ONCE} slips and {MOST_AT_ONCE} right words in one request")));
         }
+        let practice = self.has_practice().await?;
         let mut batch = vec![];
         for s in &heard.slips {
             lang(&s.lang)?;
@@ -205,14 +251,28 @@ impl<D: Db> Desk<D> {
                 maybe("meantRoman", &s.meant_roman, 96)?, maybe("heardRoman", &s.heard_roman, 96)?,
                 maybe("meantMeaning", &s.meant_meaning, 120)?, maybe("heardMeaning", &s.heard_meaning, 120)?, ask.now
             ));
+            if practice {
+                batch.push(sql!(
+                    "UPDATE slips SET right_at = NULL, right_days = 0 WHERE player = ?1 AND lang = ?2 AND meant = ?3 AND heard = ?4",
+                    &here.player, &s.lang, s.meant.trim(), s.heard.trim()
+                ));
+            }
         }
         // After the slips: in a drill a word slips first and is right later.
         for r in &heard.right {
             lang(&r.lang)?;
-            batch.push(sql!(
-                "UPDATE slips SET right_since = right_since + 1 WHERE player = ?1 AND lang = ?2 AND meant = ?3",
-                &here.player, &r.lang, line("meant", &r.meant, 64)?
-            ));
+            let meant = line("meant", &r.meant, 64)?;
+            batch.push(if practice {
+                sql!(
+                    "UPDATE slips SET right_since = right_since + 1,
+                     right_days = right_days + (right_at IS NULL OR right_at < ?4), right_at = MAX(COALESCE(right_at, ?5), ?5)
+                     WHERE player = ?1 AND lang = ?2 AND meant = ?3",
+                    &here.player, &r.lang, meant, day::midnight(ask.now), ask.now
+                )
+            } else {
+                sql!("UPDATE slips SET right_since = right_since + 1 WHERE player = ?1 AND lang = ?2 AND meant = ?3",
+                    &here.player, &r.lang, meant)
+            });
         }
         // Over the limit, the words that were not heard for the longest time go.
         batch.push(sql!(
@@ -222,12 +282,12 @@ impl<D: Db> Desk<D> {
         ));
         self.write_limit(ask).await?;
         self.db.run(batch).await?;
-        self.slips_of(&here.player, None, 50).await
+        self.slips_of(&here.player, None, if ask.query.iter().any(|(k, v)| k == "all" && v == "1") { MOST_SLIPS } else { 50 }).await
     }
 
     pub(crate) async fn forget_slip(&self, ask: &Ask) -> Outcome {
         let here = self.need(ask).await?;
-        let f: Forget = read(ask)?;
+        let f: SlipKey = read(ask)?;
         self.db
             .run(vec![sql!("DELETE FROM slips WHERE player = ?1 AND lang = ?2 AND meant = ?3 AND heard = ?4", &here.player, f.lang, f.meant.trim(), f.heard.trim())])
             .await?;
@@ -236,17 +296,31 @@ impl<D: Db> Desk<D> {
 }
 
 /// Moves everything that a guest did into an account.
-pub(crate) fn merge(guest: &str, account: &str) -> Vec<Sql> {
+pub(crate) fn merge(guest: &str, account: &str, practice: bool) -> Vec<Sql> {
     vec![
         sql!("UPDATE OR IGNORE plays SET player = ?2 WHERE player = ?1 AND (SELECT COUNT(*) FROM plays WHERE player = ?2) < ?3", guest, account, MOST_PLAYS),
-        sql!(
+        if practice {
+            sql!(
+                "INSERT INTO slips (player, lang, meant, heard, kind, meant_roman, heard_roman, meant_meaning, heard_meaning,
+                                   times, right_since, last_at, right_at, right_days, sentences)
+                 SELECT ?2, lang, meant, heard, kind, meant_roman, heard_roman, meant_meaning, heard_meaning,
+                        times, right_since, last_at, right_at, right_days, sentences
+                 FROM slips WHERE player = ?1 AND (SELECT COUNT(*) FROM slips WHERE player = ?2) < ?3
+                 ON CONFLICT DO UPDATE SET times = times + excluded.times,
+                 right_since = CASE WHEN excluded.last_at > last_at THEN excluded.right_since ELSE right_since END,
+                 right_at = CASE WHEN excluded.last_at > last_at THEN excluded.right_at ELSE right_at END,
+                 right_days = CASE WHEN excluded.last_at > last_at THEN excluded.right_days ELSE right_days END,
+                 sentences = MAX(sentences, excluded.sentences), last_at = MAX(last_at, excluded.last_at)",
+                guest, account, MOST_SLIPS
+            )
+        } else { sql!(
             "INSERT INTO slips (player, lang, meant, heard, kind, meant_roman, heard_roman, meant_meaning, heard_meaning, times, right_since, last_at)
              SELECT ?2, lang, meant, heard, kind, meant_roman, heard_roman, meant_meaning, heard_meaning, times, right_since, last_at
              FROM slips WHERE player = ?1 AND (SELECT COUNT(*) FROM slips WHERE player = ?2) < ?3
              ON CONFLICT DO UPDATE SET times = times + excluded.times,
              right_since = CASE WHEN excluded.last_at > last_at THEN excluded.right_since ELSE right_since END, last_at = MAX(last_at, excluded.last_at)",
             guest, account, MOST_SLIPS
-        ),
+        ) },
         sql!("UPDATE players SET name = COALESCE(name, (SELECT name FROM players WHERE id = ?1)) WHERE id = ?2", guest, account),
     ]
 }
@@ -259,6 +333,11 @@ pub(crate) fn all_slips(player: &str) -> Sql {
 pub(crate) fn slip_json(r: &Row) -> Value {
     let mut slip = json!({ "lang": r.str("lang"), "meant": r.str("meant"), "heard": r.str("heard"),
         "count": r.num("times"), "right": r.num("right_since"), "lastAt": r.num("last_at") });
+    if let Some(days) = r.int("right_days") {
+        slip["days"] = days.into();
+        slip["rightAt"] = r.int("right_at").into();
+        slip["sentences"] = r.num("sentences").into();
+    }
     for (field, column) in [
         ("kind", "kind"),
         ("meantRoman", "meant_roman"),

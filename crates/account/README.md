@@ -28,7 +28,10 @@ own page: the `Origin` header is checked. There is no CORS on these routes, on p
 | `GET /v1/account/progress` | | `Progress` |
 | `POST /v1/account/plays` | `Play` | `Progress`. The same `id` twice counts once, so a retry is safe. |
 | `GET /v1/account/slips?lang=kn-IN&limit=20` | | `{ v: 1, slips: SlipWord[] }`, the words to practise first come first |
-| `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 20 of each at most. |
+| `POST /v1/account/slips` | `{ slips?: Slip[], right?: { lang, meant }[] }` | the same list. 20 of each at most. With `?all=1` the answer includes words beyond the first 50. |
+| `GET /v1/account/slips/due` | | The oldest open word with a sentence whose last slip and last correct try predate today in India. The edge returns zero or one in `due`, with `refreshAfter` in seconds. |
+| `POST /v1/account/slips/later` | | Hide the card for this player until midnight in India. |
+| `POST /v1/account/slips/practise?ui=en-IN` | `{ lang, meant, heard }` | The open `SlipWord` with the next practice `line` when available. The two practice lines alternate. The ride keeps the original. |
 | `POST /v1/account/slips/forget` | `{ lang, meant, heard }` | the same list, without this word |
 | `POST /v1/account/note` | `{ about: "heard" \| "line" \| "broken" \| "other", scene?, ui, speaks?, words? }` | `{ kept: true }`. What felt wrong. It needs no session. |
 | `GET /v1/account/export` | | everything we hold about this player, as a JSON file. An account needs a fresh sign-in. |
@@ -81,7 +84,10 @@ interface Slip {
   meantRoman?: string; heardRoman?: string;
   meantMeaning?: string; heardMeaning?: string;
 }
-interface SlipWord extends Slip { count: number; right: number; lastAt: number }  // right: times said right since the last slip
+interface SlipWord extends Slip {
+  count: number; right: number; lastAt: number; // right counts tries since the last slip
+  days?: number; rightAt?: number | null; sentences?: number; // distinct correct days since the slip, last correct time, practice lines opened
+}
 
 interface Key { id: string; name: string; hint: string; capRupees: number; madeAt: number; usedAt: number | null; revokedAt: number | null }
 
@@ -129,12 +135,12 @@ In [`migrations/`](../../migrations). Every table with a `player` column loses i
 
 | Table | Holds | Goes away |
 |---|---|---|
-| `players` | random id, name, when saved | a guest: 30 days after the last visit |
+| `players` | random id, name, when saved, last day of dismissal | a guest: 30 days after the last visit |
 | `passkeys` | credential id, public key, counter, synced or not | with the player |
 | `sessions` | SHA-256 of the cookie, player, last use, last proof | on sign-out, or after 30 days without a visit |
 | `challenges` | SHA-256 of an open passkey request and of the browser that asked | after one use, or 5 minutes |
 | `plays` | one row for each finished scene | with the player |
-| `slips` | word meant, word heard, counts | with the player, or when it is forgotten |
+| `slips` | word meant, word heard, counts and last slip and correct times | with the player, or when it is forgotten |
 | `api_keys` | SHA-256 of the key, name, limit | with the player |
 | `key_days` | for each key and day: calls, seconds, rupees | with the player |
 | `key_totals` | rupees of deleted accounts for one day, with no name or id | after 2 days |

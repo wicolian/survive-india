@@ -75,7 +75,7 @@ pub fn is_mine(path: &str) -> bool {
 }
 
 /// Answers a request for one of our paths. Do not add CORS headers to it.
-pub async fn answer(req: Request, env: &Env) -> Result<Response> {
+pub async fn answer(req: Request, env: &Env, enrich: impl FnOnce(&mut Answer)) -> Result<Response> {
     let outcome = async {
         let desk = desk(env)?;
         let address = desk.seal(&visitor(&req, env));
@@ -83,7 +83,10 @@ pub async fn answer(req: Request, env: &Env) -> Result<Response> {
         desk.answer(&ask).await
     };
     match outcome.await {
-        Ok(answer) => write(answer),
+        Ok(mut answer) => {
+            enrich(&mut answer);
+            write(answer)
+        }
         Err(refusal) => refuse(&refusal),
     }
 }

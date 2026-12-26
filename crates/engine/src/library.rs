@@ -78,7 +78,7 @@ pub struct Library {
     /// `state` of each language in lab/human/languages.json. `None` without the file.
     proven: Option<HashMap<Lang, bool>>,
     /// `content/again`: a sentence that is not in the ride, for a word that can slip there.
-    again: HashMap<(Lang, String), Again>,
+    again: HashMap<(Lang, String), Vec<Again>>,
     /// The languages that Sarvam hears and does not speak, by name.
     pub heard: Vec<HeardLanguage>,
     tips: HashMap<String, Tips>,
@@ -128,7 +128,7 @@ impl Library {
                 }
                 let mut meaning = texts.get(&en).cloned().unwrap_or_default();
                 meaning.insert(EN.into(), en);
-                self.again.insert((f.lang, word), Again { text, meaning });
+                self.again.entry((f.lang, word)).or_default().push(Again { text, meaning });
             }
         }
         self
@@ -136,7 +136,15 @@ impl Library {
 
     /// A sentence that was not in the ride, with this word in it.
     pub fn again(&self, lang: Lang, word: &str) -> Option<&Again> {
-        self.again.get(&(lang, word.to_string()))
+        self.again.get(&(lang, word.to_string()))?.first()
+    }
+
+    /// Reserve the first line for the ride. Alternate the other two on each opening,
+    /// even when the player left without speaking or the ear could not tell.
+    pub fn practice(&self, lang: Lang, word: &str, opened: usize) -> Option<&Again> {
+        let lines = self.again.get(&(lang, word.to_string()))?.get(1..)?;
+        if lines.is_empty() { return None; }
+        lines.get(opened.checked_sub(1)? % lines.len())
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
