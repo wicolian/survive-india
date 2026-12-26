@@ -649,7 +649,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         let user = json!({
             "customer_said": said, "about_the_customer": feel, "your_mood": mood, "your_job_now": job,
             "a_plain_example": example.text,
-            "answer": format!("line: your line in {}. meaning: what that line says, in simple and correct {}, not word for word.", name(scene.lang), ui_name(ui)),
+            "answer": format!("line: your line in {}. meaning: your same line as you would say it yourself in simple, correct {}. Speak to the customer there too, never about them or about yourself as \"he\".", name(scene.lang), ui_name(ui)),
         });
         let text = json!({"type": "string"});
         let schema = json!({
