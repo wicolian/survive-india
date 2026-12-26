@@ -169,7 +169,7 @@ function SayWord({ picked, secret, onState, onRefused, foot }: Props & { picked:
           </p>
         )}
       </div>
-      {report?.listens?.length ? <HowHeard word={word} report={report} /> : null}
+      {!note && report?.listens?.length ? <HowHeard word={word} report={report} /> : null}
     </Frame>
   );
 }
