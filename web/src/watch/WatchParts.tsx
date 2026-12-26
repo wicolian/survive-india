@@ -21,7 +21,7 @@ export function WatchButton({ className, label }: { className: string; label?: s
       setLoading(true);
       void start().catch(() => location.assign("/play/?watch=1&go=1"));
     }}>
-      <Icon name="play" size={18} />{loading ? "Loading ride..." : `${label ?? t("trouble.watch")}${state.ui === "en-IN" ? "" : ` ${t("watch.english")}`}`}
+      <Icon name="play" size={18} />{loading ? "Loading ride..." : `${label ?? t("trouble.watch")}${state.ui === "en-IN" ? "" : ` ${t("watch.english").replaceAll(" ", "\u00a0")}`}`}
     </button>
   );
 }
