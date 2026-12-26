@@ -16,6 +16,8 @@ const LONGEST_TO_SAY: usize = 80;
 /// The person speaks in short lines too: each letter costs money, and the player has to follow.
 const TO_HEAR: std::ops::RangeInclusive<usize> = 1..=14;
 const LONGEST_TO_HEAR: usize = 110;
+/// The answer to a real sentence is one breath: the player listens to it with no time to think.
+const IN_REPLY: std::ops::RangeInclusive<usize> = 1..=12;
 const LONGEST_ROLE: usize = 40;
 const LONGEST_GOAL: usize = 110;
 const LONGEST_MEANING: usize = 200;
@@ -123,11 +125,72 @@ pub fn check_answers(answers: &[String], plan: &Draft, lang: Lang, library: &Lib
     if answers.len() != LINES {
         return Err(Unfit::Count);
     }
-    for answer in &answers {
-        spoken(answer, lang, TO_HEAR, LONGEST_TO_HEAR, library)?;
-    }
+    check_each(&answers, lang, library)?;
     once(answers.iter().chain(&plan.lines).chain([&plan.opening]))?;
+    if answers.iter().zip(&plan.lines).any(|(answer, line)| parrots(answer, line)) {
+        return Err(Unfit::Copied);
+    }
     Ok(answers)
+}
+
+/// May each of these be spoken by the person?
+pub fn check_each(answers: &[String], lang: Lang, library: &Library) -> Result<(), Unfit> {
+    answers.iter().try_for_each(|answer| spoken(answer, lang, TO_HEAR, LONGEST_TO_HEAR, library))
+}
+
+/// The person's answer to what the player really said. `before`: all that the person said so far.
+pub fn check_reply(text: &str, said: &str, before: &[&str], plan: &Draft, lang: Lang, library: &Library) -> Result<String, Unfit> {
+    let text = tidy(text);
+    spoken(&text, lang, IN_REPLY, LONGEST_TO_HEAR, library)?;
+    let known = plan.lines.iter().map(String::as_str).chain([said]).chain(before.iter().copied());
+    match () {
+        _ if known.into_iter().any(|other| same(&text, other)) => Err(Unfit::Copied),
+        _ if parrots(&text, said) || before.iter().any(|b| parrots(&text, b)) => Err(Unfit::Copied),
+        _ => Ok(text),
+    }
+}
+
+/// Is a sentence of this answer mostly what the player said, as a statement or as a question? "Water is leaking? Since when?" is
+/// how a parrot talks. To take up one word ("Tomorrow? The plumber comes at ten") is how people talk.
+pub fn parrots(answer: &str, said: &str) -> bool {
+    // Another ending is the same word: "leaking" and "leaking?" differ at the end in most languages of the street.
+    let alike = |a: &String, b: &String| {
+        let start = a.chars().zip(b.chars()).take_while(|(x, y)| x == y).count();
+        a == b || start >= 3 && start * 3 >= a.chars().count().max(b.chars().count()) * 2
+    };
+    let said = words(said);
+    let most = |part: &str| {
+        let part = words(part);
+        let taken = part.iter().filter(|a| said.iter().any(|s| alike(a, s))).count();
+        taken >= 2 && taken * 5 >= part.len() * 3
+    };
+    most(answer) || answer.split(['?', '!', '.', '।']).any(most)
+}
+
+/// The words of a slip are this near or nearer. Two words of everyday speech that have nothing to do with each other are 0.4 or more
+/// apart, short ones less: "my" and "of the house" are 0.29 in Kannada. So one near word alone says nothing.
+const TRIED: f64 = 0.35;
+
+/// Did the player try to say this line? `said` is what the first listen wrote. When less than half of the line is in it, or when most
+/// of it is other words, it is a sentence of their own. Then no sound of it says anything about the line, and nobody is told that a
+/// word was wrong.
+pub fn tried(line: &str, said: &str, lang: Lang) -> bool {
+    let (line, said) = (words(line), words(said));
+    // A bad try at a word is still a try, so this is a little wider than a slip. Each word that was said counts for one word.
+    let mut pairs: Vec<(f64, usize, usize)> = vec![];
+    for (i, word) in line.iter().enumerate() {
+        pairs.extend(said.iter().enumerate().map(|(j, s)| (strict_ear::compare(word, s, lang).distance.into(), i, j)).filter(|p| p.0 <= TRIED));
+    }
+    pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (mut mine, mut theirs) = (vec![], vec![]);
+    for (_, i, j) in pairs {
+        if !mine.contains(&i) && !theirs.contains(&j) {
+            mine.push(i);
+            theirs.push(j);
+        }
+    }
+    let there = mine.len();
+    there > 0 && there * 2 >= line.len() && said.len() - there <= there
 }
 
 /// What the person says to a wrong word: a line with that word in it, and never the player's own line.
@@ -188,13 +251,24 @@ pub struct Talk {
     pub waiting: Option<Waiting>,
     pub watch: Vec<Watch>,
     questions: u8,
+    /// The lines that the player said. A line that they skipped is not one of them.
+    #[serde(default)]
+    said: [bool; LINES],
+    /// Other things that the person answered since the last line.
+    #[serde(default)]
+    asides: u8,
 }
+
+/// So often in a row the person answers something else than the line. Then the line is asked for.
+const ASIDES: u8 = 2;
 
 /// What happens after the player spoke.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step {
     /// Most of the line was not there. The same line once more.
     Again,
+    /// It was another sentence, and it fits this talk. The person answers it, and the same line comes next.
+    Aside,
     /// Say this one word once more.
     Ask,
     /// The person understood another word, and acts on it. The player repairs the word.
@@ -215,10 +289,35 @@ impl Talk {
         self.at >= LINES
     }
 
-    fn goes(&mut self) -> Step {
+    /// The lines that were not said, from 0.
+    pub fn missed(&self) -> Vec<usize> {
+        (0..LINES).filter(|i| !self.said[*i]).collect()
+    }
+
+    /// The talk came to its end and a line was skipped: the first one of them is the line to say now.
+    pub fn back(&mut self) {
+        if self.over() {
+            self.at = self.missed().first().copied().unwrap_or(LINES);
+        }
+    }
+
+    fn goes(&mut self, said: bool) -> Step {
+        let done = self.at;
         self.waiting = None;
-        self.at += 1;
-        Step::Goes(self.at - 1)
+        self.asides = 0;
+        self.said[done] |= said;
+        self.at = (done + 1..LINES).find(|i| !self.said[*i]).unwrap_or(LINES);
+        Step::Goes(done)
+    }
+
+    /// After [`Step::Again`]: the player said something else. `fits` is what the model says about it, and it only counts a few
+    /// times in a row, so the talk cannot stay at one line for ever.
+    pub fn other(&mut self, fits: bool) -> Step {
+        if !fits || self.asides >= ASIDES {
+            return Step::Again;
+        }
+        self.asides += 1;
+        Step::Aside
     }
 
     fn note(&mut self, w: &WordReport) {
@@ -253,7 +352,7 @@ impl Talk {
                 return Step::Ask;
             }
         }
-        self.goes()
+        self.goes(true)
     }
 
     /// The player said the word that the talk waits for. `None`: it waits for no word. A word that nobody can tell is never
@@ -269,7 +368,7 @@ impl Talk {
                     self.wait(w, Why::Repair);
                     Step::Wrong { heard: w.heard.clone() }
                 } else {
-                    self.goes()
+                    self.goes(true)
                 }
             }
             (Why::Repair, Some(_)) if tries + 1 < REPAIRS => {
@@ -280,13 +379,15 @@ impl Talk {
                 if right {
                     self.watch.iter_mut().filter(|w| w.word == word).for_each(|w| w.fixed = true);
                 }
-                self.goes()
+                self.goes(true)
             }
         })
     }
 
-    /// The player does not want to say it now. `None`: the talk is over.
+    /// The player does not want to say it now. `None`: the talk is over. A line that was said, with one word in doubt, was said.
+    /// A line that the person understood in another way was not.
     pub fn carry_on(&mut self) -> Option<Step> {
-        (!self.over()).then(|| self.goes())
+        let said = self.waiting.as_ref().is_some_and(|w| w.why == Why::Doubt);
+        (!self.over()).then(|| self.goes(said))
     }
 }

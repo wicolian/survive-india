@@ -529,7 +529,7 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
             };
             let opening = street.opening(&plan, scene);
             opening.audio.iter().for_each(|link| warm(&env, &payer, link));
-            put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": plan.role, "goal": plan.goal})), false);
+            put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": plan.role, "goal": plan.goal, "place": topic.place()})), false);
             let own = street.own_talk(plan, topic, scene, ui).await?;
             let mut talk = street.own_out(&own)?;
             talk.talk = talk_seal(&shop).close(&own, now_ms() + OWN_TALK_LIFE_MS);
@@ -551,7 +551,8 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     let fields = form(&mut req, who).await?;
     let shop = shop(env)?;
     let gone = || Failure::with(Fail::Gone, "this talk was not made here, was changed, is over, or is too old");
-    let own: OwnTalk = talk_seal(&shop).open(&fields.need("talk")?, now_ms()).filter(|o: &OwnTalk| !o.talk.over()).ok_or_else(gone)?;
+    // A talk that is over still takes a line that was skipped.
+    let mut own: OwnTalk = talk_seal(&shop).open(&fields.need("talk")?, now_ms()).filter(|o: &OwnTalk| !o.talk.over() || !o.talk.missed().is_empty()).ok_or_else(gone)?;
     who.street = own.lang;
     let sarvam = shop.sarvam(env, payer);
     let mut street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
@@ -564,7 +565,7 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
         return priced(&out, 0);
     }
     let clip = clip(&fields.file("audio", LARGEST_CLIP).await?, LONGEST_CLIP)?;
-    let (words, text) = words_now(&own);
+    let (words, text) = words_now(&mut own);
     let listens = if own.talk.waiting.is_some() { 3 } else { 1 + words as u32 };
     let first = if own.talk.waiting.is_some() { listens } else { first_listens(&text, own.lang) };
     let purse = Purse::open_for_a_talk(env, payer, worst_case(clip.seconds(), words.max(4)), listens, first).await?;

@@ -308,10 +308,15 @@ impl Mock {
                     "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
                 }))
             }
-            // Every pair means the same here, but for the lines of [`Mock::unlike`]. Only the real one can tell.
+            // A thought and its line mean the same here, but for the lines of [`Mock::unlike`]. Two sentences in one script are what
+            // two people said, and those do not. Only the real one can tell.
             "v2/systemone" => {
                 let line = |q: &String| body["state"][q.replacen('q', "line", 1)].as_str().unwrap_or("").to_string();
-                let sure = |q: &String| (q.clone(), json!({"noul": if self.unlike.borrow().contains(&line(q)) { 0.1 } else { 0.9 }}));
+                let said = |q: &String| body["state"][q.replacen('q', "said", 1)].as_str().unwrap_or("").to_string();
+                // Each script of India has 128 places of its own.
+                let script = |text: &str| text.chars().find(|c| c.is_alphabetic()).map(|c| u32::from(c) / 128);
+                let other = |q: &String| said(q) != line(q) && script(&said(q)) == script(&line(q));
+                let sure = |q: &String| (q.clone(), json!({"noul": if self.unlike.borrow().contains(&line(q)) || other(q) { 0.1 } else { 0.9 }}));
                 let answers: serde_json::Map<_, _> = body["questions"].as_object().into_iter().flat_map(|q| q.keys()).map(sure).collect();
                 ok(json!({"answers": answers, "usage": {"input_tokens": 100, "output_tokens": 0}}))
             }
@@ -333,7 +338,7 @@ pub fn own_talk(body: &Value) -> Option<String> {
             ("talk", false) => ("shopkeeper", "Change the shirt for a bigger one", ["This shirt is small", "I bought it here yesterday", "Please give me a bigger one"]),
             _ => ("-", "-", ["-"; 3]),
         };
-        json!({"a_kind": kind, "b_topic": "other", "c_person": person, "d_goal": goal, "e_say1": say[0], "e_say2": say[1], "e_say3": say[2]})
+        json!({"a_kind": kind, "b_topic": "other", "c_person": person, "d_goal": goal, "e_hello": "Hello, tell me, what happened?", "e_say1": say[0], "e_say2": say[1], "e_say3": say[2]})
     } else if asks("line1") && kannada {
         json!({"hello": "ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "line1": "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "line1b": "ಮನೆ ನಲ್ಲಿ ಸರಿ ಇಲ್ಲ", "line2": "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ",
             "line2b": "ತುಂಬಾ ನೀರು ಹೋಗ್ತಿದೆ", "line3": "ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ", "line3b": "ನಾಳೆ ರಿಪೇರಿ ಮಾಡಿಸಿ"})
@@ -350,6 +355,19 @@ pub fn own_talk(body: &Value) -> Option<String> {
         json!({"answer1": "अच्छा, कब ली थी आपने?", "meaning1": "I see, when did you buy it?",
             "answer2": "हाँ, याद आया, तो अब?", "meaning2": "Yes, I remember, so what now?",
             "answer3": "ठीक है, अभी निकालता हूँ", "meaning3": "All right, I will take one out now"})
+    } else if asks("a_fits") && kannada {
+        // The landlord answers the clip and not the plan: a word that no line has comes back in his answer.
+        let said = serde_json::from_str::<Value>(user).unwrap_or_default()["they_said"].as_str().unwrap_or("").to_string();
+        let (fits, line, meaning) = match () {
+            _ if said.contains("ಅಡುಗೆ") => ("yes", "ಅಡುಗೆ ಮನೇಲಾ? ಸರಿ, ನೋಡೋಣ", "In the kitchen? All right, let us see"),
+            _ if said.contains("ಕ್ರಿಕೆಟ್") => ("no", "-", "-"),
+            _ if said.contains("ನಲ್ಲಿ") => ("yes", "ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗಾಗಿದೆ?", "Oh no, since when is it like this?"),
+            _ if said.contains("ಸೋರು") => ("yes", "ಹೌದಾ? ಬಕೆಟ್ ಇಟ್ಟಿದ್ದೀರಾ?", "Really? Did you put a bucket there?"),
+            _ => ("yes", "ಆಯ್ತು, ಬೆಳಿಗ್ಗೆ ಪ್ಲಂಬರ್ ಬರ್ತಾರೆ", "Fine, the plumber comes in the morning"),
+        };
+        json!({"a_fits": fits, "b_thought": meaning, "c_line": line})
+    } else if asks("a_fits") {
+        json!({"a_fits": "yes", "b_thought": "All right, I will take one out now", "c_line": "ठीक है, अभी निकालता हूँ"})
     } else if asks("d") && kannada {
         json!({"a": "Hello, tell me, what happened?", "b": "The tap in our house is broken", "c": "A lot of water is leaking", "d": "Please get it repaired tomorrow"})
     } else if asks("d") {

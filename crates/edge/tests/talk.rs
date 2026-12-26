@@ -122,3 +122,40 @@ async fn a_funny_line_that_may_not_be_spoken_gives_way_to_our_own_words() {
     let npc = say(&room, &mut own, Some(("ಮನೆ", "ಮಣೆ"))).await.npc.unwrap();
     assert!(npc.text.starts_with("ಮಣೆ? ") && npc.meaning.starts_with("low wooden stool? "), "{npc:?}");
 }
+
+#[tokio::test]
+async fn the_person_answers_another_sentence_and_the_line_still_waits() {
+    let room = Room::new(|b| own_talk(b).unwrap());
+    let mut own = room.talk(Lang::Kn).await;
+    let aside = room.street().own_turn(&mut own, &speech("ಅಡುಗೆ ಮನೆಯ ನಲ್ಲಿ ನಿನ್ನೆಯಿಂದ ಹಾಳಾಗಿದೆ"), |_| ()).await.unwrap();
+    assert_eq!((aside.step, aside.at, aside.npc.unwrap().meaning.as_str()), ("aside", 0, "In the kitchen? All right, let us see"));
+    assert!(aside.word.is_none() && aside.watch.is_empty(), "no word of another sentence is a mistake");
+    let off = room.street().own_turn(&mut own, &speech("ನನಗೆ ಕ್ರಿಕೆಟ್ ನೋಡೋದು ತುಂಬಾ ಇಷ್ಟ"), |_| ()).await.unwrap();
+    assert!((off.step, off.at) == ("again", 0) && off.npc.is_none());
+    assert_eq!(say(&room, &mut own, None).await.step, "goes");
+}
+
+#[tokio::test]
+async fn a_line_that_was_skipped_can_be_said_after_the_end() {
+    let room = Room::new(|b| own_talk(b).unwrap());
+    let mut own = room.talk(Lang::Kn).await;
+    assert!(room.street().own_carry_on(&mut own).unwrap().npc.is_none());
+    say(&room, &mut own, None).await;
+    let end = say(&room, &mut own, None).await;
+    assert_eq!((end.over, end.missed), (true, vec![0]));
+    let first = speech(&own.plan.lines[0]);
+    let last = room.street().own_turn(&mut own, &first, |_| ()).await.unwrap();
+    assert_eq!((last.step, last.over, last.missed), ("goes", true, vec![]));
+}
+
+#[tokio::test]
+async fn an_answer_that_may_not_be_spoken_gives_way_to_the_prepared_one() {
+    let room = Room::new(|b| match own_talk(b) {
+        Some(_) if asks(b, "a_fits") => json!({"a_fits": "yes", "b_thought": "The tap in your house is broken?", "c_line": "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆಯಾ?"}).to_string(),
+        answer => answer.unwrap(),
+    });
+    let mut own = room.talk(Lang::Kn).await;
+    let good = say(&room, &mut own, None).await;
+    let npc = good.npc.unwrap();
+    assert!(good.step == "goes" && !npc.text.contains("ಕೆಟ್ಟಿದೆ") && !npc.meaning.is_empty(), "{npc:?}");
+}

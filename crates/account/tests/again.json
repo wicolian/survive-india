@@ -1,0 +1,15 @@
+[
+  { "hour": 23.5, "did": "came", "due": false },
+  { "hour": 23.75, "did": "right", "due": false },
+  { "hour": 24, "due": true },
+  { "hour": 24.25, "did": "right", "due": false },
+  { "hour": 47.75, "due": false },
+  { "hour": 48, "due": true },
+  { "hour": 48.25, "did": "wrong", "due": false },
+  { "hour": 72, "did": "right", "due": false },
+  { "hour": 96, "did": "right", "due": false },
+  { "hour": 120, "due": true },
+  { "hour": 120.25, "did": "right", "due": false },
+  { "hour": 144, "due": false },
+  { "hour": 240, "due": false }
+]

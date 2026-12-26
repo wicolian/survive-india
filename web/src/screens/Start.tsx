@@ -9,6 +9,7 @@ import { byRoute, cityName, LETTERS } from "../parts/Board";
 import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink, useOwnKey } from "../parts/OwnKey";
 import { Tell } from "../parts/Tell";
+import { LinesRow } from "../talk/LinesRow";
 import { tongueOf } from "../phone/tongues";
 import { TomorrowContext } from "../watch/context";
 import { WatchButton } from "../watch/WatchParts";
@@ -69,6 +70,7 @@ export function Start() {
                 </button>
               </div>
               {scene && (demo || import.meta.env.VITE_TRANSPORT !== "mock") && <PracticeCard />}
+              {!demo && <LinesRow />}
               {own && !demo && <KeyLink className="link payer" />}
             </>
           )}

@@ -40,7 +40,7 @@ export async function openExample(ui: Lang): Promise<Example> {
   // Only the word alone sounded like a lizard. As in a live talk it is a question, and it is not on the card.
   return {
     talk: {
-      talk: "example", lang: "kn-IN", ear: "strict", who: "Manju", scene: "bengaluru-auto", city: "bengaluru", topic: "other",
+      talk: "example", lang: "kn-IN", ear: "strict", who: "Manju", scene: "bengaluru-auto", city: "bengaluru", topic: "other", place: "ride",
       role: say("role"), goal: say("goal"),
       opening: npc(hello.out.npc!, say("opening")),
       lines: [line("line1", heard, say("line1")), line("line2", second.out.ear!, say("line2"), second.clip), line("line3", last.out.ear!, say("line3"), last.clip)],
