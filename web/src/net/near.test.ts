@@ -52,6 +52,17 @@ it("sends a voice straight, with the pass, only when that is clearly faster", as
   expect(sent).toMatchObject([{ url: "/v1/ear", pass: null }]);
 });
 
+it("looks again when the front door gets slow after the page has opened", async () => {
+  slow = 60;
+  const near = await opened();
+  await ear(near);
+  slow = 1000;
+  near.warmWay();
+  await new Promise((r) => setTimeout(r, 20));
+  await ear(near);
+  expect(sent.map((s) => s.url)).toEqual(["/v1/ear", `${STRAIGHT}/v1/near`]);
+});
+
 it("sends nothing else straight", async () => {
   const near = await opened();
   await near.send("", "/v1/account/me", { method: "POST" });

@@ -13,6 +13,8 @@ const NEAR = "/v1/near";
 const OURS = "x-survive";
 /** Milliseconds. Straight must win by this much. */
 const CLEARLY = 100;
+/** A tiny post by the front door that takes longer than this is worth a look at the other way. */
+const SLOW = 300;
 const PATIENCE = 4000;
 /** A tiny post that takes so long says that the way is shut. The voice does not wait for it. */
 const HANGS = 1500;
@@ -74,7 +76,8 @@ const timed = async (work: () => Promise<string | null>) => {
   return { here, ms: performance.now() - from };
 };
 
-async function choose() {
+/** `front`: how long a tiny post by the front door just took, when we know. */
+async function choose(front?: number) {
   const { straight: url } = await askTheDoor();
   if (!url) return;
   let there;
@@ -85,8 +88,8 @@ async function choose() {
     // This network does not let us through.
     return giveUp();
   }
-  const here = await timed(() => hello(door!));
-  if (there.here && here.ms - there.ms >= CLEARLY) await renew(url, there.here);
+  front ??= (await timed(() => hello(door!))).ms;
+  if (there.here && front - there.ms >= CLEARLY) await renew(url, there.here);
 }
 
 /** Call it once for a page that can send a voice. `base` is the address of the server, "" for this site. It waits for a quiet moment. */
@@ -106,7 +109,9 @@ export function openWay(base = "") {
 export function warmWay() {
   if (door === null || hasOwnKey()) return;
   const way = straight;
-  if (!way) return void hello(door).catch(() => {});
+  // The front door can be fast when the page opens and slow a minute later, when its own connection to our server has closed. So each
+  // time the microphone opens is a new chance for the other way.
+  if (!way) return void timed(() => hello(door!)).then(({ ms }) => (ms >= SLOW && !shut && !straight ? choose(ms) : undefined)).catch(() => {});
   const late = setTimeout(() => (hangs = true), HANGS);
   void hello(way.url, way.pass)
     .then(async (here) => {
