@@ -19,13 +19,17 @@ export function WatchButton({ className, label }: { className: string; label?: s
   );
 }
 
-export function Playback({ paused, onPause }: { paused: boolean; onPause: (paused: boolean) => void }) {
+export function Playback({ paused, focus, onPause, onTry }: { paused: boolean; focus: boolean; onPause: (paused: boolean) => void; onTry?: (() => void) | undefined }) {
   const watch = use(WatchContext)!;
   return (
     <div className="dock playback">
-      <p className="note">Recorded learner</p>
+      {onTry ? (
+        <button className="try-line" type="button" onClick={onTry}><Icon name="voice" size={20} />You try the next line</button>
+      ) : (
+        <p className="note">Recorded learner</p>
+      )}
       <div>
-        <button className="btn main" type="button" onClick={() => onPause(!paused)}>{paused ? "Resume" : "Pause"}</button>
+        <button className="btn main" type="button" autoFocus={focus} onClick={() => onPause(!paused)}>{paused ? "Resume" : "Pause"}</button>
         <button className="btn" type="button" onClick={() => { onPause(true); watch.again(); }}>Replay line</button>
         <button className="btn" type="button" onClick={() => { watch.correction(); onPause(false); }}>Jump to fix</button>
       </div>
@@ -111,8 +115,10 @@ export function CheckClip() {
 export function WatchDock() {
   const { game } = useGame();
   const watch = use(WatchContext)!;
+  const on = watch.passed();
   return (
     <div className="dock stack">
+      {on > 0 && <p className="note">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>}
       <Village onOpen={game.speaker.stop} />
       <div className="pair">
         <YourTurn className="link" />
