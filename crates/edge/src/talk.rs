@@ -363,13 +363,13 @@ impl<T: Transport> Desk<'_, T> {
         for heat in [0.4, 0.6, 0.8] {
             // When the model does not answer any more, the best ones so far are enough.
             let Some(r): Option<Raw> = self.ask(&system, user.to_string(), schema.clone(), 420, heat, REST).await else { break };
-            let means = [r.meaning1, r.meaning2, r.meaning3].map(|m| m.trim().to_string());
-            let said = vec![r.answer1, r.answer2, r.answer3];
+            let means = [r.meaning1, r.meaning2, r.meaning3].map(|m| tidy(&m));
+            let said = [r.answer1, r.answer2, r.answer3].map(|a| tidy(&a)).to_vec();
             for (i, (said, means)) in said.iter().zip(&means).enumerate() {
                 let fine = check_each(std::slice::from_ref(said), scene.lang, self.library).and_then(|_| check_meaning(means, player, self.library));
                 let copy = parrots(said, &plan.lines[i]);
                 if fine.is_ok() && best[i].as_ref().is_none_or(|old| old.0 && !copy) {
-                    best[i] = Some((copy, said.trim().to_string(), means.clone()));
+                    best[i] = Some((copy, said.clone(), means.clone()));
                 }
             }
             // A good answer stays when another one of the same try was refused.

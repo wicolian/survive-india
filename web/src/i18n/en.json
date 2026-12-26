@@ -633,6 +633,9 @@
   "recall.n": "{n} of {of} without looking",
   "recall.try": "Try {word} again",
   "recall.tomorrow": "These lines come back tomorrow.",
+  "remind.go": "Remind me tomorrow",
+  "remind.title": "Say my lines without looking",
+  "remind.open": "Open {url} in the browser where you practised.",
   "own.they": "The driver understood.",
   "own.theirs": "Three lines from this talk",
   "own.now": "Now you"

@@ -15,6 +15,7 @@ import { OneWord } from "../parts/Correction";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
+import { Remind } from "../parts/Remind";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { comeTomorrow, keepLines, keepTalk, lines, type MyLine } from "../talk/lines";
@@ -765,7 +766,12 @@ function Pocket({ card, recorded, again, rest, recall, word, other, hear, drop }
           {unclear.heard ? rich("own.not", { meant: <b>{unclear.roman}</b>, heard: unclear.heardRoman }) : t("ear.notHeard", { word: unclear.roman })}
         </p>
       )}
-      {tomorrow && <p className="note">{t("recall.tomorrow")}</p>}
+      {tomorrow && (
+        <div className="own-tomorrow">
+          <p className="note">{t("recall.tomorrow")}</p>
+          <Remind />
+        </div>
+      )}
       <ol className="pocket">
         {talk.lines.map((l) => (
           <li key={l.id}>

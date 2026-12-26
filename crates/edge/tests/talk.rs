@@ -229,3 +229,15 @@ async fn the_word_card_shows_the_meaning_that_our_word_pairs_know() {
     let words: Vec<_> = turn.watch.iter().chain(&turn.word).map(|w| (w.text.as_str(), w.meaning.as_deref())).collect();
     assert_eq!(words, [("ಮನೆ", Some("house"))]);
 }
+
+#[tokio::test]
+async fn a_mark_before_a_prepared_answer_is_not_shown_when_the_model_goes_silent() {
+    let tries = Cell::new(0);
+    let room = Room::new(move |b| match asks(b, "answer1") {
+        true if tries.replace(tries.get() + 1) == 0 => with(b, "answer1", ":ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆಯಾ? ಯಾವಾಗಿಂದ?"),
+        true => "-".into(),
+        false => own_talk(b).unwrap(),
+    });
+    let own = serde_json::to_value(room.talk(Lang::Kn).await).unwrap();
+    assert_eq!(own["answers"][0][0], "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆಯಾ? ಯಾವಾಗಿಂದ?");
+}

@@ -10,6 +10,7 @@ import { closePage } from "../pages";
 import { EarStrip } from "../parts/EarStrip";
 import { useDrop } from "../parts/FilePick";
 import { Icon, type IconName } from "../parts/Icon";
+import { Remind } from "../parts/Remind";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { dropLine, dueLines, lines, lookedLine, resting, saidLine, type MyLine } from "../talk/lines";
@@ -201,6 +202,11 @@ function All({ done }: { done: boolean }) {
     <>
       <h1>{t(done ? "lines.done" : all.length ? "lines.none" : "lines.empty")}</h1>
       <p className="lead">{t("lines.device")}</p>
+      {all.some((l) => !resting(l)) && (
+        <div className="own-tomorrow">
+          <Remind />
+        </div>
+      )}
       {all.length > 0 && (
         <ul className="lines-all">
           {all.map((l) => (
