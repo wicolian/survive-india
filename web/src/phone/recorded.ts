@@ -3,7 +3,7 @@ import { HINDI, KANNADA, TAMIL, type Lang } from "./tongues";
 
 export interface Call {
   sound: string;
-  /** The passenger starts to talk. The words come when the sentence is over. */
+  /** The passenger starts to talk: the temple, to the right, to the left, the bakery. The words come when the sentence is over. */
   starts: number[];
   lines: [ms: number, who: Said["who"], text: string][];
 }

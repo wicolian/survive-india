@@ -3,7 +3,7 @@ import { audioRole } from "../audio/session";
 import type { Speaker } from "../audio/speaker";
 import { NetError } from "../net/transport";
 import type { Call } from "./recorded";
-import type { Tongue } from "./tongues";
+import type { Tongue, Way } from "./tongues";
 
 export interface Said {
   who: "manju" | "you";
@@ -16,6 +16,8 @@ export interface Hears {
   turn(who: Said["who"]): void;
   /** 0..1, many times a second: do not put it in React state. */
   level(who: Said["who"], level: number): void;
+  /** Only in a recorded call: it waits, and the page says which way. */
+  asks(): void;
   /** Once, however it ended. */
   over(): void;
 }
@@ -83,24 +85,55 @@ export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
   return stop;
 }
 
-/** A recorded call, with the lines at their real times. It costs nothing. */
-export function replay({ sound, lines, starts }: Call, hears: Hears, speaker: Speaker): HangUp {
+/** The passenger is silent for a second before each sentence, so the call can stop there. */
+const BREATH_MS = 200;
+
+/** One recorded call in three parts: up to the temple, to the right and the pump, to the left and the bakery. */
+function part({ starts }: Call, way?: Way): { from: number; to?: number } {
+  const [, right, left] = starts.map((ms) => ms - BREATH_MS) as [number, number, number];
+  return way === "left" ? { from: left } : way === "right" ? { from: right, to: left } : { from: 0, to: right };
+}
+
+/** A recorded call, with the lines at their real times. It costs nothing. It stops where Manju needs the way, and `way` goes on from there. */
+export function replay(call: Call, hears: Hears, speaker: Speaker, way?: Way): HangUp {
+  const { from, to } = part(call, way);
+  const lines = call.lines.filter(([ms]) => ms >= from && ms < (to ?? Infinity));
   let started = 0;
   let next = 0;
-  let who: Said["who"] = "manju";
+  let open = true;
+  let who: Said["who"] = way ? "you" : "manju";
+  const over = () => {
+    if (!open) return;
+    open = false;
+    hears.over();
+  };
+  const until = (ms: number) => {
+    for (let line = lines[next]; line && line[0] <= ms; line = lines[++next]) hears.said({ who: line[1], text: line[2] });
+  };
   hears.turn(who);
   void speaker
-    .play(sound, {
+    .play(call.sound, {
+      from: from / 1000,
+      ...(to ? { to: to / 1000 } : {}),
       onLevel: (level) => {
+        if (!open) return;
         started ||= performance.now();
-        const ms = performance.now() - started;
-        for (let line = lines[next]; line && line[0] <= ms; line = lines[++next]) hears.said({ who: line[1], text: line[2] });
-        const last = lines[next - 1];
-        const now = starts.some((s) => s <= ms && s > (last?.[0] ?? 0)) ? "you" : "manju";
+        const ms = from + performance.now() - started;
+        until(ms);
+        const last = lines[next - 1]?.[0] ?? from;
+        const now = call.starts.some((s) => s <= ms && s > last) ? "you" : "manju";
         if (now !== who) hears.turn((who = now));
         hears.level(who, level);
       },
     })
-    .then(hears.over);
-  return () => speaker.stop();
+    .then((how) => {
+      if (!open || how !== "played" || !to) return over();
+      // A page in the background gets no frames, so a line can still wait here.
+      until(to);
+      hears.asks();
+    });
+  return () => {
+    over();
+    speaker.stop();
+  };
 }

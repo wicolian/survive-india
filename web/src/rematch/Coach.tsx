@@ -16,6 +16,8 @@ import { MicHelp } from "./MicHelp";
 import { record, recorder } from "./sounds";
 
 const PAIR = line[0]!;
+/** The tip of content/tips for this sound. */
+const TIP = "Curl your tongue tip back and flick it forward: it is an l from the middle of the mouth.";
 const TODAY = 8;
 /** Enough for a minute, and it holds the price of a person down. */
 const TRIES = 5;
@@ -155,7 +157,7 @@ function SayWord({ picked, secret, onState, onRefused, foot }: Props & { picked:
         </>
       }
     >
-      <p>{PAIR.tip}</p>
+      <p>{TIP}</p>
       <button type="button" className="btn rm-model" data-on={now === "word" || undefined} disabled={mic !== "off"} onClick={() => void play("word", VOICE.right, cut("right"))}>
         <Icon name="sound" size={22} />Hear it
       </button>

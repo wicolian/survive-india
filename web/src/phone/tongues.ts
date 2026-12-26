@@ -3,6 +3,9 @@ import type { Key } from "../i18n";
 /** The languages of the call. A Bengaluru auto driver has all three, so it is one Manju with one map. */
 export type Lang = "kn-IN" | "hi-IN" | "ta-IN";
 
+/** Left is the bakery, right is the petrol pump. */
+export type Way = "left" | "right";
+
 /** What the page must know of one language. It has only the words of Manju to know where he is. */
 export interface Tongue {
   lang: Lang;
@@ -12,6 +15,8 @@ export interface Tongue {
   greeting: string;
   /** What helps you to be found. The sounds are Sarvam voices. */
   lines: { own: string; means: Key; sound: string }[];
+  /** What the passenger of the recorded call says at the temple. */
+  ways: Record<Way, string>;
   boards: { temple: string; bakery: string; pump: string; metro: string };
   words: Record<"found" | "left" | "right" | "came" | "temple" | "pump" | "language" | "hello" | "again" | "near" | "where", RegExp>;
 }
@@ -24,6 +29,7 @@ export const KANNADA: Tongue = {
   agent: "manju",
   greeting: "ಹಲೋ, ಆಟೋ ಮಂಜು ಮಾತಾಡ್ತಿರೋದು! ಮೆಟ್ರೋ ಹತ್ರ ಇದ್ದೀನಿ. ನೀವು ಎಲ್ಲಿದ್ದೀರಾ?",
   lines: lines("", "ಬೇಕರಿ ಮುಂದೆ ಇದ್ದೀನಿ", "ದೇವಸ್ಥಾನದ ಹತ್ರ ಎಡಕ್ಕೆ ತಿರುಗಿ", "ಮತ್ತೆ ಹೇಳಿ"),
+  ways: { left: "ಎಡಕ್ಕೆ", right: "ಬಲಕ್ಕೆ" },
   boards: { temple: "ದೇವಸ್ಥಾನ", bakery: "ಬೇಕರಿ", pump: "ಪೆಟ್ರೋಲ್ ಬಂಕ್", metro: "ಮೆಟ್ರೋ" },
   words: {
     found: /^ಸಿಕ್ತು|ನಿಮ್ಮನ್ನ ನೋಡ್ದೆ/,
@@ -45,6 +51,7 @@ export const HINDI: Tongue = {
   agent: "manju-hi",
   greeting: "हैलो, ऑटो वाला मंजू बोल रहा हूँ! मैं मेट्रो के पास हूँ। आप कहाँ हैं?",
   lines: lines("hi/", "मैं बेकरी के सामने हूँ", "मंदिर के पास बाएँ मुड़िए", "फिर से बोलिए"),
+  ways: { left: "बाएँ", right: "दाएँ" },
   boards: { temple: "मंदिर", bakery: "बेकरी", pump: "पेट्रोल पंप", metro: "मेट्रो" },
   words: {
     found: /मिल गए|मिल गईं|आपको देख लिया|देख लिया आपको|आप दिख ग/,
@@ -66,6 +73,7 @@ export const TAMIL: Tongue = {
   agent: "manju-ta",
   greeting: "ஹலோ, ஆட்டோ மஞ்சு பேசுறேன்! மெட்ரோ பக்கத்துல இருக்கேன். நீங்க எங்க இருக்கீங்க?",
   lines: lines("ta/", "பேக்கரி முன்னாடி இருக்கேன்", "கோயில் பக்கத்துல இடது பக்கம் திரும்புங்க", "திரும்ப சொல்லுங்க"),
+  ways: { left: "இடது பக்கம்", right: "வலது பக்கம்" },
   boards: { temple: "கோயில்", bakery: "பேக்கரி", pump: "பெட்ரோல் பங்க்", metro: "மெட்ரோ" },
   words: {
     found: /கண்டுபிடிச்சுட்டேன்|உங்களை? பாத்துட்டேன்/,

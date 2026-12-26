@@ -10,7 +10,7 @@ Practise a spoken Indian language by bargaining with an auto driver who acts on 
 
 You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. Speech to text writes "village" for both, so nobody tells you. This street does.
 
-**[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Hear an example**. Then try [Can you hear the difference?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
+**[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Hear it**, then **Hear the mistake**. Then try [Can you hear the difference?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
 It is careful about blame. 126 people read 1,200 Kannada words right ([the test](lab/human/REPORT.md)). Right words that each way called wrong:
 
