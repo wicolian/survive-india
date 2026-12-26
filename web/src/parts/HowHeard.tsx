@@ -28,7 +28,7 @@ interface LaneProps {
   /** The whole clip, and not a piece of it. */
   whole?: boolean;
   /** How Saaras was asked, in the words of its API. The same piece can be heard in both ways. */
-  mode?: string;
+  mode?: "transcribe" | "verbatim";
   /** No answer came for this piece. */
   failed?: boolean | undefined;
   /** The word that stands in the text. */
@@ -37,10 +37,9 @@ interface LaneProps {
 
 /** One listen: the piece of the line that was sent, at its place in the line, and what Saaras wrote for it. */
 function Lane({ words, seconds, at, from, to, held, text, roman, lang, whole, mode, failed, mark }: LaneProps) {
-  const time = whole ? t("how.whole") : t("how.from", { from: from.toFixed(2), to: to.toFixed(2) });
+  const time = whole ? t("how.whole") : t("how.from", { from: from.toFixed(2), to: to.toFixed(2) }).replace(/(\d) (?=\S+$)/, "$1\u00a0");
   return (
     <li>
-      <span className="sr">{time}: {held.map((i) => words[i]!.roman).join(" ")}. </span>
       <span className="listen-line" aria-hidden="true">
         <span className="listen-piece" data-failed={failed} style={{ left: pct(from, seconds), width: pct(to - from, seconds) }} />
         {held.map((i) => {
@@ -53,8 +52,9 @@ function Lane({ words, seconds, at, from, to, held, text, roman, lang, whole, mo
           );
         })}
       </span>
+      <span className="sr listen-summary">{time}: {held.map((i) => words[i]!.roman).join(" ")}. </span>
       <span className="listen-wrote">
-        <small><span aria-hidden="true">{time}</span>{mode && <span lang="en">{mode}</span>}</small>
+        <small><span aria-hidden="true">{time}</span>{mode && <span>{t(`how.${mode}`)}</span>}</small>
         <span>
           {roman && <b>{roman}</b>} <span lang={lang}>{text}</span>
         </span>
