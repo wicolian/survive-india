@@ -1,10 +1,12 @@
+import { chime } from "../audio/chime";
 import { createSpeaker, type PlayOptions, type Speaker } from "../audio/speaker";
 import { openGame } from "../game/live";
-import type { Game } from "../game/store";
+import type { Game, State } from "../game/store";
 import type { Transport } from "../net/transport";
 import { street } from "../stage/street";
 import type { Watch } from "./context";
 import { play } from "./hands";
+import { LINES } from "./lines";
 import { createDeck, type Tape } from "./tape";
 import ride from "./ride.json";
 
@@ -26,29 +28,34 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
   let resume: (() => void) | undefined;
   let gate: Promise<void> | undefined;
   let active = false;
+  /** The viewer stopped the sound. A gate without this lets the line that plays come to its end. */
+  let stopped = false;
   const wait = async (ms: number) => {
     await new Promise((r) => setTimeout(r, ms));
     while (gate) await gate;
   };
   function pause(value: boolean) {
-    if (value && !gate) {
-      gate = new Promise((r) => (resume = r));
+    if (value && !stopped) {
+      stopped = true;
+      gate ??= new Promise((r) => (resume = r));
       audio.pause();
       street.sound(false);
     } else if (!value && gate) {
       study.stop();
+      stopped = false;
       gate = undefined;
       resume?.();
       if (active && audio.paused && !audio.ended) void audio.play().catch(() => {});
       street.sound(game.get().screen === "street" && game.get().mic === "off");
     }
   }
-  audio.addEventListener("playing", () => { if (gate) audio.pause(); });
+  audio.addEventListener("playing", () => { if (stopped) audio.pause(); });
   const speaker: Speaker = {
     ...voice,
     async play(src, options = {}) {
       last = { src, options };
       active = true;
+      audio.muted = false;
       const result = await voice.play(src, options);
       active = false;
       if (gate) await gate;
@@ -58,6 +65,35 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
   const deck = createDeck(tape, real, speaker, 320, wait);
   const game = openGame(deck.net, tape.ui, { recorder: deck.recorder, speaker, wait, save: () => {}, load: () => null });
   game.forgetVoice();
+
+  // The viewer can say the line of the slip too. The tape does not know: it waits, and then it goes on.
+  let tries = 0;
+  let passed = 0;
+  let sent = false;
+  const inner = { get: game.get, watch: game.watch };
+  const seen = new Set<() => void>();
+  let from: State | undefined;
+  let shown: State | undefined;
+  // The lizard that the viewer sent away stays away, also while the tape still has it.
+  game.get = () => {
+    const s = inner.get();
+    if (!sent || !s.prop) return s;
+    if (s !== from) shown = { ...(from = s), prop: null };
+    return shown!;
+  };
+  game.watch = (f) => {
+    const off = inner.watch(f);
+    seen.add(f);
+    return () => {
+      seen.delete(f);
+      return off();
+    };
+  };
+  const slipAgain = () => {
+    tries = 0;
+    sent = false;
+  };
+
   play(game, deck.next, wait);
   game.watch(() => {
     if (gate) street.sound(false);
@@ -74,6 +110,8 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
       live: deck.live,
       play() {
         speaker.unlock();
+        slipAgain();
+        passed = 0;
         game.board();
       },
       pause,
@@ -96,9 +134,41 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
       async correction() {
         const marker = await deck.correction();
         if (!marker || game.get().screen !== "street") return;
+        slipAgain();
         game.replay(marker.turn, marker.clip);
         pause(false);
       },
+      hold() {
+        gate ??= new Promise((r) => (resume = r));
+        stopped = false;
+        // He finishes what he was saying.
+        if (active && audio.paused && !audio.ended) void audio.play().catch(() => {});
+        street.sound(false);
+        for (const { clip } of LINES) void fetch(clip).catch(() => {});
+      },
+      hear(line) {
+        audio.muted = true;
+        return study.play(line.clip);
+      },
+      async say(line) {
+        const { turn } = game.get();
+        audio.muted = true;
+        tries++;
+        if (line.right) {
+          study.stop();
+          passed ||= tries;
+          sent = true;
+          street.prop(null);
+          street.npc("happy");
+          chime("good");
+          for (const f of seen) f();
+        } else if (turn?.npc.audio) {
+          street.npc("talking");
+          const how = await study.play(turn.npc.audio, { onLevel: street.mouth });
+          if (how !== "stopped") street.npc("idle");
+        }
+      },
+      passed: () => passed,
     },
   };
 }

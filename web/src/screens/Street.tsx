@@ -13,6 +13,8 @@ import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { Playback } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
+import { LINE_WORD } from "../watch/lines";
+import { YourPick, type Pick } from "../watch/YourPick";
 import { notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
 
@@ -29,6 +31,9 @@ export function Street() {
     watch?.pause(value);
     setPaused(value);
   };
+  /** The viewer of a recorded ride says this line. */
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [picked, setPicked] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
   const onFile = useCallback((f: File) => void game.useFile(f), [game]);
   useDrop(state.byFile ? onFile : null);
@@ -47,6 +52,8 @@ export function Street() {
   const allDone = reviewing && (!!ear.dropped || (firstRed(ear.report.words) < 0 && word?.verdict !== "unsure"));
   // Many tries, and the word is still red: the way on is the main button.
   const later = reviewing && ear.tries >= LATER_TRIES && (word?.verdict === "slip" || word?.verdict === "missing");
+
+  const canPick = watching && !watch.passed() && !trouble && (mode === "npc" || reviewing) && mic === "off" && word?.meant === LINE_WORD && word.verdict === "slip";
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -69,7 +76,7 @@ export function Street() {
             onOpen={watching ? undefined : game.openWord}
             ready={reviewing}
           />
-          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} />}
+          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />}
           {/* First the red words. When they are done, the word that nobody could tell. */}
           {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>
@@ -104,10 +111,10 @@ export function Street() {
       </header>
 
       <div className="caption on-street" aria-live="polite">
-        {saying && !trouble && !reviewing && (
+        {saying && !trouble && (pick ? pick !== "right" : !reviewing) && (
           <button
             type="button"
-            key={saying.id}
+            key={pick === "wrong" ? "he heard it" : saying.id}
             onClick={() => {
               if (watch) { pause(true); watch.caption(); return; }
               setOpened(saying.id);
@@ -132,8 +139,12 @@ export function Street() {
       </div>
 
       <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
-        <div className="sheet-body">{sheet()}</div>
-        {watching && mode !== "boarding" && <Playback paused={paused} onPause={pause} />}
+        {/* It stays there under the choice, so the tiles do not turn again when the ride goes on. */}
+        <div className="sheet-body" inert={pick !== null}>{sheet()}</div>
+        {pick && <YourPick who={who} pick={pick} onPick={setPick} onClose={() => { setPick(null); setPicked(true); pause(false); }} />}
+        {watching && !pick && mode !== "boarding" && (
+          <Playback focus={picked} paused={paused} onPause={pause} onTry={canPick ? () => { watch.hold(); setPick("open"); } : undefined} />
+        )}
         {!watching && !trouble && mode !== "boarding" && (
           // At the end it stays, so the words and the picture do not jump while he drives off.
           <div className="dock" data-over={(mode === "over" && turn?.stage === "won") || undefined}>
