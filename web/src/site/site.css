@@ -141,3 +141,6 @@ body { overflow-wrap: anywhere; }
   .code figcaption { padding-inline: 0.5rem; }
   .code pre { padding-inline: 0.5rem; }
 }
+
+/* Keep the kerb below the fold while the short account placeholder becomes the list of rides. */
+.page.mine { min-height: calc(100svh - 3.75rem); }
