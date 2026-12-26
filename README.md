@@ -10,7 +10,9 @@ You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. 
 
 **[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Say it wrong**. Then try [Can you fool the transcript?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
-In our [Kannada test](lab/proof/README-TABLE.md), the ear caught **12 of 28** slips spliced into real voices. We have no evidence yet that a beginner keeps the sound the next day.
+It is careful about blame. When 126 people read 1,200 Kannada words right, comparing the plain transcript letter by letter flagged **173** of them. The ear flagged **18** ([the test](lab/proof/README-TABLE.md)).
+
+Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
 
 ## Bargain in Kannada
 
@@ -110,8 +112,8 @@ The live service has [daily limits](wrangler.jsonc). You can still watch the rec
 
 - No native speaker has checked the lines, the near words or the tips yet. Review sheets are in [`content/review`](content/review).
 - The tests with planted slips use computer voices or spliced clips. We have no recordings of real adult learners yet.
-- The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those.
-- The ear still misses many [planted slips](docs/results.md). We chose few false alarms first.
+- The ear treats some pairs as one word by rule (for example only the length of the last vowel differs). It cannot catch those: 16 of the 28 Kannada splices.
+- The ear still misses many [planted slips](docs/results.md): of 24 in computer voices it caught 10 and asked again for 4. We chose few false alarms first.
 - Only Kannada and Bengali pass our [test with real speakers](lab/proof/README-TABLE.md), and the bar says nothing about missed slips: the ear caught 12 of 28 planted slips in Kannada and 10 of 20 in Bengali. Marathi and Punjabi are the weakest so far (4.5% of right words blamed at once; in Punjabi 11 of 40 right lines got a wrong blame). Seven of the ten tests have under 300 words, so their ranges are wide.
 - Outside Kannada the picture of a slip (the lizard on the street) comes up less often: the ear answers "not sure" to many near words there, and then nothing appears. In Gujarati the ear of 25 December caught none of 5 near-word clips; the ear of 26 December catches at least one of them.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
