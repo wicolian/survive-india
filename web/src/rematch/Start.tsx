@@ -57,10 +57,11 @@ export function Start({ code, onIn, onRefused }: { code: string; onIn: (state: S
     };
     return (
       <Frame
-        title="Do you speak Kannada, Tamil, Telugu or Malayalam?"
+        title="Do you speak one of these languages?"
         action={<><button type="button" className="btn wide" onClick={pick(false)}>No</button><button type="button" className="btn wide" onClick={pick(true)}>Yes, one of them</button></>}
         foot={<button type="button" className="link" onClick={() => setPage("yes")}>Back</button>}
       >
+        <p><b>Kannada, Tamil, Telugu, Malayalam, Marathi, Gujarati, Odia, Punjabi, Konkani or Tulu.</b></p>
         <p>They have the sound that we test. You can take part with both answers. We only count them apart.</p>
       </Frame>
     );
