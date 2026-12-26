@@ -449,6 +449,24 @@
 .ab-button:active { scale: 0.97; }
 .ab-button:disabled { opacity: 0.45; }
 
+/* After the ride: the word that slipped, in a new sentence */
+.play h1.cue { font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+.fresh h1:focus { outline: none; }
+.fresh .hint { margin-top: 0.25rem; }
+.fresh mark { color: inherit; background: none; box-shadow: inset 0 -0.16em 0 var(--auto-yellow); }
+.sheet:has(.talk[data-mic="sending"]) .fresh-says { opacity: 0.45; }
+.fresh-says { display: grid; gap: 0.75rem; max-width: 24rem; margin: 0.75rem auto 0.25rem; transition: opacity 200ms; }
+.fresh-says:empty { display: none; }
+.fresh-says .proof { padding: 0.25rem 1rem; border-radius: var(--r-card); background: var(--well); }
+.moment { display: grid; gap: 0.625rem; max-width: 24rem; margin: 1.25rem auto 1rem; }
+.moment button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.875rem; padding: 0.75rem 1rem; border-radius: var(--r-card); text-align: left; font-size: 1.0625rem; color: var(--wrong); background: var(--wrong-wash); transition: scale 120ms var(--settle); }
+.moment button:active { scale: 0.98; }
+.moment [data-tone="unsure"] { color: var(--unsure); background: var(--well); }
+.moment [data-tone="right"] { color: var(--right); background: var(--right-wash); animation: rise 520ms 220ms var(--settle) backwards; }
+.moment small { display: block; font-size: 0.9375rem; color: var(--ink-2); }
+.moment b { font-size: 1.375rem; font-weight: 700; }
+.moment i { font-style: normal; font-size: 0.9375rem; color: var(--ink-2); }
+
 /* Hello and lend */
 .big-word { display: grid; gap: 0.125rem; margin: 1rem 0 0.75rem; font-size: 1.25rem; color: var(--ink-2); }
 .big-word b { font-size: 2.5rem; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }

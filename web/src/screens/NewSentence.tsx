@@ -1,0 +1,165 @@
+import { useEffect, useRef } from "react";
+import type { Line } from "../contract";
+import { inDoubt } from "../ear/doubt";
+import { useGame } from "../game/live";
+import { freshOver, pieceName, type Fresh } from "../game/store";
+import { htmlLang, rich, t } from "../i18n";
+import { openPage } from "../pages";
+import { Icon } from "../parts/Icon";
+import { FileTalk, TalkButton } from "../parts/TalkButton";
+import { TroubleCard } from "../parts/TroubleCard";
+import { Proof } from "../parts/WordLines";
+
+/** After the ride: the word that slipped, in a sentence that was not in the ride. To say the same word again is an echo. To
+ *  say it right in a new sentence shows that the player has it. */
+export function NewSentence({ fresh }: { fresh: Fresh }) {
+  const { state } = useGame();
+  const { trouble } = state;
+  const { slip, end } = fresh;
+  // The button that opened this step is gone, so the focus comes here.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title.current?.focus(), [end === "right"]);
+  const word = slip.word.meantRoman;
+  return (
+    <>
+      <header className="top on-street">
+        <button type="button" className="round" aria-label={t("back")} onClick={() => history.back()}>
+          <Icon name="back" />
+        </button>
+      </header>
+      <section className="sheet fresh">
+        {trouble ? (
+          <div className="sheet-body">
+            <TroubleCard trouble={trouble} />
+          </div>
+        ) : end === "right" ? (
+          <>
+            <div className="sheet-body centre">
+              <h1 className="small" ref={title} tabIndex={-1}>
+                {inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right")}
+              </h1>
+              <p className="lead">{t("fresh.rightBody", { word })}</p>
+              <Moment fresh={fresh} />
+              <p className="note">{t("fresh.kept", { word })}</p>
+            </div>
+            <div className="dock stack">
+              <button type="button" className="btn main wide" onClick={() => history.back()}>
+                {t("fresh.done")}
+              </button>
+              <button type="button" className="link" onClick={() => openPage("sounds")}>
+                {t("won.sounds")}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="sheet-body centre">
+              <h1 className="cue" ref={title} tabIndex={-1}>
+                {t("fresh.title", { word })}
+              </h1>
+              <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
+              <Says fresh={fresh} />
+            </div>
+            <Speak over={freshOver(fresh)} />
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** The sentence, with the one word that counts marked in both scripts. */
+function Sentence({ line, meant, lang }: { line: Line; meant: string; lang: string }) {
+  const at = line.text.split(" ").indexOf(meant);
+  const marked = (text: string) => text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? <mark key={i}>{w}</mark> : w]);
+  return (
+    <div className="hint">
+      <p className="say">{marked(line.roman)}</p>
+      <p className="say-own" lang={lang}>
+        {marked(line.text)}
+      </p>
+      <p className="say-means">{line.meaning}</p>
+    </div>
+  );
+}
+
+/** What the last try said. Only the near word is shown as wrong. */
+function Says({ fresh }: { fresh: Fresh }) {
+  const { state } = useGame();
+  const { end, near, slip } = fresh;
+  const over = freshOver(fresh);
+  const word = <strong>{slip.word.meantRoman}</strong>;
+  const fault = state.badFile ? "file.bad" : state.quiet ? "street.quiet" : null;
+  return (
+    <div className="fresh-says" role="status">
+      {!fault && near && <Proof word={near.word} report={near.report} />}
+      {fault ? (
+        <p className="note">{t(fault)}</p>
+      ) : (
+        end && (
+          <p className="note">
+            {end === "near" ? t(over ? "ear.takesTime" : "slip.notYet") : over ? t("fresh.open") : end === "part" ? rich("fresh.part", { word }) : t("fresh.unsure")}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+function Speak({ over }: { over: boolean }) {
+  const { game, state } = useGame();
+  const { mic, playing, fresh, slow } = state;
+  const on = playing === "fresh line";
+  const hear = (
+    <button type="button" className="side" disabled={mic !== "off"} aria-pressed={on} onClick={() => void game.playFresh("line")}>
+      <Icon name={on ? "stop" : "sound"} size={20} />
+      {t("street.hearIt")}
+    </button>
+  );
+  if (over)
+    return (
+      <div className="dock stack">
+        <button type="button" className="btn main wide" onClick={() => history.back()}>
+          {t("fresh.done")}
+        </button>
+      </div>
+    );
+  return (
+    <div className="dock">
+      <div className="controls">
+        <span>{(fresh?.line.audio ?? fresh?.line.slow) && hear}</span>
+        {state.byFile ? (
+          <FileTalk mic={mic} slow={slow} onFile={(f) => void game.useFile(f)} />
+        ) : (
+          <TalkButton mic={mic} slow={slow} onTap={() => void game.talkFresh()} max={10_000} label={t("hello.tap")} />
+        )}
+        <span />
+      </div>
+    </div>
+  );
+}
+
+/** Before and now, one above the other. Each line plays its own sound: the proof is what the player hears. */
+function Moment({ fresh }: { fresh: Fresh }) {
+  const { game, state } = useGame();
+  const { slip } = fresh;
+  const { word } = slip;
+  const row = (what: "before" | "now", name: string, label: string, roman: string, text: string, meaning: string | undefined, tone: string) => {
+    const on = state.playing === name;
+    return (
+      <button type="button" data-tone={tone} aria-pressed={on} onClick={() => void game.playFresh(what)}>
+        <Icon name={on ? "stop" : "play"} size={20} />
+        <span>
+          <small>{label}</small>
+          <b>{roman}</b> <span lang={htmlLang(slip.lang)}>{text}</span> {meaning && <i>{meaning}</i>}
+        </span>
+      </button>
+    );
+  };
+  return (
+    <div className="moment">
+      {row("before", pieceName(slip, "before"), t("fresh.before"), word.heardRoman, word.heard, word.slip?.heardMeaning, inDoubt(word) ? "unsure" : "wrong")}
+      {row("now", "fresh now", t("fresh.now"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
+    </div>
+  );
+}

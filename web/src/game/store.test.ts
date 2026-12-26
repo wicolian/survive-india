@@ -4,7 +4,7 @@ import { encodeWav } from "../audio/wav";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, notSure, type Deps, type State } from "./store";
+import { createGame, freshOffer, notSure, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -328,5 +328,116 @@ describe("a computer with no microphone", () => {
     await game.useFile(new Blob(["a letter"]));
     expect(game.get()).toMatchObject({ badFile: true, mode: "yours", mic: "off", trouble: null });
     expect(turn).not.toHaveBeenCalled();
+  });
+});
+
+describe("the word that slipped, in a new sentence after the ride", () => {
+  /** A ride with one red word that the player passed by, up to the open step. */
+  async function opened(fresh: string, over: Parameters<typeof ride>[1] = {}) {
+    const on = await ride("slip,win", { ...over, query: `fresh=${fresh}` });
+    on.game.talk();
+    await on.until((s) => s.mode === "review");
+    on.game.carryOn();
+    on.game.talk();
+    await on.until((s) => s.screen === "receipt");
+    on.game.openFresh();
+    expect(on.game.get().fresh).toMatchObject({ open: true, line: { meaning: "This village is very small" } });
+    return on;
+  }
+
+  it("shows the near word again as a try, and a right word fixes the slip and is kept", async () => {
+    const { game, until, saved } = await opened("slip,ok");
+    void game.talkFresh();
+    const near = await until((s) => s.fresh?.tries === 1 && s.mic === "off");
+    expect(near.fresh).toMatchObject({ end: "near", near: { word: { heardRoman: "halli" } } });
+    expect(near.slips[0]?.fixed).toBe(false);
+    expect(saved.sounds).toBeUndefined();
+
+    void game.talkFresh();
+    const right = await until((s) => s.fresh?.end === "right" && s.mic === "off");
+    expect(right.fresh).toMatchObject({ near: undefined, now: { span: [expect.any(Number), expect.any(Number)] } });
+    expect(right.slips).toMatchObject([{ fixed: true, now: { clip: {} } }]);
+    expect(saved.sounds).toMatchObject([{ roman: "haLLi", kind: "retroflex" }]);
+    game.closeFresh();
+    expect(freshOffer(game.get())).toBeNull();
+    expect(game.get().screen).toBe("receipt");
+  });
+
+  it("ends after the tries that one word has, also when the player goes back, and silence is no try", async () => {
+    // Two lines in the ride, then silence in the new sentence.
+    const { game, until } = await opened("slip,unsure,slip,ok", { clips: [clip(), clip(), clip(false)] });
+    void game.talkFresh();
+    await until((s) => s.quiet);
+    expect(game.get().fresh?.tries).toBe(0);
+    for (const [tries, end] of [[1, "near"], [2, "unsure"], [3, "near"]] as const) {
+      void game.talkFresh();
+      expect((await until((s) => s.fresh?.tries === tries && s.mic === "off")).fresh?.end).toBe(end);
+      game.closeFresh();
+      game.openFresh();
+    }
+    await game.talkFresh();
+    expect(game.get()).toMatchObject({ mic: "off", fresh: { tries: 3 }, slips: [{ fixed: false }] });
+    expect(freshOffer(game.get())).toBeNull();
+  });
+
+  it("does not pass the word alone: the sentence has to come too", async () => {
+    const { ear } = mockTransport(new URLSearchParams("ms=0"));
+    const net: Partial<Transport> = {
+      ear: async (a) => {
+        const all = await ear(a);
+        return { ...all, words: all.words.map((w) => (w.meantRoman === "haLLi" ? w : { ...w, verdict: "missing" as const })) };
+      },
+    };
+    const { game, until } = await opened("ok", { net });
+    void game.talkFresh();
+    const { fresh, slips } = await until((s) => s.fresh?.tries === 1 && s.mic === "off");
+    expect(fresh?.end).toBe("part");
+    expect(slips[0]?.fixed).toBe(false);
+  });
+
+  it("blames nobody where the ear can be wrong, and still offers a word that was only wrong alone", async () => {
+    const { game, until, buzzed } = await ride("ask,win", { mishears: true, query: "drill=ok&fresh=slip" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.talk();
+    await until((s) => s.mode === "yours" && s.cleared.length === 1);
+    game.talk();
+    await until((s) => s.screen === "receipt");
+    game.openFresh();
+    buzzed.length = 0;
+    void game.talkFresh();
+    const { fresh, slips } = await until((s) => s.fresh?.tries === 1 && s.mic === "off");
+    expect(fresh).toMatchObject({ end: "unsure", near: undefined });
+    expect(slips).toEqual([]);
+    expect(buzzed).not.toContain("slip");
+  });
+
+  it("offers nothing for a word that has no sentence", async () => {
+    const { game, until } = await ride("ok,slip,win");
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    expect(end.slips).toHaveLength(1);
+    expect(freshOffer(end)).toBeNull();
+  });
+
+  it("goes on with a recording when the microphone is off, and the ride is still there", async () => {
+    let lines = 0;
+    const { game, until } = await opened("ok", {
+      record: async () => {
+        if (lines++ < 2) return clip();
+        throw new MicError("denied");
+      },
+    });
+    void game.talkFresh();
+    await until((s) => s.trouble?.code === "denied");
+    game.withoutMic();
+    expect(game.get()).toMatchObject({ screen: "receipt", byFile: true, trouble: null, fresh: { open: true } });
+    void game.useFile(new Blob(["file"]));
+    await until((s) => s.fresh?.end === "right");
   });
 });
