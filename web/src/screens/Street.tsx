@@ -5,6 +5,7 @@ import { firstRed, holds, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
 import { htmlLang, t } from "../i18n";
+import { CapitalHint } from "../parts/CapitalHint";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { RideMeter } from "../parts/Made";
@@ -120,6 +121,7 @@ export function Street() {
             {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : puzzled ? "street.wholeLine" : first ? "street.yourTurn" : "street.youCanSay", { who })}
           </p>
           <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
+          <CapitalHint text={line.roman} />
           <p className="say-own" lang={lang}>
             {line.text}
           </p>
