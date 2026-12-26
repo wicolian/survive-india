@@ -19,13 +19,15 @@
 
 /* The still picture: another city slides up against the sky, and an auto can leave */
 .stage:not([data-live="true"]) { height: min(100lvh, max(14rem, var(--road-end, 41lvh) / 0.655)); transition: height 500ms var(--settle); }
-/* The photograph fills the gap above the sheet. Keep the driver above the rounded edge. */
+/* The render fills the gap above the sheet. Keep the driver above the rounded edge. */
 .stage:is([data-out], [data-npc="leaving"]) .street-frame { display: none; }
 .stage:not([data-out], [data-npc="leaving"]) .still-cam:has(.street-frame) { scale: 1; }
 @media (max-width: 59.98rem) and (min-height: 30.01rem), (max-width: 39.98rem) {
   .game .stage[data-live="false"]:not([data-out], [data-npc="leaving"]):has(.street-frame) {
     height: max(12rem, var(--road-end, 41lvh) + 1.75rem);
   }
+  /* A short translated sheet can leave more than 64% of a tall phone uncovered. */
+  .game:has(.start, .hello) .stage[data-live="true"], .game:has(.start, .hello) .stage canvas { height: 100dvh; }
   .game:has(.start, .hello) .stage::after { display: none; }
 }
 .still-air { transition: fill 600ms; }
@@ -272,8 +274,8 @@
 .start .sheet-body h1 { text-wrap: balance; }
 .start .practice-card, .start .before-card { margin-top: 1rem; }
 .start .start-actions { justify-content: center; padding-top: 0; }
-.start-actions .link { min-width: 0; text-wrap: balance; }
-.start-actions .link:last-child { flex: none; }
+.start-actions .link { min-width: 0; text-wrap: balance; padding-inline: 0.5rem; }
+.start-actions .link[aria-haspopup] { flex: none; overflow-wrap: normal; }
 @media (max-height: 36em) and (max-width: 40em) {
   .game .play:is([data-screen="start"], [data-screen="mic"]) .sheet { margin-top: auto; }
   .game:has(.start, .hello) .stage { opacity: 1; }
