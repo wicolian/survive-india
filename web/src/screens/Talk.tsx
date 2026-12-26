@@ -396,7 +396,7 @@ function OwnTalkPage() {
       </header>
       <div className="caption on-street">
         {role && <span className="caller">{t("own.your", { role })}</span>}
-        <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} hear={() => void hear(npc.audio, "person")} />
+        <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} brief={example !== null} hear={() => void hear(npc.audio, "person")} />
       </div>
       <section className="sheet street" data-review={word ? true : undefined}>
         <div className="sheet-body">
@@ -527,15 +527,19 @@ function Again({ card, words, said, done }: { card: Card; words: boolean; said: 
 
 const tryWords = (open: { roman: string }[]) => (open.length > 1 ? t("recall.tryAll", { n: open.length }) : t("recall.try", { word: open[0]!.roman }));
 
-/** What the person says. A small phone has room for one line of it, and a tap opens the rest. */
-function Reply({ npc, lang, hear }: { npc: Line; lang: Lang; hear: () => void }) {
+/** What the person says. A small phone has room for one line of it, and a tap opens the rest. `brief`: the recorded talk shows only
+ *  the meaning, because the line of the learner stands below it. A tap shows the line itself too. */
+function Reply({ npc, lang, brief, hear }: { npc: Line; lang: Lang; brief: boolean; hear: () => void }) {
   const [open, setOpen] = useState(false);
+  const other = npc.meaning && npc.meaning !== npc.text;
   return (
     <button type="button" data-long={npc.text.length > LONG_LINE || undefined} data-open={open || undefined} aria-live="polite" onClick={() => (setOpen(!open), hear())}>
-      <span className="caption-line" lang={htmlLang(lang)}>
-        {npc.text}
-      </span>
-      {npc.meaning && npc.meaning !== npc.text && <span className="caption-means">{npc.meaning}</span>}
+      {!(brief && other && !open) && (
+        <span className="caption-line" lang={htmlLang(lang)}>
+          {npc.text}
+        </span>
+      )}
+      {other && <span className="caption-means">{npc.meaning}</span>}
     </button>
   );
 }
@@ -604,6 +608,8 @@ function Sounds({ audio, busy, hear }: { audio?: string | undefined; busy: boole
 /** The line to say now, and one word about the line before it. `hear` is not there in the recorded talk: it plays by itself. */
 function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn | null; at: number; busy: boolean; hear?: Hear | undefined }) {
   const line = own.lines[at]!;
+  /** The recorded talk moves on by itself, so it shows few things: how the line sounds, and what it means. */
+  const brief = !hear && line.meaning !== line.text;
   const ear = turn?.ear;
   const missed = turn?.step === "again";
   const clear = turn?.step === "goes" && ear && ear.words.every((w) => w.verdict === "ok");
@@ -616,12 +622,16 @@ function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn |
           {about}
         </p>
       )}
-      <p className="cue">{t("own.of", { n: at + 1, of: own.lines.length })}</p>
+      {!(brief && about) && <p className="cue">{t("own.of", { n: at + 1, of: own.lines.length })}</p>}
       <p className="say">{line.roman}</p>
-      <CapitalHint text={line.roman} />
-      <p className="say-own" lang={htmlLang(own.lang)}>
-        {line.text}
-      </p>
+      {!brief && (
+        <>
+          <CapitalHint text={line.roman} />
+          <p className="say-own" lang={htmlLang(own.lang)}>
+            {line.text}
+          </p>
+        </>
+      )}
       {line.meaning !== line.text && <p className="say-means">{line.meaning}</p>}
       {hear && <Sounds audio={line.audio} busy={busy} hear={hear} />}
       {own.topic !== "other" && <p className="note">{t("own.words")}</p>}

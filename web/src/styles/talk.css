@@ -125,7 +125,7 @@
   .phone.own .caption > button { grid-template-columns: minmax(0, 1fr); padding-bottom: 0.75rem; }
   .phone.own .caption > button .caption-line { font-size: 1.125rem; }
   .phone.own .caption > button .caption-means { font-size: 0.9375rem; }
-  .phone.own .caption > button:not([data-open]) :is(.caption-line, .caption-means) { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; }
+  .phone.own .caption > button:not([data-open]) :is(.caption-line, .caption-line + .caption-means) { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; }
   .phone.own .sheet-body { padding-top: 0.875rem; }
   .phone.own .own-about { margin-bottom: 0.25rem; }
 }
