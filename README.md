@@ -26,7 +26,7 @@ Of 28 slips spliced into real voices it caught 12. Those are all 12 where a soun
 
 ## Practise the talk you need tomorrow
 
-Tap **[Practise a whole talk](https://survive.kelashik.in/play/#talk)** and say, in a language you know: "ask my landlord to repair the tap". The street plays the landlord. You get three lines to say, it listens to each word, and it answers out loud. You keep the three lines on a card. It works in the ten languages of the streets, and no mic is needed for [the recorded talk](https://survive.kelashik.in/play/#talk/example).
+Tap **[Practise a whole talk](https://survive.kelashik.in/play/#talk)** and say, in a language you know: "ask my landlord to repair the tap". The street plays the landlord. You get three lines to say, it listens to each word, and it answers what you really said. Say a sentence of your own, and it answers that too, while your line waits. The lines come back the next day under **Start**, until you know them. Your lines stay on your phone. It works in the ten languages of the streets, and no mic is needed for [the recorded talk](https://survive.kelashik.in/play/#talk/example).
 
 ## Bargain in Kannada
 
