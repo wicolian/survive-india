@@ -1,5 +1,6 @@
 import type { EarReport, OwnTalk, OwnWord } from "../contract";
 import { inDoubt } from "../ear/doubt";
+import type { MyLine } from "./lines";
 
 /** A word that did not pass yet. With `heard` it sounded like another word, and without it the ear could not tell. */
 export interface OpenWord {
@@ -55,6 +56,10 @@ export function saidAgain(card: Card, line: string | null, report: EarReport, lo
 
 /** "You are ready": all three lines were said without looking, and no word is open. */
 export const isReady = ({ ready, without, open }: Card) => ready && without?.length === 3 && !open?.length;
+
+/** What the player wanted in the newest talk that has one of these lines. A line can also come from no talk at all. */
+export const goalOf = (talks: Card[], due: Pick<MyLine, "lang" | "text">[]): string | undefined =>
+  talks.find(({ talk }) => talk.lines.some((l) => due.some((d) => d.lang === talk.lang && d.text === l.text)))?.talk.goal;
 
 const NAME = "street.talks";
 const MOST = 8;

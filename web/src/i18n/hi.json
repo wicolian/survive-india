@@ -624,6 +624,7 @@
   "lines.next": "अगली लाइन",
   "lines.done": "आज का काम पूरा",
   "lines.none": "आज बोलने के लिए कुछ नहीं",
+  "lines.tomorrow": "अगली बार: कल",
   "lines.empty": "अभी कोई लाइन नहीं",
   "lines.device": "आपकी लाइनें इसी डिवाइस पर रहती हैं।",
   "lines.drop": "हटाएँ",

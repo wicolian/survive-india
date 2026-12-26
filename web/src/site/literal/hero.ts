@@ -152,7 +152,12 @@ function choose(n: number) {
   note.textContent = startNote();
   write();
   face("say");
+  hero.dispatchEvent(new Event("street"));
 }
+
+/** The language at the top of the page. `then` runs each time the visitor may have changed it. */
+export const languageNow = () => line.lang;
+export const onLanguage = (then: () => void) => hero.addEventListener("street", then);
 
 function speak(reply: { own: string; en: string } | null) {
   bubble.hidden = reply === null;

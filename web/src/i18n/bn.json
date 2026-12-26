@@ -624,6 +624,7 @@
   "lines.next": "পরের লাইন",
   "lines.done": "আজকের মতো শেষ",
   "lines.none": "আজ বলার কিছু নেই",
+  "lines.tomorrow": "পরের বার: আগামীকাল",
   "lines.empty": "এখনও কোনো লাইন নেই",
   "lines.device": "আপনার লাইন এই ডিভাইসেই থাকে।",
   "lines.drop": "মুছুন",
