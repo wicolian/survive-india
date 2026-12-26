@@ -1,10 +1,12 @@
 // The first ten seconds: one line, one street. Say it, and the word that the street heard becomes real.
-import type { EarReport, EarWord, StreetOpen } from "../../contract";
+import type { EarReport, EarWord } from "../../contract";
 import { decide, inDoubt } from "../../ear/doubt";
 import { evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
 import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
+import { take } from "./floor";
+import { restLine, restReason, resting, setRest, whenResting } from "./rest";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
 import { hush, openSound, play, warmUp } from "./voice";
 import { lines, PAGE, words as copy, type Line } from "./words";
@@ -18,27 +20,7 @@ const mic = $<HTMLButtonElement>("[data-mic]"), sheet = $(".hero-sheet"), quiet 
 const scene = makeScene($(".hero-street"));
 const START_NOTE = note.textContent!;
 
-// Live voice can rest until midnight, or be used up for good. The recordings need no money, so the page goes on with them.
-let rest: StreetOpen | null = null, restAt = 0;
-function resting(r: StreetOpen) {
-  rest = r;
-  restAt = Date.now();
-  hero.dataset.rest = "";
-  document.querySelector("[data-now]")!.textContent = copy.seeIt;
-  if (hero.dataset.state === "idle") note.textContent = restLine();
-}
-const usedUp = () => rest!.reason === "used_up" || rest!.full === "ever";
-const backAt = () => (rest!.retryAfter ? new Intl.DateTimeFormat(copy.clockOf, copy.clock).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0") : "");
-function restLine() {
-  return usedUp() ? copy.usedUp : copy.resting(backAt());
-}
-/** The same for somebody who spoke, or wanted to: whose limit it is, and when it ends. */
-function restReason() {
-  if (usedUp()) return copy.whyUsedUp;
-  const why = rest!.full === "you" ? copy.whyYou : rest!.full === "street" ? copy.whyStreet : copy.whyClosed;
-  return backAt() ? copy.backAt(why, backAt()) : why;
-}
-const startNote = () => (rest ? restLine() : START_NOTE);
+const startNote = () => (resting() ? restLine() : START_NOTE);
 
 let at = Math.max(0, lines.findIndex((l) => l.id === new URLSearchParams(location.search).get("line")));
 let line = lines[at]!;
@@ -237,7 +219,7 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   }
   await shown;
   if (mine !== turn || touched) return;
-  note.textContent = rest ? restLine() : copy.nowYou;
+  note.textContent = resting() ? restLine() : copy.nowYou;
   await wait(1600);
   if (mine === turn) write();
 }
@@ -281,6 +263,8 @@ async function oneWord(which: "meant" | "heard", button: HTMLElement) {
 // ---- your own voice
 
 let stop: (() => void) | null = null;
+/** Closes the mic, and what it has goes away. */
+let drop = () => {};
 /**
  * How long we wait for an answer. The server gives the first listen 6 s and the close listens of a line 4 s (crates/edge/src/desk.rs),
  * and a line of 4 s is 125 KB: 10 s more at 100 kbit/s, a very slow phone. Most answers take 1 to 5 s in all.
@@ -294,12 +278,13 @@ let asked: string | null = null;
 async function listen(only: boolean) {
   if (stop) return stop();
   if (hero.dataset.state === "checking") return;
-  if (rest) return missed(copy.cannotNow, restReason());
+  if (resting()) return missed(copy.cannotNow, restReason());
   const mine = ++turn, question = only ? asked : null;
   kept = null;
   hush();
   openSound();
   const { createRecorder, MicError } = await import("../../audio/recorder");
+  if (mine !== turn) return;
   const recorder = createRecorder();
   face("say");
   proof = ofRecording(line);
@@ -314,6 +299,7 @@ async function listen(only: boolean) {
   delete hero.dataset.told;
   note.textContent = copy.openMic;
   const mineToStop = (stop = () => recorder.finish());
+  drop = () => recorder.cancel();
   try {
     const got = await recorder.record({
       onOpen: () => { hero.dataset.state = "listening"; note.textContent = only ? copy.sayWord(line.meant) : copy.sayLine; if (only) light(words, line.at); },
@@ -346,11 +332,11 @@ async function send(mine: number) {
     if (mine === turn) await answer(mine, report, only, own);
   } catch (e) {
     if (mine !== turn) return;
-    if (e instanceof EarError && e.rest) resting(e.rest);
+    if (e instanceof EarError && e.rest) setRest(e.rest);
     // The server got the recording and cannot use it: the same one again does not help.
     if (e instanceof EarError && (e.reason === "audio" || e.reason === "input")) return idle(copy.badSound);
-    const why = rest ? restReason() : !navigator.onLine ? copy.offline : e instanceof DOMException && e.name === "TimeoutError" ? copy.tooLong : e instanceof EarError && e.reason === "busy" ? copy.busy : copy.noAnswer;
-    missed(copy.couldNot, rest ? why : copy.stillHere(why));
+    const why = resting() ? restReason() : !navigator.onLine ? copy.offline : e instanceof DOMException && e.name === "TimeoutError" ? copy.tooLong : e instanceof EarError && e.reason === "busy" ? copy.busy : copy.noAnswer;
+    missed(copy.couldNot, resting() ? why : copy.stillHere(why));
   } finally {
     clearTimeout(slow);
   }
@@ -366,7 +352,7 @@ function missed(title: string, why: string) {
   idle("", false);
   $("[data-missed]").textContent = title;
   $("[data-why]").textContent = why;
-  $("[data-retry]").hidden = rest !== null;
+  $("[data-retry]").hidden = resting();
   face("miss");
 }
 /** `told`: this is about the visitor's own try, so it stands larger than the small print. */
@@ -495,7 +481,21 @@ function shareText() {
 
 // ---- hands
 
-const touch = () => { touched = true; openSound(); if (!muted) scene.sound(true); quiet.hidden = false; };
+/** Another part of the page starts to talk or to listen. A result stays where it is, and anything that still runs starts again from its line. */
+function leave() {
+  touched = true;
+  drop();
+  if (hero.dataset.face === "out") { turn++; hush(); scene.mouth(0); scene.npc("idle"); }
+  else if (hero.dataset.state !== "idle") choose(at);
+  scene.sound(false);
+}
+take(leave);
+whenResting(() => {
+  hero.dataset.rest = "";
+  document.querySelector(".fool [data-now]")!.textContent = copy.seeIt;
+  if (hero.dataset.state === "idle") note.textContent = restLine();
+});
+const touch = () => { take(leave); touched = true; openSound(); if (!muted) scene.sound(true); quiet.hidden = false; };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood, true); };
 mic.onclick = () => { touch(); void listen(false); };
 $("[data-one]").onclick = () => { touch(); void listen(true); };
@@ -540,7 +540,7 @@ const seen = (poster.complete ? Promise.resolve() : new Promise<void>((r) => { p
 void seen.then(async () => {
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   const open = saves ? Promise.resolve(false) : new Promise<void>((r) => ("requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 100))).then(() => scene.open());
-  void openNow().then((r) => { if (!r.open) resting(r); });
+  void openNow().then((r) => { if (!r.open) setRest(r); });
   // The line is read first. The 3D street has until its end, and a little more: then the drawn lizard comes.
   const ready = Promise.race([open, wait(4000)]);
   await wait(500);
@@ -552,5 +552,5 @@ export function say(id: string) {
   touch();
   choose(Math.max(0, lines.findIndex((l) => l.id === id)));
   hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  if (rest) void recorded("slip", true, restLine()); else mic.focus({ preventScroll: true });
+  if (resting()) void recorded("slip", true, restLine()); else mic.focus({ preventScroll: true });
 }
