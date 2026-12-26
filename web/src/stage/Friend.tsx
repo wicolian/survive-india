@@ -14,7 +14,7 @@ export function Friend({ lang, npc, at }: { lang: Lang; npc: NpcState; at?: RefO
   const city = HOME[lang] ?? "bengaluru";
   return (
     <div ref={at} className="friend" data-npc={npc} aria-hidden="true">
-      <svg viewBox="0 0 360 128" preserveAspectRatio="xMidYMax slice">
+      <svg viewBox="0 0 360 128" preserveAspectRatio="xMidYMax meet">
         <defs>
           <linearGradient id="friend-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#2a1a3c" />
@@ -26,6 +26,8 @@ export function Friend({ lang, npc, at }: { lang: Lang; npc: NpcState; at?: RefO
             <stop offset="1" stopColor="#ff9430" stopOpacity="0" />
           </radialGradient>
         </defs>
+        {/* The picture goes on past its frame, so a flat or a tall box never cuts the head. */}
+        <rect x="-300" y="-160" width="960" height="161" fill="#2a1a3c" />
         <rect x="-300" width="960" height="128" fill="url(#friend-sky)" />
         <path d="M-300 74h70V48h40v20h60V38h40v44h50V56h44v24h56v-22h40v16h30M210 128V70h34V44h40v24h36V54h34v20h50V46h44v30h60V60h52v68Z" fill="#3a1d3c" />
         <path d="M-300 128V86h360v-8h240v10h360v40Z" fill="#22142a" />
