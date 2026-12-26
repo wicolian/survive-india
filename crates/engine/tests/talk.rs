@@ -1,6 +1,6 @@
 //! "Practise your own talk": which words of the model may be used, and who speaks next.
 
-use engine::talk::{check_answers, check_funny, check_plan, Draft, Step, Talk, Unfit, Why};
+use engine::talk::{check_answers, check_funny, check_plan, check_reply, tried, Draft, Step, Talk, Unfit, Why};
 use engine::{gentle, pick, Library};
 use serde_json::json;
 use strict_ear::{Lang, Proof, Report, Slip, SlipKind, Verdict, WordReport};
@@ -124,4 +124,51 @@ fn a_word_with_an_ending_keeps_the_meaning_of_the_word_that_was_heard() {
     assert_eq!(meaning("ಮನೆಯ", "ಮಣೆಯ"), Some("low wooden stool"));
     // Another ending can be another word.
     assert_eq!(meaning("ಮನೆಯ", "ಮಣೆಗೆ"), None);
+}
+
+#[test]
+fn a_sentence_of_their_own_is_not_called_a_wrong_word_of_the_line() {
+    // What the first listen wrote in real talks.
+    for (lang, line, said, is) in [
+        (Lang::Kn, "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "ನಮ್ಮ ಮಣೆ ನಲ್ಲಿ ಕಟಿದೆ", true),
+        (Lang::Ta, "நேத்துல இருந்து என் வயிறு வலிக்குது", "நேற்றிலிருந்து என் வயிறு வலிக்குது", true),
+        (Lang::Te, "రేపు ఏడు గంటలకి మీరు రావాలి", "రేపు 7 గంటలకి మీరు రావాలి.", true),
+        (Lang::Kn, "ನನ್ನ ನಲ್ಲಿ ಸೋರುತ್ತಿದೆ", "ಅಡುಗೆ ಮನೆಯ ನಲ್ಲಿ ನಿನ್ನೆಯಿಂದ ಹಾಳಾಗಿದೆ", false),
+        (Lang::Hi, "यह शर्ट बहुत छोटा है", "मुझे क्रिकेट देखना बहुत पसंद है", false),
+        (Lang::Kn, "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "", false),
+    ] {
+        assert_eq!(tried(line, said, lang), is, "{line} / {said}");
+    }
+}
+
+#[test]
+fn a_talk_is_whole_only_when_each_line_was_said() {
+    let mut t = Talk::default();
+    assert_eq!([t.other(true), t.other(true), t.other(true)], [Step::Aside, Step::Aside, Step::Again], "a chat about something else has an end");
+    assert_eq!(t.other(false), Step::Again);
+    assert_eq!((t.said(&right(), false, |_| true), t.carry_on(), t.said(&right(), false, |_| true)), (Step::Goes(0), Some(Step::Goes(1)), Step::Goes(2)));
+    assert_eq!((t.over(), t.missed()), (true, vec![1]));
+    // "Say the last one"
+    t.back();
+    assert_eq!((t.over(), t.at), (false, 1));
+    assert_eq!(t.said(&right(), false, |_| true), Step::Goes(1));
+    assert_eq!((t.over(), t.missed()), (true, vec![]));
+}
+
+#[test]
+fn an_answer_that_says_the_sentence_of_the_player_back_is_not_spoken() {
+    let library = Library::built_in();
+    let said = "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ";
+    let check = |text: &str| check_reply(text, said, &["ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ?"], &plan(), Lang::Kn, &library).map(|_| ());
+    assert_eq!(check("ಸೋರುತ್ತಿದೆಯಾ? ಬಕೆಟ್ ಇಡಿ, ನಾನು ಬರ್ತೀನಿ"), Ok(()), "to take up one word is how people talk");
+    for (text, why) in [
+        ("ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆಯಾ? ಯಾವಾಗಿಂದ?", Unfit::Copied),
+        ("ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ?", Unfit::Copied),
+        ("ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗೆ?", Unfit::Copied),
+        ("ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ", Unfit::Copied),
+        ("ನಾನು 5 ಗಂಟೆಗೆ ಬರ್ತೀನಿ", Unfit::Number),
+        ("ಸರಿ, plumber ಬರ್ತಾರೆ", Unfit::Script),
+    ] {
+        assert_eq!(check(text), Err(why), "{text}");
+    }
 }

@@ -333,6 +333,7 @@ pub struct OwnTalkOut {
     pub role: String,
     pub goal: String,
     pub topic: crate::talk::Topic,
+    pub place: crate::talk::Place,
     pub opening: Line,
     pub lines: Vec<Line>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -368,6 +369,8 @@ pub struct OwnTurn {
     /// The line to say now, from 0. 3 when the talk is over.
     pub at: u32,
     pub over: bool,
+    /// The lines that were not said yet, from 0. When the talk is over, the app can still send the first one of them.
+    pub missed: Vec<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub npc: Option<Line>,
     /// The one word to say now.
