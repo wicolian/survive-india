@@ -344,9 +344,10 @@ impl<T: Transport> Desk<'_, T> {
              visitor1, visitor2 and visitor3, one after the other. Write what you answer to each.\n\
              You hear each thing for the first time, and it is new to you. answer1 and answer2 show that you understood, with \
              surprise or care, and may ask one short question. wish_of_the_visitor is what they were told to do, and the person in it is you: so \"I\", never \"the landlord\" or \"him\". Never say the \
-             wish yourself. answer3 says yes and ends the talk in a friendly way: the visitor gets what they came for.\n\
+             wish yourself. answer3 says yes and ends the talk in a friendly way: the visitor gets what they came for. \
+             When a visitor line asks what something costs, the answer to it is what that amount of this thing costs in an Indian market today, a round number of rupees in words.\n\
              The person is a {}, warm and a little funny, never rude. One short line each, 9 words at most, in the {l} that people \
-             speak every day, in its own script only, with no Latin letters. No digits, no price, no names of people. Never say \
+             speak every day, in its own script only, with no Latin letters. No digits, no other price, no names of people. Never say \
              a line of the visitor back, and use other words than they do.{care}\n\
              meaning1, meaning2, meaning3: the same three answers in simple {}.",
             if woman(scene) { "woman" } else { "man" }, name(player),
@@ -452,7 +453,9 @@ impl<T: Transport> Desk<'_, T> {
         }
         let (l, player) = (name(scene.lang), speaks(&own.ui).unwrap_or(Lang::En));
         let job = if line + 1 == LINES && !theirs {
-            "This is their last line, the wish itself: say yes, and one detail of how or when you do it. That ends the talk."
+            "This is their last line. Do they ask what it costs? Then b_thought is the price and nothing else: what that amount of this thing costs \
+             in an Indian market today, a round number of rupees in words, such as \"This saree is nine hundred rupees\" or \"Ten rupees for each lemon\". \
+             If they do not ask that, it is the wish itself: say yes, and one detail of how or when you do it. That ends the talk."
         } else {
             "They are not finished, and they_say_next comes after this. So react to what they just said, like somebody who hears it for the \
              first time, or ask one short question about it. Promise nothing and solve nothing yet, and do not say their next line for them."
@@ -470,8 +473,8 @@ impl<T: Transport> Desk<'_, T> {
              letters only.\n\
              {}{job}\n\
              Never say their sentence back, also not as a question and not with \"I hear that\": \"Your tap is broken?\" is a bad answer, \"Oh no, \
-             since when?\" is a good one. Repeat nothing that you said in the_talk_so_far. Kind and natural, like a real person in this job. No digits, no price, no \
-             names.{}",
+             since when?\" is a good one. Repeat nothing that you said in the_talk_so_far. Kind and natural, like a real person in this job. No digits, no \
+             names, and a price only when they ask for it.{}",
             if woman(scene) { "woman" } else { "man" },
             if player == Lang::En { String::new() } else { format!("d_meaning: c_line in simple {}, said to the visitor.\n", name(player)) },
             own.topic.care(),
