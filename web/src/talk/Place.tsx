@@ -1,28 +1,10 @@
-import type { OwnPlace } from "../contract";
 import { PEOPLE, Person } from "../stage/Person";
 import { Still } from "../stage/Still";
-
-/** The server knows only "counter". Their role and the goal, in the language of the page, tell when it is about fruit and vegetables. */
-const MARKET = new RegExp(
-  [
-    "market|vegetable|fruit|tomato|onion|potato",
-    "बाज\u093c?ार|सब्ज|फलवाल|फल वि|भाजी|फळ|मंडई|टमाटर|टोमॅटो|प्याज|कांद",
-    "ಮಾರುಕಟ್ಟೆ|ತರಕಾರಿ|ಹಣ್ಣು|ಟೊಮೆಟೊ|ಟೊಮ್ಯಾಟೊ|ಈರುಳ್ಳಿ",
-    "சந்தை|காய்கறி|பழக்|பழம்|தக்காளி|வெங்காய",
-    "మార్కెట్|కూరగాయ|పండ్ల|టమాట|టమోటా|ఉల్లిపాయ",
-    "ചന്ത|മാർക്കറ്റ|പച്ചക്കറി|പഴക്കച്ച|പഴങ്ങ|തക്കാളി|ഉള്ളി",
-    "বাজার|সবজি|ফলওয়াল|ফল বি|টমেটো|পেঁয়াজ",
-    "બજાર|શાક|ફળ|ટામેટ|ડુંગળી",
-    "ਬਾਜ\u0a3c?ਾਰ|ਮੰਡੀ|ਸਬਜ|ਫਲ|ਟਮਾਟਰ|ਪਿਆਜ",
-    "ବଜାର|ପରିବା|ଫଳ|ଟମାଟ|ପିଆଜ",
-  ].join("|"),
-  "i",
-);
-export const isMarket = ({ role = "", goal = "" }: { role?: string; goal?: string }) => MARKET.test(`${role} ${goal}`.normalize("NFC"));
+import type { Scene } from "./scene";
 
 /** Where the person of an own talk stands. The same flat style as the street, in the last light of the day, and few things: the
- *  person and the words are what counts. An auto is only there for a driver. */
-export function Place({ place, market = false, city = "bengaluru" }: { place: OwnPlace; market?: boolean; city?: string | undefined }) {
+ *  person and the words are what counts. Which scene it is, scene.ts says. */
+export function Place({ place, market = false, city = "bengaluru" }: { place: Scene; market?: boolean; city?: string | undefined }) {
   if (place === "ride") return <Still city={city} />;
   const looks = PEOPLE[city] ?? PEOPLE.bengaluru!;
   const { towel: _, ...plain } = looks;
@@ -34,7 +16,7 @@ export function Place({ place, market = false, city = "bengaluru" }: { place: Ow
         <rect x="-800" width="2800" height="900" fill={wall} />
         <rect x="-800" y="430" width="2800" height="470" fill={low} />
         <rect x="-800" y="600" width="2800" height="300" fill={floor} />
-        {place === "home" ? <Door /> : place === "clinic" ? <Clinic /> : null}
+        {place === "home" ? <Door /> : place === "clinic" ? <Clinic /> : place === "bus" ? <Bus /> : place === "room" ? <Room /> : null}
         <g transform="translate(600 254) scale(2.12)">
           {place !== "counter" && <ellipse cy="163" rx="46" ry="6" fill="#0b070d" opacity="0.3" />}
           <path d="M-28 54h56l4 108H8L0 84l-8 78h-24Z" fill={looks.sari?.[0] ?? "#2c2430"} />
@@ -51,6 +33,8 @@ const ROOMS = {
   home: { wall: "#b9694a", low: "#a65a40", floor: "#6b3c33" },
   counter: { wall: "#7d4a55", low: "#6f404c", floor: "#4a2c38" },
   clinic: { wall: "#5f8f86", low: "#4d7b74", floor: "#36534f" },
+  bus: { wall: "#d8c9a4", low: "#2f6f78", floor: "#33414a" },
+  room: { wall: "#6c6582", low: "#5d5673", floor: "#3d374c" },
 } as const;
 
 /** A front door with mango leaves and marigold over it, a lit window and a plant */
@@ -133,6 +117,49 @@ function Clinic() {
       <path d="M96 540h336v26H96Z" fill="#b8d0c8" />
       <path d="M110 566h12v66h-12ZM406 566h12v66h-12Z" fill="#dfe8dc" />
       <path d="M108 484h92c12 0 18 12 18 28H96c0-16 2-28 12-28Z" fill="#fdf8ec" />
+    </>
+  );
+}
+
+/** Inside a city bus: the windows with the last light, the rail with its straps, two poles and the backs of the seats */
+function Bus() {
+  return (
+    <>
+      <path d="M-800 0h2800v56H-800Z" fill="#c4b38a" />
+      <g fill="#f0a35a">
+        <path d="M-440 130h300v250h-300ZM-110 130h300v250h-300ZM220 130h300v250H220ZM550 130h300v250H550ZM880 130h300v250H880ZM1210 130h300v250h-300Z" />
+      </g>
+      <path d="M-440 300l60-30h70v-40h60v50h110v100h-300ZM-110 290h80v-40h70v60h150v70h-300ZM220 310h90v-60h60v40h150v90H220ZM550 280h70v40h110v-60h70v50h50v70H550ZM880 300h110v-50h70v40h120v90H880ZM1210 270h90v40h210v70h-300Z" fill="#8a4a52" />
+      <path d="M-440 206h300M-110 206h300M220 206h300M550 206h300M880 206h300M1210 206h300" stroke="#d8c9a4" strokeWidth="8" />
+      <path d="M-800 430h2800v12H-800Z" fill="#f7c51e" />
+      <path d="M-800 88h2800" stroke="#7d8890" strokeWidth="10" />
+      <g fill="none" stroke="#2c2430" strokeWidth="7">
+        <path d="M150 92v44M370 92v44M830 92v44M1050 92v44" />
+      </g>
+      <g fill="none" stroke="#fdf8ec" strokeWidth="8" strokeLinejoin="round">
+        <path d="M150 136l-24 42h48ZM370 136l-24 42h48ZM830 136l-24 42h48ZM1050 136l-24 42h48Z" />
+      </g>
+      <path d="M262 56v560M938 56v560" stroke="#f7c51e" strokeWidth="14" />
+      <g fill="#1c4f57">
+        <path d="M-60 640V500c0-20 12-32 32-32h176c20 0 32 12 32 32v140ZM1020 640V500c0-20 12-32 32-32h176c20 0 32 12 32 32v140Z" />
+      </g>
+      <path d="M-28 478h176M1052 478h176" stroke="#7d8890" strokeWidth="8" strokeLinecap="round" />
+    </>
+  );
+}
+
+/** A quiet room that can be any place: a window with the last light, and a plant */
+function Room() {
+  return (
+    <>
+      <path d="M-800 592h2800v8H-800Z" fill="#8a83a0" />
+      <path d="M180 120h230v270H180Z" fill="#e6dcc8" />
+      <path d="M196 136h198v238H196Z" fill="#f0b070" />
+      <path d="M196 310c40-26 70-24 100-6 34 18 66 14 98-8v78H196Z" fill="#a8606a" />
+      <path d="M295 136v238M196 236h198" stroke="#e6dcc8" strokeWidth="8" />
+      <path d="M166 386h258v14H166Z" fill="#cdbfa6" />
+      <path d="M886 520h108l-14 88h-80Z" fill="#d9c7a4" />
+      <path d="M938 522c-10-60-8-110 2-160M938 470c-34-10-56-34-62-72 36 6 58 30 62 72ZM940 430c34-10 54-34 58-70-34 6-56 30-58 70ZM940 380c-22-18-28-42-20-70 24 18 30 42 20 70ZM940 500c30-2 52-16 66-42-32-4-56 12-66 42Z" fill="#4f8f5c" stroke="#3b7048" strokeWidth="3" />
     </>
   );
 }

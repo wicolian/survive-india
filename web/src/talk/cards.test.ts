@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { EarReport, OwnTalk } from "../contract";
 import { mockTransport } from "../net/mock";
 import { isReady, saidAgain, stillOpen, type Card } from "./cards";
-import { comeTomorrow, dueLines, keepTalk, lines, lookedLine, saidLine } from "./lines";
+import { comeTomorrow, dueLines, keepTalk, lines, lookedLine, saidLine, toSay } from "./lines";
 
 const kept = new Map<string, string>();
 beforeEach(() => {
@@ -41,6 +41,19 @@ it("says ready only when all three were said without looking and no word is open
   expect(unclear.open?.map((o) => o.text)).toEqual([word!.meant]);
   expect(isReady(unclear)).toBe(false);
   expect(isReady(saidAgain(unclear, null, await heard("ok", word!.meant), true))).toBe(true);
+});
+
+it("asks for every open word, and a word that is right now is not asked again", async () => {
+  let card = await finished();
+  const [first, , third] = card.talk.lines as [OwnTalk["lines"][0], OwnTalk["lines"][0], OwnTalk["lines"][0]];
+  card = saidAgain(card, first.id, await heard("slip", first.text), false);
+  card = saidAgain(card, third.id, await heard("unsure", third.text), false);
+  const asked = toSay(card, true).map((l) => l.text);
+  expect(asked).toHaveLength(2);
+  expect(first.text.split(" ")).toContain(asked[0]);
+  expect(third.text.split(" ")).toContain(asked[1]);
+  card = saidAgain(card, null, await heard("ok", asked[0]!), true);
+  expect(toSay(card, true).map((l) => l.text)).toEqual([asked[1]]);
 });
 
 it("a word that the ear could not tell comes back the next day with the three lines", async () => {

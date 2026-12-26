@@ -1,6 +1,6 @@
 import type { Lang, Line, OwnTalk, OwnWord, SayOut } from "../contract";
 import { ENOUGH } from "../game/saves";
-import type { OpenWord } from "./cards";
+import type { Card, OpenWord } from "./cards";
 
 /** "My lines": what the player wants to be able to say. They stay in this browser, with no sign-in, and go nowhere.
  *
@@ -59,6 +59,14 @@ export function keepLines(lang: Lang, news: New[], now = Date.now()) {
 /** The end of a talk: its three lines, each word that sounded like another one, and each word that is still open. */
 export const keepTalk = (talk: OwnTalk, watch: OwnWord[], open: OpenWord[] = [], now = Date.now()) =>
   keepLines(talk.lang, [...talk.lines, ...watch.filter((w) => w.meaning), ...open], now);
+
+/** What the end of a talk asks for: its three lines, or every word that is still open. With the days that they have here. */
+export function toSay({ talk: { lang, lines: three }, open = [] }: Card, words: boolean, now = Date.now()): MyLine[] {
+  const all = lines();
+  return (words ? open : three).map(({ text, roman, meaning = "", audio }) => ({
+    at: now, right: 0, ...all.find((o) => same(o, { lang, text })), lang, text, roman, meaning, ...(audio ? { audio } : {}),
+  }));
+}
 
 export const dropLine = (line: MyLine) => write(lines().filter((l) => !same(l, line)));
 
