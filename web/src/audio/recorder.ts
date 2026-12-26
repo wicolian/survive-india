@@ -8,6 +8,8 @@ export interface Clip {
   seconds: number;
   /** False when nothing above the noise of the room was heard. Do not send such a clip. */
   spoke: boolean;
+  /** The player talked before the microphone was open. */
+  early?: true;
   /** From the microphone of this app. A file or a computer voice can be anybody. */
   live?: true;
   /** The app let a computer voice say it. It moves the ride on, and it is never the progress of the player. */
@@ -37,6 +39,8 @@ export interface Recorder {
   record(o?: RecordOptions): Promise<Clip>;
   finish(): void;
   cancel(): void;
+  /** For the start of a ride: then the first line does not wait for the network while the player already talks. */
+  warm?(): void;
 }
 
 const problemOf = (e: unknown): MicProblem => {
@@ -150,8 +154,8 @@ export function createRecorder(): Recorder {
       all.set(b, at);
       at += b.length;
     }
-    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke, live: true };
+    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke, live: true, ...(endpoint.early ? { early: true } : {}) };
   }
 
-  return { record, finish: () => end?.("finish"), cancel: () => end?.("cancel") };
+  return { record, finish: () => end?.("finish"), cancel: () => end?.("cancel"), warm: () => void fetch(workletUrl).catch(() => {}) };
 }

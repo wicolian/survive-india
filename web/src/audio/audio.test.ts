@@ -53,6 +53,17 @@ describe("when the microphone stops by itself", () => {
     expect(run([[0.004, 1000], [0.3, 60], [0.004, 9000]]).state).toBe("nothing");
   });
 
+  it("knows a line that began before the microphone was open, and not a loud street or a good start", () => {
+    const early = (parts: [level: number, ms: number][]) => {
+      const e = createEndpoint(LINE);
+      for (const [level, ms] of parts) for (let i = 0; i < ms; i += STEP) e.push(level, STEP);
+      return [e.state, e.early];
+    };
+    expect(early([[0, 60], [0.1, 700], [0.004, 1400]])).toEqual(["done", true]);
+    expect(early([[0.004, 300], [0.1, 700], [0.004, 1400]])).toEqual(["done", false]);
+    expect(early([[0.03, 1500], [0.2, 800], [0.03, 2000]])).toEqual(["done", false]);
+  });
+
   it("never records past the limit of the server", () => {
     const { state, clock } = run([[0.004, 200], [0.1, 60_000]]);
     expect(state).toBe("done");

@@ -40,6 +40,7 @@ export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string
   return (
     <div className="word-card" role="status">
       <div className="word-lines">
+        {!onCompare && !fixed && ear.tries === 0 && word.verdict === "slip" && !inDoubt(word) && <p className="ask">{t("ask.line", { meant: word.meantRoman })}</p>}
         {!tried ? (
           <WordLines word={word} report={ear.report} fixed={fixed} tries={ear.tries} dropped={ear.dropped ?? false} />
         ) : ear.dropped ? (
@@ -64,11 +65,6 @@ export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string
           </button>
         ))}
       </div>
-      {tried && !ear.dropped && (
-        <button type="button" className="link" disabled={state.mic !== "off"} onClick={() => game.sameToMe()}>
-          {t("try.same")}
-        </button>
-      )}
       {onHow || (unlike && evidence(ear.report, word)) ? (
         <div className="whys">
           {inDoubt(word) && <Why />}

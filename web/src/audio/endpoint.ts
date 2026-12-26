@@ -17,6 +17,9 @@ export const WORD: EndpointOptions = { silenceMs: 800, patienceMs: 5000, maxMs: 
 
 const MIN_LEVEL = 0.012; // a whisper close to the phone
 const OPEN_MS = 90; // a click or a knock is shorter than this
+/** A voice in the first moment of the microphone began before it. */
+const HEAD_MS = 200;
+const TAIL_MS = 400;
 
 export function createEndpoint(o: EndpointOptions = LINE) {
   let floor = 0.006;
@@ -24,6 +27,10 @@ export function createEndpoint(o: EndpointOptions = LINE) {
   let loud = 0;
   let quiet = 0;
   let state: EndpointState = "waiting";
+  let head = 0;
+  let headMs = 0;
+  /** The level of the quiet part at the end. */
+  let tail = 0;
 
   return {
     get state() {
@@ -32,9 +39,20 @@ export function createEndpoint(o: EndpointOptions = LINE) {
     get spoke() {
       return state === "talking" || state === "done";
     },
+    /** The player talked before the microphone was open, so the first word is cut. A loud street is not that: it is
+     *  loud at the end too. */
+    get early() {
+      return state === "done" && quiet >= o.silenceMs && headMs >= HEAD_MS && head > Math.max(MIN_LEVEL, tail * 3);
+    },
     push(rms: number, ms: number): EndpointState {
       if (state === "done" || state === "nothing") return state;
       clock += ms;
+      // A microphone that wakes up gives empty blocks first.
+      if (headMs < HEAD_MS && (headMs > 0 || rms > 0)) {
+        head += (rms * ms) / HEAD_MS;
+        headMs += ms;
+      }
+      tail += (rms - tail) * Math.min(1, ms / TAIL_MS);
       // Follow the noise of the room fast when it drops and slowly when it rises. A traffic jam is not speech.
       floor += (rms - floor) * (rms < floor ? 0.25 : state === "waiting" ? 0.02 : 0.002);
       const gate = Math.max(MIN_LEVEL, floor * 2.6);

@@ -149,6 +149,8 @@ export interface State {
   trouble: Trouble | null;
   /** Nothing was heard. A note, not an error. */
   quiet: boolean;
+  /** The last line began before the microphone was open, and its first word got lost. */
+  early: boolean;
   /** The network takes long. */
   slow: boolean;
   /** Which sound plays now: "npc", "hint", "yours", "right", "own". */
@@ -263,6 +265,7 @@ export function createGame(d: Deps, ui: Lang) {
     firstQuote: 0,
     trouble: null,
     quiet: false,
+    early: false,
     slow: false,
     playing: null,
     tapToHear: false,
@@ -326,7 +329,7 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   async function listen(id: number, o: RecordOptions = {}): Promise<Clip | null> {
-    set({ mic: "opening", quiet: false, badFile: false, trouble: null, playing: null });
+    set({ mic: "opening", quiet: false, early: false, badFile: false, trouble: null, playing: null });
     const clip = await d.recorder.record({
       onLevel: d.onLevel,
       onOpen: () => {
@@ -394,6 +397,7 @@ export function createGame(d: Deps, ui: Lang) {
     const scene = state.scene;
     if (!scene) return;
     const id = begin();
+    d.recorder.warm?.();
     set({
       screen: "street",
       mode: "boarding",
@@ -406,6 +410,7 @@ export function createGame(d: Deps, ui: Lang) {
       playing: null,
       trouble: null,
       mic: "off",
+      early: false,
       slips: [],
       unsure: [],
       cleared: [],
@@ -470,6 +475,8 @@ export function createGame(d: Deps, ui: Lang) {
         : null,
     });
     if (report) remember(report, clip);
+    const first = report?.words[0]?.verdict;
+    if (clip.early && (first === "missing" || first === "unsure" || (!report && turn.mood === "confused"))) set({ early: true });
     if (turn.mood === "confused") act("confused");
     // He gets out at once, before the tiles are done. It takes him a moment to come close.
     if (isAngry(turn)) {
@@ -1051,6 +1058,7 @@ export function createGame(d: Deps, ui: Lang) {
       trouble: null,
       mic: "off",
       quiet: false,
+      early: false,
       badFile: false,
       again: null,
       fresh: null,

@@ -132,6 +132,11 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           )}
           <Unsure />
           <RideMade />
+          {!watching && state.sounds.length > 0 && (
+            <button type="button" className="link" onClick={() => openPage("sounds")}>
+              {t("won.sounds")}
+            </button>
+          )}
           {!watching && <TellLink />}
         </div>
         {watch ? (
@@ -167,11 +172,9 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
               <button type="button" className="link" onClick={game.board}>
                 {t("won.again")}
               </button>
-              {state.sounds.length > 0 && (
-                <button type="button" className="link" onClick={() => openPage("sounds")}>
-                  {t("won.sounds")}
-                </button>
-              )}
+              <button type="button" className="link" onClick={() => history.back()}>
+                {t("won.other")}
+              </button>
             </div>
           </div>
         )}

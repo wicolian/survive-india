@@ -52,6 +52,9 @@ export function Street() {
   const sorry = owesSorry(turn);
   // While the character answers, the cue says what the way of speaking did.
   const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
+  // He did not answer the line yet, so the player says it again. And the first line of a ride says how to talk at all.
+  const puzzled = mode === "yours" && !!turn?.misheard;
+  const first = mode === "yours" && turn?.turn === 0 && !state.byFile;
   const reviewing = mode === "review" && ear !== null;
   const word = ear?.report.words[ear.open];
   // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
@@ -90,8 +93,8 @@ export function Street() {
     if (line && mode !== "over")
       return (
         <div className="hint" key={line.id}>
-          <p className="cue" data-tone={sorry ? "sorry" : undefined}>
-            {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
+          <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>
+            {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : puzzled ? "street.wholeLine" : first ? "street.yourTurn" : "street.youCanSay", { who })}
           </p>
           <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
           <p className="say-own" lang={lang}>
@@ -117,7 +120,7 @@ export function Street() {
       </header>
 
       <div className="caption on-street" aria-live="polite">
-        {saying && !trouble && (pick ? pick !== "right" || named : !reviewing) && (
+        {saying && !trouble && !puzzled && (pick ? pick !== "right" || named : !reviewing) && (
           <button
             type="button"
             key={named ? "he names it" : pick === "wrong" ? "he heard it" : saying.id}
@@ -155,6 +158,9 @@ export function Street() {
         {!watching && !trouble && mode !== "boarding" && (
           // At the end it stays, so the words and the picture do not jump while he drives off.
           <div className="dock" data-over={(mode === "over" && turn?.stage === "won") || undefined}>
+            {state.early && mode === "yours" && mic === "off" && (
+              <p className="note" role="status">{t("street.early")}</p>
+            )}
             {(state.quiet || state.badFile) && (
               <p className="note" role="status">
                 {t(state.badFile ? "file.bad" : "street.quiet")}

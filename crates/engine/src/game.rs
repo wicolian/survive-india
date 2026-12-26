@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap};
+use crate::{one_form, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -43,6 +43,16 @@ pub struct Asking {
     pub word: String,
     /// The trap that puzzles the character, and the line that waits for its answer. Without a trap the talk goes on.
     held: Option<(usize, Said)>,
+    /// The second try may turn this into a slip that counts.
+    #[serde(default)]
+    counts: bool,
+}
+
+/// The whole line, as one listen wrote it, has this word right.
+fn right_in_the_line(report: &Report, w: &WordReport) -> bool {
+    let bare = |t: &str| one_form(t).chars().filter(|c| c.is_alphanumeric() || !c.is_ascii()).collect::<String>();
+    let meant = bare(&w.meant);
+    report.heard.split_whitespace().any(|t| bare(t) == meant)
 }
 
 /// How a second try ended.
@@ -313,8 +323,12 @@ impl Game {
         }
         let words = || report.words.iter().filter(|w| w.verdict == Verdict::Slip && !self.cleared.contains(&w.meant));
         let trap = |w: &WordReport| scene.traps.iter().position(|t| !self.sprung.contains(&t.meant) && fell(t, w, scene));
-        let shown = words().find_map(|w| Some(Asking { word: w.meant.clone(), held: Some((trap(w)?, said.clone())) }));
-        shown.or_else(|| words().next().map(|w| Asking { word: w.meant.clone(), held: None }))
+        // One word alone gives speech-to-text nothing to lean on: of 60 right Tamil words, 16 came back as the near word. So in
+        // a gentle language a word that was right in the line is never blamed for a second try alone. When the street cannot
+        // show it either, nobody asks: it is on the end card.
+        let ask = |w: &WordReport, held| Asking { word: w.meant.clone(), held, counts: !self.gentle || !right_in_the_line(report, w) };
+        let shown = words().find_map(|w| Some(ask(w, Some((trap(w)?, said.clone())))));
+        shown.or_else(|| words().map(|w| ask(w, None)).find(|a| a.counts))
     }
 
     /// The word that the player should say once more, alone.
@@ -326,8 +340,8 @@ impl Game {
     /// The turn is there when the character waited: a slip that counts puzzles it as ever, and in the other case it
     /// answers the line that it did not answer yet. `None` when nothing was asked.
     pub fn settle(&mut self, scene: &Scene, heard: Option<&Report>) -> Option<(Asked, Option<Turn>)> {
-        let Asking { word, held } = self.asking.take()?;
-        let Some(slip) = heard.and_then(|r| r.words.iter().find(|w| counts(w))) else {
+        let Asking { word, held, counts: may } = self.asking.take()?;
+        let Some(slip) = heard.and_then(|r| r.words.iter().find(|w| may && counts(w))) else {
             let right = heard.is_some_and(|r| r.words.iter().all(|w| w.verdict == Verdict::Ok));
             if right { self.cleared.push(word) } else { self.leave_open(Some(word)) }
             return Some((Asked::Cleared, held.map(|(_, said)| self.answer(scene, &said))));
