@@ -9,10 +9,10 @@
 .pair-card[data-side="right"] { background: var(--right-wash); }
 .pair-card[data-side="slip"] { background: var(--wrong-wash); }
 .pair-card h3 { font: 650 1.1875rem/1.2 var(--board-type); }
-.pair-card .hear { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border: 0; border-radius: 50%; background: var(--auto-yellow); color: var(--meter-black); transition: scale 120ms var(--settle); }
-.pair-card .hear:active { scale: 0.95; }
-.pair-card .hear svg { width: 1.875rem; height: 1.875rem; }
-.pair-card [data-on] { outline: 3px solid var(--ring); outline-offset: 3px; }
+.hear { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border: 0; border-radius: 50%; background: var(--auto-yellow); color: var(--meter-black); transition: scale 120ms var(--settle); }
+.hear:active { scale: 0.95; }
+.hear svg { width: 1.875rem; height: 1.875rem; }
+:is(.pair-card, .own-line) [data-on] { outline: 3px solid var(--ring); outline-offset: 3px; }
 .pair-card .btn { width: 100%; padding-inline: 0.5rem; }
 .pair-card .btn[hidden], .pair-card [data-proof][hidden] { display: none; }
 .pair-card [data-proof] { width: 100%; }
