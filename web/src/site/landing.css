@@ -66,6 +66,7 @@ html:has(.languages[open]) { overflow: hidden; }
   :is(.language, .listen, summary):hover { text-decoration: underline; text-underline-offset: 0.25em; }
 }
 .ride img { width: 100%; height: auto; border-radius: var(--r-card); }
+.call-go { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .call figure { display: grid; justify-items: center; gap: 0.875rem; }
 .call video { width: min(100%, 13.5rem); height: auto; border-radius: var(--r-card); background: var(--night); }
 .call figcaption { max-width: 17rem; text-align: center; color: var(--ink-2); font-size: 0.875rem; text-wrap: balance; }

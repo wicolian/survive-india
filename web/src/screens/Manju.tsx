@@ -195,7 +195,7 @@ export function Manju() {
               ))}
             </ul>
           </div>
-          <div className="dock stack">
+          <div className="dock stack two">
             {wrong && (
               <p className="note" role="alert">
                 {wrong}
@@ -215,7 +215,7 @@ export function Manju() {
                   <Icon name="phone" />
                   {t("manju.answer")}
                 </button>
-                <button type="button" className="link" onClick={() => void answer(false)}>
+                <button type="button" className="btn wide" onClick={() => void answer(false)}>
                   {t("manju.listen")}
                 </button>
               </>
