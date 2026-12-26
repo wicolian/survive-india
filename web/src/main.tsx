@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { createSpeaker } from "./audio/speaker";
-import { StartWatch, WatchContext, type Watch } from "./watch/context";
+import { StartWatch, TomorrowContext, WatchContext, type Watch } from "./watch/context";
 import type { Game } from "./game/store";
 import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
@@ -16,13 +16,18 @@ import "./styles/stage.css";
 import "./styles/page.css";
 import "./styles/gentle.css";
 
-/** `?watch=1`: a ride that plays by itself, in English. */
+/** `?watch=1`: a ride that plays by itself, in English. `?watch=tomorrow`: the next day of a missed word, from saved sounds. */
 const query = new URLSearchParams(location.search);
-const watching = query.get("watch") === "1";
+const nextDay = query.get("watch") === "tomorrow";
+const watching = nextDay || query.get("watch") === "1";
 const ui = watching ? "en-IN" : firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
 // A recorded ride is not the voice of the player, so it never gets to the recordings.
-const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui, { takes }), watch: null };
+const { game, watch, word } = nextDay
+  ? { ...(await import("./watch/tomorrow")).openTomorrow(net), watch: null }
+  : watching
+    ? { ...(await import("./watch")).openWatch(net), word: null }
+    : { game: openGame(net, ui, { takes }), watch: null, word: null };
 if (!watching) void takes.tidy();
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
 void game.loadScenes().then(() => {
@@ -52,13 +57,15 @@ if (query.has("key")) {
 stayOnPage();
 
 const root = createRoot(document.getElementById("root")!);
-function show(game: Game, watch: Watch | null) {
+function show(shown: Game, watch: Watch | null) {
   root.render(
     <StrictMode>
-      <GameContext value={game}>
+      <GameContext value={shown}>
         <StartWatch value={startWatch}>
           <WatchContext value={watch}>
-            <App />
+            <TomorrowContext value={shown === game ? word : null}>
+              <App />
+            </TomorrowContext>
           </WatchContext>
         </StartWatch>
       </GameContext>

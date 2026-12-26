@@ -184,6 +184,8 @@ export interface Deps {
   load<T>(key: string): T | null;
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
+  /** Where the words that come back are kept: the account, or a demo that brings its own. */
+  practice?: Pick<typeof account, "practise" | "practiseResult">;
 }
 
 /** Where the ear can mishear one word, two tries are enough: then the word stays open. */
@@ -222,6 +224,7 @@ export const notSure = (s: Pick<State, "unsure" | "turn">) => {
 const readMs = (line: Line) => 900 + line.text.length * 45;
 
 export function createGame(d: Deps, ui: Lang) {
+  const practice = d.practice ?? account;
   let state: State = {
     screen: "start",
     ui,
@@ -758,7 +761,7 @@ export function createGame(d: Deps, ui: Lang) {
         // Only the guarded ear can make this decision. A failed save must not repeat a paid listen.
         const { lang } = slip;
         const { meant, heard } = slip.word;
-        const saved = await account.practiseResult(end === "right" ? { right: [{ lang, meant }] } : { slips: [asSlip(word, lang)] }).catch(() => null);
+        const saved = await practice.practiseResult(end === "right" ? { right: [{ lang, meant }] } : { slips: [asSlip(word, lang)] }).catch(() => null);
         if (id !== flow) return;
         const days = saved?.find((s) => s.lang === lang && s.meant === meant && s.heard === heard)?.days;
         patchFresh({ unsaved: days === undefined, ...(days !== undefined && { days }) });
@@ -1063,7 +1066,7 @@ export function createGame(d: Deps, ui: Lang) {
         const room = await d.net.open();
         if (id !== flow) return;
         if (!room.open) throw new NetError("budget", undefined, room.retryAfter, undefined, room.full);
-        const { line, lang, meant, heard, meantRoman } = await account.practise(key, state.ui);
+        const { line, lang, meant, heard, meantRoman } = await practice.practise(key, state.ui);
         if (id !== flow) return;
         if (!line) throw new NetError("gone");
         const slip = { lang, word: { meant, heard, meantRoman: meantRoman ?? meant } };

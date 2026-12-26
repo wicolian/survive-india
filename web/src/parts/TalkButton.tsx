@@ -51,6 +51,8 @@ interface Props {
   onTap: () => void;
   /** What a tap does now. Shown under the button when the microphone is off. */
   label?: string;
+  /** What it says while a saved voice speaks. Then the button plays, and the microphone of the visitor stays off. */
+  listening?: string | undefined;
   /** What it says while the server works, where there is no street. */
   sending?: string;
   /** The longest line, in ms. The ring empties as it runs out. */
@@ -61,7 +63,7 @@ interface Props {
 
 /** Tap to talk, and it stops by itself. Not "hold": a held thumb covers the words you read, iOS opens its own
  *  menu on a long press, and a person who cannot hold still can use a tap. */
-export function TalkButton({ mic, onTap, label, sending: own, max, slow = false, disabled = false }: Props) {
+export function TalkButton({ mic, onTap, label, listening, sending: own, max, slow = false, disabled = false }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   useEffect(
     () =>
@@ -72,7 +74,7 @@ export function TalkButton({ mic, onTap, label, sending: own, max, slow = false,
     [max],
   );
   const sending = useSending(mic, slow, own);
-  const says = mic === "off" && label ? label : mic === "sending" ? sending : t(SAYS[mic]);
+  const says = mic === "off" && label ? label : mic === "listening" && listening ? listening : mic === "sending" ? sending : t(SAYS[mic]);
   return (
     <div className="talk" data-mic={mic}>
       <button
@@ -89,7 +91,7 @@ export function TalkButton({ mic, onTap, label, sending: own, max, slow = false,
           <circle cx="50" cy="50" r="47" pathLength="1" />
         </svg>
         <span className="talk-face">
-          <Icon name={mic === "listening" ? "stop" : "mic"} size={34} />
+          <Icon name={mic === "listening" ? "stop" : listening ? "play" : "mic"} size={34} />
         </span>
       </button>
       <p className="talk-says" aria-live="polite">

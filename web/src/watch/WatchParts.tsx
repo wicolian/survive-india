@@ -119,7 +119,8 @@ export function WatchDock() {
   return (
     <div className="dock stack">
       {on > 0 && <p className="note passed">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>}
-      <Village onOpen={game.speaker.stop} />
+      <a className="btn main" href="/play/?watch=tomorrow">Preview tomorrow</a>
+      <Village main={false} onOpen={game.speaker.stop} />
       <div className="pair">
         <YourTurn className="link" />
         <button type="button" className="link" onClick={watch.play}>

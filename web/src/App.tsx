@@ -17,6 +17,7 @@ import { Start } from "./screens/Start";
 import { Street } from "./screens/Street";
 import { Stage } from "./stage/Stage";
 import { WatchContext } from "./watch/context";
+import { TomorrowTag } from "./watch/TomorrowParts";
 import { WatchStart, WatchTag } from "./watch/WatchParts";
 
 function Practice() {
@@ -71,6 +72,7 @@ export function App() {
         <Stage />
         <main ref={main} tabIndex={-1} className="play" data-screen={screen} data-watch={watching || undefined}>
           <WatchTag />
+          <TomorrowTag />
           <Now key={screen} />
         </main>
       </div>
