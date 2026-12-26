@@ -22,6 +22,8 @@ export function Village({ main = true, onOpen }: { /** The big button of the scr
   const current = lines[index];
   const guess = answers[index];
   const last = index === lines.length - 1;
+  /** At the end: the first line that the player did not hear right, to compare both words once more. */
+  const missed = lines.find(({ word }, i) => answers[i] !== word);
   const attempt = useRef(0);
 
   const stop = () => {
@@ -125,6 +127,17 @@ export function Village({ main = true, onOpen }: { /** The big button of the scr
         </> : lines.length > 0 && score && <>
           <h2 id="village-title" ref={title} tabIndex={-1}>{t("listen.score", { n: score.right })}</h2>
           <p>{t("listen.tip", { sound: pair.sound })}</p>
+          {missed && <div className="listen-missed">
+            <p>{t("listen.compare")}</p>
+            <div className="listen-words">
+              {pair.words.map((word) => (
+                <button className="btn" type="button" key={word} aria-label={`${t("street.hearIt")} ${roman[word]}, ${meaning(word)}`} onClick={() => void hear(missed.line, word)}>
+                  <b>{roman[word]}</b>
+                  <span>{meaning(word)}</span>
+                </button>
+              ))}
+            </div>
+          </div>}
           <button type="button" className="btn main" onClick={() => start(pair === rounds[0] ? rounds[1] : rounds[0])}>
             {t("listen.again")} <Icon name="on" size={20} />
           </button>

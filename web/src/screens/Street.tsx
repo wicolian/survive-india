@@ -1,6 +1,6 @@
 import { use, useCallback, useEffect, useState } from "react";
 import { useGame } from "../game/live";
-import { firstRed, LATER_TRIES, LONG_LINE } from "../game/store";
+import { firstRed, holds, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
 import { htmlLang, t } from "../i18n";
@@ -48,6 +48,7 @@ export function Street() {
   const who = scene.npc.name;
   const helped = watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
   const line = turn?.say[state.hint];
+  const lesson = line && holds(line.text, state.lesson) ? state.lesson : null;
   const sorry = owesSorry(turn);
   // While the character answers, the cue says what the way of speaking did.
   const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
@@ -90,9 +91,9 @@ export function Street() {
       return (
         <div className="hint" key={line.id}>
           <p className="cue" data-tone={sorry ? "sorry" : undefined}>
-            {watching ? "The learner says" : t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
+            {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : "street.youCanSay", { who })}
           </p>
-          <p className="say">{line.roman}</p>
+          <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
           <p className="say-own" lang={lang}>
             {line.text}
           </p>

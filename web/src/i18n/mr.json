@@ -57,6 +57,7 @@
   "street.boarding": "{who} ला शोधत आहे, {role}.",
   "street.slow": "नेटवर्क स्लो आहे. तरीही प्रयत्न करत आहे.",
   "street.youCanSay": "तुम्ही म्हणू शकता",
+  "street.lesson": "आता {who} ला {word} म्हणा",
   "street.hearIt": "ऐका",
   "street.another": "आणखी एक",
   "street.cancel": "कॅन्सल करा",

@@ -57,6 +57,7 @@
   "street.boarding": "{who} খুঁজছে, {role}।",
   "street.slow": "নেটওয়ার্ক স্লো। তবুও চেষ্টা করছি।",
   "street.youCanSay": "আপনি বলতে পারেন",
+  "street.lesson": "এবার {who}কে বলুন {word}",
   "street.hearIt": "শুনুন",
   "street.another": "আরেকটি",
   "street.cancel": "বাতিল",

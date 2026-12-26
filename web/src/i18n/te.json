@@ -57,6 +57,7 @@
   "street.boarding": "{who} కోసం వెతుకుతున్నాం, {role}.",
   "street.slow": "నెమ్మదిగా ఉన్న నెట్‌వర్క్. ఇంకా ప్రయత్నిస్తున్నాను.",
   "street.youCanSay": "మీరు ఇలా చెప్పవచ్చు",
+  "street.lesson": "ఇప్పుడు {who}కి {word} అని చెప్పండి",
   "street.hearIt": "దీన్ని వినండి",
   "street.another": "ఇంకొకటి",
   "street.cancel": "రద్దు చేయండి",

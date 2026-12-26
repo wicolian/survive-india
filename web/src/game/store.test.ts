@@ -11,7 +11,7 @@ import type { Feel } from "./tone";
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown> } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -34,7 +34,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       buzz: (kind) => void buzzed.push(kind),
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
-      load: () => null,
+      load: <T,>(key: string) => (over.kept?.[key] ?? null) as T | null,
       clipOf: over.clipOf ?? (async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true })),
     },
     "en-IN",
@@ -149,6 +149,31 @@ describe("a turn", () => {
 });
 
 // Alone, a right word said fast can sound like its neighbour. So one more try decides, and a guess blames nobody.
+describe("the word that the player tried on the front page", () => {
+  const start = async (word: string, at?: string) => {
+    const net = mockTransport(new URLSearchParams("ms=0"));
+    const scene = at ?? (await net.scenes("en-IN"))[0]!.id;
+    return ride("slip,ok", { kept: { lesson: { scene, word, roman: "" } } });
+  };
+
+  it("is in the line that the ride offers first, and once he heard it the easy line is back", async () => {
+    const { game, until, saved } = await start("ಅಣ್ಣ");
+    const { turn, hint } = game.get();
+    expect(hint).toBeGreaterThan(0);
+    expect(turn?.say[hint]?.text).toContain("ಅಣ್ಣ");
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    expect(game.get()).toMatchObject({ mode: "yours", hint: 0, lesson: null });
+    expect(saved.lesson).toBeNull();
+  });
+
+  it("changes nothing on another street, or when no line has it", async () => {
+    expect((await start("ಅಣ್ಣ", "another-street")).game.get()).toMatchObject({ hint: 0, lesson: null });
+    expect((await start("ಎತ್ತು")).game.get().hint).toBe(0);
+  });
+});
+
 describe("how the player says it", () => {
   it("a rude word brings the driver out, and only a sorry sends him back", async () => {
     const { game, until, did } = await ride("rude,ok,sorry");

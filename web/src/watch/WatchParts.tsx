@@ -11,6 +11,7 @@ import { StartWatch, WatchContext } from "./context";
 import { LINE_WORD } from "./lines";
 import fares from "./pick.json";
 import { NO_FARE } from "./YourPick";
+import { YourTurn } from "./YourTurn";
 
 export function WatchButton({ className, label }: { className: string; label?: string }) {
   const start = use(StartWatch);
@@ -221,10 +222,3 @@ export function WatchDock({ onTry }: { onTry: () => void }) {
     </div>
   );
 }
-
-/** `_top`: this page can sit in a frame. */
-const YourTurn = ({ className }: { className: string }) => (
-  <a className={className} href="/play/" target="_top">
-    {t("watch.yourTurn")}
-  </a>
-);

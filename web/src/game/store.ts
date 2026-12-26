@@ -127,6 +127,8 @@ export interface State {
   saying: Line | null;
   /** Which of `turn.say` is on screen. */
   hint: number;
+  /** The word that the player tried on the front page. The ride offers the line that has it, until he heard the word once. */
+  lesson: Lesson | null;
   ear: Ear | null;
   /** A thing on the street that was heard by mistake. */
   prop: string | null;
@@ -227,6 +229,11 @@ const readMs = ({ text, meaning }: Line) => 900 + Math.max(text.length * 45, (me
 /** With more letters than this a line needs smaller type on a phone. */
 export const LONG_LINE = 60;
 
+/** A word from the front page, and the street where it belongs. */
+export interface Lesson { scene: string; word: string; roman: string }
+const wordsOf = (text: string) => text.split(/[\s,.?!।]+/);
+export const holds = (text: string, lesson: Lesson | null) => !!lesson && wordsOf(text).includes(lesson.word);
+
 export function createGame(d: Deps, ui: Lang) {
   const practice = d.practice ?? account;
   let state: State = {
@@ -239,6 +246,7 @@ export function createGame(d: Deps, ui: Lang) {
     mic: "off",
     saying: null,
     hint: 0,
+    lesson: null,
     ear: null,
     prop: null,
     saved: 0,
@@ -356,7 +364,7 @@ export function createGame(d: Deps, ui: Lang) {
 
   const yourTurn = () => {
     act("idle");
-    set({ mode: "yours", hint: 0, ear: null, prop: null, saved: 0, quiet: false, badFile: false });
+    set({ mode: "yours", hint: lessonAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
@@ -393,6 +401,7 @@ export function createGame(d: Deps, ui: Lang) {
       cleared: [],
       computer: false,
       fresh: null,
+      lesson: lessonFor(scene.id),
     });
     voice = 0;
     try {
@@ -525,8 +534,19 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
+  /** Where the line with the word of the front page is. A sorry that is owed comes first. */
+  const lessonAt = (turn: TurnOut | null) => (owesSorry(turn) ? 0 : Math.max(0, turn?.say.findIndex((l) => holds(l.text, state.lesson)) ?? 0));
+  const lessonFor = (scene: string) => {
+    const lesson = d.load<Lesson>("lesson");
+    return lesson?.scene === scene ? lesson : null;
+  };
+
   /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
   function remember(report: EarReport, clip: Clip) {
+    if (report.words.some((w) => w.meant === state.lesson?.word && w.verdict !== "missing")) {
+      d.save("lesson", null);
+      set({ lesson: null });
+    }
     const slips = [...state.slips];
     let unsure = state.unsure;
     for (const word of report.words) {

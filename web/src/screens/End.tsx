@@ -112,7 +112,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             </dl>
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
-            {!slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {!state.computer && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
           <Manners />
@@ -167,9 +167,11 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
               <button type="button" className="link" onClick={game.board}>
                 {t("won.again")}
               </button>
-              <button type="button" className="link" onClick={() => openPage("sounds")}>
-                {t("won.sounds")}
-              </button>
+              {state.sounds.length > 0 && (
+                <button type="button" className="link" onClick={() => openPage("sounds")}>
+                  {t("won.sounds")}
+                </button>
+              )}
             </div>
           </div>
         )}

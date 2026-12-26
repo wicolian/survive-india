@@ -57,6 +57,7 @@
   "street.boarding": "Finding {who}, the {role}.",
   "street.slow": "Slow network. Still trying.",
   "street.youCanSay": "You can say",
+  "street.lesson": "Now say {word} to {who}",
   "street.hearIt": "Hear it",
   "street.another": "Another",
   "street.cancel": "Cancel",

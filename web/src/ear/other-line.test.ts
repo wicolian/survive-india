@@ -8,6 +8,7 @@ import taClips from "../../../lab/human/clips/ta-IN.json?raw";
 import hiLines from "../../../lab/human/tune/hi/lines.json?raw";
 import load, { listens, plan, report, rivals } from "../../../packages/strict-ear/wasm/ear.js";
 import earWasm from "../../../packages/strict-ear/wasm/ear_bg.wasm?url&inline";
+import type { Listen, EarWord, SlipKind } from "../contract";
 import { isThisLine } from "./other-line";
 
 /** Real people who read a line out loud, and what Saaras wrote for each listen. No answer here is made up. */
@@ -41,6 +42,14 @@ it("accepts a line with a slip in each word that can slip", () => {
     .map((w) => (JSON.parse(rivals(w, s.lang)) as { text: string }[])[0]?.text ?? w).join(" ") }));
   expect(slipped.filter((s, i) => s.text !== real[i]!.text).length).toBeGreaterThan(200);
   expect(refused(slipped)).toEqual([]);
+});
+
+/** What Saaras wrote for "Our village is very far away", said in English by a computer voice. The ear then said that "ide" was "avee". */
+it("refuses the meaning of the line said in English", () => {
+  const word = (meant: string, verdict: EarWord["verdict"], kind?: SlipKind) => ({ meant, verdict, ...(kind && { slip: { kind } }) }) as EarWord;
+  const words = [word("ನಮ್ಮ", "unsure"), word("ಹಳ್ಳಿ", "unsure"), word("ತುಂಬಾ", "unsure"), word("ದೂರ", "ok"), word("ಇದೆ", "slip", "other")];
+  const whole = { words: [0, 1, 2, 3, 4], wrote: ["ಆವರ್", "ವಿಲೇಜ್", "ಇಸ್", "ವೆರಿ", "ಅವೇ"] } as Listen;
+  expect(isThisLine({ words, listens: [whole] })).toBe(false);
 });
 
 it("refuses another line of the same language", () => {

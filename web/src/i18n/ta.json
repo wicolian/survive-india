@@ -57,6 +57,7 @@
   "street.boarding": "{who}-ஐத் தேடுறோம், {role}.",
   "street.slow": "நெட்வொர்க் ஸ்லோவா இருக்கு. இன்னும் முயற்சி பண்ணிட்டு இருக்கேன்.",
   "street.youCanSay": "நீங்க சொல்லலாம்",
+  "street.lesson": "இப்போ {who} கிட்ட {word} சொல்லுங்க",
   "street.hearIt": "இதைக் கேளுங்க",
   "street.another": "வேற",
   "street.cancel": "ரத்து செய்",

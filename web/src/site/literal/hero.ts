@@ -519,7 +519,7 @@ $("[data-clip-back]").onclick = () => done.close();
 // Escape and the back gesture of Android close it too.
 done.onclose = () => { shown.replaceChildren(); touch(); choose(at); mic.focus({ preventScroll: true }); };
 quiet.onclick = () => { muted = !muted; quiet.setAttribute("aria-pressed", String(muted)); scene.sound(!muted); };
-for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); } catch { /* the game starts in Bengaluru */ } });
+for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); localStorage.setItem("street.lesson", JSON.stringify({ scene: line.scene, word: line.meant.own, roman: line.meant.roman })); } catch { /* the game starts in Bengaluru */ } });
 
 let from: { x: number; y: number } | null = null;
 sheet.addEventListener("pointerdown", (e) => { from = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY }; });

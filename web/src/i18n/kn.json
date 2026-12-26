@@ -57,6 +57,7 @@
   "street.boarding": "{who} ಅವರನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ, {role}.",
   "street.slow": "ನೆಟ್ವರ್ಕ್ ನಿಧಾನವಾಗಿದೆ. ಇನ್ನೂ ಪ್ರಯತ್ನಿಸುತ್ತಿದ್ದೇನೆ.",
   "street.youCanSay": "ನೀವು ಹೀಗೆ ಹೇಳಬಹುದು",
+  "street.lesson": "ಈಗ {who} ಗೆ {word} ಹೇಳಿ",
   "street.hearIt": "ಇದನ್ನು ಕೇಳಿ",
   "street.another": "ಇನ್ನೊಂದು",
   "street.cancel": "ಕ್ಯಾನ್ಸಲ್ ಮಾಡಿ",

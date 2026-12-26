@@ -4,6 +4,7 @@ import { HowSaved } from "../parts/HowHeard";
 import { Icon } from "../parts/Icon";
 import { Meter } from "../parts/Meter";
 import { WatchContext } from "./context";
+import { YourTurn } from "./YourTurn";
 import { LINE_MEANS, mixed, type SavedLine } from "./lines";
 
 /** Where the choice is: nothing said yet, the near word was said, or the right one was. */
@@ -101,9 +102,12 @@ export function YourPick({ who, word, pick, back, onPick, onClose }: Props) {
       </div>
       <div className="dock stack">
         {pick === "right" ? (
-          <button ref={on} type="button" className="btn main wide" onClick={onClose}>
-            {back ?? (named ? "Go on with the ride" : "Tell him where you go")}
-          </button>
+          <>
+            <button ref={on} type="button" className="btn main wide" onClick={onClose}>
+              {back ?? (named ? "Go on with the ride" : "Tell him where you go")}
+            </button>
+            <YourTurn className="link" />
+          </>
         ) : (
           <>
             <button type="button" className="btn main wide" disabled={!chosen} onClick={say}>
