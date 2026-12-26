@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/src/site/landing.css" />
     <link rel="stylesheet" href="/src/site/literal/hero.css" />
     <link rel="stylesheet" href="/src/site/literal/game.css" />
+    <link rel="stylesheet" href="/src/site/literal/own.css" />
     <!-- Old links to parts of the game. -->
     <script>if (/^#(ear|sounds|sign)\b/.test(location.hash)) location.replace("/play/" + location.search + location.hash)</script>
   </head>
@@ -50,7 +51,7 @@
               <button type="button" class="btn" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Say it wrong</button>
             </div>
             <p class="small-print" data-note aria-live="polite">Your own voice, or a recorded computer voice.</p>
-            <div class="hero-links"><a class="link" href="/play/?watch=1&amp;go=1">Watch a 45-second ride</a><a class="link" data-ride href="/play/"><span>Bargain to <span data-ride-to>Majestic</span></span></a><a class="link" href="/play/?key" data-key>Use your own key</a></div>
+            <div class="hero-links"><a class="link" href="/play/?watch=1&amp;go=1">Watch a ride</a><a class="link" href="#own" aria-label="Say your own sentence">Say your own</a><a class="link" data-ride href="/play/"><span>Bargain to <span data-ride-to>Majestic</span></span></a><a class="link" href="/play/?key" data-key>Use your own key</a></div>
           </div>
           <div data-face-of="out" inert>
             <div class="say-top"><h2 data-title tabindex="-1"></h2><button type="button" class="link" data-again>Back to the line</button></div>
@@ -93,6 +94,40 @@
         </dialog>
       </section>
 
+      <section class="part own" id="own" data-state="idle">
+        <div>
+          <h2>What do you need to say?</h2>
+          <p>Say it in a language you know. You get the line for the street, and the ear checks how you say it.</p>
+        </div>
+        <div class="own-box">
+          <p class="own-street" data-pick><label for="own-street">The street speaks</label><select id="own-street"><option value="kn-IN">Kannada</option></select></p>
+          <div class="controls">
+            <button type="button" class="btn" data-hear hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
+            <button type="button" class="mic" data-say aria-label="Say what you need, in a language you know"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
+            <button type="button" class="btn" data-slow hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Slowly</button>
+          </div>
+          <p class="own-note" data-tell aria-live="polite">Tap the mic and say what you need.</p>
+          <div class="own-more"><button type="button" class="btn" data-resend hidden>Try again</button><button type="button" class="btn" data-file hidden>Use a recording</button><a class="btn" href="/play/?key" data-own-key hidden>Use your own key</a></div>
+          <div class="own-line" data-example>
+            <p class="small-print">A kept example, in a computer voice. "What time does the milkman come in the morning?"</p>
+            <div class="own-say"><span>You say, in Hindi</span><b lang="hi">दूध वाला सुबह कितने बजे आता है?</b></div>
+            <div class="own-get">
+              <span>You get, in Kannada</span>
+              <b lang="kn">ಹಾಲು ಮಾರುವವರು ಬೆಳಿಗ್ಗೆ ಎಷ್ಟು ಗಂಟೆಗೆ ಬರುತ್ತಾರೆ?</b>
+              <i translate="no">haalu maaruvavaru beLigge eShTu gaNTege baruttaare?</i>
+              <button type="button" class="hear" data-own-line aria-label="Hear the Kannada line"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" /></svg></button>
+            </div>
+          </div>
+          <div class="own-line" data-yours hidden>
+            <div class="own-say"><span data-spoken></span><b data-asked></b></div>
+            <div class="own-get"><span data-get></span><ol class="words" data-line></ol><p class="means" data-meaning></p></div>
+            <div class="own-says" role="status" data-says></div>
+            <div class="own-next"><button type="button" class="btn" data-again-own hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg><span></span></button><button type="button" class="btn" data-other hidden>Another sentence</button></div>
+          </div>
+          <input type="file" accept="audio/*" data-sound tabindex="-1" hidden />
+        </div>
+      </section>
+
       <section class="part fool" id="fool" data-game>
         <h2>Can you fool the transcript?</h2>
         <p>One recording has a wrong word. Speech to text wrote the same line for both.</p>
@@ -131,7 +166,7 @@
       </section>
 
       <section class="part">
-        <h2>Then you ride with him</h2>
+        <h2>Then you ride with the driver</h2>
         <ol class="ride">
           <li>
             <img src="/site/ride-ask.webp" width="960" height="720" loading="lazy" alt="The driver waits for your answer. The meter says 300 rupees." />
@@ -163,24 +198,6 @@
             <p class="small-print">A live call on Sarvam Voice Agents. In this recording the passenger is a computer voice.</p>
           </div>
           <video controls playsinline preload="none" poster="/site/manju-call.webp" width="720" height="1280" aria-label="A recorded call with Manju, 37 seconds. He drives to the petrol pump first, and then he finds the passenger." src="/site/manju-call.mp4"></video>
-        </div>
-      </section>
-
-      <section class="part own">
-        <div>
-          <h2>Then bring your own sentence</h2>
-          <p>Say it in a language you know. You get it in the language of the street, and the ear checks how you say it.</p>
-          <div class="hero-go"><a class="btn" href="/play/#say">Say your own sentence</a></div>
-        </div>
-        <div class="own-line">
-          <div><span>You say, in Hindi</span><b lang="hi">दूध वाला सुबह कितने बजे आता है?</b></div>
-          <div>
-            <span>You get, in Kannada</span>
-            <b lang="kn">ಹಾಲು ಮಾರುವವರು ಬೆಳಿಗ್ಗೆ ಎಷ್ಟು ಗಂಟೆಗೆ ಬರುತ್ತಾರೆ?</b>
-            <i translate="no">haalu maaruvavaru beLigge eShTu gaNTege baruttaare?</i>
-            <button type="button" class="hear" data-own-line aria-label="Hear the Kannada line"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" /></svg></button>
-          </div>
-          <p class="small-print">A kept answer, in a computer voice. "What time does the milkman come in the morning?"</p>
         </div>
       </section>
 

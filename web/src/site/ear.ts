@@ -1,4 +1,4 @@
-import type { EarReport, Lang, StreetOpen } from "../contract";
+import type { EarReport, Lang, SayOut, StreetOpen } from "../contract";
 import { paying } from "../own-key";
 import { encodeWav, toEarRate } from "../audio/wav";
 
@@ -9,8 +9,8 @@ export interface Answer {
 }
 
 export class EarError extends Error {
-  /** `reason`: the server's own word for it, for example that the live voice of today is used up. */
-  constructor(readonly status: number, readonly reason: string, readonly rest: StreetOpen | null = null) {
+  /** `reason`: the server's own word for it, for example that the live voice of today is used up. `advice`: what to do, in the language of the page. */
+  constructor(readonly status: number, readonly reason: string, readonly rest: StreetOpen | null = null, readonly code = "", readonly advice = "") {
     super(`ear ${status} ${reason}`.trim());
   }
 }
@@ -39,26 +39,34 @@ export async function wavOf(url: string): Promise<Blob> {
   return encodeWav(await toEarRate(sound.getChannelData(0), sound.sampleRate));
 }
 
+/** The language of the meanings and of the advice in an answer. */
+const ui = () => (document.documentElement.lang === "hi" ? "hi-IN" : "en-IN");
+
 export async function ask(line: { lang: string; text: string }, wav: Blob, signal?: AbortSignal): Promise<EarReport> {
+  const report = await post<EarReport>("/v1/ear", wav, { text: line.text, lang: line.lang }, signal);
+  if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
+  return report;
+}
+
+/** "How do I say this?" The recording is in any language, and the line comes back in the language of the street. */
+export const askLine = (lang: Lang, wav: Blob, signal?: AbortSignal): Promise<SayOut> => post<SayOut>("/v1/say", wav, { lang }, signal);
+
+async function post<T>(path: string, wav: Blob, fields: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const form = new FormData();
   form.set("audio", wav, "clip.wav");
-  form.set("text", line.text);
-  form.set("lang", line.lang as Lang);
-  form.set("ui", document.documentElement.lang === "hi" ? "hi-IN" : "en-IN"); // the language of the meanings in the answer
-  const res = await fetch("/v1/ear", { method: "POST", headers: paying(), body: form, signal });
+  for (const [name, value] of Object.entries({ ...fields, ui: ui() })) form.set(name, value);
+  const res = await fetch(path, { method: "POST", headers: paying(), body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {
     type No = Partial<Omit<StreetOpen, "open">> & { code?: string };
-    const why = json ? ((await res.json().catch(() => null)) as (No & { error?: string | No }) | null) : null;
+    const why = json ? ((await res.json().catch(() => null)) as (No & { error?: string | No; advice?: string }) | null) : null;
     const no: No = { ...(typeof why?.error === "object" ? why.error : { code: why?.error }), ...why };
     // The limit of today, or of all days: nothing is broken, and the visitor did nothing wrong.
     const rest = no.reason === "closed" || no.reason === "used_up" || no.code === "budget";
-    throw new EarError(res.status, no.reason ?? no.code ?? "", rest ? { open: false, reason: no.reason, full: no.full, retryAfter: no.retryAfter } : null);
+    throw new EarError(res.status, no.reason ?? no.code ?? "", rest ? { open: false, reason: no.reason, full: no.full, retryAfter: no.retryAfter } : null, no.code, why?.advice);
   }
   if (!json) throw new EarError(res.status, "");
-  const report = (await res.json()) as EarReport;
-  if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
-  return report;
+  return (await res.json()) as T;
 }
 
 /** Is there live voice now? It costs nothing. No answer counts as yes: then the ear itself says it. */

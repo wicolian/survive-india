@@ -78,15 +78,18 @@
 .mic svg { width: 2.125rem; height: 2.125rem; }
 .mic:active { scale: 0.95; background: var(--auto-yellow-pressed); }
 .mic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--auto-yellow); opacity: 0.4; scale: calc(1 + var(--level, 0) * 0.5); }
-.hero[data-state="listening"] .mic { background: var(--kumkum); color: var(--jasmine); }
-.hero[data-state="listening"] .mic::before { background: var(--kumkum); }
-.hero:is([data-state="checking"], [data-state="opening"]) .mic { opacity: 0.6; }
+:is(.hero, .own)[data-state="listening"] .mic { background: var(--kumkum); color: var(--jasmine); }
+:is(.hero, .own)[data-state="listening"] .mic::before { background: var(--kumkum); }
+:is(.hero, .own):is([data-state="checking"], [data-state="opening"]) .mic { opacity: 0.6; }
 /* Live voice rests: the recording is the way on, and the mic says why when it is tapped. */
-.hero[data-rest] .mic { background: var(--well); color: var(--ink-3); }
+:is(.hero, .own)[data-rest] .mic { background: var(--well); color: var(--ink-3); }
 .hero[data-rest] [data-play="slip"] { background: var(--auto-yellow); color: var(--meter-black); }
 .hero[data-rest] [data-one] { display: none; }
 .hero[data-rest] [data-clip] { grid-column: 1 / -1; }
 .hero-links { display: flex; flex-wrap: wrap; justify-content: center; margin-inline: -0.75rem; }
+/* Three ways on, in the one row that two had. */
+[data-face-of="say"] .hero-links { margin-inline: -0.5rem; }
+[data-face-of="say"] .hero-links .link { padding-inline: 0.5rem; font-size: 0.9375rem; }
 /* Where this goes is always in sight. While the live voice rests, a key of your own is the way on. */
 .hero:not([data-rest]) .hero-links [data-key], .hero[data-rest] .hero-links [data-ride] { display: none; }
 .hero-sheet .small-print { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.35; text-align: center; text-wrap: balance; }

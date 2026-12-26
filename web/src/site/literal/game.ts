@@ -1,6 +1,7 @@
 // "Can you fool the transcript?" Two recordings of one line, one with a wrong word. Speech to text wrote the same text for both.
 // Every answer here was given for these clips before, and is kept with them. The game sends no request.
 import { say } from "./hero";
+import { take } from "./floor";
 import { calm } from "./scene";
 import { hush, openSound, play, warmUp } from "./voice";
 import { PAGE, pairs, words, type Pair } from "./words";
@@ -33,6 +34,7 @@ function deal() {
 }
 
 async function sound(button: HTMLElement, side: Side, part?: { from: number; to: number; rate?: number }) {
+  take(hush);
   openSound();
   root.querySelector("[data-on]")?.removeAttribute("data-on");
   button.dataset.on = "";

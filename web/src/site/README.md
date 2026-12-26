@@ -55,3 +55,18 @@ You say one line to a driver. Speech to text writes the right word. The street h
 - **`game.ts`**: "Can you fool the transcript?" Three pairs of recordings with the same text. Its voices and letters load after the first scroll.
 - **`clip.ts`**: a 720 x 1280 clip of 6 to 8 seconds, made in the browser. Nothing is uploaded. The player's own voice goes in only after a yes.
 - **Gentle languages** (all but Kannada and Bengali) say "It sounded like", never "wrong".
+
+## Your own sentence (`literal/own.ts`)
+
+Right after the hero: "What do you need to say?" The visitor says a sentence in a language they know (`/v1/say`), gets the line for the street,
+hears it, says it, and the ear answers for each word (`/v1/ear`). It is `screens/Say.tsx` without React. The recorder loads on the first tap.
+
+- **The mic keeps its place** in every state, and what comes back grows under it.
+- **The Hindi to Kannada example is kept** and says so. It goes when the visitor speaks, and it comes back when no line came.
+- **Red only in a proven language** (`literal/tone.ts`): Kannada and Bengali. In the others a word "sounded like" another one. A word in doubt is asked for
+  once more, alone, and never a third time (`ear/doubt.ts`).
+- **One part talks or listens at a time** (`literal/floor.ts`): hero, own sentence, the game and the film of the call. Who starts takes the floor.
+- **Rest** (`literal/rest.ts`) is one state for the hero and this part. The example still plays, and a key of your own is the way on.
+- **No mic:** a sound file of the visitor takes the same way.
+- **References.** Mobbin (26 Dec): Cartesia, a mic in a panel with the language as one quiet choice over it; Apple Translate, two boxes, yours and theirs,
+  each with its sound; Descript, a live try with one small menu.
