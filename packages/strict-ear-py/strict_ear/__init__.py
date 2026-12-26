@@ -1,4 +1,4 @@
-"""What was really said, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
+"""Flags likely slips, word by word, for 10 Indian languages on top of Sarvam speech-to-text.
 
     from strict_ear import check
 

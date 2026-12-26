@@ -21,7 +21,7 @@ const server = new McpServer(
   { name: "strict-ear", version: "0.1.0" },
   {
     instructions:
-      "Speech-to-text writes the word that a speaker meant, so a transcript hides mispronounced words. Use ear_check when it matters what was really said: " +
+      "Speech-to-text writes the word that a speaker meant, so a transcript hides mispronounced words. Use ear_check when it matters how a word came out. It flags likely slips, and it misses some: " +
       "a language learner, a child who reads aloud, a name or a price that a caller repeats. Blame a speaker only for the verdict slip. unsure means that the ear does not know.",
   },
 );
@@ -32,9 +32,9 @@ const answer = <T extends Record<string, unknown>>(text: string, structuredConte
 server.registerTool(
   "ear_check",
   {
-    title: "What did they really say?",
+    title: "Which words were likely slips?",
     description:
-      "Listens to a recording of one known line, word by word, and tells which words were said wrong and how. Needs the line that the speaker wanted to say. " +
+      "Listens to a recording of one known line, word by word, and flags the words that likely came out as another word, and how. Needs the line that the speaker wanted to say. " +
       "The audio is a WAV file (path or base64) of 0.2 to 30 seconds. Costs about one speech-to-text call for each word.",
     inputSchema: z.object({
       meant: z.string().min(1).describe("The line that the speaker wanted to say, in the script of the language. Up to 60 words"),

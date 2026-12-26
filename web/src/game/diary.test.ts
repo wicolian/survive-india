@@ -163,3 +163,38 @@ it("a save that fails is sent again before the next one, and does not stop the p
   await until((s) => s.screen === "receipt");
   expect(diary.addPlay).toHaveBeenCalledOnce();
 });
+
+/** A judge of the contest won a whole ride with the computer voice, and "My progress" counted it as a win. */
+it("writes no play for a ride in which the computer voice spoke, and no good try for a word that it said", async () => {
+  const nothing = () => {};
+  const game = createGame(
+    {
+      clipOf: async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true }),
+      net: mockTransport(new URLSearchParams("ms=0&say=slip,win&drill=ok")),
+      recorder: { record: async () => ({ wav: new Blob(["line"]), seconds: 2, spoke: true }), finish: nothing, cancel: nothing },
+      speaker: { unlock: nothing, stop: nothing, play: async () => "played" },
+      wait: () => new Promise((r) => setTimeout(r, 0)),
+      onLevel: nothing, onMouth: nothing, onStreet: nothing, buzz: nothing, save: nothing,
+      loadUi: async () => {}, load: () => null,
+    },
+    "en-IN",
+  );
+  const diary = { addPlay: vi.fn<Diary["addPlay"]>(async () => {}), addSlips: vi.fn<Diary["addSlips"]>(async () => {}) };
+  keepDiary(game, diary, () => "play-0003");
+  const until = (ok: (s: State) => boolean) => vi.waitFor(() => expect(ok(game.get())).toBe(true));
+  await game.loadScenes();
+  game.board();
+  await until((s) => s.mode === "yours");
+
+  game.talk();
+  await until((s) => s.mode === "review");
+  await game.voiceWord();
+  await until((s) => s.ear?.fixed.length === 1);
+  game.carryOn();
+  game.talk();
+  await until((s) => s.screen === "receipt");
+
+  expect(game.get().turn!.stage).toBe("won");
+  expect(diary.addPlay).not.toHaveBeenCalled();
+  expect(diary.addSlips.mock.calls.flatMap(([o]) => o.right ?? [])).toEqual([]);
+});

@@ -1,6 +1,6 @@
 # strict-ear-mcp
 
-An MCP server that answers one question for an AI agent: **what did they really say?**
+An MCP server that answers one question for an AI agent: **which words likely came out as another word?**
 
 A voice agent reads a transcript, and a transcript hides mispronounced words. With this server the agent can check a recording against the line it expected, word by word, in 10 Indian languages.
 

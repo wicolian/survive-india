@@ -1,7 +1,7 @@
 {
   "name": "Survive India",
   "short_name": "Survive India",
-  "description": "Talk to the street out loud. It hears what you really said.",
+  "description": "Talk to an auto driver out loud. The ear flags likely slips.",
   "start_url": "/play/",
   "display": "standalone",
   "background_color": "#15101a",

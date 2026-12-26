@@ -68,19 +68,20 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
     chose.current = pick !== null;
   }, [pick]);
   useEffect(() => {
-    if (watching) return;
+    // Nothing of a ride with a computer voice is kept, so there is nothing to save.
+    if (watching || state.computer) return;
     let gone = false;
     void offersSave().then((yes) => !gone && setSaving(yes));
     return () => {
       gone = true;
     };
-  }, [watching]);
+  }, [watching, state.computer]);
 
   // Painted before the tap: iOS opens the share sheet only right after a touch.
   useEffect(() => {
     if (watching) return;
-    void paintCard(receipt, scene, firstQuote).then(setCard, () => setCard(null));
-  }, [receipt, scene, firstQuote, watching]);
+    void paintCard(state.computer ? { ...receipt, fixed: [] } : receipt, scene, firstQuote).then(setCard, () => setCard(null));
+  }, [receipt, scene, firstQuote, watching, state.computer]);
 
   return (
     <>
@@ -110,6 +111,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
               )}
             </dl>
             <PickLine />
+            {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
             {!slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
@@ -206,6 +208,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
       <div className="sheet-body">
         <h1 className="small">{t("lost.title", { who: scene.npc.name })}</h1>
         <p className="lead">{t(rude ? "lost.rude" : "lost.body")}</p>
+        {state.computer && <p className="note">{t("file.notCounted")}</p>}
         <Manners />
         <SlipCard />
         <OnceCard />

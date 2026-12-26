@@ -1,8 +1,12 @@
+import { onePlayer } from "../one-player";
+
 // The game runs in the phone only after a tap: it is heavy, and a tap lets it play sound.
 const start = document.querySelector<HTMLButtonElement>("[data-watch]")!;
 const phone = document.querySelector<HTMLElement>(".phone")!;
 const words = document.querySelector<HTMLElement>(".demo-words")!;
 const show = (it: HTMLElement) => it.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const ride = () => phone.querySelector("iframe");
+const rideStarts = onePlayer(ride);
 start.hidden = false;
 // The game gets the size of a real phone, 390 points wide, and the frame is made smaller to fit.
 new ResizeObserver(([size]) => phone.style.setProperty("--zoom", String(size!.contentRect.width / 390))).observe(phone);
@@ -12,8 +16,9 @@ start.onclick = () => {
   frame.title = "One ride in Bengaluru that plays by itself";
   frame.allow = "autoplay";
   frame.tabIndex = 0;
-  phone.querySelector("iframe")?.remove();
+  ride()?.remove();
   phone.append(frame);
+  rideStarts();
   phone.dataset.on = "";
   start.textContent = "Start again";
   start.classList.remove("main");

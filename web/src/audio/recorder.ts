@@ -10,6 +10,8 @@ export interface Clip {
   spoke: boolean;
   /** From the microphone of this app. A file or a computer voice can be anybody. */
   live?: true;
+  /** The app let a computer voice say it. It moves the ride on, and it is never the progress of the player. */
+  computer?: true;
 }
 
 export type MicProblem = "denied" | "nomic" | "micbusy" | "unsupported";
