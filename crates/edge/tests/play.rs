@@ -20,6 +20,9 @@ fn library() -> Library {
     Library::read(&scenes, &[("kn-IN", include_str!("../../engine/tests/fixtures/kn-IN.json"))], &[], &[])
 }
 
+const VILLAGE: &str = r#"{"lang":"kn-IN","lines":[{"word":"ಹಳ್ಳಿ","text":"ಈ ಹಳ್ಳಿ ತುಂಬಾ ಚಿಕ್ಕದು","en":"This village is very small"}]}"#;
+const VILLAGE_IN_HINDI: &str = r#"{"texts":{"This village is very small":{"hi-IN":"यह गाँव बहुत छोटा है"}}}"#;
+
 /// What a chat request is for, by the shape that it asks for.
 fn wants(body: &Value, field: &str) -> bool {
     body["response_format"]["json_schema"]["schema"]["properties"].get(field).is_some()
@@ -129,6 +132,24 @@ async fn a_lizard_in_place_of_a_village_is_heard_shown_drilled_and_put_on_the_re
     let won = p.read("yes", None).await;
     let fixed: Vec<&str> = won.receipt.as_ref().unwrap().fixed.iter().map(|f| f.roman.as_str()).collect();
     assert_eq!(fixed, ["haLLi"]);
+}
+
+/// The app offers the word that slipped in a new sentence, and plays it in the voice of the driver. A word that was right,
+/// or a word with no sentence, has no offer.
+#[tokio::test]
+async fn a_word_that_slipped_comes_with_a_new_sentence_that_the_driver_can_say() {
+    let mut p = Player::new(mock());
+    p.library = library().with_again(&[("kn-IN", VILLAGE), ("meanings", VILLAGE_IN_HINDI)]);
+    p.session.ui = "hi-IN".into();
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().id.clone();
+    let words = p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.clone().ear.unwrap().words;
+    let offered: Vec<_> = words.iter().filter_map(|w| Some((w.meant.as_str(), w.again.clone()?))).collect();
+    let [(word, line)] = &offered[..] else { panic!("{offered:?}") };
+    assert_eq!((*word, line.text.as_str(), line.meaning.as_str()), ("ಹಳ್ಳಿ", "ಈ ಹಳ್ಳಿ ತುಂಬಾ ಚಿಕ್ಕದು", "यह गाँव बहुत छोटा है"));
+    let sound = p.signer.open(line.audio.as_ref().unwrap().strip_prefix(PATH).unwrap()).expect("our own link");
+    let hint = p.signer.open(p.last.say[0].audio.as_ref().unwrap().strip_prefix(PATH).unwrap()).unwrap();
+    assert_eq!((sound.speaker, sound.text.replace(',', "")), (hint.speaker, line.text.clone()));
 }
 
 /// Each way out of the question "say this one word again", through the whole street.

@@ -35,6 +35,8 @@
 // v20 26 Dec  Your own key of Sarvam: the header `x-sarvam-key` on every request that costs money. Then Sarvam bills that key, and
 //             the limits of this site for a day do not count. A key that Sarvam refuses is an error, and never falls back to ours.
 //             POST /v1/sarvam-key, with only that header, says { ok: true } for a good key and costs nothing.
+// v21 26 Dec  EarWord.again on a slip in the game: the same word in a sentence that was not in the ride, as a Line. The app sends the
+//             player's clip of it to POST /v1/ear with that text, and looks at the one word.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -87,6 +89,11 @@ export interface EarWord {
    */
   plain?: string;
   plainRoman?: string;
+  /**
+   * Only for a slip in the game: this word in a new sentence, for the end of the ride (content/again). No native speaker has
+   * checked it. Missing: we have no sentence for the word, so do not make the offer.
+   */
+  again?: Line;
 }
 
 /**

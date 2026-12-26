@@ -78,6 +78,9 @@ export interface SlipWord extends Slip {
   count: number;
   /** Times said right since the last slip. At 3 the word goes to the end of the list. */
   right: number;
+  days?: number;
+  rightAt?: number | null;
+  sentences?: number;
   lastAt: number;
 }
 

@@ -1,5 +1,6 @@
 /** The mock speaks English. This puts the real words of `content/scenes` in its answers, in the language of the player,
  *  so that a screen without a server has the same length of text as the real one. */
+import again from "../../../content/again/meanings.json";
 import type { Transport } from "./transport";
 
 type Words = Record<string, string>;
@@ -29,6 +30,7 @@ export async function inWordsOf(net: Transport, ui: () => string): Promise<Trans
     Object.values(o).forEach(collect);
   };
   scenes.forEach(collect);
+  for (const [en, words] of Object.entries(again.texts)) lines.set(en, words);
 
   const mine = (o: unknown): unknown => {
     if (typeof o === "string") return lines.get(NEAR[o] ?? o)?.[ui()] ?? o;

@@ -9,6 +9,10 @@ pub fn day(now_ms: i64) -> i64 {
     (now_ms + AHEAD).div_euclid(DAY)
 }
 
+pub fn midnight(now_ms: i64) -> i64 {
+    day(now_ms) * DAY - AHEAD
+}
+
 /// Seconds until the next day begins there.
 pub fn seconds_left(now_ms: i64) -> i64 {
     ((day(now_ms) + 1) * DAY - AHEAD - now_ms) / 1000 + 1

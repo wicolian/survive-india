@@ -9,6 +9,7 @@ import { EarPage } from "./screens/EarPage";
 import { Gentle } from "./screens/Gentle";
 import { Hello } from "./screens/Hello";
 import { Lend } from "./screens/Lend";
+import { NewSentence } from "./screens/NewSentence";
 import { Say } from "./screens/Say";
 import { Sign } from "./screens/Sign";
 import { Sounds } from "./screens/Sounds";
@@ -18,7 +19,12 @@ import { Stage } from "./stage/Stage";
 import { WatchContext } from "./watch/context";
 import { WatchStart, WatchTag } from "./watch/WatchParts";
 
-const SCREENS: Record<Screen, () => ReactNode> = { start: Start, mic: Hello, lend: Lend, street: Street, receipt: End };
+function Practice() {
+  const { state } = useGame();
+  return state.fresh && <NewSentence fresh={state.fresh} />;
+}
+
+const SCREENS: Record<Screen, () => ReactNode> = { start: Start, mic: Hello, lend: Lend, street: Street, receipt: End, practice: Practice };
 
 export function App() {
   const { game, state } = useGame();
@@ -34,7 +40,12 @@ export function App() {
   useEffect(() => {
     const back = () => {
       if (history.state) return;
-      const { screen } = game.get();
+      const { screen, fresh } = game.get();
+      // From the new sentence, back is the end of the ride.
+      if (screen === "receipt" && fresh?.open) {
+        history.pushState({ ride: true }, "");
+        return game.closeFresh();
+      }
       // From the voice question, back is the word it came from.
       if (screen === "lend") {
         history.pushState({ ride: true }, "");

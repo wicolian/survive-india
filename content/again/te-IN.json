@@ -1,0 +1,27 @@
+{
+  "lang": "te-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"పదండి","text":"త్వరగా పదండి, బస్సు వచ్చింది","en":"Come quickly, the bus is here","checked":"model"},
+    {"word":"అన్న","text":"మా అన్న రేపు వస్తాడు","en":"My elder brother comes tomorrow","checked":"model"},
+    {"word":"బండి","text":"బండి ఇంటి ముందు ఉంది","en":"The car is in front of the house","checked":"model"},
+    {"word":"పాత","text":"ఇది చాలా పాత ఇల్లు","en":"This is a very old house","checked":"model"},
+    {"word":"పల్లె","text":"ఈ పల్లె చాలా చిన్నది","en":"This village is very small","checked":"model"},
+    {"word":"దూరం","text":"మా ఇల్లు ఇక్కడికి దూరం","en":"My house is far from here","checked":"model"},
+    {"word":"కాలు","text":"ఈ కుర్చీ కాలు విరిగింది","en":"The leg of this chair is broken","checked":"model"},
+    {"word":"పదండి","text":"బయటకు పదండి వాన ఆగింది","en":"Come outside, the rain has stopped","checked":"model"},
+    {"word":"పదండి","text":"పదండి బజారుకు వెళ్దాం","en":"Come, let us go to the market","checked":"model"},
+    {"word":"అన్న","text":"అన్న ఇక్కడ ఆపండి","en":"Please stop here, brother","checked":"model"},
+    {"word":"అన్న","text":"అన్న చిల్లర ఉందా","en":"Brother, do you have change?","checked":"model"},
+    {"word":"బండి","text":"బండి ఎక్కడ ఉంది","en":"Where is the vehicle?","checked":"model"},
+    {"word":"బండి","text":"బండి ఇక్కడ ఆపండి","en":"Stop the vehicle here","checked":"model"},
+    {"word":"పాత","text":"పాత వంతెన ఎక్కడ ఉంది","en":"Where is the old bridge?","checked":"model"},
+    {"word":"పాత","text":"పాత మార్కెట్ ఇక్కడికి దూరం","en":"The old market is far from here","checked":"model"},
+    {"word":"పల్లె","text":"తర్వాతి పల్లె ఏది","en":"Which village is next?","checked":"model"},
+    {"word":"పల్లె","text":"పల్లె ఇక్కడి నుంచి ఎంత దూరం","en":"How far is the village?","checked":"model"},
+    {"word":"దూరం","text":"మార్కెట్ ఇక్కడి నుంచి దూరం","en":"The market is far from here","checked":"model"},
+    {"word":"దూరం","text":"స్టేషన్ ఎంత దూరం","en":"How far is the station?","checked":"model"},
+    {"word":"కాలు","text":"ఈ బల్ల కాలు వదులుగా ఉంది","en":"This table leg is loose","checked":"model"},
+    {"word":"కాలు","text":"కుర్చీ కాలు సరిచేయండి","en":"Fix the chair leg","checked":"model"}
+  ]
+}

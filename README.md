@@ -22,7 +22,9 @@ You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *hal
 
 The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.
 
-On the receipt, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. You can skip for free. Only a correct first answer earns “Learned” for that listening check on this device. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
+After a ride with a slip, the end screen offers that word in a sentence that was not in the ride. Hear it from the character, say it, and the same strict ear judges it. A right word goes to your sounds, a near word gives you another try, and "not sure" blames nobody. [All 79 sentences](content/again) were written with a model, and no native speaker has checked them.
+
+On the receipt of a Kannada ride with no new sentence to offer, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. You can skip for free. Only a correct first answer earns “Learned” for that listening check on this device. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill.
 
@@ -64,17 +66,20 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
 | Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
-| Sarvam 105B, through Token Factory | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a price |
+| Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a price |
+| Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
+| Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
 
-Not used, and why: hosted Voice Agents (our key is refused; the landlord call runs on the products above), Content Studio (waits for the demo clip), live speech-to-text (not built).
+Not used, and why: hosted Voice Agents (our key is refused; the landlord call runs on the products above), live speech-to-text (not built).
 
 Things we found while building. They go to Sarvam in the feedback form:
 
 - Bulbul in Kannada drops the tens of a price given in digits ("150 ರೂಪಾಯಿ" is spoken as 100) in 10 of 24 cases, and in 0 of 24 when the price is in words. The other 9 languages were right 24 of 24. ([`lab/bench/DIGITS.md`](lab/bench/DIGITS.md))
+- Saaras writes the likely word for a wrong one in `verbatim` mode too: 6 of 6 clips of our one word pair. ([`lab/human/VERBATIM.md`](lab/human/VERBATIM.md))
 - Saaras refuses a request when a key term is in the list twice.
 - Sarvam 105B with an exact `minItems` in the schema writes spaces until the token limit.
 

@@ -16,7 +16,7 @@ Real people, 8 languages, 157 clips with one spliced wrong word ([splice.py](spl
 | Telugu | 20 | 16 | 17 | 15 | 18 | 1 |
 | All | 157 | 89 | 100 | 84 | 114 | 10 |
 
-- The hint shows 11 more slips than no hint, and it writes a wrong word for 10 of 157 people who were right. So it cannot blame anybody.
+- The hint shows 11 more slips than no hint, and it writes a wrong word in 10 of 157 lines that were said right. So it cannot blame anybody.
 - The 5 Kannada cases differ only in the length of the last vowel. The ear forgives that by rule.
 - "Our ear" is lower than plain Saaras here because the ear says "not sure" when its listens do not agree. It blames fewer right people for that price, see [REPORT.md](REPORT.md).
 - We also tried a rule that costs no listen: ask once more when the ear is not sure and the whole line wrote the same other word. It would ask for 10 more of the 157 slips, and for 118 of 5,326 right words (2.2%).

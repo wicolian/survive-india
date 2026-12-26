@@ -97,6 +97,14 @@ const SAY: Record<string, { says: string; meaning: string; trap: Trap }> = {
   },
 };
 
+/** The new sentences of `content/again` for the first two words that can slip. The word of `want-1` has none here, so the end
+ *  of a ride with no offer can be seen too. */
+const AGAIN: Record<string, { says: string; meaning: string; word: number }> = {
+  "from-1": { says: "ಈ:ee|ಹ:ha ಳ್ಳಿ:LLi|ತುಂ:tum ಬಾ:baa|ಚಿ:chi ಕ್ಕ:kka ದು:du", meaning: "This village is very small", word: 1 },
+  "greet-1": { says: "ನ:na ನ್ನ:nna|ಅ:a ಣ್ಣ:NNa|ನಾ:naa ಳೆ:Le|ಬ:ba ರ್ತಾ:rtaa ನೆ:ne", meaning: "My elder brother comes tomorrow", word: 1 },
+};
+for (const [id, line] of Object.entries(AGAIN)) SAY[`again ${id}`] = { ...line, trap: { ...SAY[id]!.trap, word: line.word } };
+
 /** Not a voice: a hum with one beat for each akshara, so that playing, slowing and the mouth can be tested. */
 const hums = new Map<number, string>();
 function hum(beats: number): string {
@@ -122,7 +130,7 @@ const roman = (a: EarAkshara[]) => a.map((x) => x.roman).join("");
 
 function hint(id: string): Line {
   const words = SAY[id]!.says.split("|").map(syllables);
-  return { id, text: words.map(script).join(" "), roman: words.map(roman).join(" "), meaning: SAY[id]!.meaning, slow: hum(9) };
+  return { id: id.split(" ")[0]!, text: words.map(script).join(" "), roman: words.map(roman).join(" "), meaning: SAY[id]!.meaning, slow: hum(9) };
 }
 
 function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN"): EarReport {
@@ -141,8 +149,10 @@ function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN")
     if (i !== trap.word) return { ...same, verdict: outcome === "both" && i === (trap.word ? 0 : 1) ? "unsure" : "ok" };
     if (outcome === "slip" || outcome === "both" || outcome === "ask") {
       const heard = syllables(trap.heard);
+      const line = AGAIN[id] && hint(`again ${id}`);
       return {
         ...base,
+        ...(line ? { again: { ...line, audio: hum(11) } } : {}),
         heard: script(heard),
         heardRoman: roman(heard),
         verdict: "slip",
@@ -275,6 +285,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   };
 
   const tries = (query.get("drill") ?? "ok").split(",");
+  /** What the ear hears in the new sentence after the ride: `?fresh=slip,unsure,ok`. */
+  const fresh = (query.get("fresh") ?? "ok").split(",") as Outcome[];
   let turn = 0;
   let calls = 0;
   let phraseTries = 0;
@@ -457,6 +469,12 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);
+      const line = Object.keys(AGAIN).find((id) => hint(`again ${id}`).text === text);
+      if (line) {
+        const outcome = fresh.length > 1 ? fresh.shift()! : fresh[0]!;
+        fail(outcome);
+        return listen(`again ${line}`, outcome, lang);
+      }
       const again = last?.words.find((w) => w.meant === text);
       const outcome = again ? (tries[0] as Outcome) : plan[0]!;
       const word = tries.length && Object.keys(SAY).find((k) => hint(k).text.split(" ").includes(text));

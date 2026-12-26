@@ -7,6 +7,7 @@
 //
 // Call save(), signIn() and proved() from a tap or a key press: browsers want one before they show the prompt.
 
+import type { Lang, Line } from "../../contract";
 import { AccountError } from "./error";
 import { create, forgetPasskey, get, type CreateOptions, type GetOptions } from "./passkey";
 import type { ApiKey, Me, Note, Play, Progress, Reason, Slip, SlipWord, Usage } from "./types";
@@ -16,6 +17,7 @@ export { passkeysWork } from "./passkey";
 export type * from "./types";
 
 type Account = Extract<Me, { who: "account" }>;
+export type SlipKey = Pick<Slip, "lang" | "meant" | "heard">;
 type SlipList = { v: 1; slips: SlipWord[] };
 
 /** After this a call counts as "offline", so no screen waits for ever. */
@@ -110,6 +112,14 @@ export const account = {
 
   progress: () => call<Progress>("GET", "account/progress"),
   addPlay: (play: Play) => asPlayer(() => call<Progress>("POST", "account/plays", play)),
+
+  due: () => call<{ due: SlipWord[]; refreshAfter?: number }>("GET", "account/slips/due"),
+  later: () => call("POST", "account/slips/later"),
+  practise: ({ lang, meant, heard }: SlipKey, ui: Lang) =>
+    call<SlipWord & { line?: Line }>("POST", `account/slips/practise?ui=${ui}`, { lang, meant, heard }),
+  // Unlike a ride this always starts with an existing word. Never create a guest on session loss.
+  practiseResult: async (o: { slips: Slip[] } | { right: Pick<Slip, "lang" | "meant">[] }) =>
+    (await call<SlipList>("POST", "account/slips?all=1", o)).slips,
 
   /** The words to practise first come first. */
   slips: async (o: { lang?: string; limit?: number } = {}) => {

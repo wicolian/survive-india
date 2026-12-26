@@ -59,6 +59,15 @@ export function TroubleCard({ trouble }: { trouble: Trouble }) {
     </button>
   );
 
+  if (code === "gone" && state.screen === "start")
+    return (
+      <div className="trouble" role="alert">
+        <p>{t("practice.missing")}</p>
+        <a className="btn wide" href="/account/">{t("save.open")}</a>
+        <button type="button" className="link" onClick={trouble.again}>{t("trouble.leave")}</button>
+      </div>
+    );
+
   if (code === "budget")
     return (
       <Rest full={trouble.full} retryAfter={trouble.retryAfter}>

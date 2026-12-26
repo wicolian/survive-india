@@ -458,6 +458,13 @@ impl<'a, T: Transport> Street<'a, T> {
         }
     }
 
+    /// The word in a sentence that was not in the ride. Its sound costs nothing until the player asks to hear it.
+    fn again(&self, scene: &Scene, word: &str, ui: &str) -> Option<Line> {
+        let a = self.desk.library.again(scene.lang, word)?;
+        let line = Offered { id: "again".into(), text: a.text.clone(), meaning: pick(&a.meaning, ui).into(), offer: None };
+        Some(self.line(scene, &line, Moment::Line))
+    }
+
     fn out(&self, scene: &Scene, session: &Session, turn: &Turn, ear: Option<EarReport>) -> TurnOut {
         let game = &session.game;
         let misheard = turn.trap.map(|i| &scene.traps[i]).map(|t| Misheard {
@@ -542,6 +549,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,
+                again: scene.filter(|_| w.verdict == Verdict::Slip).and_then(|s| self.again(s, &w.meant, ui)),
                 money: None,
                 local: None,
                 asked: None,

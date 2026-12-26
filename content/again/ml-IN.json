@@ -1,0 +1,27 @@
+{
+  "lang": "ml-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"മഴ","text":"ഇന്നലെ നല്ല മഴ പെയ്തു","en":"It rained hard yesterday","checked":"model"},
+    {"word":"വില","text":"ഇന്ന് ഉള്ളിക്ക് വില കുറവാണ്","en":"The price of onions is low today","checked":"model"},
+    {"word":"പണി","text":"എന്റെ പണി കഴിഞ്ഞു","en":"My work is done","checked":"model"},
+    {"word":"ചായ","text":"ഈ ചായ നല്ല ചൂടാണ്","en":"This tea is very hot","checked":"model"},
+    {"word":"കാൽ","text":"ഈ കസേരയുടെ കാൽ പൊട്ടി","en":"The leg of this chair is broken","checked":"model"},
+    {"word":"വെള്ളം","text":"ഈ വെള്ളം നല്ല തണുപ്പാണ്","en":"This water is very cold","checked":"model"},
+    {"word":"വണ്ടി","text":"വണ്ടി വീടിന്റെ മുന്നിലുണ്ട്","en":"The car is in front of the house","checked":"model"},
+    {"word":"മഴ","text":"ഇന്ന് മഴ പെയ്യാം","en":"It may rain today","checked":"model"},
+    {"word":"മഴ","text":"നാളെ മഴ പെയ്യുമോ","en":"Will it rain tomorrow?","checked":"model"},
+    {"word":"വില","text":"ഇതിന്റെ വില എത്രയാണ്","en":"How much does this cost?","checked":"model"},
+    {"word":"വില","text":"വില കുറച്ചു തരൂ","en":"Lower the price a little","checked":"model"},
+    {"word":"പണി","text":"ഇന്ന് പണി ഉണ്ടോ","en":"Is there work today?","checked":"model"},
+    {"word":"പണി","text":"നാളെ പണി ഇല്ല","en":"There will be no work tomorrow","checked":"model"},
+    {"word":"ചായ","text":"ഒരു ചായ തരൂ","en":"Please give me some tea","checked":"model"},
+    {"word":"ചായ","text":"ഇവിടെ ചായ കിട്ടുമോ","en":"Can I get some tea here?","checked":"model"},
+    {"word":"കാൽ","text":"കാൽ കിലോ അരി തരൂ","en":"Give me a quarter kilo of rice","checked":"model"},
+    {"word":"കാൽ","text":"കാൽ മണിക്കൂർ കാത്തിരിക്കൂ","en":"Wait a quarter of an hour","checked":"model"},
+    {"word":"വെള്ളം","text":"കുറച്ച് വെള്ളം തരൂ","en":"Please give me some water","checked":"model"},
+    {"word":"വെള്ളം","text":"ഇവിടെ വെള്ളം കിട്ടുമോ","en":"Can I get some water here?","checked":"model"},
+    {"word":"വണ്ടി","text":"വണ്ടി ഇപ്പോൾ എവിടെയാണ്","en":"Where is the vehicle?","checked":"model"},
+    {"word":"വണ്ടി","text":"വണ്ടി ഇവിടെ നിർത്തൂ","en":"Stop the vehicle here","checked":"model"}
+  ]
+}

@@ -8,7 +8,7 @@ fn main() {
     let own = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../content");
     let content = env::var("SURVIVE_CONTENT").map_or(own, Into::into);
     let mut out = String::new();
-    for kind in ["scenes", "numbers", "tips", "pairs", "tone", "gentle"] {
+    for kind in ["scenes", "numbers", "tips", "pairs", "tone", "gentle", "again"] {
         let dir = content.join(kind);
         println!("cargo:rerun-if-changed={}", dir.display());
         let mut files: Vec<_> = fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()).collect();
