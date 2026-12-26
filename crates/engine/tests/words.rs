@@ -158,3 +158,17 @@ fn every_content_file_is_good() {
     let lib = Library::built_in();
     assert!(lib.problems.is_empty(), "{:#?}", lib.problems);
 }
+
+/// After the ride the player says the word in a sentence that is new. A line of the ride is not new, and a sentence without the
+/// word tells nothing. Both are left out, and the good ones stay.
+#[test]
+fn a_sentence_that_is_not_new_is_not_offered() {
+    let lib = library();
+    let hint = lib.scenes[0].hints.iter().find(|h| h.text.contains("ಹಳ್ಳಿ")).unwrap().text.clone();
+    let row = |word: &str, text: &str| serde_json::json!({ "word": word, "text": text, "en": "A line" });
+    let file = serde_json::json!({ "lang": "kn-IN", "lines": [row("ಹಳ್ಳಿ", &hint), row("ಬೇಗ", "ನಾಳೆ ಬನ್ನಿ"), row("ಹಾಲು", "ಹಾಲು ತುಂಬಾ ಬಿಸಿ ಇದೆ")] }).to_string();
+    let lib = lib.with_again(&[("kn-IN", &file)]);
+    let has = |word| lib.again(Lang::Kn, word).is_some();
+    assert_eq!([has("ಹಳ್ಳಿ"), has("ಬೇಗ"), has("ಹಾಲು")], [false, false, true]);
+    assert_eq!(lib.problems.len(), 2, "{:?}", lib.problems);
+}

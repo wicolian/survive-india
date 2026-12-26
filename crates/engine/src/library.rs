@@ -37,6 +37,13 @@ struct Pair {
     b_meaning: String,
 }
 
+/// A line of `content/again/<lang>.json`.
+#[derive(Clone, Debug)]
+pub struct Again {
+    pub text: String,
+    pub meaning: Words,
+}
+
 /// The error names of the HTTP contract.
 pub const ERRORS: [&str; 6] = ["busy", "budget", "audio", "input", "gone", "server"];
 
@@ -70,6 +77,8 @@ pub struct Library {
     word_meanings: HashMap<String, Words>,
     /// `state` of each language in lab/human/languages.json. `None` without the file.
     proven: Option<HashMap<Lang, bool>>,
+    /// `content/again`: a sentence that is not in the ride, for a word that can slip there.
+    again: HashMap<(Lang, String), Again>,
     /// The languages that Sarvam hears and does not speak, by name.
     pub heard: Vec<HeardLanguage>,
     tips: HashMap<String, Tips>,
@@ -82,7 +91,52 @@ pub struct Library {
 impl Library {
     /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
     pub fn built_in() -> Library {
-        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT)
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT).with_again(files::AGAIN)
+    }
+
+    /// `content/again`. The word must be in its sentence, and the sentence must not be a line of a ride. Else it is left out,
+    /// and the app does not make the offer for that word. `content/validate.mjs` holds the finer rules.
+    pub fn with_again(mut self, files: Files) -> Library {
+        #[derive(Deserialize)]
+        struct Meanings {
+            texts: HashMap<String, Words>,
+        }
+        #[derive(Deserialize)]
+        struct File {
+            lang: Lang,
+            lines: Vec<Row>,
+        }
+        #[derive(Deserialize)]
+        struct Row {
+            word: String,
+            text: String,
+            en: String,
+        }
+        let (meanings, lists): (Vec<_>, Vec<_>) = files.iter().copied().partition(|(name, _)| *name == "meanings");
+        let mut texts: HashMap<String, Words> = HashMap::new();
+        for (_, m) in parse::<Meanings>("again", &meanings, &mut self.problems) {
+            texts.extend(m.texts);
+        }
+        for (name, f) in parse::<File>("again", &lists, &mut self.problems) {
+            for Row { word, text, en } in f.lines {
+                let met = self.scenes.iter().filter(|s| s.lang == f.lang).any(|s| {
+                    s.hints.iter().any(|h| h.text == text) || s.lines.values().flatten().any(|l| l.text == text)
+                });
+                if met || !strict_ear::plan(&text, f.lang).words.iter().any(|w| w.meant == word) {
+                    self.problems.push(format!("again/{name}: {word}: not a new sentence with this word"));
+                    continue;
+                }
+                let mut meaning = texts.get(&en).cloned().unwrap_or_default();
+                meaning.insert(EN.into(), en);
+                self.again.insert((f.lang, word), Again { text, meaning });
+            }
+        }
+        self
+    }
+
+    /// A sentence that was not in the ride, with this word in it.
+    pub fn again(&self, lang: Lang, word: &str) -> Option<&Again> {
+        self.again.get(&(lang, word.to_string()))
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
