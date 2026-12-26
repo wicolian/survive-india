@@ -1,0 +1,13 @@
+{
+  "lang": "hi-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"बाग","text":"यह आम का बाग है","en":"This is a mango orchard","checked":"model"},
+    {"word":"पता","text":"मुझे उसका नाम नहीं पता","en":"I do not know his name","checked":"model"},
+    {"word":"थोड़ा","text":"चाय में थोड़ा दूध मिलाओ","en":"Put a little milk in the tea","checked":"model"},
+    {"word":"मोड़","text":"यह मोड़ बहुत खतरनाक है","en":"This bend is very dangerous","checked":"model"},
+    {"word":"दाल","text":"आज की दाल अच्छी है","en":"The dal is good today","checked":"model"},
+    {"word":"दिल्ली","text":"दिल्ली में बहुत ठंड है","en":"It is very cold in Delhi","checked":"model"},
+    {"word":"भूख","text":"बच्चे को बहुत भूख है","en":"The child is very hungry","checked":"model"}
+  ]
+}

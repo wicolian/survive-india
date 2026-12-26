@@ -1,0 +1,13 @@
+{
+  "lang": "ta-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"வழி","text":"இந்த வழி ஸ்டேஷனுக்கு போகும்","en":"This road goes to the station","checked":"model"},
+    {"word":"மழை","text":"நேத்து நல்ல மழை பெஞ்சுது","en":"It rained hard yesterday","checked":"model"},
+    {"word":"பால்","text":"பால் ரொம்ப சூடா இருக்கு","en":"The milk is very hot","checked":"model"},
+    {"word":"புளி","text":"இந்த புளி ரொம்ப புளிக்குது","en":"This tamarind is very sour","checked":"model"},
+    {"word":"காலை","text":"நாளைக்கு காலை சீக்கிரம் வாங்க","en":"Come early tomorrow morning","checked":"model"},
+    {"word":"அலை","text":"இன்னைக்கு அலை பெருசா இருக்கு","en":"The waves are big today","checked":"model"},
+    {"word":"பசி","text":"குழந்தைக்கு ரொம்ப பசி","en":"The child is very hungry","checked":"model"}
+  ]
+}

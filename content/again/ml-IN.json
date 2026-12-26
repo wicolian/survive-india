@@ -1,0 +1,13 @@
+{
+  "lang": "ml-IN",
+  "note": "No native speaker has checked these sentences.",
+  "lines": [
+    {"word":"മഴ","text":"ഇന്നലെ നല്ല മഴ പെയ്തു","en":"It rained hard yesterday","checked":"model"},
+    {"word":"വില","text":"ഇന്ന് ഉള്ളിക്ക് വില കുറവാണ്","en":"The price of onions is low today","checked":"model"},
+    {"word":"പണി","text":"എന്റെ പണി കഴിഞ്ഞു","en":"My work is done","checked":"model"},
+    {"word":"ചായ","text":"ഈ ചായ നല്ല ചൂടാണ്","en":"This tea is very hot","checked":"model"},
+    {"word":"കാൽ","text":"ഈ കസേരയുടെ കാൽ പൊട്ടി","en":"The leg of this chair is broken","checked":"model"},
+    {"word":"വെള്ളം","text":"ഈ വെള്ളം നല്ല തണുപ്പാണ്","en":"This water is very cold","checked":"model"},
+    {"word":"വണ്ടി","text":"വണ്ടി വീടിന്റെ മുന്നിലുണ്ട്","en":"The car is in front of the house","checked":"model"}
+  ]
+}

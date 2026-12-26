@@ -145,6 +145,40 @@ for (const [name, path] of files("scenes/")) {
   need(holding * 2 >= s.hints.length, path, `only ${holding} of ${s.hints.length} hint lines hold a trap word`);
 }
 
+// The new sentence after a ride: the word that slipped, in a line that the player has not met. What a wrong file costs a
+// player: a "new" sentence that is a line of the ride, one that holds the near word, or a meaning in English.
+const RIDES = files("scenes/").map(([, path]) => JSON.parse(readFileSync(here(path), "utf8")));
+const AGAIN = read("again/meanings.json")?.texts ?? {};
+const threes = (line) => words(line).slice(2).map((_, i) => words(line).slice(i, i + 3).join(" "));
+const used = new Set(), withLine = new Set();
+for (const [name, path] of files("again/").filter(([name]) => name !== "meanings")) {
+  const d = read(path);
+  if (!d) continue;
+  need(d.lang === name && LANGS[name], path, "lang is not the name of the file");
+  need(/No native speaker has checked/.test(d.note ?? ""), path, "the note does not say that no native speaker has checked the file");
+  const rides = RIDES.filter((s) => s.lang === name);
+  const traps = rides.flatMap((s) => s.traps);
+  const met = new Set(rides.flatMap((s) => [...s.hints, ...Object.values(s.lines).flat(), ...s.traps.map((t) => t.line)]).flatMap((l) => threes(l.text)));
+  for (const l of d.lines) {
+    const at = `${path} ${l.word}`;
+    const said = words(l.text ?? "");
+    need(traps.some((t) => t.meant === l.word), at, "is not a slip word of a scene in this language");
+    need(!withLine.has(`${name} ${l.word}`), at, "is there twice");
+    withLine.add(`${name} ${l.word}`);
+    need(said.filter((w) => w === l.word).length === 1, at, "the sentence must hold the word one time");
+    need(said.length >= 3 && said.length <= 5, at, `${said.length} words, 3 to 5 are needed`);
+    need(inScript(l.text, name) && !DIGIT.test(l.text), at, "not in the script of the language, or with a digit");
+    for (const t of traps) need(t.meant !== l.word || !said.includes(t.heard), at, `the sentence holds the near word ${t.heard}`);
+    for (const three of threes(l.text)) need(!met.has(three), at, `"${three}" is in a line of the ride`);
+    need(["model", "speaker"].includes(l.checked), at, "checked is model or speaker");
+    meaning({ "en-IN": l.en, ...AGAIN[l.en] }, at, APP);
+    used.add(l.en);
+  }
+}
+for (const en of Object.keys(AGAIN)) need(used.has(en), `again/meanings.json ${en}`, "no sentence uses it");
+// A word with no sentence is no mistake: the app does not make the offer for it.
+const slipWords = new Set(RIDES.flatMap((s) => s.traps.map((t) => `${s.lang} ${t.meant}`)));
+
 // The words of respect. The engine checks the script, the empty lists and the hint lines (crates/engine/src/tone.rs). Here:
 // what a wrong list costs a player. A slip of a scene must never read as an insult, and each word must name its sources.
 for (const lang of Object.keys(LANGS)) need(existsSync(here(`tone/${lang}.json`)), `tone/${lang}.json`, "is missing");
@@ -250,5 +284,5 @@ for (const [name, path] of files("gentle/")) {
 }
 
 for (const b of bad) console.log("BAD  " + b);
-console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${TONES.length} tone files.`);
+console.log(bad.length ? `${bad.length} problems.` : `All content files are good: ${files("scenes/").length} scenes, ${files("pairs/").length} pair files, ${files("numbers/").length} number files, ${files("tips/").length} tip files, ${TONES.length} tone files, a new sentence for ${withLine.size} of ${slipWords.size} slip words.`);
 process.exit(bad.length ? 1 : 0);
