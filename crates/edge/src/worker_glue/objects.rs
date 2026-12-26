@@ -1,7 +1,7 @@
 //! The Durable Objects: a play, the spend guard, the store of spoken lines, the public ear, and the
 //! relays.
 
-use super::net::{Net, Payer, Purse, OWN_KEY, RELAY_TO};
+use super::net::{Net, Payer, Purse, NEAR, OWN_KEY, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
@@ -612,7 +612,7 @@ pub struct Ears {
 fn any_ear(env: &Env) -> std::result::Result<Stub, Failure> {
     let mut pick = [0u8; 1];
     getrandom::fill(&mut pick).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
-    env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("ear-{}", pick[0] % 16))).map_err(broken)
+    env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("{NEAR}ear-{}", pick[0] % 16))).map_err(broken)
 }
 
 /// `sample`: the clip is a file of a page, so the answer may be a kept one.
@@ -623,7 +623,7 @@ pub async fn ask_ear(env: &Env, fields: &[(&str, &str)], audio: Vec<u8>, sample:
     }
     let field = |name: &str| fields.iter().find(|f| f.0 == name).map_or("", |f| f.1);
     let key = kept::key(field("text"), field("lang"), field("ui"), &audio);
-    let ears = env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("kept-{}", key[0] % 4))).map_err(broken)?;
+    let ears = env.durable_object("EARS").and_then(|n| n.get_by_name(&format!("{NEAR}kept-{}", key[0] % 4))).map_err(broken)?;
     ask(ears, format!("{link}&keep={}", hex(&key)), audio, Some(payer)).await
 }
 

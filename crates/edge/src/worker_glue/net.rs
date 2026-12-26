@@ -20,6 +20,9 @@ pub struct Net {
     sent: Cell<u32>,
 }
 
+/// Goes before the name of each object that calls Sarvam and has no books to keep. An object stays for ever where it was first
+/// asked for. The old ones were asked for from Los Angeles and Singapore, before the Worker had its place in `wrangler.jsonc`.
+pub const NEAR: &str = "in-";
 const STRAIGHT: u32 = 5;
 const RELAYS: u32 = 12;
 
@@ -81,7 +84,7 @@ impl Transport for Net {
         let n = self.sent.replace(self.sent.get() + 1);
         if let Some(relays) = self.relays.as_ref().filter(|_| n >= STRAIGHT) {
             headers.set(RELAY_TO, &out.url).map_err(fail)?;
-            let relay = relays.get_by_name(&format!("relay-{}", n % RELAYS)).map_err(fail)?;
+            let relay = relays.get_by_name(&format!("{NEAR}relay-{}", n % RELAYS)).map_err(fail)?;
             let request = Request::new_with_init("https://relay/", init.with_headers(headers)).map_err(fail)?;
             return incoming(relay.fetch_with_request(request).await.map_err(fail)?);
         }
