@@ -40,6 +40,8 @@ pub enum Refused {
     Insult,
     /// The customer's own line, given back as if it were the character's.
     Echo,
+    /// The ride starts in this line, and nobody agreed on a price yet.
+    TooEarly,
 }
 
 /// "rupees", as it is said after a number.
@@ -122,6 +124,58 @@ pub fn echoes(line: &str, said: &str) -> bool {
     let same = said.iter().filter(|w| line.contains(w)).count();
     // Three words can be a greeting, and a greeting comes back.
     (same >= 4 && same * 5 >= said.len() * 3) || (same >= 3 && line.iter().all(|w| said.contains(w) || w.contains("price")))
+}
+
+/// Does the character start the ride before there is a deal? The order of the talk is place, price, go. He told a player "first
+/// put on the seat belt, now let us start" when nobody had named a place: and an auto has no seat belt.
+///
+/// "Shall we go now?" asks for the deal, and "Give 200 rupees and we go" names it, so a question and a line with a price are
+/// fine. A model drafted the words, and no native speaker has checked them. A line that is refused by mistake costs nothing:
+/// the character has lines of the scene.
+pub fn starts_too_early(text: &str, mv: Move, lang: Lang) -> bool {
+    let has = |part: &str, list: &[&str]| words_of(part).iter().any(|w| list.iter().any(|l| w.starts_with(l)));
+    if has(text, belt(lang)) {
+        return true;
+    }
+    let open = matches!(mv, Move::AskWant | Move::WrongWant | Move::Nudge);
+    open && text.split_inclusive(['?', '!', '.', '।']).any(|part| !part.ends_with('?') && has(part, go(lang)))
+}
+
+fn words_of(text: &str) -> Vec<String> {
+    text.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।').filter(|w| !w.is_empty()).map(str::to_lowercase).collect()
+}
+
+/// "Belt", as each script writes it.
+fn belt(lang: Lang) -> &'static [&'static str] {
+    match lang {
+        Lang::Kn => &["ಬೆಲ್ಟ್", "ಸೀಟ್‌ಬೆಲ್ಟ್", "ಸೀಟ್ಬೆಲ್ಟ್"],
+        Lang::Hi | Lang::Mr => &["बेल्ट", "सीटबेल्ट"],
+        Lang::Ta => &["பெல்ட்", "சீட்பெல்ட்"],
+        Lang::Te => &["బెల్ట్", "బెల్టు", "సీట్‌బెల్ట్"],
+        Lang::Ml => &["ബെൽറ്റ്", "സീറ്റ്ബെൽറ്റ്"],
+        Lang::Bn => &["বেল্ট", "সিটবেল্ট"],
+        Lang::Gu => &["બેલ્ટ", "સીટબેલ્ટ"],
+        Lang::Pa => &["ਬੈਲਟ", "ਸੀਟਬੈਲਟ"],
+        Lang::Od => &["ବେଲ୍ଟ", "ସିଟବେଲ୍ଟ"],
+        _ => &["belt", "seatbelt"],
+    }
+}
+
+/// "Let us go", "let us start", "sit down".
+fn go(lang: Lang) -> &'static [&'static str] {
+    match lang {
+        Lang::Kn => &["ಹೋಗೋಣ", "ಹೊರಡೋಣ", "ಕೂತ್ಕೊ", "ಕೂತುಕೊ", "ಕುಳಿತುಕೊ"],
+        Lang::Hi => &["चलते", "चलें", "निकलते", "बैठिए", "बैठो", "बैठ"],
+        Lang::Ta => &["போகலாம்", "போலாம்", "கிளம்பலாம்", "உட்கார", "ஏறுங்க"],
+        Lang::Te => &["వెళ్దాం", "పోదాం", "బయలుదేరుదాం", "కూర్చో", "ఎక్కండి"],
+        Lang::Ml => &["പോകാം", "പോവാം", "ഇരിക്കൂ", "കയറൂ"],
+        Lang::Mr => &["निघूया", "जाऊया", "बसा"],
+        Lang::Bn => &["যাওয়া", "যাই", "রওনা", "বসুন", "উঠুন"],
+        Lang::Gu => &["જઈએ", "નીકળીએ", "બેસો", "બેસી"],
+        Lang::Pa => &["ਚੱਲਦੇ", "ਚਲਦੇ", "ਚੱਲੀਏ", "ਬੈਠੋ"],
+        Lang::Od => &["ଯିବା", "ବାହାରିବା", "ବସନ୍ତୁ"],
+        _ => &[],
+    }
 }
 
 /// The model may talk a little longer than a fixed line.

@@ -1,9 +1,11 @@
 import { use, useCallback, useEffect, useState } from "react";
+import type { HeardLine } from "../contract";
 import { useGame } from "../game/live";
 import { firstRed, holds, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
 import { htmlLang, t } from "../i18n";
+import { CapitalHint } from "../parts/CapitalHint";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
 import { RideMeter } from "../parts/Made";
@@ -21,6 +23,26 @@ import { WordCard } from "./WordCard";
 
 /** For this many turns the meaning is there without a tap. */
 const HELPED_TURNS = 2;
+
+/** One quiet line: the words that he acted on, so nobody has to guess who was wrong. */
+function HeHeard({ heard, who }: { heard: HeardLine; who: string }) {
+  const { roman, wrong, meaning } = heard;
+  // The meaning of the wrong word stands right after it, so nobody reads it as the meaning of the whole line.
+  const [before, ...after] = wrong ? roman.split(wrong.roman) : [roman];
+  return (
+    <span className="caption-heard">
+      {t("call.heard", { who })}: {before}
+      {wrong && after.length > 0 && (
+        <>
+          <mark>{wrong.roman}</mark>
+          {wrong.meaning && ` (${wrong.meaning})`}
+          {after.join(wrong.roman)}
+        </>
+      )}
+      {!wrong && meaning && ` (${meaning})`}
+    </span>
+  );
+}
 
 export function Street() {
   const { game, state } = useGame();
@@ -99,6 +121,7 @@ export function Street() {
             {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : puzzled ? "street.wholeLine" : first ? "street.yourTurn" : "street.youCanSay", { who })}
           </p>
           <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
+          <CapitalHint text={line.roman} />
           <p className="say-own" lang={lang}>
             {line.text}
           </p>
@@ -107,6 +130,10 @@ export function Street() {
       );
     return null;
   };
+
+  const caption = !!saying && !trouble && !puzzled && (pick ? pick !== "right" || !!named : !reviewing);
+  const heard = !trouble && mode !== "boarding" && turn?.heard;
+  const heHeard = heard && <HeHeard heard={heard} who={who} />;
 
   // The last line of a ride wants no answer.
   const talking = mode === "yours" || (mode === "npc" && !ear && turn?.stage === "talk");
@@ -122,7 +149,8 @@ export function Street() {
       </header>
 
       <div className="caption on-street" aria-live="polite">
-        {saying && !trouble && !puzzled && (pick ? pick !== "right" || named : !reviewing) && (
+        {!caption && heHeard && <div className="caption-box">{heHeard}</div>}
+        {caption && saying && (
           <button
             type="button"
             key={named ? "he names it" : pick === "wrong" ? "he heard it" : saying.id}
@@ -133,6 +161,7 @@ export function Street() {
               void game.listenTo("npc");
             }}
           >
+            {heHeard}
             <span className="caption-line" lang={lang}>
               {saying.text}
             </span>

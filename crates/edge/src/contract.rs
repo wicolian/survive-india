@@ -293,6 +293,9 @@ pub struct TurnOut {
     /// How the player said it, in their own words. Not there on answers that hold no line of the player.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tone: Option<Tone>,
+    /// The words of the player that the character acted on. Not there when nothing was heard, and not for an insult.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub heard: Option<HeardLine>,
     /// Only in a gentle language: words that sounded different, and nobody could tell.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub not_sure: Vec<Ask>,
@@ -302,6 +305,27 @@ pub struct TurnOut {
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
+}
+
+/// "Manju heard: ..."
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct HeardLine {
+    pub text: String,
+    pub roman: String,
+    /// Only when the player said a line of ours, and all of it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meaning: Option<String>,
+    /// The other word in it, when one word sounded like another one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wrong: Option<HeardWrong>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct HeardWrong {
+    pub text: String,
+    pub roman: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub meaning: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]

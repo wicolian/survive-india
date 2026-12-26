@@ -19,6 +19,8 @@ export interface Speaker {
   /** Call inside the first tap. iOS and Android then let the page play sound on its own. */
   unlock(): void;
   play(src: string | Blob, o?: PlayOptions): Promise<Played>;
+  /** Gets a sound of the server now, for a `play` that comes soon. */
+  fetch?(src: string): void;
   stop(): void;
 }
 
@@ -79,6 +81,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
   };
 
   return {
+    fetch: (src) => void load(src).catch(() => {}),
     unlock() {
       if (unlocked) return;
       unlocked = true;

@@ -5,7 +5,7 @@ use super::net::{Net, Payer, Purse, OWN_KEY, RELAY_TO};
 use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place};
 use crate::contract::{EarReport, Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
+use crate::desk::{clip, FREE_WORDS, first_listens, fits, judged, listens_for, phrase_of, worst_case, worst_listen, Desk, LONGEST_CLIP, LONGEST_LISTEN};
 use crate::kept::{self, Kept};
 use crate::play::{Session, Street, LIFE_MS};
 use crate::pots::{Pot, Pots, Share, Shares};
@@ -341,7 +341,9 @@ pub(super) async fn for_turn<'a>(
     let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
     // The whole line, and about one listen for each word of it.
     let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
-    let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
+    // In free speech a word or two can be heard again, where a slip counts at once.
+    let free = street.desk.library.scene(&session.game.scene).filter(|s| street.desk.library.strict(s.lang)).map_or(0, |_| FREE_WORDS as u32);
+    let listens = if word.is_some() { 3 } else { 1 + read.map_or(free, |l| l.text.split_whitespace().count() as u32) };
     let worst = worst_case(seconds, words);
     // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
     let purse = if word.is_some() && !asked {

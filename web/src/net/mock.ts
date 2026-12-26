@@ -445,11 +445,14 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         if (ask.ask && !misheard) return out(STORY[Math.min(turn, STORY.length - 1)]!.npc, { ear, mood: "idle", ...ask });
         const puzzled = out(trap.answer, { mood: "confused", ...(misheard ? { misheard } : {}) });
         if (ask.ask) waits = { word: word.meant, puzzled };
-        return { ...puzzled, ear, ...ask };
+        const roman = ear.words.map((w) => (w === word ? w.heardRoman : w.meantRoman)).join(" ");
+        const heard = { text: ear.words.map((w) => (w === word ? w.heard : w.meant)).join(" "), roman, wrong: { text: word.heard, roman: word.heardRoman, meaning: trap.meaning } };
+        return { ...puzzled, ear, heard, ...ask };
       }
       const { npc } = STORY[Math.min(turn, STORY.length - 1)]!;
       if (outcome === "polite") return out(npc, { mood: "happy", tone: "polite" });
-      return out(npc, { ear, mood: owes ? "annoyed" : turn > 2 ? "happy" : "idle" });
+      const { text, roman, meaning } = hint(id);
+      return out(npc, { ear, heard: { text, roman, meaning }, mood: owes ? "annoyed" : turn > 2 ? "happy" : "idle" });
     },
     async drill({ word }, signal) {
       await wait(ms, signal);

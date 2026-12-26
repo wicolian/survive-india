@@ -475,6 +475,8 @@ export function createGame(d: Deps, ui: Lang) {
         : null,
     });
     if (report) remember(report, clip);
+    // His voice comes from the server while the tiles are painted.
+    if (turn.npc.audio) d.speaker.fetch?.(turn.npc.audio);
     const first = report?.words[0]?.verdict;
     if (clip.early && (first === "missing" || first === "unsure" || (!report && turn.mood === "confused"))) set({ early: true });
     if (turn.mood === "confused") act("confused");
@@ -485,13 +487,17 @@ export function createGame(d: Deps, ui: Lang) {
       if (wasRude(turn) && !report) await d.wait(ANGRY_MS);
       if (id !== flow) return;
     }
-    if (report) {
-      await d.wait(settleMs(report) - (red >= 0 ? SETTLE.flip : 0));
+    if (report && red >= 0) {
+      // First the player sees the word turn over, then he reacts to it.
+      await d.wait(settleMs(report) - SETTLE.flip);
       if (id !== flow) return;
-      // "Good" is for a line where every word was clear. A line with a word in the dark says nothing.
-      if (red >= 0 ? !asks : report.words.every((w) => w.verdict === "ok")) d.buzz(red >= 0 ? "slip" : "good");
-      if (red >= 0) await d.wait(SETTLE.flip);
+      if (!asks) d.buzz("slip");
+      await d.wait(SETTLE.flip);
       if (id !== flow) return;
+    } else if (report?.words.every((w) => w.verdict === "ok")) {
+      // Nothing to look at first, so he answers while the tiles are painted. "Good" is for a line where every word was clear.
+      // A line with a word in the dark says nothing.
+      void d.wait(settleMs(report)).then(() => id === flow && d.buzz("good"));
     }
     await reply(id, before, turn, red >= 0);
   }
