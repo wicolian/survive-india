@@ -1,5 +1,6 @@
 import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, OwnPart, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
 import { askForKey, paying } from "../own-key";
+import { send } from "./near";
 import { NetError, type Failure, type Transport } from "./transport";
 
 const BY_STATUS: Record<number, Failure> = { 400: "input", 410: "gone", 429: "budget", 503: "busy" };
@@ -22,14 +23,14 @@ export function httpTransport(base = ""): Transport {
     let late = false;
     const timer = setTimeout(() => {
       late = true;
-      stop.abort();
+      stop.abort(new DOMException("late", "TimeoutError"));
     }, limit);
     const cancel = () => stop.abort();
     signal?.addEventListener("abort", cancel);
     let res: Response;
     try {
       const headers = init.method === "POST" || path === "/v1/open" ? paying(init.headers) : init.headers;
-      res = await fetch(base + path, { ...init, headers, signal: stop.signal });
+      res = await send(base, path, { ...init, headers, signal: stop.signal });
     } catch (e) {
       if (signal?.aborted) throw e;
       throw new NetError(late ? "late" : "offline");

@@ -6,6 +6,7 @@ import { chime } from "../audio/chime";
 import { clipFromFile, FILE_SECONDS } from "../audio/file";
 import { guessUi, loadUi, uiLangs } from "../i18n";
 import { httpTransport } from "../net/http";
+import { openWay } from "../net/near";
 import type { Transport } from "../net/transport";
 import { pushLevel } from "../stage/level";
 import { street } from "../stage/street";
@@ -18,7 +19,9 @@ export async function openTransport(): Promise<Transport> {
     const { inWordsOf } = await import("../net/mock-words");
     return inWordsOf(mockTransport(new URLSearchParams(location.search)), () => storage.load<Lang>("ui") ?? "en-IN");
   }
-  return httpTransport(import.meta.env.VITE_API ?? "");
+  const server = import.meta.env.VITE_API ?? "";
+  openWay(server);
+  return httpTransport(server);
 }
 
 const BUZZ = { start: 12, stop: 8, good: [14, 60, 22], slip: 28 };

@@ -162,9 +162,9 @@ impl Chat<'_> {
             Some(Choice::Word(w)) => (None, Some(w.as_str())),
             None => (None, None),
         };
-        let asked = word.is_some() && word == session.game.asking();
-        let (street, purse) =
-            objects::for_turn(self.env, &self.payer, street, &session, (line, word), asked, clip.seconds()).await?;
+        let need = objects::Need::of(&shop.library, &session, line, word, clip.seconds());
+        let purse = need.take(self.env, &self.payer).await?;
+        let street = street.with_room(purse.listens, need.listens);
         let mut hold = purse.hold();
         self.note(&hold).await;
         let work = async {

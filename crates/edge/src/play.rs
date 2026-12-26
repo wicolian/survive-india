@@ -90,6 +90,11 @@ pub struct Street<'a, T> {
 }
 
 impl<'a, T: Transport> Street<'a, T> {
+    /// In a full minute a turn gets fewer listens than it needs: see [`Desk::with_room`].
+    pub fn with_room(self, some: u32, needed: u32) -> Self {
+        if some < needed { Street { desk: self.desk.with_room(some), ..self } } else { self }
+    }
+
     /// Opens a scene. It costs nothing: the first line is a fixed one.
     pub fn start(&self, scene: &Scene, id: String, ui: &str, now_ms: u64) -> (Session, TurnOut) {
         let (game, turn) = Game::start(scene);

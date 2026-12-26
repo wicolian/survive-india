@@ -1,11 +1,13 @@
 //! The Cloudflare Worker of Survive India. See `README.md` in this folder for how to run it.
 
 pub mod budget;
+pub mod busy;
 pub mod contract;
 pub mod desk;
 pub mod home;
 pub mod judge;
 pub mod kept;
+pub mod near;
 pub mod play;
 pub mod pots;
 pub mod sound;

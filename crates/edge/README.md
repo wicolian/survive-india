@@ -13,6 +13,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
 | `POST /api/telegram` | [Private voice notes](../../docs/telegram.md). 404 on a copy without a bot of its own. |
 | `POST /api/carry-on` | The player does not say the asked word again. No listen, no cost. |
+| `POST /v1/near`, `GET /v1/way` | The straight way in for a voice, next to the front door: see below. |
 | `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
 | `/v1/account/*`, `/v1/keys`, `/v1/usage` | Sign-in with a passkey, saved progress and developer keys: [`crates/account`](../account). |
 | `GET /api/audio/:key`, `/api/scenes` | The spoken lines, and the list of scenes. |
@@ -60,6 +61,8 @@ python3 crates/edge/eval/gentle.py                                        # /v1/
 python3 crates/edge/eval/play.py --plays 6 --at-once 2 --person           # whole plays at the pace of a person, with the times
 python3 crates/edge/eval/abuse.py                                         # orders to the driver, noise, other languages
 python3 crates/edge/eval/money.py --state <folder>                        # can anybody pass the limits? (mock, free, 1 minute; 4 of 7 fail, see below)
+python3 crates/edge/eval/near.py                                          # after a deploy: the wait by each way in, live (1 minute, about 2 rupees)
+python3 crates/edge/eval/ways.py                                          # does the straight way pay from the right pot? (mock, free, 1 minute)
 python3 crates/edge/eval/own_key.py                                       # does an own key pay, and only for its visitor? (mock, free, 1 minute)
 python3 crates/edge/eval/people.py                                        # 1, 3, 5 and 10 people who ride at the same time (6 minutes)
 python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
@@ -83,7 +86,20 @@ From the end of the player's speech to the first sound of the driver, 25 Dec 202
 real Sarvam, the Worker on a server in Hyderabad: **median 0.95 s, 90 % under 1.25 s, worst 1.79 s**. The player's voice was
 synthetic. Not measured: a phone on a mobile network. A play cost 0.34 rupees at Sarvam.
 
-The header `server-timing` of each turn tells where the time went. Two things save the most: the driver looks for his words
+The header `server-timing` of `/v1/ear`, of each turn of a ride and of an own talk tells where the time went: `ride` or `guard`
+(`ride-city` and `guard-city` are where these objects run), `listen`, `ear` or `near` (the second listens), `words` or `reply`, `save` and `total`. `total`
+starts when the request reaches the Worker, so the last part of the way of the clip is in it.
+
+`eval/near.py` measures the wait by each way in, on the live site. From a computer in Hyderabad, late on 26 Dec 2026, **before**
+the straight way and before the work moved out of the objects (seconds, median and slowest):
+
+| | Door of Bengaluru | Door of Hyderabad | Door of Mumbai | Straight |
+|---|---|---|---|---|
+| `/v1/ear`, a clip of 2 s (8 calls) | 2.18, 3.22 | 1.50, 3.20 | 1.14, 1.62 | 1.49, 1.96 |
+| one turn of a ride (5 calls) | 2.07, 2.82 | 1.43, 2.80 | 1.13, 1.22 | 1.47, 1.56 |
+| one turn of an own talk (5 calls) | 1.58, 2.44 | 0.94, 2.42 | 0.64, 0.84 | 0.98, 1.18 |
+
+The numbers of a door are the way and the work, measured apart and put together. Two things save the most: the driver looks for his words
 while the ear still listens closely, and his voice starts as soon as he has them. When the ear then changes the answer, both
 are done again.
 
@@ -112,18 +128,41 @@ A CDN of ours can stand before the Worker. Then `cf-connecting-ip` is the CDN, a
 | Name | Kind | What it does |
 |---|---|---|
 | `FRONT_DOOR_SECRET` | secret | The front door sends it as `x-front-door-secret`, and the visitor's address as `x-visitor-ip`. Only with the right secret does the Worker believe the address. Without this secret it ignores both headers. |
+| `STRAIGHT` | var | The address of the Worker itself, for example `https://survive-india.kelashik.workers.dev`. See "The straight way". |
 | `HOME` | var | For example `https://survive.kelashik.in`. A page that comes past the front door gets a 302 to this address. `/api/*`, `/v1/*` and files never move. Without `HOME`, or without the secret, nothing moves. |
 
 The front door must set both headers itself, also when the visitor sent them, and it must pass on `origin`, `cookie`,
 `authorization`, `content-type`, `accept` and `x-ride`. It must keep no answer of `/api/*` and `/v1/*`.
+
+### The straight way
+
+The front door sends a post from its own city to Cloudflare. From Mumbai, Delhi and Chennai that takes 0.1 s. From Bengaluru,
+Hyderabad, Kolkata and Pune the post reached Cloudflare in Singapore or Los Angeles, and took 0.4 to 1.7 s (26 Dec 2026). So a page
+times one tiny post each way when it is idle. When straight wins by 0.1 s, the voice goes to `STRAIGHT`, the address of the Worker
+itself. After one failure the page uses the front door for the rest of the visit, because some networks block `workers.dev`. The
+rules are in [`src/near.rs`](src/near.rs) and [`web/src/net/near.ts`](../../web/src/net/near.ts).
+
+- **Who pays.** A cookie is not sent there. The front door gives a sealed pass for 10 minutes, bound to the address that the straight
+  way sees. It has a hash of the visitor's address and the mark of a judge, and no cookie and no code. So both ways are one limit
+  and one pot. A bad pass is a 401, and never a public caller. Past the front door a cookie counts for nothing.
+- **Without a pass** the straight way is a public caller by its own address, as before. A person with an IPv4 and an IPv6 address is
+  two addresses there, also as before.
+- **A lost answer.** The page repeats the request by the front door with the same number (`request` in the form). The guard knows the
+  numbers that were paid in the last two minutes, and says `busy` to the second one.
+- **An own key of Sarvam** goes only to the front door.
+
+`STRAIGHT` is in `wrangler.jsonc`. Without it there is only the front door. `eval/ways.py` checks all this on the mock.
 
 ## How it is built
 
 - `src/desk.rs`: one request's way to Sarvam. It keeps the bill and the time, and it knows the prompts.
 - `src/play.rs`: a start, a turn, a drill and a voice copy, without a web server. The tests play whole scenes here.
 - `src/worker_glue/`: all that knows about Cloudflare. Routes, and five Durable Objects:
-  `Play` (one for each session), `Sounds` (spoken lines, made once and kept), `Guard` (the daily spend), `Ears` (the work of
-  `/v1/ear` and `/v1/street`) and `Relay` (makes calls for a request: one request may have 6 open at a time, and a line needs more).
+  `Play` (one for each session), `Sounds` (spoken lines, made once and kept), `Guard` (the daily spend), `Ears` (kept answers for
+  sample clips) and `Relay` (makes calls for a long passage: one request may have 6 open at a time, and the others stand in line).
+- A Durable Object opens in Singapore when India asks for it, and the Worker runs next to Mumbai, where Sarvam is near. So the
+  listening is done in the Worker, also for a turn of a ride: `Play` gives the ride and the money in one call (`/begin`) and gets
+  the ride back in another (`/done`). In between it lets no other turn in, for 45 seconds at most.
 
 ### Money
 

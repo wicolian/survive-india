@@ -3,6 +3,7 @@ import type { EarReport, EarWord } from "../../contract";
 import { decide, inDoubt } from "../../ear/doubt";
 import { evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
+import { openWay } from "../../net/near";
 import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
 import { languageList } from "./language";
@@ -526,6 +527,7 @@ for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEv
 function cover() { scene.cover({ bottom: 0 }); }
 choose(at);
 void openNow().then((r) => { if (!r.open) setRest(r); });
+openWay();
 if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {
   void scene.open();
   void warmUp(clip(line, "slip")).catch(() => {});

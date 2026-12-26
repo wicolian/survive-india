@@ -71,7 +71,11 @@ pub fn visitor(req: &Request, env: &Env) -> String {
 
 /// True when this Worker has a front door and the request came past it.
 pub fn round_the_front_door(req: &Request, env: &Env) -> bool {
-    front_door(env).is_some_and(|ours| !door::through(Some(&ours), |name| req.headers().get(name).ok().flatten()))
+    front_door(env).is_some() && !through_the_front_door(req, env)
+}
+
+pub fn through_the_front_door(req: &Request, env: &Env) -> bool {
+    door::through(front_door(env).as_deref(), |name| req.headers().get(name).ok().flatten())
 }
 
 pub fn is_mine(path: &str) -> bool {

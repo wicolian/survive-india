@@ -143,7 +143,7 @@ extern "C" {
     fn js_wait_until(work: js_sys::Promise);
 }
 
-fn wait_until(work: impl Future<Output = ()> + 'static) {
+pub(super) fn wait_until(work: impl Future<Output = ()> + 'static) {
     js_wait_until(wasm_bindgen_futures::future_to_promise(async move {
         work.await;
         Ok(JsValue::UNDEFINED)
@@ -284,6 +284,7 @@ async fn streamed(belt: SharedBelt, who: Who) -> Done {
 /// POST /v1/say, a form with `audio`, `lang` and `ui`: "How do I say this?"
 async fn say(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
+    let payer = &payer.for_request(fields.text("request"));
     who.street = need_lang(fields.text("lang"))?;
     let (wav, seconds) = voice(&fields).await?;
     let shop = shop(env)?;
@@ -311,6 +312,7 @@ async fn say(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done 
 /// POST /v1/habit, a form with `audio`, `lang` and `ui`: which language did the player speak?
 async fn habit(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
+    let payer = &payer.for_request(fields.text("request"));
     who.street = need_lang(fields.text("lang"))?;
     let (wav, seconds) = voice(&fields).await?;
     let reach = shop(env)?.reach(env, payer);
@@ -374,6 +376,7 @@ fn call_out(shop: &Shop, agent: &Agent, call: Call, npc: Value) -> Value {
 /// and `ui`.
 async fn call(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
+    let payer = &payer.for_request(fields.text("request"));
     let shop = shop(env)?;
     let link = |agent: &Agent, text: &str| {
         let voice = &agent.voice;
@@ -381,7 +384,7 @@ async fn call(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done
         let sound = Sound { text: text.into(), lang: code(agent.lang).into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None };
         let url = shop.signer.url(&sound);
         // Made now, so that it is ready when the app asks for it.
-        let (env, key, payer) = (env.clone(), url.trim_start_matches(PATH).to_string(), payer.clone());
+        let (env, key, payer) = (env.clone(), url.trim_start_matches(PATH).to_string(), payer.for_request(None));
         wait_until(async move {
             let _ = objects::sound(&env, &key, &payer).await;
         });
@@ -480,7 +483,7 @@ fn talk_seal(shop: &Shop) -> Seal {
 
 /// Makes a sound now, so that it is ready when the app asks for it. The store pays for it once.
 fn warm(env: &Env, payer: &Payer, link: &str) {
-    let (env, key, payer) = (env.clone(), link.trim_start_matches(PATH).to_string(), payer.clone());
+    let (env, key, payer) = (env.clone(), link.trim_start_matches(PATH).to_string(), payer.for_request(None));
     wait_until(async move {
         let _ = objects::sound(&env, &key, &payer).await;
     });
@@ -490,6 +493,7 @@ fn warm(env: &Env, payer: &Payer, link: &str) {
 /// JSON object on a line: what was heard, the first line of the person, and then the whole talk.
 async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
+    let payer = &payer.for_request(fields.text("request"));
     who.street = need_lang(fields.text("lang"))?;
     let wish = fields.text("wish");
     if wish.as_ref().is_some_and(|w| w.chars().count() > LONGEST_WISH) {
@@ -549,6 +553,7 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
 /// the place of `audio` the talk goes on, and nobody listens.
 async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
+    let payer = &payer.for_request(fields.text("request"));
     let shop = shop(env)?;
     let gone = || Failure::with(Fail::Gone, "this talk was not made here, was changed, is over, or is too old");
     // A talk that is over still takes a line that was skipped.
@@ -568,7 +573,9 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     let (words, text) = words_now(&mut own);
     let listens = if own.talk.waiting.is_some() { 3 } else { 1 + words as u32 };
     let first = if own.talk.waiting.is_some() { listens } else { first_listens(&text, own.lang) };
+    let asked = street.desk.now();
     let purse = Purse::open_for_a_talk(env, payer, worst_case(clip.seconds(), words.max(4)), listens, first).await?;
+    street.desk.mark("guard", asked);
     if purse.listens < listens {
         street.desk = street.desk.with_room(purse.listens);
     }
