@@ -9,6 +9,7 @@ import { ask, askLine, EarError } from "../ear";
 import { languageList } from "./language";
 import { holds, take } from "./floor";
 import { resting, restLine, restReason, setRest, whenResting } from "./rest";
+import { keepLines } from "../../talk/lines";
 import { calm } from "./scene";
 import { firstToTell, toneOf } from "./tone";
 import { hush, openSound, play } from "./voice";
@@ -246,6 +247,7 @@ async function gotLine(found: SayOut) {
   if (!found.sure || !found.text) return set("idle", found.advice ?? text.notUnderstood, true);
   line = found;
   answer = null;
+  keepLines(lang(), [found]);
   set("idle", start());
   showLine(found);
   inSight(yours);

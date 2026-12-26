@@ -9,6 +9,7 @@ import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink } from "../parts/OwnKey";
 import { Tell, TellLink } from "../parts/Tell";
+import { LinesRow } from "../talk/LinesRow";
 import { tongueOf } from "../phone/tongues";
 import { TomorrowContext } from "../watch/context";
 import { WatchButton } from "../watch/WatchParts";
@@ -57,6 +58,7 @@ export function Start() {
       <section className="sheet start">
         <div className="sheet-body">
           {!trouble && scene && (demo || import.meta.env.VITE_TRANSPORT !== "mock") && <PracticeCard />}
+          {!trouble && !demo && <LinesRow />}
           <h1>{t("start.title")}</h1>
           {trouble ? (
             <TroubleCard trouble={trouble} />

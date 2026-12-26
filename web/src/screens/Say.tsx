@@ -15,6 +15,7 @@ import { SayLine } from "../parts/SayLine";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { Friend } from "../stage/Friend";
 import { EarSays } from "./EarSays";
+import { keepLines } from "../talk/lines";
 import { PageTop } from "./EarPage";
 
 /** "How do I say this?" Speak any language, get the line for the street, hear it, and say it to the ear. */
@@ -55,6 +56,7 @@ export function Say() {
     if (!live()) return;
     if (!found.sure) return wish.setWrong(found.advice ?? t("trouble.server.title"));
     setLine(found);
+    keepLines(lang, [found]);
     if (found.audio) void play(found.audio);
   };
 
