@@ -263,6 +263,12 @@ export function Manju() {
 }
 
 function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: Said[]; won: boolean; lang: string; seconds: number; recorded: boolean; roman: (text: string) => string; again: () => void }) {
+  const understood = won && !recorded;
+  const check = (
+    <button type="button" className={understood ? "btn main wide" : "link"} onClick={() => openPage("ear")}>
+      {t("manju.checkSounds")}
+    </button>
+  );
   return (
     <section className="sheet won">
       <div className="sheet-body">
@@ -280,13 +286,12 @@ function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: S
         )}
       </div>
       <div className="dock stack">
-        <button type="button" className="btn main wide" onClick={again}>
+        {understood && check}
+        <button type="button" className={understood ? "link" : "btn main wide"} onClick={again}>
           <Icon name="phone" />
           {t(recorded ? "manju.answer" : "call.again")}
         </button>
-        <button type="button" className="link" onClick={() => openPage("ear")}>
-          {t("manju.checkSounds")}
-        </button>
+        {!understood && check}
       </div>
     </section>
   );
