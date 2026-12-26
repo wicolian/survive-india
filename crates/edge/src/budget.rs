@@ -34,6 +34,8 @@ pub enum Answer {
     Photo,
     /// Others come first. Ask again after the wait.
     Later,
+    /// This very request was paid for already. It came a second time, by the other way in.
+    Again,
 }
 
 /// Whose limit is reached.
@@ -221,6 +223,27 @@ impl Book {
                 e.spent = fix(e.spent);
             }
         }
+    }
+}
+
+/// The requests that were paid for a moment ago, by the number that the app gave them. When an answer got lost on one way in, the
+/// app cannot know if the work was done, and sends the same request by the other way. It must not be paid or counted twice.
+#[derive(Debug, Default)]
+pub struct Seen(HashMap<String, u64>);
+
+/// Longer than the app waits for an answer.
+const REMEMBERED: u64 = 2 * MINUTE;
+
+impl Seen {
+    pub fn has(&self, request: &str, now_ms: u64) -> bool {
+        self.0.get(request).is_some_and(|at| at + REMEMBERED > now_ms)
+    }
+
+    pub fn note(&mut self, request: &str, now_ms: u64) {
+        if self.0.len() >= 1_000 {
+            self.0.retain(|_, at| *at + REMEMBERED > now_ms);
+        }
+        self.0.insert(request.into(), now_ms);
     }
 }
 

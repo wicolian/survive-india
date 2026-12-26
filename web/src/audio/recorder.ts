@@ -1,3 +1,4 @@
+import { warmWay } from "../net/near";
 import workletUrl from "./capture.worklet.ts?worker&url";
 import { createEndpoint, LINE, type EndpointOptions } from "./endpoint";
 import { audioRole } from "./session";
@@ -69,6 +70,7 @@ export function createRecorder(): Recorder {
   async function record(o: RecordOptions = {}): Promise<Clip> {
     end?.("cancel");
     if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
+    warmWay();
 
     let ended: "finish" | "cancel" | null = null;
     let wake: () => void = () => {};

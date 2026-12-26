@@ -64,6 +64,9 @@
     "RP_ID": "survive.kelashik.in",
     "ORIGIN": "https://survive.kelashik.in",
     "HOME": "https://survive.kelashik.in",
+    // The address of this Worker itself. From some cities a voice gets here faster than through the front door: see src/near.rs in
+    // crates/edge. Without it every voice takes the front door.
+    "STRAIGHT": "https://survive-india.kelashik.workers.dev",
     "ACCOUNT_DAILY_RUPEES": "10",
     "KEYS_DAILY_RUPEES": "15"
   },
@@ -98,6 +101,7 @@
         "RP_ID": "survive-next.kelashik.in",
         "ORIGIN": "https://survive-next.kelashik.in",
         "HOME": "https://survive-next.kelashik.in",
+        "STRAIGHT": "https://survive-india-next.kelashik.workers.dev",
         "ACCOUNT_DAILY_RUPEES": "10",
         "KEYS_DAILY_RUPEES": "15"
       },

@@ -1,4 +1,5 @@
 import type { EarReport, Lang, SayOut, StreetOpen } from "../contract";
+import { send } from "../net/near";
 import { paying } from "../own-key";
 import { encodeWav, toEarRate } from "../audio/wav";
 
@@ -55,7 +56,7 @@ async function post<T>(path: string, wav: Blob, fields: Record<string, string>, 
   const form = new FormData();
   form.set("audio", wav, "clip.wav");
   for (const [name, value] of Object.entries({ ...fields, ui: ui() })) form.set(name, value);
-  const res = await fetch(path, { method: "POST", headers: paying(), body: form, signal });
+  const res = await send("", path, { method: "POST", headers: paying(), body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {
     type No = Partial<Omit<StreetOpen, "open">> & { code?: string };

@@ -4,7 +4,7 @@ use futures_util::StreamExt;
 use sarvam::{NetError, Request as Out, Response as In, Transport};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::future::Future;
 use std::time::Duration;
 use worker::js_sys::Uint8Array;
@@ -12,28 +12,42 @@ use worker::*;
 
 /// The Worker's own way to the internet.
 ///
-/// Cloudflare lets one request wait for 6 answers at the same time, on every plan. The ear asks once for each word, all
-/// at the same time. So the first calls go straight out, and the others go through relays: Durable Objects that make one
-/// call each and have a limit of their own.
+/// Cloudflare lets one request wait for 6 answers at the same time, on every plan. The next ones stand in line until one of the
+/// six has come. A listen takes about 0.1 s from here. A relay is a Durable Object, the nearest ones are in Singapore, and a call
+/// through one takes 0.2 s or more. So a call goes straight out while the line is short. Only in a long passage, where many words
+/// are heard at the same time, the rest goes through relays, which have a limit of their own.
 pub struct Net {
     relays: Option<ObjectNamespace>,
-    sent: Cell<u32>,
+    /// The calls that wait for their answer now.
+    open: Cell<u32>,
+}
+
+/// A call that waits for its answer. It counts until it is dropped, also when nobody waits for it any more.
+struct Waiting<'a>(&'a Cell<u32>);
+
+impl Drop for Waiting<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.0.get() - 1);
+    }
 }
 
 /// Goes before the name of each object that calls Sarvam and has no books to keep. An object stays for ever where it was first
 /// asked for. The old ones were asked for from Los Angeles and Singapore, before the Worker had its place in `wrangler.jsonc`.
 pub const NEAR: &str = "in-";
-const STRAIGHT: u32 = 5;
+/// Three times what may wait at once: the last of them starts after two answers.
+const STRAIGHT: u32 = 18;
 const RELAYS: u32 = 12;
+/// One relay gets so many calls before the next one is woken.
+const FOR_ONE_RELAY: u32 = 6;
 
 impl Net {
     pub fn with_relays(env: &Env) -> Net {
-        Net { relays: env.durable_object("RELAY").ok(), sent: Cell::new(0) }
+        Net { relays: env.durable_object("RELAY").ok(), open: Cell::new(0) }
     }
 
     /// For a relay itself.
     pub fn straight() -> Net {
-        Net { relays: None, sent: Cell::new(0) }
+        Net { relays: None, open: Cell::new(0) }
     }
 }
 
@@ -81,10 +95,11 @@ impl Transport for Net {
         }
         let mut init = RequestInit::new();
         init.with_method(Method::Post).with_headers(headers.clone()).with_body(Some(Uint8Array::from(out.body.as_slice()).into()));
-        let n = self.sent.replace(self.sent.get() + 1);
+        let n = self.open.replace(self.open.get() + 1);
+        let _waiting = Waiting(&self.open);
         if let Some(relays) = self.relays.as_ref().filter(|_| n >= STRAIGHT) {
             headers.set(RELAY_TO, &out.url).map_err(fail)?;
-            let relay = relays.get_by_name(&format!("{NEAR}relay-{}", n % RELAYS)).map_err(fail)?;
+            let relay = relays.get_by_name(&format!("{NEAR}relay-{}", (n - STRAIGHT) / FOR_ONE_RELAY % RELAYS)).map_err(fail)?;
             let request = Request::new_with_init("https://relay/", init.with_headers(headers)).map_err(fail)?;
             return incoming(relay.fetch_with_request(request).await.map_err(fail)?);
         }
@@ -110,6 +125,9 @@ fn incoming(mut answer: Response) -> std::result::Result<In, NetError> {
     Ok(In { status, retry_after, body: Box::pin(body) })
 }
 
+/// On an answer of one of our objects: the city where it runs.
+pub const PLACE: &str = "x-place";
+
 /// The header that tells a relay where to send a call. Relays can only be reached from inside the Worker.
 pub const RELAY_TO: &str = "x-relay-to";
 
@@ -126,23 +144,39 @@ pub struct Payer {
     /// The name in the book of the guard.
     pub who: String,
     own: Option<String>,
+    /// The number that the app gave this request: see [`crate::budget::Seen`].
+    request: Option<String>,
 }
 
 impl Payer {
     /// The site pays, from the limits of this name.
     pub fn site(who: String) -> Payer {
-        Payer { who, own: None }
+        Payer { who, own: None, request: None }
     }
 
     /// `None` when this cannot be a key.
     pub fn own(key: &str) -> Option<Payer> {
         let fits = (16..=200).contains(&key.len()) && key.bytes().all(|b| b.is_ascii_graphic());
-        fits.then(|| Payer { who: "own".into(), own: Some(key.into()) })
+        fits.then(|| Payer { who: "own".into(), own: Some(key.into()), request: None })
     }
 
     /// Inside a Durable Object: the name is a field of the link, and the key is a header.
     pub fn passed_on(who: &str, req: &Request) -> Payer {
-        Payer { who: who.into(), own: req.headers().get(OWN_KEY).ok().flatten() }
+        Payer { who: who.into(), own: req.headers().get(OWN_KEY).ok().flatten(), request: None }
+    }
+
+    /// `request`: the number of the request, when it has one.
+    pub fn for_request(&self, request: Option<String>) -> Payer {
+        Payer { request: request.filter(|r| super::is_session(r)), ..self.clone() }
+    }
+
+    /// The same request, with more names in the book of the guard.
+    pub fn named(&self, who: String) -> Payer {
+        Payer { who, ..self.clone() }
+    }
+
+    pub fn request(&self) -> &str {
+        self.request.as_deref().unwrap_or_default()
     }
 
     pub fn key(&self) -> Option<&str> {
@@ -198,6 +232,7 @@ impl Purse {
             return Ok(Purse { guard: None, address: String::new(), taken: 0, listens, day: 0, photo: false });
         }
         let guard = guard(env)?;
+        ask["request"] = json!(payer.request);
         let mut waited = 0;
         let (answer, day, listens, full) = loop {
             ask["waited"] = waited.into();
@@ -220,9 +255,21 @@ impl Purse {
                 photo: ask["photo"] == true,
             }),
             Answer::Spent => Err(is_full(full.unwrap_or(Full::Street))),
-            Answer::Slow | Answer::Later => Err(Fail::Busy.into()),
+            Answer::Slow | Answer::Later | Answer::Again => Err(Fail::Busy.into()),
             Answer::Photo => Err(Fail::Photo.into()),
         }
+    }
+
+    /// What another part of the Worker needs to close this purse in our place. `None`: the caller pays with an own key.
+    pub fn hand_over(self) -> Option<Taken> {
+        self.guard.map(|_| Taken { address: self.address, taken: self.taken, listens: self.listens, day: self.day })
+    }
+
+    pub fn handed_over(env: &Env, taken: Option<Taken>, listens: u32) -> std::result::Result<Purse, Failure> {
+        let Some(t) = taken else {
+            return Ok(Purse { guard: None, address: String::new(), taken: 0, listens, day: 0, photo: false });
+        };
+        Ok(Purse { guard: Some(guard(env)?), address: t.address, taken: t.taken, listens: t.listens, day: t.day, photo: false })
     }
 
     pub fn hold(&self) -> Hold {
@@ -240,6 +287,15 @@ impl Purse {
             }
         }
     }
+}
+
+/// An open [`Purse`] on its way from the object of a ride to the Worker.
+#[derive(Serialize, Deserialize)]
+pub struct Taken {
+    address: String,
+    taken: u64,
+    listens: u32,
+    day: u64,
 }
 
 /// A note about an open [`Purse`], for an object that can die before it closes it. The object that finds the note gives back
@@ -278,6 +334,38 @@ pub async fn knock(env: &Env, who: &str, most: u32) -> Option<u32> {
     })
 }
 
+thread_local! {
+    static WARMED: Cell<u64> = const { Cell::new(0) };
+    static GUARD_CITY: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Where the guard runs, when it has said so.
+pub fn guard_city() -> String {
+    GUARD_CITY.with_borrow(String::clone)
+}
+const WARM_MS: u64 = 15_000;
+
+/// The player opened the microphone. Opens what the clip will need: the guard, and a connection to Sarvam. It costs nothing, and
+/// it happens at most once in 15 seconds in each running Worker, however many ask for it.
+pub async fn warm_up(env: Env, sarvam: String) {
+    let now = Date::now().as_millis();
+    if now < WARMED.get() + WARM_MS {
+        return;
+    }
+    WARMED.set(now);
+    let mut init = RequestInit::new();
+    init.with_method(Method::Head);
+    let knock = async {
+        if let Ok(request) = Request::new_with_init(&sarvam, &init) {
+            let _ = Fetch::Request(request).send().await;
+        }
+    };
+    let look = async {
+        let _ = Purse::look(&env, &Payer::site(String::new()), 0).await;
+    };
+    futures_util::future::join(knock, look).await;
+}
+
 /// What each pot has given: see [`crate::pots`].
 pub async fn count(env: &Env) -> std::result::Result<serde_json::Value, Failure> {
     let guard = guard(env)?;
@@ -301,10 +389,20 @@ fn guard(env: &Env) -> std::result::Result<Stub, Failure> {
     env.durable_object("GUARD").and_then(|g| g.get_by_name("one")).map_err(closed)
 }
 
+/// Asks the internet in which city this code runs, for `server-timing`. Three letters, like `SIN`.
+pub async fn city() -> Option<String> {
+    let trace = Fetch::Url("https://cloudflare.com/cdn-cgi/trace".parse().ok()?).send().await.ok()?.text().await.ok()?;
+    let city = trace.lines().find_map(|l| l.strip_prefix("colo="))?;
+    (city.len() == 3 && city.bytes().all(|b| b.is_ascii_uppercase())).then(|| city.into())
+}
+
 async fn post<T: serde::de::DeserializeOwned>(guard: &Stub, what: &str, body: &serde_json::Value) -> Result<T> {
     let mut init = RequestInit::new();
     init.with_method(Method::Post).with_body(Some(body.to_string().into()));
     let mut answer = guard.fetch_with_request(Request::new_with_init(&format!("https://guard/{what}"), &init)?).await?;
+    if let Some(city) = answer.headers().get(PLACE)? {
+        GUARD_CITY.replace(city);
+    }
     if answer.status_code() != 200 {
         return Err(Error::RustError(format!("status {}", answer.status_code())));
     }

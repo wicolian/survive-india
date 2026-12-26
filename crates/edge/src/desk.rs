@@ -559,7 +559,10 @@ impl<'a, T: Transport> Desk<'a, T> {
     pub async fn hear_within(&self, clip: &Wav, meant: &str, lang: Lang, ms: Option<u32>) -> Result<Ear, Failure> {
         let start = self.sarvam.net.now_ms();
         let (plan, heard) = self.first(clip, meant, lang).await?;
+        self.mark("listen", start);
+        let from = self.now();
         let report = self.closer(clip, &plan, heard, ms).await;
+        self.mark("ear", from);
         Ok(Ear { report, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
     }
 

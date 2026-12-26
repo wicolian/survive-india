@@ -1,16 +1,18 @@
 //! Everything that knows about Cloudflare: routes, Durable Objects, and the way out to Sarvam.
 
+mod ear;
 mod net;
 mod objects;
 mod phone;
 mod reach;
 mod rematch;
+mod ride;
 mod telegram;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
-use crate::judge;
+use crate::desk::{clip, judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::{judge, near};
 use crate::play::scene_info;
 use crate::pots::JUDGE;
 use crate::sound::{Signer, PATH};
@@ -97,7 +99,8 @@ impl Shop {
 
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
-    let path = req.path();
+    let came = Date::now().as_millis();
+    let path = near::meant(&req.path(), req.headers().get(near::FOR)?.as_deref()).to_string();
     if path == "/api/telegram" {
         return telegram::hook(req, env, &ctx).await;
     }
@@ -146,6 +149,19 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     if req.method() == Method::Options {
         return open_to_all(Response::empty()?.with_status(204));
     }
+    if matches!(shown_pass(&req, &env), Shown::Bad) {
+        // Never a public caller in its place: a judge would pay from the wrong pot and not know it.
+        return open_to_all(Response::from_json(&serde_json::json!({ "error": "way" }))?.with_status(401));
+    }
+    if path == near::PATH && req.method() == Method::Post {
+        let shop = match shop(&env) {
+            Ok(shop) => shop,
+            Err(f) => return open_to_all(refuse(&f, EN)?),
+        };
+        ctx.wait_until(net::warm_up(env.clone(), shop.base.clone()));
+        let here = near::ticket(&shop.key, &address(&req, &env), came);
+        return open_to_all(Response::from_json(&serde_json::json!({ "here": here }))?);
+    }
     let ui = req.query::<Ui>().ok().and_then(|u| u.ui).filter(|u| speaks(u).is_some()).unwrap_or_else(|| EN.into());
     let ride = req.headers().get(RIDE)?.filter(|r| is_session(r));
     // When the caller hangs up, the work still ends, and what it did not use is given back.
@@ -160,13 +176,41 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     if let (Some(ride), Some(key), Ok(r)) = (ride, path.strip_prefix(PATH), &answer) {
         if let Some(price) = r.headers().get(RUPEES)? {
             let key = key.to_string();
-            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key, &price).await });
+            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key, &price, false).await });
         }
     }
-    open_to_all(match answer {
+    let answer = open_to_all(match answer {
         Ok(r) => r,
         Err(f) => refuse(&f, &ui)?,
-    })
+    })?;
+    timed(answer, Date::now().as_millis().saturating_sub(came))
+}
+
+/// Writes the whole time on an answer that tells its steps, and the city of the guard. The time has the way of the clip into the
+/// Worker in it, and not the way to the player.
+fn timed(answer: Response, ms: u64) -> Result<Response> {
+    if let Some(steps) = answer.headers().get("server-timing")? {
+        let city = net::guard_city();
+        let steps = if city.is_empty() { steps } else { steps.replace("guard;", &format!("guard;desc=\"{city}\";")) };
+        answer.headers().set("server-timing", &format!("{steps}, total;dur={ms}"))?;
+    }
+    Ok(answer)
+}
+
+/// The pass of [`near`], on the straight way. The front door knows the visitor better, so there a pass says nothing.
+enum Shown {
+    Nothing,
+    Bad,
+    Who(String),
+}
+
+fn shown_pass(req: &Request, env: &Env) -> Shown {
+    // The tiny post of a page that has no pass yet sends an empty one.
+    let Some(pass) = req.headers().get(near::PASS).ok().flatten().filter(|p| !p.is_empty() && !account::worker::through_the_front_door(req, env)) else {
+        return Shown::Nothing;
+    };
+    let who = shop(env).ok().and_then(|shop| near::payer(&shop.key, &pass, &address(req, env), Date::now().as_millis()));
+    who.map_or(Shown::Bad, Shown::Who)
 }
 
 /// Every day after midnight in India: see `triggers` in wrangler.jsonc.
@@ -211,6 +255,8 @@ fn judge_code(env: &Env) -> Option<String> {
 
 /// Who pays: a key that the caller brought, or else the site. For the site it is the address, and before it the mark of the
 /// judges for a browser that opened their link. A key that is refused never falls back to ours.
+///
+/// On the straight way only the pass of the front door says that somebody is a judge. A cookie says nothing there.
 async fn payer(req: &Request, env: &Env) -> std::result::Result<Payer, Failure> {
     let address = address(req, env);
     if let Some(key) = req.headers().get(OWN_KEY).ok().flatten() {
@@ -220,7 +266,12 @@ async fn payer(req: &Request, env: &Env) -> std::result::Result<Payer, Failure> 
             None => Ok(payer),
         };
     }
-    let cookies = req.headers().get("cookie").ok().flatten();
+    match shown_pass(req, env) {
+        Shown::Who(who) => return Ok(Payer::site(who)),
+        Shown::Bad => return Err(Failure::with(Fail::Input, "this pass is not good")),
+        Shown::Nothing => {}
+    }
+    let cookies = req.headers().get("cookie").ok().flatten().filter(|_| !account::worker::round_the_front_door(req, env));
     let is_judge = judge::is_judge(judge_code(env).as_deref(), cookies.as_deref(), Date::now().as_millis());
     Ok(Payer::site(if is_judge { format!("{JUDGE}{address}") } else { address }))
 }
@@ -260,8 +311,9 @@ fn open_to_all(r: Response) -> Result<Response> {
     }
     h.set("access-control-allow-origin", "*")?;
     h.set("access-control-allow-methods", "GET, POST, OPTIONS")?;
-    h.set("access-control-allow-headers", "content-type, authorization, x-ride")?;
-    h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing, retry-after"))?;
+    h.set("access-control-allow-headers", "content-type, authorization, x-ride, x-way, x-for")?;
+    h.set("access-control-expose-headers", &format!("{RUPEES}, server-timing, retry-after, {}", near::OURS))?;
+    h.set(near::OURS, "1")?;
     h.set("access-control-max-age", "86400")?;
     if h.get("cache-control")?.is_none() {
         h.set("cache-control", "no-store")?;
@@ -291,6 +343,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
             (ui, answer)
         }
         (Method::Get, p) if phone::is_mine(p) => (ui, phone::line(req, env, &payer).await),
+        (Method::Get, near::WAY) => (ui, way(req, env, &payer)),
         (Method::Get, "/v1/open") => (ui, open(env, &payer).await),
         (Method::Post, "/v1/sarvam-key") => (ui, try_key(env, &payer).await),
         (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),
@@ -366,6 +419,23 @@ async fn count(req: Request, env: &Env) -> Answer {
         return Err(Failure::with(Fail::Input, "no such path"));
     }
     Response::from_json(&net::count(env).await?).map_err(broken)
+}
+
+#[derive(Deserialize)]
+struct Way {
+    here: Option<String>,
+}
+
+/// GET /v1/way: the straight address of this Worker, when it has one, and with a ticket the pass for it. See [`near`].
+fn way(req: Request, env: &Env, payer: &Payer) -> Answer {
+    let straight = env.var("STRAIGHT").ok().map(|v| v.to_string()).filter(|v| !v.is_empty());
+    let mut out = serde_json::json!({ "straight": straight });
+    if let Some(ticket) = req.query::<Way>().ok().and_then(|w| w.here).filter(|_| !payer.is_own()) {
+        let pass = near::pass(&shop(env)?.key, &ticket, &payer.who, Date::now().as_millis());
+        out["pass"] = pass.ok_or_else(|| Failure::with(Fail::Input, "this ticket is not good"))?.into();
+        out["seconds"] = (near::PASS_MS / 1000).into();
+    }
+    Response::from_json(&out).map_err(broken)
 }
 
 /// GET /v1/open: can the street listen now? The app asks before it asks for the microphone.
@@ -476,9 +546,9 @@ async fn ear(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (String,
         let worst = worst_case(seconds, words);
         // Only our own pages know that a clip is a sample file. Without the word, nothing of a clip is kept.
         let sample = fields.text("fixed").is_some_and(|f| f == "yes");
+        let payer = &payer.for_request(fields.text("request"));
         with_key(&req, env, payer, worst, seconds, async |who| {
-            let ask = [("text", &*text), ("lang", &code), ("ui", &ui)];
-            objects::ask_ear(env, &ask, audio, sample, &who).await
+            ear::hear(env, ear::Ask { text: &text, lang: &code, ui: &ui }, &audio, sample, &who).await
         })
         .await
     };
@@ -496,7 +566,7 @@ async fn with_key(req: &Request, env: &Env, payer: &Payer, worst: u64, seconds: 
         Err(refusal) => return account::worker::refuse(&refusal).map_err(broken),
     };
     let who = pass.as_ref().map_or_else(|| payer.who.clone(), |p| format!("{} {}", payer.who, p.who()));
-    let answer = work(Payer::site(who)).await;
+    let answer = work(payer.named(who)).await;
     if let Some(pass) = pass {
         let spent = match &answer {
             // An answer with no price did cost nothing: it was refused before the first listen.
@@ -528,9 +598,9 @@ async fn phrase(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (Stri
         LIBRARY.with(|l| phrase_of(l, &code, &id).map(|_| ()))?;
         let audio = fields.file("audio", LARGEST_CLIP).await?;
         let seconds = (audio.len() as f32 / WAV_SECOND).min(LONGEST_CLIP);
+        let payer = &payer.for_request(fields.text("request"));
         with_key(&req, env, payer, worst_listen(seconds), seconds, async |who| {
-            let ask = [("phrase", &*id), ("lang", &code), ("ui", &ui)];
-            objects::ask_ear(env, &ask, audio, false, &who).await
+            ear::phrase(env, ear::Ask { text: &id, lang: &code, ui: &ui }, &audio, &who).await
         })
         .await
     };
@@ -538,7 +608,7 @@ async fn phrase(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (Stri
     (ui, answer)
 }
 
-/// The three calls that belong to a session. The form is read here, and the session gets plain fields and bytes.
+/// The three calls that belong to a session. The form is read here.
 async fn turn(mut req: Request, env: &Env, payer: &Payer, what: &str) -> Answer {
     let (name, largest) = if what == "voice" { ("sample", LARGEST_SAMPLE) } else { ("audio", LARGEST_CLIP) };
     let fields = Fields::read(&mut req, largest).await?;
@@ -552,5 +622,15 @@ async fn turn(mut req: Request, env: &Env, payer: &Payer, what: &str) -> Answer 
     let (line, word) = (fields.text("line").unwrap_or_default(), fields.text("word").unwrap_or_default());
     let loud = fields.text("loud").unwrap_or_default();
     let audio = fields.file(name, largest).await?;
+    if let (true, Ok(clip)) = (what != "voice", clip(&audio, LONGEST_CLIP)) {
+        let some = |field| Some(field).filter(|f: &&str| !f.is_empty());
+        if what == "drill" && word.is_empty() {
+            return Err(Failure::with(Fail::Input, "the field \"word\" is missing"));
+        }
+        let word = some(&*word).filter(|_| what == "drill");
+        let ask = ride::Turn { ride: &session, word, line: some(&line), loud: &loud };
+        return ride::turn(env, ask, &clip, &payer.for_request(fields.text("request"))).await;
+    }
+    // A voice copy, and a clip that nobody can hear. The ride knows what silence means there.
     objects::ask_session(env, &session, what, &[("line", &line), ("word", &word), ("loud", &loud)], audio, Some(payer)).await
 }

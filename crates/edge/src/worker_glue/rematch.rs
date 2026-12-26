@@ -4,7 +4,7 @@
 //! one of them, or a recording, to a log. These answers never get the header that opens them to other sites.
 
 use super::net::Payer;
-use super::{address, objects, RUPEES};
+use super::{address, ear, RUPEES};
 use account::desk::{Reason, Refusal};
 use account::rematch::{Rematch, Sound, LARGEST, LONGEST};
 use account::worker::{d1, refuse, D1};
@@ -115,8 +115,7 @@ async fn listen(env: &Env, from: &str, most: i64) {
         let rematch = Rematch::new(d1(env)?);
         let payer = Payer::site(from.to_string());
         for clip in rematch.waiting(most, now()).await? {
-            let ask = [("text", clip.text), ("lang", "kn-IN"), ("ui", "en-IN")];
-            let answer = objects::ask_ear(env, &ask, clip.wav.clone(), false, &payer).await;
+            let answer = ear::hear(env, ear::Ask { text: clip.text, lang: "kn-IN", ui: "en-IN" }, &clip.wav, false, &payer).await;
             let Ok(mut answer) = answer else { continue };
             let rupees = answer.headers().get(RUPEES).ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0.0);
             let Ok(report) = answer.json::<Value>().await else { continue };
