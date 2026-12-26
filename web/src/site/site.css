@@ -124,3 +124,24 @@ img, svg { display: block; max-width: 100%; }
 .said[data-verdict="slip"] { background: var(--kumkum); color: var(--jasmine); animation: turn 420ms var(--turn); }
 @keyframes turn { from { transform: perspective(24rem) rotateX(90deg); } }
 [hidden] { display: none !important; }
+
+/* The browser's text size can leave less than 16em across a phone. */
+body { overflow-wrap: anywhere; }
+.top, .foot { --ring: var(--jasmine); }
+.foot li a { min-width: 44px; }
+.code figcaption { flex-wrap: wrap; }
+.btn { text-wrap: balance; }
+@media (max-width: 19em) {
+  :root { --gap: 16px; }
+  body main:not(:has(.hero)) h1 { font-size: 1.625rem; }
+  .top { position: relative; flex-wrap: wrap; }
+  .brand { white-space: normal; }
+  .top nav { display: none; }
+  .top .btn { padding-inline: 0.625rem; }
+  html { scroll-padding-top: 0; }
+  .code figcaption { padding-inline: 0.5rem; }
+  .code pre { padding-inline: 0.5rem; }
+}
+
+/* Keep the kerb below the fold while the short account placeholder becomes the list of rides. */
+.page.mine { min-height: calc(100svh - 3.75rem); }

@@ -144,7 +144,11 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
   const go = (i: number, behavior: ScrollBehavior = "smooth") => {
     const el = rail.current?.children[i] as HTMLElement | undefined;
     const box = rail.current;
-    if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior });
+    if (!el || !box) return;
+    box.scrollTo({
+      left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior,
+    });
   };
 
   // A slow phone can pause on the way. The rail still ends at the city that was asked for, unless a finger takes over.
@@ -163,9 +167,20 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
     const box = rail.current;
     if (!box) return;
     let timer = 0;
+    // A rotation or a change in text size can snap the rail to a different city.
+    // Restore the chosen board before the scroll handler treats that as a swipe.
+    let width = box.clientWidth;
+    const resize = new ResizeObserver(() => {
+      if (box.clientWidth === width) return;
+      width = box.clientWidth;
+      clearTimeout(timer);
+      if (width) go(wanted.current ?? at, "instant");
+    });
+    resize.observe(box);
     const rest = () => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
+        if (!box.clientWidth || box.clientWidth !== width) return;
         const middle = box.scrollLeft + box.clientWidth / 2;
         const far = [...box.children].map((c) => Math.abs((c as HTMLElement).offsetLeft + c.clientWidth / 2 - middle));
         const i = far.indexOf(Math.min(...far));
@@ -181,6 +196,7 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
     box.addEventListener("scroll", rest, { passive: true });
     return () => {
       clearTimeout(timer);
+      resize.disconnect();
       box.removeEventListener("scroll", rest);
       box.removeEventListener("wheel", hand);
       box.removeEventListener("touchstart", hand);

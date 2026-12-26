@@ -1,7 +1,7 @@
 .acts { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 .lost { display: grid; gap: 2rem; align-items: center; }
 .lost img { width: min(24rem, 100%); height: auto; border-radius: var(--r-card); }
-@media (min-width: 48rem) { .lost { grid-template-columns: 1fr auto; } .lost img { order: 1; max-height: calc(100svh - 14rem); width: auto; } }
+@media (min-width: 48rem) { .lost { grid-template-columns: 1fr auto; } .lost img { order: 1; width: min(24rem, max(0px, (100svh - 14rem) * 0.86)); aspect-ratio: 860 / 1000; } }
 
 /* The film. The height limit keeps the whole picture and its buttons on a laptop screen. */
 .reel { padding: clamp(2rem, 5vw, 3.5rem) var(--side) clamp(1.5rem, 3vw, 2.5rem); }
