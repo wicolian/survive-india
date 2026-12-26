@@ -35,6 +35,6 @@ A ride takes three minutes. A new sound takes days. The word that you missed com
 
 - In 17 of 24 clips with a wrong word, speech to text wrote the right word. In 7 it wrote the word that was said.
 - On 1,200 Kannada words that 126 real people said right, the ear called 18 wrong (1.5%).
-- It misses slips too: it caught 12 of 28 that we cut into real voices. No learners are in these tests yet, and no native speaker has checked the lines and tips.
+- It misses slips too: of 28 that we joined into real voices it caught all 12 with a wrong sound, and none of the 16 where only the length of the last vowel differs. No learners are in these tests yet, and no native speaker has checked the lines and tips.
 
 [All results, with their limits](results.md). [Test it with your own voice](https://survive.kelashik.in/play/#ear).
