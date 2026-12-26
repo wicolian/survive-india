@@ -13,7 +13,8 @@
 **We reject three defaults:** a row of feature cards with icons (three stops of one real ride instead); a big-number strip
 (24 painted tiles that you can count instead); a "trusted by" row (the lab report with its limits instead).
 
-**References.** Mobbin refused the connection on 25 Dec, so no screen was copied from it. Patterns we know and use: the self-playing first
+**References.** From Mobbin (26 Dec): Blinkit "Sorry! Didn't hear that", Brainly "Didn't catch that" and ElevenLabs "Voice verification
+failed" for a check that did not work; CapWords, one word once more in amber, for the question. Patterns we know and use: the self-playing first
 lesson of Duolingo, the live request box of the Stripe docs, the passkey sheet of iOS. Our own game screens come first.
 
 **Built with** `vite.ts` (a plugin): shared head and footer, docs from `docs/ear`, numbers from `lab`. No word of the docs and no number is typed twice.
@@ -26,8 +27,14 @@ You say one line to a driver. Speech to text writes the right word. The street h
   picture is on the screen. It waits at most 4 seconds for the 3D street, then a drawing takes the place of the 3D thing until the 3D one lands.
 - **A recording is always named as one.** The two buttons play a computer voice, and the street uses the answer that the ear gave for that
   same clip (`lines.json`, made by `scripts/literal.py`). They send no request and cost nothing.
-- **When live voice is closed** (`GET /v1/open`, or a refused `/v1/ear`), the mic plays the recording, and one line says "resting until" or
-  "used up". The visitor is never blamed.
+- **A check that did not work is never a result.** No answer, no network or no money left: the hero says "I could not check your voice."
+  No thing falls and nothing is red. "Try again" sends the same recording once more. The example plays only after a tap on it. We wait 20 s:
+  an answer took 1.6 to 4.6 s in three live calls, and a clip of 4 s needs 10 s to go up at 100 kbit/s. After 4 s a line says that we still listen.
+- **Another line, or another language:** "That was not this line", and no word gets the blame. The rule and its limit are the ride's
+  (`ear/other-line.ts`; its test replays 240 lines of real people).
+- **A word that only sounded wrong alone** (`proof: "alone"`) is a question, as in the ride. The thing falls and the driver says his line, in
+  amber, and the mic asks for that one word. The second listen decides (`ear/doubt.ts`): the same slip makes it red, the right word takes the thing away.
+- **One player at a time** (`one-player.ts`): a film, a clip or the ride in its frame pauses the others.
 - **`game.ts`**: "Can you fool the transcript?" Three pairs of recordings with the same text. Its voices and letters load after the first scroll.
 - **`clip.ts`**: a 720 x 1280 clip of 6 to 8 seconds, made in the browser. Nothing is uploaded. The player's own voice goes in only after a yes.
 - **Gentle languages** (all but Kannada and Bengali) say "It sounded like", never "wrong".
