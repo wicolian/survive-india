@@ -181,7 +181,9 @@ impl<T: Transport> Desk<'_, T> {
              tell something.\n\
              e_say2: the most important detail that they gave. If they gave none: what it means for the newcomer, or how it feels: I am worried about it. After a no: that your mind is \
              made up.\n\
-             e_say3: what c_person can do now, as a request or a question to them. News may leave nothing to do: then ask if it is all \
+             e_say3: what c_person can do for the newcomer, as a kind request or a question: Can you...? or Please... Never an order, and no \"now\" or \"at \
+             once\" when they did not say it. With the day or the hour in it when they gave one: Can you come today? \
+             Can you give me leave tomorrow? To buy something: ask for the price. News may leave nothing to do: then ask if it is all \
              right. Thanks end with the thanks and ask nothing. c_person heard it already, so never ask them to tell it to somebody.\n\
              Keep every fact that they gave, such as a day, an hour or a part of the body, with its own person and thing. Leave out the day \
              of the talk itself (\"tomorrow I must ask him\"). Never make up when, where or why: without a reason in the wish the lines give none, also not that \
@@ -189,12 +191,12 @@ impl<T: Transport> Desk<'_, T> {
              No digits, no names of people.\n\
              For doctor, police and law the lines only tell what happened, ask for help, or ask to say it again slowly.\n\
              Examples:\n\
-             \"my maid must not come on Sunday, we are away\": c_person maid, d_goal Tell the maid not to come on Sunday, d_told We are away on \
-             Sunday, so please do not come, e_say1 We are away on Sunday, e_say2 Please do not come that day, e_say3 Can you come on Monday?\n\
+             \"my cook must not come on Thursday, we travel\": c_person cook, d_goal Tell the cook not to come on Thursday, d_told We travel on \
+             Thursday, so please do not come, e_say1 We travel on Thursday, e_say2 Please do not come that day, e_say3 Can you come on Friday?\n\
              \"the fan is broken, tell the electrician\": c_person electrician, d_goal Get the fan repaired, d_told My fan is broken, please repair \
              it, e_say1 My fan is broken, e_say2 It is very hot without it, e_say3 Can you repair it today?\n\
              \"ask my boss if I can go home early on Friday\": c_person boss, d_goal Get Friday evening free, d_told Can I go home early on Friday?, \
-             e_say1 I want to go home early on Friday, e_say2 It is important for me, e_say3 Can I go early that day?\n\
+             e_say1 I want to go home early on Friday, e_say2 It is important for me, e_say3 Can I go early on Friday?\n\
              \"tell my aunt that my train is late\": c_person aunt, d_goal Tell your aunt about the late train, d_told My train is late, so I will \
              reach you later, e_say1 My train is late, e_say2 I will reach your home later, e_say3 Is that all right for you?\n\
              \"say no to the milkman, we have too much\": c_person milkman, d_goal Stop the extra milk, d_told I do not want more milk, we have too \
@@ -204,11 +206,11 @@ impl<T: Transport> Desk<'_, T> {
              \"tell my father-in-law that I love his garden\": c_person father-in-law, d_goal Praise his garden, d_told I love your garden, e_say1 Your \
              garden is beautiful, e_say2 I love to sit here, e_say3 Thank you for showing it to me\n\
              \"gate ke saamne wali gaadi, padosi ko bolo hata le\": c_person neighbour, d_goal Get the car moved, d_told Your car is in front of the gate, \
-             please move it, e_say1 Your car is in front of the gate, e_say2 I cannot get out, e_say3 Please move it now\n\
+             please move it, e_say1 Your car is in front of the gate, e_say2 I cannot get out, e_say3 Can you please move it?\n\
              \"these shoes are too big\": c_person shoe seller, d_goal Get smaller shoes, d_told These shoes are too big for me, e_say1 These shoes are \
              too big, e_say2 My feet slip in them, e_say3 Do you have a smaller size? Too big needs smaller, and too loose needs tighter.\n\
              \"milk\": a_kind talk, c_person milk seller, d_goal Buy fresh milk, d_told I need fresh milk, e_say1 I need some milk, e_say2 Is it fresh \
-             today?, e_say3 Please give me one packet\n\
+             today?, e_say3 How much is one packet?\n\
              When a_kind is not talk, write - in every text.";
         let mut schema = texts(&["a_kind", "b_topic", "c_person", "d_goal", "d_told", "e_hello", "e_say1", "e_say2", "e_say3"]);
         schema["properties"]["a_kind"]["enum"] = json!(["talk", "no_talk", "harmful"]);
@@ -279,7 +281,7 @@ impl<T: Transport> Desk<'_, T> {
              things in English that they say straight to this person.\n\
              hello: the person speaks first: hello in {l}, as this person really says it, 2 to 6 words. The person is a {}.\n\
              line1, line2, line3: now the learner speaks: say1, say2 and say3 in {l}, one for one, with every fact and nothing \
-             more. No greeting. As people really speak in the street: polite, short, 2 to 7 words, no book language. The line is \
+             more: the same day, and never \"today\" or \"now\" when it is not there. No greeting. As people really speak in the street: polite, short, 2 to 7 words, no book language. The line is \
              right for a man and for a woman.\n\
              line1b, line2b, line3b: the same three things once more, in other and even easier words, 2 to 6 words.\n\
              In say1, say2 and say3 \"I\", \"me\" and \"my\" are the learner, and \"you\" is the person, with the polite word for you. \
