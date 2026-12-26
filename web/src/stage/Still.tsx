@@ -185,6 +185,9 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
           {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto looks={PEOPLE[city] ?? PEOPLE.bengaluru!} />}
         </g>
       </g>
+      {/* Rendered with street.html, dusk, idle and a blank meter. The fare still comes from the game.
+          The drawing underneath covers missing images and the two actions that leave the seat. */}
+      {scene && <image className="street-frame" href={`/street/stills/${encodeURIComponent(scene)}.webp`} width="1200" height="900" />}
       <Thing kind={thing} />
       <g className="petals" fill="#f79a1e">
         {PETALS.map(({ x, y, at, turn }) => (

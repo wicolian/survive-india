@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Lang } from "../contract";
 import { useGame } from "../game/live";
 import { htmlLang, t } from "../i18n";
+import { CapitalHint } from "../parts/CapitalHint";
 import { Icon } from "../parts/Icon";
 import { TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
@@ -56,10 +57,17 @@ export function Hello() {
                 <b>{roman}</b>
                 <span lang={htmlLang(lang)}>{text}</span>
               </p>
+              <CapitalHint text={roman} />
               <p className="note" role="status">
-                {t(heard ? "hello.next" : asking ? "hello.allow" : hello === "quiet" && mic === "off" ? "hello.quiet" : "hello.why")}
+                {heard ? t("hello.next") : asking ? t("hello.allow") : hello === "quiet" && mic === "off" ? t("hello.quiet") : null}
               </p>
-              {!heard && <p className="note">{t("hello.notice")} <a href="/privacy/" target="_blank" rel="noreferrer">{t("hello.privacy")}</a></p>}
+              {!heard && (
+                <details className="why">
+                  <summary>{t("hello.privacy")}</summary>
+                  <p>{t("hello.why")} {t("hello.notice")}</p>
+                  <a className="link" href="/privacy/" target="_blank" rel="noreferrer">{t("hello.policy")} <Icon name="on" size={18} /></a>
+                </details>
+              )}
             </div>
             <div className="dock centre">
               {heard ? (
