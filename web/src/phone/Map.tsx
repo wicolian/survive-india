@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Ref } from "react";
 import { t } from "../i18n";
 import type { Spot } from "./read";
+import type { Tongue } from "./tongues";
 
 type Point = readonly [x: number, y: number];
 const CORNER: Point = [180, 146];
@@ -22,11 +23,11 @@ const ROOFS = [
   [-640, -300, 240, 220], [-380, -300, 170, 220], [-190, -300, 260, 220], [90, -300, 200, 220], [310, -300, 240, 220], [570, -300, 200, 220], [790, -300, 280, 220],
 ] as const;
 
-function Board({ x, y, own, said }: { x: number; y: number; own: string; said: string }) {
+function Board({ x, y, own, said, lang }: { x: number; y: number; own: string; said: string; lang: string }) {
   return (
     <g transform={`translate(${x} ${y})`} textAnchor="middle">
       <rect x="-52" y="0" width="104" height="39" rx="6" className="line-board" />
-      <text y="16" className="line-own" lang="kn">
+      <text y="16" className="line-own" lang={lang}>
         {own}
       </text>
       <text y="32" className="line-said">
@@ -37,7 +38,8 @@ function Board({ x, y, own, said }: { x: number; y: number; own: string; said: s
 }
 
 /** What Manju sees: four places, two streets, and his auto. It moves only when he has understood something. */
-export function Map({ at, spot, talks }: { at: Ref<HTMLDivElement>; spot: Spot; talks: "manju" | "you" | null }) {
+export function Map({ at, spot, talks, tongue }: { at: Ref<HTMLDivElement>; spot: Spot; talks: "manju" | "you" | null; tongue: Tongue }) {
+  const lang = tongue.lang.slice(0, 2);
   const auto = useRef<SVGGElement>(null);
   const last = useRef<{ spot: Spot; turn: number }>({ spot: "gate", turn: 0 });
 
@@ -85,7 +87,7 @@ export function Map({ at, spot, talks }: { at: Ref<HTMLDivElement>; spot: Spot; 
           <path d="M-7 0v-12a7 7 0 0 1 14 0V0Z" fill="#ffd98a" />
           <circle cy="-62" r="4" fill="#f7c51e" />
         </g>
-        <Board x={180} y={74} own="ದೇವಸ್ಥಾನ" said={t("manju.temple")} />
+        <Board x={180} y={74} lang={lang} own={tongue.boards.temple} said={t("manju.temple")} />
 
         {/* Bakery, to the left: a striped awning, and light under it */}
         <g transform="translate(58 70)">
@@ -95,7 +97,7 @@ export function Map({ at, spot, talks }: { at: Ref<HTMLDivElement>; spot: Spot; 
           <path d="M-28-30h14v10a7 7 0 0 1-14 0ZM0-30h14v10a7 7 0 0 1-14 0ZM28-30h14v10a7 7 0 0 1-14 0Z" fill="#fdf8ec" />
           <rect x="-42" y="-42" width="84" height="12" rx="3" fill="#7a2f22" />
         </g>
-        <Board x={58} y={74} own="ಬೇಕರಿ" said={t("manju.bakery")} />
+        <Board x={58} y={74} lang={lang} own={tongue.boards.bakery} said={t("manju.bakery")} />
 
         {/* Petrol pump, to the right: a flat roof with cold light. Nobody there */}
         <g transform="translate(302 70)">
@@ -104,14 +106,14 @@ export function Map({ at, spot, talks }: { at: Ref<HTMLDivElement>; spot: Spot; 
           <rect x="-11" y="-24" width="22" height="24" rx="3" fill="#d8e6ee" />
           <rect x="-7" y="-20" width="14" height="8" rx="1" fill="#274b63" />
         </g>
-        <Board x={302} y={74} own="ಪೆಟ್ರೋಲ್ ಪಂಪ್" said={t("manju.pump")} />
+        <Board x={302} y={74} lang={lang} own={tongue.boards.pump} said={t("manju.pump")} />
 
         {/* The metro gate, where he waits */}
         <g transform="translate(98 212)">
           <rect x="-21" y="-28" width="42" height="24" rx="6" fill="#6a4a9a" />
           <path d="M-9-10v-12l9 8 9-8v12" fill="none" stroke="#fdf8ec" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" />
         </g>
-        <Board x={98} y={212} own="ಮೆಟ್ರೋ" said={t("manju.metro")} />
+        <Board x={98} y={212} lang={lang} own={tongue.boards.metro} said={t("manju.metro")} />
 
         {/* You */}
         <g transform="translate(34 138)" className="line-you">

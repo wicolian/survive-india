@@ -2,7 +2,8 @@ import { askMic } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import type { Speaker } from "../audio/speaker";
 import { NetError } from "../net/transport";
-import { GREETING, RECORDED } from "./recorded";
+import type { Call } from "./recorded";
+import type { Tongue } from "./tongues";
 
 export interface Said {
   who: "manju" | "you";
@@ -21,12 +22,12 @@ export interface Hears {
 /** Ends the call. More than once is fine. */
 export type HangUp = () => void;
 
-/** Our server signs the address and pays, so the page never has a key. It reads no names from the path. */
-const ASK = { org_id: "survive-india", workspace_id: "phone", app_id: "manju" };
+/** Our server signs the address and pays, so the page never has a key. Of the path it reads only which Manju. */
+const ASK = { org_id: "survive-india", workspace_id: "phone" };
 const PATIENCE_S = 12;
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
-export async function dial(hears: Hears): Promise<HangUp> {
+export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
   // The SDK opens the line first and asks for the microphone second. A "no" would then cost a call.
   audioRole("play-and-record");
   try {
@@ -51,6 +52,7 @@ export async function dial(hears: Hears): Promise<HangUp> {
     customHeaders: { "x-phone": "1" },
     config: {
       ...ASK,
+      app_id: tongue.agent,
       user_identifier: crypto.randomUUID(),
       user_identifier_type: "custom",
       interaction_type: InteractionType.CALL,
@@ -62,7 +64,7 @@ export async function dial(hears: Hears): Promise<HangUp> {
     stateCallback: async (state) => {
       if (state === AgentState.SPEAKING) {
         // Sarvam sends the greeting as sound only.
-        if (!greeted) hears.said({ who: "manju", text: GREETING });
+        if (!greeted) hears.said({ who: "manju", text: tongue.greeting });
         greeted = true;
         hears.turn("manju");
       } else if (state === AgentState.LISTENING && greeted) hears.turn("you");
@@ -87,15 +89,14 @@ export async function dial(hears: Hears): Promise<HangUp> {
   return stop;
 }
 
-/** The recorded call, with the lines at their real times. It costs nothing. */
-export function replay(hears: Hears, speaker: Speaker): HangUp {
+/** A recorded call, with the lines at their real times. It costs nothing. */
+export function replay({ sound, lines, starts }: Call, hears: Hears, speaker: Speaker): HangUp {
   let started = 0;
   let next = 0;
-  const { lines, starts } = RECORDED;
   let who: Said["who"] = "manju";
   hears.turn(who);
   void speaker
-    .play(RECORDED.sound, {
+    .play(sound, {
       onLevel: (level) => {
         started ||= performance.now();
         const ms = performance.now() - started;

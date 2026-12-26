@@ -129,7 +129,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 | [More languages](https://survive.kelashik.in/play/#gentle) | Read a phrase aloud and compare it with the text Saaras heard in 12 more languages. No driver or voice playback. |
 | [How do I say this?](https://survive.kelashik.in/play/#say) | Say what you need in your own language. Get a line for the street and practise saying it. |
 | [Read the street](https://survive.kelashik.in/play/#sign) and [landlord call](https://survive.kelashik.in/play/#call) | Read a sign from a photo or negotiate a deposit in the browser. |
-| [Manju phones you](https://survive.kelashik.in/play/#manju) | A live call in Kannada on Sarvam Voice Agents. He is at the metro and cannot find you. A recorded call is there too. |
+| [Manju phones you](https://survive.kelashik.in/play/#manju) | A live call on Sarvam Voice Agents, in Kannada, [Hindi](https://survive.kelashik.in/play/#manju/hi-IN) or [Tamil](https://survive.kelashik.in/play/#manju/ta-IN). He is at the metro and cannot find you. A recorded call is there for each language. |
 | [My progress](https://survive.kelashik.in/account/) and [Developers](https://survive.kelashik.in/developers/) | Guest progress, passkey sign-in and developer keys. Passkeys still need a real phone check. |
 
 Kannada and Bengali meet the [strict threshold](lab/human/languages.json). In the other eight spoken languages, the driver asks again before counting a slip. See [the language results](docs/results.md#languages-what-works-where).

@@ -2,30 +2,31 @@ import { useEffect, useRef, useState } from "react";
 import { chime } from "../audio/chime";
 import { MicError } from "../audio/recorder";
 import { useGame } from "../game/live";
-import { t, type Key } from "../i18n";
+import { languageName, t } from "../i18n";
 import { NetError } from "../net/transport";
-import { closePage, openPage } from "../pages";
+import { closePage, openPage, swapPage, usePart } from "../pages";
 import { Icon } from "../parts/Icon";
 import { dial, replay, type HangUp, type Hears, type Said } from "../phone/line";
 import { Map } from "../phone/Map";
 import { clock, found, gist, moves, type Spot } from "../phone/read";
+import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
+import { KANNADA, TONGUES, tongueOf } from "../phone/tongues";
 
 type Stage = "rings" | "opening" | "talk" | "after";
 
-/** What helps you to be found. The sounds are Sarvam voices. */
-const LINES: { own: string; means: Key; sound: string }[] = [
-  { own: "ಬೇಕರಿ ಮುಂದೆ ಇದ್ದೀನಿ", means: "manju.line1", sound: "/phone/say-1.mp3" },
-  { own: "ದೇವಸ್ಥಾನದ ಹತ್ರ ಎಡಕ್ಕೆ ತಿರುಗಿ", means: "manju.line2", sound: "/phone/say-2.mp3" },
-  { own: "ಮತ್ತೆ ಹೇಳಿ", means: "manju.line3", sound: "/phone/say-3.mp3" },
-];
 /** His last words are longer than the line about them. Then the call ends. */
 const LAST_WORDS_MS = 4200;
 
 /** Manju phones you, live, on Sarvam Voice Agents. He listens all the time and can be interrupted, like on a real phone. */
 export function Manju() {
-  const { game } = useGame();
-  const roman = useRoman();
+  const { game, state } = useGame();
+  /** The address says the language, so a link can open the call in Hindi. */
+  const tongue = tongueOf(usePart()) ?? KANNADA;
+  const { lang, lines: help } = tongue;
+  const own = lang.slice(0, 2);
+  const spell = useRoman();
+  const roman = (text: string) => spell(text, lang);
   const [stage, setStage] = useState<Stage>("rings");
   const [recorded, setRecorded] = useState(false);
   const [lines, setLines] = useState<Said[]>([]);
@@ -73,8 +74,8 @@ export function Manju() {
         setStage("talk");
         setLines((all) => [...all, line]);
         if (line.who === "you") return;
-        setSpot((from) => moves(line.text, from));
-        if (!found(line.text)) return;
+        setSpot((from) => moves(line.text, from, tongue));
+        if (!found(line.text, tongue)) return;
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
@@ -87,9 +88,9 @@ export function Manju() {
         setStage("after");
       },
     };
-    if (!live) return void (hangUp.current = replay(hears, game.speaker));
+    if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
     try {
-      const stop = await dial(hears);
+      const stop = await dial(tongue, hears);
       if (!here()) return stop();
       hangUp.current = stop;
     } catch (e) {
@@ -127,23 +128,30 @@ export function Manju() {
   if (stage === "after")
     return (
       <main className="play line" data-stage="after">
-        <Map at={map} spot={spot} talks={null} />
+        <Map at={map} spot={spot} talks={null} tongue={tongue} />
         {header}
-        <After lines={lines} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} />
+        <After lines={lines} won={lines.some((l) => l.who === "manju" && found(l.text, tongue))} lang={own} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} />
       </main>
     );
 
   if (stage !== "talk")
     return (
       <main className="play line" data-stage={stage}>
-        <Map at={map} spot="gate" talks={null} />
+        <Map at={map} spot="gate" talks={null} tongue={tongue} />
         {header}
         <section className="sheet">
           <div className="sheet-body">
             <h1 className="small">{t("manju.title")}</h1>
+            <div className="seg line-tongues" role="group" aria-label={t("manju.tongue")}>
+              {TONGUES.map((x) => (
+                <button type="button" key={x.lang} aria-pressed={x === tongue} disabled={stage === "opening"} onClick={() => swapPage("manju", x.lang)}>
+                  {languageName(x.lang, state.ui)}
+                </button>
+              ))}
+            </div>
             <p className="lead">{t("manju.job")}</p>
             <ul className="line-help">
-              {LINES.map(({ own, means, sound }) => (
+              {help.map(({ own, means, sound }) => (
                 <li key={sound}>
                   <button type="button" onClick={() => (game.speaker.unlock(), void game.speaker.play(sound))}>
                     <Icon name="sound" />
@@ -188,19 +196,19 @@ export function Manju() {
 
   const his = lines.findLast((l) => l.who === "manju");
   const yours = lines.findLast((l) => l.who === "you");
-  const about = his && gist(his.text);
+  const about = his && gist(his.text, tongue);
   return (
     <main className="play line" data-stage="talk">
-      <Map at={map} spot={spot} talks={turn} />
+      <Map at={map} spot={spot} talks={turn} tongue={tongue} />
       {header}
       <div className="caption on-street">
         {his && (
           <div className="caption-box" key={lines.indexOf(his)} aria-live="polite">
-            <span className="caption-line" lang="kn">
+            <span className="caption-line" lang={own}>
               {his.text}
             </span>
             <span className="line-roman">{roman(his.text)}</span>
-            {about && <span className="caption-means">{t(about)}</span>}
+            {about && <span className="caption-means">{t(about, { language: languageName(lang, state.ui) })}</span>}
           </div>
         )}
       </div>
@@ -213,13 +221,13 @@ export function Manju() {
             <div className="hint" key={lines.indexOf(yours)}>
               <p className="cue">{t("manju.heard")}</p>
               <p className="say heard">{roman(yours.text) || yours.text}</p>
-              <p className="say-own" lang="kn">
+              <p className="say-own" lang={own}>
                 {yours.text}
               </p>
             </div>
           ) : (
             <ul className="line-crib">
-              {LINES.map(({ own, means }) => (
+              {help.map(({ own, means }) => (
                 <li key={own}>
                   <b>{roman(own) || own}</b> <span>{t(means)}</span>
                 </li>
@@ -238,8 +246,7 @@ export function Manju() {
   );
 }
 
-function After({ lines, seconds, recorded, roman, again }: { lines: Said[]; seconds: number; recorded: boolean; roman: (text: string) => string; again: () => void }) {
-  const won = lines.some((l) => l.who === "manju" && found(l.text));
+function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: Said[]; won: boolean; lang: string; seconds: number; recorded: boolean; roman: (text: string) => string; again: () => void }) {
   return (
     <section className="sheet won">
       <div className="sheet-body">
@@ -249,7 +256,7 @@ function After({ lines, seconds, recorded, roman, again }: { lines: Said[]; seco
           <ol className="line-said-all">
             {lines.map(({ who, text }, i) => (
               <li key={i} data-who={who}>
-                <span lang="kn">{text}</span>
+                <span lang={lang}>{text}</span>
                 <small>{roman(text)}</small>
               </li>
             ))}

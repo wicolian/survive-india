@@ -28,13 +28,21 @@ pub fn is_mine(path: &str) -> bool {
     path.starts_with(PATH) && path.ends_with("/url")
 }
 
-/// The names in the path are not read. There is one agent, and `PHONE_AGENT` says which.
+/// Manju speaks three languages, and each one is an agent of its own. The page names it, and only a name on this list counts.
+fn secret_of(path: &str) -> &'static str {
+    match path.split('/').skip_while(|p| *p != "apps").nth(1) {
+        Some("manju-hi") => "PHONE_AGENT_HI",
+        Some("manju-ta") => "PHONE_AGENT_TA",
+        _ => "PHONE_AGENT",
+    }
+}
+
 pub async fn line(req: Request, env: &Env, payer: &Payer) -> Answer {
     if payer.is_own() || req.headers().get(CALL).map_err(broken)?.is_none() {
         return Err(Failure::with(Fail::Input, "the call belongs to the page of the game"));
     }
-    let (Ok(key), Ok(agent)) = (env.secret("SARVAM_VOICE_KEY"), env.secret("PHONE_AGENT")) else {
-        return Err(Failure::with(Fail::Server, "SARVAM_VOICE_KEY or PHONE_AGENT is not set"));
+    let (Ok(key), Ok(agent)) = (env.secret("SARVAM_VOICE_KEY"), env.secret(secret_of(&req.path()))) else {
+        return Err(Failure::with(Fail::Server, "SARVAM_VOICE_KEY or the agent of this language is not set"));
     };
     let payer = Payer::site(format!("{} {PHONE}", payer.who));
     let purse = Purse::open(env, &payer, WORST_CALL, 0).await?;

@@ -27,8 +27,8 @@ export function openPage(page: Exclude<Page, "play">, part?: string) {
 }
 
 /** The same step in the history, for a page that takes the place of this one. */
-export function swapPage(page: Exclude<Page, "play">) {
-  history.replaceState(history.state, "", `#${page}`);
+export function swapPage(page: Exclude<Page, "play">, part?: string) {
+  history.replaceState(history.state, "", `#${page}${part ? `/${part}` : ""}`);
   moved();
 }
 

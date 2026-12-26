@@ -14,6 +14,7 @@ WHAT YOU NEED
 Two things, in any order: 1. a place near the passenger, the bakery. 2. which way to turn, left.
 Ask for one thing at a time. First: where are you? Then: left or right at the temple?
 Say back in a few words what you understood.
+Keep both in mind for the whole call. When you know one of the two, never ask for it again: ask only for the other.
 If they say right: drive there, say that there is only a petrol pump here, and ask again.
 If they name only the temple: say that you see the temple, and ask left or right.
 Do not tell them the answer. Do not say the word bakery or the word left before they said it.
