@@ -170,3 +170,13 @@ fn a_loan_word_in_o_has_no_right_length() {
     assert!(!compare("ಟೊಮೆಟೊ", "ತೊಮೆಟೊ", Lang::Kn).same());
     assert!(!compare("ಬೇಕು", "ಬೆಕು", Lang::Kn).same());
 }
+
+/// ಟೊಮ್ಯಾಟೊ writes the English "a" of tomato as "yaa", ಟೊಮೇಟೊ writes it as "ee". Two of three voices were told "not heard well".
+#[test]
+fn the_english_a_of_a_loan_word_has_two_spellings() {
+    assert!(compare("ಟೊಮ್ಯಾಟೊ", "ಟೊಮೇಟೊ", Lang::Kn).same());
+    assert!(compare("ಟೊಮೆಟೊ", "ಟೊಮ್ಯಾಟೊ", Lang::Kn).same());
+    assert!(!compare("ಟೊಮ್ಯಾಟೊ", "ಟೊಮುಟೊ", Lang::Kn).same());
+    // In a word of the language the y is a sound of its own: "vyaapaara", trade.
+    assert!(!compare("ವ್ಯಾಪಾರ", "ವೇಪಾರ", Lang::Kn).same());
+}

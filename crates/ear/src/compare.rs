@@ -90,6 +90,11 @@ pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, 
         n_to_nasal(&mut a);
         n_to_nasal(&mut b);
     }
+    let loan = loan_in_o(&a, lang);
+    if loan {
+        one_english_a(&mut a);
+        one_english_a(&mut b);
+    }
     let is_vowel = |p: Option<&Phone>| matches!(p.map(|p| p.sound), Some(Sound::V { .. }));
     if before && is_vowel(a.first()) && !is_vowel(b.first()) && b.len() > 1 {
         b.remove(0);
@@ -100,7 +105,7 @@ pub(crate) fn compare_seams(meant: &str, heard: &str, lang: Lang, before: bool, 
     if after && c.differences.last().is_some_and(|d| d.at == last && melts(d.kind)) {
         c.cost -= c.differences.pop().map_or(0.0, |d| d.cost);
     }
-    if loan_in_o(&a, lang) {
+    if loan {
         let loose = |d: &Difference| matches!(d.kind, SlipKind::Length | SlipKind::Double);
         c.cost -= c.differences.iter().filter(|d| loose(d)).map(|d| d.cost).sum::<f32>();
         c.differences.retain(|d| !loose(d));
@@ -116,6 +121,21 @@ fn loan_in_o(word: &[Phone], lang: Lang) -> bool {
     matches!(lang, Lang::Kn | Lang::Te)
         && matches!(o.sound, Sound::V { q: Quality::O, .. })
         && matches!(t.sound, Sound::C { place: Place::Retroflex, manner: Manner::Stop, voiced: false, long: false, .. })
+}
+
+/// The "a" of "bank" has no letter here. ಟೊಮ್ಯಾಟೊ writes it as y with aa, ಟೊಮೇಟೊ as ee: both become ee.
+fn one_english_a(word: &mut Vec<Phone>) {
+    let writes_a = |p: &[Phone]| {
+        matches!(p[0].sound, Sound::C { .. })
+            && matches!(p[1].sound, Sound::C { place: Place::Palatal, manner: Manner::Glide, .. })
+            && matches!(p[2].sound, Sound::V { q: Quality::A, long: true, .. })
+    };
+    while let Some(i) = word.windows(3).position(writes_a) {
+        word.remove(i + 1);
+        if let Sound::V { q, .. } = &mut word[i + 1].sound {
+            *q = Quality::E;
+        }
+    }
 }
 
 /// The south ends a borrowed word in a consonant or in a short u, as it likes:
