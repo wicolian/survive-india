@@ -1,7 +1,7 @@
 {
   "name": "strict-ear",
   "version": "0.1.0",
-  "description": "What was really said, word by word. A strict listen for 10 Indian languages on top of Sarvam speech-to-text.",
+  "description": "Flags the words that likely came out as another word. A strict listen for 10 Indian languages on top of Sarvam speech-to-text.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/wicolian/survive-india.git", "directory": "packages/strict-ear" },
   "keywords": ["sarvam", "speech-to-text", "pronunciation", "kannada", "hindi", "tamil", "indic", "language-learning"],

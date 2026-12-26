@@ -112,8 +112,8 @@ export function AccountPage() {
       <p className="lead">{row(mine.progress)}</p>
       {here.who === "guest" && (
         <section className="mine-save" aria-label="Save my progress">
-          <h2>These rides are only on this device</h2>
-          <p>We keep them for 30 days after your last visit. Save your progress with Face ID or your screen lock, and they stay. No email, no password.</p>
+          <h2>Only this browser can open these rides</h2>
+          <p>Your progress stays on our server until 30 days after your last visit. Save your progress with Face ID or your screen lock, and it stays. No email, no password.</p>
           <Door
             first="save"
             save="Save my progress"

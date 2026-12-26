@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Strict ear
   version: "10"
-  summary: What was really said, word by word.
+  summary: Checks how each word of a line was said, and flags likely slips.
   description: |
     Checks one recording against one line, for 10 Indian languages, on top of Sarvam speech-to-text.
     The source is web/src/contract.ts (v10) in https://github.com/wicolian/survive-india.

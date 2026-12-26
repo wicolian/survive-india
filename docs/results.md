@@ -14,7 +14,7 @@ The ear has two answers for a slip. When the whole line, or a listen that holds 
 | 150 lines that real people said right | | 17 lines with a wrong blame: **11.3%** (6.5% to 16.4%) | |
 | The hard words: right words that have a known near word | | blamed: Kannada **0** of 57 (0.0%, interval 0.0% to 6.3%); Tamil **2** of 81 (2.5%, interval 0.0% to 6.3%) | Kannada **0** of 57 (0.0%, interval 0.0% to 6.3%); Tamil **2** of 81 (2.5%, interval 0.0% to 6.3%) |
 
-"Not sure" is a third answer: 5.2% of the 1,200 right words. It blames nobody. "Asks once more" still costs a right speaker one extra try and one wrong picture.
+"Letter by letter" is kind to the transcript: a word counts as found wherever it stands in the text, also in another order. "Not sure" is a third answer: 5.2% of the 1,200 right words. It blames nobody. "Asks once more" still costs a right speaker one extra try and one wrong picture.
 
 The limit of this table: one language, Kannada, and 126 people who read aloud in a quiet room ([IISc-MILE, OpenSLR 126](https://www.openslr.org/126/), CC BY 2.0). Nobody tuned the ear on them. The planted slips are computer voices and spliced clips, not learners. The 24 computer-voice slips are the first set of the project: the builder of the ear knew them, and 5 of their 8 word pairs stand in the ear's own list of near words. So 14 of 24 is not clean proof. The hard-word sets are small: 57 and 81 words. No learner, phone or street was tested, and no native speaker has checked the words. The table is made by [`lab/proof/make.py`](../lab/proof/make.py); the full report is [`lab/human/REPORT.md`](../lab/human/REPORT.md), and the method is [`lab/human/method.md`](../lab/human/method.md).
 

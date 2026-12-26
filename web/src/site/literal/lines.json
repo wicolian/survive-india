@@ -4,6 +4,11 @@
   "lang": "kn-IN",
   "scene": "bengaluru-auto",
   "driver": "Manju",
+  "ride": {
+   "to": "Majestic",
+   "newcomer": 300,
+   "fair": 170
+  },
   "gentle": false,
   "words": [
    {
@@ -80,6 +85,11 @@
   "lang": "ta-IN",
   "scene": "chennai-auto",
   "driver": "Selvam",
+  "ride": {
+   "to": "Marina beach",
+   "newcomer": 200,
+   "fair": 100
+  },
   "gentle": true,
   "words": [
    {
@@ -146,6 +156,11 @@
   "lang": "hi-IN",
   "scene": "delhi-auto",
   "driver": "Raju",
+  "ride": {
+   "to": "Karol Bagh",
+   "newcomer": 200,
+   "fair": 80
+  },
   "gentle": true,
   "words": [
    {
@@ -217,6 +232,11 @@
   "lang": "ml-IN",
   "scene": "kochi-auto",
   "driver": "Biju",
+  "ride": {
+   "to": "Fort Kochi",
+   "newcomer": 400,
+   "fair": 250
+  },
   "gentle": true,
   "words": [
    {
@@ -284,6 +304,11 @@
   "lang": "kn-IN",
   "scene": "bengaluru-auto",
   "driver": "Manju",
+  "ride": {
+   "to": "Majestic",
+   "newcomer": 300,
+   "fair": 170
+  },
   "gentle": false,
   "words": [
    {
@@ -355,6 +380,11 @@
   "lang": "pa-IN",
   "scene": "amritsar-auto",
   "driver": "Jassi",
+  "ride": {
+   "to": "Hall Bazaar",
+   "newcomer": 150,
+   "fair": 60
+  },
   "gentle": true,
   "words": [
    {
@@ -425,6 +455,11 @@
   "lang": "bn-IN",
   "scene": "kolkata-taxi",
   "driver": "Tapan",
+  "ride": {
+   "to": "Gariahat",
+   "newcomer": 400,
+   "fair": 220
+  },
   "gentle": false,
   "words": [
    {
@@ -495,6 +530,11 @@
   "lang": "mr-IN",
   "scene": "mumbai-auto",
   "driver": "Sachin",
+  "ride": {
+   "to": "Juhu",
+   "newcomer": 200,
+   "fair": 90
+  },
   "gentle": true,
   "words": [
    {
@@ -561,6 +601,11 @@
   "lang": "gu-IN",
   "scene": "ahmedabad-auto",
   "driver": "Bhavesh",
+  "ride": {
+   "to": "Law Garden",
+   "newcomer": 200,
+   "fair": 90
+  },
   "gentle": true,
   "words": [
    {
@@ -631,6 +676,11 @@
   "lang": "te-IN",
   "scene": "hyderabad-auto",
   "driver": "Srinu",
+  "ride": {
+   "to": "Charminar",
+   "newcomer": 350,
+   "fair": 200
+  },
   "gentle": true,
   "words": [
    {
@@ -697,6 +747,11 @@
   "lang": "od-IN",
   "scene": "bhubaneswar-auto",
   "driver": "Bapi",
+  "ride": {
+   "to": "Nandankanan",
+   "newcomer": 500,
+   "fair": 300
+  },
   "gentle": true,
   "words": [
    {
