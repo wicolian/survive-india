@@ -88,7 +88,7 @@ impl Counts {
 
     /// Counts a try, step by step. A step counts only when all steps before it are inside their limits. So the tries
     /// that one home is refused do not use up the count of its network, or of the whole site.
-    fn count(&self) -> Vec<Sql> {
+    pub(crate) fn count(&self) -> Vec<Sql> {
         let one = |(i, (name, _)): (usize, &(String, i64))| {
             sql!(
                 "INSERT INTO limits (name, hits, ends_at) SELECT ?1, 1, ?2
@@ -101,7 +101,7 @@ impl Counts {
     }
 
     /// Whether `count` found room. A step that did not count gives no row.
-    fn passed(&self, rows: &[Vec<Row>]) -> bool {
+    pub(crate) fn passed(&self, rows: &[Vec<Row>]) -> bool {
         self.steps.iter().zip(rows).all(|((_, most), rows)| rows.first().is_some_and(|r| r.num("hits") <= *most))
     }
 

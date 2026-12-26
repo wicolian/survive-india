@@ -24,9 +24,12 @@
     "run_worker_first": [
       "/api/*", "/v1/*",
       "/", "/play", "/play/", "/docs", "/docs/*", "/demo", "/demo/", "/developers", "/developers/",
-      "/signs", "/signs/", "/account", "/account/", "/privacy", "/privacy/", "/judge/*"
+      "/signs", "/signs/", "/account", "/account/", "/privacy", "/privacy/", "/judge/*",
+      "/rematch", "/rematch/", "/rematch/judge", "/rematch/judge/"
     ]
   },
+  // 00:10 in India: the rematch asks the ear again for what it missed, and deletes everything after its last day.
+  "triggers": { "crons": ["40 18 * * *"] },
   "durable_objects": {
     "bindings": [
       { "name": "PLAY", "class_name": "Play" },

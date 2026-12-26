@@ -1,0 +1,27 @@
+{
+  "note": "The lines of the rematch. No native speaker has checked the sentences or the meanings. A person gets one set in each round, and never the same set twice.",
+  "words": {
+    "village": { "own": "ಹಳ್ಳಿ", "near": "ಹಲ್ಲಿ" },
+    "stool": { "own": "ಮಣೆ", "near": "ಮನೆ" }
+  },
+  "sets": [["look", "whose-stool", "small"], ["like", "new-stool", "next"], ["far", "that-stool", "how-far"]],
+  "lines": {
+    "look": { "word": "village", "at": 1, "text": "ಆ ಹಳ್ಳಿ ನೋಡಿ", "roman": "aa haLLi nooDi", "en": "Look at that village", "audio": "/listen/look-village.mp3" },
+    "small": { "word": "village", "at": 1, "text": "ಈ ಹಳ್ಳಿ ತುಂಬಾ ಚಿಕ್ಕದು", "roman": "ii haLLi tumbaa chikkadu", "en": "This village is very small", "audio": "/rematch/lines/small.mp3" },
+    "like": { "word": "village", "at": 2, "text": "ನನಗೆ ಈ ಹಳ್ಳಿ ಇಷ್ಟ", "roman": "nanage ii haLLi iShTa", "en": "I like this village", "audio": "/listen/like-village.mp3" },
+    "next": { "word": "village", "at": 1, "text": "ಮುಂದಿನ ಹಳ್ಳಿ ಯಾವುದು", "roman": "mundina haLLi yaavudu", "en": "Which village is next?", "audio": "/rematch/lines/next.mp3" },
+    "far": { "word": "village", "at": 1, "text": "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", "roman": "namma haLLi tumbaa duura ide", "en": "Our village is very far away", "audio": "/literal/village-right.mp3" },
+    "how-far": { "word": "village", "at": 0, "text": "ಹಳ್ಳಿ ಇಲ್ಲಿಂದ ಎಷ್ಟು ದೂರ", "roman": "haLLi illinda eShTu duura", "en": "How far is the village from here?", "audio": "/rematch/lines/how-far.mp3" },
+    "whose-stool": { "word": "stool", "at": 1, "text": "ಈ ಮಣೆ ಯಾರದು", "roman": "ii maNe yaaradu", "en": "Whose low stool is this?", "audio": "/listen/whose-stool.mp3" },
+    "new-stool": { "word": "stool", "at": 1, "text": "ಹೊಸ ಮಣೆ ಹೇಗಿದೆ", "roman": "hosa maNe heegide", "en": "How is the new low stool?", "audio": "/listen/new-stool.mp3" },
+    "that-stool": { "word": "stool", "at": 1, "text": "ಆ ಮಣೆ ಕೊಡಿ", "roman": "aa maNe koDi", "en": "Give me that low stool", "audio": "/rematch/lines/that-stool.mp3" }
+  },
+  "samples": [
+    { "id": "far-village", "word": "village", "truth": "meant", "audio": "/literal/village-right.mp3", "cut": [0.383, 0.778] },
+    { "id": "far-lizard", "word": "village", "truth": "near", "audio": "/literal/village-slip.mp3", "cut": [0.399, 0.817] },
+    { "id": "photo-village", "word": "village", "truth": "meant", "audio": "/listen/photo-village.mp3" },
+    { "id": "photo-lizard", "word": "village", "truth": "near", "audio": "/listen/photo-lizard.mp3" },
+    { "id": "old-stool", "word": "stool", "truth": "meant", "audio": "/listen/old-stool.mp3" },
+    { "id": "old-house", "word": "stool", "truth": "near", "audio": "/listen/old-house.mp3" }
+  ]
+}

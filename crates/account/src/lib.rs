@@ -8,6 +8,7 @@ mod keys;
 mod notes;
 pub mod passkey;
 mod progress;
+pub mod rematch;
 mod sign_in;
 #[cfg(all(feature = "worker", target_arch = "wasm32"))]
 pub mod worker;
