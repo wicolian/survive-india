@@ -1,23 +1,22 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang, Line, OwnNo, OwnPart, OwnPlace, OwnTalk, OwnTurn, OwnWord } from "../contract";
 import { account } from "../account/api";
 import { chime } from "../audio/chime";
 import { LINE, WORD } from "../audio/endpoint";
 import { useTalk } from "../ear/useTalk";
-import { inDoubt } from "../ear/doubt";
 import { useGame } from "../game/live";
 import { saves } from "../game/saves";
 import { LONG_LINE } from "../game/store";
 import { htmlLang, languageName, rich, t, type Key } from "../i18n";
 import { NetError } from "../net/transport";
 import { closePage, openPage, swapPage, usePart } from "../pages";
-import { EarStrip } from "../parts/EarStrip";
+import { CapitalHint } from "../parts/CapitalHint";
+import { OneWord } from "../parts/Correction";
 import { useDrop } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { Letters } from "../parts/Letters";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
-import { Proof } from "../parts/WordLines";
 import { keepTalk, lines } from "../talk/lines";
 import { Place } from "../talk/Place";
 import { cards, dropCard, keepCard, type Card } from "../talk/cards";
@@ -465,7 +464,7 @@ const Writing = () => (
 
 type Hear = (sound: string | Blob | undefined, by?: "person" | "helper", rate?: number) => Promise<void>;
 
-function Sounds({ audio, busy, hear, children }: { audio?: string | undefined; busy: boolean; hear: Hear; children?: ReactNode }) {
+function Sounds({ audio, busy, hear }: { audio?: string | undefined; busy: boolean; hear: Hear }) {
   return (
     <div className="ab">
       {audio && (
@@ -474,15 +473,12 @@ function Sounds({ audio, busy, hear, children }: { audio?: string | undefined; b
             <Icon name="play" size={20} />
             {t("say.hear")}
           </button>
-          {!children && (
-            <button type="button" className="ab-button" data-tone="unsure" disabled={busy} onClick={() => void hear(audio, "helper", SLOW)}>
-              <Icon name="play" size={20} />
-              {t("say.slow")}
-            </button>
-          )}
+          <button type="button" className="ab-button" data-tone="unsure" disabled={busy} onClick={() => void hear(audio, "helper", SLOW)}>
+            <Icon name="play" size={20} />
+            {t("say.slow")}
+          </button>
         </>
       )}
-      {children}
     </div>
   );
 }
@@ -504,55 +500,13 @@ function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn |
       )}
       <p className="cue">{t("own.of", { n: at + 1, of: own.lines.length })}</p>
       <p className="say">{line.roman}</p>
+      <CapitalHint text={line.roman} />
       <p className="say-own" lang={htmlLang(own.lang)}>
         {line.text}
       </p>
       {line.meaning !== line.text && <p className="say-means">{line.meaning}</p>}
       {hear && <Sounds audio={line.audio} busy={busy} hear={hear} />}
       {own.topic !== "other" && <p className="note">{t("own.words")}</p>}
-    </div>
-  );
-}
-
-/** One word holds the talk: it was heard as another one, or only a second try can tell. */
-function OneWord({ own, turn, word, busy, hear, clip }: { own: OwnTalk; turn: OwnTurn; word: OwnWord; busy: boolean; hear: Hear; clip: Blob | string | null }) {
-  const { ear, step } = turn;
-  const slip = ear?.words.find((w) => w.meant === word.text);
-  const doubt = step === "ask" || (slip && inDoubt(slip));
-  const cue = step === "repeat" ? "slip.notYet" : doubt && step !== "wrong" ? "ask.line" : "own.repair";
-  return (
-    <div className="own-word">
-      <div className="hint" key={step}>
-        <p className="cue" data-tone="do">
-          {t(cue, { who: own.who, meant: word.roman })}
-        </p>
-        {/* The proof below shows the word too. */}
-        {!slip && (
-          <>
-            <p className="say">{word.roman}</p>
-            <p className="say-own" lang={htmlLang(own.lang)}>
-              {word.text}
-            </p>
-          </>
-        )}
-      </div>
-      {ear && ear.words.length > 1 && <EarStrip report={ear} open={slip ? ear.words.indexOf(slip) : -1} />}
-      {ear && slip && <Proof word={slip} report={ear} />}
-      {slip?.slip?.tip && <p className="tip">{slip.slip.tip}</p>}
-      <Sounds audio={word.audio} busy={busy} hear={hear}>
-        {clip && (
-          <button
-            type="button"
-            className="ab-button"
-            data-tone={doubt ? "unsure" : "wrong"}
-            disabled={busy}
-            onClick={() => void hear(clip)}
-          >
-            <Icon name="play" size={20} />
-            {t(typeof clip === "string" ? "lab.said" : "ear.playYours")}
-          </button>
-        )}
-      </Sounds>
     </div>
   );
 }

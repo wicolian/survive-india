@@ -18,7 +18,7 @@ body { background: var(--sheet-solid); font-size: 1rem; line-height: 1.5; }
 .part p { color: var(--ink-2); max-width: 34rem; }
 .part :is(h2, p) + p { margin-top: 0.625rem; }
 .part .btn { font-size: 1rem; }
-.part .text-link, .call .btn, .ride .btn { margin-top: 1.25rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
+.part .text-link, .call .btn, .ride .btn, .own-talk { margin-top: 1.25rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
 .part .text-link { color: var(--ink); text-decoration-thickness: 1px; }
 summary, .listen, .language {
   display: inline-flex;
