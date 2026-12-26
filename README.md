@@ -109,6 +109,7 @@ Things we found while building. They go to Sarvam in the feedback form:
 - Bulbul in Kannada drops the tens of a price given in digits ("150 ರೂಪಾಯಿ" is spoken as 100) in 10 of 24 cases, and in 0 of 24 when the price is in words. The other 9 languages were right 24 of 24. ([`lab/bench/DIGITS.md`](lab/bench/DIGITS.md))
 - Saaras writes the likely word for a wrong one in `verbatim` mode too: 6 of 6 clips of our one word pair. ([`lab/human/VERBATIM.md`](lab/human/VERBATIM.md))
 - Saaras refuses a request when a key term is in the list twice.
+- Saaras answers in about 0.1 s when our server stands in Mumbai. The slow part was the way there: a voice from Bengaluru went through Los Angeles or Singapore. Now the page picks the shorter way, and the check takes 0.6 s in place of 2.2 (median of 10 and 8 calls). ([table](crates/edge/README.md))
 - Sarvam 105B with an exact `minItems` in the schema writes spaces until the token limit.
 
 ## Run it yourself

@@ -99,6 +99,17 @@ the straight way and before the work moved out of the objects (seconds, median a
 | one turn of a ride (5 calls) | 2.07, 2.82 | 1.43, 2.80 | 1.13, 1.22 | 1.47, 1.56 |
 | one turn of an own talk (5 calls) | 1.58, 2.44 | 0.94, 2.42 | 0.64, 0.84 | 0.98, 1.18 |
 
+**After**, on the live site at `750231f`, 27 Dec 2026, just after midnight:
+
+| | Door of Bengaluru | Door of Hyderabad | Door of Mumbai | Straight |
+|---|---|---|---|---|
+| `/v1/ear`, a clip of 2 s (10 calls) | 1.14, 5.39 | 1.52, 5.23 | 0.27, 3.83 | 0.64, 4.19 |
+| one turn of a ride (8 calls) | 1.69, 2.70 | 2.02, 2.54 | 0.88, 1.13 | 1.25, 1.49 |
+| one turn of an own talk (8 calls) | 1.16, 2.32 | 1.40, 2.16 | 0.36, 0.76 | 0.73, 1.12 |
+
+The slowest ear call was the first one, on a cold server. A page in Bengaluru takes the last column when it is clearly faster, so for it the
+check went from 2.18 to 0.64 s. The clips are computer voices, and no phone on a mobile network was measured.
+
 The numbers of a door are the way and the work, measured apart and put together. Two things save the most: the driver looks for his words
 while the ear still listens closely, and his voice starts as soon as he has them. When the ear then changes the answer, both
 are done again.
