@@ -96,6 +96,7 @@
 }
 .meter-who { font-size: 0.8125rem; text-align: right; color: var(--jasmine-dim); }
 .meter-digits { font: 700 1.75rem/1.05 var(--mono); font-variant-numeric: tabular-nums; color: var(--meter-digit); }
+.meter-none { font-size: 1rem; font-weight: 650; line-height: 1.4; color: var(--meter-digit); }
 .meter-less {
   white-space: nowrap;
   padding: 0.25rem 0.625rem;
@@ -121,10 +122,11 @@
 /* His words stay readable above it. With large text the whole page scrolls. */
 @media (min-height: 36.01em), (min-width: 40.01em) {
   [data-watch] .sheet[data-review] { max-height: 79dvh; }
-  [data-watch] .sheet:has(.your-pick) { max-height: 70dvh; }
+  /* Room for the fare, its cause and his words. */
+  [data-watch] .sheet:has(.your-pick) { max-height: min(70dvh, 100dvh - 15.5rem); }
 }
 .your-pick { display: grid; gap: 0.25rem; text-align: center; }
-.note.passed { margin-bottom: 0.625rem; }
+.your-pick .tip { margin-top: 0.875rem; }
 .your-pick h2:focus { outline: none; }
 .your-pick .note { margin-top: 0.75rem; }
 .pick-heard { font-size: 1.1875rem; font-weight: 600; line-height: 1.35; text-wrap: balance; animation: rise 320ms var(--settle); }
@@ -646,6 +648,7 @@
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 24rem; }
   .top { grid-column: 1; }
   .caption { grid-row: 2; grid-column: 1; }
+  [data-watch] .sheet:has(.your-pick) { max-height: 100%; }
   .sheet { grid-row: 1 / -1; grid-column: 2; align-self: stretch; max-height: 100%; justify-content: space-between; border-radius: var(--r-sheet) 0 0 0; }
 }
 

@@ -9,8 +9,21 @@ export const MeterBox = ({ children, less }: { children: ReactNode; less?: React
   </div>
 );
 
+/** Why the fare is what it is, in a few words. `bad`: it cost something. */
+export interface Cause { text: string; bad: boolean }
+
+interface Props {
+  asked: number;
+  who: string;
+  saved: number;
+  /** These words stand there while he names no price. Without them there is no meter then. */
+  none?: string | undefined;
+  /** Takes the place of how much the price moved. */
+  cause?: Cause | undefined;
+}
+
 /** The fare meter. The number rolls to the new price, and says how much it moved. */
-export function Meter({ asked, who, saved }: { asked: number; who: string; saved: number }) {
+export function Meter({ asked, who, saved, none, cause }: Props) {
   const [shown, setShown] = useState(asked);
   useEffect(() => {
     if (shown === asked) return;
@@ -19,20 +32,28 @@ export function Meter({ asked, who, saved }: { asked: number; who: string; saved
     const timer = setTimeout(() => setShown(still ? asked : shown + step), 45);
     return () => clearTimeout(timer);
   }, [shown, asked]);
-  if (!asked) return null;
+  if (!asked && !none) return null;
   return (
     <MeterBox
-      less={saved !== 0 && (
+      less={cause ? (
+        <span className="meter-less" data-more={cause.bad || undefined} key={`${asked} ${cause.text}`}>
+          {cause.text}
+        </span>
+      ) : saved !== 0 && (
         <span className="meter-less" data-more={saved > 0 || undefined} key={asked}>
           {t(saved < 0 ? "meter.less" : "meter.more", { n: Math.abs(saved) })}
         </span>
       )}
     >
       <span className="meter-who">{t("meter.asks", { who })}</span>
-      <span className="meter-digits">
-        <span aria-hidden="true">₹{shown}</span>
-        <span className="sr">{t("meter.rupees", { n: asked })}</span>
-      </span>
+      {asked ? (
+        <span className="meter-digits">
+          <span aria-hidden="true">₹{shown}</span>
+          <span className="sr">{t("meter.rupees", { n: asked })}</span>
+        </span>
+      ) : (
+        <span className="meter-none">{none}</span>
+      )}
     </MeterBox>
   );
 }

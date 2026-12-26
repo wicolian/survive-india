@@ -1,0 +1,5 @@
+{
+ "right": { "now": 220, "after": 190, "paid": 160 },
+ "fixed": { "now": 0, "after": 200, "paid": 160 },
+ "never": { "now": 0, "after": 210, "paid": 160 }
+}

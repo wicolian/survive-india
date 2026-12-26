@@ -11,10 +11,10 @@ import { useDrop } from "../parts/FilePick";
 import { SayAgain } from "../parts/SayAgain";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
-import { Playback } from "../watch/WatchParts";
+import { Playback, RoadMeter } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
-import { YourPick, type Pick } from "../watch/YourPick";
+import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
 import { notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
 
@@ -23,7 +23,7 @@ const HELPED_TURNS = 2;
 
 export function Street() {
   const { game, state } = useGame();
-  const { scene, turn, mode, mic, saying, ear, trouble } = state;
+  const { scene, turn, mode, mic, ear, trouble } = state;
   const watch = use(WatchContext);
   const watching = !!watch;
   const [paused, setPaused] = useState(false);
@@ -33,7 +33,9 @@ export function Street() {
   };
   /** The viewer of a recorded ride says this line. */
   const [pick, setPick] = useState<Pick | null>(null);
+  const named = useNamed(pick);
   const [picked, setPicked] = useState(false);
+  const saying = named?.npc ?? state.saying;
   const [opened, setOpened] = useState<string | null>(null);
   const onFile = useCallback((f: File) => void game.useFile(f), [game]);
   useDrop(state.byFile ? onFile : null);
@@ -107,17 +109,17 @@ export function Street() {
           <Icon name="close" />
         </button>
         <RideMeter />
-        <Meter asked={turn?.money.asked ?? 0} who={who} saved={state.saved} />
+        {pick ? <PickMeter pick={pick} who={who} /> : watching ? <RoadMeter /> : <Meter asked={turn?.money.asked ?? 0} who={who} saved={state.saved} />}
       </header>
 
       <div className="caption on-street" aria-live="polite">
-        {saying && !trouble && (pick ? pick !== "right" : !reviewing) && (
+        {saying && !trouble && (pick ? pick !== "right" || named : !reviewing) && (
           <button
             type="button"
-            key={pick === "wrong" ? "he heard it" : saying.id}
+            key={named ? "he names it" : pick === "wrong" ? "he heard it" : saying.id}
             data-long={saying.text.length > LONG_LINE || undefined}
             onClick={() => {
-              if (watch) { pause(true); watch.caption(); return; }
+              if (watch) { pause(true); watch.caption(saying); return; }
               setOpened(saying.id);
               void game.listenTo("npc");
             }}

@@ -50,7 +50,7 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
 
   return (
     <div className="slip-card">
-      {compare ? name : <h2>{t(fixed ? "slip.fixed" : "slip.takeHome")}</h2>}
+      {compare ? name : <h2>{watching && fixed ? "The slip, and the fix" : t(fixed ? "slip.fixed" : "slip.takeHome")}</h2>}
       {compare ? <Compare word={miss.word} report={slip.report} /> : <Proof word={word} report={slip.report} />}
       <div className="ab">
         {/* To compare: first how it is right, then the own try. */}

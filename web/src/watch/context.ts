@@ -2,8 +2,9 @@ import { createContext } from "react";
 
 import type { SlipWord } from "../account/api";
 import type { Played } from "../audio/speaker";
-import type { Line } from "../contract";
+import type { Line, TurnOut } from "../contract";
 import type { SavedLine } from "./lines";
+import type { Road } from "./roads";
 import type { Deck } from "./tape";
 
 export interface Watch extends Pick<Deck, "check" | "live"> {
@@ -11,7 +12,8 @@ export interface Watch extends Pick<Deck, "check" | "live"> {
   play(): void;
   pause(value: boolean): void;
   again(): void;
-  caption(): void;
+  /** The words of the driver that are on the screen, once more. */
+  caption(line: Line): void;
   correction(): void;
   compare(right: boolean): void;
   /** The ride waits for the viewer. `pause(false)` lets it go on. */
@@ -26,6 +28,12 @@ export interface Watch extends Pick<Deck, "check" | "live"> {
   slip: { line: Line | undefined; answer: Line };
   /** The try on which the viewer picked the right line. 0: never. */
   passed(): number;
+  /** The price that he names when the first pick is right. */
+  quote: TurnOut | undefined;
+  /** What the picks on the street did to this ride. Null: nothing was picked, so this is the ride of the learner. */
+  road(): Road | null;
+  /** Was the first pick at the bill right? The ride was over, so it changed nothing. */
+  late(): boolean | null;
 }
 
 export const StartWatch = createContext<() => Promise<void>>(async () => {});
