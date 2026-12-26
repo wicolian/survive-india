@@ -9,7 +9,7 @@ use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Tra
 use serde::Deserialize;
 use serde_json::json;
 use std::cell::{Cell, RefCell};
-use strict_ear::{next_careful, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Verdict};
+use strict_ear::{compare, hear_word, known, next_careful, plan, HeardWord, Lang, Mode, Probe, ProbeResult, Report, Slip, Verdict, WordReport};
 
 pub use reach::{code, name};
 
@@ -60,7 +60,19 @@ const PAUSE_IN_A_TALK: u32 = 300;
 const LISTEN_TAKES_MS: u32 = 400;
 const MEANING: Limit = Limit::new(1_200, 1);
 /// In free speech only this many words of a line are heard again.
-pub const FREE_WORDS: usize = 2;
+const FREE_WORDS: usize = 2;
+/// One cut of a known word in free speech: the seconds added at both ends, and how the listen writes.
+type Cut = (f32, Mode);
+/// The first cut of the word. When it writes the word itself, that is the end, so a right word costs one listen.
+const FREE_FIRST: Cut = (0.06, Mode::Transcribe);
+/// Else the word is heard in these cuts too, side by side: a wide one and a tight one. A tight cut can write the village for a
+/// clear lizard, so no cut decides alone. `lab/bench/free.py` compares the rules on real people and on planted slips.
+const FREE_MORE: [Cut; 2] = [(0.12, Mode::Verbatim), (0.0, Mode::Verbatim)];
+/// So many cuts must write one and the same near word before it is a question.
+const FREE_AGREE: usize = 2;
+/// The most listens to one known word of free speech, and to all of them.
+pub const FREE_CUTS: u32 = 1 + FREE_MORE.len() as u32;
+pub const FREE_LISTENS: u32 = FREE_WORDS as u32 * FREE_CUTS;
 
 pub struct Desk<'a, T> {
     pub sarvam: &'a Sarvam<T>,
@@ -89,6 +101,17 @@ pub fn first_listens(meant: &str, lang: Lang) -> u32 {
     let words = plan.words.iter().enumerate().map(|(i, w)| HeardWord { text: w.meant.clone(), start: at(i).0, end: at(i).1 });
     let whole = ProbeResult { id: 0, text: plan.meant.clone(), words: words.collect() };
     1 + next_careful(&plan, &[whole]).iter().filter(|p| p.id > PAIRS).count() as u32
+}
+
+/// The listens to keep free for a line of a ride, and how many of them matter most. `line`: the line on the screen. The player may
+/// say something of their own in its place, and only the clip can tell, so there is room for both.
+pub fn turn_listens(library: &Library, lang: Lang, line: Option<&str>) -> (u32, u32) {
+    let free = 1 + if library.strict(lang) { FREE_LISTENS } else { 0 };
+    match line {
+        // The whole line, and about one listen for each word of it.
+        Some(text) => (free.max(1 + text.split_whitespace().count() as u32), first_listens(text, lang)),
+        None => (free, free.min(1 + FREE_CUTS)),
+    }
 }
 
 /// The ear's report and the words that nobody listened to in time.
@@ -407,9 +430,9 @@ impl<'a, T: Transport> Desk<'a, T> {
     }
 
     /// Free speech: did the player say the near word of a word that we know? `whole` is what plain speech-to-text wrote, and it
-    /// repairs a lizard to a village. So only the words with a known near word are cut out and heard alone, by the rules of
-    /// every other line. We guessed the line, so what comes back is a question and never a slip. `None`: nothing to ask. No
-    /// known word, a gentle language or a full minute: no listen at all.
+    /// repairs a lizard to a village. So only the words with a known near word are cut out and heard alone: see [`FREE_FIRST`]. We
+    /// guessed the line, so what comes back is a question and never a slip. `None`: nothing to ask. No known word, a gentle
+    /// language or a full minute: no listen at all.
     pub async fn near_words(&self, clip: &Wav, whole: &ProbeResult, scene: &Scene) -> Option<Report> {
         if !self.library.strict(scene.lang) {
             return None;
@@ -417,28 +440,79 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.close.take();
         self.lost.set(0);
         let (line, words) = self.library.guess(scene, &whole.text);
-        if words.is_empty() || self.room < 2 {
+        // Each word gets the room for all of its cuts, or for enough of them to agree.
+        let mut room = self.room.saturating_sub(1) as usize;
+        if words.is_empty() || room < FREE_AGREE {
             return None;
         }
         let plan = plan(&line, scene.lang);
-        let mut alone: Vec<u32> = next_careful(&plan, std::slice::from_ref(whole)).iter().filter(|p| self.holds_one_word(&plan, whole, p)).map(|p| word_of(p.id)).collect();
+        let mut alone: Vec<usize> = next_careful(&plan, std::slice::from_ref(whole)).iter().filter(|p| self.holds_one_word(&plan, whole, p)).map(|p| word_of(p.id) as usize).collect();
         // The words that the street can show come first.
-        alone.retain(|w| words.contains(&(*w as usize)));
-        alone.sort_by_key(|w| words.iter().position(|k| *k == *w as usize));
-        alone.truncate(FREE_WORDS.min(self.room as usize - 1));
-        if alone.is_empty() {
-            return None;
+        alone.retain(|w| words.contains(w));
+        alone.sort_by_key(|w| words.iter().position(|k| k == w));
+        alone.truncate(FREE_WORDS);
+        let mut report = strict_ear::report(&plan, std::slice::from_ref(whole));
+        let until = self.now() + self.talk_ms as u64;
+        let heard = join_all(alone.into_iter().filter_map(|i| {
+            let most = room.min(FREE_CUTS as usize);
+            room -= most;
+            let word = &report.words[i];
+            (most >= FREE_AGREE).then(|| async move { (i, self.near_word(clip, scene.lang, word, most, until).await) })
+        }))
+        .await;
+        // The whole line alone proves nothing here.
+        for w in report.words.iter_mut() {
+            (w.verdict, w.slip) = (Verdict::Unsure, None);
         }
-        let report = self.closer_to(clip, &plan, vec![whole.clone()], Some(self.talk_ms), Some(&alone)).await;
+        let mut close = strict_ear::listens(&plan, std::slice::from_ref(whole), &[], clip.seconds());
+        for (i, (near, listens)) in heard {
+            if let Some(near) = near {
+                let w = &mut report.words[i];
+                w.slip = compare(&w.meant, near, scene.lang).slip().map(|(kind, at)| Slip { kind, at, rival: true });
+                w.verdict = Verdict::Slip;
+                w.heard = near.into();
+                for (at, a) in (0..).zip(&mut w.aksharas) {
+                    a.ok = !w.slip.as_ref().is_some_and(|s| s.at.contains(&at));
+                }
+            }
+            close.extend(listens.into_iter().map(|l| strict_ear::Listen { words: vec![i as u32], ..l }));
+        }
+        self.lost.set(close.iter().filter(|l| l.failed).count() as u32);
         // The report keeps the slips only, so the listens must count the words in the same way.
         let kept: Vec<u32> = (0..).zip(&report.words).filter(|(_, w)| w.verdict == Verdict::Slip).map(|(i, _)| i).collect();
-        for l in self.close.borrow_mut().iter_mut() {
+        for l in close.iter_mut() {
             let here: Vec<(usize, u32)> = l.words.iter().enumerate().filter_map(|(k, w)| Some((k, kept.iter().position(|i| i == w)? as u32))).collect();
             l.wrote = here.iter().filter_map(|(k, _)| l.wrote.get(*k).cloned()).collect();
             l.words = here.into_iter().map(|(_, i)| i).collect();
         }
-        self.close.borrow_mut().retain(|l| !l.words.is_empty());
+        close.retain(|l| !l.words.is_empty());
+        self.close.replace(close);
         engine::only_questions(report)
+    }
+
+    /// One known word of free speech, in at most so many cuts: its near word, when enough of them wrote it, and every listen.
+    async fn near_word(&self, clip: &Wav, lang: Lang, word: &WordReport, most: usize, until: u64) -> (Option<&'static str>, Vec<strict_ear::Listen>) {
+        let hear = |(pad, mode): Cut| async move {
+            let limit = Limit::new(WORD.ms.min(until.saturating_sub(self.now()) as u32), WORD.tries);
+            let answer = match clip.cut(word.start, word.end, pad) {
+                Some(cut) if limit.ms > 0 => self.listen(&cut.with_silence(ROOM), lang, mode, &[], false, limit).await,
+                _ => Err(Error::Input("there is no time left, or no sound at this place")),
+            };
+            if let Err(e) = &answer {
+                self.note(format!("a close listen: {e}"));
+            }
+            let round = |s: f32| (s.clamp(0.0, clip.seconds()) * 100.0).round() / 100.0;
+            let (failed, text) = (answer.is_err(), answer.map(|h| h.text.trim().to_string()).unwrap_or_default());
+            let wrote = hear_word(&word.meant, &text, lang).map(|h| if h.with.same() { word.meant.clone() } else { h.text });
+            strict_ear::Listen { words: vec![], from: round(word.start - pad), to: round(word.end + pad), mode, roman: strict_ear::roman(&text, lang), text, wrote: if failed { vec![] } else { vec![wrote] }, failed }
+        };
+        let mut listens = vec![hear(FREE_FIRST).await];
+        let wrote = |l: &strict_ear::Listen, what: &str| l.wrote.iter().flatten().any(|w| compare(what, w, lang).same());
+        if !wrote(&listens[0], &word.meant) {
+            listens.extend(join_all(FREE_MORE.into_iter().take(most - 1).map(hear)).await);
+        }
+        let near = known(&word.meant, lang).into_iter().find(|near| listens.iter().filter(|l| !wrote(l, &word.meant) && wrote(l, near)).count() >= FREE_AGREE);
+        (near, listens)
     }
 
     /// Is this listen for one word alone? In the first round most listens hold two words. A word with a pause around it has its
@@ -450,13 +524,7 @@ impl<'a, T: Transport> Desk<'a, T> {
 
     /// The narrow listens, round by round. A listen that fails or comes late gets one more try after a short wait. When
     /// that fails too, its words are "not sure": never a slip, and never right. `most_ms` is for all rounds together.
-    pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, heard: Vec<ProbeResult>, most_ms: Option<u32>) -> Report {
-        self.closer_to(clip, plan, heard, most_ms, None).await
-    }
-
-    /// The same, but with `only` it listens to these words alone and to no other.
-    async fn closer_to(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>, most_ms: Option<u32>, only: Option<&[u32]>) -> Report {
-        let whole = heard.first().cloned();
+    pub async fn closer(&self, clip: &Wav, plan: &strict_ear::Plan, mut heard: Vec<ProbeResult>, most_ms: Option<u32>) -> Report {
         let start = self.now();
         let (mut most, pause) = most_ms.map_or((IN_A_CHECK_MS, PAUSE), |ms| (ms, PAUSE_IN_A_TALK));
         let left = |most: u32| most.saturating_sub(self.now().saturating_sub(start) as u32);
@@ -476,14 +544,8 @@ impl<'a, T: Transport> Desk<'a, T> {
             let nothing = |p: &Probe| ProbeResult { id: p.id, text: String::new(), words: vec![] };
             // The ear must know that it asked, or it asks again.
             heard.extend(given_up.iter().map(nothing));
-            let mut passed = 0;
-            if let (Some(only), Some(whole)) = (only, &whole) {
-                let (these, others): (Vec<_>, Vec<_>) = probes.into_iter().partition(|p| only.contains(&word_of(p.id)) && self.holds_one_word(plan, whole, p));
-                heard.extend(others.iter().map(nothing));
-                (probes, passed) = (these, others.len());
-            }
             if probes.is_empty() {
-                if given_up.len() + passed == 0 { break } else { continue }
+                if given_up.is_empty() { break } else { continue }
             }
             if let Some(room) = room.take() {
                 if !short && probes.len() <= SHORT_LINE {

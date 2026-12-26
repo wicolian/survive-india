@@ -7,7 +7,7 @@ use super::{broken, hex, refuse, shop, RUPEES};
 use crate::budget::{Answer as Money, Book, Door, Full, Lanes, Limits, Place, Seen};
 use crate::busy::Busy;
 use crate::contract::{Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, FREE_WORDS, first_listens, worst_case, Desk, LONGEST_CLIP};
+use crate::desk::{clip, turn_listens, worst_case, Desk, LONGEST_CLIP};
 use crate::kept::Kept;
 use crate::play::{Session, Street, LIFE_MS};
 use crate::pots::{Pot, Pots, Share, Shares};
@@ -411,18 +411,15 @@ impl Need {
     pub fn of(library: &Library, session: &Session, line: Option<&str>, word: Option<&str>, seconds: f32) -> Need {
         let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
         let scene = library.scene(&session.game.scene);
-        // The whole line, and about one listen for each word of it.
         let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
-        // In free speech a word or two can be heard again, where a slip counts at once.
-        let free = scene.filter(|s| library.strict(s.lang)).map_or(0, |_| FREE_WORDS as u32);
-        let listens = if word.is_some() { 3 } else { 1 + read.map_or(free, |l| l.text.split_whitespace().count() as u32) };
+        let (all, most) = scene.map_or((1, 1), |s| turn_listens(library, s.lang, read.map(|l| l.text.as_str())));
+        let listens = if word.is_some() { 3 } else { all };
         // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
-        let first = match (word, read, scene) {
-            (Some(w), ..) if session.game.asking() != Some(w) => None,
+        let first = match word {
+            Some(w) if session.game.asking() != Some(w) => None,
             // The answer to an asked word decides if somebody is blamed, so all its listens matter.
-            (Some(_), ..) => Some(listens),
-            (None, Some(line), Some(scene)) => Some(first_listens(&line.text, scene.lang)),
-            _ => Some(1),
+            Some(_) => Some(listens),
+            _ => Some(most),
         };
         Need { worst: worst_case(seconds, words), listens, first }
     }

@@ -932,6 +932,37 @@ async fn a_lizard_in_a_line_of_their_own_is_asked_about_and_counts_only_at_the_s
     }
 }
 
+/// The real speech-to-text writes the village for some cuts of a clear lizard. So he asks when two of three cuts wrote the lizard,
+/// and he blames nobody. When the first cut wrote the village, nobody listens again.
+#[tokio::test]
+async fn one_cut_that_writes_the_village_does_not_hide_a_lizard_in_a_line_of_their_own() {
+    const VILLAGE: Fault = Fault::Body(r#"{"request_id": "x", "transcript": "ಹಳ್ಳಿ", "language_code": "kn-IN"}"#);
+    const LIZARD: Fault = Fault::Body(r#"{"request_id": "x", "transcript": "ಹಲ್ಲಿ", "language_code": "kn-IN"}"#);
+    let said = speech("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ");
+    for (cuts, asks) in [
+        (vec![LIZARD, VILLAGE, LIZARD], true),
+        (vec![LIZARD, LIZARD, VILLAGE], true),
+        (vec![LIZARD, VILLAGE, VILLAGE], false),
+        (vec![VILLAGE], false),
+    ] {
+        let p = Player::new(mock());
+        p.sarvam.net.slow(STT, 200);
+        // The first listen is the whole line, and it hides the slip.
+        [Fault::Slow(200)].iter().chain(&cuts).for_each(|f| p.sarvam.net.fault(STT, f.clone()));
+        let (street, start) = (p.street(), p.sarvam.net.now_ms());
+        let out = street.turn(&mut p.session.clone(), &said, None, NOW + 1_000).await.unwrap();
+        let took = p.sarvam.net.now_ms() - start;
+        assert_eq!(out.ask.map(|a| a.word), asks.then(|| "ಹಳ್ಳಿ".to_string()), "{cuts:?}");
+        assert!(out.ear.is_none_or(|e| e.listens.len() == 4 && e.words.iter().all(|w| w.proof == Some(strict_ear::Proof::Alone))), "each cut is shown, and nobody is blamed");
+        // The guard kept enough free, and the cuts after the first go side by side.
+        let listens = p.sarvam.net.calls(STT).len();
+        assert_eq!(listens, 1 + cuts.len());
+        assert!(listens as u32 <= edge::desk::turn_listens(&p.library, strict_ear::Lang::Kn, Some("ಸರಿ")).0);
+        assert!(street.desk.spent().micros <= edge::desk::worst_case(said.seconds(), 4));
+        assert!(took < 200 * 3 + 100, "{took} ms");
+    }
+}
+
 /// Each listen costs money and time. A line with no word of our lists, a gentle language and a full minute have only the first.
 #[tokio::test]
 async fn a_line_of_their_own_is_heard_again_only_for_a_word_that_we_know() {

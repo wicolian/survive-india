@@ -59,6 +59,7 @@ mod sound;
 
 pub use api::*;
 pub use compare::{compare, Comparison, Difference};
+pub use known::known;
 pub use prices::rupees;
 pub use listen::{hear_word, listens, next, next_careful, plain_words, plan, report, report_with_lost, WordHeard};
 pub use rivals::rivals;

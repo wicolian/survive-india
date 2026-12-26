@@ -122,7 +122,7 @@ The packages also read twelve more, [heard, not measured](how-it-works.md#twelve
 
 ## What it does not do
 
-- It needs the line in advance. It does not grade free speech.
+- It needs the line in advance. It does not grade free speech. (Our game asks about a few known near words there, and never blames: [the test](../../lab/bench/FREE.md).)
 - It hears the sounds that the script can write. It does not grade melody, rhythm or accent.
 - It does not catch every slip. It can only find a slip that speech-to-text can hear in a short piece of sound.
 - No native speaker has checked the sound rules, the tips or the results yet.

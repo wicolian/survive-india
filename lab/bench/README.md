@@ -40,6 +40,7 @@ all, how many does the ear report?
 | `ROUNDS.md` | The tuning rounds, one language at a time: what was tried, kept and left |
 | `fewer.py` | Smaller plans, on stored answers: what is lost when the ear listens less? |
 | `narrow.py` | Slips that the word next to them hides: which listens find them, and at what price? |
+| `free.py` | Free speech, where nobody knows the line: which cuts of a known word, and which rule? The answer is in [FREE.md](FREE.md) |
 | `known.py` | Makes the list of known near words in `crates/ear/src/known.txt` from `content/`. `--check` says if the list is old |
 | `guard.py` | A trial, not in the ear: can one more listen, with an edge of each neighbour, save a right word from a false alarm? |
 | `accents.py` | Foreign voices read the lines. How often does the ear blame them? |
