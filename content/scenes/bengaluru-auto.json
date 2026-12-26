@@ -83,7 +83,7 @@
       "acting": {
         "talk": { "pace": 1.08, "pitch": 0.12, "loudness": 1.2, "temperature": 0.9 },
         "shock": { "pace": 1.05, "pitch": 0.22, "loudness": 1.4, "temperature": 1.0 },
-        "angry": { "speaker": "yashas_kn_sales", "pace": 1.12, "pitch": -0.05, "loudness": 1.8, "temperature": 0.9 }
+        "angry": { "pace": 1.12, "pitch": -0.05, "loudness": 1.8, "temperature": 0.9 }
       }
     },
     "persona": "Manju has driven an auto in Bengaluru for twenty years and has a joke for every traffic jam. He is dry, quick and warm. He is proud when somebody tries to speak Kannada, and he never laughs at a mistake: he answers what he heard, wide eyed, and then helps. He grumbles about traffic and petrol, not about people."
