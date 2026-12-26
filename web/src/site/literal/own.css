@@ -1,8 +1,8 @@
 /* What do you need to say? One box. The mic keeps its place, and under it comes what you said and what the street needs to hear. */
-.own { display: grid; gap: 1.75rem clamp(2rem, 6vw, 5rem); }
+.own { display: grid; gap: 1.25rem clamp(2rem, 6vw, 5rem); }
 @media (min-width: 60rem) { .own h2 { max-width: 14ch; } }
-.own h2 + p { max-width: 30rem; margin-top: 1rem; font-size: 1.125rem; color: var(--ink-2); }
-@media (min-width: 60rem) { .own { grid-template-columns: 5fr 7fr; align-items: start; } .own > div:first-child { padding-top: 1.75rem; } }
+.own h2 + p { max-width: 30rem; margin-top: 0.625rem; font-size: 1.125rem; color: var(--ink-2); }
+@media (min-width: 60rem) { .own { grid-template: auto 1fr / 5fr 7fr; align-items: start; } .own > div:first-child { padding-top: 1.75rem; } .own > .own-box { grid-area: 1 / 2 / span 2; } }
 .own-box { position: relative; isolation: isolate; min-width: 0; padding: clamp(1rem, 3vw, 1.75rem); border-radius: var(--r-sheet); background: var(--well); }
 
 .own-street { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.625rem; }

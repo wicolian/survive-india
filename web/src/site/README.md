@@ -11,7 +11,10 @@
 **One yellow button** on each screen: the thing to do now.
 
 **We reject three defaults:** a row of feature cards with icons (three stops of one real ride instead); a big-number strip
-(24 painted tiles that you can count instead); a "trusted by" row (the lab report with its limits instead).
+(one plain sentence with its limit instead); a "trusted by" row (the lab report instead).
+
+**Short.** On a phone the page is about 5,000 px and 500 words. Each part shows something or lets you do something. What only explains is in
+[`docs/street.md`](../../../docs/street.md). A new part takes the place of an old one.
 
 **References.** From Mobbin (26 Dec): Blinkit "Sorry! Didn't hear that", Brainly "Didn't catch that" and ElevenLabs "Voice verification
 failed" for a check that did not work; CapWords, one word once more in amber, for the question. Patterns we know and use: the self-playing first
@@ -38,6 +41,8 @@ There is one layout: `index.html`. `hi/index.html` only says "the front page in 
 
 You say one line to a driver. Speech to text writes the right word. The street hears the other one, and that thing falls on the auto.
 
+- **What this is and for whom** (`.hero-lead`) stands over the street and never goes away. The headline makes room for the two tiles when the thing
+  lands. On a low screen the street keeps 15.5rem, and the links under the mic go below the fold.
 - **`hero.ts`**: the line, the mic, "Say it right" and "Say it wrong", the result. The first run plays by itself, without sound, when the
   picture is on the screen. It waits at most 4 seconds for the 3D street, then a drawing takes the place of the 3D thing until the 3D one lands.
 - **A recording is always named as one.** The two buttons play a computer voice, and the street uses the answer that the ear gave for that
@@ -54,6 +59,7 @@ You say one line to a driver. Speech to text writes the right word. The street h
 - **One player at a time** (`one-player.ts`): a film, a clip or the ride in its frame pauses the others.
 - **`game.ts`**: "Can you fool the transcript?" Three pairs of recordings with the same text. Its voices and letters load after the first scroll.
 - **`clip.ts`**: a 720 x 1280 clip of 6 to 8 seconds, made in the browser. Nothing is uploaded. The player's own voice goes in only after a yes.
+- **A city board** at the end of the page (`landing.ts`) brings its line into the hero. `?line=` does the same from an address.
 - **Gentle languages** (all but Kannada and Bengali) say "It sounded like", never "wrong".
 
 ## Your own sentence (`literal/own.ts`)
@@ -69,4 +75,5 @@ hears it, says it, and the ear answers for each word (`/v1/ear`). It is `screens
 - **Rest** (`literal/rest.ts`) is one state for the hero and this part. The example still plays, and a key of your own is the way on.
 - **No mic:** a sound file of the visitor takes the same way.
 - **References.** Mobbin (26 Dec): Cartesia, a mic in a panel with the language as one quiet choice over it; Apple Translate, two boxes, yours and theirs,
-  each with its sound; Descript, a live try with one small menu.
+  each with its sound; Descript, a live try with one small menu. For the short page: Duolingo, one plain sentence of what it is and a row of
+  languages; Hinge, a mic with "Play sample answer".

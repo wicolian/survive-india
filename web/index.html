@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!--site:head title="Speech to text forgives you. The street does not. Survive India" description="The strict ear checks each word that you say, in 10 Indian languages. Try it on an auto driver in Bengaluru: no sign-in, no key." path="/"-->
+    <!--site:head title="Speech to text forgives you. The street does not. Survive India" description="Learn to speak an Indian language, out loud. For a new city, a trip, or your in-laws. Ten languages, no sign-in, no key." path="/"-->
     <link rel="stylesheet" href="/src/site/landing.css" />
     <link rel="stylesheet" href="/src/site/literal/hero.css" />
     <link rel="stylesheet" href="/src/site/literal/game.css" />
@@ -25,8 +25,8 @@
         </div>
         <div class="hero-words">
         <h1>Speech to text forgives you. <span>The street does not.</span></h1>
-        <p class="hero-lead">Learn to speak an Indian language, out loud. <span>The driver acts on the word that he really heard.</span></p>
         </div>
+        <p class="hero-lead"><strong>Learn to speak an Indian language, out loud.</strong> <span>For a new city, a trip, or your in-laws.</span> <span>It hears the wrong sound that others miss.</span></p>
         <div class="split" data-split aria-live="polite" hidden>
           <p data-wrote><span></span><b></b><i></i></p>
           <p data-heard hidden><span></span><b></b><i></i></p>
@@ -97,7 +97,7 @@
       <section class="part own" id="own" data-state="idle">
         <div>
           <h2>What do you need to say?</h2>
-          <p>Say it in a language you know. You get the line for the street, and the ear checks how you say it.</p>
+          <p>Say it in a language you know. Get the line, say it, and the ear checks each word.</p>
         </div>
         <div class="own-box">
           <p class="own-street" data-pick><label for="own-street">The street speaks</label><select id="own-street"><option value="kn-IN">Kannada</option></select></p>
@@ -109,7 +109,7 @@
           <p class="own-note" data-tell aria-live="polite">Tap the mic and say what you need.</p>
           <div class="own-more"><button type="button" class="btn" data-resend hidden>Try again</button><button type="button" class="btn" data-file hidden>Use a recording</button><a class="btn" href="/play/?key" data-own-key hidden>Use your own key</a></div>
           <div class="own-line" data-example>
-            <p class="small-print">A kept example, in a computer voice. "What time does the milkman come in the morning?"</p>
+            <p class="small-print">Example, in a computer voice: "What time does the milkman come in the morning?"</p>
             <div class="own-say"><span>You say, in Hindi</span><b lang="hi">दूध वाला सुबह कितने बजे आता है?</b></div>
             <div class="own-get">
               <span>You get, in Kannada</span>
@@ -162,40 +162,48 @@
         </div>
         <p data-verdict aria-live="polite"></p>
         <div class="fool-go"><button type="button" class="btn main" data-now>Now you</button><button type="button" class="btn" data-more>Next pair</button></div>
-        <p class="small-print"><span data-round>Pair 1 of 3</span>. Computer voices, with kept answers. We listen again to shorter pieces of the same recording. <a class="text-link" href="/docs/how-it-works/">How it works</a></p>
+        <p class="small-print"><span data-round>Pair 1 of 3</span>. Computer voices, recorded answers. <a class="text-link" href="/docs/how-it-works/">How it works</a></p>
       </section>
 
-      <section class="part">
-        <h2>Then you ride with the driver</h2>
-        <ol class="ride">
+      <section class="part ride">
+        <h2>One ride, three minutes</h2>
+        <ol>
           <li>
             <img src="/site/ride-ask.webp" width="960" height="720" loading="lazy" alt="The driver waits for your answer. The meter says 300 rupees." />
             <span class="fare">₹300</span>
-            <h3>He asks the price for newcomers</h3>
-            <p>A local pays 170. So you talk to him, out loud, in Kannada.</p>
+            <div>
+              <h3>He asks the newcomer price</h3>
+              <p>A local pays 170. Bargain, out loud.</p>
+            </div>
           </li>
           <li>
             <img src="/site/ride-stool.webp" width="960" height="720" loading="lazy" alt="The driver looks at a red stool that stands next to him." />
             <span class="fare">₹300</span>
-            <h3>He hears the word you said</h3>
-            <p>You wanted <em>mane</em>, house. You said <em>maNe</em>, a low stool. You see which sound to fix, and how.</p>
+            <div>
+              <h3>He hears what you said</h3>
+              <p>You wanted <em>mane</em>, house. You said <em>maNe</em>, a stool.</p>
+            </div>
           </li>
           <li>
             <img src="/site/ride-fair.webp" width="960" height="720" loading="lazy" alt="The driver smiles. The meter says 170 rupees." />
             <span class="fare" data-down>₹170</span>
-            <h3>You pay what a local pays</h3>
-            <p>Say the word again until he hears it. Then talk the price down.</p>
+            <div>
+              <h3>You pay like a local</h3>
+              <p>You fixed the sound, and he understood.</p>
+            </div>
           </li>
         </ol>
+        <p>Stay polite. Call him <em>neenu</em>, the "you" for a child, and it costs ten rupees more.</p>
+        <div class="hero-go"><a class="btn main" href="/play/">Play a ride</a></div>
       </section>
 
       <section class="part call">
         <div>
           <div>
             <h2>And he phones you</h2>
-            <p>He cannot find you. Tell him where you are, in Kannada, <a class="text-link" href="/play/#manju/hi-IN">Hindi</a> or <a class="text-link" href="/play/#manju/ta-IN">Tamil</a>. Say <em>right</em> when it is left, and he waits at the petrol pump.</p>
+            <p>He cannot find you. Say <em>right</em> when it is left, and he waits at the petrol pump.</p>
             <div class="hero-go"><a class="btn main" href="/play/#manju">Answer his call</a></div>
-            <p class="small-print">A live call on Sarvam Voice Agents. In this recording the passenger is a computer voice.</p>
+            <p>A live call, also in <a class="text-link" href="/play/#manju/hi-IN">Hindi</a> and <a class="text-link" href="/play/#manju/ta-IN">Tamil</a>. In this recording the passenger is a computer voice.</p>
           </div>
           <video controls playsinline preload="none" poster="/site/manju-call.webp" width="720" height="1280" aria-label="A recorded call with Manju, 37 seconds. He drives to the petrol pump first, and then he finds the passenger." src="/site/manju-call.mp4"></video>
         </div>
@@ -204,98 +212,55 @@
       <section class="part days">
         <div>
           <h2>The word you missed comes back tomorrow</h2>
-          <p>A ride takes three minutes. A new sound takes days.</p>
-          <div class="hero-go"><a class="btn" href="/play/">Play a ride</a><a class="link" href="/play/?watch=tomorrow">Preview tomorrow</a></div>
+          <div class="hero-go"><a class="btn" href="/play/?watch=tomorrow">Preview tomorrow</a></div>
           <!--site:tested-->
         </div>
         <ol>
           <li>
             <h3>In the ride</h3>
             <p class="line" translate="no">namma <mark data-slip>halli</mark> tumbaa duura ide</p>
-            <p>He heard a lizard. You try the word again.</p>
+            <p>He heard a lizard.</p>
           </li>
           <li>
             <h3>After the ride</h3>
             <p class="line" translate="no">ii <mark>haLLi</mark> tumbaa chikkadu</p>
-            <p>This village is very small. Same word, new sentence.</p>
+            <p>This village is very small.</p>
           </li>
           <li>
             <h3>Tomorrow</h3>
             <p class="line" translate="no">mundina <mark>haLLi</mark> yaavudu</p>
-            <p>Which village is next? With your yes, you hear both days: your miss, then your right one.</p>
+            <p>Which village is next?</p>
           </li>
         </ol>
       </section>
 
-      <section class="part temper">
-        <div>
-          <h2>He also hears how you say it</h2>
-          <p>Call a driver <em>neenu</em>, the "you" for a child, and he gets out and tells you off.</p>
-          <dl>
-            <dt>You insult him</dt>
-            <dd>Ten rupees more, and people stop to film it.</dd>
-            <dt>You say sorry</dt>
-            <dd>He calms down, one time.</dd>
-          </dl>
-        </div>
-        <img src="/site/ride-angry.webp" width="1440" height="900" loading="lazy" alt="The taxi driver in Kolkata stands close to you with a red face and one finger up. Two people stop, and one of them films it." />
-      </section>
-
-      <section class="part">
-        <h2>How far you can trust the ear</h2>
-        <div class="proof">
-          <div>
-            <ul class="clips" aria-hidden="true"><!--site:clips--></ul>
-            <ul class="key">
-              <li><span>In <strong><!--site:n forgiven--> of <!--site:n clips--></strong> clips with a wrong word, speech to text wrote the right word.</span></li>
-              <li><span>In <!--site:n written--> it wrote the word that was said.</span></li>
-            </ul>
-          </div>
-          <div>
-            <p>On <!--site:n cleanWords--> Kannada words that <!--site:n cleanPeople--> real people said right, the ear called <strong><!--site:n cleanWrong--></strong> wrong.</p>
-            <p>It misses slips too: it caught <!--site:n cutsCaught--> of <!--site:n cuts--> that we cut into real voices. No learners are in these tests yet, and no native speaker has checked the lines and tips.</p>
-            <div class="hero-go"><a class="btn" href="/play/#ear">Test it with your own voice</a><a class="btn" href="https://github.com/wicolian/survive-india/blob/main/docs/results.md">See all results</a></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="part">
+      <section class="part cities">
         <h2>Ten cities, ten&nbsp;languages</h2>
-        <p>Each city has a driver who talks back. In <!--site:n strictNames--> a slip counts at once. In the other <!--site:n askingCities--> he asks for the word once more first.</p>
+        <p>Tap a city and say its line.</p>
         <ul class="boards">
-          <li><b lang="pa">ਅੰਮ੍ਰਿਤਸਰ</b><span>Amritsar</span></li>
-          <li><b lang="hi">दिल्ली</b><span>Delhi</span></li>
-          <li><b lang="gu">અમદાવાદ</b><span>Ahmedabad</span></li>
-          <li><b lang="mr">मुंबई</b><span>Mumbai</span></li>
-          <li><b lang="te">హైదరాబాద్</b><span>Hyderabad</span></li>
-          <li><b lang="kn">ಬೆಂಗಳೂರು</b><span>Bengaluru</span></li>
-          <li><b lang="ml">കൊച്ചി</b><span>Kochi</span></li>
-          <li><b lang="ta">சென்னை</b><span>Chennai</span></li>
-          <li><b lang="or">ଭୁବନେଶ୍ୱର</b><span>Bhubaneswar</span></li>
-          <li><b lang="bn">কলকাতা</b><span>Kolkata</span></li>
+          <li><a href="?line=promise"><b lang="pa">ਅੰਮ੍ਰਿਤਸਰ</b><span>Amritsar, Punjabi</span></a></li>
+          <li><a href="?line=ox"><b lang="hi">दिल्ली</b><span>Delhi, Hindi</span></a></li>
+          <li><a href="?line=vehicle"><b lang="gu">અમદાવાદ</b><span>Ahmedabad, Gujarati</span></a></li>
+          <li><a href="?line=bridge"><b lang="mr">मुंबई</b><span>Mumbai, Marathi</span></a></li>
+          <li><a href="?line=old"><b lang="te">హైదరాబాద్</b><span>Hyderabad, Telugu</span></a></li>
+          <li><a href="?line=village"><b lang="kn">ಬೆಂಗಳೂರು</b><span>Bengaluru, Kannada</span></a></li>
+          <li><a href="?line=person"><b lang="ml">കൊച്ചി</b><span>Kochi, Malayalam</span></a></li>
+          <li><a href="?line=rain"><b lang="ta">சென்னை</b><span>Chennai, Tamil</span></a></li>
+          <li><a href="?line=empty"><b lang="or">ଭୁବନେଶ୍ୱର</b><span>Bhubaneswar, Odia</span></a></li>
+          <li><a href="?line=taxi"><b lang="bn">কলকাতা</b><span>Kolkata, Bengali</span></a></li>
         </ul>
-        <p class="film-in">See what this is in 30&nbsp;seconds, spoken in <a class="text-link" href="/demo/?film=hi#film" lang="hi">हिन्दी</a>, <a class="text-link" href="/demo/?film=bn#film" lang="bn">বাংলা</a>, <a class="text-link" href="/demo/?film=te#film" lang="te">తెలుగు</a>, <a class="text-link" href="/demo/?film=mr#film" lang="mr">मराठी</a>, <a class="text-link" href="/demo/?film=ta#film" lang="ta">தமிழ்</a> or <a class="text-link" href="/demo/?film=ml#film" lang="ml">മലയാളം</a>.</p>
-        <p class="film-in">Sarvam has no voice yet for twelve more, from <a class="text-link" href="/play/#gentle/as-IN">Assamese</a> to <a class="text-link" href="/play/#gentle/ur-IN">Urdu</a>. There you talk, and see which words came through.</p>
+        <p><a class="text-link" href="/demo/#film">A 30-second film in six of them</a>. <a class="text-link" href="/play/#gentle/as-IN">Twelve more languages to practise</a>, without a driver.</p>
       </section>
 
-      <section class="part">
-        <h2>Who needs a strict ear</h2>
-        <dl class="people">
-          <div>
-            <dt>You are new in the city</dt>
-            <dd>People guess what you mean. They are polite, so nobody corrects you. <a class="text-link" href="/play/">Say it to our driver first</a></dd>
-          </div>
-          <div>
-            <dt>You grade speech</dt>
-            <dd>A child says another word. The transcript has the right one, so your app gives full marks. <a class="text-link" href="/docs/cookbook/reading/">Grade a reading</a></dd>
-          </div>
-          <div>
-            <dt>You build a voice agent</dt>
-            <dd>One word matters: a village, a street, a name. Ask again only for the word that sounded wrong. <a class="text-link" href="/docs/cookbook/voice-agent/">Add a strict mode</a></dd>
-          </div>
-        </dl>
-        <div class="hero-go"><a class="btn" href="/docs/">Read the docs</a><a class="btn" href="/developers/">Get a key</a></div>
-        <p class="small-print">Ten Sarvam products do a real job here. <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/sarvam-products.md">Each job with its cost</a></p>
+      <section class="part trust">
+        <div>
+          <h2>Can you trust the ear?</h2>
+          <p><!--site:n cleanPeople--> real people said <!--site:n cleanWords--> Kannada words right. The ear called <!--site:n cleanBlamed--> of them wrong, <strong><!--site:n cleanWrong--></strong>. It misses some wrong words too, and no native speaker has checked our lines yet. <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/results.md">See all results</a></p>
+        </div>
+        <div>
+          <h2>Do you build with voice?</h2>
+          <p>Grade reading, or make a voice agent strict. <a class="text-link" href="/docs/">Read the docs</a> or <a class="text-link" href="/developers/">get a key</a>. Ten Sarvam products work here: <a class="text-link" href="https://github.com/wicolian/survive-india/blob/main/docs/sarvam-products.md">each job with its cost</a>.</p>
+        </div>
       </section>
     </main>
     <!--site:foot now="home"-->

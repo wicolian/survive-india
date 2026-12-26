@@ -12,6 +12,7 @@
   "checkRupees": { "value": "0.11", "commit": "0c2a6b7", "report": "docs/ear/cost-and-speed.md" },
   "cleanWords": { "value": "1,200", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanPeople": { "value": "126", "commit": "d50e362", "report": "lab/human/REPORT.md" },
+  "cleanBlamed": { "value": "18", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanWrong": { "value": "1.5%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "lineWrong": { "value": "4.5%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "textWrong": { "value": "14.4%", "commit": "d50e362", "report": "lab/human/REPORT.md" },

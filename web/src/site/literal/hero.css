@@ -1,6 +1,6 @@
-/* The first screen: the street fills it, the words of the page sit in the sky, and one sheet holds the line and the mic. */
-.hero { --top: 3.75rem; position: relative; display: grid; grid-template-rows: 1fr auto; height: calc(100svh - var(--top)); min-height: 35rem; max-height: 60rem; overflow: hidden; background: var(--night); isolation: isolate; }
-.hero-street { position: absolute; inset: 0; z-index: -1; }
+/* The first screen: what this is and for whom stays on top, the street is under it, and one sheet holds the line and the mic. */
+.hero { --top: 3.75rem; position: relative; display: grid; grid-template: auto minmax(15.5rem, 1fr) auto / minmax(0, 1fr); min-height: min(100svh - var(--top), 60rem); overflow: hidden; background: var(--night); isolation: isolate; }
+.hero-street { grid-area: 2 / 1 / 4 / 2; position: absolute; inset: 0; z-index: -1; }
 .hero-street :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-street picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .hero-street canvas { opacity: 0; transition: opacity 320ms linear; }
@@ -11,15 +11,19 @@
 .hero-street .thing[data-mood="right"] { width: 7rem; left: 80%; top: 11rem; }
 @keyframes thud { from { transform: translateY(-14rem) scale(0.5); } 45% { transform: scale(0.6, 0.5); } }
 
-.hero-words { grid-area: 1 / 1; align-self: start; padding: 1.125rem var(--gap) 0; color: var(--jasmine); transition: opacity 160ms linear; }
+.hero-words { grid-area: 2 / 1; align-self: start; padding: 1.125rem var(--gap) 0; color: var(--jasmine); transition: opacity 160ms linear; }
 .hero h1 { font-size: clamp(2rem, 9vw, 2.625rem); }
 .hero h1 span { display: block; }
-.hero-lead { max-width: 26rem; margin-top: 0.5rem; line-height: 1.35; text-wrap: balance; }
-.hero-lead span { display: none; } /* a phone needs the street here, not a third line */
+/* It never goes away: whoever comes in the middle of the joke still reads what this is. */
+.hero-lead { grid-area: 1 / 1; padding: 0.125rem var(--gap) 0.75rem; background: var(--night); color: var(--jasmine-dim); line-height: 1.35; }
+/* Until the letters of the headline are here, letters of the same width stand in, so that the street does not jump. */
+@font-face { font-family: BoardWait; font-weight: 100 800; size-adjust: 91%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Roboto Bold"), local("Liberation Sans Bold"); }
+.hero-lead strong { display: block; font: 650 clamp(1.0625rem, 4.5vw, 1.375rem)/1.3 Board, BoardWait, var(--board-type); color: var(--jasmine); }
+.hero-lead span { display: block; }
 .hero:is([data-state="slip"], [data-state="right"]) .hero-words { opacity: 0; }
 
 /* The split. The left tile is the good news. The right one lands on it. */
-.split { grid-area: 1 / 1; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.875rem var(--gap) 0; }
+.split { grid-area: 2 / 1; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.875rem var(--gap) 0; }
 .split[hidden] { display: none; }
 .split p { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4375rem; padding: 0.4375rem 0.6875rem 0.375rem; border-radius: var(--r-tile); background: var(--jasmine); color: var(--meter-black); animation: tile-in 260ms var(--settle); }
 .split p[hidden] { display: none; }
@@ -43,12 +47,12 @@
 @keyframes tile-in { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes tile-slam { from { opacity: 0; transform: scale(1.5) rotate(-4deg); } }
 
-.quiet-button { grid-area: 1 / 1; place-self: end; margin: 0 0.75rem 0.75rem 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(21 16 26 / 0.6); color: var(--jasmine); }
+.quiet-button { grid-area: 2 / 1; place-self: end; margin: 0 0.75rem 0.75rem 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(21 16 26 / 0.6); color: var(--jasmine); }
 .quiet-button[hidden], .hero:has(.bubble:not([hidden])) .quiet-button { display: none; }
 .quiet-button[aria-pressed="true"] { opacity: 0.55; }
 
 /* The sheet. Its two faces share one place, so the street above never moves. */
-.hero-sheet { grid-row: 2; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 1rem var(--gap) calc(0.75rem + var(--safe-b)); background: var(--sheet-solid); border-radius: var(--r-sheet) var(--r-sheet) 0 0; touch-action: pan-y; }
+.hero-sheet { grid-row: 3; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 1rem var(--gap) calc(0.75rem + var(--safe-b)); background: var(--sheet-solid); border-radius: var(--r-sheet) var(--r-sheet) 0 0; touch-action: pan-y; }
 .hero-sheet > [data-face-of] { grid-area: 1 / 1; transition: opacity 180ms linear; }
 .hero-sheet > [inert] { opacity: 0; visibility: hidden; transition: none; }
 .hero-sheet h2 { font: 650 1.1875rem/1.25 var(--board-type); letter-spacing: 0; }
@@ -157,9 +161,11 @@
   .hero[data-face="out"] .hero-street { translate: 0 -3.5rem; }
 }
 
+/* Below this height the street needs the room of the third line, and the tiles show what it says. */
+@media (max-height: 50rem) and (max-width: 63.99rem) { .hero-lead span + span { display: none; } }
+
 /* A short phone, as in Safari with its bars: the driver stays in the picture, so the sheet says less. */
 @media (max-height: 45rem) and (max-width: 63.99rem) {
-  .hero { min-height: 33rem; }
   .bubble { bottom: calc(100% + 0.375rem); padding-block: 0.4375rem 0.5rem; }
   .bubble b, [data-face-of="out"] .means { display: none; }
   .bubble span { font-size: 1.0625rem; }
@@ -181,11 +187,12 @@
 
 @media (min-width: 64rem) {
   /* The words stand on paper, and the street is one picture in the column under them. */
-  .hero { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 28rem; min-height: 46rem; max-height: 62rem; padding: clamp(2rem, 5svh, 3.5rem) var(--side) 0; background: none; overflow: visible; }
+  .hero { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 28rem; height: calc(100svh - var(--top)); min-height: 46rem; max-height: 62rem; padding: clamp(2rem, 5svh, 3.5rem) var(--side) 0; background: none; overflow: visible; }
   .hero .hero-words { display: contents; }
   .hero h1 { grid-area: 1 / 1 / 2 / 3; font-size: clamp(3rem, 5vw, 4.25rem); text-align: center; color: var(--ink); }
+  .hero-lead { grid-area: 2 / 1 / 3 / 3; margin: 0.875rem 0 1.75rem; padding: 0; background: none; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
+  .hero-lead strong { font-size: 1.625rem; color: var(--ink); }
   .hero-lead span { display: inline; }
-  .hero-lead { max-width: none; grid-area: 2 / 1 / 3 / 3; margin: 1rem 0 2rem; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
   .hero-street { grid-area: 3 / 1 / 4 / 3; border-radius: var(--r-sheet); overflow: hidden; }
   .hero-street::after { display: none; }
   .split { grid-area: 3 / 1; justify-self: start; padding: 1.5rem 0 0 1.5rem; grid-template-columns: repeat(2, 12rem); }
@@ -210,16 +217,21 @@
 @media (max-width: 23.4rem) {
   .controls .btn svg { display: none; }
   .out-go .main { white-space: normal; }
+  /* Five short words stay in one row: the driver needs that height. */
+  .hero .words { gap: 0; }
+  .hero .words li { padding-inline: 0.3125rem; }
 }
 @media (max-width: 21.4rem) {
-  .hero { min-height: 37rem; }
+  .hero { grid-template-rows: auto minmax(13rem, 1fr) auto; } /* the mic is on the first screen */
+  .hero .words b { font-size: 1.25rem; }
+  .hero .words i { font-size: 0.875rem; }
   .hero h1 { font-size: 1.625rem; } /* so that the sound button never stands on its last word */
   .controls .btn { padding-inline: 0.125rem; font-size: 0.875rem; }
 }
 
 /* Leave separate room for the text, sound switch and answer at high text sizes. */
 @media (max-width: 19em) {
-  .hero { height: auto; max-height: none; grid-template-rows: minmax(18rem, auto) auto; grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template-rows: auto minmax(18rem, auto) auto; }
   .hero-words { padding-bottom: 4rem; }
   .hero .split { grid-template-columns: 1fr; padding-bottom: 7rem; }
   .hero-sheet > [inert] { display: none; }

@@ -6,7 +6,6 @@
 //   <!--site:top now="docs"-->   <!--site:foot-->
 //   <!--site:doc api.md-->       one page of docs/ear, with its menu and its contents
 //   <!--site:start-->            the four examples of docs/ear/index.md
-//   <!--site:clips-->            one tile for each clip of the first test
 //   <!--site:n forgiven-->       a number of numbers.json
 //   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
 //   <!--site:result-->           the page of the rematch, from content/rematch/result.json
@@ -75,6 +74,7 @@ export function gaps() {
     cleanWords: clean?.words.toLocaleString("en"),
     cleanPeople: clean?.speakers,
     cleanWrong: share(clean?.falseAlarm),
+    cleanBlamed: clean?.slip,
     lineWrong: share(clean?.wholeLineOnly?.falseAlarm),
     textWrong: share(clean?.plainTextMismatch),
     cleanLines: share(clean?.clipsWithFalseAlarmRate),
@@ -276,7 +276,6 @@ function fill(html, lang = "en", t = undefined) {
     if (part === "ways") return WAYS;
     if (part === "doc") return docPage(arg);
     if (part === "start") return startTabs();
-    if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
     if (part === "n") return esc(t && /[a-z]/i.test(fact(arg).value) ? t.say(fact(arg).value) : fact(arg).value);
     if (part === "tested") return existsSync(RESULT) ? (t ? resultLineHindi : resultLine)(JSON.parse(read(RESULT))) : "";
     if (part === "result") {

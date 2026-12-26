@@ -124,7 +124,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 
 | Where | What happens |
 |---|---|
-| [Play](https://survive.kelashik.in/play/) | 12 scenes in 10 languages. A polite request, a rude word and an apology can change the bargain. Rust decides the fare. |
+| [Play](https://survive.kelashik.in/play/) | 12 scenes in 10 languages. A polite request, a rude word and an apology can change the bargain. Rust decides the fare. [What happens on the street](docs/street.md) |
 | [Try the ear](https://survive.kelashik.in/play/#ear) | Say a line, upload a recording, hear a sample or read aloud. |
 | [More languages](https://survive.kelashik.in/play/#gentle) | Read a phrase aloud and compare it with the text Saaras heard in 12 more languages. No driver or voice playback. |
 | [How do I say this?](https://survive.kelashik.in/play/#say) | Say what you need in your own language. Get a line for the street and practise saying it. |
