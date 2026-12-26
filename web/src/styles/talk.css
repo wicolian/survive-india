@@ -13,6 +13,8 @@
 .own.sayit .controls { position: static; }
 .own.sayit section { margin-top: 0.5rem; }
 .own.sayit h2 { margin-bottom: 0.625rem; font-size: 1.0625rem; }
+/* A saved card opens with a tap on its row, and its lines for the other person with a tap on the eye. */
+.own-kept { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem; }
 .own .rest .btn > span > small { display: block; font-size: 0.875rem; font-weight: 400; }
 
 /* The wait: one line and a bar, nothing else */
@@ -47,6 +49,10 @@
 .pocket-own { font-size: 1.875rem; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .pocket-roman { margin-top: 0.25rem; font-size: 1.125rem; font-weight: 600; }
 .pocket-means { color: #57483a; }
+/* An open word, as with a pen on paper. The card is paper in the dark too. */
+.pocket mark { color: inherit; background: none; text-decoration: underline 0.14em #b9700f; text-underline-offset: 0.2em; text-decoration-skip-ink: none; }
+.page .own-show { margin-top: 1.25rem; }
+.own-show + .pocket { margin-top: 0.75rem; }
 .pocket-hear { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .pocket-hear .btn { min-height: 2.75rem; padding-inline: 1rem; font-size: 1rem; color: #22180f; background: rgb(84 58 24 / 0.08); }
 .pocket-hear .btn:active { background: rgb(84 58 24 / 0.16); }
@@ -62,6 +68,23 @@
 .own-dock { position: sticky; bottom: 0; margin: 1.25rem -1.25rem 0; padding: 0.75rem 1.25rem calc(0.5rem + var(--safe-b)); background: linear-gradient(to top, var(--sheet-solid) 82%, transparent); }
 .page .own-dock .btn.main { margin-top: 0; }
 .own-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
+
+/* One line for the other person. It is the only thing at arm's length, and the meaning below it is for the player. */
+.show { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: var(--safe-t) 0 var(--safe-b); border: 0; outline: none; color: var(--ink); background: var(--sheet-solid); touch-action: pan-x pinch-zoom; }
+.show-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0.375rem 0.5rem; }
+.show-top p { font-weight: 600; text-align: center; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.show-lines { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; grid-template-rows: minmax(0, 1fr); overflow: auto hidden; overscroll-behavior: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.show-lines::-webkit-scrollbar { display: none; }
+.show-lines li { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.75rem; padding: 0.25rem 1.25rem 0.75rem; scroll-snap-align: start; scroll-snap-stop: always; }
+.show-big { display: grid; align-content: center; min-width: 0; }
+/* A letter below or at the end of a word can stand out of its box. */
+.show-big p { min-width: 0; padding-inline: 0.12em; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }
+.show-means { text-align: center; text-wrap: balance; color: var(--ink-2); }
+.show-dock { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 26rem; margin: 0 auto; padding: 0.5rem 1rem 0.75rem; }
+.show-dock .round { width: 56px; height: 56px; background: var(--well); }
+.show-dock .round:active { background: var(--well-pressed); }
+.show-dock [aria-disabled="true"] { opacity: 0.35; cursor: default; }
+@media (min-width: 60rem) { .show-lines li { padding-inline: 8vw; } }
 
 /* "My lines": the meaning first, and the line on a tap */
 .lines-row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 3rem; margin-top: 0.75rem; }

@@ -56,6 +56,10 @@ export function saidAgain(card: Card, line: string | null, report: EarReport, lo
 /** "You are ready": all three lines were said without looking, and no word is open. */
 export const isReady = ({ ready, without, open }: Card) => ready && without?.length === 3 && !open?.length;
 
+/** A line in pieces, so that the open words in it can have a mark. A word inside a longer word is not that word. */
+export const pieces = (line: string, words: string[]) =>
+  line.split(/([\s,.?!;:।"]+)/).filter(Boolean).map((text) => ({ text, open: words.includes(text) }));
+
 const NAME = "street.talks";
 const MOST = 8;
 
