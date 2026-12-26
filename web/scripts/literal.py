@@ -91,7 +91,8 @@ def one(id, scene, meant, heard, voice, en, wrong, right):
             lost = got[at]["aksharas"][got[at]["slip"]["at"][0]]["text"] if got[at]["slip"].get("at") else ""
     tip = next((t for l, t in TIPS["letters"].get(lang, {}).items() if l in lost and l not in heard), None) or TIPS["tips"][pair["kind"]]
     return {
-        "id": id, "lang": lang, "scene": scene, "driver": place["npc"]["name"], "gentle": STATE[lang] != "strict",
+        "id": id, "lang": lang, "scene": scene, "driver": place["npc"]["name"],
+        "ride": {"to": place["want"]["meaning"]["en-IN"], "newcomer": place["money"]["outsider"], "fair": place["money"]["fair"]}, "gentle": STATE[lang] != "strict",
         "words": [{"own": w, "roman": roman(w, lang)} for w in words], "at": at, "en": en.replace("}", "{").split("{"),
         "meant": {"own": meant, "roman": roman(meant, lang), "en": trap and trap.get("meantMeaning") or pair[a + "Meaning"].split(",")[0]},
         "heard": {"own": heard, "roman": roman(heard, lang), "en": (trap["meaning"]["en-IN"] if trap else pair[b + "Meaning"].split(",")[0])},

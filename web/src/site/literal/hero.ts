@@ -14,7 +14,6 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
 const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]"), said = $("[data-said]");
-const before = $("[data-ask] [data-before]"), after = $("[data-ask] [data-after]");
 const mic = $<HTMLButtonElement>("[data-mic]"), sheet = $(".hero-sheet"), quiet = $<HTMLButtonElement>("[data-quiet]");
 const scene = makeScene($(".hero-street"));
 const START_NOTE = note.textContent!;
@@ -51,20 +50,21 @@ function face(name: "say" | "out" | "clip") {
   for (const f of hero.querySelectorAll<HTMLElement>("[data-face-of]")) f.inert = f.dataset.faceOf !== name;
 }
 
-/** The line in its own script, in Roman letters, and in English. With `heard`, the one word flips, in all three. */
+/** The line in its own script, in Roman letters, and in English. It is always the line to say: with `heard`, what he heard
+ *  stands under it, so nobody learns the wrong word from "Say this". */
 function write(heard: { own: string; roman: string; en: string } | null = null) {
   words.lang = tongue(line);
   words.replaceChildren(...line.words.map((w, i) => {
-    const li = document.createElement("li"), flip = heard !== null && i === line.at;
+    const li = document.createElement("li");
     if (i === line.at) li.dataset.key = "";
-    if (flip) li.dataset.flip = line.gentle ? "ask" : "slip";
-    li.append(el("b", flip ? heard.own : w.own), el("i", flip ? heard.roman : w.roman, "en"));
+    li.append(el("b", w.own), el("i", w.roman, "en"));
     return li;
   }));
-  for (const box of [means, said]) box.replaceChildren(...meaning(heard?.en ?? null));
-  // The heading names the word under it, so nobody learns the wrong one from "Say this".
-  before.hidden = heard !== null;
-  after.hidden = heard === null;
+  said.replaceChildren(...meaning(heard?.en ?? null));
+  if (!heard) return means.replaceChildren(...meaning(null));
+  const now = el("strong", `${heard.roman}, ${heard.en}`);
+  now.dataset.flip = line.gentle ? "ask" : "slip";
+  means.replaceChildren(line.gentle ? "It sounded like " : `${line.driver} heard `, now);
 }
 function meaning(heard: string | null): (Node | string)[] {
   const [before, word, after] = line.en as [string, string, string];
@@ -135,7 +135,7 @@ function choose(n: number) {
   $("[data-driver]").textContent = line.driver;
   $("[data-language]").textContent = LANGUAGE[line.lang]!;
   $("[data-count]").textContent = `${at + 1} of ${lines.length}`;
-  for (const b of hero.querySelectorAll("[data-ride-name]")) b.textContent = line.driver;
+  for (const b of hero.querySelectorAll("[data-ride-to]")) b.textContent = line.ride.to;
   note.textContent = startNote();
   write();
   face("say");
@@ -221,7 +221,7 @@ function result(heard: Line["heard"] | null, from: string) {
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   other.closest<HTMLElement>("div")!.hidden = !heard;
   if (heard) { tile(other, heard); other.dataset.tone = line.gentle ? "ask" : "slip"; }
-  $("[data-cue]").textContent = heard ? line.tip : `${line.driver} understood you. That is how it sounds here.`;
+  $("[data-cue]").textContent = heard ? line.tip : `${line.driver} understood you. Now the fare to ${line.ride.to}: newcomers are asked up to ₹${line.ride.newcomer}, and ₹${line.ride.fair} is fair.`;
   $("[data-from]").textContent = from;
   $("[data-one] span").textContent = `Say "${line.meant.roman}"`;
   face("out");

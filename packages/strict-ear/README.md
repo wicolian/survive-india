@@ -1,15 +1,15 @@
 # strict-ear
 
-**What was really said, word by word.** For 10 Indian languages, on top of Sarvam speech-to-text.
+**Flags the words that likely came out as another word.** For 10 Indian languages, on top of Sarvam speech-to-text.
 
 Twelve more are heard, not measured: Nepali, Konkani, Maithili, Dogri, Bodo, Sanskrit, Assamese, Sindhi (in Devanagari), Santali (in Ol Chiki), Manipuri (in Meetei Mayek), Urdu and Kashmiri. **For a language that is heard, not measured, treat every slip as a question, also when `proof` is `together`. This package does not do that for you.** The measured languages are the ones in [lab/human/languages.json](https://github.com/wicolian/survive-india/blob/main/lab/human/languages.json).
 Nobody has scored the ear on them, and no speaker has checked them. Ask again before you call a slip in these twelve.
 They work when you run the ear yourself. The hosted endpoint does not take them.
 `report.measured` is `false` for them, and is not there for the ten. English has no score either, so it has the same mark.
 
-Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens again to short pieces of the line, compares the sounds, and tells you which word was wrong and how.
+Speech-to-text writes the word that a speaker meant. That is good for a transcript and bad for a teacher. A learner says `halli` (lizard) in place of `haLLi` (village), the transcript shows "village", and nobody finds out. `strict-ear` listens again to short pieces of the line, compares the sounds, and tells you which word likely went wrong and how.
 
-Sarvam has Mulyankan, which grades handwritten answers. The strict ear grades what was really said.
+Sarvam has Mulyankan, which grades handwritten answers. The strict ear checks how a line was said.
 
 ## Start
 

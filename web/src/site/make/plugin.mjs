@@ -113,7 +113,7 @@ const docOf = (file) => markdown(read(path.join(DOCS, file)), linkFrom(file));
 const nameOf = (file) => NAMES[file] ?? docOf(file).title;
 
 /** Both entry points have the same terms. The public budget can change at deployment. */
-const WAYS = `<p>Speech to text writes the word you meant. The strict ear tells you the word you said.</p>
+const WAYS = `<p>Speech to text writes the word you meant. The strict ear listens again and flags the words that likely came out as another word.</p>
 <p>Send a recording and the intended line. Get a verdict for each word.</p>
 <div class="ear-ways">
   <section>

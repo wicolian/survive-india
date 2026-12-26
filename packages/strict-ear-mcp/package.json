@@ -1,7 +1,7 @@
 {
   "name": "strict-ear-mcp",
   "version": "0.1.0",
-  "description": "An MCP server that tells an AI agent what a person really said, word by word, in 10 Indian languages.",
+  "description": "An MCP server that tells an AI agent which words of a line likely came out as another word, in 10 Indian languages.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/wicolian/survive-india.git", "directory": "packages/strict-ear-mcp" },
   "keywords": ["mcp", "sarvam", "speech-to-text", "pronunciation", "voice-agent", "indic"],
