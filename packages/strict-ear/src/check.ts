@@ -1,9 +1,9 @@
 import { RATE, cut, peakLevel, readAudio, writeWav, type AudioInput, type Clip } from "./audio.js";
-import { next, plainWords, plan, report, romans } from "./core.js";
+import { listens, next, plainWords, plan, report, romans } from "./core.js";
 import { EarError, type EarErrorCode } from "./errors.js";
 import { SARVAM, listen, send, type Limit, type Line, type Sarvam, type Usage } from "./sarvam.js";
 import { tip } from "./tips.js";
-import type { AddedWord, Answer, Lang, Proof, Report, SlipKind, Verdict } from "./types.js";
+import type { AddedWord, Answer, Lang, Listen, Proof, Report, SlipKind, Verdict } from "./types.js";
 
 export type { Usage };
 
@@ -124,6 +124,11 @@ export interface CheckReport {
   reading?: CheckReading;
   /** Only there when it is `false`: the ear was never scored on real speech in this language. Treat each slip as a question. */
   measured?: false;
+  /**
+   * Every listen behind the report, also one that failed or that disagrees: which words it held, where, and what
+   * speech-to-text wrote. Always there with your own key. An older endpoint does not send it.
+   */
+  listens?: Listen[];
   /** Milliseconds that the check took. */
   ms: number;
   /** What the check used at Sarvam. Only with your own key. */
@@ -174,8 +179,8 @@ export async function check(options: CheckOptions): Promise<CheckReport> {
     url: (options.sarvamUrl ?? SARVAM).replace(/\/+$/, ""),
     usage: { calls: 0, seconds: 0, rupees: 0, lost: 0 },
   };
-  const [found, plain] = await hear(sarvam, meant, lang, clip, options.parallel ?? 16);
-  return { ...(await forPeople(found, plain)), ms: Date.now() - started, usage: sarvam.usage };
+  const [found, plain, all] = await hear(sarvam, meant, lang, clip, options.parallel ?? 16);
+  return { ...(await forPeople(found, plain)), listens: all, ms: Date.now() - started, usage: sarvam.usage };
 }
 
 async function hosted({ endpoint, meant, lang, ui }: Hosted, clip: Clip, line: Line): Promise<CheckReport> {
@@ -201,7 +206,7 @@ function endpointError(status: number, body: unknown, retryAfter?: number): EarE
 }
 
 /** The method: plan, then rounds of listens until the ear has enough. */
-async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, parallel: number): Promise<[Report, (string | null)[]]> {
+async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, parallel: number): Promise<[Report, (string | null)[], Listen[]]> {
   const line = await plan(meant, lang);
   if (!line.words.length) throw new EarError("input", "meant holds no words");
   const heard: Answer[] = [];
@@ -223,7 +228,7 @@ async function hear(sarvam: Sarvam, meant: string, lang: Lang, clip: Clip, paral
       }
     })));
   }
-  return Promise.all([report(line, heard), plainWords(line, heard)]);
+  return Promise.all([report(line, heard), plainWords(line, heard), listens(line, heard, clip.length / RATE)]);
 }
 
 /** Adds the Roman letters and the tips. */

@@ -7,6 +7,12 @@
 export function aksharas(text: string, code: string): string;
 
 /**
+ * Every listen behind the report. Takes a `Plan`, a list of `ProbeResult` with `"failed": true` as in [`report`], and the
+ * length of the clip in seconds. Gives a list of `Listen`.
+ */
+export function listens(plan: string, heard: string, seconds: number): string;
+
+/**
  * The listens to run now. Takes a `Plan` and a list of `ProbeResult`, gives a list of `Probe`. Empty means done.
  */
 export function next(plan: string, heard: string): string;
@@ -45,6 +51,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly aksharas: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly listens: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly next: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly plain_words: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly plan: (a: number, b: number, c: number, d: number, e: number) => void;

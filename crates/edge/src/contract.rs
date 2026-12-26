@@ -63,6 +63,9 @@ pub struct EarWord {
     /// With `asked`, when the character waited for this word: what it says now.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn: Option<Box<TurnOut>>,
+    /// Only on the answer of a drill: every listen of this one try, as in [`EarReport::listens`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub listens: Vec<strict_ear::Listen>,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
@@ -121,6 +124,9 @@ pub struct EarReport {
     /// Close listens that got no answer, also after a second try. Their words are "unsure".
     pub lost: u32,
     pub ms: u32,
+    /// Every listen behind this answer, also one that failed or that disagrees.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub listens: Vec<strict_ear::Listen>,
     /// False when the ear was never scored on real people in this language. Only then the JSON has it.
     #[serde(skip_serializing_if = "Clone::clone")]
     pub measured: bool,

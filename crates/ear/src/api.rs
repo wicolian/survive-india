@@ -122,6 +122,29 @@ pub struct ProbeResult {
     pub words: Vec<HeardWord>,
 }
 
+/// One listen that was made, to show next to the report: see [`crate::listens`]. Nothing in it is corrected or left out.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Listen {
+    /// The words that this listen was cut for: indexes of `Report::words`. The first listen holds all of them.
+    pub words: Vec<u32>,
+    /// Its place in the clip, in seconds, to a hundredth.
+    pub from: f32,
+    pub to: f32,
+    pub mode: Mode,
+    /// What speech-to-text wrote. Empty: it wrote nothing, or the listen failed.
+    pub text: String,
+    /// `text` in Roman letters.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub roman: String,
+    /// What it wrote for each of `words`, as the ear reads it. The same as `WordReport::meant` when it wrote the word that
+    /// was meant, also in another spelling. `None`: nothing in the text can be this word.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wrote: Vec<Option<String>>,
+    /// The listen got no answer. The JSON has the field only then, and then it has no `roman` and no `wrote`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub failed: bool,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Verdict {

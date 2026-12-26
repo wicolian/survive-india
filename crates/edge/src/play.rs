@@ -338,9 +338,9 @@ impl<'a, T: Transport> Street<'a, T> {
             Box::new(self.resumed(scene, session, turn, words.as_ref()))
         });
         let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
-        let word = out.words.into_iter().next().ok_or(Fail::Server)?;
+        let (listens, word) = (out.listens, out.words.into_iter().next().ok_or(Fail::Server)?);
         let money = Some(money(scene, &session.game));
-        Ok(EarWord { money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
+        Ok(EarWord { listens, money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
     }
 
     /// A try that nobody could hear: silence, or no answer from the ear. The player gets the benefit.
@@ -554,6 +554,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 local: None,
                 asked: None,
                 turn: None,
+                listens: vec![],
                 sarvam: None,
             }
         });
@@ -568,6 +569,7 @@ impl<'a, T: Transport> Street<'a, T> {
             plain: line.cloned(),
             plain_roman: line.map(|l| roman(l, lang)),
             lost: self.desk.lost(),
+            listens: self.desk.close_listens(),
             ms,
             measured: report.measured,
             sarvam: None,

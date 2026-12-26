@@ -166,6 +166,23 @@ class Check(unittest.TestCase):
         self.assertGreater(r.usage.lost, 0)
         self.assertEqual(r.usage.calls + r.usage.lost, len(s.calls))
 
+    def test_the_report_holds_every_listen_also_one_that_failed(self):
+        with sarvam(lambda said, _: (400, {"error": {"message": "bad"}}, {}) if said == "ದೂರ ಇದೆ" else None) as s:
+            r = check(wav(speech(SAID)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url)
+        self.assertEqual(len(r.listens), len(s.calls))
+        whole, *short = [x for x in r.listens if 1 in x.words]
+        self.assertEqual((whole.text, whole.wrote[1], whole.start), (MEANT, "ಹಳ್ಳಿ", 0))
+        self.assertEqual({x.wrote[x.words.index(1)] for x in short}, {"ಹಲ್ಲಿ"})
+        self.assertEqual([(x.words, x.text, x.wrote) for x in r.listens if x.failed], [([3, 4], "", [])])
+        # An endpoint sends the same list. An older one sends none, and that is not the same as "no listens".
+        word = {"meant": "ಹಳ್ಳಿ", "meantRoman": "haLLi", "heard": "ಹಳ್ಳಿ", "heardRoman": "haLLi", "verdict": "ok", "start": 0, "end": 1, "aksharas": []}
+        old = {"lang": "kn-IN", "meant": "ಹಳ್ಳಿ", "heard": "ಹಳ್ಳಿ", "score": 100, "ms": 1, "words": [word]}
+        sent = {"words": [0], "from": 0, "to": 1.5, "mode": "transcribe", "text": "ಹಳ್ಳಿ", "roman": "haLLi", "wrote": ["ಹಳ್ಳಿ"]}
+        for body, found in (old, None), ({**old, "listens": [sent]}, [(0, 1.5, ["ಹಳ್ಳಿ"], False)]):
+            with Server(lambda *_: (200, body, {})) as s:
+                r = check(wav(speech(SAID)), "ಹಳ್ಳಿ", "kn-IN", endpoint=s.url)
+            self.assertEqual(r.listens and [(x.start, x.end, x.wrote, x.failed) for x in r.listens], found)
+
     def test_busy_is_tried_again_and_a_wrong_key_is_not(self):
         with sarvam(lambda _, count: (429, {}, {"retry-after": "0"}) if count == 1 else None) as s:
             self.assertEqual(check(wav(speech(MEANT)), MEANT, "kn-IN", api_key="k", sarvam_url=s.url).score, 100)

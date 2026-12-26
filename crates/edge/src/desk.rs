@@ -66,6 +66,8 @@ pub struct Desk<'a, T> {
     bill: RefCell<Bill>,
     listens: Cell<u32>,
     lost: Cell<u32>,
+    /// The listens of the last line that the ear checked. They go into the answer and nowhere else.
+    close: RefCell<Vec<strict_ear::Listen>>,
     marks: RefCell<Vec<(&'static str, u32)>>,
     notes: RefCell<Vec<String>>,
     talk_ms: u32,
@@ -186,7 +188,7 @@ pub fn listens_for(words: usize, seconds: f32) -> u32 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, loud: None }
+        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), close: RefCell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, loud: None }
     }
 
     pub fn spent(&self) -> Cost {
@@ -336,6 +338,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     pub async fn first(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<(strict_ear::Plan, Vec<ProbeResult>), Failure> {
         // The text can be a developer's, in the other form of what a listen gives.
         let plan = plan(&one_form(meant), lang);
+        self.close.take();
         let probes = next_careful(&plan, &[]);
         if probes.is_empty() {
             return Err(Failure::with(Fail::Input, "the text has no words"));
@@ -354,6 +357,8 @@ impl<'a, T: Transport> Desk<'a, T> {
         let (mut most, pause) = most_ms.map_or((IN_A_CHECK_MS, PAUSE), |ms| (ms, PAUSE_IN_A_TALK));
         let left = |most: u32| most.saturating_sub(self.now().saturating_sub(start) as u32);
         let mut lost: Vec<Probe> = Vec::new();
+        // The listens that went to Sarvam. The others are in `heard` too, as given up.
+        let mut sent = vec![0];
         let mut room = Some(self.room.saturating_sub(1) as usize);
         let mut short = most_ms.is_some();
         self.lost.set(0);
@@ -399,6 +404,7 @@ impl<'a, T: Transport> Desk<'a, T> {
                 if limit.ms == 0 {
                     break;
                 }
+                sent.extend(open.iter().map(|p| p.id));
                 for (probe, answer) in self.round(clip, plan.lang, std::mem::take(&mut open), limit).await {
                     match answer {
                         Ok(h) => {
@@ -417,12 +423,19 @@ impl<'a, T: Transport> Desk<'a, T> {
             }
         }
         let ids: Vec<u32> = lost.iter().map(|p| p.id).collect();
+        let made: Vec<ProbeResult> = heard.iter().filter(|r| sent.contains(&r.id)).cloned().collect();
+        self.close.replace(strict_ear::listens(plan, &made, &ids, clip.seconds()));
         in_doubt(strict_ear::report_with_lost(plan, &heard, &ids), &lost)
     }
 
     /// How many close listens of the last report got no answer, also after the second try.
     pub fn lost(&self) -> u32 {
         self.lost.get()
+    }
+
+    /// Every listen of the last report, as Saaras answered it. Empty when no line was checked.
+    pub fn close_listens(&self) -> Vec<strict_ear::Listen> {
+        self.close.borrow().clone()
     }
 
     pub async fn hear(&self, clip: &Wav, meant: &str, lang: Lang) -> Result<Ear, Failure> {

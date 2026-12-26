@@ -94,6 +94,27 @@ export interface ProbeResult {
 /** What you give back for a probe. A listen that failed has an empty text and `failed`: its word is then in doubt. */
 export type Answer = ProbeResult & { failed?: boolean };
 
+/** One listen that was made. Nothing in it is corrected or left out. */
+export interface Listen {
+  /** The words that this listen was cut for: indexes of `words` in the report. The first listen holds all of them. */
+  words: number[];
+  /** Its place in the clip, in seconds, to a hundredth. */
+  from: number;
+  to: number;
+  mode: Mode;
+  /** What speech-to-text wrote. Empty: it wrote nothing, or the listen failed. */
+  text: string;
+  /** `text` in Roman letters. Not there when `text` is empty. */
+  roman?: string;
+  /**
+   * What it wrote for each entry of `words` here, as the ear reads it. The same as `meant` when it wrote the word that was
+   * meant, also in another spelling. `null`: nothing in the text can be this word.
+   */
+  wrote?: (string | null)[];
+  /** Only there when it is `true`: the listen got no answer. Then there is no `roman` and no `wrote`. */
+  failed?: true;
+}
+
 export interface Slip {
   kind: SlipKind;
   at: number[];

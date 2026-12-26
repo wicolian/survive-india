@@ -539,7 +539,8 @@ export function createGame(d: Deps, ui: Lang) {
         d.net.drill({ session: state.turn.session, word: word.meant, audio: clip.wav }, abort!.signal),
       );
       if (id !== flow) return;
-      const { money, local, sarvam: _, asked: __, turn, ...answer } = heard;
+      const { money, local, sarvam: _, asked: __, turn, ...rest } = heard;
+      const answer: EarWord = { ...rest, listens: rest.listens ?? [] };
       // Keep the slow sound of the first answer, when the second one has none.
       const good = heard.verdict === "ok";
       const soft = canMishear(ear.report) && !good;

@@ -42,8 +42,15 @@ pub fn next(plan: &str, heard: &str) -> Result<String, String> {
 #[cfg_attr(feature = "js", wasm_bindgen)]
 pub fn report(plan: &str, heard: &str) -> Result<String, String> {
     let (plan, answers) = (read::<Plan>("plan", plan)?, read::<Vec<ProbeResult>>("heard", heard)?);
-    let lost: Vec<u32> = read::<Vec<Failed>>("heard", heard)?.iter().filter(|a| a.failed).map(|a| a.id).collect();
-    write(&strict_ear::report_with_lost(&plan, &answers, &lost))
+    write(&strict_ear::report_with_lost(&plan, &answers, &failed(heard)?))
+}
+
+/// Every listen behind the report. Takes a `Plan`, a list of `ProbeResult` with `"failed": true` as in [`report`], and the
+/// length of the clip in seconds. Gives a list of `Listen`.
+#[cfg_attr(feature = "js", wasm_bindgen)]
+pub fn listens(plan: &str, heard: &str, seconds: f32) -> Result<String, String> {
+    let (plan, answers) = (read::<Plan>("plan", plan)?, read::<Vec<ProbeResult>>("heard", heard)?);
+    write(&strict_ear::listens(&plan, &answers, &failed(heard)?, seconds))
 }
 
 /// What the whole line alone wrote for each word. Takes a `Plan` and a list of `ProbeResult`, gives a list of strings,
@@ -58,6 +65,10 @@ struct Failed {
     id: u32,
     #[serde(default)]
     failed: bool,
+}
+
+fn failed(heard: &str) -> Result<Vec<u32>, String> {
+    Ok(read::<Vec<Failed>>("heard", heard)?.iter().filter(|a| a.failed).map(|a| a.id).collect())
 }
 
 /// The near words of one word. Gives a list of `Rival`, the most likely slip first.

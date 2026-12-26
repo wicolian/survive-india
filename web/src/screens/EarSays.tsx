@@ -1,5 +1,6 @@
 import type { EarReport } from "../contract";
 import type { useEar } from "../ear/useEar";
+import { evidence } from "../ear/listens";
 import { useGame } from "../game/live";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
@@ -20,7 +21,9 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
   const { answer, word, playWord } = ear;
   if (!answer) return null;
   // A word that the ear did not hear well cannot be opened in the tiles, so the first one of them has its evidence here.
-  const how = word ?? answer.report.words.find((w) => w.verdict === "unsure");
+  const about = word ?? answer.report.words.find((w) => w.verdict === "unsure");
+  // A word that was left out has no place in the clip. Then, and when every word is right, all listens are there.
+  const how = about?.verdict === "missing" ? undefined : about;
   return (
     <div className="word-card">
       {word ? (
@@ -38,8 +41,8 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
       )}
       <div className="whys">
         {ear.asks && <Why />}
-        {how && how.verdict !== "missing" && (
-          <HowHeard key={answer.report.words.indexOf(how)} word={how} report={answer.report} onPlay={(clip) => { game.speaker.unlock(); void game.speaker.play(clip); }} />
+        {(how || evidence(answer.report)) && (
+          <HowHeard key={how ? answer.report.words.indexOf(how) : -1} word={how} report={answer.report} onPlay={(clip) => { game.speaker.unlock(); void game.speaker.play(clip); }} />
         )}
       </div>
     </div>

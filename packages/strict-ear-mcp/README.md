@@ -15,6 +15,8 @@ The answer of `ear_check` has `measured: false` for them, and says so in its tex
 | `ear_rivals` | What may a learner say in place of this word? | None |
 | `ear_plan` | Which words of this line are easy to get wrong? | None |
 
+Set `listens` to `true` in `ear_check` to also get every single listen behind the verdicts. Without it the answer stays short.
+
 ## Start
 
 You need Node 22 and a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). The package is not on npm yet, so it comes from this repo. Paste this in an empty folder:

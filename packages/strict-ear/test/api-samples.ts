@@ -1,5 +1,5 @@
 // Written by crates/ear-wasm/tests/types.rs from the Rust types. Do not edit.
-import type { Lang, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from "../src/types.js";
+import type { Lang, Listen, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from "../src/types.js";
 
 /** Every field must be here: an optional field in types.ts that Rust does not send is a fault too. */
 type Full<T> = T extends readonly (infer U)[] ? (number extends T["length"] ? Full<U>[] : T) : T extends object ? { [K in keyof T]-?: Full<T[K]> } : T;
@@ -57,6 +57,21 @@ export const heard: Full<ProbeResult> = {
       "start": 0.5,
       "text": "ಹಳ್ಳಿ"
     }
+  ]
+};
+export const listen: Full<Listen> = {
+  "failed": true,
+  "from": 0.5,
+  "mode": "verbatim",
+  "roman": "halli",
+  "text": "ಹಲ್ಲಿ",
+  "to": 1.25,
+  "words": [
+    0
+  ],
+  "wrote": [
+    "ಹಲ್ಲಿ",
+    null
   ]
 };
 export const report: Full<Report> = {

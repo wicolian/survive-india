@@ -75,6 +75,9 @@ word said fast can do that too. Then ask for the word once more, alone, and blam
 Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what the speaker meant, what a normal ear
 wrote, and what was said.
 
+`report.listens` is the rest of the proof: every listen that was made, with its `words`, its `start` and `end` in the clip
+and the `text` that Saaras wrote, also one that disagrees or `failed`. It is `None` when an older endpoint does not send it.
+
 `report.reading` counts the same answers the way a teacher marks a passage read aloud: `correct_per_minute`, `skipped`,
 `changed`, `added` and `in_doubt`. An endpoint may not send it.
 

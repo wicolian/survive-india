@@ -504,3 +504,43 @@ fn a_last_vowel_that_melts_into_the_next_word_is_not_blamed_without_a_witness() 
         assert_eq!(verdict_at(at, lang, line, &whole, &listens), Verdict::Slip, "{line}");
     }
 }
+
+/// The evidence of a report: a listen that disagrees or failed stands next to the others, each at the place that was sent.
+#[test]
+fn every_listen_is_shown_with_its_place_and_what_it_wrote() {
+    let plan = plan(LINE, Lang::Kn);
+    let (mut heard, mut sent, mut lost) = (vec![], vec![], vec![]);
+    loop {
+        let probes = next(&plan, &heard);
+        if probes.is_empty() {
+            break;
+        }
+        for p in probes {
+            // The lizard, but one of the listens to the word alone writes the village, and the last two words get no answer.
+            let text = match p.span {
+                None => LINE,
+                Some((start, _)) if start < 0.4 => "ನಮ್ಮ ಹಲ್ಲಿ",
+                Some((start, _)) if start < 0.9 && p.mode == Mode::Transcribe => "ಹಳ್ಳಿ.",
+                Some((start, _)) if start < 0.9 => "ಹಲ್ಲಿತು",
+                Some((start, _)) if start < 1.4 => "ತುಂಬಾ ದೂರ",
+                Some(_) => "",
+            };
+            if text.is_empty() {
+                lost.push(p.id);
+            }
+            heard.push(if p.span.is_none() { timed(text) } else { ProbeResult { id: p.id, text: text.into(), words: vec![] } });
+            sent.push(p);
+        }
+    }
+    let all = listens(&plan, &heard, &lost, 2.42);
+    assert_eq!(all.len(), sent.len());
+    for (l, p) in all.iter().zip(&sent) {
+        let (from, to) = p.span.unwrap_or((0.0, 2.42));
+        assert!((l.from - from).abs() < 0.006 && (l.to - to.min(2.42)).abs() < 0.006 && l.mode == p.mode, "{l:?} {p:?}");
+        assert_eq!((l.failed, l.wrote.is_empty()), (lost.contains(&p.id), lost.contains(&p.id)));
+    }
+    let of = |i: u32| all.iter().filter(move |l| l.words.contains(&i) && !l.failed);
+    let village: Vec<_> = of(1).map(|l| (l.words.len(), l.text.as_str(), l.wrote[l.words.iter().position(|w| *w == 1).unwrap()].as_deref())).collect();
+    assert_eq!(village, [(5, LINE, Some("ಹಳ್ಳಿ")), (2, "ನಮ್ಮ ಹಲ್ಲಿ", Some("ಹಲ್ಲಿ")), (1, "ಹಲ್ಲಿತು", Some("ಹಲ್ಲಿ")), (1, "ಹಳ್ಳಿ.", Some("ಹಳ್ಳಿ"))]);
+    assert!(all.iter().any(|l| l.failed && l.words == [3, 4]), "{all:#?}");
+}

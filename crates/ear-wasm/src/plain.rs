@@ -14,6 +14,7 @@ fn run(call: &[u8]) -> Result<String, String> {
         ["plan", meant, code] => crate::plan(meant, code),
         ["next", plan, heard] => crate::next(plan, heard),
         ["report", plan, heard] => crate::report(plan, heard),
+        ["listens", plan, heard, seconds] => crate::listens(plan, heard, crate::read("seconds", seconds)?),
         ["plain_words", plan, heard] => crate::plain_words(plan, heard),
         ["rivals", word, code] => crate::rivals(word, code),
         ["aksharas", text, code] => crate::aksharas(text, code),

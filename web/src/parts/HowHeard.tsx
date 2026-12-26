@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { EarReport, EarWord, SarvamReceipt } from "../contract";
 import { canMishear } from "../ear/doubt";
-import { checkLike, checkOf, type SavedCheck } from "../ear/listens";
+import { checkLike, checkOf, evidence, type Evidence, type SavedCheck } from "../ear/listens";
 import { htmlLang, t } from "../i18n";
 import { Icon } from "./Icon";
 import { rupees } from "./Made";
+
+/** With more words than this, a phone has no room for them in a bar. The text under it has them all. */
+const ROOM = 12;
 
 type Timed = { roman: string; start: number; end: number };
 const pct = (n: number, of: number) => `${((100 * n) / of).toFixed(2)}%`;
@@ -22,33 +25,38 @@ interface LaneProps {
   lang: string;
   /** The whole clip, and not a piece of it. */
   whole?: boolean;
+  /** How Saaras was asked, in the words of its API. The same piece can be heard in both ways. */
+  mode?: string;
+  /** No answer came for this piece. */
+  failed?: boolean | undefined;
   /** The word that stands in the text. */
-  mark?: { text: string; tone: "right" | "wrong" | "unsure" | "none" } | undefined;
+  mark?: { text: string; tone: "right" | "wrong" | "unsure" | "none"; lang?: string } | undefined;
 }
 
 /** One listen: the piece of the line that was sent, at its place in the line, and what Saaras wrote for it. */
-function Lane({ words, seconds, at, from, to, held, text, roman, lang, whole, mark }: LaneProps) {
+function Lane({ words, seconds, at, from, to, held, text, roman, lang, whole, mode, failed, mark }: LaneProps) {
   const time = whole ? t("how.whole") : t("how.from", { from: from.toFixed(2), to: to.toFixed(2) });
   return (
     <li>
       <span className="sr">{time}: {held.map((i) => words[i]!.roman).join(" ")}. </span>
       <span className="listen-line" aria-hidden="true">
-        <span className="listen-piece" style={{ left: pct(from, seconds), width: pct(to - from, seconds) }} />
+        <span className="listen-piece" data-failed={failed} style={{ left: pct(from, seconds), width: pct(to - from, seconds) }} />
         {held.map((i) => {
           const w = words[i]!;
-          return (
+          // A word that was not heard has no place in the clip.
+          return w.end > w.start && (
             <span key={i} data-at={i === at || undefined} style={{ left: pct(w.start, seconds), width: pct(w.end - w.start, seconds) }}>
-              {w.roman}
+              {(i === at || words.length <= ROOM) && w.roman}
             </span>
           );
         })}
       </span>
       <span className="listen-wrote">
-        <small aria-hidden="true">{time}</small>
+        <small><span aria-hidden="true">{time}</span>{mode && <span lang="en">{mode}</span>}</small>
         <span>
           {roman && <b>{roman}</b>} <span lang={lang}>{text}</span>
         </span>
-        {mark && <em data-tone={mark.tone}>{mark.text}</em>}
+        {mark && <em data-tone={mark.tone} lang={mark.lang}>{mark.text}</em>}
       </span>
     </li>
   );
@@ -123,8 +131,37 @@ function Saved({ clip }: { clip: string }) {
   return check && <><p>{t("how.lead")}</p><Listens check={check} /></>;
 }
 
+/** The listens of this recording. A listen that disagrees or failed stands there like the others. */
+function Own({ found, word, report, took }: { found: Evidence; word?: EarWord | undefined; report: EarReport; took: string | null }) {
+  const { words, seconds, at, count, shown } = found;
+  const lang = htmlLang(report.lang);
+  const other = word?.verdict !== "slip" || canMishear(report) ? "unsure" : "wrong";
+  const mark = ({ says, own, words: held }: Evidence["shown"][number]) =>
+    says === "meant" ? ({ text: word ? word.meantRoman : held.length > 1 ? t("how.all") : words[held[0]!]!.roman, tone: "right" } as const)
+    : says === "near" ? ({ text: word!.heardRoman, tone: other } as const)
+    : says === "other" ? ({ text: own!, tone: other, lang } as const)
+    : says === "neither" ? ({ text: t(word?.verdict === "slip" ? "how.neither" : word || held.length < 2 ? "how.other" : "how.some"), tone: "none" } as const)
+    : ({ text: t(says === "failed" ? "how.failed" : "how.nothing"), tone: "none" } as const);
+  return (
+    <>
+      <ol className="listens">
+        {shown.map((l, i) => (
+          <Lane
+            key={i} words={words} seconds={seconds} at={at} whole={l === shown[0]} from={l.from} to={l.to} held={l.words}
+            text={l.text} roman={l.roman} lang={lang} mode={l.mode} failed={l.failed} mark={mark(l)}
+          />
+        ))}
+      </ol>
+      <p>
+        {at < 0 ? t("how.countAll", { n: count }) : t("how.count", { n: count, k: shown.length })} {took}
+      </p>
+    </>
+  );
+}
+
 interface Props {
-  word: EarWord;
+  /** The word that the evidence is about. None: every listen of the line. */
+  word?: EarWord | undefined;
   report: EarReport;
   /** In a ride the receipt is with the turn, and not with the report. */
   sarvam?: SarvamReceipt | undefined;
@@ -132,16 +169,24 @@ interface Props {
   onPlay?: (clip: string) => void;
 }
 
-/** The evidence that an answer holds: the whole line, the place of the word, and what the check took. The answer has no text
- *  of its short listens, so it says so, and a saved check shows what they look like. */
+/** The evidence that an answer holds: every listen, at its place, with what Saaras wrote. */
 export function HowHeard({ onOpen, ...answer }: Props) {
   return <Quiet onOpen={onOpen}><Answer {...answer} /></Quiet>;
 }
 function Answer({ word, report, sarvam = report.sarvam, onPlay }: Omit<Props, "onOpen">) {
+  const saaras = sarvam?.cached ? undefined : sarvam?.used.find((u) => u.product === "Saaras");
+  const found = evidence(report, word);
+  if (!found) return word ? <Older word={word} report={report} saaras={saaras} onPlay={onPlay} /> : null;
+  // The time and the price are of the line. A word that was said once more is a check of its own.
+  const took = saaras && !word?.listens ? t("how.cost", { s: (report.ms / 1000).toFixed(1), rupees: rupees(saaras.rupees) }) : null;
+  return <><p>{t("how.lead")}</p><Own found={found} word={word} report={report} took={took} /></>;
+}
+
+/** An answer from before the listens were in it, for example one that was kept. It says so, and a saved check shows what they look like. */
+function Older({ word, report, saaras, onPlay }: { word: EarWord; report: EarReport; saaras: SarvamReceipt["used"][number] | undefined; onPlay: Props["onPlay"] }) {
   const check = useCheck(() => checkLike(report.lang, word), `${report.lang} ${word.meant} ${word.verdict}`);
   const words = report.words.map((w) => ({ roman: w.meantRoman, start: w.start, end: w.end }));
   const seconds = Math.max(...words.map((w) => w.end));
-  const saaras = sarvam?.cached ? undefined : sarvam?.used.find((u) => u.product === "Saaras");
   const other = word.verdict === "unsure" || canMishear(report) ? "unsure" : "wrong";
   return (
     <>

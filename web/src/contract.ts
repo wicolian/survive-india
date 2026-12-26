@@ -37,6 +37,7 @@
 //             POST /v1/sarvam-key, with only that header, says { ok: true } for a good key and costs nothing.
 // v21 26 Dec  EarWord.again on a slip in the game: the same word in a sentence that was not in the ride, as a Line. The app sends the
 //             player's clip of it to POST /v1/ear with that text, and looks at the one word.
+// v22 26 Dec  `listens` on EarReport and DrillOut: every listen behind the answer, with its place in the clip and what Saaras wrote.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -94,6 +95,8 @@ export interface EarWord {
    * checked it. Missing: we have no sentence for the word, so do not make the offer.
    */
   again?: Line;
+  /** Only when the word was said once more: the listens to that clip, and not to the line. `words` is always 0. */
+  listens?: Listen[];
 }
 
 /**
@@ -104,6 +107,26 @@ export interface EarWord {
  * No key is needed. With a developer's key (Authorization: Bearer si_ear_...) the limits of the key hold next to the limit
  * of the address, and GET /v1/usage shows what it cost. A key that is wrong gives 401 and { error: "key" }.
  */
+/** One listen: a piece of the clip that was sent to Saaras, and what came back. Nothing is corrected or left out. */
+export interface Listen {
+  /** The words of the line that the piece holds: indexes of EarReport.words. */
+  words: number[];
+  /** Seconds in the clip. The first listen is the whole clip. */
+  from: number;
+  to: number;
+  /** How Saaras was asked. */
+  mode: "transcribe" | "verbatim";
+  text: string;
+  roman?: string;
+  /**
+   * For each of `words`, what stands in the text for it. It is EarWord.meant when the word was written, in any spelling of it.
+   * Null: nothing in the text fits the word.
+   */
+  wrote?: (string | null)[];
+  /** No answer came, also after a second try. There is no text then. */
+  failed?: true;
+}
+
 export interface EarReport {
   lang: Lang;
   /** In a "gentle" language every slip here has the proof "alone". Send that one word again to be sure. */
@@ -125,6 +148,8 @@ export interface EarReport {
    * More than 0: the words of these listens are "unsure", and it is good to say "listen again" and not "you were unclear".
    */
   lost?: number;
+  /** Every listen that was made for this answer, also one that disagrees and one that failed. Older kept answers have none. */
+  listens?: Listen[];
   /** Only there when it is false: nobody scored the ear on real people in this language. Treat every slip as a question. */
   measured?: false;
 }
