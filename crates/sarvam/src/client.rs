@@ -12,6 +12,8 @@ pub const SARVAM: &str = "https://api.sarvam.ai";
 pub const EARS: &str = "saaras:v4";
 pub const VOICE: &str = "bulbul:v4-flash";
 pub const TALK: &str = "sarvam-105b-conversations";
+/// Token Factory, the model service of Sarvam. Every chat goes here.
+const TOKEN_FACTORY_CHAT: &str = "/v2/chat/completions";
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Error {
@@ -306,7 +308,7 @@ impl<T: Transport> Sarvam<T> {
             body["response_format"] =
                 json!({"type": "json_schema", "json_schema": {"name": "answer", "strict": true, "schema": schema}});
         }
-        let (bytes, ms) = self.whole("/v2/chat/completions", JSON.into(), body.to_string().into_bytes(), limit).await?;
+        let (bytes, ms) = self.whole(TOKEN_FACTORY_CHAT, JSON.into(), body.to_string().into_bytes(), limit).await?;
         #[derive(Deserialize)]
         struct Raw {
             choices: Vec<Choice>,

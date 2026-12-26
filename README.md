@@ -66,7 +66,8 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
 | Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
-| Sarvam 105B, through Token Factory | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a price |
+| Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a price |
+| Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
