@@ -13,3 +13,6 @@ pub mod street;
 
 #[cfg(target_arch = "wasm32")]
 mod worker_glue;
+
+#[cfg(any(test, target_arch = "wasm32"))]
+mod voice_note;
