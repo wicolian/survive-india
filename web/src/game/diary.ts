@@ -1,6 +1,7 @@
 import type { Play, Slip } from "../account/api";
 import type { EarWord, Lang } from "../contract";
 import { canMishear } from "../ear/doubt";
+import { createSaves, type Saves } from "./saves";
 import type { Game } from "./store";
 
 /** The part of the account that the game writes to. A guest is made on the first line, so nothing is asked. */
@@ -11,27 +12,27 @@ export interface Diary {
 
 /** Writes each finished play, and each word that the player chose to practise. A red word that the player passed by is
  *  not written: the ear can be wrong, and then it is not the player's word. Where the ear can mishear one word, it is written only when
- *  a try passed: one that never passes can be the ear. The game never waits for this, and a
- *  server without accounts only means that nothing is kept. */
-export function keepDiary(game: Game, diary: Diary, newId: () => string) {
-  let off = false;
-  const write = (work: Promise<unknown>) => void work.catch(() => (off = true));
+ *  a try passed: one that never passes can be the ear. The game never waits for this: see saves.ts. */
+export function keepDiary(game: Game, diary: Diary, newId: () => string, { write, newRide }: Saves = createSaves()) {
   let was = game.get();
   /** The slips of this ride that the account has already. */
   let told: string[] = [];
   game.watch(() => {
     const now = game.get();
     const { ear, turn, scene } = now;
-    if (now.mode === "boarding") told = [];
-    if (!off && turn && scene) {
+    if (now.mode === "boarding" && was.mode !== "boarding") {
+      told = [];
+      newRide();
+    }
+    if (turn && scene) {
       if (now.screen === "receipt" && was.screen !== "receipt") {
         const { fair, outsider, paid } = turn.money;
-        write(
-          diary.addPlay({
-            id: newId(), city: scene.city, scene: scene.id, won: turn.stage === "won", fair, outsider,
-            local: Math.round(turn.local), ...(paid ? { paid } : {}),
-          }),
-        );
+        // Made once: the server knows a play that comes twice by its id.
+        const play: Play = {
+          id: newId(), city: scene.city, scene: scene.id, won: turn.stage === "won", fair, outsider,
+          local: Math.round(turn.local), ...(paid ? { paid } : {}),
+        };
+        write(() => diary.addPlay(play));
       }
       const before = was.ear;
       if (ear && before && ear.tries > before.tries && before.clip === ear.clip) {
@@ -47,14 +48,15 @@ export function keepDiary(game: Game, diary: Diary, newId: () => string) {
           const mine = asSlip(word, lang);
           if (first) told.push(meant);
           // One line for the slip, on the first try, or on the one that passed. A good try counts for the word as well.
-          write(diary.addSlips({ ...(first && { slips: [mine] }), ...(fixed && { right: [{ lang, meant }] }) }));
+          write(() => diary.addSlips({ ...(first && { slips: [mine] }), ...(fixed && { right: [{ lang, meant }] }) }), [{ lang, meant }]);
         }
       }
       // The word was right in a new sentence. A word that only sounded wrong alone was no slip, so it has no line of its own.
       if (now.fresh?.end === "right" && "before" in now.fresh.slip && was.fresh?.end !== "right") {
         const { word, lang } = now.fresh.slip;
         const slipped = now.slips.some((s) => s.word.meant === word.meant) && !told.includes(word.meant);
-        write(diary.addSlips({ ...(slipped && { slips: [asSlip(word, lang)] }), right: [{ lang, meant: word.meant }] }));
+        const { meant } = word;
+        write(() => diary.addSlips({ ...(slipped && { slips: [asSlip(word, lang)] }), right: [{ lang, meant }] }), [{ lang, meant }]);
       }
     }
     was = now;

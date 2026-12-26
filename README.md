@@ -32,7 +32,7 @@ You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *hal
 
 The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.
 
-On the receipt of a Kannada ride without a slip, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
+On a Kannada receipt with no speaking exercise, tap **Listen to 3 Kannada lines**. Pick village or lizard, or say “Not sure”. Hear both versions after each answer. The next round pairs house and low stool. [The clips](web/public/listen/README.md) use one computer voice. The score counts correct choices in that round only. It says nothing about your speaking or what you will remember tomorrow. Only the last score and date stay on this device, outside your account.
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill.
 
@@ -44,7 +44,7 @@ A ride takes three minutes. A new sound takes days. So a slip is not the end of 
 |---|---|
 | In the ride | Manju hears *halli*, lizard. You say that one word again until he hears *haLLi*. |
 | After the ride | The same word in a sentence that was not in the ride. The same strict ear listens. |
-| Tomorrow | If you tried the word again, it waits on the first screen, in another sentence. The game counts the days you said it right. |
+| Tomorrow | If you tried the word again, it waits on the first screen, in another sentence. The game counts the days you said it right. With your yes, you can play the day you missed it next to the day you got it. [Those recordings](web/src/takes/box.ts) stay in your browser and are never sent. |
 | Right three times in a row | It stops coming back. A new slip starts it again. |
 
 Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)), not a model. "Not sure" blames nobody. All [79 words have three sentences](content/again), written with a model. No native speaker has checked them. We cannot say yet how long people keep a sound.

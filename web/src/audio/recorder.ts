@@ -8,6 +8,8 @@ export interface Clip {
   seconds: number;
   /** False when nothing above the noise of the room was heard. Do not send such a clip. */
   spoke: boolean;
+  /** From the microphone of this app. A file or a computer voice can be anybody. */
+  live?: true;
 }
 
 export type MicProblem = "denied" | "nomic" | "micbusy" | "unsupported";
@@ -136,7 +138,7 @@ export function createRecorder(): Recorder {
       all.set(b, at);
       at += b.length;
     }
-    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke };
+    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke, live: true };
   }
 
   return { record, finish: () => end?.("finish"), cancel: () => end?.("cancel") };

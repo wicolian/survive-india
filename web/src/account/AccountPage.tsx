@@ -5,11 +5,14 @@ import { Village } from "../parts/Village";
 import scenes from "virtual:site-scenes";
 import { cityName, cityOwnName } from "../parts/Board";
 import { account, type Me, type PasskeyInfo, type Progress, type SlipWord } from "./api";
+import { takes } from "../takes";
+import type { Mine as Voice } from "../takes/takes";
 import { Dialog } from "./Dialog";
 import { Door } from "./Door";
 import { KeysStay, useLiveKeys, type LiveKeys } from "./KeysStay";
 import { Note } from "./Note";
 import { useMe, useTask } from "./use";
+import { VoiceHere, VoicePair } from "./Voice";
 import { htmlLangOf, languageName, many, onDay, trouble, type Trouble } from "./words";
 
 type Player = Exclude<Me, { who: "nobody" }>;
@@ -22,12 +25,16 @@ interface Mine {
 export function AccountPage() {
   const { me, setMe, lost, ask } = useMe();
   const [mine, setMine] = useState<Mine | null>(null);
+  /** Null: this browser keeps no recordings. */
+  const [voice, setVoice] = useState<Voice | null>(null);
+  const hear = () => takes.mine().then(setVoice);
   const [failed, setFailed] = useState<Trouble | null>(null);
   const [news, setNews] = useState<string | null>(null);
 
   const here = me && me.who !== "nobody" ? me : null;
   const load = () => {
     setFailed(null);
+    void hear();
     Promise.all([account.progress(), account.slips({ limit: 500 })]).then(
       ([progress, slips]) => setMine({ progress, slips }),
       (e) => setFailed(trouble(e, "load")),
@@ -35,7 +42,11 @@ export function AccountPage() {
   };
   useEffect(() => {
     if (here) load();
-    else setMine(null);
+    else {
+      setMine(null);
+      setVoice(null);
+      if (me) void takes.tidy();
+    }
     const back = (event: PageTransitionEvent) => { if (event.persisted) ask(); };
     window.addEventListener("pageshow", back);
     return () => window.removeEventListener("pageshow", back);
@@ -91,6 +102,8 @@ export function AccountPage() {
 
   const forget = async (word: SlipWord) => {
     const slips = await account.forgetSlip(word);
+    await takes.remove(word);
+    void hear();
     setMine((m) => m && { ...m, slips });
   };
 
@@ -111,9 +124,10 @@ export function AccountPage() {
           />
         </section>
       )}
-      <Words slips={mine.slips} forget={forget} />
+      <Words slips={mine.slips} voice={voice} forget={forget} />
       <Rides progress={mine.progress} />
       <Listening />
+      {voice && <VoiceHere voice={voice} look={hear} />}
       {here.who === "account" && <WaysIn me={here} keys={keys} setMe={setMe} say={setNews} />}
       <MyData me={here} mine={mine} keys={keys} leave={leave} />
     </Shell>
@@ -182,7 +196,7 @@ function row({ streak, plays }: Progress): string {
 
 const FIRST = 6;
 
-function Words({ slips, forget }: { slips: SlipWord[]; forget: (w: SlipWord) => Promise<void> }) {
+function Words({ slips, voice, forget }: { slips: SlipWord[]; voice: Voice | null; forget: (w: SlipWord) => Promise<void> }) {
   const [all, setAll] = useState(false);
   const { busy, wrong, run } = useTask();
   const [available, setAvailable] = useState(false);
@@ -220,6 +234,7 @@ function Words({ slips, forget }: { slips: SlipWord[]; forget: (w: SlipWord) => 
                 Forget<span className="sr"> {s.meantRoman ?? s.meant}</span>
               </button>
             </div>
+            <VoicePair kept={voice?.words.find((w) => w.lang === s.lang && w.meant === s.meant)} />
           </li>
         ))}
       </ul>
@@ -377,7 +392,7 @@ function MyData({ me, mine, keys, leave }: { me: Player; mine: Mine; keys: LiveK
     <section className="mine-part">
       <h2>My data</h2>
       <p>
-        We keep your rides and your words as text. We never keep your voice. <a className="text-link" href="/privacy/">What we keep</a>
+        We keep your rides and your words as text. We never store your voice. A try that you keep is only on this device. <a className="text-link" href="/privacy/">What we keep</a>
       </p>
       <div className="keep-acts">
         <button

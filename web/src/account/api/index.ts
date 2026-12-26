@@ -8,6 +8,7 @@
 // Call save(), signIn() and proved() from a tap or a key press: browsers want one before they show the prompt.
 
 import type { Lang, Line } from "../../contract";
+import { forgetTakes, moveTakes } from "../../takes/box";
 import { AccountError } from "./error";
 import { create, forgetPasskey, get, type CreateOptions, type GetOptions } from "./passkey";
 import type { ApiKey, Me, Note, Play, Progress, Reason, Slip, SlipWord, Usage } from "./types";
@@ -81,7 +82,9 @@ export const account = {
     const { publicKey } = await call<{ publicKey: GetOptions }>("POST", "account/signin/begin", { again: o.again ?? false });
     const answer = await get(publicKey, o.signal);
     try {
-      return await call<Account>("POST", "account/signin/finish", answer);
+      const me = await call<Account>("POST", "account/signin/finish", answer);
+      if (me.merged) await moveTakes(me.since);
+      return me;
     } catch (e) {
       if (e instanceof AccountError && e.reason === "unknown_passkey") await forgetPasskey(publicKey.rpId, answer.id);
       throw e;
@@ -100,10 +103,18 @@ export const account = {
   },
 
   /** A guest who signs out is deleted, because nobody could open it again. Say so before. */
-  signOut: (o: { everywhere?: boolean } = {}) => call<Me>("POST", "account/signout", { everywhere: o.everywhere ?? false }),
+  async signOut(o: { everywhere?: boolean } = {}) {
+    const me = await call<Me>("POST", "account/signout", { everywhere: o.everywhere ?? false });
+    await forgetTakes();
+    return me;
+  },
   removePasskey: (id: string) => call<Me>("DELETE", `account/passkeys/${encodeURIComponent(id)}`),
   /** Deletes the player, everything they did, and all keys. */
-  remove: () => call<Me>("DELETE", "account"),
+  async remove() {
+    const me = await call<Me>("DELETE", "account");
+    await forgetTakes();
+    return me;
+  },
   /** Everything that we hold about this player. An account needs a fresh sign-in, so it is a call and not a link. */
   exportData: () => call<Record<string, unknown>>("GET", "account/export"),
 
