@@ -7,7 +7,7 @@ import { street } from "../stage/street";
 import type { Watch } from "./context";
 import { play } from "./hands";
 import { LINES } from "./lines";
-import { createDeck, type Tape } from "./tape";
+import { createDeck, type Step, type Tape } from "./tape";
 import ride from "./ride.json";
 
 // Cut from the first quote to the final counteroffer. Keep both sides of that exchange.
@@ -23,6 +23,10 @@ function shortRide(): Tape {
 /** The screens follow the recorded learner. The viewer has a separate speaker to study a line while paused. */
 export function openWatch(real: Transport, audio = new Audio(), voice = createSpeaker(undefined, audio)): { game: Game; watch: Watch } {
   const tape = shortRide();
+  const at = tape.steps.findIndex((s) => s.kind === "turn" && s.out.misheard);
+  const slip = tape.steps[at] as Step & { kind: "turn" };
+  const before = tape.steps[at - 1];
+  const line = before?.kind === "turn" ? before.out.say.find((l) => l.id === slip.line) : undefined;
   const study = createSpeaker();
   let last: { src: string | Blob; options?: PlayOptions } | undefined;
   let resume: (() => void) | undefined;
@@ -69,16 +73,16 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
   // The viewer can say the line of the slip too. The tape does not know: it waits, and then it goes on.
   let tries = 0;
   let passed = 0;
-  let sent = false;
+  /** What stands on the road, when it is the viewer's doing and not the tape's: the lizard that they sent away, or called back. */
+  let road: string | null | undefined;
   const inner = { get: game.get, watch: game.watch };
   const seen = new Set<() => void>();
   let from: State | undefined;
   let shown: State | undefined;
-  // The lizard that the viewer sent away stays away, also while the tape still has it.
   game.get = () => {
     const s = inner.get();
-    if (!sent || !s.prop) return s;
-    if (s !== from) shown = { ...(from = s), prop: null };
+    if (road === undefined || s.prop === road) return s;
+    if (s !== from || shown?.prop !== road) shown = { ...(from = s), prop: road };
     return shown!;
   };
   game.watch = (f) => {
@@ -89,9 +93,17 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
       return off();
     };
   };
+  const ready = () => {
+    for (const { clip } of LINES) void fetch(clip).catch(() => {});
+  };
+  const put = (kind: string | null) => {
+    road = kind;
+    street.prop(kind);
+    for (const f of seen) f();
+  };
   const slipAgain = () => {
     tries = 0;
-    sent = false;
+    road = undefined;
   };
 
   play(game, deck.next, wait);
@@ -144,27 +156,36 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
         // He finishes what he was saying.
         if (active && audio.paused && !audio.ended) void audio.play().catch(() => {});
         street.sound(false);
-        for (const { clip } of LINES) void fetch(clip).catch(() => {});
+        ready();
       },
+      meet() {
+        voice.stop();
+        ready();
+        put(slip.out.misheard?.prop ?? null);
+        street.npc("confused");
+      },
+      leave() {
+        study.stop();
+        put(null);
+        street.npc("happy");
+      },
+      slip: { line, answer: slip.out.npc },
       hear(line) {
         audio.muted = true;
         return study.play(line.clip);
       },
       async say(line) {
-        const { turn } = game.get();
         audio.muted = true;
         tries++;
         if (line.right) {
           study.stop();
           passed ||= tries;
-          sent = true;
-          street.prop(null);
+          put(null);
           street.npc("happy");
           chime("good");
-          for (const f of seen) f();
-        } else if (turn?.npc.audio) {
+        } else if (slip.out.npc.audio) {
           street.npc("talking");
-          const how = await study.play(turn.npc.audio, { onLevel: street.mouth });
+          const how = await study.play(slip.out.npc.audio, { onLevel: street.mouth });
           if (how !== "stopped") street.npc("idle");
         }
       },

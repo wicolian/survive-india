@@ -1,4 +1,4 @@
-/* The save sheet, the questions of the account pages, and the two ways in. It also runs inside the game, so every name starts with "keep". */
+/* The save offer, the questions of the account pages, and the two ways in. It also runs inside the game, so every name starts with "keep". */
 .keep {
   width: 100%;
   max-width: none;
@@ -31,8 +31,16 @@
 .keep-acts.wide { display: grid; margin-top: 0.5rem; }
 @media (min-width: 40rem) { .keep-acts.wide { grid-auto-flow: column; justify-content: start; } }
 .keep-acts [aria-disabled="true"] { opacity: 0.55; cursor: progress; }
-.keep-other { justify-self: center; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--ink-3); }
-@media (min-width: 40rem) { .keep-other { justify-self: start; margin-left: -0.75rem; } }
+/* On the receipt, in the row of the other cards */
+.keep-card { animation: keep-card 320ms var(--settle); }
+@keyframes keep-card { from { translate: 0 0.75rem; opacity: 0; } }
+.keep-card h2:focus { outline: none; }
+.keep-card p { color: var(--ink-2); line-height: 1.45; text-wrap: pretty; }
+.keep-card .btn { background: var(--raised); }
+.keep-card .btn:active { background: var(--well-pressed); }
+.keep-card .btn[aria-disabled="true"] { opacity: 0.55; cursor: progress; }
+.keep-links { display: grid; justify-items: center; }
+.keep-links .link:not(:last-child) { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--ink-3); }
 
 .keep .keep-note, .keep-note { color: var(--ink-2); line-height: 1.4; }
 .keep-note:empty { display: none; }

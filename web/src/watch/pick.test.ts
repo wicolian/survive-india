@@ -73,3 +73,26 @@ it("goes on with the ride of the learner when the viewer leaves the choice", asy
   expect(game.get().screen).toBe("receipt");
   expect(watch.passed()).toBe(0);
 });
+
+it("still has the choice when the ride is over: the lizard is back, and only the right word sends it away", async () => {
+  const { game, watch } = await atTheLizard();
+  watch.pause(false);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(game.get()).toMatchObject({ screen: "receipt", prop: null });
+
+  watch.meet();
+  expect(game.get().prop).toBe("lizard");
+  await vi.advanceTimersByTimeAsync(100);
+  asked.length = 0;
+  void watch.say(wrong);
+  await vi.advanceTimersByTimeAsync(5_000);
+  // What he says is about the lizard, and not the price from the end of the ride.
+  expect(asked).toEqual([watch.slip.answer.audio]);
+  expect(watch.slip.answer.meaning).toContain("lizard");
+  expect(game.get().prop).toBe("lizard");
+  expect(watch.passed()).toBe(0);
+
+  void watch.say(right);
+  expect(game.get().prop).toBeNull();
+  expect(watch.passed()).toBe(2);
+});

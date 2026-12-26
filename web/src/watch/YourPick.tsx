@@ -1,5 +1,5 @@
 import { use, useEffect, useRef, useState } from "react";
-import { useGame } from "../game/live";
+import type { EarWord } from "../contract";
 import { HowSaved } from "../parts/HowHeard";
 import { Icon } from "../parts/Icon";
 import { WatchContext } from "./context";
@@ -8,11 +8,20 @@ import { LINE_MEANS, mixed, type SavedLine } from "./lines";
 /** Where the choice is: nothing said yet, the near word was said, or the right one was. */
 export type Pick = "open" | "wrong" | "right";
 
+interface Props {
+  who: string;
+  /** The word that slipped. */
+  word: EarWord | undefined;
+  pick: Pick;
+  /** The way back, when the ride is over. */
+  back?: string;
+  onPick: (pick: Pick) => void;
+  onClose: () => void;
+}
+
 /** The viewer says the line of the slip. Two recordings, and only the sound tells them apart. */
-export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pick; onPick: (pick: Pick) => void; onClose: () => void }) {
+export function YourPick({ who, word, pick, back, onPick, onClose }: Props) {
   const watch = use(WatchContext)!;
-  const { state } = useGame();
-  const word = state.ear?.report.words[state.ear.open];
   const [lines, setLines] = useState(mixed);
   const [chosen, setChosen] = useState<SavedLine | null>(null);
   const [said, setSaid] = useState<SavedLine | null>(null);
@@ -77,7 +86,7 @@ export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pi
       <div className="dock stack">
         {pick === "right" ? (
           <button ref={on} type="button" className="btn main wide" onClick={onClose}>
-            Go on with the ride
+            {back ?? "Go on with the ride"}
           </button>
         ) : (
           <>
@@ -85,7 +94,7 @@ export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pi
               Say it to {who}
             </button>
             <button type="button" className="link" onClick={onClose}>
-              Back to the ride
+              {back ?? "Back to the ride"}
             </button>
           </>
         )}

@@ -8,7 +8,8 @@
 .play {
   position: relative;
   display: grid;
-  grid-template: auto minmax(0, 1fr) minmax(0, auto) / minmax(0, 1fr);
+  /* The words of the driver keep the room they need. A tall sheet gets lower, and what is in it scrolls. */
+  grid-template: auto minmax(min-content, 1fr) minmax(0, auto) / minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   outline: none;
@@ -41,6 +42,8 @@
 
 /* Top of the street */
 .top {
+  position: relative;
+  z-index: 2;
   grid-row: 1;
   display: flex;
   align-items: flex-start;
@@ -49,6 +52,7 @@
   padding: calc(var(--safe-t) + 0.75rem) 1rem 0;
   color: var(--jasmine);
 }
+@media (max-width: 22.5rem) { .top { gap: 0.5rem; } }
 .wordmark { font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; padding: 0.625rem 0.25rem; text-shadow: 0 1px 8px rgb(21 16 26 / 0.6); }
 /* Over the 3D street there are signs behind the name, so it gets glass of its own */
 .stage[data-live="true"] ~ * .wordmark { padding: 0.625rem 1rem; border-radius: 1.375rem; background: rgb(21 16 26 / 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-shadow: none; }
@@ -80,9 +84,9 @@
   -webkit-backdrop-filter: blur(14px);
 }
 
-/* The fare meter: black enamel, amber digits */
+/* The fare meter: black enamel, amber digits. What the price moved stands under it, and nothing goes over either. */
+.meter-box { display: grid; justify-items: end; gap: 0.375rem; }
 .meter {
-  position: relative;
   display: grid;
   justify-items: end;
   padding: 0.375rem 0.75rem 0.4375rem;
@@ -90,12 +94,9 @@
   background: var(--meter-black);
   box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.16);
 }
-.meter-who { font-size: 0.8125rem; color: var(--jasmine-dim); }
+.meter-who { font-size: 0.8125rem; text-align: right; color: var(--jasmine-dim); }
 .meter-digits { font: 700 1.75rem/1.05 var(--mono); font-variant-numeric: tabular-nums; color: var(--meter-digit); }
 .meter-less {
-  position: absolute;
-  top: calc(100% + 0.375rem);
-  right: 0;
   white-space: nowrap;
   padding: 0.25rem 0.625rem;
   border-radius: 1rem;
@@ -182,17 +183,32 @@
   min-height: 0;
   color: var(--jasmine);
 }
-.caption button {
+.caption > :is(button, .caption-box) {
   display: grid;
   gap: 0.25rem;
   justify-items: center;
-  padding: 3.5rem 1.5rem 1.125rem;
+  position: relative;
+  isolation: isolate;
+  padding: 0.5rem 1.5rem 1.125rem;
   text-align: center;
-  background: linear-gradient(to top, rgb(21 14 24 / 0.9), rgb(21 14 24 / 0.72) 55%, transparent);
   animation: rise 360ms var(--settle);
+}
+/* The dark behind the words starts above them. It takes no room and no tap. */
+.caption > :is(button, .caption-box)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3rem 0 0;
+  background: linear-gradient(to top, rgb(21 14 24 / 0.9), rgb(21 14 24 / 0.72) 55%, transparent);
+  pointer-events: none;
 }
 .caption-line { font-size: 1.5rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .caption-means { font-size: 1.0625rem; color: var(--jasmine-dim); text-wrap: balance; }
+/* A long answer, for example the one about milk and vegetables: one step down, so the letters under it stay in view */
+@media (max-width: 59.98rem) {
+  .caption > [data-long] .caption-line { font-size: 1.25rem; }
+  .caption > [data-long] .caption-means { font-size: 1rem; line-height: 1.35; }
+}
 .caption-more { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.9375rem; color: var(--jasmine-dim); text-decoration: underline dotted; text-underline-offset: 0.25em; }
 @keyframes rise { from { opacity: 0; translate: 0 0.75rem; } }
 
@@ -494,7 +510,7 @@
 .made p { margin-top: 0.375rem; font-size: 0.875rem; text-align: center; text-wrap: balance; }
 
 /* The running cost, next to the way out. The price of the driver stays the big number. */
-.top:has(.burn) { position: relative; z-index: 6; }
+.top:has(.burn) { z-index: 6; }
 .top .burn { margin: 0 auto 0 0; font-size: 0.875rem; color: var(--jasmine); }
 .top .burn summary { min-height: 2.75rem; padding: 0 0.875rem; border-radius: 1.375rem; background: rgb(21 16 26 / 0.62); white-space: nowrap; }
 .burn b { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--meter-digit); animation: burn 700ms var(--settle); }
@@ -527,7 +543,7 @@
 
 /* After the ride: the word that slipped, in a new sentence */
 .play .fresh h1.cue { font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
-.fresh h1:focus { outline: none; }
+:is(.fresh, .won) h1:focus { outline: none; }
 .fresh .hint { margin-top: 0.25rem; }
 .fresh mark { color: inherit; background: none; box-shadow: inset 0 -0.16em 0 var(--auto-yellow); }
 .sheet:has(.talk[data-mic="sending"]) .fresh-says { opacity: 0.45; }
@@ -579,6 +595,10 @@
 [data-watch] .won .slip-card { gap: 0.5rem; margin-block: 0.75rem 0; padding-block: 0.75rem; }
 [data-watch] .won .proof div { padding-block: 0.25rem; }
 .check-clip { text-align: center; }
+.recheck { margin-top: 0.75rem; text-align: left; }
+.recheck-means, .recheck [role="status"] p + p { color: var(--ink-2); }
+.recheck .note { text-align: left; }
+.won .pair .btn { padding-inline: 0.75rem; font-size: 1rem; line-height: 1.2; }
 .check-clip .link { font-weight: 600; text-decoration: underline; }
 .receipt .total dt { font-weight: 700; }
 .receipt .total dd { font-size: 2.125rem; font-weight: 750; line-height: 1.15; }
@@ -611,7 +631,8 @@
   [data-screen="start"] .tomorrow-tag { left: 1.5rem; }
   .burn-list { top: 4.75rem; left: 3.75rem; }
   .caption { grid-row: 2; grid-column: 1; }
-  .caption button { justify-self: center; align-self: center; border-radius: var(--r-card); padding: 1.125rem 1.75rem; background: rgb(21 14 24 / 0.78); }
+  .caption > :is(button, .caption-box) { justify-self: center; align-self: center; border-radius: var(--r-card); padding: 1.125rem 1.75rem; background: rgb(21 14 24 / 0.78); }
+  .caption > :is(button, .caption-box)::before { display: none; }
   .caption-line { font-size: 1.75rem; }
   .sheet { grid-row: 2; grid-column: 2; align-self: end; max-height: 100%; border-radius: var(--r-sheet); box-shadow: inset 0 1px 0 var(--sheet-edge), 0 12px 48px rgb(10 6 12 / 0.4); }
   .sheet-body { padding: 1.75rem 1.75rem 0.5rem; }
@@ -645,7 +666,8 @@
   .stage { opacity: 0.35; }
   .play { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
   .caption { flex: 1 0 auto; }
-  .caption button { padding-top: 1rem; background: none; }
+  .caption > :is(button, .caption-box) { padding-top: 1rem; }
+  .caption > :is(button, .caption-box)::before { display: none; }
   .sheet { align-self: stretch; max-height: none; background: var(--sheet-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sheet-body { overflow: visible; }
   .sheet.fresh { margin-top: auto; }
@@ -704,7 +726,7 @@
 .wish { padding: 1.5rem 0.5rem; font-size: 1.25rem; font-weight: 500; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--ink-2); }
 .say-line { grid-template-columns: minmax(0, 1fr); }
 .lab .say-line .ab-button { min-width: 0; }
-.phone .caption button { width: 100%; padding-top: 1rem; }
+.phone .caption > button { width: 100%; padding-top: 1rem; }
 .keep h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 
 .practice-card + h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -30,7 +30,7 @@ Free for a limited time: we pay Sarvam, about one rupee a ride. Or tap **Use you
 
 You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *halli* (lizard). Manju hears the difference. Try that one word again, then agree on a fare. The receipt compares his first quote with what you paid.
 
-The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.
+The recording uses saved answers and computer voices. Only **Recheck Before, live** spends live voice budget during Watch. Watching adds no ride to your progress.
 
 On a Kannada receipt with no speaking exercise, tap **Listen to 3 Kannada lines**. Pick village or lizard, or say “Not sure”. Hear both versions after each answer. The next round pairs house and low stool. [The clips](web/public/listen/README.md) use one computer voice. The score counts correct choices in that round only. It says nothing about your speaking or what you will remember tomorrow. Only the last score and date stay on this device, outside your account.
 

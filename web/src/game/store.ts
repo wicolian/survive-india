@@ -220,8 +220,10 @@ export const notSure = (s: Pick<State, "unsure" | "turn">) => {
   return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
 };
 
-/** Time to read a line when there is no sound for it. */
-const readMs = (line: Line) => 900 + line.text.length * 45;
+/** Time to read a line, or what it means when that takes longer. */
+const readMs = ({ text, meaning }: Line) => 900 + Math.max(text.length * 45, (meaning?.length ?? 0) * 65);
+/** With more letters than this a line needs smaller type on a phone. */
+export const LONG_LINE = 60;
 
 export function createGame(d: Deps, ui: Lang) {
   const practice = d.practice ?? account;
@@ -341,6 +343,12 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(90);
     }
     d.onMouth(0);
+  }
+
+  /** His words go away after this. A voice can be faster than the eye, so they stay until they can be read. */
+  async function readable(line: Line, since: number): Promise<void> {
+    const left = readMs(line) - (Date.now() - since);
+    if (left > 0) await d.wait(left);
   }
 
   const yourTurn = () => {
@@ -473,7 +481,9 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(WARM_MS);
       if (id !== flow) return;
     }
+    const since = Date.now();
     await speak(id, turn.npc, as);
+    if (id === flow && (review || turn.stage !== "talk")) await readable(turn.npc, since);
     if (id !== flow) return;
 
     if (turn.stage !== "talk") {
