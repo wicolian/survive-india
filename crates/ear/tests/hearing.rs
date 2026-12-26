@@ -505,6 +505,26 @@ fn a_last_vowel_that_melts_into_the_next_word_is_not_blamed_without_a_witness() 
     }
 }
 
+/// Real answers for a person who said "halli" (lizard) for "haLLi" (village) into the microphone of the live site. The line, the
+/// listen with a neighbour and the tight cut wrote the village. The word alone wrote the lizard, in both ways of writing.
+/// The listens are split, so nobody may say "I understood you", and nobody may blame the speaker.
+#[test]
+fn a_word_whose_listens_are_split_is_not_sure() {
+    let plan = plan(LINE, Lang::Kn);
+    let hear = |tight: &str, plain: &str| {
+        let mut heard = vec![timed("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.")];
+        for (id, text) in [(1, "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ"), (3, "ತುಂಬಾ ದೂರ ಇದೆ"), (4, "ಸ್ವಲ್ಪ ದೂರ ಇದೆ"), (102, "ಹಲ್ಲಿತು"), (302, tight), (202, plain)] {
+            heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+        }
+        report(&plan, &heard)
+    };
+    let r = hear("ಹಳ್ಳಿ", "ಹಲ್ಲಿತು.");
+    assert_eq!((r.words[1].verdict, r.words[1].heard.as_str()), (Verdict::Unsure, "ಹಲ್ಲಿ"));
+    assert!(r.words.iter().enumerate().all(|(i, w)| i == 1 || w.verdict == Verdict::Ok), "{r:#?}");
+    // Only one listen wrote the lizard: the others speak for the speaker.
+    assert_eq!(hear("ಹಳ್ಳಿ", "ಹಳ್ಳಿ.").words[1].verdict, Verdict::Ok);
+}
+
 /// The evidence of a report: a listen that disagrees or failed stands next to the others, each at the place that was sent.
 #[test]
 fn every_listen_is_shown_with_its_place_and_what_it_wrote() {
