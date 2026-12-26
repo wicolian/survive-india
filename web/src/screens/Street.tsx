@@ -76,7 +76,7 @@ export function Street() {
             onOpen={watching ? undefined : game.openWord}
             ready={reviewing}
           />
-          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} />}
+          {reviewing && <WordCard ear={ear} who={who} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />}
           {/* First the red words. When they are done, the word that nobody could tell. */}
           {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
         </>

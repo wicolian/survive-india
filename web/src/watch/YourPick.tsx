@@ -1,5 +1,6 @@
 import { use, useEffect, useRef, useState } from "react";
 import { useGame } from "../game/live";
+import { HowSaved } from "../parts/HowHeard";
 import { Icon } from "../parts/Icon";
 import { WatchContext } from "./context";
 import { LINE_MEANS, mixed, type SavedLine } from "./lines";
@@ -14,6 +15,7 @@ export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pi
   const word = state.ear?.report.words[state.ear.open];
   const [lines, setLines] = useState(mixed);
   const [chosen, setChosen] = useState<SavedLine | null>(null);
+  const [said, setSaid] = useState<SavedLine | null>(null);
   const [playing, setPlaying] = useState<SavedLine | null>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const on = useRef<HTMLButtonElement>(null);
@@ -29,6 +31,7 @@ export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pi
     if (!chosen) return;
     void watch.say(chosen);
     onPick(chosen.right ? "right" : "wrong");
+    setSaid(chosen);
     setChosen(null);
     setPlaying(null);
     setLines(mixed());
@@ -52,6 +55,7 @@ export function YourPick({ who, pick, onPick, onClose }: { who: string; pick: Pi
             </>
           )}
         </div>
+        {said && <HowSaved key={said.clip} clip={said.clip} />}
         {pick !== "right" && (
           <>
             <h2 ref={head} tabIndex={-1} className="say">

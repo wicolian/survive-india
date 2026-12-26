@@ -3,10 +3,12 @@ import { inDoubt, canMishear } from "../ear/doubt";
 import type { Ear, Heard } from "../game/store";
 import { languageName, t } from "../i18n";
 import { Icon } from "../parts/Icon";
+import { HowHeard } from "../parts/HowHeard";
 import { Compare, Why, WordLines } from "../parts/WordLines";
 
-/** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. */
-export function WordCard({ ear, who, onCompare }: { ear: Ear; who: string; onCompare?: (right: boolean) => void }) {
+/** One word: what the street heard, what you meant, how to fix it, and both sounds side by side. `onCompare` and `onHow`: only
+ *  in a recorded ride, which waits when the viewer looks closer. */
+export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string; onCompare?: (right: boolean) => void; onHow?: () => void }) {
   const { game, state } = useGame();
   const word = ear.report.words[ear.open];
   if (!word) return null;
@@ -65,7 +67,14 @@ export function WordCard({ ear, who, onCompare }: { ear: Ear; who: string; onCom
           {t("try.same")}
         </button>
       )}
-      {inDoubt(word) && <Why />}
+      {onHow ? (
+        <div className="whys">
+          {inDoubt(word) && <Why />}
+          {(word.verdict === "slip" || word.verdict === "unsure") && <HowHeard word={word} report={ear.report} sarvam={state.turn?.sarvam} onOpen={onHow} />}
+        </div>
+      ) : (
+        inDoubt(word) && <Why />
+      )}
       {state.voice === "unasked" && !state.byFile && !fixed && word.verdict === "slip" && !inDoubt(word) && (
         <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
           {t("ear.lend")}

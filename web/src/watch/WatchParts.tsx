@@ -118,7 +118,7 @@ export function WatchDock() {
   const on = watch.passed();
   return (
     <div className="dock stack">
-      {on > 0 && <p className="note">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>}
+      {on > 0 && <p className="note passed">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>}
       <Village onOpen={game.speaker.stop} />
       <div className="pair">
         <YourTurn className="link" />
