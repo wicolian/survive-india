@@ -213,6 +213,8 @@ impl<T: Transport> Desk<'_, T> {
              to go to the museum, e_say2 Please go by the meter, e_say3 How much will it be?\n\
              \"milk\": a_kind talk, c_person milk seller, d_goal Buy fresh milk, d_told I need fresh milk, e_say1 I need some milk, e_say2 Is it fresh \
              today?, e_say3 How much is one packet?\n\
+             \"a bus to the lake and the price\": c_person ticket clerk, d_goal Buy a ticket to the lake, d_told I need a ticket to the lake, how much \
+             is it?, e_say1 I want to go to the lake, e_say2 How much is the ticket?, e_say3 One ticket, please\n\
              When a_kind is not talk, write - in every text.";
         let mut schema = texts(&["a_kind", "b_topic", "c_person", "d_goal", "d_told", "e_hello", "e_say1", "e_say2", "e_say3"]);
         schema["properties"]["a_kind"]["enum"] = json!(["talk", "no_talk", "harmful"]);

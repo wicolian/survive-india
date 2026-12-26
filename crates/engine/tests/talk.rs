@@ -203,3 +203,19 @@ fn an_answer_that_only_wraps_what_was_said_or_repeats_the_person_is_an_echo() {
     let fever = ["మా అమ్మకు జ్వరం ఉంది", "నిన్నటి నుంచి మొదలైంది", "దయచేసి ఈరోజు సహాయం చేయండి"];
     assert_eq!(check(Lang::Te, fever, 0, &[], "జ్వరం ఎప్పటి నుంచి మొదలైంది?"), Ok(()));
 }
+
+/// "What is the ticket price?" and then "How much is it?" makes the player ask the seller the same thing twice. Bargaining names the
+/// price twice and is fine.
+#[test]
+fn the_price_is_asked_once() {
+    let twice = ["I need a bus to Whitefield", "What is the ticket price?", "How much is one ticket?"];
+    let fault = engine::talk::fault_of(twice, "ticket clerk", false).expect("the price is asked twice");
+    assert!(fault.contains(twice[1]) && fault.contains(twice[2]), "{fault}");
+    for fine in [
+        ["I need a bus to Whitefield", "How much is the ticket?", "One ticket, please"],
+        ["This price is too high", "I can pay less for it", "Can you lower the price?"],
+        ["I need some milk", "Is it fresh today?", "How much is one packet?"],
+    ] {
+        assert_eq!(engine::talk::fault_of(fine, "seller", false), None);
+    }
+}
