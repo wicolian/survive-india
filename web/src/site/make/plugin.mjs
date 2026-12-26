@@ -65,6 +65,7 @@ export function gaps() {
     cleanWords: clean?.words.toLocaleString("en"),
     cleanPeople: clean?.speakers,
     cleanWrong: share(clean?.falseAlarm),
+    lineWrong: share(clean?.wholeLineOnly?.falseAlarm),
     textWrong: share(clean?.plainTextMismatch),
     cleanLines: share(clean?.clipsWithFalseAlarmRate),
     cuts: human.plantedSlips?.kn?.all?.splices,

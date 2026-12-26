@@ -15,7 +15,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Token Factory | Serves 105B and Prism | **Used**: every chat goes to it | In the lines above |
 | Saaras | The ear. Also: which language did you speak? | **Used**: game, language habit, phone | 0.49 rupees a minute |
 | Bulbul | Says each line; the landlord's voice | **Used**: game, phone | 2 rupees for 1,000 characters |
-| Dictate | How do I say this? | **Used**: How do I say this, proven inside the Worker. No screen yet | 0.11 to 0.18 rupees a line |
+| Dictate | How do I say this? | **Used**: How do I say this, [on this screen](https://survive.kelashik.in/play/#say) | 0.11 to 0.18 rupees a line |
 | Voice Agents | The landlord, hosted by Sarvam | **Not used**: our key is refused. The call works on the products above | 3.50 rupees a minute |
 | Content Studio | The short film in 6 languages | **Used once**: [the film](https://survive.kelashik.in/demo/?film=hi#film). A script, not the Worker | 113 rupees for all of it |
 | Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
@@ -23,7 +23,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Managed Agents | None | **Not used**: our key is refused | |
 | Mulyankan | None that is honest | **Not used** | |
 
-"Used" means that our Rust code made the call and did the job. How it runs inside the Worker, with what came back: [see below](#inside-the-real-worker).
+"Used" means that our Rust code made the call and did the job. The one exception is Content Studio: a Python script ([`agents/dub.py`](../agents/dub.py)) made the films once. How it runs inside the Worker, with what came back: [see below](#inside-the-real-worker).
 
 ## Document AI
 

@@ -1,8 +1,10 @@
 # Survive India
 
-**Speech to text forgives you. The street does not.**
+Practise a spoken Indian language by bargaining with an auto driver who acts on the word he really heard.
 
-**[Watch the film](https://survive.kelashik.in/demo/)**, 91 seconds, with captions.
+**[Play](https://survive.kelashik.in)**, no sign-up. **[Watch the film](https://survive.kelashik.in/demo/)**, 91 seconds, with captions. **[Check the claim yourself](packages/strict-ear/examples/clips/README.md)** with two clips.
+
+**Speech to text forgives you. The street does not.**
 
 <img src="docs/media/lizard.gif" width="300" alt="Someone says: our village is very far away. Speech to text wrote village. The street heard lizard, so a big lizard lands on the auto. The driver says: there is no seat for a lizard in my auto.">
 
@@ -10,7 +12,15 @@ You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. 
 
 **[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Say it wrong**. Then try [Can you fool the transcript?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
-It is careful about blame. When 126 people read 1,200 Kannada words right, comparing the plain transcript letter by letter flagged **173** of them. The ear flagged **18** ([the test](lab/proof/README-TABLE.md)).
+It is careful about blame. 126 people read 1,200 Kannada words right ([the test](lab/human/REPORT.md)). Right words that each way called wrong:
+
+| Way | Right words called wrong |
+|---|---|
+| Match the plain transcript letter by letter | 173 (14.4%) |
+| The same transcript, with our sound rules | 54 (4.5%) |
+| The full strict ear | **18** (1.5%) |
+
+The ear also said "not sure" about 63 words, and blames nobody for those. The 18 sit in 17 of 150 lines.
 
 Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
 
@@ -34,7 +44,7 @@ A ride takes three minutes. A new sound takes days. So a slip is not the end of 
 |---|---|
 | In the ride | Manju hears *halli*, lizard. You say that one word again until he hears *haLLi*. |
 | After the ride | The same word in a sentence that was not in the ride. The same strict ear listens. |
-| Tomorrow | The word waits on the first screen, in another sentence. The game counts the days you said it right. |
+| Tomorrow | If you tried the word again, it waits on the first screen, in another sentence. The game counts the days you said it right. |
 | Right three times in a row | It stops coming back. A new slip starts it again. |
 
 Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)), not a model. "Not sure" blames nobody. All [79 words have three sentences](content/again), written with a model. No native speaker has checked them. We cannot say yet how long people keep a sound.
@@ -61,11 +71,11 @@ transcript of the whole line: ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದ�
 
 That is real output for a clip in this repo ([`packages/strict-ear`](packages/strict-ear)). The transcript says "village". The ear says "lizard".
 
-In the game the model only talks. Rust decides the price, the score and the money limits.
+In the game the model writes what the driver says, and labels what you meant: your offer, your intent, your tone. Rust decides the fare, the score and the money limits.
 
 ## What we measured
 
-Saaras wrote the intended word for [17 of 24 planted slips](lab/strict-ear/RESULTS.md) in computer voices. In a separate [test with 126 people reading Kannada](lab/proof/README-TABLE.md), the ear wrongly flagged 18 of 1,200 correct words. That affected 17 of 150 lines.
+Saaras wrote the intended word for [17 of 24 planted slips](lab/strict-ear/RESULTS.md) in computer voices. The false alarms on real voices are in the table at the top.
 
 [Full results and limits](docs/results.md) include the language tables, planted slips, false alarms and staging history.
 
@@ -77,7 +87,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
 | Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
-| Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a price |
+| Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a fare |
 | Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |

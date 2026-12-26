@@ -13,6 +13,7 @@
   "cleanWords": { "value": "1,200", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanPeople": { "value": "126", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanWrong": { "value": "1.5%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
+  "lineWrong": { "value": "4.5%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "textWrong": { "value": "14.4%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanLines": { "value": "11.3%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cutsOneWord": { "value": "16", "commit": "d50e362", "report": "lab/human/REPORT.md" },
