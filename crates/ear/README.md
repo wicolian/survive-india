@@ -74,6 +74,9 @@ Three rules for the caller:
   `report_with_lost(&plan, &heard, &ids_that_failed)`: a word that lost all of its close listens is `unsure`.
 - Never show `unsure` as a mistake.
 
+To show how a verdict came about, `listens(&plan, &heard, &ids_that_failed, seconds)` gives every listen that was made: which
+words it held, its place in the clip, the text, and what the text says for each word. It does not change the report.
+
 ## What is in a report
 
 | Field | What it says |

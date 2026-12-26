@@ -288,6 +288,11 @@ components:
         lost:
           type: integer
           description: Close listens with no answer, also after a second try. Their words are `unsure`, never `ok`.
+        listens:
+          type: array
+          description: Every listen behind the answer, also one that disagrees and one that failed. An older endpoint does not send it.
+          items:
+            $ref: "#/components/schemas/Listen"
         measured:
           type: boolean
           description: |
@@ -295,6 +300,42 @@ components:
             slip as a question, also when its `proof` is `together`.
         sarvam:
           $ref: "#/components/schemas/SarvamReceipt"
+    Listen:
+      type: object
+      description: One listen, a piece of the clip and what Saaras wrote for it. Nothing is corrected or left out.
+      required: [words, from, to, mode, text]
+      properties:
+        words:
+          type: array
+          description: The words that the piece was cut for, as indexes of `EarReport.words`. The first listen holds all of them.
+          items:
+            type: integer
+        from:
+          type: number
+          description: Seconds in the clip.
+        to:
+          type: number
+          description: Seconds in the clip.
+        mode:
+          type: string
+          enum: [transcribe, verbatim]
+          description: How Saaras was asked.
+        text:
+          type: string
+          description: What Saaras wrote. Empty when it wrote nothing, or when the listen failed.
+        roman:
+          type: string
+          description: The text in Roman letters.
+        wrote:
+          type: array
+          description: |
+            What stands in the text for each entry of `words`. The same as `EarWord.meant` when the word was written, in any
+            spelling. `null` when nothing in the text fits the word.
+          items:
+            type: [string, "null"]
+        failed:
+          type: boolean
+          description: Only there when it is `true`. No answer came, also after a second try. Then there is no `roman` and no `wrote`.
     SarvamReceipt:
       type: object
       description: What this answer used at Sarvam. The rupees are an estimate by the price list, and never a bill.

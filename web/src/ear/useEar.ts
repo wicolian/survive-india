@@ -63,7 +63,8 @@ export function useEar() {
   const checkWord: Got = async (clip, live) => {
     if (!answer || !asks) return;
     const { report } = answer;
-    const heard = (await ask(clip, asks.meant, report.lang)).words[0];
+    const again = await ask(clip, asks.meant, report.lang);
+    const heard = again.words[0] && { ...again.words[0], listens: again.listens ?? [] };
     if (!live()) return;
     // No word at all in the answer: nobody can tell.
     const { word, end } = decide(heard ?? asks);

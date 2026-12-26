@@ -44,6 +44,16 @@ test("an agent learns which word to ask for again", async () => {
   assert.match((r.content as { text: string }[])[0]!.text, /haLLi\) was said as ಹಲ್ಲಿ \(halli\): retroflex/);
 });
 
+test("an agent gets the single listens only when it asks for them", async () => {
+  const pcm = Buffer.from(said.samples.buffer).toString("base64");
+  const ask = async (more: object) => (await client.callTool({ name: "ear_check", arguments: { meant, lang: "kn-IN", audio_base64: pcm, pcm_rate: said.sampleRate, ...more } })).structuredContent as { listens?: { words: number[]; text: string }[] };
+  assert.equal((await ask({})).listens, undefined);
+  const before = mock.calls.length;
+  const { listens } = await ask({ listens: true });
+  assert.equal(listens?.length, mock.calls.length - before);
+  assert.deepEqual(listens.find((l) => l.words.length === 1 && l.words[0] === 1)?.text, "ಹಲ್ಲಿ");
+});
+
 test("the tools without audio say what a learner may get wrong", async () => {
   const near = await client.callTool({ name: "ear_rivals", arguments: { word: "ಹಳ್ಳಿ", lang: "kn-IN", most: 3 } });
   const { rivals } = near.structuredContent as { rivals: { text: string; kind: string }[] };

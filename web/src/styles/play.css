@@ -469,9 +469,11 @@
 .listen-line { position: relative; display: block; height: 1.625rem; }
 .listen-line > span { position: absolute; inset-block: 0; overflow: hidden; padding-inline: 1px; font-size: 0.8125rem; line-height: 1.6875rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 .listen-line > .listen-piece { border-radius: 0.375rem; background: var(--well-pressed); }
+.listen-line > [data-failed] { background: none; border: 1px dashed var(--ink-2); }
 .listen-line > [data-at] { border-radius: 0.25rem; font-weight: 700; color: var(--meter-black); background: var(--auto-yellow); }
 .listen-wrote { display: grid; grid-template-columns: 5.875rem minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem; margin-top: 0.1875rem; color: var(--ink); overflow-wrap: anywhere; }
 .listen-wrote small { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.listen-wrote small > span { display: block; }
 .listen-wrote em { font-style: normal; font-size: 0.9375rem; font-weight: 700; }
 .listen-wrote [data-tone="right"] { color: var(--right); }
 .listen-wrote [data-tone="wrong"] { color: var(--wrong); }

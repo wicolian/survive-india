@@ -40,6 +40,18 @@ test("own key: a word whose listen fails is in doubt, never wrong and never righ
   assert.equal(r.usage!.calls + r.usage!.lost, mock.calls.length);
 });
 
+test("own key: the report holds every listen, also the one that hides the slip and the one that failed", async () => {
+  const trouble = (c: { said: string }) => (c.said === "ದೂರ ಇದೆ" ? Response.json({ error: { message: "bad" } }, { status: 400 }) : undefined);
+  const mock = sarvam({ forgive, trouble });
+  const r = await check({ meant, lang, audio, apiKey: "k", fetch: mock.fetch });
+  assert.equal(r.listens?.length, mock.calls.length);
+  assert.deepEqual(r.listens.map((l) => l.mode).sort(), mock.calls.map((c) => c.form.mode).sort());
+  const of = r.listens.filter((l) => l.words.includes(1));
+  assert.deepEqual([of[0]!.text, of[0]!.wrote![1]], [meant, "ಹಳ್ಳಿ"]);
+  assert.ok(of.length > 1 && of.slice(1).every((l) => l.wrote![l.words.indexOf(1)] === "ಹಲ್ಲಿ" && l.to - l.from < of[0]!.to));
+  assert.deepEqual(r.listens.filter((l) => l.failed).map((l) => [l.words, l.text, l.wrote]), [[[3, 4], "", undefined]]);
+});
+
 test("own key: tries again when Sarvam is busy, and says so when it stays busy", async () => {
   const busy = () => Response.json({ error: { message: "slow down" } }, { status: 429, headers: { "retry-after": "0" } });
   const once = await check({ meant, lang, audio, apiKey: "k", fetch: sarvam({ trouble: (_, n) => (n === 1 ? busy() : undefined) }).fetch });

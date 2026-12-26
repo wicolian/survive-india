@@ -52,10 +52,12 @@ fn samples() -> String {
     let reading = Reading { correct: 1, in_doubt: vec![1], skipped: vec![2], changed: vec![0], added, seconds: 1.0, correct_per_minute: 60 };
     let report = Report { lang: Lang::Kn, meant: "ಹಳ್ಳಿ".into(), heard: "ಹಳ್ಳಿ".into(), score: 50, words: vec![word(Some(slip), Some(Proof::Alone)), word(None, None)], reading, measured: false };
 
+    let listen = Listen { words: vec![0], from: 0.5, to: 1.25, mode: Mode::Verbatim, text: "ಹಲ್ಲಿ".into(), roman: "halli".into(), wrote: vec![Some("ಹಲ್ಲಿ".into()), None], failed: true };
+
     let json = |v: serde_json::Value| serde_json::to_string_pretty(&v).unwrap();
     [
         "// Written by crates/ear-wasm/tests/types.rs from the Rust types. Do not edit.".to_string(),
-        "import type { Lang, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from \"../src/types.js\";".into(),
+        "import type { Lang, Listen, Mode, Plan, Probe, ProbeResult, Proof, Report, SlipKind, Verdict } from \"../src/types.js\";".into(),
         "\n/** Every field must be here: an optional field in types.ts that Rust does not send is a fault too. */".into(),
         "type Full<T> = T extends readonly (infer U)[] ? (number extends T[\"length\"] ? Full<U>[] : T) : T extends object ? { [K in keyof T]-?: Full<T[K]> } : T;\n".into(),
         format!("export const langs: Record<Lang, true> = {};", names(&langs)),
@@ -66,6 +68,7 @@ fn samples() -> String {
         format!("export const plan: Full<Plan> = {};", json(serde_json::to_value(&plan).unwrap())),
         format!("export const probes: Full<Probe>[] = {};", json(serde_json::to_value([&whole, &cut]).unwrap())),
         format!("export const heard: Full<ProbeResult> = {};", json(serde_json::to_value(&heard).unwrap())),
+        format!("export const listen: Full<Listen> = {};", json(serde_json::to_value(&listen).unwrap())),
         format!("export const report: Full<Report> = {};\n", json(serde_json::to_value(&report).unwrap())),
     ]
     .join("\n")

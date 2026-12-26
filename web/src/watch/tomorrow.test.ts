@@ -30,6 +30,8 @@ async function open() {
   const played: unknown[] = [];
   const voice = { unlock() {}, stop() {}, play: async (src: unknown) => (played.push(src), await new Promise((r) => setTimeout(r, 300)), "played" as const) };
   const { game, word } = openTomorrow(httpTransport(), voice);
+  // The saved check is a file of its own. It loads in real time, and the clock of this test does not wait for it.
+  await vi.dynamicImportSettled();
   await game.loadScenes();
   void game.practise(word);
   await vi.advanceTimersByTimeAsync(3_000);

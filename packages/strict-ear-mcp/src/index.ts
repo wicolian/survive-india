@@ -41,6 +41,7 @@ server.registerTool(
       lang,
       audio_path: z.string().optional().describe("Path of a WAV file on the machine of this server. Give this or audio_base64"),
       audio_base64: z.string().optional().describe("The WAV file as base64"),
+      listens: z.boolean().default(false).describe("Also give every single listen: which words it held, where, and what speech-to-text wrote. Ask for it when somebody wants to see the evidence for a verdict"),
       pcm_rate: z.number().int().optional().describe("Only for raw 16-bit mono PCM without a WAV header, as from a phone line: its sample rate, for example 8000"),
     }),
     outputSchema: z.object({
@@ -63,10 +64,22 @@ server.registerTool(
           proof: z.enum(["together", "alone"]).optional().describe("How strong the proof of a slip is. alone: only the word cut out alone sounded like the near word, and a right word said fast can do that too. Ask for the word once more, alone, and do not blame the speaker until then"),
         }),
       ),
+      listens: z.array(
+        z.object({
+          words: z.array(z.number()).describe("The words that this listen was cut for: indexes of words. The first listen holds all of them"),
+          from: z.number().describe("Its place in the clip, in seconds"),
+          to: z.number(),
+          mode: z.string(),
+          text: z.string().describe("What speech-to-text wrote, with nothing corrected"),
+          roman: z.string().optional(),
+          wrote: z.array(z.string().nullable()).optional().describe("What it wrote for each entry of words. The same as meant: it wrote the word that was meant"),
+          failed: z.literal(true).optional().describe("The listen got no answer"),
+        }),
+      ).optional().describe("Only when you ask for it. An older endpoint does not send it"),
     }),
     annotations: { readOnlyHint: true, openWorldHint: true },
   },
-  async ({ meant, lang, audio_path, audio_base64, pcm_rate }, ctx) => {
+  async ({ meant, lang, audio_path, audio_base64, pcm_rate, listens }, ctx) => {
     if (!audio_path === !audio_base64) throw new Error("give audio_path or audio_base64, one of the two");
     const audio = await readClip(audio_path, audio_base64, pcm_rate);
     const r = await check({ meant, lang, audio, signal: ctx.mcpReq.signal, ...where() } as CheckOptions);
@@ -83,7 +96,7 @@ server.registerTool(
     });
     const sayAgain = words.filter((w) => w.verdict === "slip" || w.verdict === "missing").map((w) => w.meant);
     const unproven = r.measured === false ? ["Nobody has scored the ear on this language: treat each slip as a question."] : [];
-    return answer([`Score ${r.score} of 100.`, ...unproven, ...(lines.length ? lines : ["Every word was heard as meant."])].join("\n"), { meant: r.meant, heard: r.heard, score: r.score, ...(r.measured === false && { measured: r.measured }), sayAgain, words });
+    return answer([`Score ${r.score} of 100.`, ...unproven, ...(lines.length ? lines : ["Every word was heard as meant."])].join("\n"), { meant: r.meant, heard: r.heard, score: r.score, ...(r.measured === false && { measured: r.measured }), sayAgain, words, ...(listens && r.listens && { listens: r.listens.map((l) => ({ ...l })) }) });
   },
 );
 

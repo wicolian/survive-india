@@ -1,6 +1,6 @@
 import * as wasm from "../wasm/ear.js";
 import { EarError } from "./errors.js";
-import type { Answer, Lang, Plan, Probe, Report, Rival } from "./types.js";
+import type { Answer, Lang, Listen, Plan, Probe, Report, Rival } from "./types.js";
 
 let load: () => Promise<WebAssembly.Module>;
 let ready: Promise<void> | undefined;
@@ -40,6 +40,13 @@ export const next = (plan: Plan, heard: Answer[]): Promise<Probe[]> =>
 /** Joins all answers into "meant against heard". */
 export const report = (plan: Plan, heard: Answer[]): Promise<Report> =>
   ear(() => JSON.parse(wasm.report(JSON.stringify(plan), JSON.stringify(heard))));
+
+/**
+ * Every listen behind the report: which words it held, where, and what it wrote for them. `seconds` is the length of the
+ * clip. Give only the listens that were made.
+ */
+export const listens = (plan: Plan, heard: Answer[], seconds: number): Promise<Listen[]> =>
+  ear(() => JSON.parse(wasm.listens(JSON.stringify(plan), JSON.stringify(heard), seconds)));
 
 /** What a normal ear wrote for each word: the whole line in one listen, which hides slips. Null: the word is not in there. */
 export const plainWords = (plan: Plan, heard: Answer[]): Promise<(string | null)[]> =>

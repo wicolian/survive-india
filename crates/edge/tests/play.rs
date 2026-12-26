@@ -417,6 +417,45 @@ async fn a_listen_gets_a_second_try_and_a_word_that_still_lost_one_is_never_righ
     assert_eq!((desk.lost(), report.reading.in_doubt), (1, vec![3, 4]));
 }
 
+/// "How it heard that" shows these as the listens of this one voice. So each one was sent, and none that was sent is left out.
+#[tokio::test]
+async fn an_answer_holds_each_listen_that_was_made_also_a_failed_one_and_no_other() {
+    let text = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    let said = speech(&text.replace("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"));
+    // (room for listens, listens that fail twice): all is well, one is lost, and most are never sent.
+    for (room, broken) in [(u32::MAX, false), (u32::MAX, true), (2, false)] {
+        let p = Player::new(mock());
+        let street = Street { desk: Desk::new(&p.sarvam, &p.library).with_room(room), signer: &p.signer };
+        if broken {
+            // The line, its four listens of the first round, and the second try of the one that failed.
+            for ok in [true, true, true, false, true, false] {
+                p.sarvam.net.fault(STT, if ok { Fault::Slow(10) } else { Fault::Status(400) });
+            }
+        }
+        let ear = street.desk.hear(&said, text, strict_ear::Lang::Kn).await.unwrap();
+        let out = serde_json::to_value(street.ear_out(&ear.report, "en-IN", ear.ms, None).await).unwrap();
+        let listens = out["listens"].as_array().unwrap();
+        let failed: Vec<&Value> = listens.iter().filter(|l| l["failed"] == true).collect();
+        let sent = p.sarvam.net.calls(STT).len();
+        assert_eq!(listens.len(), if broken { sent - 1 } else { sent }, "a second try is the same listen: {out:#}");
+        assert_eq!((failed.len(), failed.iter().all(|l| l["words"] == json!([3, 4]))), (broken as usize, true));
+        let slip: Vec<_> = listens.iter().filter(|l| l["words"] == json!([1])).map(|l| (&l["roman"], &l["wrote"][0])).collect();
+        assert!(!slip.is_empty() && slip.iter().all(|l| *l == (&json!("halli"), &json!("ಹಲ್ಲಿ"))), "{slip:?}");
+        assert_eq!((&listens[0]["wrote"][1], &listens[0]["to"]), (&json!("ಹಳ್ಳಿ"), &json!((said.seconds() * 100.0).round() / 100.0)));
+    }
+
+    // One word said again: its answer has the listens of this try, and not of the line.
+    let mut p = Player::new(mock());
+    p.read("greet", None).await;
+    let level3 = p.last.say.last().unwrap().id.clone();
+    assert!(!p.read(&level3, Some(("ಹಳ್ಳಿ", "ಹಲ್ಲಿ"))).await.ear.as_ref().unwrap().listens.is_empty());
+    let mut session = p.session.clone();
+    let before = p.sarvam.net.calls(STT).len();
+    let word = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಲ್ಲಿ"), NOW).await.unwrap();
+    assert_eq!(word.listens.len(), p.sarvam.net.calls(STT).len() - before);
+    assert!(word.listens.iter().all(|l| l.words == [0] && l.text == "ಹಲ್ಲಿ"), "{:?}", word.listens);
+}
+
 /// Many people speak at once, and the lane has room for two listens of this line. The lizard must not get away.
 #[tokio::test]
 async fn in_a_full_minute_a_known_near_word_is_still_heard_and_the_rest_is_honestly_lost() {

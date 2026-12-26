@@ -50,7 +50,7 @@ pub fn plan(meant: &str, lang: Lang) -> Plan {
 /// A listen that failed counts as heard with an empty text. Give it back that
 /// way, or the ear asks for it again.
 pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
-    listens(plan, heard, false)
+    to_run(plan, heard, false)
 }
 
 /// The same as [`next`], and each word with a known near word (village and
@@ -60,10 +60,10 @@ pub fn next(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
 /// haLLi", our village, because people say the second one. This takes one more
 /// listen for each such word. Use it when a missed slip is worse than a listen.
 pub fn next_careful(plan: &Plan, heard: &[ProbeResult]) -> Vec<Probe> {
-    listens(plan, heard, true)
+    to_run(plan, heard, true)
 }
 
-fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
+fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     if plan.words.is_empty() {
         return vec![];
     }
@@ -71,9 +71,9 @@ fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
         return vec![Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true }];
     };
     let found = locate(plan, whole).words;
-    let probe = |id: u32, (start, end): (f32, f32), mode: Mode| Probe {
+    let probe = |id: u32, part: (f32, f32), mode: Mode| Probe {
         id,
-        span: Some(if id >= ALONE_TIGHT { (start, end) } else { ((start - PADDING).max(0.0), end + PADDING) }),
+        span: Some(cut(id, part)),
         mode,
         keyterms: vec![],
         times: false,
@@ -100,6 +100,11 @@ fn listens(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
             [probe(second + i, span, Mode::Verbatim), probe(ALONE_PLAIN + i, span, Mode::Transcribe)]
         })
         .collect()
+}
+
+/// Where listen `id` cuts the clip, for a part that holds its words.
+fn cut(id: u32, (start, end): (f32, f32)) -> (f32, f32) {
+    if id >= ALONE_TIGHT { (start, end) } else { ((start - PADDING).max(0.0), end + PADDING) }
 }
 
 /// The part of the clip for each listen of round 1, at the first word that it
@@ -524,6 +529,55 @@ pub fn plain_words(plan: &Plan, heard: &[ProbeResult]) -> Vec<Option<String>> {
         return vec![None; plan.words.len()];
     };
     locate(plan, whole).words.into_iter().map(|f| f.listen.map(|l| l.text)).collect()
+}
+
+/// Every listen that was made, in the order of `heard`: which words it held, where, and what it wrote for them. This is the
+/// evidence behind [`report`], so a listen that disagrees or failed is in it too.
+///
+/// Give only the listens that were really sent. `failed` holds the ids of those with no answer, and `seconds` is the length
+/// of the clip.
+pub fn listens(plan: &Plan, heard: &[ProbeResult], failed: &[u32], seconds: f32) -> Vec<Listen> {
+    let Some(whole) = heard.iter().find(|r| r.id == 0) else {
+        return vec![];
+    };
+    let found = locate(plan, whole).words;
+    let two = windows(plan, &found);
+    let cuts: Vec<_> = (0..).zip(&plan.words).map(|(i, word)| cuts_of(plan, i, word, heard)).collect();
+    let round = |s: f32| (s.min(seconds).max(0.0) * 100.0).round() / 100.0;
+    let one = |r: &ProbeResult| {
+        let (words, (from, to)) = match r.id {
+            0 => ((0..plan.words.len() as u32).collect(), (0.0, seconds)),
+            id => {
+                let i = (id - TWO_WORDS) % (ALONE - TWO_WORDS);
+                let alone = found.get(i as usize)?.span;
+                let part = if id < ALONE { two[i as usize] } else { alone }?;
+                (if Some(part) == alone { vec![i] } else { vec![i, i + 1] }, cut(id, part))
+            }
+        };
+        let (from, to) = (round(from), round(to));
+        // A cut outside the clip was never sent.
+        if r.id != 0 && to <= from {
+            return None;
+        }
+        let failed = failed.contains(&r.id);
+        let wrote = |i: &u32| {
+            let i = *i as usize;
+            let heard = if r.id == 0 { found[i].listen.as_ref() } else { cuts[i].iter().find(|(id, _)| *id == r.id).map(|(_, l)| l) };
+            heard.map(|l| if l.with.same() { plan.words[i].meant.clone() } else { l.text.clone() })
+        };
+        let text = r.text.trim().to_string();
+        Some(Listen {
+            wrote: if failed { vec![] } else { words.iter().map(wrote).collect() },
+            words,
+            from,
+            to,
+            mode: if r.id == 0 || (ALONE_PLAIN..ALONE_TIGHT).contains(&r.id) { Mode::Transcribe } else { Mode::Verbatim },
+            roman: crate::roman(&text, plan.lang),
+            text,
+            failed,
+        })
+    };
+    heard.iter().filter_map(one).collect()
 }
 
 struct Located {

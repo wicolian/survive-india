@@ -77,6 +77,8 @@ It runs in browsers, in Node 22 and in Cloudflare Workers. The core uses no Node
 
 Show the proof: for a slip, `word.meant`, `word.plain` and `word.heard` are what the speaker meant, what a normal ear wrote, and what was said.
 
+`report.listens` is the rest of the proof: every listen that was made, with its words, its place in the clip and what Saaras wrote, also one that disagrees or failed. In `listen.wrote`, a text that is the same as `word.meant` says that this listen wrote the right word. An older endpoint does not send `listens`.
+
 `report.reading` counts the same answers the way a teacher marks a passage read aloud: words correct per minute, and which words were skipped, changed, added or are in doubt. See the [reading cookbook](../../docs/ear/cookbook/reading.md).
 
 ## The four verdicts

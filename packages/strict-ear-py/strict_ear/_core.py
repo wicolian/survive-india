@@ -59,6 +59,11 @@ def report(plan, heard):
     return json.loads(_call("report", json.dumps(plan), json.dumps(heard)))
 
 
+def listens(plan, heard, seconds):
+    """Every listen behind the report. ``seconds`` is the length of the clip. Give only the listens that were made."""
+    return json.loads(_call("listens", json.dumps(plan), json.dumps(heard), str(seconds)))
+
+
 def plain_words(plan, heard):
     """What a normal ear wrote for each word: the whole line in one listen, which hides slips. None: not in there."""
     return json.loads(_call("plain_words", json.dumps(plan), json.dumps(heard)))

@@ -3,7 +3,7 @@ import math
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, List, Optional, Union
 
 from . import _audio, _core
@@ -110,6 +110,27 @@ class Reading:
 
 
 @dataclass
+class Listen:
+    """One listen that was made. Nothing in it is corrected or left out."""
+    #: The words that this listen was cut for: indexes of ``Report.words``. The first listen holds all of them.
+    words: List[int]
+    #: Its place in the clip, in seconds.
+    start: float
+    end: float
+    #: "transcribe" or "verbatim".
+    mode: str
+    #: What speech-to-text wrote. Empty: it wrote nothing, or the listen failed.
+    text: str
+    #: ``text`` in Roman letters.
+    roman: str = ""
+    #: What it wrote for each entry of ``words`` here. The same as ``Word.meant`` when it wrote the word that was meant.
+    #: None: nothing in the text can be this word.
+    wrote: List[Optional[str]] = field(default_factory=list)
+    #: The listen got no answer.
+    failed: bool = False
+
+
+@dataclass
 class Usage:
     """What the check used at Sarvam. The money is an estimate from the public price list."""
     calls: int
@@ -138,6 +159,8 @@ class Report:
     plain_roman: Optional[str] = None
     #: False: the ear was never scored on real speech in this language. Treat each slip as a question.
     measured: bool = True
+    #: Every listen behind the report, also one that failed or that disagrees. An older endpoint does not send them.
+    listens: Optional[List[Listen]] = None
 
 
 def check(
@@ -242,6 +265,7 @@ def _hear(clip, meant, lang, key, url, parallel, usage):
                 usage["seconds"] += seconds
     usage["rupees"] = usage["seconds"] * RUPEES_PER_SECOND
     report = _core.report(plan, heard)
+    report["listens"] = _core.listens(plan, heard, len(clip) / _audio.RATE)
     if report["heard"]:
         report["plain"], report["plainRoman"] = report["heard"], _core.roman(report["heard"], lang)
     for w, plain in zip(report["words"], _core.plain_words(plan, heard)):
@@ -273,7 +297,11 @@ def _typed(r: "dict[str, Any]", ms: int, usage: "Optional[dict[str, Any]]") -> R
         [Added(a["text"], a["at"], a["start"], a["end"]) for a in m["added"]], m["seconds"], m["correctPerMinute"],
     ) if m else None
     used = Usage(usage["calls"], usage["seconds"], usage["rupees"], usage.get("lost", 0)) if usage else None
-    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used, r.get("plain"), r.get("plainRoman"), r.get("measured", True))
+    made = r.get("listens")
+    listens = None if made is None else [
+        Listen(m["words"], m["from"], m["to"], m["mode"], m["text"], m.get("roman", ""), m.get("wrote", []), m.get("failed", False)) for m in made
+    ]
+    return Report(r["lang"], r["meant"], r["heard"], r["score"], words, ms, reading, used, r.get("plain"), r.get("plainRoman"), r.get("measured", True), listens)
 
 
 def _sarvam_error(status, body, retry_after):

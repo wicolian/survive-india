@@ -46,6 +46,7 @@ Write a number in `text` the way it is said, in words.
 | `words` | One entry for each word of `text`, in order |
 | `reading` | The same answers, counted the way a teacher marks a passage read aloud. An older endpoint may not send it |
 | `lost` | How many close listens got no answer, also after a second try. Their words are `unsure`, never `ok`. More than 0 means: a busy moment, so ask again |
+| `listens` | Every listen behind the answer, one [`Listen`](#listen) for each. Show it when somebody asks how the ear came to a verdict. An older endpoint does not send it |
 | `sarvam` | What this answer used at Sarvam: `used` (each product with its calls, and seconds, characters or tokens), `rupees` (our estimate by the price list) and `ms`. `cached: true` with `first`, the time of the first answer: a kept answer for a `fixed` clip, with no call and no cost |
 | `ms` | Milliseconds that the check took on the server. For a kept answer: what the first check took |
 
@@ -65,6 +66,21 @@ Write a number in `text` the way it is said, in words.
 | `slip.tip` | One short sentence: how to fix the sound |
 | `slip.meantMeaning`, `slip.heardMeaning` | The meanings, when the heard word is a known near word |
 | `aksharas` | The written syllables of the word. `ok` is false where the sound differs |
+
+### Listen
+
+The ear hears the whole clip once, and then short pieces of it. This is one of these listens, with nothing corrected and nothing left out: one that disagrees with the verdict is there too.
+
+| Field | What it is |
+|---|---|
+| `words` | The words that the piece was cut for, as indexes of `EarReport.words`. The first listen is the whole clip and holds all of them |
+| `from`, `to` | The place of the piece in the clip, in seconds |
+| `mode` | How Saaras was asked: `transcribe` or `verbatim` |
+| `text`, `roman` | What Saaras wrote for the piece, in the script of the language and in Roman letters. An empty `text` without `failed`: it wrote nothing |
+| `wrote` | What stands in `text` for each entry of `words`. The same as `EarWord.meant`: the word was written, in any spelling. The same as `EarWord.heard`: the slip was written. `null`: nothing in the text fits the word |
+| `failed` | Only there when it is `true`: no answer came, also after a second try. Then there is no `roman` and no `wrote` |
+
+A listen that was never sent, because the clip or the budget had no room for it, is not in the list. The endpoint does not store the texts. They are only in your answer, except for a clip that you send with `fixed=yes`: its whole answer is kept as the table above says.
 
 ### ReadingMarks
 

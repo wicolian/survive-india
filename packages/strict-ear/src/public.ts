@@ -1,4 +1,4 @@
-export { aksharas, next, plainWords, plan, report, rivals, roman } from "./core.js";
+export { aksharas, listens, next, plainWords, plan, report, rivals, roman } from "./core.js";
 export { check } from "./check.js";
 export type { CheckAkshara, CheckOptions, CheckReading, CheckReport, CheckSlip, CheckWord, Usage } from "./check.js";
 export { EarError } from "./errors.js";

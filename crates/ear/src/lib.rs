@@ -60,6 +60,6 @@ mod sound;
 pub use api::*;
 pub use compare::{compare, Comparison, Difference};
 pub use prices::rupees;
-pub use listen::{hear_word, next, next_careful, plain_words, plan, report, report_with_lost, WordHeard};
+pub use listen::{hear_word, listens, next, next_careful, plain_words, plan, report, report_with_lost, WordHeard};
 pub use rivals::rivals;
 pub use roman::{aksharas, roman};

@@ -1,5 +1,6 @@
 import { useGame } from "../game/live";
 import { inDoubt, canMishear } from "../ear/doubt";
+import { evidence } from "../ear/listens";
 import type { Ear, Heard } from "../game/store";
 import { languageName, t } from "../i18n";
 import { Icon } from "../parts/Icon";
@@ -32,6 +33,7 @@ export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string
           ? [{ what: right, label: t(right === "own" ? "ear.playOwn" : "ear.playRight", { who }), tone: "right" } as const]
           : []),
       ];
+  const unlike = word.verdict === "slip" || word.verdict === "unsure";
   // First how it is right, then the own try.
   if (tried) buttons.reverse();
 
@@ -67,10 +69,10 @@ export function WordCard({ ear, who, onCompare, onHow }: { ear: Ear; who: string
           {t("try.same")}
         </button>
       )}
-      {onHow ? (
+      {onHow || (unlike && evidence(ear.report, word)) ? (
         <div className="whys">
           {inDoubt(word) && <Why />}
-          {(word.verdict === "slip" || word.verdict === "unsure") && <HowHeard word={word} report={ear.report} sarvam={state.turn?.sarvam} onOpen={onHow} />}
+          {unlike && <HowHeard word={word} report={ear.report} sarvam={state.turn?.sarvam} onOpen={onHow} />}
         </div>
       ) : (
         inDoubt(word) && <Why />
