@@ -304,6 +304,22 @@ impl<T: Transport> Sarvam<T> {
         Ok(Reply { value: raw.translated_text.trim().into(), cost: Cost::translate(text), ms })
     }
 
+    /// Do the two texts of each pair mean the same? From 0, no, to 1, yes. Sarvam Prism answers all of them at once.
+    pub async fn alike(&self, pairs: &[(&str, &str)], limit: Limit) -> Result<Reply<Vec<f64>>, Error> {
+        let (mut state, mut questions) = (serde_json::Map::new(), serde_json::Map::new());
+        for (i, (said, line)) in pairs.iter().enumerate() {
+            state.insert(format!("said{i}"), json!(said));
+            state.insert(format!("line{i}"), json!(line));
+            questions.insert(format!("q{i}"), json!({"type": "noul", "instructions": format!("Do `said{i}` and `line{i}` mean the same?")}));
+        }
+        let body = json!({"model": "sarvam-prism", "state": state, "questions": questions}).to_string();
+        let (bytes, ms) = self.whole("/v2/systemone", JSON.into(), body.clone().into_bytes(), limit).await?;
+        let raw: Value = parse(&bytes)?;
+        let value = (0..pairs.len()).map(|i| raw["answers"][format!("q{i}")]["noul"].as_f64()).collect::<Option<Vec<_>>>();
+        let value = value.ok_or_else(|| Error::Shape("Prism left a question without an answer".into()))?;
+        Ok(Reply { value, cost: Cost::asked(raw["usage"]["input_tokens"].as_u64().unwrap_or(body.len() as u64)), ms })
+    }
+
     pub async fn chat(&self, ask: Chat<'_>, limit: Limit) -> Result<Reply<String>, Error> {
         let mut messages = vec![json!({"role": "system", "content": ask.system})];
         messages.extend(ask.messages.iter().map(|(role, text)| json!({"role": role, "content": text})));

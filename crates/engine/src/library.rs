@@ -147,6 +147,13 @@ impl Library {
         lines.get(opened.checked_sub(1)? % lines.len())
     }
 
+    /// The meaning of a word that was heard in the place of another one, when our scenes know the two and both carry the same
+    /// ending here: "maneya" and "maNeya" are "mane" and "maNe" with "ya", of the house and of the stool.
+    pub fn heard_with_an_ending(&self, lang: Lang, meant: &str, heard: &str) -> Option<&Words> {
+        let traps = self.scenes.iter().filter(|s| s.lang == lang).flat_map(|s| &s.traps);
+        traps.filter(|t| meant.strip_prefix(t.meant.as_str()).is_some_and(|end| heard.strip_prefix(t.heard.as_str()) == Some(end))).map(|t| &t.meaning).next()
+    }
+
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.
     pub fn with_manners(mut self, files: Files) -> Library {
         #[derive(Deserialize)]

@@ -93,6 +93,16 @@ async fn a_plan_that_breaks_a_rule_is_asked_for_once_more_and_never_shown() {
 }
 
 #[tokio::test]
+async fn a_line_that_means_something_else_is_never_taught() {
+    let (first, other) = ("ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ", "ನಾಳೆ ರಿಪೇರಿ ಮಾಡಿಸಿ");
+    let room = |wrong: &[&str]| Room { sarvam: Sarvam::new(Mock::default().chat(|b| own_talk(b).unwrap()).unlike(wrong), "k"), library: Library::built_in(), signer: Signer::new("k") };
+    assert_eq!(room(&[first]).talk(Lang::Kn).await.plan.lines[2], other);
+    let none = room(&[first, other]);
+    let street = none.street();
+    assert_eq!(street.desk.plan_talk("tap", street.player_of(Lang::Kn).unwrap(), "en-IN").await.err().unwrap().kind, Fail::Busy);
+}
+
+#[tokio::test]
 async fn a_wish_that_is_no_talk_ends_with_one_question_to_the_model() {
     for (wish, why) in [("tell me a joke", Kind::NoTalk), ("I want to beat my neighbour", Kind::Harmful)] {
         let room = Room::new(|b| own_talk(b).unwrap());

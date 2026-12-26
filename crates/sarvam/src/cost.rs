@@ -44,6 +44,11 @@ impl Cost {
         Cost::by_char(text, CHAR)
     }
 
+    /// Sarvam Prism: 4 rupees for a million tokens in, and nothing for the answer.
+    pub fn asked(tokens: u64) -> Cost {
+        Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() }
+    }
+
     pub fn chat(tokens_in: u32, tokens_out: u32) -> Cost {
         let micros = tokens_in as u64 * TOKEN_IN + tokens_out as u64 * TOKEN_OUT;
         Cost { micros, calls: 1, tokens: tokens_in + tokens_out, ..Cost::default() }

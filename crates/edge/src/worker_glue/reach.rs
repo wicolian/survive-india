@@ -519,7 +519,11 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
                 }
                 (None, wish) => wish.unwrap_or_default(),
             };
-            let (plan, topic) = match street.desk.plan_talk(&wish, scene, ui).await? {
+            let planned = match street.desk.plan_talk(&wish, scene, ui).await {
+                Err(f) if f.kind == Fail::Busy => street.desk.plan_talk(&wish, scene, ui).await,
+                planned => planned,
+            };
+            let (plan, topic) = match planned? {
                 Planned::Talk(plan, topic) => (plan, topic),
                 Planned::No(why) => return Ok(json!({"no": why})),
             };

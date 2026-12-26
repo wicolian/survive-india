@@ -1,7 +1,7 @@
 //! "Practise your own talk": which words of the model may be used, and who speaks next.
 
 use engine::talk::{check_answers, check_funny, check_plan, Draft, Step, Talk, Unfit, Why};
-use engine::{gentle, Library};
+use engine::{gentle, pick, Library};
 use serde_json::json;
 use strict_ear::{Lang, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -115,4 +115,13 @@ fn nobody_is_blamed_for_a_doubt_or_for_a_word_that_was_not_heard_well() {
         }
     }
     assert!(t.over() && t.watch.is_empty());
+}
+
+#[test]
+fn a_word_with_an_ending_keeps_the_meaning_of_the_word_that_was_heard() {
+    let library = Library::built_in();
+    let meaning = |meant, heard| library.heard_with_an_ending(Lang::Kn, meant, heard).map(|m| pick(m, "en-IN"));
+    assert_eq!(meaning("ಮನೆಯ", "ಮಣೆಯ"), Some("low wooden stool"));
+    // Another ending can be another word.
+    assert_eq!(meaning("ಮನೆಯ", "ಮಣೆಗೆ"), None);
 }

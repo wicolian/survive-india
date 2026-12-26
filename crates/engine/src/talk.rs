@@ -103,12 +103,18 @@ pub fn check_plan(draft: Draft, lang: Lang, ui: Lang, library: &Library) -> Resu
     }
     check_shown(&plan.role, ui, LONGEST_ROLE, library)?;
     check_shown(&plan.goal, ui, LONGEST_GOAL, library)?;
-    spoken(&plan.opening, lang, TO_HEAR, LONGEST_TO_HEAR, library)?;
-    for line in &plan.lines {
-        spoken(line, lang, TO_SAY, LONGEST_TO_SAY, library)?;
-    }
-    once(plan.lines.iter().chain([&plan.opening]))?;
+    check_lines(&plan.opening, &plan.lines, lang, library).map_err(|(why, _)| why)?;
     Ok(plan)
+}
+
+/// The first line of the person and the lines to say. A refusal names the line, so that it can be written again.
+pub fn check_lines(opening: &str, lines: &[String], lang: Lang, library: &Library) -> Result<(), (Unfit, String)> {
+    spoken(opening, lang, TO_HEAR, LONGEST_TO_HEAR, library).map_err(|why| (why, opening.to_string()))?;
+    for line in lines {
+        spoken(line, lang, TO_SAY, LONGEST_TO_SAY, library).map_err(|why| (why, line.clone()))?;
+    }
+    let opening = opening.to_string();
+    once(lines.iter().chain([&opening])).map_err(|why| (why, opening.clone()))
 }
 
 /// The person's answer after each line of a good plan.

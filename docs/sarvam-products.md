@@ -9,7 +9,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Product | The job here | Status | Cost |
 |---|---|---|---|
 | Document AI | Read a sign, menu or bus board from a photo | **Used**: Read the street | 1.50 rupees a photo |
-| Sarvam Prism | Choose what a photo shows, drop a senseless line, say what a caller wants, judge a talk | **Used**: street, phone, review | About 0.005 rupees a question set |
+| Sarvam Prism | Choose what a photo shows, drop a senseless line, drop a line that means something else, say what a caller wants, judge a talk | **Used**: street, your own talk, phone, review | About 0.005 rupees a question set |
 | Mayura | Meaning of a sign, and of the line that Dictate made | **Used**: street, How do I say this | 2 rupees for 1,000 characters |
 | Sarvam 105B | The characters, the lines to say, the landlord's words | **Used**: game, street, phone | 10 in, 25 out, for a million tokens |
 | Token Factory | Serves 105B and Prism | **Used**: every chat goes to it | In the lines above |
@@ -114,8 +114,9 @@ A product is marked **used** only when a real call from our code did a real job.
 
 ## Practise your own talk
 
-- **Status: built, tested on our stand-in for Sarvam only.** [On this screen](https://survive.kelashik.in/play/#talk): Saaras hears the wish, 105B writes the person, the goal, the opening and three lines, Bulbul speaks, and the strict ear checks each line. Rust decides if the plan is good, whose turn it is and when it ends.
-- **Cost, computed and not measured.** About 0.60 rupees for a talk with no slip, about 0.85 with one slip and its repair. It uses the price list, the length of a sample talk and the listens that real rides needed.
+- **Status: used.** [On this screen](https://survive.kelashik.in/play/#talk): Saaras hears the wish. 105B first says in English who the person is and what the player wants to tell them. Then it writes each line in the language of the street, in two ways. **Prism** compares each way with the English one, and only a line that means the same is taught. Bulbul speaks, and the strict ear checks each line. Rust decides if the plan is good, whose turn it is and when it ends.
+- **Why Prism.** On 26 Dec 2026 we asked it about 26 lines that 105B wrote, in ten languages: 17 right and 9 wrong, sorted by us with the help of the translations, not by native speakers. It kept all 17 right ones and dropped 8 of the 9 wrong ones, in about 0.1 seconds. The one that it missed said "can we help you" in the place of "can you help me".
+- **Time and cost, measured.** 11 wishes in ten languages: the whole plan in 0.9 to 1.8 seconds, for 0.02 to 0.05 rupees. In one talk with a computer voice each answer came in 0.4 to 0.8 seconds, and the three checks cost 0.25 rupees. The voices of the person come on top: 2 rupees for 1,000 characters.
 - **Proof.** `cargo test -p engine --test talk`, `cargo test -p edge --test talk`. The recorded talk in the app is three lines of our recorded ride, put together by us. No model planned it.
 
 ## Dictate

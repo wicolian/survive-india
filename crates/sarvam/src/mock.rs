@@ -122,6 +122,8 @@ pub struct Mock {
     slow: RefCell<HashMap<String, u32>>,
     translations: RefCell<HashMap<String, String>>,
     chat: RefCell<ChatFn>,
+    /// Lines that do not mean what they stand for, when Prism is asked.
+    unlike: RefCell<Vec<String>>,
     log: RefCell<Vec<Request>>,
     /// The mock's own clock. Waiting costs no real time.
     clock: std::rc::Rc<Cell<u64>>,
@@ -137,6 +139,7 @@ impl Default for Mock {
             slow: RefCell::default(),
             translations: RefCell::default(),
             chat: RefCell::new(Box::new(|_| "ok".into())),
+            unlike: RefCell::default(),
             log: RefCell::default(),
             clock: std::rc::Rc::new(Cell::new(1_000_000)),
         }
@@ -201,6 +204,11 @@ impl Mock {
 
     pub fn chat(self, answer: impl Fn(&Value) -> String + 'static) -> Self {
         *self.chat.borrow_mut() = Box::new(answer);
+        self
+    }
+
+    pub fn unlike(self, lines: &[&str]) -> Self {
+        self.unlike.borrow_mut().extend(lines.iter().map(|l| l.to_string()));
         self
     }
 
@@ -300,6 +308,13 @@ impl Mock {
                     "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120},
                 }))
             }
+            // Every pair means the same here, but for the lines of [`Mock::unlike`]. Only the real one can tell.
+            "v2/systemone" => {
+                let line = |q: &String| body["state"][q.replacen('q', "line", 1)].as_str().unwrap_or("").to_string();
+                let sure = |q: &String| (q.clone(), json!({"noul": if self.unlike.borrow().contains(&line(q)) { 0.1 } else { 0.9 }}));
+                let answers: serde_json::Map<_, _> = body["questions"].as_object().into_iter().flat_map(|q| q.keys()).map(sure).collect();
+                ok(json!({"answers": answers, "usage": {"input_tokens": 100, "output_tokens": 0}}))
+            }
             _ => refuse(404, "no such path"),
         }
     }
@@ -310,16 +325,23 @@ impl Mock {
 pub fn own_talk(body: &Value) -> Option<String> {
     let asks = |field: &str| body["response_format"]["json_schema"]["schema"]["properties"].get(field).is_some();
     let (rules, user) = (body["messages"][0]["content"].as_str().unwrap_or(""), body["messages"][1]["content"].as_str().unwrap_or(""));
-    let kannada = rules.contains("Kannada");
-    let v = if asks("line1") {
+    let kannada = rules.contains("Kannada") || user.contains("Kannada");
+    let v = if asks("a_kind") {
         let kind = if user.contains("joke") { "no_talk" } else if user.contains("beat") { "harmful" } else { "talk" };
-        match (kind, kannada) {
-            ("talk", true) => json!({"kind": kind, "topic": "other", "role": "landlord", "goal": "Get the tap repaired tomorrow",
-                "opening": "ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "line1": "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "line2": "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ", "line3": "ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ"}),
-            ("talk", false) => json!({"kind": kind, "topic": "other", "role": "shopkeeper", "goal": "Change the shirt for a bigger one",
-                "opening": "नमस्ते, बताइए, क्या चाहिए?", "line1": "यह कमीज़ छोटी है", "line2": "कल यहीं से ली थी", "line3": "कृपया बड़ी वाली दीजिए"}),
-            _ => json!({"kind": kind, "topic": "other", "role": "-", "goal": "-", "opening": "-", "line1": "-", "line2": "-", "line3": "-"}),
-        }
+        let (person, goal, say) = match (kind, kannada) {
+            ("talk", true) => ("landlord", "Get the tap repaired tomorrow", ["The tap in our house is broken", "A lot of water is leaking", "Please get it repaired tomorrow"]),
+            ("talk", false) => ("shopkeeper", "Change the shirt for a bigger one", ["This shirt is small", "I bought it here yesterday", "Please give me a bigger one"]),
+            _ => ("-", "-", ["-"; 3]),
+        };
+        json!({"a_kind": kind, "b_topic": "other", "c_person": person, "d_goal": goal, "e_say1": say[0], "e_say2": say[1], "e_say3": say[2]})
+    } else if asks("line1") && kannada {
+        json!({"hello": "ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "line1": "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "line1b": "ಮನೆ ನಲ್ಲಿ ಸರಿ ಇಲ್ಲ", "line2": "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ",
+            "line2b": "ತುಂಬಾ ನೀರು ಹೋಗ್ತಿದೆ", "line3": "ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ", "line3b": "ನಾಳೆ ರಿಪೇರಿ ಮಾಡಿಸಿ"})
+    } else if asks("line1") {
+        json!({"hello": "नमस्ते, बताइए, क्या चाहिए?", "line1": "यह कमीज़ छोटी है", "line1b": "कमीज़ छोटी पड़ती है", "line2": "कल यहीं से ली थी",
+            "line2b": "यह कल यहीं ली", "line3": "कृपया बड़ी वाली दीजिए", "line3b": "बड़ी कमीज़ दीजिए"})
+    } else if asks("a_role") {
+        json!({"a_role": "मकान मालिक", "b_goal": "कल नल ठीक करवाइए"})
     } else if asks("answer1") && kannada {
         json!({"answer1": "ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗಾಗಿದೆ?", "meaning1": "Oh no, since when is it like this?",
             "answer2": "ಹೌದಾ? ಬಕೆಟ್ ಇಟ್ಟಿದ್ದೀರಾ?", "meaning2": "Really? Did you put a bucket there?",

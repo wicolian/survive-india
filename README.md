@@ -96,7 +96,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
 
-In "Practise your own talk" the model only writes words. [Rust](crates/engine/src/talk.rs) checks the plan, asks once more when a rule is broken, and decides each turn and the end. For a doctor, the police or the law it teaches words and gives no advice. No native speaker has checked such a talk.
+In "Practise your own talk" the model only writes words. [Rust](crates/engine/src/talk.rs) checks the plan, Sarvam Prism drops a line that does not mean what you want to say, and Rust decides each turn and the end. For a doctor, the police or the law it teaches words and gives no advice. No native speaker has checked such a talk.
 
 Not used: live speech-to-text (not built).
 

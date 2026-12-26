@@ -542,7 +542,8 @@ impl<'a, T: Transport> Desk<'a, T> {
                     self.note("the model gave no JSON, or a blank text");
                 }
                 Err(e) => {
-                    self.note(format!("the model: {e}"));
+                    let asked = schema["required"][0].as_str().unwrap_or("text");
+                    self.note(format!("the model, asked for {asked}: {e}"));
                     if !matches!(e, Error::Cut | Error::Shape(_)) {
                         break;
                     }
