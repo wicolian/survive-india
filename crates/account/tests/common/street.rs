@@ -189,3 +189,9 @@ impl Browser {
         self.ok("POST", "/v1/account/plays", json!({ "id": id, "city": "bengaluru", "scene": scene, "won": won, "paid": paid }))
     }
 }
+
+impl Sqlite {
+    pub fn add_practice(&self) {
+        self.0.borrow().execute_batch(include_str!("../../../../migrations/0003_practice.sql")).unwrap();
+    }
+}

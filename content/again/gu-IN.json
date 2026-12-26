@@ -8,6 +8,20 @@
     {"word":"ડાબી","text":"મારી ડાબી આંખ દુખે છે","en":"My left eye hurts","checked":"model"},
     {"word":"દૂર","text":"મારું ઘર અહીંથી દૂર છે","en":"My house is far from here","checked":"model"},
     {"word":"પતંગ","text":"લાલ પતંગ ઊંચે ઊડે છે","en":"The red kite flies high","checked":"model"},
-    {"word":"રસ્તો","text":"આ રસ્તો સ્ટેશન જાય છે","en":"This road goes to the station","checked":"model"}
+    {"word":"રસ્તો","text":"આ રસ્તો સ્ટેશન જાય છે","en":"This road goes to the station","checked":"model"},
+    {"word":"મોડું","text":"આજે મોડું થશે","en":"It will be late today","checked":"model"},
+    {"word":"મોડું","text":"કાલે મોડું ન કરતા","en":"Do not be late tomorrow","checked":"model"},
+    {"word":"ગાડી","text":"ગાડી ક્યાં છે","en":"Where is the vehicle?","checked":"model"},
+    {"word":"ગાડી","text":"ગાડી અહીં રોકો","en":"Stop the vehicle here","checked":"model"},
+    {"word":"પુલ","text":"પુલ ક્યાં છે","en":"Where is the bridge?","checked":"model"},
+    {"word":"પુલ","text":"પુલ અહીંથી દૂર છે","en":"The bridge is far from here","checked":"model"},
+    {"word":"ડાબી","text":"ડાબી બાજુ જુઓ","en":"Look to the left","checked":"model"},
+    {"word":"ડાબી","text":"ડાબી બાજુ વળો","en":"Turn left","checked":"model"},
+    {"word":"દૂર","text":"બજાર અહીંથી દૂર છે","en":"The market is far from here","checked":"model"},
+    {"word":"દૂર","text":"સ્ટેશન અહીંથી કેટલું દૂર","en":"How far is the station?","checked":"model"},
+    {"word":"પતંગ","text":"મને પતંગ જોઈએ છે","en":"I need a kite","checked":"model"},
+    {"word":"પતંગ","text":"એક પતંગ આપો","en":"Please give me a kite","checked":"model"},
+    {"word":"રસ્તો","text":"બજારનો રસ્તો બતાવો","en":"Show me the way to the market","checked":"model"},
+    {"word":"રસ્તો","text":"સ્ટેશનનો રસ્તો ક્યાં છે","en":"Where is the road to the station?","checked":"model"}
   ]
 }

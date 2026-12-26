@@ -23,6 +23,17 @@ const [net] = await Promise.all([openTransport(), loadUi(ui)]);
 const { game, watch } = watching ? (await import("./watch")).openWatch(net) : { game: openGame(net, ui), watch: null };
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
 void game.loadScenes().then(() => {
+  // The account link holds only the word key. The server checks that it is still open for this player.
+  if (!watching && location.hash.startsWith("#practise/") && game.get().screen === "start" && !game.get().trouble) {
+    const key = new URLSearchParams(location.hash.slice("#practise/".length));
+    const [lang, meant, heard] = [key.get("lang"), key.get("meant"), key.get("heard")];
+    history.replaceState(null, "", location.pathname);
+    if (lang && meant && heard && game.get().scenes?.some((s) => s.lang === lang)) {
+      // A normal link from My progress already has the account page as its back step.
+      if (document.referrer.startsWith(location.origin + "/account/")) history.replaceState({ ride: true }, "");
+      void game.practise({ lang: lang as typeof ui, meant, heard });
+    }
+  }
   // Canned street only: `?ride` opens the ride at once, to look at one state.
   if (import.meta.env.VITE_TRANSPORT === "mock" && query.has("ride")) game.board();
   // The demo and links marked go=1 already have a start button.

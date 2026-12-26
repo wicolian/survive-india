@@ -8,6 +8,20 @@
     {"word":"কাল","text":"কাল স্কুল বন্ধ থাকবে","en":"School is closed tomorrow","checked":"model"},
     {"word":"জল","text":"এই জল খুব ঠান্ডা","en":"This water is very cold","checked":"model"},
     {"word":"মাস","text":"এক মাস পরে আসব","en":"I will come after one month","checked":"model"},
-    {"word":"বাড়ি","text":"আমাদের বাড়ি খুব ছোট","en":"Our house is very small","checked":"model"}
+    {"word":"বাড়ি","text":"আমাদের বাড়ি খুব ছোট","en":"Our house is very small","checked":"model"},
+    {"word":"চাই","text":"আমি একটু চা চাই","en":"I need some tea","checked":"model"},
+    {"word":"চাই","text":"আমার ঠান্ডা জল চাই","en":"I need cold water","checked":"model"},
+    {"word":"কাছে","text":"স্টেশন কি কাছে আছে","en":"Is the station nearby?","checked":"model"},
+    {"word":"কাছে","text":"বাজারটা খুব কাছে আছে","en":"The market is nearby","checked":"model"},
+    {"word":"বাস","text":"বাস কোথায় আছে","en":"Where is the bus?","checked":"model"},
+    {"word":"বাস","text":"বাস কি কাছে আছে","en":"Is the bus nearby?","checked":"model"},
+    {"word":"কাল","text":"কাল এখানে আসুন","en":"Come here tomorrow","checked":"model"},
+    {"word":"কাল","text":"কাল দোকান খোলা থাকবে","en":"The shop will be open tomorrow","checked":"model"},
+    {"word":"জল","text":"একটু জল দিন","en":"Please give me some water","checked":"model"},
+    {"word":"জল","text":"জল কি এখানে পাব","en":"Can I get some water here?","checked":"model"},
+    {"word":"মাস","text":"এক মাস সময় চাই","en":"I need a month","checked":"model"},
+    {"word":"মাস","text":"এক মাস সময় দিন","en":"Please give me a month","checked":"model"},
+    {"word":"বাড়ি","text":"আপনার বাড়ি কোথায়","en":"Where is your home?","checked":"model"},
+    {"word":"বাড়ি","text":"বাড়ি কি কাছে আছে","en":"Is your home nearby?","checked":"model"}
   ]
 }

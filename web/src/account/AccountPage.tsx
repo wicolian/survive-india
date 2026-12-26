@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { httpTransport } from "../net/http";
+import { t } from "../i18n";
 import { Village } from "../parts/Village";
 import scenes from "virtual:site-scenes";
 import { cityName, cityOwnName } from "../parts/Board";
@@ -26,7 +28,7 @@ export function AccountPage() {
   const here = me && me.who !== "nobody" ? me : null;
   const load = () => {
     setFailed(null);
-    Promise.all([account.progress(), account.slips({ limit: 200 })]).then(
+    Promise.all([account.progress(), account.slips({ limit: 500 })]).then(
       ([progress, slips]) => setMine({ progress, slips }),
       (e) => setFailed(trouble(e, "load")),
     );
@@ -34,7 +36,10 @@ export function AccountPage() {
   useEffect(() => {
     if (here) load();
     else setMine(null);
-  }, [here?.who, here?.since]);
+    const back = (event: PageTransitionEvent) => { if (event.persisted) ask(); };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, [here, ask]);
 
   const keys = useLiveKeys(here?.who === "account");
 
@@ -180,6 +185,13 @@ const FIRST = 6;
 function Words({ slips, forget }: { slips: SlipWord[]; forget: (w: SlipWord) => Promise<void> }) {
   const [all, setAll] = useState(false);
   const { busy, wrong, run } = useTask();
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    const check = () => void httpTransport().open().then((room) => setAvailable(room.open), () => setAvailable(false));
+    check();
+    window.addEventListener("pageshow", check);
+    return () => window.removeEventListener("pageshow", check);
+  }, []);
   const open = slips.filter((s) => s.right < 3);
   const done = slips.filter((s) => s.right >= 3);
   const shown = all ? slips : slips.slice(0, FIRST);
@@ -199,9 +211,11 @@ function Words({ slips, forget }: { slips: SlipWord[]; forget: (w: SlipWord) => 
               {languageName(s.lang)}. {s.right >= 3 ? "Said right three times." : `Wrong ${s.count === 1 ? "once" : many(s.count, "time")}${s.right ? `, then right ${s.right === 1 ? "once" : "twice"}` : ""}, last ${onDay(s.lastAt)}.`}
             </p>
             <div className="mine-do">
-              <a className="btn small" href={`/play/?${new URLSearchParams({ lang: s.lang, say: s.meant })}#ear`}>
-                Practise<span className="sr"> {s.meantRoman ?? s.meant}</span>
-              </a>
+              {available && <a className="btn small" href={s.right < 3 && s.days !== undefined
+                ? `/play/#practise/${new URLSearchParams({ lang: s.lang, meant: s.meant, heard: s.heard })}`
+                : `/play/?${new URLSearchParams({ lang: s.lang, say: s.meant })}#ear`}>
+                {t("practice.action")}<span className="sr"> {s.meantRoman ?? s.meant}</span>
+              </a>}
               <button type="button" className="link" disabled={busy !== null} onClick={() => run(s.meant, "load", () => forget(s))}>
                 Forget<span className="sr"> {s.meantRoman ?? s.meant}</span>
               </button>

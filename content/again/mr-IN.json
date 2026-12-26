@@ -8,6 +8,20 @@
     {"word":"भूक","text":"बाळाला खूप भूक लागली","en":"The child is very hungry","checked":"model"},
     {"word":"दर","text":"आज कांद्याचा दर कमी आहे","en":"The price of onions is low today","checked":"model"},
     {"word":"थोडे","text":"चहात थोडे दूध घाला","en":"Put a little milk in the tea","checked":"model"},
-    {"word":"ऊन","text":"दुपारी ऊन खूप असतं","en":"The sun is strong in the afternoon","checked":"model"}
+    {"word":"ऊन","text":"दुपारी ऊन खूप असतं","en":"The sun is strong in the afternoon","checked":"model"},
+    {"word":"पूल","text":"पूल कुठे आहे","en":"Where is the bridge?","checked":"model"},
+    {"word":"पूल","text":"पूल इथून लांब आहे","en":"The bridge is far from here","checked":"model"},
+    {"word":"वेळ","text":"मला थोडा वेळ हवा","en":"I need some time","checked":"model"},
+    {"word":"वेळ","text":"आज वेळ आहे का","en":"Is there some time today?","checked":"model"},
+    {"word":"दूर","text":"बाजार इथून दूर आहे","en":"The market is far from here","checked":"model"},
+    {"word":"दूर","text":"स्टेशन इथून किती दूर","en":"How far is the station?","checked":"model"},
+    {"word":"भूक","text":"मला आता भूक लागली","en":"I am hungry","checked":"model"},
+    {"word":"भूक","text":"तुम्हाला भूक लागली का","en":"Are you hungry?","checked":"model"},
+    {"word":"दर","text":"याचा दर किती आहे","en":"How much does this cost?","checked":"model"},
+    {"word":"दर","text":"दर थोडा कमी करा","en":"Lower the price a little","checked":"model"},
+    {"word":"थोडे","text":"थोडे पाणी द्या","en":"Please give me some water","checked":"model"},
+    {"word":"थोडे","text":"मला थोडे दूध हवे","en":"I need some milk","checked":"model"},
+    {"word":"ऊन","text":"आज ऊन आहे का","en":"Is there sunshine today?","checked":"model"},
+    {"word":"ऊन","text":"उद्या ऊन नसेल","en":"There will be no sunshine tomorrow","checked":"model"}
   ]
 }

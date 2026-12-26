@@ -119,7 +119,20 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
                 return account::worker::refuse(&Refusal { reason: Reason::Limit, detail: None, retry_after: Some(wait.into()) });
             }
         }
-        return account::worker::answer(req, &env).await;
+        let ui = req.query::<Ui>().ok().and_then(|q| q.ui).unwrap_or_else(|| EN.into());
+        return account::worker::answer(req, &env, |answer| {
+            if path == "/v1/account/slips/due" {
+                // An old or custom word with no matching sentence must not hide the next word.
+                if let Some(due) = answer.body["due"].as_array_mut() {
+                    LIBRARY.with(|l| due.retain(|s| practice_word(s).is_some_and(|(lang, word)| l.practice(lang, word, 1).is_some())));
+                    due.truncate(1);
+                }
+            } else if path == "/v1/account/slips/practise" {
+                if let Some(line) = practice_line(&answer.body, &ui, &env) {
+                    answer.body["line"] = serde_json::json!(line);
+                }
+            }
+        }).await;
     }
     if req.method() == Method::Options {
         return open_to_all(Response::empty()?.with_status(204));
@@ -144,6 +157,23 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     open_to_all(match answer {
         Ok(r) => r,
         Err(f) => refuse(&f, &ui)?,
+    })
+}
+
+fn practice_word(s: &serde_json::Value) -> Option<(strict_ear::Lang, &str)> {
+    Some((speaks(s["lang"].as_str()?)?, s["meant"].as_str()?))
+}
+
+/// Only sign text from the library. Playing the link and checking speech use the usual guarded routes.
+fn practice_line(s: &serde_json::Value, ui: &str, env: &Env) -> Option<crate::contract::Line> {
+    let (lang, word) = practice_word(s)?;
+    let shop = shop(env).ok()?;
+    let a = shop.library.practice(lang, word, s["sentences"].as_u64()? as usize)?;
+    let scene = shop.library.scenes.iter().find(|scene| scene.lang == lang)?;
+    let sound = crate::sound::Sound::acted(&a.text, crate::desk::code(lang), &scene.npc.voice, engine::Moment::Line, false);
+    Some(crate::contract::Line {
+        id: "practice".into(), text: a.text.clone(), roman: strict_ear::roman(&a.text, lang),
+        meaning: engine::pick(&a.meaning, ui).into(), audio: Some(shop.signer.url(&sound)), slow: None,
     })
 }
 

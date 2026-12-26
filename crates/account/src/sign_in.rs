@@ -290,7 +290,7 @@ impl<D: Db> Desk<D> {
                     .run(vec![sql!("SELECT EXISTS (SELECT 1 FROM plays WHERE player = ?1) OR EXISTS (SELECT 1 FROM slips WHERE player = ?1) AS any", &guest)])
                     .await?;
                 merged = rows[0].first().is_some_and(|r| r.num("any") == 1);
-                batch.extend(crate::progress::merge(&guest, &player));
+                batch.extend(crate::progress::merge(&guest, &player, self.has_practice().await?));
                 batch.push(sql!("DELETE FROM players WHERE id = ?1 AND saved_at IS NULL", guest));
             }
             Some(here) => batch.push(sql!("DELETE FROM sessions WHERE hash = ?1", here.session)),
@@ -345,6 +345,7 @@ impl<D: Db> Desk<D> {
                 crate::progress::all_slips(&here.player),
                 crate::keys::all_keys(&here.player),
                 crate::keys::days_since(&here.player, 0),
+                sql!("SELECT * FROM players WHERE id = ?1", &here.player),
             ])
             .await?;
         let passkey = |r: &Row| {
@@ -368,6 +369,9 @@ impl<D: Db> Desk<D> {
             "keys": rows[4].iter().map(crate::keys::key_json).collect::<Vec<_>>(),
             "usage": rows[5].iter().map(crate::keys::day_json).collect::<Vec<_>>(),
         }));
+        if let Some(day) = rows[6].first().and_then(|r| r.int("skipped_day")) {
+            answer.body["skippedDay"] = crate::day::write(day).into();
+        }
         answer.file = Some("survive-india-my-data.json");
         Ok(answer)
     }

@@ -10,6 +10,7 @@ import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink } from "../parts/OwnKey";
 import { Tell, TellLink } from "../parts/Tell";
 import { WatchButton } from "../watch/WatchParts";
+import { PracticeCard } from "./PracticeCard";
 import { TroubleCard } from "../parts/TroubleCard";
 
 export function Start() {
@@ -51,6 +52,7 @@ export function Start() {
       </header>
       <section className="sheet start">
         <div className="sheet-body">
+          {!trouble && scene && import.meta.env.VITE_TRANSPORT !== "mock" && <PracticeCard />}
           <h1>{t("start.title")}</h1>
           {trouble ? (
             <TroubleCard trouble={trouble} />
@@ -67,7 +69,7 @@ export function Start() {
         {!trouble && (
           <div className="dock stack">
             <div className="start-actions">
-              <button type="button" className="btn main" disabled={!scene} onClick={game.go}>
+              <button type="button" className="btn main" disabled={!scene || state.mic !== "off"} onClick={game.go}>
                 {t("start.go")}
               </button>
               <WatchButton className="btn" />
