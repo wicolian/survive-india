@@ -9,6 +9,7 @@ import { EarRule } from "../parts/EarRule";
 import { Icon, type IconName } from "../parts/Icon";
 import { KeyLink } from "../parts/OwnKey";
 import { Tell, TellLink } from "../parts/Tell";
+import { tongueOf } from "../phone/tongues";
 import { TomorrowContext } from "../watch/context";
 import { WatchButton } from "../watch/WatchParts";
 import { PracticeCard } from "./PracticeCard";
@@ -82,7 +83,7 @@ export function Start() {
                 <Icon name="voice" size={20} />
                 {t("start.say")}
               </button>
-              <More sounds={sounds.length} />
+              <More sounds={sounds.length} lang={scene?.lang} />
             </div>
             {rode && <TellLink />}
             <KeyLink className="link payer" />
@@ -93,12 +94,12 @@ export function Start() {
   );
 }
 
-/** Everything beside the ride, behind one word. */
-function More({ sounds }: { sounds: number }) {
+/** Everything beside the ride, behind one word. Manju phones in the language of the city when he has it. */
+function More({ sounds, lang }: { sounds: number; lang?: string }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [telling, setTelling] = useState(false);
-  const row = (page: "manju" | "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string) => (
-    <button type="button" onClick={() => (sheet.current?.close(), openPage(page))}>
+  const row = (page: "manju" | "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string, part?: string) => (
+    <button type="button" onClick={() => (sheet.current?.close(), openPage(page, part))}>
       <Icon name={icon} />
       <span>
         <b>{name}</b>
@@ -114,7 +115,7 @@ function More({ sounds }: { sounds: number }) {
       </button>
       <dialog ref={sheet} className="more" aria-label={t("start.more")} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
         <div>
-          {row("manju", "phone", t("more.manju"), t("more.manjuHow"))}
+          {row("manju", "phone", t("more.manju"), t("more.manjuHow"), tongueOf(lang ?? "")?.lang)}
           {row("call", "phone", t("more.call"), t("more.callHow"))}
           {row("sign", "camera", t("start.sign"), t("more.sign"))}
           {row("ear", "ear", t("start.how"), t("more.ear"))}
