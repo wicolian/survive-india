@@ -17,7 +17,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Bulbul | Says each line; the landlord's voice | **Used**: game, phone | 2 rupees for 1,000 characters |
 | Dictate | How do I say this? | **Used**: How do I say this, proven inside the Worker. No screen yet | 0.11 to 0.18 rupees a line |
 | Voice Agents | The landlord, hosted by Sarvam | **Not used**: our key is refused. The call works on the products above | 3.50 rupees a minute |
-| Content Studio | The demo clip in 5 languages | **Not used**: waits for the clip and a yes | About 100 rupees for 30 s |
+| Content Studio | The short film in 6 languages | **Used once**: [the film](https://survive.kelashik.in/demo/?film=hi#film). A script, not the Worker | 113 rupees for all of it |
 | Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
 | Cowork | None found | **Not used**: app only, no API | |
 | Managed Agents | None | **Not used**: our key is refused | |
@@ -140,18 +140,23 @@ A product is marked **used** only when a real call from our code did a real job.
 ## Content Studio (dubbing)
 
 - **What it is.** Dubs a video or audio clip into 12 languages.
-- **Status: not used.** There is no demo clip yet, and the lead decides about the price. No call was made.
-- **Cost.** 40 rupees for each minute of the source, for each language: 30 s in 5 languages is 100 rupees. `editor_flow` doubles it, so we leave it off.
-- **One command, when the clip exists.** Without `--yes` it shows the price and sends nothing.
+- **Status: used.** Our 30-second film speaks Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam: [watch it](https://survive.kelashik.in/demo/?film=hi#film). It is a film on the site. The game does not call it.
+- **How we made it.**
+  1. Dubbing translates **all** speech. So we sent only the English narrator, 24 seconds of sound. Else the Kannada word that you should learn turns into Hindi.
+  2. We asked for the voice (`audio_vocals`) and the subtitles (`srt`), with a preset voice. It copies nobody's voice.
+  3. We cut the voice into its lines, put each line at its moment (at most 15% faster), and mixed the street, the driver and the learner in again.
+  4. We drew the words in the picture again in each script. The app inside the film is in English.
+- **What went wrong first.** The first Hindi dub kept "village" and "lizard" as English words, and "ten languages have a driver" came back with the wrong meaning in Hindi and in Tamil. Plainer English lines ("Ten cities. Ten languages.") repaired both. The register changes the words too: we used `modern-colloquial` for Tamil and `common-indic` for the other five.
+- **How we checked it.** We read every subtitle line, and a second speech-to-text listened to every voice. **No native speaker has checked it yet.**
+- **Cost.** 40 rupees for each minute of the source, for each language. We paid 113 rupees: six languages, the lines we did again, and tests.
+- **The command.** Without `--yes` it shows the price and sends nothing.
 
   ```
   export SARVAM_API_KEY="$(sed -n 's/^SARVAM_API_KEY=//p' ~/.config/sarvam.env | tr -d "\"'\r")"
-  python3 agents/dub.py demo.mp4 hi-IN,ta-IN,te-IN,mr-IN,bn-IN --yes
+  python3 agents/dub.py narrator.mp3 hi-IN,ta-IN,te-IN,mr-IN,bn-IN,ml-IN --yes
   ```
 
-  It gives one MP4 and one SRT file for each language, next to the clip. If it stops, add `--job ID`: it goes on and does not pay again.
-- **Tested** only against a stand-in server that answers in the shapes of the docs: a full run, a part failure and a failed job.
-- **Two things to know first.** Dubbing translates **all** speech, so a Kannada line that the player should learn would turn into Hindi. Give it a clip with only the English narrator, and mix the game's sound in after. The script uses a preset voice and copies nobody's voice.
+  If it stops, add `--job ID`: it goes on and does not pay again.
 
 ## Cowork
 

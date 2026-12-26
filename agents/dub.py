@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dub a clip into Indian languages with Sarvam Content Studio.
+"""Dub a film or its narrator into Indian languages with Sarvam Content Studio.
 
     python3 agents/dub.py clip.mp4 hi-IN,ta-IN,te-IN,mr-IN,bn-IN          shows the price, sends nothing
     python3 agents/dub.py clip.mp4 hi-IN,ta-IN,te-IN,mr-IN,bn-IN --yes    makes and pays the job
@@ -21,7 +21,9 @@ from pathlib import Path
 
 BASE = os.environ.get("SARVAM_DUBBING", "https://api.sarvam.ai/dubbing")
 RUPEES_A_MINUTE = 40
-FORMATS = ["video", "srt"]
+# A sound clip gives the new voice alone, so the film can mix it with its own street.
+FILM, SOUND = ["video", "srt"], ["audio_vocals", "srt"]
+KINDS = {"video": "mp4", "audio_vocals": "wav"}
 OVER = {"completed", "partial_failure", "failed", "deleted"}
 
 
@@ -51,7 +53,9 @@ def main():
     args.add_argument("--job", help="go on with a job that was paid before")
     args.add_argument("--yes", action="store_true", help="pay for it")
     args.add_argument("--pause", type=float, default=15)
+    args.add_argument("--register", default="common-indic", help="how the translation sounds")
     a = args.parse_args()
+    formats = SOUND if a.clip.suffix in (".wav", ".mp3", ".m4a") else FILM
 
     probe = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(a.clip)]
     seconds = math.ceil(float(subprocess.check_output(probe)))
@@ -62,8 +66,8 @@ def main():
         if not a.yes:
             return print("Nothing was sent. Add --yes to pay for it.")
         made = call("POST", "/jobs", {
-            "src_lang": a.source, "target_langs": a.languages, "export_options": FORMATS, "num_speakers": 1,
-            "voice_cloning": False, "voice_id": a.voice, "job_name": "demo"})
+            "src_lang": a.source, "target_langs": a.languages, "export_options": formats, "num_speakers": 1,
+            "voice_cloning": False, "voice_id": a.voice, "register": a.register, "model_tier": "plus", "disable_watermark": True, "job_name": a.clip.stem})
         job = made["job_id"]
         print("job", job, flush=True)
         # The signed address takes no key.
@@ -76,13 +80,13 @@ def main():
     if end["status"] in ("failed", "deleted"):
         sys.exit(f"{end['status']}: {end.get('error_message')}")
     # In a partial failure some languages never get a file, so there we take what is ready after a while.
-    wanted = len(a.languages) * len(FORMATS)
+    wanted = len(a.languages) * len(formats)
     tries = iter(range(10**6 if end["status"] == "completed" else 8))
     settled = lambda files: sum(f["status"] in ("completed", "failed") for f in files) >= wanted or next(tries, None) is None
     files = wait(lambda: call("GET", f"/jobs/{job}/export-status?limit=100").get("exports") or [], settled, a.pause)
     ready = [f for f in files if f["status"] == "completed"]
     for f in ready:
-        to = a.clip.with_name(f"{a.clip.stem}.{f['target_language']}.{'mp4' if f['export_type'] == 'video' else f['export_type']}")
+        to = a.clip.with_name(f"{a.clip.stem}.{f['target_language']}.{KINDS.get(f['export_type'], f['export_type'])}")
         urllib.request.urlretrieve(f["download_url"], to)
         print(to)
     if len(ready) < wanted:

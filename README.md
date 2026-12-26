@@ -68,13 +68,15 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
+| Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
 
-Not used, and why: hosted Voice Agents (our key is refused; the landlord call runs on the products above), Content Studio (waits for the demo clip), live speech-to-text (not built).
+Not used, and why: hosted Voice Agents (our key is refused; the landlord call runs on the products above), live speech-to-text (not built).
 
 Things we found while building. They go to Sarvam in the feedback form:
 
 - Bulbul in Kannada drops the tens of a price given in digits ("150 ರೂಪಾಯಿ" is spoken as 100) in 10 of 24 cases, and in 0 of 24 when the price is in words. The other 9 languages were right 24 of 24. ([`lab/bench/DIGITS.md`](lab/bench/DIGITS.md))
+- Saaras writes the likely word for a wrong one in `verbatim` mode too: 6 of 6 clips of our one word pair. ([`lab/human/VERBATIM.md`](lab/human/VERBATIM.md))
 - Saaras refuses a request when a key term is in the list twice.
 - Sarvam 105B with an exact `minItems` in the schema writes spaces until the token limit.
 

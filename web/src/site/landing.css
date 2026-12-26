@@ -40,6 +40,7 @@
 .boards b { font-size: 1.625rem; font-weight: 700; line-height: 1.4; }
 .boards span { font-size: 0.9375rem; }
 /* The same boards before the painter filled them in: no voice yet. Each one opens its page. */
+.film-in { max-width: 44rem; margin-top: 1.5rem; color: var(--ink-2); }
 .by-ear { margin-top: 3rem; }
 .by-ear + p { max-width: 44rem; margin-top: 0.75rem; color: var(--ink-2); }
 .boards[data-ear] { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }

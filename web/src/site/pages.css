@@ -8,6 +8,16 @@
 .reel video { display: block; width: min(100%, calc((100svh - 13rem) * 16 / 9)); min-width: min(100%, 40rem); height: auto; aspect-ratio: 16 / 9; margin-top: 1.5rem; border-radius: var(--r-card); background: var(--night); }
 .reel .small-print { max-width: 42rem; margin-top: 1rem; }
 
+/* The short film: pick a language, and the same moment goes on in it. */
+.tongues { padding: clamp(2rem, 5vw, 4rem) var(--side) 0; display: grid; gap: 1.5rem; justify-items: center; scroll-margin-top: 4rem; }
+.tongues .lead { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
+.tongues-words { max-width: 34rem; }
+.tongue-list { display: flex; flex-wrap: wrap; gap: 0.625rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.tongue-list .btn { min-height: 3rem; padding: 0.5rem 1.125rem; }
+.tongue-list .btn[aria-current] { background: var(--ink); color: var(--sheet-solid); }
+.tongues .small-print { max-width: 34rem; }
+.tongues video { display: block; width: min(100%, 22rem, calc((100svh - 7rem) * 9 / 16)); min-width: min(100%, 15rem); height: auto; aspect-ratio: 9 / 16; border-radius: var(--r-card); background: var(--night); }
+
 /* The demo: words, and a phone that the game runs in. */
 .demo { width: 100%; padding: clamp(2rem, 5vw, 4rem) var(--side) 0; display: grid; gap: 2.5rem; justify-items: center; }
 .demo .lead { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
@@ -20,6 +30,10 @@
 .phone iframe { inset: 0.625rem auto auto 0.625rem; width: 390px; height: calc((100% - 1.25rem) / var(--zoom, 1)); transform: scale(var(--zoom, 1)); transform-origin: 0 0; border-radius: calc(2.375rem / var(--zoom, 1)); }
 .phone img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
 @media (min-width: 60rem) {
+  .tongues { grid-template-columns: min(22rem, calc((100svh - 7rem) * 9 / 16)) minmax(0, 1fr); justify-items: start; column-gap: clamp(3rem, 8vw, 7rem); }
+  .tongues video { grid-area: 1 / 1 / 3; width: 100%; min-width: 0; }
+  .tongues-words { grid-column: 2; align-self: end; }
+  .tongues .small-print { grid-column: 2; }
   .demo { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; column-gap: clamp(3rem, 8vw, 7rem); }
   .film { width: auto; }
   .phone { width: auto; height: min(50rem, calc(100svh - 10rem)); }

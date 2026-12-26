@@ -28,4 +28,4 @@ for mode in ("transcribe", "verbatim"):
 
 **What we would like.** One line in the docs that says so, or a mode that keeps an unlikely word.
 
-**Limits.** One word pair, one computer voice, 6 clips. Real people are in [HINTS.md](HINTS.md): in 157 lines with one wrong word cut in, plain `transcribe` hid 68. We did not run `verbatim` on those. A hint is no way out there: it wrote a wrong word for 10 of 157 people who were right.
+**Limits.** One word pair, one computer voice, 6 clips. Real people are in [HINTS.md](HINTS.md): in 157 lines with one wrong word cut in, plain `transcribe` hid 68. We did not run `verbatim` on those. A hint is no way out there: it wrote a wrong word in 10 of 157 lines that were said right.
