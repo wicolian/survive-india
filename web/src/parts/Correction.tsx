@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { OwnTalk, OwnTurn, OwnWord } from "../contract";
 import { inDoubt } from "../ear/doubt";
 import { htmlLang, t } from "../i18n";
@@ -23,6 +23,10 @@ export function OneWord({ own, turn, word, busy, hear, clip }: Props) {
   const slip = ear?.words.find((w) => w.meant === word.text);
   const unsure = step === "ask" || (slip && inDoubt(slip));
   const [open, setOpen] = useState(false);
+  const proof = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (open) proof.current?.scrollIntoView({ block: "start" });
+  }, [open]);
   const play = (sound: string | Blob, label: string, tone: string) => (
     <button type="button" className="ab-button" data-tone={tone} disabled={busy} onClick={() => void hear(sound)}>
       <Icon name="play" size={20} />
@@ -47,10 +51,7 @@ export function OneWord({ own, turn, word, busy, hear, clip }: Props) {
       </div>
       <p className="tip">{slip?.slip?.tip ?? (step === "repeat" ? t("slip.notYet") : t("ask.line", { meant: word.roman }))}</p>
       {ear && (
-        <details className="why how" open={open} onToggle={(event) => {
-          setOpen(event.currentTarget.open);
-          if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start" });
-        }}>
+        <details ref={proof} className="why how" onToggle={(event) => setOpen(event.currentTarget.open)}>
           <summary>{t("sound.proof")}</summary>
           {open && (
             <div className="how-body">
