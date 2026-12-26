@@ -45,8 +45,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { firstQuote } = state;
   const kept = firstQuote - receipt.paid;
   const offer = freshOffer(state) !== null;
-  // One big button at a time: first the word of this ride, then the word that is for everybody.
-  const listens = !offer && scene.lang === "kn-IN";
+  // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
+  const listens = !offer && !state.fresh && scene.lang === "kn-IN";
 
   // The win comes first. Then the question, once.
   const [saving, setSaving] = useState(false);

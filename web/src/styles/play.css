@@ -450,7 +450,7 @@
 .ab-button:disabled { opacity: 0.45; }
 
 /* After the ride: the word that slipped, in a new sentence */
-.play h1.cue { font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
+.play .fresh h1.cue { font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; }
 .fresh h1:focus { outline: none; }
 .fresh .hint { margin-top: 0.25rem; }
 .fresh mark { color: inherit; background: none; box-shadow: inset 0 -0.16em 0 var(--auto-yellow); }
@@ -579,6 +579,7 @@
   .caption button { padding-top: 1rem; background: none; }
   .sheet { align-self: stretch; max-height: none; background: var(--sheet-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sheet-body { overflow: visible; }
+  .sheet.fresh { margin-top: auto; }
   .dock { position: sticky; bottom: 0; padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
   .play h1 { font-size: 1.5rem; }
   .ab { grid-auto-flow: row; }

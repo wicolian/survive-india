@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { MicError, type Clip, type Recorder } from "../audio/recorder";
 import { encodeWav } from "../audio/wav";
+import type { EarWord } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
@@ -385,7 +386,9 @@ describe("the word that slipped, in a new sentence after the ride", () => {
     const net: Partial<Transport> = {
       ear: async (a) => {
         const all = await ear(a);
-        return { ...all, words: all.words.map((w) => (w.meantRoman === "haLLi" ? w : { ...w, verdict: "missing" as const })) };
+        // What the ear says of "haLLi" alone, for a sentence of three words: its sound stands at the first word too.
+        const [first, word, last] = all.words as [EarWord, EarWord, EarWord];
+        return { ...all, words: [{ ...first, verdict: "unsure", heard: word.heard }, word, { ...last, verdict: "missing", heard: "" }] };
       },
     };
     const { game, until } = await opened("ok", { net });

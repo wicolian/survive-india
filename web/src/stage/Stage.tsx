@@ -32,6 +32,9 @@ export function Stage() {
     };
   }, []);
 
+  // The new sentence after the ride has a sheet of its own.
+  const step = !!state.fresh?.open;
+
   // The camera keeps the driver in the part that the sheet leaves free.
   useEffect(() => {
     const sheet = document.querySelector(".sheet");
@@ -52,7 +55,7 @@ export function Stage() {
     const watch = new ResizeObserver(look);
     watch.observe(sheet);
     return () => watch.disconnect();
-  }, [state.screen]);
+  }, [state.screen, step]);
 
   // The still picture ends its road where the words begin, on every phone and in every language.
   const picture = useRef<HTMLDivElement>(null);
@@ -67,7 +70,7 @@ export function Stage() {
     const watch = new ResizeObserver(look);
     watch.observe(sheet);
     return () => watch.disconnect();
-  }, [state.screen, state.mode, state.saying]);
+  }, [state.screen, step, state.mode, state.saying]);
 
   const { scene } = state;
   const shown = live && street.has(scene?.city);

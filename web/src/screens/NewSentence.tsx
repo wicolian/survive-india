@@ -78,7 +78,8 @@ function Sentence({ line, meant, lang }: { line: Line; meant: string; lang: stri
       <p className="say-own" lang={lang}>
         {marked(line.text)}
       </p>
-      <p className="say-means">{line.meaning}</p>
+      {/* A player who reads this language has read it already. */}
+      {line.meaning !== line.text && <p className="say-means">{line.meaning}</p>}
     </div>
   );
 }
@@ -112,7 +113,7 @@ function Speak({ over }: { over: boolean }) {
   const on = playing === "fresh line";
   const hear = (
     <button type="button" className="side" disabled={mic !== "off"} aria-pressed={on} onClick={() => void game.playFresh("line")}>
-      <Icon name={on ? "stop" : "sound"} size={20} />
+      <Icon name={on ? "stop" : "sound"} />
       {t("street.hearIt")}
     </button>
   );
@@ -133,7 +134,14 @@ function Speak({ over }: { over: boolean }) {
         ) : (
           <TalkButton mic={mic} slow={slow} onTap={() => void game.talkFresh()} max={10_000} label={t("hello.tap")} />
         )}
-        <span />
+        <span>
+          {(mic === "listening" || mic === "opening") && (
+            <button type="button" className="side" onClick={game.cancelTalk}>
+              <Icon name="close" />
+              {t("street.cancel")}
+            </button>
+          )}
+        </span>
       </div>
     </div>
   );

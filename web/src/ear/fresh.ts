@@ -12,8 +12,9 @@ export function judgeFresh(report: EarReport, meant: string): { end: FreshEnd; w
   if (!word) return { end: "unsure" };
   if (word.verdict === "slip" && !inDoubt(word) && !canMishear(report)) return { end: "near", word };
   if (word.verdict !== "ok") return { end: "unsure", word };
-  // The word said alone is the old exercise. A new sentence has to be a sentence.
+  // The word said alone is the old exercise. A new sentence has to be a sentence. The one sound of a word alone can also
+  // stand at its neighbour, as a word that nobody can tell: that is not a second word.
   const others = report.words.filter((w) => w !== word);
-  const said = others.filter((w) => w.verdict !== "missing").length;
+  const said = others.filter((w) => w.verdict !== "missing" && !(w.verdict === "unsure" && w.heard === word.heard)).length;
   return { end: said * 2 >= others.length ? "right" : "part", word };
 }
