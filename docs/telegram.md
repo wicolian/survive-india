@@ -1,6 +1,6 @@
 # Send Manju a voice note
 
-**Off until the owner adds a bot.** With either secret missing, `/api/telegram` returns 404. There is no public bot link yet.
+The bot is [@SurviveIndiaBot](https://t.me/SurviveIndiaBot). On a copy of your own it is off until you add a bot: with either secret missing, `/api/telegram` returns 404.
 
 In a private Telegram chat, send /start or /new for Bengaluru. Manju sends a voice note. Tap a line to see its script, how it sounds and what it means. Hold the mic and read it. For the ear check, we listen again to shorter pieces of the same recording. If the ear is unsure, you can try the word again. Send a note without tapping to speak freely. Free talk checks the request and the price, with no pronunciation score.
 

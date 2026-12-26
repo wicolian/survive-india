@@ -303,7 +303,8 @@ async fn habit(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Don
     who.street = need_lang(fields.text("lang"))?;
     let (wav, seconds) = voice(&fields).await?;
     let reach = shop(env)?.reach(env, payer);
-    let worst = Cost::listen(seconds).micros;
+    // One listen, and one more when Sarvam did not answer.
+    let worst = Cost::listen(seconds).micros * 2;
     let purse = Purse::open(env, payer, worst, 1).await?;
     let done = reach.which_language(&wav, seconds, QUICK).await;
     let spent = settle(purse, &reach, &done, worst, 1);
