@@ -9,6 +9,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `POST /v1/street` | A photo of a real sign becomes its meaning and lines to say, with sound. The work is in [`crates/reach`](../reach). |
 | `GET /api/receipt` | What a ride used at Sarvam: each product, its calls, seconds or characters, and our estimate in rupees. |
 | `POST /v1/say`, `/v1/call`, `/v1/review`, `/v1/habit` | "How do I say this?", a phone call with a landlady, how that talk went, and which language it was. |
+| `POST /v1/talk`, `/v1/talk/turn` | "Practise your own talk". A wish, spoken (`audio`) or written (`wish`), becomes a talk of three lines, in parts. Then one turn: the sealed talk with a clip, or with `skip`. The rules are in [`talk.rs`](../engine/src/talk.rs). |
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
 | `POST /api/telegram` | [Private voice notes](../../docs/telegram.md). 404 on a copy without a bot of its own. |
 | `POST /api/carry-on` | The player does not say the asked word again. No listen, no cost. |

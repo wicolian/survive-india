@@ -4,9 +4,11 @@
 use super::net::{Net, Payer, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure, SarvamReceipt};
-use crate::desk::{clip, code, speaks, street as street_lang, LONGEST_CLIP, NO_VOICE};
+use crate::desk::{clip, code, first_listens, speaks, street as street_lang, worst_case, Desk, LONGEST_CLIP, NO_VOICE};
+use crate::play::Street;
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
+use crate::talk::{words_now, worst_wish, OwnTalk, Planned, LONGEST_WISH};
 use futures_util::stream::{poll_fn, StreamExt};
 use reach::{line, Agent, Call, Said, Seal, WORST_PHOTO};
 use sarvam::{Cost, Limit};
@@ -29,6 +31,8 @@ const AGENTS: [&str; 1] = [include_str!("../../../../agents/landlord-kn/agent.js
 const CALL_LIFE_MS: u64 = 30 * 60_000;
 /// The guard's part for a clip of 12 seconds and all the questions about it, in micros.
 const WORST_CLIP: u64 = 600_000;
+/// The card of an own talk stays on the phone, and the talk can be practised again from it.
+const OWN_TALK_LIFE_MS: u64 = 30 * 24 * 60 * 60_000;
 const WORST_REVIEW: u64 = 50_000;
 const QUICK: Limit = Limit::new(10_000, 1);
 const MOST_TURNS: usize = 12;
@@ -111,7 +115,7 @@ struct Who {
 type Done = std::result::Result<Response, Trouble>;
 
 pub fn is_mine(path: &str) -> bool {
-    matches!(path, "/v1/street" | "/v1/say" | "/v1/call" | "/v1/habit" | "/v1/review")
+    matches!(path, "/v1/street" | "/v1/say" | "/v1/call" | "/v1/habit" | "/v1/review" | "/v1/talk" | "/v1/talk/turn")
 }
 
 pub async fn answer(req: Request, path: &str, env: &Env, payer: &Payer, ui: String) -> (String, Answer) {
@@ -121,6 +125,8 @@ pub async fn answer(req: Request, path: &str, env: &Env, payer: &Payer, ui: Stri
         "/v1/say" => say(req, env, payer, &mut who).await,
         "/v1/call" => call(req, env, payer, &mut who).await,
         "/v1/habit" => habit(req, env, payer, &mut who).await,
+        "/v1/talk" => own_talk(req, env, payer, &mut who).await,
+        "/v1/talk/turn" => own_turn(req, env, payer, &mut who).await,
         _ => review(req, env, payer, &mut who).await,
     };
     let answer = done.or_else(|t| {
@@ -190,7 +196,7 @@ struct StreetAsk {
     player: Option<String>,
 }
 
-/// The parts of a sign on their way to the phone. The reading goes on when the phone is gone.
+/// The parts of a sign, or of a talk, on their way to the phone. The work goes on when the phone is gone.
 #[derive(Default)]
 struct Belt {
     parts: VecDeque<std::result::Result<Value, Trouble>>,
@@ -250,6 +256,11 @@ async fn street(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Do
         });
         put(&out, last, true);
     });
+    streamed(belt, who).await
+}
+
+/// The parts of a belt as an answer, one JSON object on a line.
+async fn streamed(belt: SharedBelt, who: Who) -> Done {
     let mut parts = Box::pin(poll_fn(move |cx| {
         let mut b = belt.borrow_mut();
         if let Some(part) = b.parts.pop_front() {
@@ -261,7 +272,7 @@ async fn street(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Do
         b.waiting = Some(cx.waker().clone());
         Poll::Pending
     }));
-    // A photo that fails before anything was shown is a plain error with its own status.
+    // Work that fails before anything was shown is a plain error with its own status.
     let first = parts.next().await.ok_or(Fail::Server)??;
     let rest = parts.map(move |part| part.unwrap_or_else(|t| t.told(who).1));
     let lines = futures_util::stream::iter([first]).chain(rest).map(|part| Ok::<_, Error>(format!("{part}\n").into_bytes()));
@@ -461,4 +472,118 @@ async fn review(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Do
     out["ms"] = done.ms.into();
     out["sarvam"] = json!(receipt(&reach, done.ms));
     priced(&out, spent)
+}
+
+fn talk_seal(shop: &Shop) -> Seal {
+    Seal::new(&shop.key, "own talk")
+}
+
+/// Makes a sound now, so that it is ready when the app asks for it. The store pays for it once.
+fn warm(env: &Env, payer: &Payer, link: &str) {
+    let (env, key, payer) = (env.clone(), link.trim_start_matches(PATH).to_string(), payer.clone());
+    wait_until(async move {
+        let _ = objects::sound(&env, &key, &payer).await;
+    });
+}
+
+/// POST /v1/talk, a form with `audio` or `wish`, `lang` and `ui`: "Practise your own talk". The answer comes in parts, one
+/// JSON object on a line: what was heard, the first line of the person, and then the whole talk.
+async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
+    let fields = form(&mut req, who).await?;
+    who.street = need_lang(fields.text("lang"))?;
+    let wish = fields.text("wish");
+    if wish.as_ref().is_some_and(|w| w.chars().count() > LONGEST_WISH) {
+        return Err(Failure::with(Fail::Input, format!("the wish must be {LONGEST_WISH} characters or less")).into());
+    }
+    let clip = match wish {
+        Some(_) => None,
+        None => Some(clip(&fields.file("audio", LARGEST_CLIP).await?, LONGEST_CLIP)?),
+    };
+    let (shop, who) = (shop(env)?, *who);
+    let (seconds, listens) = clip.as_ref().map_or((0.0, 0), |c| (c.seconds(), 1));
+    let purse = Purse::open(env, payer, worst_wish(seconds), listens).await?;
+
+    let belt = SharedBelt::default();
+    let (out, env, payer) = (belt.clone(), env.clone(), payer.clone());
+    wait_until(async move {
+        let sarvam = shop.sarvam(&env, &payer);
+        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let since = street.desk.now();
+        let work = async {
+            let (scene, ui) = (street.player_of(who.street)?, code(who.player));
+            let wish = match (&clip, wish) {
+                (Some(clip), _) => {
+                    let (heard, spoken) = street.desk.wish(clip).await?;
+                    put(&out, Ok(json!({"heard": heard, "spoken": spoken})), false);
+                    heard
+                }
+                (None, wish) => wish.unwrap_or_default(),
+            };
+            let (plan, topic) = match street.desk.plan_talk(&wish, scene, ui).await? {
+                Planned::Talk(plan, topic) => (plan, topic),
+                Planned::No(why) => return Ok(json!({"no": why})),
+            };
+            let opening = street.opening(&plan, scene);
+            opening.audio.iter().for_each(|link| warm(&env, &payer, link));
+            put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": plan.role, "goal": plan.goal})), false);
+            let own = street.own_talk(plan, topic, scene, ui).await?;
+            let mut talk = street.own_out(&own)?;
+            talk.talk = talk_seal(&shop).close(&own, now_ms() + OWN_TALK_LIFE_MS);
+            talk.sarvam = Some(street.desk.receipt(since));
+            Ok(json!({"talk": talk}))
+        };
+        let last = work.await.map_err(|f: Failure| Trouble::Here(f));
+        let (spent, listens) = (street.desk.spent().micros, street.desk.listens());
+        put(&out, last, true);
+        street.desk.notes().iter().for_each(|n| console_warn!("{n}"));
+        purse.close(spent, listens).await;
+    });
+    streamed(belt, who).await
+}
+
+/// POST /v1/talk/turn, a form with `talk`, and `audio`: the line of this turn or the word that it waits for. With `skip` in
+/// the place of `audio` the talk goes on, and nobody listens.
+async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
+    let fields = form(&mut req, who).await?;
+    let shop = shop(env)?;
+    let gone = || Failure::with(Fail::Gone, "this talk was not made here, was changed, is over, or is too old");
+    let own: OwnTalk = talk_seal(&shop).open(&fields.need("talk")?, now_ms()).filter(|o: &OwnTalk| !o.talk.over()).ok_or_else(gone)?;
+    who.street = own.lang;
+    let sarvam = shop.sarvam(env, payer);
+    let mut street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+    let sealed = |own: &OwnTalk| talk_seal(&shop).close(own, now_ms() + OWN_TALK_LIFE_MS);
+    if fields.text("skip").is_some() {
+        let mut next = own;
+        let mut out = street.own_carry_on(&mut next)?;
+        out.npc.iter().filter_map(|l| l.audio.as_deref()).for_each(|link| warm(env, payer, link));
+        out.talk = sealed(&next);
+        return priced(&out, 0);
+    }
+    let clip = clip(&fields.file("audio", LARGEST_CLIP).await?, LONGEST_CLIP)?;
+    let (words, text) = words_now(&own);
+    let listens = if own.talk.waiting.is_some() { 3 } else { 1 + words as u32 };
+    let first = if own.talk.waiting.is_some() { listens } else { first_listens(&text, own.lang) };
+    let purse = Purse::open_for_a_talk(env, payer, worst_case(clip.seconds(), words.max(4)), listens, first).await?;
+    if purse.listens < listens {
+        street.desk = street.desk.with_room(purse.listens);
+    }
+    let since = street.desk.now();
+    let warmed = RefCell::new(String::new());
+    let done = objects::patient(|| async {
+        let mut next = own.clone();
+        // A second try of a busy moment makes no second sound.
+        let ready = |link: &str| if warmed.replace(link.into()) != link { warm(env, payer, link) };
+        let out = street.own_turn(&mut next, &clip, ready).await?;
+        Ok((next, out))
+    })
+    .await;
+    let spent = street.desk.spent().micros;
+    wait_until(purse.close(spent, street.desk.listens()));
+    street.desk.notes().iter().for_each(|n| console_warn!("{n}"));
+    let (next, mut out) = done?;
+    out.talk = sealed(&next);
+    out.sarvam = Some(street.desk.receipt(since));
+    let mut r = priced(&out, spent)?;
+    r.headers_mut().set("server-timing", &street.desk.timing()).map_err(broken)?;
+    Ok(r)
 }

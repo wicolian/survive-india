@@ -453,7 +453,7 @@ impl<'a, T: Transport> Street<'a, T> {
         self.signer.url(&Sound::acted(&text, code(scene.lang), voice, moment, slow))
     }
 
-    fn line(&self, scene: &Scene, line: &Offered, moment: Moment) -> Line {
+    pub(crate) fn line(&self, scene: &Scene, line: &Offered, moment: Moment) -> Line {
         Line {
             id: line.id.clone(),
             text: line.text.clone(),

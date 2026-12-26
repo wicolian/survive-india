@@ -98,7 +98,7 @@ export function Start() {
 function More({ sounds, lang }: { sounds: number; lang?: string }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const [telling, setTelling] = useState(false);
-  const row = (page: "manju" | "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string, part?: string) => (
+  const row = (page: "talk" | "manju" | "call" | "sign" | "ear" | "gentle" | "sounds", icon: IconName, name: string, about?: string, part?: string) => (
     <button type="button" onClick={() => (sheet.current?.close(), openPage(page, part))}>
       <Icon name={icon} />
       <span>
@@ -115,6 +115,7 @@ function More({ sounds, lang }: { sounds: number; lang?: string }) {
       </button>
       <dialog ref={sheet} className="more" aria-label={t("start.more")} onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}>
         <div>
+          {row("talk", "mic", t("more.talk"), t("more.talkHow"))}
           {row("manju", "phone", t("more.manju"), t("more.manjuHow"), tongueOf(lang ?? "")?.lang)}
           {row("call", "phone", t("more.call"), t("more.callHow"))}
           {row("sign", "camera", t("start.sign"), t("more.sign"))}

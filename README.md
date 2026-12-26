@@ -87,7 +87,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
 | Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
-| Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a fare |
+| Sarvam 105B | What the driver, the seller and the landlord say next. In "Practise your own talk": the person, the goal and the three lines | A talk, not a script. It never sets a fare |
 | Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Voice Agents | "Manju phones you": a live call where he cannot find you and you talk him in | Both can talk at any time, and you can cut in, like on a real phone |
@@ -95,6 +95,8 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
 | Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
+
+In "Practise your own talk" the model only writes words. [Rust](crates/engine/src/talk.rs) checks the plan, asks once more when a rule is broken, and decides each turn and the end. For a doctor, the police or the law it teaches words and gives no advice. No native speaker has checked such a talk.
 
 Not used: live speech-to-text (not built).
 
@@ -128,6 +130,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 | [Try the ear](https://survive.kelashik.in/play/#ear) | Say a line, upload a recording, hear a sample or read aloud. |
 | [More languages](https://survive.kelashik.in/play/#gentle) | Read a phrase aloud and compare it with the text Saaras heard in 12 more languages. No driver or voice playback. |
 | [How do I say this?](https://survive.kelashik.in/play/#say) | Say what you need in your own language. Get a line for the street and practise saying it. |
+| [Practise your own talk](https://survive.kelashik.in/play/#talk) | Say which talk is coming, such as asking the landlord to repair the tap. You rehearse three lines with a person who answers out loud, and keep a card with them. No mic? [Hear a recorded talk](https://survive.kelashik.in/play/#talk/example), with computer voices. |
 | [Read the street](https://survive.kelashik.in/play/#sign) and [landlord call](https://survive.kelashik.in/play/#call) | Read a sign from a photo or negotiate a deposit in the browser. |
 | [Manju phones you](https://survive.kelashik.in/play/#manju) | A live call on Sarvam Voice Agents, in Kannada, [Hindi](https://survive.kelashik.in/play/#manju/hi-IN) or [Tamil](https://survive.kelashik.in/play/#manju/ta-IN). He is at the metro and cannot find you. A recorded call is there for each language. |
 | [My progress](https://survive.kelashik.in/account/) and [Developers](https://survive.kelashik.in/developers/) | Guest progress, passkey sign-in and developer keys. Passkeys still need a real phone check. |

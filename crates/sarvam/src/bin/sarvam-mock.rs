@@ -2,7 +2,7 @@
 //!
 //! It listens on this machine only. Make a clip that it can hear with `sarvam-mock say "<text>" out.wav`.
 
-use sarvam::mock::{speech, Mock};
+use sarvam::mock::{own_talk, speech, Mock};
 use sarvam::Request;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -18,6 +18,7 @@ async fn main() -> std::io::Result<()> {
     let port: u16 = args.first().and_then(|p| p.parse().ok()).unwrap_or(8821);
     let mock = Mock::default()
         .forgive("ಹಲ್ಲಿ", "ಹಳ್ಳಿ")
+        .chat(|body| own_talk(body).unwrap_or_else(|| "ok".into()))
         .translation("ಹಲ್ಲಿ", "lizard")
         .translation("ಹಳ್ಳಿ", "village");
     let mock = match std::env::var_os("SARVAM_MOCK_CLIPS") {

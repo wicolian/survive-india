@@ -10,6 +10,7 @@ pub mod play;
 pub mod pots;
 pub mod sound;
 pub mod street;
+pub mod talk;
 
 #[cfg(target_arch = "wasm32")]
 mod worker_glue;

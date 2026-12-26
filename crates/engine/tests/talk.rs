@@ -1,0 +1,118 @@
+//! "Practise your own talk": which words of the model may be used, and who speaks next.
+
+use engine::talk::{check_answers, check_funny, check_plan, Draft, Step, Talk, Unfit, Why};
+use engine::{gentle, Library};
+use serde_json::json;
+use strict_ear::{Lang, Proof, Report, Slip, SlipKind, Verdict, WordReport};
+
+fn plan() -> Draft {
+    Draft {
+        role: "landlord".into(),
+        goal: "Get the tap repaired tomorrow".into(),
+        opening: "ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?".into(),
+        lines: ["ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ", "ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ", "ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ"].map(String::from).into(),
+    }
+}
+
+#[test]
+fn only_a_plan_that_a_beginner_can_say_and_the_ear_can_check_becomes_a_talk() {
+    let library = Library::built_in();
+    let check = |change: &dyn Fn(&mut Draft)| {
+        let mut draft = plan();
+        change(&mut draft);
+        check_plan(draft, Lang::Kn, Lang::En, &library).map(|_| ())
+    };
+    assert_eq!(check(&|_| ()), Ok(()));
+    let cases: [(&str, &dyn Fn(&mut Draft), Unfit); 11] = [
+        ("two lines", &|d| d.lines.truncate(2), Unfit::Count),
+        ("one word", &|d| d.lines[0] = "ನಲ್ಲಿ".into(), Unfit::Length),
+        ("nine words", &|d| d.lines[0] = "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ ನೀರು ತುಂಬಾ ಸೋರುತ್ತಿದೆ ದಯವಿಟ್ಟು ಬನ್ನಿ".into(), Unfit::Length),
+        ("a blank", &|d| d.opening = " ".into(), Unfit::Length),
+        ("English in the line", &|d| d.lines[1] = "ನೀರು leak ಆಗುತ್ತಿದೆ".into(), Unfit::Script),
+        ("another script", &|d| d.opening = "नमस्ते, बताइए".into(), Unfit::Script),
+        ("the goal is not for this reader", &|d| d.goal = "ನಲ್ಲಿ ಸರಿ ಮಾಡಿಸಿ".into(), Unfit::Script),
+        ("digits", &|d| d.lines[2] = "ದಯವಿಟ್ಟು 5 ಗಂಟೆಗೆ ಬನ್ನಿ".into(), Unfit::Number),
+        ("markup", &|d| d.role = "<b>landlord</b>".into(), Unfit::Marks),
+        ("an insult", &|d| d.goal = "Tell the idiot to repair it".into(), Unfit::Insult),
+        ("the same line twice", &|d| d.lines[2] = "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ.".into(), Unfit::Copied),
+    ];
+    for (what, change, why) in cases {
+        assert_eq!(check(change), Err(why), "{what}");
+    }
+
+    let answers = |last: &str| check_answers(&["ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ?".into(), "ಹೌದಾ? ಬಕೆಟ್ ಇದೆಯಾ?".into(), last.into()], &plan(), Lang::Kn, &library).map(|_| ());
+    assert_eq!(answers("ಆಯ್ತು, ಪ್ಲಂಬರ್ ಬರ್ತಾರೆ"), Ok(()));
+    assert_eq!(answers("ದಯವಿಟ್ಟು ನಾಳೆ ಸರಿ ಮಾಡಿಸಿ"), Err(Unfit::Copied), "the person says the player's own line");
+    // The person must act on the word that was heard, or the joke explains nothing.
+    let funny = |text: &str| check_funny(text, "ಮಣೆ", &plan().lines[0], Lang::Kn, &library).is_ok();
+    assert!(funny("ಮಣೆನಾ? ಮಣೆಗೆ ಯಾಕೆ ನೀರು?") && !funny("ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ"));
+}
+
+/// `(meant, heard, verdict, proof)` for each word of a line.
+fn report(words: &[(&str, &str, Verdict, Option<Proof>)]) -> Report {
+    let words = words.iter().map(|(meant, heard, verdict, proof)| WordReport {
+        meant: meant.to_string(), heard: heard.to_string(), verdict: *verdict, start: 0.0, end: 0.0, aksharas: vec![], proof: *proof,
+        slip: proof.map(|_| Slip { kind: SlipKind::Retroflex, at: vec![1], rival: true }),
+    });
+    serde_json::from_value(json!({"lang": Lang::Kn, "meant": "", "heard": "", "score": 0, "words": words.collect::<Vec<_>>()})).unwrap()
+}
+
+fn right() -> Report {
+    report(&[("ನೀರು", "ನೀರು", Verdict::Ok, None), ("ಸೋರುತ್ತಿದೆ", "ಸೋರುತ್ತಿದೆ", Verdict::Ok, None)])
+}
+
+fn house(proof: Proof) -> Report {
+    report(&[("ಮನೆ", "ಮಣೆ", Verdict::Slip, Some(proof)), ("ಕೆಟ್ಟಿದೆ", "ಕೆಟ್ಟಿದೆ", Verdict::Ok, None)])
+}
+
+fn alone(verdict: Verdict, proof: Option<Proof>) -> Report {
+    report(&[("ಮನೆ", if verdict == Verdict::Ok { "ಮನೆ" } else { "ಮಣೆ" }, verdict, proof)])
+}
+
+#[test]
+fn a_wrong_word_holds_the_talk_until_it_is_repaired_and_the_third_line_ends_it() {
+    let mut t = Talk::default();
+    assert_eq!(t.said(&house(Proof::Together), false, |_| true), Step::Wrong { heard: "ಮಣೆ".into() });
+    assert_eq!((t.at, t.waiting.as_ref().map(|w| w.why)), (0, Some(Why::Repair)));
+    assert_eq!(t.repeated(&alone(Verdict::Slip, Some(Proof::Together)), |_| true), Some(Step::Repeat));
+    assert_eq!(t.repeated(&alone(Verdict::Ok, None), |_| true), Some(Step::Goes(0)));
+    assert!(t.watch[0].fixed && t.waiting.is_none());
+
+    // Another sentence, or nothing, is no try of this line.
+    let nothing = report(&[("ನೀರು", "", Verdict::Missing, None), ("ಸೋರುತ್ತಿದೆ", "", Verdict::Missing, None)]);
+    assert_eq!((t.said(&nothing, false, |_| true), t.at), (Step::Again, 1));
+    // A slip that is no other word stops nobody. It is on the card.
+    assert_eq!(t.said(&report(&[("ನೀರು", "ನಿರು", Verdict::Slip, Some(Proof::Together)), ("ತುಂಬಾ", "ತುಂಬಾ", Verdict::Ok, None)]), false, |_| false), Step::Goes(1));
+    assert_eq!(t.watch.iter().map(|w| (w.word.as_str(), w.fixed)).collect::<Vec<_>>(), [("ಮನೆ", true), ("ನೀರು", false)]);
+    assert!(!t.over());
+    assert_eq!(t.carry_on(), Some(Step::Goes(2)));
+    assert!(t.over() && t.carry_on().is_none());
+}
+
+#[test]
+fn nobody_is_blamed_for_a_doubt_or_for_a_word_that_was_not_heard_well() {
+    // A doubt is a question, and the second try decides. Not sure, or alone again: no blame.
+    for second in [alone(Verdict::Ok, None), alone(Verdict::Unsure, None), alone(Verdict::Slip, Some(Proof::Alone))] {
+        let mut t = Talk::default();
+        assert_eq!(t.said(&house(Proof::Alone), false, |_| true), Step::Ask);
+        assert_eq!(t.repeated(&second, |_| true), Some(Step::Goes(0)));
+        assert!(t.watch.is_empty());
+    }
+    let mut t = Talk::default();
+    t.said(&house(Proof::Alone), false, |_| true);
+    assert_eq!(t.repeated(&alone(Verdict::Slip, Some(Proof::Together)), |_| true), Some(Step::Wrong { heard: "ಮಣೆ".into() }));
+    // After two tries the talk goes on, and the word stays on the card.
+    assert_eq!(t.repeated(&alone(Verdict::Slip, Some(Proof::Together)), |_| true), Some(Step::Repeat));
+    assert_eq!(t.repeated(&alone(Verdict::Slip, Some(Proof::Together)), |_| true), Some(Step::Goes(0)));
+    assert!(!t.watch[0].fixed);
+
+    // A gentle language: a clear slip in the line is a question too, and there are two questions in a talk at most.
+    let mut t = Talk::default();
+    for (i, step) in [Step::Ask, Step::Ask, Step::Goes(2)].into_iter().enumerate() {
+        assert_eq!(t.said(&gentle(house(Proof::Together)), true, |_| true), step);
+        if i < 2 {
+            assert_eq!(t.repeated(&right(), |_| true), Some(Step::Goes(i)));
+        }
+    }
+    assert!(t.over() && t.watch.is_empty());
+}

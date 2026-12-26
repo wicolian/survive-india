@@ -298,7 +298,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.notes.take()
     }
 
-    fn note(&self, what: impl Into<String>) {
+    pub(crate) fn note(&self, what: impl Into<String>) {
         self.notes.borrow_mut().push(what.into());
     }
 
@@ -341,6 +341,12 @@ impl<'a, T: Transport> Desk<'a, T> {
             *text = one_form(text);
         }
         Ok(heard)
+    }
+
+    /// What a person says in any language, and the code of the language.
+    pub async fn any_language(&self, clip: &Wav) -> Result<(String, Option<String>), Failure> {
+        let heard = self.listen_in(clip, "unknown", sarvam::Mode::Transcribe, &[], false, WHOLE).await?;
+        Ok((heard.text, heard.lang))
     }
 
     /// What a line without a known text says.
@@ -514,7 +520,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         .await
     }
 
-    async fn ask<V: for<'d> Deserialize<'d>>(&self, system: &str, user: String, schema: serde_json::Value, max: u32, heat: f32, limit: Limit) -> Option<V> {
+    pub(crate) async fn ask<V: for<'d> Deserialize<'d>>(&self, system: &str, user: String, schema: serde_json::Value, max: u32, heat: f32, limit: Limit) -> Option<V> {
         let size = (system.chars().count() + user.chars().count()) as u32;
         let messages = [("user", user)];
         let start = self.now();
