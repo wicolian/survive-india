@@ -11,8 +11,8 @@
 **Colour.** Yellow marks the main action. The page follows the phone's colour scheme.
 
 The first screen holds the name, a language selector, one sentence, the street, the phrase, a mic and a quiet example.
-Below it are the visitor's own sentence, a listening test, Manju's call and the measured limits of the check.
-Keep the page at rest under 300 words and 3,500 px on a 390 px phone.
+Below it are the visitor's own sentence, the ride, a listening test, Manju's call and the measured limits of the check.
+Keep the page at rest under 300 words and 3,600 px on a 390 px phone.
 
 **Built with** `vite.ts` (a plugin): shared head and footer, docs from `docs/ear`, numbers from `lab`. No word of the docs and no number is typed twice.
 

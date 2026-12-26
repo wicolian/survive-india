@@ -10,7 +10,7 @@ Practise a spoken Indian language by bargaining with an auto driver who acts on 
 
 You say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. Speech to text writes "village" for both, so nobody tells you. This street does.
 
-**[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Say it wrong**. Then try [Can you fool the transcript?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
+**[Say it to the street](https://survive.kelashik.in)**, no sign-up. No mic? Tap **Hear an example**. Then try [Can you hear the difference?](https://survive.kelashik.in/#fool), [play a whole ride](https://survive.kelashik.in/play/) or [watch a recorded one](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
 It is careful about blame. 126 people read 1,200 Kannada words right ([the test](lab/human/REPORT.md)). Right words that each way called wrong:
 
@@ -23,6 +23,10 @@ It is careful about blame. 126 people read 1,200 Kannada words right ([the test]
 The ear also said "not sure" about 68 words, and blames nobody for those. The 18 sit in 17 of 150 lines.
 
 Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
+
+## Practise the talk you need tomorrow
+
+Tap **[Practise a whole talk](https://survive.kelashik.in/play/#talk)** and say, in a language you know: "ask my landlord to repair the tap". The street plays the landlord. You get three lines to say, it listens to each word, and it answers out loud. You keep the three lines on a card. It works in the ten languages of the streets, and no mic is needed for [the recorded talk](https://survive.kelashik.in/play/#talk/example).
 
 ## Bargain in Kannada
 
@@ -88,7 +92,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
 | Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
 | Sarvam 105B | What the driver, the seller and the landlord say next. In "Practise your own talk": the person, the goal and the three lines | A talk, not a script. It never sets a fare |
-| Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
+| Token Factory | [Sarvam's model service](https://docs.sarvam.ai/api/token-factory). It serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs#L15-L16), and every Prism decision, on `/v2/systemone` | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
 | Voice Agents | "Manju phones you": a live call where he cannot find you and you talk him in | Both can talk at any time, and you can cut in, like on a real phone |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |
