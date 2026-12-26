@@ -65,3 +65,25 @@ fn the_saved_player_keeps_the_guest_word_and_its_next_sentence() {
     assert_eq!(phone.get(DUE)["due"][0]["days"], 1);
     assert_eq!(phone.ok("POST", OPEN, village)["sentences"], 2);
 }
+
+/// "My lines" on the phone plays the same days in web/src/talk/lines.test.ts, so the two rules cannot drift apart.
+#[test]
+fn a_word_comes_back_on_the_days_that_the_phone_has_for_a_line() {
+    let steps: Vec<Value> = serde_json::from_str(include_str!("again.json")).unwrap();
+    let (desk, db) = desk();
+    db.add_practice();
+    let mut phone = Browser::new(&desk);
+    // Hour 0 is a midnight in India, and a new browser is there two and a half hours before one.
+    let first = phone.now + 2 * HOUR + 30 * MINUTE;
+    phone.ok("POST", "/v1/account/guest", Value::Null);
+    let word = json!({"lang":"kn-IN","meant":"ಹಳ್ಳಿ","heard":"ಹಲ್ಲಿ"});
+    for step in steps {
+        phone.now = first + (step["hour"].as_f64().unwrap() * HOUR as f64) as i64;
+        match step["did"].as_str() {
+            Some("right") => drop(phone.ok("POST", SLIPS, json!({"right":[word]}))),
+            Some(_) => drop(phone.ok("POST", SLIPS, json!({"slips":[word]}))),
+            None => {}
+        }
+        assert_eq!(!phone.get(DUE)["due"].as_array().unwrap().is_empty(), step["due"], "{step}");
+    }
+}

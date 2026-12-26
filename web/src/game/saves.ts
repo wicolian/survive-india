@@ -12,7 +12,7 @@ interface Write {
 }
 
 /** After this many rights in a row the account does not ask for a word again. The same number is in progress.rs. */
-const ENOUGH = 3;
+export const ENOUGH = 3;
 const key = ({ lang, meant }: Word) => `${lang} ${meant}`;
 
 export function createSaves() {
