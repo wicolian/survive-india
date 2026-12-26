@@ -4,6 +4,7 @@ import { createSpeaker, type PlayOptions, type Speaker } from "../audio/speaker"
 import { openGame } from "../game/live";
 import type { Game, State } from "../game/store";
 import type { Transport } from "../net/transport";
+import { tellPage, whenHeld } from "../one-player";
 import { street } from "../stage/street";
 import type { Watch } from "./context";
 import { play } from "./hands";
@@ -33,7 +34,8 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
   const slip = tape.steps[at] as Step & { kind: "turn" };
   const before = tape.steps[at - 1];
   const line = before?.kind === "turn" ? before.out.say.find((l) => l.id === slip.line) : undefined;
-  const study = createSpeaker();
+  const studied = new Audio();
+  const study = createSpeaker(undefined, studied);
   let last: { src: string | Blob; options?: PlayOptions } | undefined;
   let resume: (() => void) | undefined;
   let gate: Promise<void> | undefined;
@@ -53,6 +55,7 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
       street.sound(false);
     } else if (!value && gate) {
       study.stop();
+      if (stopped) tellPage();
       stopped = false;
       gate = undefined;
       resume?.();
@@ -61,6 +64,11 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
     }
   }
   audio.addEventListener("playing", () => { if (stopped) audio.pause(); });
+  for (const sound of [audio, studied]) sound.addEventListener("playing", tellPage);
+  whenHeld(() => {
+    study.stop();
+    pause(true);
+  });
   const speaker: Speaker = {
     ...voice,
     async play(src, options = {}) {
@@ -160,6 +168,8 @@ export function openWatch(real: Transport, audio = new Audio(), voice = createSp
       play() {
         speaker.unlock();
         slipAgain();
+        pause(false);
+        tellPage();
         game.board();
       },
       pause,
