@@ -95,7 +95,7 @@
   box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.16);
 }
 .meter-who { font-size: 0.8125rem; text-align: right; color: var(--jasmine-dim); }
-.meter-digits { font: 700 1.75rem/1.05 var(--mono); font-variant-numeric: tabular-nums; color: var(--meter-digit); }
+.meter-digits { white-space: nowrap; font: 700 1.75rem/1.05 var(--mono); font-variant-numeric: tabular-nums; color: var(--meter-digit); }
 .meter-none { font-size: 1rem; font-weight: 650; line-height: 1.4; color: var(--meter-digit); }
 .meter-less {
   white-space: nowrap;
@@ -246,7 +246,7 @@
 .stack.two { gap: 0.625rem; }
 .rest .stack { gap: 0.5rem; }
 .links { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-top: 0.25rem; }
-.links .btn { padding-inline: 1rem; font-size: 1rem; line-height: 1.2; }
+.links .btn { padding-inline: 0.75rem; font-size: 1rem; line-height: 1.2; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; width: 100%; }
 
 .play h1 { white-space: pre-line; font-size: 1.875rem; font-weight: 750; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
@@ -343,10 +343,9 @@
 
 /* The talk button */
 .dock.centre { display: grid; justify-items: center; }
-.controls { display: grid; grid-template-columns: minmax(5.5rem, 1fr) auto minmax(5.5rem, 1fr); align-items: start; }
-@media (max-width: 22.4rem) { .controls { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
 .controls > span { display: grid; justify-items: center; padding-top: 18px; }
-.side { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; max-width: 100%; overflow-wrap: break-word; font-size: 0.875rem; color: var(--ink-2); }
+.side { display: grid; justify-items: center; gap: 0.25rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 0.875rem; color: var(--ink-2); }
 .side svg { box-sizing: content-box; padding: 14px; border-radius: 50%; color: var(--ink); background: var(--well); transition: background 120ms, scale 120ms var(--settle); }
 .side:active svg { scale: 0.94; background: var(--well-pressed); }
 .side:disabled { opacity: 0.4; }
@@ -592,7 +591,7 @@
 .receipt dl { margin-top: 0.625rem; padding-top: 0.625rem; border-top: 1.5px dashed rgb(84 58 24 / 0.32); font-variant-numeric: tabular-nums; }
 .receipt dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.125rem 0; }
 .receipt dt { text-align: left; }
-.receipt dd { font: 600 1.0625rem var(--mono); }
+.receipt dd { flex: none; white-space: nowrap; font: 600 1.0625rem var(--mono); }
 [data-watch] .receipt dl { margin-top: 0; padding-top: 0; border: none; }
 [data-watch] .won .receipt { margin-top: 0.75rem; padding-block: 0.625rem 1rem; }
 [data-watch] .won .slip-card { gap: 0.5rem; margin-block: 0.75rem 0; padding-block: 0.75rem; }
@@ -665,7 +664,7 @@
 }
 
 /* Large text (the em follows the text size of the reader) or a zoomed page: one page that scrolls, with the talk
-   button always in reach. The words matter more than the street. */
+   button after the text so it cannot cover the line. */
 @media (max-height: 36em) and (max-width: 40em) {
   .stage { opacity: 0.35; }
   .play { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
@@ -675,10 +674,9 @@
   .sheet { align-self: stretch; max-height: none; background: var(--sheet-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sheet-body { overflow: visible; }
   .sheet.fresh { margin-top: auto; }
-  .dock { position: sticky; bottom: 0; padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
+  .dock { padding-top: 0.5rem; padding-bottom: calc(0.5rem + var(--safe-b)); background: var(--sheet-solid); border-top: 1px solid var(--seam); }
   .play h1 { font-size: 1.5rem; }
   .ab { grid-auto-flow: row; }
-  .controls { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .play .pair, .links { grid-template-columns: 1fr; gap: 0.25rem; }
   .top { flex-wrap: wrap; }
   .proof div, .proof:has([data-tone="unsure"]) div { grid-template-columns: minmax(0, 1fr); }
@@ -766,4 +764,67 @@
 .practice-card button:active { background: var(--well-pressed); }
 @media (hover: hover) and (pointer: fine) {
   .practice-card button:hover { background: var(--well-pressed); }
+}
+
+/* Confine the offscreen labels of the listen rows to the scrolling panel. */
+.sheet-body { position: relative; }
+.play, .more, .keep, .page { overflow-wrap: anywhere; }
+.play :is(.btn, .link), .side, .ab-button { text-wrap: balance; }
+.controls .talk { max-width: min(44vw, 11rem); }
+.controls > span, .side { grid-template-columns: minmax(0, 1fr); }
+.start-actions .btn, .links .btn { min-width: 0; }
+.start-actions .btn { overflow-wrap: normal; }
+.word-card, .slip-card { grid-template-columns: minmax(0, 1fr); }
+.ab-button { min-width: 0; padding-inline: 0.5rem; }
+.why summary { scroll-margin-top: 0.5rem; }
+@media (max-width: 23rem) {
+  .controls .talk { min-width: 88px; max-width: 34vw; }
+  .controls .side { font-size: 0.8125rem; }
+  .sheet.start { max-height: min(82dvh, 100%); }
+  .start .sheet-body { padding-top: 0.875rem; }
+  .start .cities { margin-top: 0.25rem; }
+  .start .dock { padding-block-start: 0.5rem; }
+  .dock:has(.controls), .start .dock { padding-inline: 0.75rem; }
+  .links .btn { padding-inline: 0.5rem; }
+  .start-actions .btn svg { display: none; }
+  .start-actions .btn { padding-inline: 0.25rem; }
+  .proof div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-height: 30rem) and (min-width: 40rem) {
+  .watch-tag { right: calc(24rem + 8.5rem); }
+}
+
+/* With enlarged type, the bottom actions can be taller than the window. Scroll them with the words. */
+@media (max-width: 19em) {
+  .sheet.start { max-height: none; }
+  .chip.picker { max-width: 100%; }
+  .top { padding-inline: 16px; }
+  .sheet-body, .dock { padding-inline: 16px; }
+  .start-actions, .playback > div { flex-direction: column; }
+  .cities { margin-inline: -16px; padding-inline: 20px; }
+  .cities button, .cities .board { min-width: 0; }
+  .cities .board { padding-inline: 0.375rem; }
+  .cities .board b, .big-word b { font-size: 1.5rem; }
+  .controls { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .controls > span { padding-top: 0; }
+  .controls > span:empty { display: none; }
+  .controls .talk { max-width: 100%; }
+  .side { display: flex; align-items: center; gap: 0.5rem; }
+  .side svg { flex: none; }
+  .listen-wrote { grid-template-columns: minmax(0, 1fr); }
+  /* Keep the timing scale and all the words when text is twice its usual size. */
+  .whys > .how, .listens > li { min-width: 0; }
+  .how-body, .listens { grid-template-columns: minmax(0, 1fr); }
+  .listen-line > span { font-size: 0; }
+  .listen-summary { position: static; display: block; width: auto; height: auto; clip-path: none; white-space: normal; }
+  .listen-wrote small > [aria-hidden] { display: none; }
+  .start-actions .btn { overflow-wrap: anywhere; }
+  .watch-tag { position: static; padding: 0.5rem; }
+  .more > div, .keep .keep-in { padding-inline: 16px; }
+  .more button:not(.btn) { gap: 0.5rem; padding-inline: 0; }
+  .more button > svg { padding: 8px; }
+  .keep-in, .own-key, .own-key label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .own-key input:not([type="checkbox"]) { min-width: 0; }
+  .made dl div { grid-template-columns: minmax(0, 1fr) auto; }
+  .made dt { grid-column: 1 / -1; }
 }

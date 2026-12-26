@@ -144,7 +144,7 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
   const go = (i: number, behavior: ScrollBehavior = "smooth") => {
     const el = rail.current?.children[i] as HTMLElement | undefined;
     const box = rail.current;
-    if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior });
+    if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.clientWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior });
   };
 
   // A slow phone can pause on the way. The rail still ends at the city that was asked for, unless a finger takes over.

@@ -16,7 +16,7 @@ export function Letters({ lang, label, onPick }: { lang: Lang; label: string; on
           aria-checked={l === lang}
           aria-label={languageName(l, state.ui)}
           onClick={(e) => {
-            e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            e.currentTarget.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest", inline: "center" });
             if (l !== lang) onPick(l);
           }}
         >
