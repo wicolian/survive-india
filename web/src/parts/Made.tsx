@@ -12,7 +12,7 @@ const COUNT: Partial<Record<SarvamUse["product"], "made.listens" | "made.lines" 
   "Sarvam 105B": "made.answers",
 };
 
-const rupees = (n: number) => (n < 0.005 ? "< ₹0.01" : `₹${n.toFixed(2)}`);
+export const rupees = (n: number) => (n < 0.005 ? "< ₹0.01" : `₹${n.toFixed(2)}`);
 
 /** What an answer used at Sarvam: one quiet line that opens. */
 export function Made({ of, title }: { of: SarvamReceipt; title: "made.ride" | "made.line" }) {

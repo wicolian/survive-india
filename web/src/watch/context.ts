@@ -1,5 +1,7 @@
 import { createContext } from "react";
 
+import type { Played } from "../audio/speaker";
+import type { SavedLine } from "./lines";
 import type { Deck } from "./tape";
 
 export interface Watch extends Pick<Deck, "check" | "live"> {
@@ -10,6 +12,13 @@ export interface Watch extends Pick<Deck, "check" | "live"> {
   caption(): void;
   correction(): void;
   compare(right: boolean): void;
+  /** The ride waits for the viewer. `pause(false)` lets it go on. */
+  hold(): void;
+  hear(line: SavedLine): Promise<Played>;
+  /** The driver answers from the tape: the right line sends the lizard away. */
+  say(line: SavedLine): Promise<void>;
+  /** The try on which the viewer picked the right line. 0: never. */
+  passed(): number;
 }
 
 export const StartWatch = createContext<() => Promise<void>>(async () => {});
