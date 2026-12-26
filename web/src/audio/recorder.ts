@@ -46,6 +46,16 @@ const problemOf = (e: unknown): MicProblem => {
   return "micbusy";
 };
 
+/** Asks for the microphone and closes it again. For a call, where the line costs money from its first second. */
+export async function askMic(): Promise<void> {
+  if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
+  try {
+    for (const track of (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks()) track.stop();
+  } catch (e) {
+    throw new MicError(problemOf(e));
+  }
+}
+
 export function createRecorder(): Recorder {
   let end: ((how: "finish" | "cancel") => void) | null = null;
 

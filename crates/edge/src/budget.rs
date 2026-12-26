@@ -88,8 +88,8 @@ const HOUR: u64 = 60 * MINUTE;
 const INDIA: u64 = 330 * MINUTE;
 const DAY: u64 = 24 * 60 * MINUTE;
 
-/// A caller has up to three names, with a space between them: the address, the network around it (only IPv6), and the
-/// developer's key. The address comes first. A call must fit in the limits of all of them, and each one pays.
+/// A caller has up to four names, with a space between them: the address, the network around it (only IPv6), the developer's
+/// key, and the line of Manju's phone. The address comes first. A call must fit in the limits of all of them, and each one pays.
 fn names(caller: &str) -> impl Iterator<Item = &str> + Clone {
     caller.split(' ').filter(|n| !n.is_empty())
 }
@@ -99,8 +99,17 @@ pub const NETWORK: &str = "net:";
 /// How many times the limit of one address a network has.
 const NETWORK_SHARE: u32 = 3;
 
+/// The one name that all live phone calls share, so that a few long calls do not use up the money of the rides.
+pub const PHONE: &str = "phone:all";
+/// How many times the limit of one address all calls of a day may use together.
+const PHONE_SHARE: u32 = 2;
+
 fn share(name: &str) -> u32 {
-    if name.starts_with(NETWORK) { NETWORK_SHARE } else { 1 }
+    match name {
+        PHONE => PHONE_SHARE,
+        _ if name.starts_with(NETWORK) => NETWORK_SHARE,
+        _ => 1,
+    }
 }
 
 /// Who shares the lane of listens: the network when there is one, else the address. More keys do not give more room.
@@ -468,6 +477,18 @@ mod tests {
         b.take("b", 1, LIMITS, NOON + DAY);
         b.settle("a", 50, 0, day);
         assert_eq!(b.total, 1, "yesterday's work must not change today");
+    }
+
+    #[test]
+    fn phone_calls_leave_the_rides_their_money() {
+        let limits = Limits { day: 100, address: 10, ..LIMITS };
+        let mut b = Book::default();
+        for who in ["a", "b", "c"] {
+            assert_eq!(b.take(&format!("{who} {PHONE}"), 6, limits, NOON), Answer::Yes);
+        }
+        assert_eq!(b.take(&format!("d {PHONE}"), 6, limits, NOON), Answer::Spent, "all calls together stop at twice one address");
+        assert_eq!(b.take("d", 6, limits, NOON), Answer::Yes, "a ride still goes");
+        assert_eq!(b.take(&format!("a {PHONE}"), 6, limits, NOON), Answer::Spent, "and one address cannot pay for two");
     }
 
     #[test]

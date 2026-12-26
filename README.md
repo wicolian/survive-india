@@ -90,12 +90,13 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Sarvam 105B | What the driver, the seller and the landlord say next | A talk, not a script. It never sets a fare |
 | Token Factory | Serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs) | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
+| Voice Agents | "Manju phones you": a live call where he cannot find you and you talk him in | Both can talk at any time, and you can cut in, like on a real phone |
 | Document AI | "Read the street": a photo of a sign or a menu becomes lines to say | The street is full of text you cannot read yet |
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
 | Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
 
-Not used, and why: hosted Voice Agents (our key is refused; the landlord call runs on the products above), live speech-to-text (not built).
+Not used: live speech-to-text (not built).
 
 Things we found while building. They go to Sarvam in the feedback form:
 
@@ -128,6 +129,7 @@ Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ea
 | [More languages](https://survive.kelashik.in/play/#gentle) | Read a phrase aloud and compare it with the text Saaras heard in 12 more languages. No driver or voice playback. |
 | [How do I say this?](https://survive.kelashik.in/play/#say) | Say what you need in your own language. Get a line for the street and practise saying it. |
 | [Read the street](https://survive.kelashik.in/play/#sign) and [landlord call](https://survive.kelashik.in/play/#call) | Read a sign from a photo or negotiate a deposit in the browser. |
+| [Manju phones you](https://survive.kelashik.in/play/#manju) | A live call in Kannada on Sarvam Voice Agents. He is at the metro and cannot find you. A recorded call is there too. |
 | [My progress](https://survive.kelashik.in/account/) and [Developers](https://survive.kelashik.in/developers/) | Guest progress, passkey sign-in and developer keys. Passkeys still need a real phone check. |
 
 Kannada and Bengali meet the [strict threshold](lab/human/languages.json). In the other eight spoken languages, the driver asks again before counting a slip. See [the language results](docs/results.md#languages-what-works-where).

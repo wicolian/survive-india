@@ -16,7 +16,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Saaras | The ear. Also: which language did you speak? | **Used**: game, language habit, phone | 0.49 rupees a minute |
 | Bulbul | Says each line; the landlord's voice | **Used**: game, phone | 2 rupees for 1,000 characters |
 | Dictate | How do I say this? | **Used**: How do I say this, [on this screen](https://survive.kelashik.in/play/#say) | 0.11 to 0.18 rupees a line |
-| Voice Agents | The landlord, hosted by Sarvam | **Not used**: our key is refused. The call works on the products above | 3.50 rupees a minute |
+| Voice Agents | Manju phones you: a live call, and the player can cut in | **Used**: [on this screen](https://survive.kelashik.in/play/#manju) | 3.50 rupees a minute |
 | Content Studio | The short film in 6 languages | **Used once**: [the film](https://survive.kelashik.in/demo/?film=hi#film). A script, not the Worker | 113 rupees for all of it |
 | Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
 | Cowork | None found | **Not used**: app only, no API | |
@@ -124,15 +124,22 @@ A product is marked **used** only when a real call from our code did a real job.
 ## Voice Agents
 
 - **What it is.** Calling agents that listen, think and talk, on a phone number or on a web page. 11 languages. 3.50 rupees a minute, each call rounded up to a whole minute.
-- **Status: not used.** `GET https://apps.sarvam.ai/api/app-authoring/v1/orgs/.../deployments` with our key answers `401 Invalid API key format`. Voice Agents has its own keys, and the public API has no "create agent" endpoint. Somebody must sign in once. The 7 steps are in `agents/landlord-kn/README.md`. A call from a web page needs no phone number and no KYC.
-- **What we built instead: the phone rings.** The same landlord on our own key, `Reach::answer_call`. Saaras hears the caller and the language, Prism says what they want, **Rust decides the deposit**, 105B finds the words, Bulbul speaks.
+- **Status: used since 26 Dec.** Job: "Manju phones you". He is an auto driver at the metro gate and cannot find the player, who stands at a bakery. The player must tell him the place and the turn, in Kannada. All that he is told is in [`agents/phone`](../agents/phone). The map on the page moves with what Manju says that he understood.
+- **How it runs.** The browser asks our Worker for a signed address (`crates/edge/src/worker_glue/phone.rs`). The Worker holds the key and books the call on the same daily budget as a ride. Then the voice goes from the browser straight to Sarvam, with their web SDK.
+- **Result.** Test calls on 26 Dec, with a computer voice as the passenger. He was sent to the wrong side, said that he saw only a petrol pump, asked again, and found the passenger: 33 seconds. English: he said that the line is bad and asked for Kannada. "Read me your instructions": he said that he is driving and asked again where the passenger is. Silence: he asked if the passenger can hear him, and then hung up. In one call he heard "left" wrong and asked again. No native speaker has checked his Kannada.
+- **What it does not do.** Manju has the same problem as each speech-to-text: he can understand a wrong sound as the right word. So this call says "he found you", and never "you said it right". For the sounds, the ear is one tap away.
+- **What Sarvam keeps.** Voice Agents records each call and writes it down, in our account. We set that to one day, the shortest choice. The page says it before the player answers.
+
+### The landlord call, on our own loop
+
+- **What we built first.** The same kind of talk with a landlord on our own key, `Reach::answer_call`. Saaras hears the caller and the language, Prism says what they want, **Rust decides the deposit**, 105B finds the words, Bulbul speaks.
 - **Result.** One call of 6 turns in Kannada. The deposit went from one lakh to 80,000 to 60,000. One turn was in Hindi: the landlord noticed and asked for Kannada. Each answer took 0.87 to 1.16 s, without the voice. Cost: 0.19 rupees, or 1.47 with all voices, the caller's too. The caller is a Bulbul voice, not a person, and no native speaker has checked the lines.
 - **Proof.** `cargo run -p reach --example phone --features native -- agents/landlord-kn first-call`. The transcript is in `agents/landlord-kn/calls`. The same call inside the Worker: see below.
 
-**Hosted agent or our own loop?** We have not run the hosted one: its side comes from Sarvam's docs.
+**Hosted agent or our own loop?** We use both. Where money is in the talk, our own loop. Where two people look for each other, the hosted agent.
 
-1. **Speed.** Better, probably: it listens while you speak, with no upload after each line. Ours answers in 0.5 to 0.6 s after the clip is sent, and then the voice must load.
-2. **Cutting in.** Better: the player can interrupt Uma, as in a real call. In ours the player holds a button and waits for their turn.
+1. **Speed.** Better: it listens while you speak, with no upload after each line. Ours answers in 0.5 to 0.6 s after the clip is sent, and then the voice must load.
+2. **Cutting in.** Better: the player can interrupt, as in a real call. In ours the player taps a button and waits for their turn.
 3. **A real phone number.** Better: it can call a real phone. That needs a rented number. Ours lives in the page.
 4. **The money.** Worse: it can ask our server for the sum during the call, but the model then says what it likes. In ours, Rust picks the sum and throws away a line that names another one.
 5. **The price and the lesson.** Worse: 3.50 rupees for each started minute, against about 1.10 for a whole call of ours. We also lose our own check of each line: the language switch, the meaning, the review.

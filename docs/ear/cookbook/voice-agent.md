@@ -85,7 +85,7 @@ const { open } = await strictTurn({ meant, lang, ear: { endpoint: "https://survi
 agent.unmute();
 ```
 
-`hear` can record with a `MediaRecorder`: `check` takes its recording as it is. We have not run this part: our key has no access to Voice Agents. The strict turn itself is the code that ran above.
+`hear` can record with a `MediaRecorder`: `check` takes its recording as it is. We have not run the two together. The strict turn itself is the code that ran above, and our own agent on the Web SDK is [Manju](https://survive.kelashik.in/play/#manju).
 
 ## Good to know
 

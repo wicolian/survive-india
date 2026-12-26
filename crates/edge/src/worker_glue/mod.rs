@@ -2,6 +2,7 @@
 
 mod net;
 mod objects;
+mod phone;
 mod reach;
 mod rematch;
 mod telegram;
@@ -289,6 +290,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
             let answer = objects::sound(env, &p[PATH.len()..], &payer).await;
             (ui, answer)
         }
+        (Method::Get, p) if phone::is_mine(p) => (ui, phone::line(req, env, &payer).await),
         (Method::Get, "/v1/open") => (ui, open(env, &payer).await),
         (Method::Post, "/v1/sarvam-key") => (ui, try_key(env, &payer).await),
         (Method::Get, "/api/receipt") => (ui, receipt(req, env).await),

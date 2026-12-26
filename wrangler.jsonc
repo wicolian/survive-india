@@ -42,6 +42,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Play", "Sounds", "Guard", "Ears", "Relay"] }],
   // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
   // ACCOUNT_SECRET (32 characters or more): the sign-in needs it, the game does not.
+  // SARVAM_VOICE_KEY and PHONE_AGENT: the live call with Manju, see agents/phone/README.md. Without them only that page rests.
   // JUDGE_CODE (16 characters or more, only letters and digits): the end of the judge link. Without it the link opens nothing.
   "vars": {
     // One wallet pays for the live site, staging and the lab. These five lines say how much of it may go, in rupees. Each is

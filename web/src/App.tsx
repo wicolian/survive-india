@@ -9,6 +9,7 @@ import { EarPage } from "./screens/EarPage";
 import { Gentle } from "./screens/Gentle";
 import { Hello } from "./screens/Hello";
 import { Lend } from "./screens/Lend";
+import { Manju } from "./screens/Manju";
 import { NewSentence } from "./screens/NewSentence";
 import { Say } from "./screens/Say";
 import { Sign } from "./screens/Sign";
@@ -81,6 +82,7 @@ export function App() {
       {page === "sign" && <Sign />}
       {page === "say" && <Say />}
       {page === "call" && <Call />}
+      {page === "manju" && <Manju />}
       {page === "gentle" && <Gentle />}
       <KeySheet />
     </>

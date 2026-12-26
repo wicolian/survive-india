@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /** A few pages sit beside the game. They have a hash, so a link can point at them and "back" works. */
-const PAGES = ["ear", "sounds", "sign", "say", "call", "gentle"] as const;
+const PAGES = ["ear", "sounds", "sign", "say", "call", "manju", "gentle"] as const;
 export type Page = "play" | (typeof PAGES)[number];
 
 /** "#gentle/doi-IN": the page, and the one thing on it. */
