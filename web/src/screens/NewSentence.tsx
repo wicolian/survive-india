@@ -10,6 +10,8 @@ import { Icon } from "../parts/Icon";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { TroubleCard } from "../parts/TroubleCard";
 import { Proof } from "../parts/WordLines";
+import type { Kept } from "../takes/box";
+import { rowsOf, TwoTakes } from "../takes/TwoTakes";
 
 /** After the ride: the word that slipped, in a sentence that was not in the ride. To say the same word again is an echo. To
  *  say it right in a new sentence shows that the player has it. */
@@ -48,6 +50,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
               {practice ? (
                 <>
                   <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
+                  {fresh.then && fresh.now?.clip.live && <ThenNow then={fresh.then} />}
                   {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
                 </>
               ) : (
@@ -171,26 +174,31 @@ function Speak({ over }: { over: boolean }) {
   );
 }
 
-/** Before and now, one above the other. Each line plays its own sound: the proof is what the player hears. */
+/** Before and now, from the same ride. */
 function Moment({ slip }: { slip: RideSlip }) {
   const { game, state } = useGame();
-  const { word } = slip;
-  const row = (what: "before" | "now", name: string, label: string, roman: string, text: string, meaning: string | undefined, tone: string) => {
-    const on = state.playing === name;
-    return (
-      <button type="button" data-tone={tone} aria-pressed={on} onClick={() => void game.playFresh(what)}>
-        <Icon name={on ? "stop" : "play"} size={20} />
-        <span>
-          <small>{label}</small>
-          <b>{roman}</b> <span lang={htmlLang(slip.lang)}>{text}</span> {meaning && <i>{meaning}</i>}
-        </span>
-      </button>
-    );
-  };
+  const { word, lang } = slip;
+  const before = pieceName(slip, "before");
   return (
-    <div className="moment">
-      {row("before", pieceName(slip, "before"), t("fresh.before"), word.heardRoman, word.heard, word.slip?.heardMeaning, inDoubt(word) ? "unsure" : "wrong")}
-      {row("now", "fresh now", t("fresh.now"), word.meantRoman, word.meant, word.slip?.meantMeaning, "right")}
-    </div>
+    <TwoTakes
+      lang={lang}
+      first={{ label: t("fresh.before"), roman: word.heardRoman, text: word.heard, meaning: word.slip?.heardMeaning, tone: inDoubt(word) ? "unsure" : "wrong" }}
+      last={{ label: t("fresh.now"), roman: word.meantRoman, text: word.meant, meaning: word.slip?.meantMeaning }}
+      playing={state.playing === before ? "first" : state.playing === "fresh now" ? "last" : null}
+      onPlay={(which) => void game.playFresh(which === "first" ? "before" : "now")}
+    />
+  );
+}
+
+/** The voice of an earlier day and the voice of today. */
+function ThenNow({ then }: { then: Kept }) {
+  const { game, state } = useGame();
+  return (
+    <TwoTakes
+      title={t("then.title")}
+      {...rowsOf(then, state.ui, t("then.today"), (day) => t("then.sounded", { day }))}
+      playing={state.playing === "fresh then" ? "first" : state.playing === "fresh now" ? "last" : null}
+      onPlay={(which) => void game.playFresh(which === "first" ? "before" : "now")}
+    />
   );
 }

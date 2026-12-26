@@ -8,6 +8,9 @@ import { askOnly, decide, firstOpen, inDoubt, canMishear, leftOpen } from "../ea
 import { judgeFresh, type FreshEnd } from "../ear/fresh";
 import { NetError, type Failure, type Transport } from "../net/transport";
 import { loudness } from "../audio/loud";
+import { PAD } from "../audio/wav";
+import type { Kept } from "../takes/box";
+import type { Takes } from "../takes/takes";
 import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
 
 /** Where a new player starts. */
@@ -69,11 +72,11 @@ export interface RideSlip {
 }
 /** The name of a sound at the end of the ride: two words can be on that card. */
 export const pieceName = (slip: RideSlip, what: "before" | "now" | "right" | "miss") => `${what} ${slip.word.meant}`;
-type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
+export type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
 
 /** After the ride: the word that slipped, in a sentence that was not in the ride. */
 export interface Fresh {
-  /** A saved word has no old recording. */
+  /** A saved word has no recording of its ride. `then` can have one. */
   slip: RideSlip | { lang: Lang; word: Pick<EarWord, "meant" | "meantRoman" | "heard"> };
   days?: number;
   unsaved?: boolean;
@@ -88,6 +91,10 @@ export interface Fresh {
   near?: { word: EarWord; report: EarReport } | undefined;
   /** The word, cut from the sentence that passed. */
   now?: Piece;
+  /** A saved word: how it sounded on the day that it slipped, when the player kept that. */
+  then?: Kept;
+  /** The two were played one after the other already. */
+  both?: true;
 }
 /** As many tries as one word has at the end of a ride. */
 export const freshMost = ({ slip }: Fresh) => (canMishear(slip) ? OPEN_TRIES : LATER_TRIES);
@@ -175,6 +182,8 @@ export interface Deps {
   loadUi(lang: Lang): Promise<void>;
   save(key: string, value: unknown): void;
   load<T>(key: string): T | null;
+  /** The recordings that the player kept on this device. */
+  takes?: Pick<Takes, "find" | "right" | "slipped">;
 }
 
 /** Where the ear can mishear one word, two tries are enough: then the word stays open. */
@@ -188,12 +197,12 @@ const EAR_MS = 9000;
 const DECIDED_MS = 1100;
 /** Time for the driver to get out and come close, when no tiles fill it. */
 const ANGRY_MS = 900;
+/** Between the try of an earlier day and the one of today. */
+const THEN_NOW_MS = 350;
 /** Time to see the smile for a polite word. */
 const WARM_MS = 650;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
-/** Seconds kept on each side of a word that is cut from a line. */
-const PAD = 0.08;
 export const firstRed = firstOpen;
 
 /** How long the tiles need to settle. The CSS uses the same numbers. */
@@ -756,6 +765,7 @@ export function createGame(d: Deps, ui: Lang) {
       }
       if (end !== "right" || !word) {
         if (end === "near") d.buzz("slip");
+        if (end === "near" && word && !("before" in slip)) void d.takes?.slipped({ word, lang: slip.lang, before: { clip, span: [word.start, word.end] } }, true);
         set({ mic: "off" });
         return patchFresh({ end, tries: fresh.tries + 1, near: end === "near" && word ? { word, report } : undefined });
       }
@@ -766,6 +776,7 @@ export function createGame(d: Deps, ui: Lang) {
         set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now, fixed: true } : s)) });
       } else set({ mic: "off" });
       patchFresh({ end, now, near: undefined });
+      if (!("before" in slip)) void d.takes?.right({ lang: slip.lang, meant: slip.word.meant }, now);
     } catch (e) {
       if (id !== flow) return;
       if (e instanceof NetError && e.failure === "audio") set({ mic: "off", quiet: true });
@@ -793,13 +804,26 @@ export function createGame(d: Deps, ui: Lang) {
   async function playFresh(what: "line" | "before" | "now"): Promise<void> {
     const { fresh } = state;
     if (!fresh || state.mic !== "off") return;
-    if (what === "before" && "before" in fresh.slip) return playSlip(fresh.slip, "before");
+    if (what === "before") return "before" in fresh.slip ? playSlip(fresh.slip, "before") : playThen(fresh);
     const name = `fresh ${what}`;
     if (state.playing === name) return d.speaker.stop();
     if (what === "line") {
       const src = fresh.line.audio ?? fresh.line.slow;
       if (src) await sound(flow, name, src, { onLevel: d.onMouth });
     } else if (fresh.now) await playPiece(name, fresh.now);
+  }
+
+  /** The try of an earlier day. The first time, the one of today comes right after it. */
+  async function playThen({ then, now, both }: Fresh): Promise<void> {
+    const name = "fresh then";
+    if (state.playing === name) return d.speaker.stop();
+    if (!then) return;
+    const id = flow;
+    const how = await sound(id, name, new Blob([then.missed.wav], { type: "audio/wav" }));
+    if (both || !now || how !== "played" || id !== flow) return;
+    patchFresh({ both: true });
+    await d.wait(THEN_NOW_MS);
+    if (id === flow && !state.playing) await playPiece("fresh now", now);
   }
 
   /** A recording does what the microphone does: it is the line, the red word, or the word at the end. */
@@ -1044,6 +1068,8 @@ export function createGame(d: Deps, ui: Lang) {
         if (!line) throw new NetError("gone");
         const slip = { lang, word: { meant, heard, meantRoman: meantRoman ?? meant } };
         leave("practice", { fresh: { slip, line, open: true, tries: 0, end: null } });
+        // Nobody waits for this one.
+        void d.takes?.find({ lang, meant }).then((then) => then && state.fresh?.slip === slip && patchFresh({ then }));
       } catch (e) {
         if (id !== flow) return;
         const gone = e instanceof AccountError && (e.reason === "not_found" || e.reason === "session");
