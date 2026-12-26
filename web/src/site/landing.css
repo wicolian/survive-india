@@ -23,6 +23,24 @@
 .ride p { margin-top: 0.5rem; color: var(--ink-2); }
 @media (min-width: 48rem) { .ride { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.25rem); } }
 
+/* One word over the days: a rail with a stop for each time it comes back. */
+.days { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
+.days h2 { max-width: 14ch; }
+.days h2 + p { max-width: 30rem; margin-top: 1rem; font-size: 1.125rem; color: var(--ink-2); }
+.days .small-print { max-width: 30rem; margin-top: 1.25rem; }
+.days ol { display: grid; }
+.days li { position: relative; padding: 0 0 2rem 2.25rem; }
+.days li::before { content: ""; position: absolute; left: 0; top: 0.25rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--auto-green); }
+.days li:first-child::before { background: var(--kumkum); }
+.days li:not(:last-child)::after { content: ""; position: absolute; left: 0.5rem; top: 1.75rem; bottom: 0.125rem; width: 0.125rem; background: var(--unsure-line); }
+.days li:last-child { padding-bottom: 0; }
+.days li h3 { font: 600 1rem/1.625rem var(--sans); color: var(--ink-2); }
+.days .line { margin-top: 0.25rem; font: 700 clamp(1.5rem, 2.6vw, 2rem)/1.25 var(--board-type); color: var(--ink); }
+.days .line + p, .days h3 + p:not(.line) { max-width: 32rem; margin-top: 0.375rem; color: var(--ink-2); }
+.days mark { background: none; color: inherit; text-decoration: underline 0.1875rem var(--auto-yellow); text-underline-offset: 0.1875em; }
+.days mark[data-slip] { padding: 0 0.25em; border-radius: 0.375rem; background: var(--kumkum); color: var(--jasmine); text-decoration: none; }
+@media (min-width: 60rem) { .days { grid-template-columns: 5fr 7fr; } }
+
 /* How you say it: what you do on the left, what he does under it. */
 .temper { display: grid; gap: 2rem clamp(2rem, 5vw, 4rem); }
 .temper h2 { max-width: 14ch; }

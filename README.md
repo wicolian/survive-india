@@ -22,11 +22,22 @@ You need an auto to Majestic. You mean *haLLi* (village) but it sounds like *hal
 
 The recording uses saved answers and computer voices. Only **Check this clip live** spends live voice budget during Watch. Watching adds no ride to your progress.
 
-After a ride with a slip, the end screen offers that word in a sentence that was not in the ride. Hear it from the character, say it, and the same strict ear judges it. A right word goes to your sounds, a near word gives you another try, and "not sure" blames nobody. [All 79 sentences](content/again) were written with a model, and no native speaker has checked them.
-
-On the receipt of a Kannada ride with no new sentence to offer, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. You can skip for free. Only a correct first answer earns “Learned” for that listening check on this device. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
+On the receipt of a Kannada ride without a slip, try **Find “village” in a new sentence**. Listen without a transcript and pick village or lizard. It tells you about one choice, not how well you speak. [The two clips](packages/strict-ear/examples/clips/README.md) use the same computer voice.
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill.
+
+## A missed word comes back
+
+A ride takes three minutes. A new sound takes days. So a slip is not the end of the lesson:
+
+| When | What happens |
+|---|---|
+| In the ride | Manju hears *halli*, lizard. You say that one word again until he hears *haLLi*. |
+| After the ride | The same word in a sentence that was not in the ride. The same strict ear listens. |
+| Tomorrow | The word waits on the first screen, in another sentence. The game counts the days you said it right. |
+| Right three times in a row | It stops coming back. A new slip starts it again. |
+
+Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)), not a model. "Not sure" blames nobody. All [79 words have three sentences](content/again), written with a model. No native speaker has checked them. We cannot say yet how long people keep a sound.
 
 ## How the proof works
 
@@ -130,7 +141,7 @@ The live service has [daily limits](wrangler.jsonc). You can still watch the rec
 |---|---|
 | Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 54 checks against a deployed site |
 | Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
-| Usefulness | The fare, the one-word retry and a listening check in a different sentence |
+| Usefulness | The fare, the one-word retry, and [a missed word that comes back tomorrow](#a-missed-word-comes-back) in a new sentence |
 | Originality | Manju answers the word the ear heard. The learner sees a lizard and can repair the sound on the spot. |
 | Polish | The first screen, the recorded ride, [`docs/ear`](docs/ear/index.md), and the limits written down |
 
