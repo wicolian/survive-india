@@ -18,8 +18,11 @@ import "./styles/gentle.css";
 
 /** `?watch=1`: a ride that plays by itself, in English. `?watch=tomorrow`: the next day of a missed word, from saved sounds. */
 const query = new URLSearchParams(location.search);
-const nextDay = query.get("watch") === "tomorrow";
-const watching = nextDay || query.get("watch") === "1";
+const demoOf = (search: string) => { const w = new URLSearchParams(search).get("watch"); return w === "1" || w === "tomorrow" ? w : null; };
+/** What this page shows now: a recorded ride, or null for the live game. */
+let showing = demoOf(location.search);
+const nextDay = showing === "tomorrow";
+const watching = showing !== null;
 const ui = watching ? "en-IN" : firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
 // A recorded ride is not the voice of the player, so it never gets to the recordings.
@@ -73,6 +76,16 @@ function show(shown: Game, watch: Watch | null) {
   );
 }
 
+// Back and forward change the address, and the page follows it. The way back out of `startWatch` needs no reload.
+let leaveWatch: (() => Promise<void>) | null = null;
+addEventListener("popstate", () => {
+  const asked = demoOf(location.search);
+  if (asked === showing) return;
+  if (asked !== null || !leaveWatch) return location.reload();
+  void leaveWatch();
+  leaveWatch = null;
+});
+
 // Unlock in the tap, before loading the tape. The live game's diary never sees these turns.
 async function startWatch() {
   const audio = new Audio();
@@ -85,13 +98,15 @@ async function startWatch() {
   await Promise.all([loadUi("en-IN"), recorded.game.loadScenes()]);
   if (history.state?.ride) history.replaceState({ ride: true }, "", "?watch=1");
   else history.pushState({ ride: true }, "", "?watch=1");
-  window.addEventListener("popstate", async () => {
+  showing = "1";
+  leaveWatch = async () => {
+    showing = null;
     recorded.game.home();
     await loadUi(oldUi);
     show(game, null);
     const scene = game.get().scene;
     if (scene) street.setScene(scene.id);
-  }, { once: true });
+  };
   show(recorded.game, recorded.watch);
   recorded.watch.play();
 }
