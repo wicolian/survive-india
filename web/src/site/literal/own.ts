@@ -6,6 +6,7 @@ import type { MicProblem, Recorder } from "../../audio/recorder";
 import { askOnly, decide, inDoubt } from "../../ear/doubt";
 import { isThisLine } from "../../ear/other-line";
 import { ask, askLine, EarError } from "../ear";
+import { languageList } from "./language";
 import { holds, take } from "./floor";
 import { resting, restLine, restReason, setRest, whenResting } from "./rest";
 import { calm } from "./scene";
@@ -21,7 +22,7 @@ const text = copy.own;
 const root = document.querySelector<HTMLElement>(".own")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => root.querySelector<T>(what)!;
 const mic = $<HTMLButtonElement>("[data-say]"), note = $("[data-tell]"), says = $("[data-says]"), tiles = $("[data-line]"), yours = $("[data-yours]");
-const street = $<HTMLSelectElement>("select"), sound = $<HTMLInputElement>("[data-sound]");
+const street = $<HTMLButtonElement>("#own-street"), sound = $<HTMLInputElement>("[data-sound]");
 const example = $("[data-own-line]"), hear = $<HTMLButtonElement>("[data-hear]"), slow = $<HTMLButtonElement>("[data-slow]");
 /** As in the hero: the longest wait for an answer, and when we say that it takes long. */
 const PATIENCE = 20_000, LONG = 4000;
@@ -33,8 +34,15 @@ let kept: { wav: Blob; job: Job } | null = null;
 let recorder: Recorder | null = null, turn = 0;
 
 // The app hears and speaks these ten languages. Kannada comes first, as in the hero.
-street.replaceChildren(...Object.entries(copy.languages).map(([value, name]) => new Option(name, value)));
-street.value = "kn-IN"; // a browser can keep the choice of an earlier visit, and the page starts with its example
+const choices = Object.entries(copy.languages);
+street.value = "kn-IN";
+languageList(street, choices.map(([, name]) => name), () => choices.findIndex(([key]) => key === street.value), (i) => {
+  const [key, name] = choices[i]!;
+  street.value = key;
+  street.textContent = name;
+  kept = null;
+  set("idle", start());
+});
 const lang = () => street.value as Lang;
 const language = () => copy.languages[lang() as keyof typeof copy.languages];
 const tag = (l: string) => (l === "od-IN" ? "or" : l.split("-")[0]!);
@@ -67,7 +75,7 @@ function set(state: State, tell: string, told = false) {
   if (!line) blank();
 }
 const still = () => (line ? text.lineStill : text.exampleStill);
-const start = () => (resting() ? (line ? `${restReason()} ${still()}` : restLine()) : line ? text.nowYou : text.start);
+const start = () => (resting() ? (line ? `${restReason()} ${still()}` : restLine()) : line ? text.nowYou : "");
 
 /** The two boxes while the line is on its way. */
 function blank() {
@@ -77,6 +85,7 @@ function blank() {
   $("[data-meaning]").textContent = "";
   tiles.replaceChildren();
   says.replaceChildren();
+  show("[data-computer]", false);
   show("[data-hear]", false);
   show("[data-slow]", false);
 }
@@ -94,6 +103,7 @@ function showLine(l: SayOut) {
   tiles.lang = tag(lang());
   tiles.replaceChildren(...(own.length === roman.length ? own.map((o, i) => tile(o, roman[i]!)) : [tile(l.text, l.roman)]));
   says.replaceChildren();
+  show("[data-computer]", !!l.audio || !!l.slow);
   show("[data-hear]", !!l.audio);
   show("[data-slow]", !!l.slow);
 }
@@ -133,7 +143,7 @@ async function sing(url: string, button: HTMLElement): Promise<boolean> {
   take(leave);
   openSound();
   button.dataset.on = "";
-  // False is no fault: something else took its place.
+  // A playback interrupted by another tap needs no error message.
   const came = await play(url).then(() => true, () => false);
   delete button.dataset.on;
   return came;
@@ -285,6 +295,8 @@ function failed(e: unknown, what: Job) {
 mic.onclick = tap;
 $("[data-again-own]").onclick = () => { mic.focus({ preventScroll: true }); inSight($(".controls")); tap(); };
 example.onclick = () => void sayIt("/site/own-line.mp3", example);
+const sample = $<HTMLDetailsElement>("[data-example]");
+sample.ontoggle = () => { if (!sample.open && holds(leave) && example.hasAttribute("data-on")) hush(); };
 hear.onclick = () => void sayIt(line!.audio!, hear);
 slow.onclick = () => void sayIt(line!.slow!, slow);
 $("[data-resend]").onclick = () => { if (!kept) return; take(leave); openSound(); void send(++turn); };
@@ -297,7 +309,6 @@ $("[data-other]").onclick = () => {
   set("idle", start());
   mic.focus({ preventScroll: true });
 };
-street.onchange = () => set("idle", start());
 // A film with sound on this page takes the floor too, and the mic never opens over it.
 document.addEventListener("play", (e) => { const film = e.target as HTMLMediaElement; if (!film.muted) take(() => film.pause()); }, true);
 whenResting(() => { root.dataset.rest = ""; if (root.dataset.state === "idle") set("idle", start()); });

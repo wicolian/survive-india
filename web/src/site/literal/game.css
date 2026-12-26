@@ -1,22 +1,22 @@
 /* Two recordings, one text. */
 .fool:not([data-near]) [lang] { font-family: system-ui, sans-serif; }
-.fool .same { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; width: fit-content; margin-top: 1rem; padding: 0.625rem 1.125rem; border-radius: var(--r-card); background: var(--raised); box-shadow: inset 0 0 0 1px var(--seam); }
+.fool .same { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; width: fit-content; margin-top: 1rem;  }
 .fool .same span { flex: 0 0 100%; font-size: 0.9375rem; color: var(--ink-2); }
 .fool .same b { font-size: 1.5rem; font-weight: 650; line-height: 1.5; }
 .fool .same i { font-style: normal; color: var(--ink-2); }
-.pair-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; max-width: 44rem; margin-top: 0.75rem; }
-.pair-card { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.25rem 0.75rem 0.875rem; border-radius: var(--r-card); background: var(--well); }
+.pair-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: 44rem; margin-top: 0.75rem; }
+.pair-card { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding-block: 1rem; border-top: 1px solid var(--seam); }
 .pair-card[data-side="right"] { background: var(--right-wash); }
 .pair-card[data-side="slip"] { background: var(--wrong-wash); }
 .pair-card h3 { font: 650 1.1875rem/1.2 var(--board-type); }
-.hear { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border: 0; border-radius: 50%; background: var(--auto-yellow); color: var(--meter-black); transition: scale 120ms var(--settle); }
+.hear { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border: 0; border-radius: 50%; background: var(--well); color: var(--ink); transition: scale 120ms var(--settle); }
 .hear:active { scale: 0.95; }
 .hear svg { width: 1.875rem; height: 1.875rem; }
 :is(.pair-card, .own-line) [data-on] { outline: 3px solid var(--ring); outline-offset: 3px; }
 .pair-card .btn { width: 100%; padding-inline: 0.5rem; }
 .pair-card .btn[hidden], .pair-card [data-proof][hidden] { display: none; }
 .pair-card [data-proof] { width: 100%; }
-.pair-card .word { grid-template-columns: auto 1fr; background: var(--raised); color: var(--ink); }
+.pair-card .word { width: 100%; overflow-wrap: anywhere; background: var(--raised); color: var(--ink); }
 .pair-card dl { display: grid; gap: 0.625rem; margin: 0.75rem 0.25rem 0.25rem; }
 .pair-card dt { font-size: 0.875rem; color: var(--ink-2); }
 .pair-card dd { line-height: 1.45; overflow-wrap: anywhere; }
@@ -24,11 +24,4 @@
 .fool [data-verdict] { min-height: 3.5rem; max-width: 36rem; margin-top: 1rem; font: 650 1.25rem/1.3 var(--board-type); }
 .fool-go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
 .fool:not([data-state="done"]) :is(.fool-go, [data-verdict]) { display: none; }
-.fool > .small-print { max-width: 40rem; margin-top: 0.75rem; }
-
-/* Wide: what to do on the left, the two recordings on the right. */
-@media (min-width: 64rem) {
-  .fool { display: grid; grid-template: repeat(6, auto) 1fr / minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(2rem, 6vw, 5rem); }
-  .fool > * { grid-column: 1; }
-  .fool .pair-cards { grid-column: 2; grid-row: 1 / span 7; align-self: start; max-width: none; margin: 0; }
-}
+.fool .small-print { max-width: 40rem; margin-top: 0.75rem; }

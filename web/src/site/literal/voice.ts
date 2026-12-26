@@ -34,7 +34,12 @@ export async function bufferOf(url: string): Promise<AudioBuffer> {
   return decoded.get(url)!;
 }
 
-export const hush = () => now?.stop();
+// A voice still downloading must also stop when its label goes away or the mic opens.
+let request = 0;
+export function hush() {
+  request++;
+  now?.stop();
+}
 
 export interface PlayOptions {
   /** Seconds in the clip. */
@@ -48,7 +53,9 @@ export interface PlayOptions {
 /** Plays a clip, or a part of it. Resolves to false when something else took its place, or when there is no sound. */
 export async function play(clip: string | AudioBuffer, o: PlayOptions = {}): Promise<boolean> {
   hush();
+  const pending = request;
   const c = openSound(), b = typeof clip === "string" ? await bufferOf(clip) : clip;
+  if (pending !== request) return false;
   const from = Math.max(0, o.from ?? 0), rate = o.rate ?? 1, long = Math.min(b.duration, o.to ?? b.duration) - from;
   const src = c.createBufferSource(), gain = c.createGain(), hear = c.createAnalyser(), wave = new Uint8Array(512);
   hear.fftSize = 512;

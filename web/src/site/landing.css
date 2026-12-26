@@ -1,78 +1,78 @@
-.hero-go { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
-.hero-go .btn { white-space: nowrap; }
-@media (max-width: 39.99rem) { .hero-go .btn { flex: 1 1 auto; padding-inline: 1rem; } }
-
-.part { width: 100%; padding: clamp(2.75rem, 6vw, 5.5rem) var(--side) 0; }
-.part > h2 { max-width: 22ch; }
-.part > h2 + p { max-width: 38rem; margin-top: 0.625rem; font-size: 1.125rem; color: var(--ink-2); }
-@media (max-width: 39.99rem) { .part h2 { font-size: min(1.75rem, 7.4vw); } }
-
-/* One ride: the fare meter comes down at the end. A phone shows the three moments under each other, on one screen. */
-.ride ol { display: grid; gap: 1rem; margin-top: 1.25rem; }
-.ride li { position: relative; display: grid; grid-template-columns: minmax(0, 9.25rem) minmax(0, 1fr); gap: 0.875rem; align-items: center; }
-.ride img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-card); background: var(--night); }
-.ride .fare { position: absolute; left: 0.5rem; bottom: 0.5rem; padding: 0.125rem 0.5rem; border-radius: var(--r-tile); background: var(--meter-black); color: var(--meter-digit); font: 700 1.125rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
-.ride .fare[data-down] { background: var(--auto-green); color: var(--jasmine); }
-.ride h3 { font-size: 1.1875rem; }
-.ride li p { margin-top: 0.25rem; line-height: 1.4; color: var(--ink-2); }
-.ride > p { max-width: 46rem; margin-top: 1.25rem; }
-@media (min-width: 48rem) {
-  .ride ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.25rem); margin-top: 2rem; }
-  .ride li { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .ride .fare { position: relative; left: 1rem; bottom: auto; justify-self: start; margin: -2.25rem 0 -0.25rem; padding: 0.25rem 0.75rem; font-size: 1.5rem; }
-  .ride h3 { font-size: 1.375rem; }
-  .ride > p { margin-top: 1.75rem; font-size: 1.125rem; }
+/* Shared paper, type and actions for the lesson and the four stops below it. */
+:root { --page: 76rem; --gap: clamp(1.25rem, 5vw, 3rem); scroll-padding-top: 0; }
+@media (prefers-color-scheme: dark) {
+  :root { --sheet-solid: #171619; --ink: #faf8f5; --ink-2: #c5c0bf; --ink-3: #aca6a6; --raised: #29272b; }
 }
-
-/* The phone call is at night: one dark panel, and the phone stands in it. */
-.call > div { display: grid; gap: 1.5rem; padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: var(--r-sheet); background: var(--night); color: var(--jasmine); --ring: var(--jasmine); }
-.call h2 + p { max-width: 30rem; margin-top: 0.625rem; font-size: 1.125rem; color: var(--jasmine-dim); }
-.call .hero-go + p { max-width: 30rem; margin-top: 1rem; color: var(--jasmine-dim); }
-.call video { display: block; width: 100%; max-width: 19rem; height: auto; aspect-ratio: 9 / 16; margin-inline: auto; border-radius: var(--r-card); background: var(--meter-black); box-shadow: 0 0 0 0.375rem rgb(253 248 236 / 0.12); }
-/* A phone shows the map and what he says. The whole picture is there in full screen. */
-@media (max-width: 45.99rem) { .call video { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; } }
-@media (min-width: 46rem) { .call > div { grid-template-columns: 7fr 5fr; align-items: center; } }
-
-/* One word over the days: a rail with a stop for each time it comes back. */
-.days { display: grid; gap: 1.75rem clamp(2rem, 6vw, 5rem); }
-.days h2 { max-width: 18ch; }
-.days .small-print { max-width: 30rem; margin-top: 1.25rem; }
-.days ol { display: grid; }
-.days li { position: relative; padding: 0 0 1.125rem 2.25rem; }
-.days li::before { content: ""; position: absolute; left: 0; top: 0.25rem; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--auto-green); }
-.days li:first-child::before { background: var(--kumkum); }
-.days li:not(:last-child)::after { content: ""; position: absolute; left: 0.5rem; top: 1.75rem; bottom: 0.125rem; width: 0.125rem; background: var(--unsure-line); }
-.days li:last-child { padding-bottom: 0; }
-.days li h3 { font: 600 1rem/1.625rem var(--sans); color: var(--ink-2); }
-.days .line { display: block; margin-top: 0; font: 700 clamp(1.375rem, 2.6vw, 2rem)/1.3 var(--board-type); color: var(--ink); }
-.days .line + p, .days h3 + p:not(.line) { max-width: 32rem; margin-top: 0.125rem; color: var(--ink-2); }
-.days mark { background: none; color: inherit; text-decoration: underline 0.1875rem var(--auto-yellow); text-underline-offset: 0.1875em; }
-.days mark[data-slip] { display: inline-block; padding: 0 0.25em; line-height: 1.2; border-radius: 0.375rem; background: var(--kumkum); color: var(--jasmine); text-decoration: none; }
-@media (max-width: 59.99rem) { .days > div { display: contents; } .days :is(.hero-go, .small-print) { order: 1; margin-top: 0; } }
-@media (min-width: 60rem) { .days { grid-template-columns: 5fr 7fr; } }
-
-/* The name boards of the stations, north to south and east. On a phone they are one row that you push along. */
-.boards { display: flex; gap: 0.625rem; margin: 1.25rem calc(-1 * var(--side)) 0; padding: 0 var(--side) 0.25rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); scrollbar-width: none; }
-.boards li { flex: none; scroll-snap-align: start; }
-.boards a { display: grid; align-content: center; justify-items: center; height: 100%; padding: 0.625rem 1.125rem 0.5rem; border-radius: var(--r-tile); background: var(--board-green); color: var(--board-cream); box-shadow: inset 0 0 0 2px var(--board-green), inset 0 0 0 4px rgb(246 231 189 / 0.55); text-align: center; text-decoration: none; transition: scale 120ms var(--settle); }
-.boards a:active { scale: 0.97; }
-@media (hover: hover) and (pointer: fine) { .boards a:hover { box-shadow: inset 0 0 0 2px var(--board-green), inset 0 0 0 4px var(--board-cream); } }
-.boards b { font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
-.boards span { font-size: 0.9375rem; }
-.boards b[lang] { font-family: Names, EarNames, var(--sans); }
-.cities > p:last-child { max-width: 44rem; margin-top: 1rem; color: var(--ink-2); }
-@media (min-width: 48rem) { .boards { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; } }
-@media (min-width: 60rem) { .boards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-
-/* The last two: may I trust it, and can I build with it. */
-.trust { display: grid; gap: 1.75rem clamp(2rem, 6vw, 5rem); }
-.trust h2 { font-size: 1.5rem; line-height: 1.2; }
-.trust p { max-width: 34rem; margin-top: 0.5rem; }
-.trust strong { white-space: nowrap; }
-@media (min-width: 60rem) { .trust { grid-template-columns: 1fr 1fr; } .trust h2 { font-size: 1.75rem; } .trust p { font-size: 1.0625rem; } }
-
-@media (max-width: 19em) {
-  .fool .pair-cards, .ride li { grid-template-columns: minmax(0, 1fr); }
-  .ride .fare { position: static; justify-self: start; }
-  .hero-go .btn { white-space: normal; }
+body { background: var(--sheet-solid); font-size: 1rem; line-height: 1.5; }
+[hidden], [inert] { display: none !important; }
+.part {
+  margin-inline: var(--side);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  border-top: 1px solid var(--seam);
+}
+.part > * { min-width: 0; }
+.part h2, .hero-sheet h2 { font: 650 clamp(1.875rem, 3vw, 2.625rem)/1.15 var(--board-type); }
+.part p { color: var(--ink-2); max-width: 34rem; }
+.part :is(h2, p) + p { margin-top: 0.625rem; }
+.part .btn { font-size: 1rem; }
+.part .text-link, .call .btn { margin-top: 1.25rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
+.part .text-link { color: var(--ink); text-decoration-thickness: 1px; }
+summary, .listen, .language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 550;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after, .language::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  margin-inline: 0.15rem;
+}
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.language { padding-inline: 0.5rem; }
+.languages {
+  width: min(24rem, 94vw);
+  max-height: calc(100svh - 2rem - var(--safe-t) - var(--safe-b));
+  padding: 0 1.25rem 1rem;
+  border: 0;
+  border-radius: var(--r-card);
+  color: var(--ink);
+  background: var(--sheet-solid);
+  overscroll-behavior: contain;
+  scroll-padding-block-start: 4rem;
+}
+.languages::backdrop { background: rgb(0 0 0 / 0.45); }
+.languages header, .languages > button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 3rem; }
+.languages header { position: sticky; top: 0; background: inherit; font-weight: 650; min-height: 4rem; }
+.languages header button { font-size: 1.5rem; width: 2.75rem; height: 2.75rem; margin-right: -0.75rem; }
+.languages > button { min-height: clamp(2.75rem, 7.15svh, 3rem); border-top: 1px solid var(--seam); }
+.languages [aria-pressed=true] { font-weight: 650; }
+.languages [aria-pressed=true]::after { content: "✓"; }
+@media (max-height: 38rem) { .languages header { min-height: 3rem; } .languages { padding-bottom: 0.5rem; } }
+html:has(.languages[open]) { overflow: hidden; }
+@media (hover: hover) {
+  .languages > button:hover { background: var(--well); }
+  :is(.language, .listen, summary):hover { text-decoration: underline; text-underline-offset: 0.25em; }
+}
+.call figure { display: grid; justify-items: center; gap: 0.875rem; }
+.call video { width: min(100%, 13.5rem); height: auto; border-radius: var(--r-card); background: var(--night); }
+.call figcaption { max-width: 17rem; text-align: center; color: var(--ink-2); font-size: 0.875rem; text-wrap: balance; }
+.trust { align-items: baseline; }
+.trust p:first-child { margin: 0; color: var(--ink); font-size: 1.125rem; }
+.foot { margin: 0; background: var(--well); color: var(--ink-2); font-size: 0.9375rem; }
+.foot li a, .foot :focus-visible { color: var(--ink); outline-color: var(--ink); }
+@media (min-width: 46rem) {
+  .part { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 8vw; font-size: 1.125rem; }
+  .part > div:first-child { max-width: 26rem; }
 }
