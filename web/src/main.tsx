@@ -8,6 +8,7 @@ import { firstUi, GameContext, openGame, openTransport } from "./game/live";
 import { loadUi } from "./i18n";
 import { askForKey } from "./own-key";
 import { street } from "./stage/street";
+import { Broken } from "./parts/Broken";
 import { stayOnPage } from "./parts/FilePick";
 import { takes } from "./takes";
 import "./styles/base.css";
@@ -69,7 +70,9 @@ function show(shown: Game, watch: Watch | null) {
         <StartWatch value={startWatch}>
           <WatchContext value={watch}>
             <TomorrowContext value={shown === game ? word : null}>
-              <App />
+              <Broken>
+                <App />
+              </Broken>
             </TomorrowContext>
           </WatchContext>
         </StartWatch>

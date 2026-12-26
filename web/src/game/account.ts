@@ -7,9 +7,10 @@ import type { Game } from "./store";
 
 type Offer = ComponentType<{ onClose: () => void; onSaved: () => void }>;
 
-/** The offer to save the ride. The glob is empty until that file is there, and then nothing is offered. */
+/** The offer to save the ride. The glob is empty until that file is there, and then nothing is offered. The same when the file does
+ *  not come, for example after a new release: the fare and the way out are worth more than the offer. */
 const [load] = Object.values(import.meta.glob<{ default: Offer }>("../account/SaveProgress.tsx"));
-export const SaveOffer = load ? lazy(load) : null;
+export const SaveOffer = load ? lazy(() => load().catch(() => ({ default: () => null }))) : null;
 
 export function writeDiary(game: Game) {
   const addSlips: typeof account.addSlips = async (o) => {
