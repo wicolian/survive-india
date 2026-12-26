@@ -92,28 +92,34 @@ fn a_doubt_in_a_rude_line_is_on_the_end_card_too() {
     assert_eq!((g.asking(), g.not_sure.as_slice()), (None, ["ಒಂದು".to_string()].as_slice()));
 }
 
-/// Of 60 right Tamil words said alone, 16 came back as the near word. Who said the word right in the line must not see the
-/// lizard for that, and is not stopped at all for a word that the street cannot show.
+/// Of 60 right Tamil words said alone, 16 came back as the near word. So a first hearing that was only a doubt cannot become a
+/// lizard by a second try alone. A clear slip can, also when the whole line hides it: that is what the ear is for.
 #[test]
-fn a_word_that_was_right_in_the_line_is_never_blamed_for_a_second_try_alone() {
+fn a_doubt_and_a_second_try_alone_are_no_proof_and_a_word_that_cannot_be_shown_stops_nobody() {
     let lib = library();
     let s = &lib.scenes[0];
-    let said_as = |word: &str, heard: &str, line: &str| {
+    let said_as = |word: &str, heard: &str, line: &str, verdict: Verdict| {
         let mut r = slips(&[word]);
-        (r.words[0].heard, r.heard) = (heard.into(), line.into());
+        (r.words[0].heard, r.words[0].verdict, r.heard) = (heard.into(), verdict, line.into());
         r
     };
-    for (line, end) in [("ನಮ್ಮ ಹಳ್ಳಿ, ದೂರ", Asked::Cleared), ("ನಮ್ಮ ಹಲ್ಲಿ, ದೂರ", Asked::Confirmed)] {
+    let (right, wrong) = ("ನಮ್ಮ ಹಳ್ಳಿ, ದೂರ", "ನಮ್ಮ ಹಲ್ಲಿ, ದೂರ");
+    for (first, line, end) in [
+        (Verdict::Unsure, right, Asked::Cleared), (Verdict::Unsure, wrong, Asked::Confirmed), (Verdict::Slip, right, Asked::Confirmed),
+    ] {
+        let mut report = gentle(said_as("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", line, first));
+        let doubts = ask_about_traps(&mut report, s);
         let mut g = Game::start(s).0.gently(true);
-        g.step(s, &less(), Some(&gentle(said_as("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", line))));
-        assert_eq!(g.asking(), Some("ಹಳ್ಳಿ"), "{line}");
-        let mut again = said_as("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", "ಹಲ್ಲಿ");
+        g.step(s, &less(), Some(&report));
+        g.only_a_doubt(&doubts, &report);
+        assert_eq!(g.asking(), Some("ಹಳ್ಳಿ"), "{first:?} {line}");
+        let mut again = said_as("ಹಳ್ಳಿ", "ಹಲ್ಲಿ", "ಹಲ್ಲಿ", Verdict::Slip);
         again.words.truncate(1);
         let (how, turn) = g.settle(s, Some(&again)).unwrap();
-        assert_eq!((how, turn.unwrap().mv == Move::Misheard), (end, end == Asked::Confirmed), "{line}");
+        assert_eq!((how, turn.unwrap().mv == Move::Misheard), (end, end == Asked::Confirmed), "{first:?} {line}");
         assert_eq!(g.not_sure.is_empty(), end == Asked::Confirmed, "what nobody can tell is on the end card");
     }
     let mut g = Game::start(s).0.gently(true);
-    g.step(s, &less(), Some(&gentle(said_as("ಒಂದು", "ಅಂದು", "ಒಂದು ಬನ್ನಿ"))));
+    g.step(s, &less(), Some(&gentle(said_as("ಒಂದು", "ಅಂದು", "ಒಂದು ಬನ್ನಿ", Verdict::Slip))));
     assert_eq!((g.asking(), g.not_sure.as_slice()), (None, ["ಒಂದು".to_string()].as_slice()));
 }

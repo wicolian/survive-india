@@ -134,12 +134,15 @@ pub fn gentle(mut report: Report) -> Report {
 }
 
 /// The listens do not agree, and what they wrote is a near word that this street can show. In a gentle language that is a
-/// question too: only the word said once more, alone, decides. A question never costs money.
-pub fn ask_about_traps(report: &mut Report, scene: &Scene) {
+/// question too, and it never costs money. Gives these words, for [`Game::only_a_doubt`].
+pub fn ask_about_traps(report: &mut Report, scene: &Scene) -> Vec<String> {
+    let mut doubts = vec![];
     for w in report.words.iter_mut().filter(|w| w.verdict == Verdict::Unsure && scene.traps.iter().any(|t| fell(t, w, scene))) {
         w.slip = compare(&w.meant, &w.heard, scene.lang).slip().map(|(kind, at)| Slip { kind, at, rival: true });
         (w.verdict, w.proof) = (Verdict::Slip, Some(Proof::Alone));
+        doubts.push(w.meant.clone());
     }
+    doubts
 }
 
 /// What the character does now.
@@ -323,12 +326,20 @@ impl Game {
         }
         let words = || report.words.iter().filter(|w| w.verdict == Verdict::Slip && !self.cleared.contains(&w.meant));
         let trap = |w: &WordReport| scene.traps.iter().position(|t| !self.sprung.contains(&t.meant) && fell(t, w, scene));
-        // One word alone gives speech-to-text nothing to lean on: of 60 right Tamil words, 16 came back as the near word. So in
-        // a gentle language a word that was right in the line is never blamed for a second try alone. When the street cannot
-        // show it either, nobody asks: it is on the end card.
-        let ask = |w: &WordReport, held| Asking { word: w.meant.clone(), held, counts: !self.gentle || !right_in_the_line(report, w) };
+        let ask = |w: &WordReport, held| Asking { word: w.meant.clone(), held, counts: true };
         let shown = words().find_map(|w| Some(ask(w, Some((trap(w)?, said.clone())))));
-        shown.or_else(|| words().map(|w| ask(w, None)).find(|a| a.counts))
+        // In a gentle language nobody stops the talk for a word that was right in the line and that the street cannot show.
+        // It is on the end card.
+        shown.or_else(|| words().find(|w| !self.gentle || !right_in_the_line(report, w)).map(|w| ask(w, None)))
+    }
+
+    /// The first hearing was only a doubt about these words, see [`ask_about_traps`]. One word alone gives speech-to-text
+    /// nothing to lean on: of 60 right Tamil words, 16 came back as the near word. So a doubt and a second try alone are no
+    /// proof together, when the word was right in the line.
+    pub fn only_a_doubt(&mut self, words: &[String], report: &Report) {
+        if let Some(asking) = self.asking.as_mut().filter(|a| words.contains(&a.word)) {
+            asking.counts = !report.words.iter().any(|w| w.meant == asking.word && right_in_the_line(report, w));
+        }
     }
 
     /// The word that the player should say once more, alone.

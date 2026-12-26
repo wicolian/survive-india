@@ -118,14 +118,18 @@ impl<'a, T: Transport> Street<'a, T> {
         };
         let salt = session.game.turn as usize + 1 + session.id.len() + session.started_ms as usize % 7;
         let start = self.desk.now();
+        let doubts = RefCell::new(vec![]);
         let (transcript, said, report, draft, manner) = match &line {
-            Some(l) => self.read_line(scene, session, l, clip, |turn, words| voice(turn, &self.answer(scene, turn, words, &session.ui, salt))).await?,
+            Some(l) => self.read_line(scene, session, l, clip, &doubts, |turn, words| voice(turn, &self.answer(scene, turn, words, &session.ui, salt))).await?,
             None => self.free_line(scene, &session.game, clip).await?,
         };
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
 
         let mut game = session.game.clone();
         let turn = game.step_in_tone(scene, &said, report.as_ref(), manner.tone);
+        if let Some(report) = &report {
+            game.only_a_doubt(&doubts.borrow(), report);
+        }
         // The character's words and the meanings of the slips do not need each other.
         let answer = async {
             let from = self.desk.now();
@@ -196,7 +200,8 @@ impl<'a, T: Transport> Street<'a, T> {
     /// already looks for words. Those words hold when the ear changes nothing that they depend on. `ready` gets the turn as
     /// it looks at that moment, when its words are there before the ear is done.
     async fn read_line(
-        &self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav, ready: impl Fn(&Turn, Option<&Worded>),
+        &self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav, doubts: &RefCell<Vec<String>>,
+        ready: impl Fn(&Turn, Option<&Worded>),
     ) -> Result<Heard, Failure> {
         let from = self.desk.now();
         let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
@@ -230,7 +235,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let mut report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
             // A listen that got lost can be the one that heard the word right.
             if !self.desk.library.strict(report.lang) && self.desk.lost() == 0 {
-                engine::ask_about_traps(&mut report, scene);
+                doubts.replace(engine::ask_about_traps(&mut report, scene));
             }
             self.desk.mark("ear", from);
             report
