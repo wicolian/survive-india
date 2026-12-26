@@ -126,6 +126,8 @@
   "ear.unsureTip": "{meant} एक बार फिर कहिए, या आगे बढ़िए।",
   "ear.fixed": "{meant}। बस यही सही है!",
   "ear.clear": "{meant} साफ था।",
+  "sound.learner": "सीखने वाला",
+  "manju.transcript": "बातचीत पढ़ें",
   "sound.need": "ऐसे बोलें",
   "sound.proof": "कैसे पता चला",
   "sound.capital": "बड़ा {letter}: जीभ को पीछे मोड़ें",

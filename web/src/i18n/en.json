@@ -126,6 +126,8 @@
   "ear.unsureTip": "Say {meant} once more, or carry on.",
   "ear.fixed": "{meant}. That is it!",
   "ear.clear": "{meant} was clear.",
+  "sound.learner": "Learner",
+  "manju.transcript": "Read the call",
   "sound.need": "You need",
   "sound.proof": "How we know",
   "sound.capital": "Capital {letter}: curl your tongue back",

@@ -126,6 +126,8 @@
   "ear.unsureTip": "{meant} एकदा पुन्हा म्हणा, किंवा पुढे जा.",
   "ear.fixed": "{meant}. अगदी बरोबर!",
   "ear.clear": "{meant} स्पष्ट ऐकू आलं.",
+  "sound.learner": "शिकणारा",
+  "manju.transcript": "संभाषण वाचा",
   "sound.need": "असं म्हणा",
   "sound.proof": "कसं कळलं?",
   "sound.capital": "मोठं {letter}: जीभ मागे वळवा",

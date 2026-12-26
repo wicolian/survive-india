@@ -126,6 +126,8 @@
   "ear.unsureTip": "{meant} কথাটা আরেকবার বলুন, অথবা এগিয়ে যান।",
   "ear.fixed": "{meant}। ঠিক ধরেছেন!",
   "ear.clear": "{meant} স্পষ্ট ছিল।",
+  "sound.learner": "শিক্ষার্থী",
+  "manju.transcript": "কথোপকথন পড়ুন",
   "sound.need": "এভাবে বলুন",
   "sound.proof": "কীভাবে বুঝলাম",
   "sound.capital": "বড় হাতের {letter}: জিভটা পেছনে মোড়ান",

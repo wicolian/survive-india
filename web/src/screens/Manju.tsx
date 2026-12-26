@@ -271,18 +271,22 @@ function After({ lines, won, lang, seconds, recorded, roman, again }: { lines: S
   );
   return (
     <section className="sheet won">
-      <div className="sheet-body">
-        <h1 className="small">{t(won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
-        <p className="lead">{t(recorded ? "manju.wasRecorded" : won ? "manju.wonHow" : "manju.lostHow")}</p>
+      <div className="sheet-body centre">
+        <h1 className="small">{t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
+        {!understood && <p className="lead">{t(recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
         {lines.length > 0 && (
-          <ol className="line-said-all">
-            {lines.map(({ who, text }, i) => (
-              <li key={i} data-who={who}>
-                <span lang={lang}>{text}</span>
-                <small>{roman(text)}</small>
-              </li>
-            ))}
-          </ol>
+          <details className="why">
+            <summary>{t("manju.transcript")}</summary>
+            {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
+            <ol className="line-said-all">
+              {lines.map(({ who, text }, i) => (
+                <li key={i} data-who={who}>
+                  <span lang={lang}>{text}</span>
+                  <small>{roman(text)}</small>
+                </li>
+              ))}
+            </ol>
+          </details>
         )}
       </div>
       <div className="dock stack">
