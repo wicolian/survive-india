@@ -1,4 +1,5 @@
-import { createRecorder, MicError, type Clip } from "../audio/recorder";
+import { askMic, createRecorder, MicError, type Clip } from "../audio/recorder";
+import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { pushLevel } from "../stage/level";
 import type { EndpointOptions } from "../audio/endpoint";
@@ -20,12 +21,6 @@ export async function record(endpoint: EndpointOptions, onOpen: () => void): Pro
 
 /** Opens the microphone for a moment, so that a phone asks for it before anything counts. */
 export async function tryMic(): Promise<void> {
-  if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    for (const track of stream.getTracks()) track.stop();
-  } catch (e) {
-    const name = e instanceof DOMException ? e.name : "";
-    throw new MicError(name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" ? "nomic" : "micbusy");
-  }
+  await askMic();
+  audioRole("playback");
 }

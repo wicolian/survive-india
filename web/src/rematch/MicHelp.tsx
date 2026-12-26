@@ -6,8 +6,8 @@ import { Frame } from "./Frame";
 export function MicHelp({ problem, link, onAgain }: { problem: MicProblem; link: string; onAgain: () => void }) {
   if (problem === "micbusy") {
     return (
-      <Frame title="Another app has the microphone" action={<button type="button" className="btn main wide" onClick={onAgain}>Try again</button>}>
-        <p>End a call, or close the app that records. Then try again.</p>
+      <Frame title="The microphone did not open" action={<button type="button" className="btn main wide" onClick={onAgain}>Try again</button>}>
+        <p>Are you in a call, or does another app record? End that first. If not, close this page, open the link again, and tap once more.</p>
       </Frame>
     );
   }

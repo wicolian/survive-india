@@ -50,12 +50,15 @@ const problemOf = (e: unknown): MicProblem => {
   return "micbusy";
 };
 
-/** Asks for the microphone and closes it again. For a call, where the line costs money from its first second. */
+/** Asks for the microphone and closes it again, before a line that costs money or counts.
+ *  iOS refuses the microphone to a page that only plays sound, so the role comes first. It stays: the caller speaks next, or changes it. */
 export async function askMic(): Promise<void> {
   if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
+  audioRole("play-and-record");
   try {
     for (const track of (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks()) track.stop();
   } catch (e) {
+    audioRole("playback");
     throw new MicError(problemOf(e));
   }
 }

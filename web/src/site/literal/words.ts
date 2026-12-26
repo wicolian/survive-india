@@ -53,7 +53,7 @@ const en = {
   // The mic.
   denied: "The mic is blocked. Tap one of the two buttons: a recording says it.",
   nomic: "No mic here. Tap one of the two buttons: a recording says it.",
-  micbusy: "Another app has the mic. Tap one of the two buttons: a recording says it.",
+  micbusy: "The mic did not open. Tap one of the two buttons: a recording says it.",
   unsupported: "This browser gives no mic. Tap one of the two buttons: a recording says it.",
   cannotNow: "I cannot check your voice now.",
   openMic: "Open the mic.",
@@ -145,7 +145,7 @@ const hi: typeof en = {
 
   denied: "माइक बंद है। दो में से कोई बटन दबाइए: रिकॉर्डिंग बोलकर सुनाएगी।",
   nomic: "यहाँ माइक नहीं है। दो में से कोई बटन दबाइए: रिकॉर्डिंग बोलकर सुनाएगी।",
-  micbusy: "माइक किसी और ऐप के पास है। दो में से कोई बटन दबाइए: रिकॉर्डिंग बोलकर सुनाएगी।",
+  micbusy: "माइक नहीं खुला। दो में से कोई बटन दबाइए: रिकॉर्डिंग बोलकर सुनाएगी।",
   unsupported: "यह ब्राउज़र माइक नहीं देता। दो में से कोई बटन दबाइए: रिकॉर्डिंग बोलकर सुनाएगी।",
   cannotNow: "मैं अभी आपकी आवाज़ नहीं जाँच सकता।",
   openMic: "माइक चालू कीजिए।",

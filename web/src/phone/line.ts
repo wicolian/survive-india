@@ -29,13 +29,7 @@ const PATIENCE_S = 12;
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
 export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
   // The SDK opens the line first and asks for the microphone second. A "no" would then cost a call.
-  audioRole("play-and-record");
-  try {
-    await askMic();
-  } catch (e) {
-    audioRole("playback");
-    throw e;
-  }
+  await askMic();
   const { ConversationAgent, BrowserAudioInterface, InteractionType, AgentState } = await import("@sarvam/voice-agents-sdk/browser");
   const loud = { manju: 0.2, you: 0.12 };
   let greeted = false;
