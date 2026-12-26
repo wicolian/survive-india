@@ -77,10 +77,12 @@ export type Piece = { clip: Clip; span?: [start: number, end: number] | undefine
 /** After the ride: the word that slipped, in a sentence that was not in the ride. */
 export interface Fresh {
   /** A saved word has no recording of its ride. `then` can have one. */
-  slip: RideSlip | { lang: Lang; word: Pick<EarWord, "meant" | "meantRoman" | "heard"> };
+  slip: RideSlip | { lang: Lang; word: Pick<EarWord, "meant" | "meantRoman" | "heard">; meaning?: string | undefined };
   days?: number;
   unsaved?: boolean;
   line: Line;
+  /** The player asked to see the word. Until then the sentence has a gap, and only the meaning says which word goes there. */
+  shown?: true;
   /** The step is on the screen. The tries stay when the player goes back and comes again. */
   open: boolean;
   /** Tries that were heard and did not pass. */
@@ -96,6 +98,14 @@ export interface Fresh {
   /** The two were played one after the other already. */
   both?: true;
 }
+const meaningOf = ({ slip }: Fresh) => ("before" in slip ? slip.word.slip?.meantMeaning : slip.meaning);
+/** The meaning to ask with, when the word can wait: it stands in the sentence, and its meaning is not the word itself. */
+export function recallOf(f: Fresh): string | null {
+  const meaning = meaningOf(f), { meant } = f.slip.word;
+  return meaning && meaning !== meant && f.line.text.split(" ").includes(meant) ? meaning : null;
+}
+/** Is the word still hidden? After the first try that was heard it is not: then the player needs the sound, not a riddle. */
+export const hidden = (f: Fresh) => !f.shown && !f.tries && !f.end && recallOf(f) !== null;
 /** As many tries as one word has at the end of a ride. */
 export const freshMost = ({ slip }: Fresh) => (canMishear(slip) ? OPEN_TRIES : LATER_TRIES);
 export const freshOver = (f: Fresh) => f.end === "right" || f.tries >= freshMost(f);
@@ -1105,7 +1115,8 @@ export function createGame(d: Deps, ui: Lang) {
       else closeSlip(meant);
     },
     playSlip,
-    async practise(key: SlipKey) {
+    /** `key` holds the meaning when the player was asked for the word by it. The list of words shows the word itself. */
+    async practise(key: SlipKey & { meantMeaning?: string | undefined }) {
       if (state.screen !== "start" || state.mic !== "off") return;
       d.speaker.unlock();
       const id = begin();
@@ -1114,11 +1125,11 @@ export function createGame(d: Deps, ui: Lang) {
         const room = await d.net.open();
         if (id !== flow) return;
         if (!room.open) throw new NetError("budget", undefined, room.retryAfter, undefined, room.full);
-        const { line, lang, meant, heard, meantRoman } = await practice.practise(key, state.ui);
+        const { line, lang, meant, heard, meantRoman, meantMeaning } = await practice.practise(key, state.ui);
         if (id !== flow) return;
         if (!line) throw new NetError("gone");
-        const slip = { lang, word: { meant, heard, meantRoman: meantRoman ?? meant } };
-        leave("practice", { fresh: { slip, line, open: true, tries: 0, end: null } });
+        const slip = { lang, word: { meant, heard, meantRoman: meantRoman ?? meant }, meaning: meantMeaning };
+        leave("practice", { fresh: { slip, line, open: true, tries: 0, end: null, ...(!key.meantMeaning && { shown: true as const }) } });
         // Nobody waits for this one.
         void d.takes?.find({ lang, meant }).then((then) => then && state.fresh?.slip === slip && patchFresh({ then }));
       } catch (e) {
@@ -1139,6 +1150,7 @@ export function createGame(d: Deps, ui: Lang) {
         again: null, quiet: false, badFile: false, trouble: null, playing: null,
       });
     },
+    showFresh: () => patchFresh({ shown: true }),
     closeFresh() {
       begin();
       d.onLevel(0, 0);

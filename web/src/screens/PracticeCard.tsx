@@ -11,7 +11,7 @@ export function PracticeCard() {
   if (!demo) return <DuePractice />;
   return (
     <>
-      <p className="lead before-card">In another ride, a learner clearly missed {demo.meantRoman} and tried it again. The next day, the word waits here.</p>
+      <p className="lead before-card">In another ride, a learner clearly missed one word and tried it again. The next day, the word waits here.</p>
       <Card word={demo} />
     </>
   );
@@ -71,10 +71,8 @@ function Card({ word, saving = false, failed = false, onLater }: { word: SlipWor
   return (
     <div className="practice-card">
       <button type="button" aria-busy={state.mic === "sending"} disabled={saving || state.mic !== "off"} onClick={() => void game.practise(word)}>
-        <span><span className="sr">{t("practice.action")}. </span>{rich("practice.today", {
-          heard: name(word.heardRoman, word.heard, word.heardMeaning),
-          meant: name(word.meantRoman, word.meant, word.meantMeaning),
-        })}</span>
+        <span><span className="sr">{t("practice.action")}. </span>{word.meantMeaning && word.meantMeaning !== word.meant ? rich("fresh.recall", { meaning: <strong>{word.meantMeaning}</strong> }) :
+          rich("practice.today", { heard: name(word.heardRoman, word.heard, word.heardMeaning), meant: name(word.meantRoman, word.meant, word.meantMeaning) })}</span>
         <Icon name="on" size={20} />
       </button>
       {onLater && <button type="button" className="link" aria-busy={saving} disabled={saving || state.mic !== "off"} onClick={onLater}>{t("practice.later")}</button>}

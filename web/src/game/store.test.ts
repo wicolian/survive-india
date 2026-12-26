@@ -5,7 +5,7 @@ import type { EarWord } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, freshOffer, notSure, type Deps, type State } from "./store";
+import { createGame, freshOffer, hidden, notSure, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -387,6 +387,21 @@ describe("the word that slipped, in a new sentence after the ride", () => {
     game.closeFresh();
     expect(freshOffer(game.get())).toBeNull();
     expect(game.get().screen).toBe("receipt");
+  });
+
+  it("hides the word until the player asks for it or has said something, and silence says nothing", async () => {
+    const { game, until } = await opened("slip,ok", { clips: [clip(), clip(), clip(false), clip()] });
+    expect(hidden(game.get().fresh!)).toBe(true);
+    void game.talkFresh();
+    await until((s) => s.quiet);
+    expect(hidden(game.get().fresh!)).toBe(true);
+    void game.talkFresh();
+    await until((s) => s.fresh?.tries === 1 && s.mic === "off");
+    expect(hidden(game.get().fresh!)).toBe(false);
+
+    const asked = await opened("ok");
+    asked.game.showFresh();
+    expect(hidden(asked.game.get().fresh!)).toBe(false);
   });
 
   it("ends after the tries that one word has, also when the player goes back, and silence is no try", async () => {

@@ -2,7 +2,7 @@ import { use, useEffect, useRef } from "react";
 import type { Line } from "../contract";
 import { inDoubt } from "../ear/doubt";
 import { useGame } from "../game/live";
-import { freshOver, pieceName, type Fresh, type RideSlip } from "../game/store";
+import { freshOver, hidden, pieceName, recallOf, type Fresh, type RideSlip } from "../game/store";
 import { htmlLang, rich, t } from "../i18n";
 import { openPage } from "../pages";
 import { FilePick } from "../parts/FilePick";
@@ -25,6 +25,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), [end === "right"]);
   const word = slip.word.meantRoman;
+  const gap = hidden(fresh) ? recallOf(fresh)! : undefined;
   const practice = !("before" in slip);
   const demo = use(TomorrowContext) !== null;
   const right = () => {
@@ -56,6 +57,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
                   <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
                   {fresh.then && (demo || fresh.now?.clip.live) && <ThenNow then={fresh.then} />}
                   {demo && <p className="note">One computer voice says both. Right three times in a row, and the word stops coming back.</p>}
+                  {!demo && !fresh.shown && !fresh.tries && recallOf(fresh) && <p className="note">{t("fresh.memory")}</p>}
                   {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
                 </>
               ) : (
@@ -83,10 +85,10 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
           <>
             <div className="sheet-body centre">
               <h1 className="cue" ref={title} tabIndex={-1}>
-                {t("fresh.title", { word })}
+                {gap ? rich("fresh.recall", { meaning: <strong>{gap}</strong> }) : t("fresh.title", { word })}
               </h1>
-              <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} />
-              {demo && <p className="note">The game has three other sentences for {word}. This one has a saved recording.</p>}
+              <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} gap={gap} />
+              {demo && <p className="note">The game has three other sentences for this word. This one has a saved recording.</p>}
               <Says fresh={fresh} />
             </div>
             <Speak over={freshOver(fresh)} />
@@ -97,15 +99,16 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
   );
 }
 
-/** The sentence, with the one word that counts marked in both scripts. */
-function Sentence({ line, meant, lang }: { line: Line; meant: string; lang: string }) {
+/** The sentence, with the one word that counts marked in both scripts. `gap`: only the meaning stands in its place. */
+function Sentence({ line, meant, lang, gap }: { line: Line; meant: string; lang: string; gap?: string | undefined }) {
   const at = line.text.split(" ").indexOf(meant);
-  const marked = (text: string) => text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? <mark key={i}>{w}</mark> : w]);
+  const marked = (text: string, inGap: string) =>
+    text.split(" ").flatMap((w, i) => [i ? " " : "", i !== at ? w : gap ? <mark key="gap" className="gap">{inGap}</mark> : <mark key={i}>{w}</mark>]);
   return (
     <div className="hint">
-      <p className="say">{marked(line.roman)}</p>
+      <p className="say">{marked(line.roman, `${gap}?`)}</p>
       <p className="say-own" lang={lang}>
-        {marked(line.text)}
+        {marked(line.text, "?")}
       </p>
       {/* A player who reads this language has read it already. */}
       {line.meaning !== line.text && <p className="say-means">{line.meaning}</p>}
@@ -143,7 +146,12 @@ function Speak({ over }: { over: boolean }) {
   const { mic, playing, fresh, slow } = state;
   const demo = use(TomorrowContext) !== null;
   const on = playing === "fresh line";
-  const hear = (
+  const hear = fresh && hidden(fresh) ? (
+    <button type="button" className="side" disabled={mic !== "off"} onClick={game.showFresh}>
+      <Icon name="show" />
+      {t("fresh.show")}
+    </button>
+  ) : (
     <button type="button" className="side" disabled={mic !== "off"} aria-pressed={on} onClick={() => void game.playFresh("line")}>
       <Icon name={on ? "stop" : "sound"} />
       {t("street.hearIt")}
@@ -160,7 +168,7 @@ function Speak({ over }: { over: boolean }) {
   return (
     <div className="dock">
       <div className="controls">
-        <span>{(fresh?.line.audio ?? fresh?.line.slow) && hear}</span>
+        <span>{fresh && (hidden(fresh) || (fresh.line.audio ?? fresh.line.slow)) && hear}</span>
         {state.byFile ? (
           <FileTalk mic={mic} slow={slow} onFile={(f) => void game.useFile(f)} />
         ) : (
