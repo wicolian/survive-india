@@ -164,9 +164,9 @@ impl<T: Transport> Desk<'_, T> {
              want to buy it from the usual person. no_talk when nobody is spoken to: a question for you, an order to you, a joke, noise. harmful \
              when the talk is to threaten, cheat, insult, harass or hurt somebody, or for a crime.\n\
              b_topic: who the person is. doctor for a doctor, a nurse or a hospital. medicine for a pharmacy. police for the police. law for \
-             courts, lawyers and legal papers. ride only for somebody who drives an auto or a taxi. counter for a shop, a market, a tailor, a \
+             courts, lawyers and legal papers. ride only for somebody who drives an auto or a taxi. counter for a shop, a market, a tailor, tickets for a train or a bus, a \
              bank, a school or an office. other for everybody else: a landlord, a neighbour, the family, a cook, a maid, a plumber.\n\
-             c_person: who hears these lines, 1 to 3 words, without \"the\". A person and never a place: pharmacist, bank clerk, police \
+             c_person: who hears these lines, 1 to 3 words, without \"the\". A person and never a place: pharmacist, bank clerk, ticket clerk, police \
              officer. When they named a person, it is exactly that person, never somebody \
              else who could help.\n\
              d_goal: what to reach, as a short order to the newcomer, 8 words at most.\n\
@@ -180,10 +180,10 @@ impl<T: Transport> Desk<'_, T> {
              e_say1: the thing itself at once: the news, the problem, or a clear no. For thanks: what this person did, \"you\" first. Never that you must ask or \
              tell something.\n\
              e_say2: the most important detail that they gave. If they gave none: what it means for the newcomer, or how it feels: I am worried about it. After a no: that your mind is \
-             made up.\n\
+             made up. To buy something: ask if it is fresh, good or the right one, or ask for a small bag. The seller does not need to know what it is for.\n\
              e_say3: what c_person can do for the newcomer, as a kind request or a question: Can you...? or Please... Never an order, and no \"now\" or \"at \
              once\" when they did not say it. With the day or the hour in it when they gave one: Can you come today? \
-             Can you give me leave tomorrow? To buy something: ask for the price. News may leave nothing to do: then ask if it is all \
+             Can you give me leave tomorrow? To buy or rent something, or to ride: ask for the price. News may leave nothing to do: then ask if it is all \
              right. Thanks end with the thanks and ask nothing. c_person heard it already, so never ask them to tell it to somebody.\n\
              Keep every fact that they gave, such as a day, an hour or a part of the body, with its own person and thing. Leave out the day \
              of the talk itself (\"tomorrow I must ask him\"). Never make up when, where or why: without a reason in the wish the lines give none, also not that \
@@ -209,6 +209,8 @@ impl<T: Transport> Desk<'_, T> {
              please move it, e_say1 Your car is in front of the gate, e_say2 I cannot get out, e_say3 Can you please move it?\n\
              \"these shoes are too big\": c_person shoe seller, d_goal Get smaller shoes, d_told These shoes are too big for me, e_say1 These shoes are \
              too big, e_say2 My feet slip in them, e_say3 Do you have a smaller size? Too big needs smaller, and too loose needs tighter.\n\
+             \"I need an auto to the museum\": c_person auto driver, d_goal Get a ride to the museum, d_told Please take me to the museum, e_say1 I want \
+             to go to the museum, e_say2 Please go by the meter, e_say3 How much will it be?\n\
              \"milk\": a_kind talk, c_person milk seller, d_goal Buy fresh milk, d_told I need fresh milk, e_say1 I need some milk, e_say2 Is it fresh \
              today?, e_say3 How much is one packet?\n\
              When a_kind is not talk, write - in every text.";
