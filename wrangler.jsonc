@@ -54,7 +54,7 @@
     // The judges have an own pot: people who opened /judge/<code>, where the code is the secret JUDGE_CODE. The public can never
     // touch it, and the judges take nothing from the public. Over all days, and for one address in a day.
     "JUDGE_TOTAL_RUPEES": "400",
-    "JUDGE_DAILY_RUPEES_PER_ADDRESS": "60",
+    "JUDGE_DAILY_RUPEES_PER_ADDRESS": "200",
     // A passkey belongs to one address of the web. HOME is where a page that is opened on workers.dev goes. It needs the
     // secret FRONT_DOOR_SECRET, and a front door that passes requests through. With a redirect there, the two would loop.
     "RP_ID": "survive.kelashik.in",
