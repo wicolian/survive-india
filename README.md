@@ -59,7 +59,7 @@ Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)
 
 1. **Plan.** For the line you were asked to say, plan many narrow listens: each word with a neighbour, so the model has little context to repair with.
 2. **Listen.** Run the listens on Saaras, at the same time.
-3. **Agree.** A word is a slip only when three listens agree, and only when the change is one a learner makes (a retroflex made flat, a long vowel made short, a lost breath). When the listens are split, the ear says "not sure": the first screen asks for the word again, and a ride marks the word with "?" or asks. It never blames you on a doubt.
+3. **Agree.** A word is a slip only when three listens agree, and only when the change is one a learner makes (a retroflex made flat, a long vowel made short, a lost breath). When the listens are split, the ear says "not sure": the first screen asks for the word again, and a ride marks the word "not sure" or asks. It never blames you on a doubt.
 4. **Say the kind of proof.** If the whole line, or a listen that holds a neighbour, also wrote the near word, the slip is said at once. If only the word cut out alone sounded like the near word, the ear says so (`proof: alone`), and the app asks for that one word once more. Nobody is blamed until then: a right word said fast can sound the same.
 5. **Show.** For each word you see three things: what you meant, what a normal ear wrote (plain Saaras), and what the street heard.
 

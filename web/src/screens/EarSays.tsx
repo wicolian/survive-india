@@ -15,6 +15,9 @@ export function notHeard({ words }: EarReport): string | null {
   return unsure.length === 1 ? t("ear.notHeard", { word: unsure[0]!.meantRoman }) : t("ear.notHeardSome");
 }
 
+/** Every word passed. It says what the ear did, and not how well the player spoke. */
+export const allHeard = ({ words }: EarReport) => (words.length === 1 ? t("lab.clearOne", { word: words[0]!.meantRoman }) : t("lab.clear", { n: words.length }));
+
 /** Under the tiles: what happened to the open word, or one line about all of them. */
 export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: ReturnType<typeof useEar>; busy?: boolean; read?: boolean }) {
   const { game } = useGame();
@@ -31,7 +34,7 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
           <WordLines word={word} report={answer.report} dropped={answer.dropped?.includes(ear.open) ?? false} />
         </div>
       ) : (
-        !read && <p className="word-lines">{notHeard(answer.report) ?? t("lab.clear")}</p>
+        !read && <p className="word-lines">{notHeard(answer.report) ?? allHeard(answer.report)}</p>
       )}
       {answer.clip && (word || !read) && (
         <button type="button" className="ab-button" data-tone={word?.verdict === "slip" && !ear.asks ? "wrong" : "unsure"} disabled={busy} onClick={playWord}>

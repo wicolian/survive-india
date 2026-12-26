@@ -14,6 +14,7 @@ import { Rest } from "../parts/Rest";
 import { TalkButton } from "../parts/TalkButton";
 import { Why, WordLines } from "../parts/WordLines";
 import { PageTop } from "./EarPage";
+import { allHeard } from "./EarSays";
 
 const FIRST = 5;
 
@@ -284,7 +285,7 @@ function Says({ reading, saved }: { reading: StreetReading; saved: boolean }) {
                 {ear.settled && (
                   <div className="word-card">
                     <div className="word-lines">
-                      {ear.word ? <WordLines word={ear.word} report={ear.answer.report} dropped={ear.answer.dropped?.includes(ear.open) ?? false} /> : <p>{t("lab.clear")}</p>}
+                      {ear.word ? <WordLines word={ear.word} report={ear.answer.report} dropped={ear.answer.dropped?.includes(ear.open) ?? false} /> : <p>{allHeard(ear.answer.report)}</p>}
                     </div>
                     <button type="button" className="ab-button" data-tone={ear.word?.verdict === "slip" && !ear.asks ? "wrong" : "unsure"} disabled={ear.mic !== "off"} onClick={ear.playWord}>
                       <Icon name="play" size={20} />
