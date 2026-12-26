@@ -1,14 +1,14 @@
 //! The game API without the web server: what happens for a start, a turn, a drill and a voice copy.
 
 use crate::contract::*;
-use crate::desk::{code, Desk, Feel, Label, Worded};
+use crate::desk::{code, spoken_as, Desk, Feel, Label, Worded};
 use crate::sound::{Signer, Sound};
 use engine::{from_hint, pick, understand, Asked, Fixed, Game, Library, Manners, Moment, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
-use futures_util::future::{join, join_all, select, Either};
+use futures_util::future::{join, join_all, select, Either, FutureExt};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
 use serde::{Deserialize, Serialize};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::pin::pin;
 use strict_ear::{roman, Lang, Report, Verdict};
 
@@ -35,10 +35,11 @@ pub struct Session {
     pub game: Game,
     pub npc: Offered,
     pub say: Vec<Offered>,
-    /// The words of the last line that the player read. A drill or a voice copy must be about one of them.
+    /// The words of the last line that the player read, or the words of our own lists in what they said. A drill or a voice copy must be about one of them.
     #[serde(default)]
     pub words: Vec<String>,
-    /// While a word is asked for once more: our own line that the player read. It is not what they said.
+    /// While a word is asked for once more: our own line that the player read. It is not what they said, and it is empty when
+    /// they said something of their own.
     #[serde(default)]
     pub held: String,
     /// What the end card teaches about respect. Only words of our own lists, never the player's line.
@@ -61,9 +62,24 @@ struct Manner {
     word: Option<Word>,
 }
 
-/// The transcript, what it means, the ear's report, the character's words when they were found on the way, and the tone.
-/// The inner `None` of the words: the model was asked and gave nothing good.
-type Heard = (String, Said, Option<Report>, Option<Option<Worded>>, Manner);
+/// What a clip of the player gave.
+struct Heard {
+    transcript: String,
+    said: Said,
+    report: Option<Report>,
+    /// The character's words, when they were found on the way. The inner `None`: the model was asked and gave nothing good.
+    draft: Option<Option<Worded>>,
+    manner: Manner,
+    /// The player said the line that the app showed, and not something of their own.
+    read: bool,
+}
+
+/// All that the words of an answer depend on. When these are the same, words that were found early still fit.
+type Key = (Move, Mood, Feel, Tone, u32);
+
+fn key(turn: &Turn, game: &Game, tone: Tone) -> Key {
+    (turn.mv, turn.mood, Feel::of(game.local), tone, game.asked)
+}
 
 /// The line that the player can say after a rude one.
 const SORRY: &str = "sorry";
@@ -80,7 +96,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let game = game.gently(!self.desk.library.strict(scene.lang));
         // The id is random, so it can pick the greeting.
         let salt = id.bytes().map(usize::from).sum();
-        let npc = self.fixed_line(scene, &turn, ui, salt);
+        let npc = self.fixed_line(scene, &turn, 0, ui, salt);
         let mut session = Session {
             id, ui: ui.into(), started_ms: now_ms, game, npc, say: vec![], words: vec![], held: String::new(), manners: vec![],
         };
@@ -119,10 +135,12 @@ impl<'a, T: Transport> Street<'a, T> {
         let salt = session.game.turn as usize + 1 + session.id.len() + session.started_ms as usize % 7;
         let start = self.desk.now();
         let doubts = RefCell::new(vec![]);
-        let (transcript, said, report, draft, manner) = match &line {
-            Some(l) => self.read_line(scene, session, l, clip, &doubts, |turn, words| voice(turn, &self.answer(scene, turn, words, &session.ui, salt))).await?,
-            None => self.free_line(scene, &session.game, clip).await?,
+        let ready = |turn: &Turn, words: Option<&Worded>, asked: u32| voice(turn, &self.answer(scene, turn, words, asked, &session.ui, salt));
+        let Heard { transcript, said, report, draft, manner, read } = match &line {
+            Some(l) => self.read_line(scene, session, l, clip, &doubts, ready).await?,
+            None => self.free_line(scene, session, clip, None, ready).await?,
         };
+        let line = line.filter(|_| read);
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
 
         let mut game = session.game.clone();
@@ -135,10 +153,10 @@ impl<'a, T: Transport> Street<'a, T> {
             let from = self.desk.now();
             let worded = match draft {
                 Some(words) => words,
-                None => self.desk.word(scene, turn.mv, turn.mood, Feel::of(game.local), manner.tone, &transcript, &session.ui).await,
+                None => self.words(scene, key(&turn, &game, manner.tone), &transcript, &session.ui).await,
             };
             self.desk.mark(if worded.is_some() { "words" } else { "fixed" }, from);
-            let npc = self.answer(scene, &turn, worded.as_ref(), &session.ui, salt);
+            let npc = self.answer(scene, &turn, worded.as_ref(), game.asked, &session.ui, salt);
             voice(&turn, &npc);
             npc
         };
@@ -154,6 +172,7 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         })
         .await;
+        let heard = (!manner.tone.hurts()).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref())).flatten();
         session.game = game;
         session.npc = npc;
         session.held = line.filter(|_| session.game.asking().is_some()).map(|l| l.text).unwrap_or_default();
@@ -162,7 +181,43 @@ impl<'a, T: Transport> Street<'a, T> {
             self.teach(session, scene, manner.word);
         }
         session.say = self.offers(scene, session);
-        Ok(TurnOut { tone: Some(manner.tone), ..self.out(scene, session, &turn, ear) })
+        Ok(TurnOut { tone: Some(manner.tone), heard, ..self.out(scene, session, &turn, ear) })
+    }
+
+    async fn words(&self, scene: &Scene, (mv, mood, feel, tone, asked): Key, transcript: &str, ui: &str) -> Option<Worded> {
+        self.desk.word(scene, mv, mood, feel, tone, transcript, ui, asked).await
+    }
+
+    /// The words that the character acted on: what speech-to-text wrote, with the word that the ear heard in its place. One
+    /// other word at most: the one that puzzles him or that he asks about, else the first slip that counts. No insult is
+    /// shown again.
+    fn he_heard(&self, scene: &Scene, turn: &Turn, game: &Game, line: Option<&Offered>, transcript: &str, ear: Option<&EarReport>) -> Option<HeardLine> {
+        let transcript = transcript.trim();
+        if !transcript.chars().any(char::is_alphanumeric) || self.desk.library.insults(transcript, scene.lang) {
+            return None;
+        }
+        let slips = || ear.into_iter().flat_map(|e| &e.words).filter(|w| w.verdict == Verdict::Slip);
+        let trap = turn.trap.map(|i| scene.traps[i].meant.as_str());
+        let named = slips().find(|w| Some(w.meant.as_str()) == trap)
+            .or_else(|| slips().find(|w| game.asking() == Some(&w.meant)))
+            .or_else(|| slips().find(|w| w.proof != Some(strict_ear::Proof::Alone)));
+        let bare = |t: &str| t.trim_matches(|c: char| c.is_ascii_punctuation() || c == '।').to_string();
+        let text = match named {
+            Some(w) => transcript.split_whitespace().map(|t| if bare(t) == w.meant { t.replace(&w.meant, &w.heard) } else { t.into() }).collect::<Vec<_>>().join(" "),
+            None => transcript.into(),
+        };
+        // The meaning of our own line is true for these words only when each of them was there, and nothing more.
+        let whole = named.is_none() && ear.is_some_and(|e| e.reading.added.is_empty() && e.words.iter().all(|w| matches!(w.verdict, Verdict::Ok | Verdict::Unsure)));
+        Some(HeardLine {
+            roman: roman(&text, scene.lang),
+            text,
+            meaning: line.filter(|_| whole).map(|l| l.meaning.clone()),
+            wrong: named.map(|w| HeardWrong {
+                text: w.heard.clone(),
+                roman: w.heard_roman.clone(),
+                meaning: w.slip.as_ref().and_then(|s| s.heard_meaning.clone()),
+            }),
+        })
     }
 
     fn teach(&self, session: &mut Session, scene: &Scene, said: Option<Word>) {
@@ -201,7 +256,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// it looks at that moment, when its words are there before the ear is done.
     async fn read_line(
         &self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav, doubts: &RefCell<Vec<String>>,
-        ready: impl Fn(&Turn, Option<&Worded>),
+        ready: impl Fn(&Turn, Option<&Worded>, u32),
     ) -> Result<Heard, Failure> {
         let from = self.desk.now();
         let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
@@ -210,6 +265,21 @@ impl<'a, T: Transport> Street<'a, T> {
         let transcript = quick.heard.clone();
         let there = quick.words.iter().filter(|w| matches!(w.verdict, Verdict::Ok | Verdict::Slip)).count();
         let clear = there as f32 / quick.words.len().max(1) as f32;
+        // Their own words, and not our line: a "brother" that is in both does not make it ours. To listen closely for the words
+        // of our line would find nothing.
+        let mostly = there < quick.words.len() && quick.reading.added.len() > there;
+        let own_words = clear < 0.34 || (mostly && line.id != SORRY && self.desk.library.strict(scene.lang));
+        if own_words && transcript.chars().any(char::is_alphanumeric) {
+            let free = self.free_line(scene, session, clip, heard.first().cloned(), ready).await?;
+            // Nobody understood it. Then it can be our line after all, said badly, and the ear shows which words were not there.
+            if !matches!(free.said.act, engine::Act::Unclear) {
+                return Ok(free);
+            }
+            let from = self.desk.now();
+            let report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
+            self.desk.mark("ear", from);
+            return Ok(Heard { report: Some(report), draft: None, read: true, ..free });
+        }
         let numbers = self.numbers(scene)?;
         let hint = scene.hints.iter().find(|h| h.id == line.id);
         let known = match hint {
@@ -227,8 +297,9 @@ impl<'a, T: Transport> Street<'a, T> {
         let answer = |said: &Said, report: &Report, tone: Tone| {
             let mut game = session.game.clone();
             let turn = game.step_in_tone(scene, said, test(said).then_some(report), tone);
-            ((turn.mv, turn.mood, Feel::of(game.local)), turn)
+            (key(&turn, &game, tone), turn)
         };
+        let done = |said, report, draft, manner| Heard { transcript: transcript.clone(), said, report, draft, manner, read: true };
 
         let closer = pin!(async {
             let from = self.desk.now();
@@ -253,11 +324,11 @@ impl<'a, T: Transport> Street<'a, T> {
             Either::Right((report, ahead)) => {
                 let (said, manner) = ahead.await;
                 let report = test(&said).then_some(report);
-                return Ok((transcript.clone(), said, report, None, manner));
+                return Ok(done(said, report, None, manner));
             }
         };
         let (guess, turn) = answer(&said, &quick, manner.tone);
-        let draft = pin!(self.desk.word(scene, guess.0, guess.1, guess.2, manner.tone, &transcript, &session.ui));
+        let draft = pin!(self.words(scene, guess, &transcript, &session.ui));
         let (report, draft) = match select(closer, draft).await {
             Either::Left((report, draft)) if answer(&said, &report, manner.tone).0 == guess => {
                 let from = self.desk.now();
@@ -267,29 +338,92 @@ impl<'a, T: Transport> Street<'a, T> {
             }
             Either::Left((report, _)) => (report, None),
             Either::Right((words, closer)) => {
-                ready(&turn, words.as_ref());
+                ready(&turn, words.as_ref(), guess.4);
                 let report = closer.await;
                 let holds = answer(&said, &report, manner.tone).0 == guess;
                 (report, holds.then_some(words))
             }
         };
         let report = test(&said).then_some(report);
-        Ok((transcript.clone(), said, report, draft, manner))
+        Ok(done(said, report, draft, manner))
     }
 
-    async fn free_line(&self, scene: &Scene, game: &Game, clip: &Wav) -> Result<Heard, Failure> {
-        let terms: Vec<String> = scene.keyterms.iter().chain(&scene.want.words).filter(|t| t.chars().count() <= 64).take(50).cloned().collect();
-        let from = self.desk.now();
-        let transcript = self.desk.transcribe(clip, scene.lang, &terms).await?;
-        self.desk.mark("listen", from);
-        let from = self.desk.now();
-        // A word of the lists is checked while the model reads the line. Only a word that the model found has to wait.
+    /// The player says something of their own. While the model reads it, the ear hears the words again that have a known near
+    /// word, and the character already looks for an answer to what the words alone seem to say. `whole`: the clip was heard
+    /// already. No word is counted against the player here: see [`Desk::near_words`].
+    async fn free_line(
+        &self, scene: &Scene, session: &Session, clip: &Wav, whole: Option<strict_ear::ProbeResult>,
+        ready: impl Fn(&Turn, Option<&Worded>, u32),
+    ) -> Result<Heard, Failure> {
+        let whole = match whole {
+            Some(w) => w,
+            None => {
+                let terms: Vec<String> = scene.keyterms.iter().chain(&scene.want.words).filter(|t| t.chars().count() <= 64).take(50).cloned().collect();
+                let from = self.desk.now();
+                let whole = self.desk.whole(clip, scene.lang, &terms).await?;
+                self.desk.mark("listen", from);
+                whole
+            }
+        };
+        let transcript = whole.text.clone();
         let numbers = self.numbers(scene)?;
-        let ((said, label), listed) = join(self.understood(scene, game, &transcript, numbers), self.manner(scene, clip, &transcript, None)).await;
-        let in_lists = self.desk.library.manners.get(&scene.lang).is_some_and(|m| m.find(&transcript).is_some());
-        let manner = if in_lists { listed } else { self.manner(scene, clip, &transcript, label.as_ref()).await };
-        self.desk.mark("read", from);
-        Ok((transcript, said, None, None, manner))
+        let step = |said: &Said, report: Option<&Report>, tone: Tone| {
+            let mut game = session.game.clone();
+            let turn = game.step_in_tone(scene, said, report, tone);
+            (key(&turn, &game, tone), turn)
+        };
+        let from = self.desk.now();
+        let puzzled = Cell::new(false);
+        let near = async {
+            let report = self.desk.near_words(clip, &whole, scene).await;
+            let shown = |r: &Report| r.words.iter().any(|w| scene.traps.iter().any(|t| t.meant == w.meant && t.heard == w.heard));
+            puzzled.set(report.as_ref().is_some_and(shown));
+            if self.desk.listens() > 1 {
+                self.desk.mark("near", from);
+            }
+            report
+        };
+
+        // Most lines mean what their words say, so the answer starts from that, and the model's reading comes on the way.
+        let empty = !transcript.chars().any(char::is_alphanumeric);
+        let listed = self.desk.library.manners.get(&scene.lang).is_some_and(|m| m.find(&transcript).is_some());
+        let guess = (!empty && !listed).then(|| step(&understand(None, &transcript, scene, numbers, session.game.asked), None, Tone::Plain).0);
+        let early = async {
+            match guess {
+                Some(guess) => self.words(scene, guess, &transcript, &session.ui).await,
+                None => None,
+            }
+        }
+        .shared();
+        let answer = async {
+            // A word of the lists is checked while the model reads the line. Only a word that the model found has to wait.
+            let ((said, label), checked) = join(self.understood(scene, &session.game, &transcript, numbers), self.manner(scene, clip, &transcript, None)).await;
+            let manner = if listed { checked } else { self.manner(scene, clip, &transcript, label.as_ref()).await };
+            self.desk.mark("read", from);
+            let (now, turn) = step(&said, None, manner.tone);
+            // He is puzzled about a word, and has a line for that.
+            if puzzled.get() {
+                return (said, manner, now, None);
+            }
+            let words = if guess == Some(now) { early.clone().await } else { self.words(scene, now, &transcript, &session.ui).await };
+            if !puzzled.get() {
+                ready(&turn, words.as_ref(), now.4);
+            }
+            (said, manner, now, Some(words))
+        };
+        let ahead = async {
+            early.clone().await;
+            std::future::pending::<()>().await
+        };
+        let answer = async {
+            match select(pin!(answer), pin!(ahead)).await {
+                Either::Left((answer, _)) => answer,
+                Either::Right(_) => unreachable!("it never ends"),
+            }
+        };
+        let (report, (said, manner, now, words)) = join(near, answer).await;
+        let holds = step(&said, report.as_ref(), manner.tone).0 == now;
+        Ok(Heard { transcript: transcript.clone(), said, report, draft: words.filter(|_| holds), manner, read: false })
     }
 
     async fn understood(&self, scene: &Scene, game: &Game, transcript: &str, numbers: &engine::Numbers) -> (Said, Option<Label>) {
@@ -323,8 +457,8 @@ impl<'a, T: Transport> Street<'a, T> {
         let ahead = async {
             let mut game = session.game.clone();
             let turn = game.settle(scene, None).filter(|_| asked)?.1?;
-            let key = (turn.mv, turn.mood, Feel::of(game.local));
-            Some((key, self.desk.word(scene, key.0, key.1, key.2, Tone::Plain, &session.held, &session.ui).await))
+            let key = key(&turn, &game, Tone::Plain);
+            Some((key, self.words(scene, key, &session.held, &session.ui).await))
         };
         let longest = asked.then(|| self.desk.talk_ms());
         let (ear, ahead) = join(self.desk.hear_within(clip, word, scene.lang, longest), ahead).await;
@@ -337,14 +471,21 @@ impl<'a, T: Transport> Street<'a, T> {
             session.game.come_down(scene);
         }
         let settled = if asked { session.game.settle(scene, Some(&ear.report)) } else { None };
-        let turn = settled.as_ref().and_then(|s| s.1.as_ref()).map(|turn| {
-            let key = (turn.mv, turn.mood, Feel::of(session.game.local));
+        let mut turn = settled.as_ref().and_then(|s| s.1.as_ref()).map(|turn| {
+            let key = key(turn, &session.game, Tone::Plain);
             let words = ahead.filter(|a| a.0 == key).and_then(|a| a.1);
             Box::new(self.resumed(scene, session, turn, words.as_ref()))
         });
         let out = self.ear_out(&ear.report, &session.ui, ear.ms, Some(scene)).await;
         let (listens, word) = (out.listens, out.words.into_iter().next().ok_or(Fail::Server)?);
         let money = Some(money(scene, &session.game));
+        // The character goes on because of this one word, so it is what he heard.
+        if let Some(turn) = turn.as_mut().filter(|_| matches!(word.verdict, Verdict::Ok | Verdict::Slip)) {
+            let (text, roman) = (word.heard.clone(), word.heard_roman.clone());
+            let slip = word.slip.as_ref();
+            let wrong = slip.map(|s| HeardWrong { text: text.clone(), roman: roman.clone(), meaning: s.heard_meaning.clone() });
+            turn.heard = Some(HeardLine { text, roman, meaning: None, wrong });
+        }
         Ok(EarWord { listens, money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
     }
 
@@ -373,7 +514,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// The turn that waited for a word.
     fn resumed(&self, scene: &Scene, session: &mut Session, turn: &Turn, words: Option<&Worded>) -> TurnOut {
         let salt = session.game.turn as usize + session.id.len() + session.started_ms as usize % 7;
-        session.npc = self.answer(scene, turn, words, &session.ui, salt);
+        session.npc = self.answer(scene, turn, words, session.game.asked, &session.ui, salt);
         session.say = self.offers(scene, session);
         session.held.clear();
         self.out(scene, session, turn, None)
@@ -398,19 +539,19 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     /// The character's answer: the model's words when they are good, else a line of the scene file.
-    fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, ui: &str, salt: usize) -> Offered {
+    fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, asked: u32, ui: &str, salt: usize) -> Offered {
         match words {
             Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
-            None => self.fixed_line(scene, turn, ui, salt),
+            None => self.fixed_line(scene, turn, asked, ui, salt),
         }
     }
 
-    fn fixed_line(&self, scene: &Scene, turn: &Turn, ui: &str, salt: usize) -> Offered {
+    fn fixed_line(&self, scene: &Scene, turn: &Turn, asked: u32, ui: &str, salt: usize) -> Offered {
         let spoken = match turn.trap {
             Some(i) => &scene.traps[i].line,
             None => {
                 // The checks of a scene file make sure that every move has lines.
-                let lines = &scene.lines[&turn.mv];
+                let lines = &scene.lines[&spoken_as(turn.mv, asked)];
                 &lines[salt % lines.len()]
             }
         };
@@ -506,6 +647,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 turns: game.turn,
             }),
             tone: None,
+            heard: None,
             not_sure: game.not_sure.iter().map(|w| Ask { word: w.clone(), roman: roman(w, scene.lang) }).collect(),
             manners: session.manners.iter().map(|l| crate::contract::Manner { said: l.said.as_ref().map(phrase), say: phrase(&l.say) }).collect(),
             sarvam: None,
@@ -527,8 +669,11 @@ impl<'a, T: Transport> Street<'a, T> {
         // `Report::heard` is the first listen of the ear: the whole clip, and nothing that helps speech-to-text.
         let line = Some(&report.heard).filter(|l| !l.is_empty());
         let first = strict_ear::ProbeResult { id: 0, text: report.heard.clone(), words: vec![] };
-        let plain = strict_ear::plain_words(&strict_ear::plan(&report.meant, lang), &[first]);
-        let words = report.words.iter().zip(plain).map(|(w, plain)| {
+        let plan = strict_ear::plan(&report.meant, lang);
+        // The report of free speech has some words of its line only.
+        let mut plain = plan.words.iter().zip(strict_ear::plain_words(&plan, &[first]));
+        let words = report.words.iter().map(|w| {
+            let plain = plain.by_ref().find(|(p, _)| p.meant == w.meant).and_then(|(_, plain)| plain);
             let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
             let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
             let drill = matches!(w.verdict, Verdict::Slip | Verdict::Unsure | Verdict::Missing);

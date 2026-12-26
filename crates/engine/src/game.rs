@@ -133,6 +133,21 @@ pub fn gentle(mut report: Report) -> Report {
     report
 }
 
+/// What the ear made of free speech, where nobody knows what the player meant to say. We only guessed the line, so no slip counts
+/// here: each one is a question, and the second try decides. A right word is no proof of a line read well either, so only the
+/// slips stay. `None`: there is nothing to ask, and the talk goes on as if nobody had listened again.
+pub fn only_questions(mut report: Report) -> Option<Report> {
+    report.words.retain(|w| w.verdict == Verdict::Slip);
+    for w in report.words.iter_mut() {
+        w.proof = Some(Proof::Alone);
+    }
+    let all = report.words.len() as u32;
+    report.reading = strict_ear::Reading { changed: (0..all).collect(), ..strict_ear::Reading::default() };
+    let (good, letters) = report.words.iter().flat_map(|w| &w.aksharas).fold((0, 0), |(g, n), a| (g + a.ok as usize, n + 1));
+    report.score = (good * 100).checked_div(letters).unwrap_or(50) as u8;
+    (all > 0).then_some(report)
+}
+
 /// The listens do not agree, and what they wrote is a near word that this street can show. In a gentle language that is a
 /// question too, and it never costs money. Gives these words, for [`Game::only_a_doubt`].
 pub fn ask_about_traps(report: &mut Report, scene: &Scene) -> Vec<String> {

@@ -903,3 +903,147 @@ fn a_line_to_repeat_rests_after_the_hard_word() {
     let sound = signer.open(line.audio.unwrap().strip_prefix(PATH).unwrap()).unwrap();
     assert!(!line.text.contains("மழை,") && sound.text == line.text.replace("மழை ", "மழை, "), "{}", sound.text);
 }
+
+/// A person says a line of their own, with a lizard in place of the village. The app always sends the line that it shows, so the
+/// server must see by itself that this is another one. Speech-to-text writes the village (first mock) or the lizard (second).
+#[tokio::test]
+async fn a_lizard_in_a_line_of_their_own_is_asked_about_and_counts_only_at_the_second_try() {
+    const OTHER: &str = r#"{"act": "other", "place": "none", "offer": null, "off": null}"#;
+    for (forgives, shown) in [(true, false), (true, true), (false, true)] {
+        let mut p = Player::new(if forgives { mock() } else { Mock::default().chat(|_| OTHER.into()) });
+        let line = p.last.say[0].id.clone();
+        let out = p.play(speech("ಅಣ್ಣ ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ"), shown.then_some(line.as_str())).await.unwrap().clone();
+        assert_eq!(out.ask.as_ref().map(|a| a.word.as_str()), Some("ಹಳ್ಳಿ"), "{forgives} {shown}");
+        assert_eq!((out.misheard.unwrap().prop.as_str(), out.local, out.money.asked), ("lizard", 30, 0), "a question costs nothing");
+        let words = out.ear.unwrap().words;
+        assert_eq!(words.iter().map(|w| (w.meant_roman.as_str(), w.proof)).collect::<Vec<_>>(), [("haLLi", Some(strict_ear::Proof::Alone))]);
+        let heard = out.heard.unwrap();
+        assert!(heard.roman.contains("halli") && !heard.roman.contains("haLLi"), "{heard:?}");
+        assert_eq!(heard.wrong.unwrap().roman, "halli");
+        assert!(!serde_json::to_string(&p.session).unwrap().contains("ತುಂಬಾ"), "no transcript is kept");
+
+        let mut session = p.session.clone();
+        let wrong = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಲ್ಲಿ"), NOW).await.unwrap();
+        assert_eq!((wrong.asked, wrong.turn.unwrap().misheard.unwrap().prop.as_str()), (Some(Asked::Confirmed), "lizard"));
+        let mut session = p.session.clone();
+        let right = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಹಳ್ಳಿ"), NOW).await.unwrap();
+        let on = right.turn.unwrap();
+        assert_eq!((right.asked, on.misheard.is_none(), on.heard.unwrap().roman.as_str()), (Some(Asked::Cleared), true, "haLLi"));
+    }
+}
+
+/// Each listen costs money and time. A line with no word of our lists, a gentle language and a full minute have only the first.
+#[tokio::test]
+async fn a_line_of_their_own_is_heard_again_only_for_a_word_that_we_know() {
+    let gentle = r#"{"languages": {"kn-IN": {"state": "gentle"}}}"#;
+    for (said, proof, room, listens) in [
+        ("ಇವತ್ತು ಬಸ್ ಯಾಕೆ ಇಲ್ಲ", None, u32::MAX, 1),
+        ("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ", None, u32::MAX, 2),
+        ("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ", Some(gentle), u32::MAX, 1),
+        ("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ", None, 1, 1),
+    ] {
+        let mut p = Player::new(mock());
+        if proof.is_some() {
+            p.library = library().with_proof(proof);
+        }
+        let street = Street { desk: Desk::new(&p.sarvam, &p.library).with_room(room), signer: &p.signer };
+        let out = street.turn(&mut p.session.clone(), &speech(said), None, NOW + 1_000).await.unwrap();
+        assert_eq!((p.sarvam.net.calls(STT).len(), out.ask.is_none(), out.ear.is_none()), (listens, true, true), "{said}");
+    }
+}
+
+/// Real people of OpenSLR 79 who said the line right, from the answers that are kept in lab/human. As free speech, nobody is asked
+/// about a word. With the near word in all listens to the word alone, the same clips do get the question.
+#[tokio::test]
+async fn real_people_who_say_the_right_word_in_free_speech_are_not_asked() {
+    #[derive(serde::Deserialize)]
+    struct Kept {
+        id: String,
+        seconds: f32,
+        heard: Vec<strict_ear::ProbeResult>,
+    }
+    let library = Library::built_in();
+    let scene = library.scene("bengaluru-auto").unwrap();
+    let clips: Value = serde_json::from_str(include_str!("../../../lab/human/clips/kn-IN.json")).unwrap();
+    let text = |id: &str| clips["clips"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap()["text"].as_str().unwrap().to_string();
+    let says = |text: &str| Fault::Body(Box::leak(json!({"request_id": "x", "transcript": text, "language_code": "kn-IN"}).to_string().into_boxed_str()));
+    let (mut right, mut asked, mut caught) = (0, 0, 0);
+    for row in include_str!("../../../lab/human/answers/kn-IN.jsonl").lines() {
+        let kept: Kept = serde_json::from_str(row).unwrap();
+        let whole = kept.heard.iter().find(|h| h.id == 0).unwrap();
+        let (line, words) = library.guess(scene, &whole.text);
+        let (line, meant) = (strict_ear::plan(&line, scene.lang), strict_ear::plan(&text(&kept.id), scene.lang));
+        let alone = |word: &str, round: u32| {
+            let i = meant.words.iter().position(|w| w.meant == word)? as u32;
+            kept.heard.iter().find(|h| h.id == round + i).map(|h| h.text.clone())
+        };
+        // One word at a time, and only a clip whose listen to the word alone was kept.
+        let [i] = words[..] else { continue };
+        let word = line.words[i].meant.clone();
+        let Some(first) = alone(&word, 101) else { continue };
+        let near = strict_ear::next_careful(&line, std::slice::from_ref(whole)).len();
+        assert!(near > 0);
+        let sound = Wav { rate: 16_000, samples: vec![9_000; (kept.seconds * 16_000.0) as usize] };
+        let odd = include_str!("../../ear/src/known.txt").lines().filter_map(|l| {
+            let l: Vec<&str> = l.split(' ').collect();
+            (l[0] == "kn-IN").then_some(())?;
+            if l[1] == word { Some(l[2]) } else if l[2] == word { Some(l[1]) } else { None }
+        }).next().unwrap().to_string();
+        for slipped in [false, true] {
+            let sarvam = Sarvam::new(Mock::default(), "k");
+            let answers = if slipped { [Some(odd.clone()), Some(odd.clone()), Some(odd.clone())] } else { [Some(first.clone()), alone(&word, 301), alone(&word, 201)] };
+            answers.into_iter().flatten().for_each(|a| sarvam.net.fault(STT, says(&a)));
+            let report = Desk::new(&sarvam, &library).near_words(&sound, whole, scene).await;
+            match slipped {
+                false => (right, asked) = (right + 1, asked + report.is_some() as u32),
+                true => caught += report.is_some() as u32,
+            }
+        }
+    }
+    assert!(right >= 15, "only {right} clips");
+    assert_eq!((asked, caught), (0, right), "{right} right words");
+}
+
+/// "First put on the seat belt, now let us start", before anybody named a place. The order is place, price, go.
+#[tokio::test]
+async fn he_does_not_start_the_ride_before_there_is_a_deal() {
+    const START: &str = "ಹಳ್ಳಿ ದೂರ ಇರಲಿ, ಮೊದಲು ಸೀಟ್ ಬೆಲ್ಟ್ ಹಾಕಿಕೊಳ್ಳಿ, ಈಗ ಹೊರಡೋಣ.";
+    for line in [START, "ಸರಿ, ಈಗ ಹೊರಡೋಣ."] {
+        let mut p = Player::new(Mock::default().chat(move |b| match wants(b, "line") {
+            true => json!({"line": line, "meaning": "Now let us start."}).to_string(),
+            false => json!({"act": "other", "place": "none", "offer": null, "off": null}).to_string(),
+        }));
+        let lines = |p: &Player, mv: engine::Move| p.library.scenes[0].lines[&mv].iter().map(|l| l.text.clone()).collect::<Vec<_>>();
+        for _ in 0..2 {
+            let said = p.play(speech("ಮಳೆ ಬಂತು"), None).await.unwrap().npc.text.clone();
+            assert!(lines(&p, engine::Move::AskWant).contains(&said), "no place yet, so he asks for it: {said}");
+        }
+        p.read("want", None).await;
+        let said = p.play(speech("ಮಳೆ ಬಂತು"), None).await.unwrap().npc.text.clone();
+        assert!(lines(&p, engine::Move::Nudge).contains(&said), "no deal yet: {said}");
+    }
+}
+
+/// The player waits for the ear, the model's reading and the character's words. They run side by side.
+#[tokio::test]
+async fn an_answer_to_a_line_of_their_own_waits_for_one_chat_and_not_for_two() {
+    let mut p = Player::new(mock());
+    p.sarvam.net.slow(CHAT, 500);
+    p.sarvam.net.slow(STT, 200);
+    let before = p.sarvam.net.now_ms();
+    let out = p.play(speech("ಇವತ್ತು ಬಸ್ ಯಾಕೆ ಇಲ್ಲ"), None).await.unwrap().clone();
+    let took = p.sarvam.net.now_ms() - before;
+    assert_eq!(out.npc.text, "ಬನ್ನಿ ಅಣ್ಣ", "the model's own words");
+    assert!(took < 1_000, "{took} ms");
+}
+
+#[tokio::test]
+async fn every_turn_says_what_he_heard_but_an_insult_is_not_shown_again() {
+    let mut p = at_the_price(mock()).await;
+    let line = p.last.say.iter().find(|l| l.id.starts_with("no")).or(p.last.say.first()).unwrap().clone();
+    let read = p.play(speech(&line.text), Some(&line.id)).await.unwrap().heard.clone().unwrap();
+    assert_eq!((read.text.as_str(), read.meaning.as_deref(), read.wrong), (line.text.as_str(), Some(line.meaning.as_str()), None));
+    let own = p.play(speech("ಮಳೆ ಬಂತು"), None).await.unwrap().heard.clone().unwrap();
+    assert_eq!((own.text.as_str(), own.meaning), ("ಮಳೆ ಬಂತು", None));
+    assert_eq!(p.play(speech("ಮೂರ್ಖ ಆಟೋ ಬೇಗ ಬಾ"), None).await.unwrap().heard, None);
+}

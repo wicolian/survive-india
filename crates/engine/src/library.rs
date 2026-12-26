@@ -287,6 +287,35 @@ impl Library {
         own.filter(|m| !m.trim().is_empty()).map_or(&word.en, |m| m)
     }
 
+    /// The line that the player meant, guessed from what plain speech-to-text wrote in free speech, and which of its words have a
+    /// near word that we know: the traps of the scene and `content/pairs`. When the transcript holds the odd word of a trap
+    /// ("our lizard is far"), the word of the trap was meant ("our village"). Those words come first, then the other words of a
+    /// trap: these the street can show. The list is empty for most lines, and then there is nothing to listen to again.
+    pub fn guess(&self, scene: &Scene, transcript: &str) -> (String, Vec<usize>) {
+        let mut line: Vec<String> = strict_ear::plan(transcript, scene.lang).words.into_iter().map(|w| w.meant).collect();
+        let mut near: Vec<(u8, usize)> = vec![];
+        for (i, word) in line.iter_mut().enumerate() {
+            let odd = scene.traps.iter().find(|t| t.heard == *word);
+            if let Some(t) = odd {
+                near.push((0, i));
+                word.clone_from(&t.meant);
+            } else if scene.traps.iter().any(|t| t.meant == *word) {
+                near.push((1, i));
+            } else if self.meaning(scene.lang, word).is_some() {
+                near.push((2, i));
+            }
+        }
+        near.sort();
+        // A word that is there twice is one question.
+        let mut words: Vec<usize> = vec![];
+        for (_, i) in near {
+            if !words.iter().any(|k| line[*k] == line[i]) {
+                words.push(i);
+            }
+        }
+        (line.join(" "), words)
+    }
+
     /// The English meaning of a listed near word.
     pub fn meaning(&self, lang: Lang, word: &str) -> Option<&str> {
         self.meanings.get(&(lang, word.to_string())).map(String::as_str)

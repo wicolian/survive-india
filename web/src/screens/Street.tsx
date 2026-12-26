@@ -1,4 +1,5 @@
 import { use, useCallback, useEffect, useState } from "react";
+import type { HeardLine } from "../contract";
 import { useGame } from "../game/live";
 import { firstRed, holds, LATER_TRIES, LONG_LINE } from "../game/store";
 import { owesSorry } from "../game/tone";
@@ -21,6 +22,19 @@ import { WordCard } from "./WordCard";
 
 /** For this many turns the meaning is there without a tap. */
 const HELPED_TURNS = 2;
+
+/** One quiet line: the words that he acted on, so nobody has to guess who was wrong. */
+function HeHeard({ heard, who }: { heard: HeardLine; who: string }) {
+  const { roman, wrong } = heard;
+  const meaning = wrong ? wrong.meaning : heard.meaning;
+  return (
+    <span className="caption-heard">
+      {t("call.heard", { who })}:{" "}
+      {wrong ? roman.split(wrong.roman).flatMap((part, i) => (i ? [<mark key={i}>{wrong.roman}</mark>, part] : [part])) : roman}
+      {meaning && ` (${meaning})`}
+    </span>
+  );
+}
 
 export function Street() {
   const { game, state } = useGame();
@@ -108,6 +122,10 @@ export function Street() {
     return null;
   };
 
+  const caption = !!saying && !trouble && !puzzled && (pick ? pick !== "right" || !!named : !reviewing);
+  const heard = !trouble && mode !== "boarding" && turn?.heard;
+  const heHeard = heard && <HeHeard heard={heard} who={who} />;
+
   // The last line of a ride wants no answer.
   const talking = mode === "yours" || (mode === "npc" && !ear && turn?.stage === "talk");
 
@@ -122,7 +140,8 @@ export function Street() {
       </header>
 
       <div className="caption on-street" aria-live="polite">
-        {saying && !trouble && !puzzled && (pick ? pick !== "right" || named : !reviewing) && (
+        {!caption && heHeard && <div className="caption-box">{heHeard}</div>}
+        {caption && saying && (
           <button
             type="button"
             key={named ? "he names it" : pick === "wrong" ? "he heard it" : saying.id}
@@ -133,6 +152,7 @@ export function Street() {
               void game.listenTo("npc");
             }}
           >
+            {heHeard}
             <span className="caption-line" lang={lang}>
               {saying.text}
             </span>

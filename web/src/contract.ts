@@ -40,6 +40,8 @@
 // v22 26 Dec  `listens` on EarReport and DrillOut: every listen behind the answer, with its place in the clip and what Saaras wrote.
 // v23 26 Dec  "Practise your own talk": POST /v1/talk makes a talk of three lines from a wish, and POST /v1/talk/turn hears one line
 //             of it. OwnPart, OwnTalk, OwnTurn and OwnWord are new. Nothing else changed.
+// v24 26 Dec  TurnOut.heard: the words that the character acted on, for one quiet line on the screen. In a strict language the ear
+//             listens again to known near words in free speech too, and asks: TurnOut.ask and .ear, with the asked word only.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -254,6 +256,16 @@ export interface Manner {
 }
 
 /** The answer to /api/start and /api/turn. */
+/** "Manju heard: ..." */
+export interface HeardLine {
+  text: string;
+  roman: string;
+  /** Only when the player said a line of ours, and all of it. In the player's language. */
+  meaning?: string;
+  /** The other word in it, when one word sounded like another one. */
+  wrong?: { text: string; roman: string; meaning?: string };
+}
+
 export interface TurnOut {
   session: string;
   turn: number;
@@ -291,6 +303,8 @@ export interface TurnOut {
    * A sorry with nothing to be sorry for is also "sorry", and then nothing happens.
    */
   tone?: Tone;
+  /** The words of the player that the character acted on. Missing when nothing was heard, and for an insult. */
+  heard?: HeardLine;
   /**
    * Only in a gentle language, for the end card: "We were not sure about these words." They sounded different, and nobody
    * could tell. It is no blame, and it cost nothing. A word leaves the list when it is said right later.
