@@ -133,6 +133,7 @@ body { overflow-wrap: anywhere; }
 .btn { text-wrap: balance; }
 @media (max-width: 19em) {
   :root { --gap: 16px; }
+  body main:not(:has(.hero)) h1 { font-size: 1.625rem; }
   .top { position: relative; flex-wrap: wrap; }
   .brand { white-space: normal; }
   .top nav { display: none; }
