@@ -2,11 +2,27 @@ import { use, useEffect, useRef, useState } from "react";
 import type { EarWord } from "../contract";
 import { HowSaved } from "../parts/HowHeard";
 import { Icon } from "../parts/Icon";
+import { Meter } from "../parts/Meter";
 import { WatchContext } from "./context";
 import { LINE_MEANS, mixed, type SavedLine } from "./lines";
 
 /** Where the choice is: nothing said yet, the near word was said, or the right one was. */
 export type Pick = "open" | "wrong" | "right";
+
+export const NO_FARE = "No fare yet";
+
+/** What he names for the pick. The right word at once is the word that he waited for. */
+export const useNamed = (pick: Pick | null) => {
+  const watch = use(WatchContext);
+  return (pick === "right" && watch?.passed() === 1 && watch.quote) || null;
+};
+
+/** The fare, next to the word that made it. */
+export function PickMeter({ pick, who }: { pick: Pick; who: string }) {
+  const named = useNamed(pick);
+  const cause = pick === "open" ? undefined : { text: `He heard ${pick === "right" ? "village" : "lizard"}`, bad: pick === "wrong" };
+  return <Meter asked={named?.money.asked ?? 0} who={who} saved={0} none={NO_FARE} cause={cause} />;
+}
 
 interface Props {
   who: string;
@@ -22,6 +38,7 @@ interface Props {
 /** The viewer says the line of the slip. Two recordings, and only the sound tells them apart. */
 export function YourPick({ who, word, pick, back, onPick, onClose }: Props) {
   const watch = use(WatchContext)!;
+  const named = useNamed(pick);
   const [lines, setLines] = useState(mixed);
   const [chosen, setChosen] = useState<SavedLine | null>(null);
   const [said, setSaid] = useState<SavedLine | null>(null);
@@ -52,25 +69,22 @@ export function YourPick({ who, word, pick, back, onPick, onClose }: Props) {
         <div role="status">
           {pick === "right" && (
             <p className="pick-heard" data-tone="right">
-              {who} heard <b>{word?.meantRoman}</b>, {word?.slip?.meantMeaning}. The lizard goes.
+              {who} heard <b>{word?.meantRoman}</b>, {word?.slip?.meantMeaning}. The lizard goes
+              {named ? <>, and he asks ₹{named.money.asked}.</> : ". No fare yet: he wants to hear where you go."}
             </p>
           )}
           {pick === "wrong" && (
-            <>
-              <p className="pick-heard" data-tone="wrong">
-                {who} heard <b>{word?.heardRoman}</b>, {word?.slip?.heardMeaning}. That is another word.
-              </p>
-              <p className="tip">{word?.slip?.tip}</p>
-            </>
+            <p className="pick-heard" data-tone="wrong">
+              {who} heard <b>{word?.heardRoman}</b>, {word?.slip?.heardMeaning}. So he names no fare.
+            </p>
           )}
         </div>
-        {said && <HowSaved key={said.clip} clip={said.clip} />}
         {pick !== "right" && (
           <>
             <h2 ref={head} tabIndex={-1} className="say">
               {pick === "open" ? `Which one says ${word?.slip?.meantMeaning}?` : "Mixed again. Which one now?"}
             </h2>
-            <p className="say-means">{LINE_MEANS}</p>
+            {pick === "open" && <p className="say-means">{LINE_MEANS}</p>}
             <div className="pick-two">
               {lines.map((line, i) => (
                 <button key={i} type="button" aria-pressed={chosen === line} data-playing={playing === line || undefined} onClick={() => void hear(line)}>
@@ -81,12 +95,14 @@ export function YourPick({ who, word, pick, back, onPick, onClose }: Props) {
             </div>
           </>
         )}
+        {pick === "wrong" && <p className="tip">{word?.slip?.tip}</p>}
+        {said && <HowSaved key={said.clip} clip={said.clip} />}
         <p className="note">Saved recordings and answers. Computer voice. Nothing is sent.</p>
       </div>
       <div className="dock stack">
         {pick === "right" ? (
           <button ref={on} type="button" className="btn main wide" onClick={onClose}>
-            {back ?? "Go on with the ride"}
+            {back ?? (named ? "Go on with the ride" : "Tell him where you go")}
           </button>
         ) : (
           <>

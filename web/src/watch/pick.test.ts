@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { httpTransport } from "../net/http";
 import { LINES } from "./lines";
 import { openWatch } from "./index";
+import fares from "./pick.json";
 
 const asked: string[] = [];
 
@@ -95,4 +96,25 @@ it("still has the choice when the ride is over: the lizard is back, and only the
   void watch.say(right);
   expect(game.get().prop).toBeNull();
   expect(watch.passed()).toBe(2);
+});
+
+// pick.json has the fares of the real rules: crates/engine/tests/pick.rs plays the same picks there.
+it.each([
+  { picks: [], road: null, asks: [fares.right.now, fares.right.paid] },
+  { picks: [right], road: "right", asks: [fares.right.now, fares.right.after, fares.right.paid] },
+  { picks: [wrong, right], road: "fixed", asks: [fares.fixed.after, fares.fixed.paid] },
+  { picks: [wrong], road: "left", asks: [fares.fixed.after, fares.fixed.paid] },
+])("lets the picks of the viewer make the fare: $road asks $asks", async ({ picks, road, asks }) => {
+  const { game, watch } = await atTheLizard();
+  for (const line of picks) void watch.say(line);
+  const asked: number[] = [];
+  game.watch(() => {
+    const fare = game.get().turn?.money.asked;
+    if (fare && fare !== asked.at(-1)) asked.push(fare);
+  });
+  watch.pause(false);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(asked).toEqual(asks);
+  expect(watch.road()).toBe(road);
+  expect(game.get()).toMatchObject({ screen: "receipt", prop: null, firstQuote: asks[0], turn: { receipt: { paid: asks.at(-1) } } });
 });

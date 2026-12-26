@@ -166,8 +166,11 @@ tape = local(dict(made=date.today().isoformat(), ui=UI, start=start, steps=steps
 for t in [tape["start"], *(s["out"] if s["kind"] == "turn" else s["out"].get("turn", {}) for s in steps)]:
     t["session"] = "tape"
 os.makedirs(OUT, exist_ok=True)
+# The ride of the lizard stays: a viewer who picks the wrong line goes on with it (web/src/watch/roads.ts).
+other = open(os.path.join(WEB, "src/watch/lizard.json")).read()
 for old in os.listdir(OUT):
-    os.remove(os.path.join(OUT, old))
+    if old not in other:
+        os.remove(os.path.join(OUT, old))
 for name, data in files.items():
     open(os.path.join(OUT, name), "wb").write(data)
 json.dump(tape, open(os.path.join(WEB, "src/watch/ride.json"), "w"), ensure_ascii=False, indent=1)

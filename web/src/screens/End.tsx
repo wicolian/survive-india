@@ -1,4 +1,4 @@
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { useGame } from "../game/live";
@@ -11,8 +11,8 @@ import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
 import { TellLink } from "../parts/Tell";
 import { WatchContext } from "../watch/context";
-import { CheckClip, WatchDock } from "../watch/WatchParts";
-import { YourPick, type Pick } from "../watch/YourPick";
+import { CheckClip, PickLine, WatchDock } from "../watch/WatchParts";
+import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
 import { Manners, Unsure } from "./Manners";
 import { NewSentence } from "./NewSentence";
 import { OnceCard, SlipCard } from "./SlipCard";
@@ -25,17 +25,23 @@ export function End() {
   if (!turn || !scene) return null;
   const { receipt } = turn;
   if (state.fresh?.open) return <NewSentence fresh={state.fresh} />;
+  if (turn.stage === "won" && receipt) return <Won receipt={receipt} scene={scene} />;
   return (
     <>
-      <header className="top on-street">
-        <button type="button" className="round" aria-label={t("street.leave")} onClick={() => history.back()}>
-          <Icon name="close" />
-        </button>
-      </header>
-      {turn.stage === "won" && receipt ? <Won receipt={receipt} scene={scene} /> : <Lost scene={scene} again={game.board} />}
+      <Top />
+      <Lost scene={scene} again={game.board} />
     </>
   );
 }
+
+const Top = ({ children }: { children?: ReactNode }) => (
+  <header className="top on-street">
+    <button type="button" className="round" aria-label={t("street.leave")} onClick={() => history.back()}>
+      <Icon name="close" />
+    </button>
+    {children}
+  </header>
+);
 
 function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { game, state } = useGame();
@@ -43,6 +49,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const watch = use(WatchContext);
   const watching = watch !== null;
   const [pick, setPick] = useState<Pick | null>(null);
+  const answer = useNamed(pick)?.npc ?? (pick === "wrong" && watch?.slip.answer);
   const [card, setCard] = useState<Blob | null>(null);
   const [saved, setSaved] = useState(false);
   const { firstQuote } = state;
@@ -77,7 +84,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
 
   return (
     <>
-      {watch && pick === "wrong" && <Again line={watch.slip.answer} lang={htmlLang(scene.lang)} />}
+      <Top>{pick && <PickMeter pick={pick} who={scene.npc.name} />}</Top>
+      {answer && <Again key={answer.meaning} line={answer} lang={htmlLang(scene.lang)} />}
       <section className="sheet won">
         <div className="sheet-body" inert={pick !== null}>
           <h1 ref={head} tabIndex={-1} className="small">{watching ? "Recorded ride to Majestic" : t(kept > 0 ? "won.better" : "won.there")}</h1>
@@ -101,6 +109,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
+            <PickLine />
             {!slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
@@ -127,7 +136,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           pick ? (
             <YourPick
               who={scene.npc.name}
-              word={cleared.at(-1)?.word}
+              word={(cleared.at(-1) ?? slips.at(-1))?.word}
               pick={pick}
               back={t("watch.toBill")}
               onPick={setPick}
@@ -167,7 +176,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   );
 }
 
-/** What the driver answers when the viewer picks the near word: the same words as in the ride. */
+/** What the driver answers to the pick of the viewer: the same words as in the ride. */
 const Again = ({ line, lang }: { line: Line; lang: string }) => (
   <div className="caption on-street" aria-live="polite">
     <div className="caption-box" data-long={line.text.length > LONG_LINE || undefined}>

@@ -6,8 +6,11 @@ import { NetError } from "../net/transport";
 import { Heard } from "../parts/HowHeard";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
+import { Meter } from "../parts/Meter";
 import { StartWatch, WatchContext } from "./context";
 import { LINE_WORD } from "./lines";
+import fares from "./pick.json";
+import { NO_FARE } from "./YourPick";
 
 export function WatchButton({ className, label }: { className: string; label?: string }) {
   const start = use(StartWatch);
@@ -72,6 +75,48 @@ export function WatchTag() {
   const { state } = useGame();
   if (!watch || state.screen !== "street") return null;
   return <p className="watch-tag" role="status">{t("watch.recorded")}</p>;
+}
+
+/** The fare of the recorded ride. When the viewer said lizard, his first price says what that did. */
+export function RoadMeter() {
+  const watch = use(WatchContext)!;
+  const { state } = useGame();
+  const asked = state.turn?.money.asked ?? 0;
+  const lizard = !!watch.road() && watch.road() !== "right";
+  const more = asked - fares.right.after;
+  return (
+    <Meter
+      asked={asked}
+      who={state.scene!.npc.name}
+      saved={state.saved}
+      none={lizard ? NO_FARE : undefined}
+      cause={lizard && asked === fares.fixed.after ? { text: `Lizard: ₹${more} more`, bad: true } : undefined}
+    />
+  );
+}
+
+/** On the bill: what the first pick did to the fare. The prices are the ones of the game (pick.json). */
+export function PickLine() {
+  const watch = use(WatchContext);
+  if (!watch) return null;
+  const { right, fixed, never } = fares;
+  const road = watch.road();
+  const late = watch.late();
+  if (road === "right")
+    return <p className="receipt-cue"><b>You picked village.</b> After three lines he asked ₹{right.after}, not ₹{fixed.after}. Both rides end at ₹{right.paid}.</p>;
+  if (road)
+    return (
+      <p className="receipt-cue">
+        <b>You picked the lizard{road === "fixed" && " first"}.</b> After three lines he asked ₹{fixed.after}, not ₹{right.after}.{" "}
+        {road === "fixed" ? "Your second pick" : "The fix of the learner"} kept it from ₹{never.after}. All end at ₹{fixed.paid}.
+      </p>
+    );
+  if (late === null) return null;
+  return (
+    <p className="receipt-cue">
+      <b>You picked {late ? "village" : "the lizard first"}.</b> On the ride, {late ? `he asks ₹${right.now} for that` : "he names no fare for that"}. This bill was paid before, so it stays.
+    </p>
+  );
 }
 
 /** What came back for Before. `seconds` is null when it is an answer that was kept. */
@@ -149,13 +194,11 @@ function Rechecked({ report, seconds, ref }: Checked & { ref: Ref<HTMLElement> }
 export function WatchDock({ onTry }: { onTry: () => void }) {
   const { game } = useGame();
   const watch = use(WatchContext)!;
-  const on = watch.passed();
   // Who let the ride play can still choose. The yellow button is for that, until the lizard is gone.
   return (
     <div className="dock stack">
-      {on > 0 ? (
+      {watch.passed() ? (
         <>
-          <p className="note passed">You heard the difference on {on === 1 ? "the first try" : on === 2 ? "the second try" : `try ${on}`}.</p>
           <a className="btn main" href="/play/?watch=tomorrow">Preview tomorrow</a>
           <Village main={false} onOpen={game.speaker.stop} />
         </>

@@ -1127,6 +1127,11 @@ export function createGame(d: Deps, ui: Lang) {
     forgetVoice: () => set({ voice: "no", sample: null }),
     board: () => void board(),
     replay: (turn: TurnOut, clip: Clip) => void board({ turn, clip }),
+    /** A recorded ride goes on from another place of its tapes. What was running stops. */
+    goOn(next: Partial<State>) {
+      begin();
+      set({ mic: "off", hint: 0, saved: 0, playing: null, quiet: false, trouble: null, ...next });
+    },
     nextHint() {
       const n = state.turn?.say.length ?? 0;
       if (n > 1 && state.mic === "off") {
