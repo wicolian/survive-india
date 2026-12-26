@@ -1,28 +1,28 @@
 # The strict ear on real human voices
 
-Measured on 25 and 26 December 2026 with the ear of commit `1e2964f` and Sarvam speech-to-text `saaras:v4`.
+Measured on 25 and 26 December 2026 with the ear of commit `abdb92c` and Sarvam speech-to-text `saaras:v4`.
 The recordings are of real people. No native speaker has checked a recording, a word pair or a verdict for us yet.
 
 ## Short answer
 
 - **Fair to people, Kannada, clean test:** 126 people whom nobody tuned the ear on read 150 lines, 1200 words. The ear called 18 words a slip that were
-  said right: **1.5% of words** (95% interval 0.8 to 2.2). **11.3% of lines** had a false alarm (6.5 to 16.4). "Not sure": 5.2% of words (3.9 to 6.7).
+  said right: **1.5% of words** (95% interval 0.8 to 2.2). **11.3% of lines** had a false alarm (6.5 to 16.4). "Not sure": 5.7% of words (4.2 to 7.2).
   Of these 18 words the game blames the speaker for **18** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
 - **Fair to people, Tamil, clean test:** 150 people whom nobody tuned the ear on read 150 lines, 972 words. The ear called 27 words a slip that were
-  said right: **2.8% of words** (95% interval 1.7 to 4.0). **15.3% of lines** had a false alarm (10.0 to 21.3). "Not sure": 6.1% of words (4.7 to 7.5).
+  said right: **2.8% of words** (95% interval 1.7 to 4.0). **15.3% of lines** had a false alarm (10.0 to 21.3). "Not sure": 6.2% of words (4.8 to 7.6).
   Of these 27 words the game blames the speaker for **27** and asks for **0** once more, without blame.
   What this is: adults reading aloud in a quiet room. What it is not: learners, a street, or a phone.
 - **8 other languages, also not tuned on:** 59 of 2136 words = **2.8%**, and 51 of 369 lines = 13.8%.
 - **Planted slips in a real voice:** 157 splices in 8 languages. The ear caught 84: **54%** (for 2 of them the game asks once more, for the rest it says the slip at once). The plain transcript wrote the right word for 60, so it hid **38%** of the slips. These are spliced clips, not learners.
   26 of these splices are pairs that the ear treats as one word by rule, most of them with only the length of the last vowel changed. It cannot catch those. Of the other 131 it caught 84: **64%**.
 
-## Caught and false alarms together (ear `1e2964f`)
+## Caught and false alarms together (ear `abdb92c`)
 
 | Language | Spliced slips caught | Without the pairs that the ear treats as one word | Slips that plain Saaras hid | False alarms, words said right | 95% interval | Lines with a false alarm | Not sure | Clean test for false alarms? |
 |---|---|---|---|---|---|---|---|---|
-| Kannada | **43%** (12 of 28) | 12 of 12 | 43% (12) | **1.5%** (18 of 1200) | 0.8 to 2.2 | 11.3% (17 of 150) | 5.2% | yes |
-| Tamil | **53%** (9 of 17) | 9 of 13 | 41% (7) | **2.8%** (27 of 972) | 1.7 to 4.0 | 15.3% (23 of 150) | 6.1% | yes |
+| Kannada | **43%** (12 of 28) | 12 of 12 | 43% (12) | **1.5%** (18 of 1200) | 0.8 to 2.2 | 11.3% (17 of 150) | 5.7% | yes |
+| Tamil | **53%** (9 of 17) | 9 of 13 | 41% (7) | **2.8%** (27 of 972) | 1.7 to 4.0 | 15.3% (23 of 150) | 6.2% | yes |
 | Telugu | **75%** (15 of 20) | 15 of 18 | 15% (3) | **2.1%** (4 of 195) | 0.5 to 4.2 | 10.0% (4 of 40) | 7.7% | yes |
 | Malayalam | **57%** (12 of 21) | 12 of 21 | 33% (7) | **2.7%** (6 of 224) | 0.5 to 5.3 | 12.5% (5 of 40) | 5.4% | yes |
 | Marathi | **53%** (9 of 17) | 9 of 16 | 29% (5) | **4.5%** (11 of 244) | 1.3 to 8.6 | 17.5% (7 of 40) | 6.1% | yes |
@@ -34,35 +34,35 @@ The recordings are of real people. No native speaker has checked a recording, a 
 can be chance. No learner, phone or street was tested, and no native speaker has checked the words.
 
 
-## Before and after the last changes of the ear (`34b6deb`, `ba11efc`, `1e2964f`)
+## Before and after the last changes of the ear (`34b6deb`, `ba11efc`, `1e2964f`, `abdb92c`)
 
-The change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. The change in `6fee564`: each slip says its proof. "Together": also a listen with a neighbour, or the line, wrote the wrong word. Then the game blames. "Alone": only the listens to the word alone did. Then the game blames nobody and asks for that one word once more. Same recordings, same day.
+The change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. The change in `6fee564`: each slip says its proof. "Together": also a listen with a neighbour, or the line, wrote the wrong word. Then the game blames. "Alone": only the listens to the word alone did. Then the game blames nobody and asks for that one word once more. The change in `abdb92c`: when only two listens wrote the right word, and as many wrote one and the same likely slip, the word is "not sure". Before, it passed as right. Same recordings for all.
 
-| Test | Ear `34b6deb` | Ear `ba11efc` | Ear `1e2964f` |
-|---|---|---|---|
-| Planted slips caught, computer voices | 11 of 24 (**46%**) | 14 of 24 (**58%**) | 14 of 24 (**58%**) |
-| Of these: the game asks once more | 0 | 0 | 4 |
-| Planted slips caught, Kannada, spliced into real voices | 11 of 28 (**39%**) | 12 of 28 (**43%**) | 12 of 28 (**43%**) |
-| Of these: the game asks once more | 0 | 0 | 0 |
-| Caught, without the pairs that the ear treats as one word | 11 of 12 (**92%**) | 12 of 12 (**100%**) | 12 of 12 (**100%**) |
-| Right words blamed, Kannada, clean test | 17 of 1200 (**1.4%**) | 17 of 1200 (**1.4%**) | 18 of 1200 (**1.5%**) |
-| The same set, right words asked once more | 0 of 1200 (**0.0%**) | 0 of 1200 (**0.0%**) | 0 of 1200 (**0.0%**) |
-| The same set, lines with blame | 16 of 150 (**10.7%**) | 16 of 150 (**10.7%**) | 17 of 150 (**11.3%**) |
-| The same set, not sure, words | 65 of 1200 (**5.4%**) | 65 of 1200 (**5.4%**) | 63 of 1200 (**5.2%**) |
-| The same set, listens | 1021 | 1036 | 1035 |
-| Right words blamed, Tamil, clean test | 27 of 972 (**2.8%**) | 27 of 972 (**2.8%**) | 27 of 972 (**2.8%**) |
-| The same set, right words asked once more | 0 of 972 (**0.0%**) | 0 of 972 (**0.0%**) | 0 of 972 (**0.0%**) |
-| The same set, lines with blame | 23 of 150 (**15.3%**) | 23 of 150 (**15.3%**) | 23 of 150 (**15.3%**) |
-| The same set, not sure, words | 59 of 972 (**6.1%**) | 59 of 972 (**6.1%**) | 59 of 972 (**6.1%**) |
-| The same set, listens | 916 | 920 | 920 |
-| Right words blamed, Kannada, voices the ear was tuned on | 9 of 753 (**1.2%**) | 9 of 753 (**1.2%**) | 9 of 753 (**1.2%**) |
-| The same set, right words asked once more | 0 of 753 (**0.0%**) | 0 of 753 (**0.0%**) | 0 of 753 (**0.0%**) |
-| The same set, lines with blame | 9 of 150 (**6.0%**) | 9 of 150 (**6.0%**) | 9 of 150 (**6.0%**) |
-| The same set, not sure, words | 36 of 753 (**4.8%**) | 35 of 753 (**4.6%**) | 35 of 753 (**4.6%**) |
-| Right words blamed, Tamil, voices the ear was tuned on | 3 of 265 (**1.1%**) | 5 of 265 (**1.9%**) | 3 of 265 (**1.1%**) |
-| The same set, right words asked once more | 0 of 265 (**0.0%**) | 0 of 265 (**0.0%**) | 1 of 265 (**0.4%**) |
-| The same set, lines with blame | 3 of 50 (**6.0%**) | 4 of 50 (**8.0%**) | 3 of 50 (**6.0%**) |
-| The same set, not sure, words | 15 of 265 (**5.7%**) | 13 of 265 (**4.9%**) | 14 of 265 (**5.3%**) |
+| Test | Ear `34b6deb` | Ear `ba11efc` | Ear `1e2964f` | Ear `abdb92c` |
+|---|---|---|---|---|
+| Planted slips caught, computer voices | 11 of 24 (**46%**) | 14 of 24 (**58%**) | 14 of 24 (**58%**) | 14 of 24 (**58%**) |
+| Of these: the game asks once more | 0 | 0 | 4 | 4 |
+| Planted slips caught, Kannada, spliced into real voices | 11 of 28 (**39%**) | 12 of 28 (**43%**) | 12 of 28 (**43%**) | 12 of 28 (**43%**) |
+| Of these: the game asks once more | 0 | 0 | 0 | 0 |
+| Caught, without the pairs that the ear treats as one word | 11 of 12 (**92%**) | 12 of 12 (**100%**) | 12 of 12 (**100%**) | 12 of 12 (**100%**) |
+| Right words blamed, Kannada, clean test | 17 of 1200 (**1.4%**) | 17 of 1200 (**1.4%**) | 18 of 1200 (**1.5%**) | 18 of 1200 (**1.5%**) |
+| The same set, right words asked once more | 0 of 1200 (**0.0%**) | 0 of 1200 (**0.0%**) | 0 of 1200 (**0.0%**) | 0 of 1200 (**0.0%**) |
+| The same set, lines with blame | 16 of 150 (**10.7%**) | 16 of 150 (**10.7%**) | 17 of 150 (**11.3%**) | 17 of 150 (**11.3%**) |
+| The same set, not sure, words | 65 of 1200 (**5.4%**) | 65 of 1200 (**5.4%**) | 63 of 1200 (**5.2%**) | 68 of 1200 (**5.7%**) |
+| The same set, listens | 1021 | 1036 | 1035 | 1035 |
+| Right words blamed, Tamil, clean test | 27 of 972 (**2.8%**) | 27 of 972 (**2.8%**) | 27 of 972 (**2.8%**) | 27 of 972 (**2.8%**) |
+| The same set, right words asked once more | 0 of 972 (**0.0%**) | 0 of 972 (**0.0%**) | 0 of 972 (**0.0%**) | 0 of 972 (**0.0%**) |
+| The same set, lines with blame | 23 of 150 (**15.3%**) | 23 of 150 (**15.3%**) | 23 of 150 (**15.3%**) | 23 of 150 (**15.3%**) |
+| The same set, not sure, words | 59 of 972 (**6.1%**) | 59 of 972 (**6.1%**) | 59 of 972 (**6.1%**) | 60 of 972 (**6.2%**) |
+| The same set, listens | 916 | 920 | 920 | 920 |
+| Right words blamed, Kannada, voices the ear was tuned on | 9 of 753 (**1.2%**) | 9 of 753 (**1.2%**) | 9 of 753 (**1.2%**) | 9 of 753 (**1.2%**) |
+| The same set, right words asked once more | 0 of 753 (**0.0%**) | 0 of 753 (**0.0%**) | 0 of 753 (**0.0%**) | 0 of 753 (**0.0%**) |
+| The same set, lines with blame | 9 of 150 (**6.0%**) | 9 of 150 (**6.0%**) | 9 of 150 (**6.0%**) | 9 of 150 (**6.0%**) |
+| The same set, not sure, words | 36 of 753 (**4.8%**) | 35 of 753 (**4.6%**) | 35 of 753 (**4.6%**) | 36 of 753 (**4.8%**) |
+| Right words blamed, Tamil, voices the ear was tuned on | 3 of 265 (**1.1%**) | 5 of 265 (**1.9%**) | 3 of 265 (**1.1%**) | 3 of 265 (**1.1%**) |
+| The same set, right words asked once more | 0 of 265 (**0.0%**) | 0 of 265 (**0.0%**) | 1 of 265 (**0.4%**) | 1 of 265 (**0.4%**) |
+| The same set, lines with blame | 3 of 50 (**6.0%**) | 4 of 50 (**8.0%**) | 3 of 50 (**6.0%**) | 3 of 50 (**6.0%**) |
+| The same set, not sure, words | 15 of 265 (**5.7%**) | 13 of 265 (**4.9%**) | 14 of 265 (**5.3%**) | 14 of 265 (**5.3%**) |
 
 **Read this before you quote it.** The slips with computer voices are the first set of the project. 5 of their 8 word pairs stand in the ear's own list of known pairs since `ba11efc`, so the higher number there is no
 clean proof. And in the clean Kannada set only 11 of 1200 words have a known near word (Tamil: 4 of 972). So these sets show that nothing else broke. They cannot show what the change costs.
@@ -83,12 +83,14 @@ In all sets of this page together, the proof "alone" stood under 4 planted slips
 | Kannada | `6fee564` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
 | Kannada | `7819df9` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
 | Kannada | `1e2964f` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **3.5%** (2; 0.0 to 9.1) | 183 |
+| Kannada | `abdb92c` | 56 | 57 (23 different) | **0.0%** (0; 0.0 to 6.3) | **0.0%** (0; 0.0 to 6.3) | **5.3%** (3; 0.0 to 12.3) | 183 |
 | Tamil | `34b6deb` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **0.0%** (0; 0.0 to 4.5) | **4.9%** (4; 1.2 to 9.8) | 194 |
 | Tamil | `ba11efc` | 80 | 81 (26 different) | **4.9%** (4; 1.2 to 10.3) | **0.0%** (0; 0.0 to 4.5) | **8.6%** (7; 3.7 to 14.6) | 289 |
 | Tamil | `84f7cf2` | 80 | 81 (26 different) | **4.9%** (4; 1.2 to 10.3) | **0.0%** (0; 0.0 to 4.5) | **8.6%** (7; 3.7 to 14.6) | 289 |
 | Tamil | `6fee564` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **7.4%** (6; 2.5 to 13.5) | 289 |
 | Tamil | `7819df9` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **8.6%** (7; 3.7 to 14.6) | 289 |
 | Tamil | `1e2964f` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **8.6%** (7; 3.7 to 14.6) | 289 |
+| Tamil | `abdb92c` | 80 | 81 (26 different) | **2.5%** (2; 0.0 to 6.3) | **2.5%** (2; 0.0 to 6.3) | **8.6%** (7; 3.7 to 14.6) | 289 |
 
 Tamil: 75 people of OpenSLR 127. Kannada: 30 people of OpenSLR 126, and 21 lines of [FLEURS](https://huggingface.co/datasets/google/fleurs) (Google, CC BY 4.0), which gives no speaker ids. Nobody tuned the ear on them.
 
@@ -120,14 +122,14 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 | Odia | [Mozilla Common Voice 22.0](https://commonvoice.mozilla.org/) | CC0 1.0 | 29 | 26 | Volunteers who read sentences at home, on their own phone or laptop. Two or more people voted each clip right. Mother tongue is not asked | no |
 | Odia | [FLEURS](https://huggingface.co/datasets/google/fleurs) | CC BY 4.0 | 11 | not given | Paid native speakers who read Wikipedia sentences. The set gives no speaker names | no |
 
-## False alarms on correct speech, clean test (ear `1e2964f`)
+## False alarms on correct speech, clean test (ear `abdb92c`)
 
 ![False alarms for each language](charts/false-alarms.svg)
 
 | Language | Lines | People | Women / men / not given | Words | Words called a slip | 95% interval | Of these: blamed | Of these: asked once more | Not sure | 95% interval | Lines with a false alarm | 95% interval | Listens for a line | Rupees for a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada | 150 | 126 | 0 / 0 / 150 | 1200 | **1.5%** (18) | 0.8 to 2.2 | 18 | 0 | 5.2% | 3.9 to 6.7 | 11.3% (17) | 6.5 to 16.4 | 6.9 | 0.15 |
-| Tamil | 150 | 150 | 0 / 0 / 150 | 972 | **2.8%** (27) | 1.7 to 4.0 | 27 | 0 | 6.1% | 4.7 to 7.5 | 15.3% (23) | 10.0 to 21.3 | 6.1 | 0.13 |
+| Kannada | 150 | 126 | 0 / 0 / 150 | 1200 | **1.5%** (18) | 0.8 to 2.2 | 18 | 0 | 5.7% | 4.2 to 7.2 | 11.3% (17) | 6.5 to 16.4 | 6.9 | 0.15 |
+| Tamil | 150 | 150 | 0 / 0 / 150 | 972 | **2.8%** (27) | 1.7 to 4.0 | 27 | 0 | 6.2% | 4.8 to 7.6 | 15.3% (23) | 10.0 to 21.3 | 6.1 | 0.13 |
 | Telugu | 40 | 40 | 20 / 20 / 0 | 195 | **2.1%** (4) | 0.5 to 4.2 | 4 | 0 | 7.7% | 3.6 to 12.2 | 10.0% (4) | 2.5 to 20.0 | 5.2 | 0.11 |
 | Malayalam | 40 | 38 | 20 / 20 / 0 | 224 | **2.7%** (6) | 0.5 to 5.3 | 6 | 0 | 5.4% | 2.3 to 8.9 | 12.5% (5) | 2.6 to 23.7 | 5.5 | 0.11 |
 | Marathi | 40 | 35 | 20 / 20 / 0 | 244 | **4.5%** (11) | 1.3 to 8.6 | 11 | 0 | 6.1% | 2.6 to 11.0 | 17.5% (7) | 7.1 to 30.0 | 6.0 | 0.12 |
@@ -152,35 +154,35 @@ answers, the mistakes and the new line lists of all clean sets **outside this re
 A word counts as said right, because the text of the set is taken as the truth. "Not sure" is no accusation: the product asks for the word again. The interval draws
 whole speakers again, because the words of one speaker belong together. FLEURS gives no speaker names, so there each clip counts as one speaker.
 
-## False alarms on the people the ear was tuned on (ear `1e2964f`)
+## False alarms on the people the ear was tuned on (ear `abdb92c`)
 
 **Not a clean test. Do not quote it.** The rules of the ear were chosen with these recordings.
 
 | Language | Lines | People | Women / men / not given | Words | Words called a slip | 95% interval | Of these: blamed | Of these: asked once more | Not sure | 95% interval | Lines with a false alarm | 95% interval | Listens for a line | Rupees for a line |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Kannada | 150 | 57 | 75 / 75 / 0 | 753 | **1.2%** (9) | 0.5 to 2.1 | 9 | 0 | 4.6% | 3.2 to 6.3 | 6.0% (9) | 2.4 to 10.5 | 4.9 | 0.10 |
+| Kannada | 150 | 57 | 75 / 75 / 0 | 753 | **1.2%** (9) | 0.5 to 2.1 | 9 | 0 | 4.8% | 3.3 to 6.4 | 6.0% (9) | 2.4 to 10.5 | 4.9 | 0.10 |
 | Tamil | 50 | 50 | 25 / 25 / 0 | 265 | **1.5%** (4) | 0.4 to 3.0 | 3 | 1 | 5.3% | 2.7 to 8.2 | 8.0% (4) | 2.0 to 16.0 | 5.2 | 0.10 |
 
-## Which slips the false alarms claim (ear `1e2964f`)
+## Which slips the false alarms claim (ear `abdb92c`)
 
 "Whole line only" is the ear before it listens closer. "Plain text" is the share of words that a simple text match calls wrong.
 
-| Language | length | double | nasal | vowel | retroflex | aspiration | voicing | other | sibilant | Whole line only | Plain text |
+| Language | length | double | nasal | retroflex | vowel | aspiration | voicing | other | sibilant | Whole line only | Plain text |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Kannada (clean) | 6 | 7 | 1 | 0 | 0 | 2 | 1 | 0 | 1 | 4.5% | 14.4% |
-| Tamil (clean) | 3 | 5 | 5 | 2 | 9 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
+| Tamil (clean) | 3 | 5 | 5 | 9 | 2 | 0 | 1 | 2 | 0 | 5.9% | 21.2% |
 | Telugu | 2 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 3.1% | 24.1% |
 | Malayalam | 1 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 4.9% | 23.7% |
-| Marathi | 4 | 1 | 1 | 3 | 0 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
+| Marathi | 4 | 1 | 1 | 0 | 3 | 2 | 0 | 0 | 0 | 6.1% | 14.3% |
 | Gujarati | 2 | 0 | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 3.6% | 10.8% |
 | Bengali | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 3.0% | 14.9% |
-| Hindi | 3 | 0 | 1 | 2 | 0 | 2 | 0 | 0 | 0 | 2.7% | 6.4% |
-| Punjabi | 4 | 2 | 4 | 1 | 0 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
-| Odia | 0 | 1 | 0 | 2 | 1 | 0 | 1 | 0 | 0 | 7.7% | 17.9% |
+| Hindi | 3 | 0 | 1 | 0 | 2 | 2 | 0 | 0 | 0 | 2.7% | 6.4% |
+| Punjabi | 4 | 2 | 4 | 0 | 1 | 1 | 1 | 1 | 0 | 8.3% | 16.2% |
+| Odia | 0 | 1 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 7.7% | 17.9% |
 | Kannada (tuned on) | 7 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3.7% | 15.1% |
 | Tamil (tuned on) | 1 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 3.4% | 16.6% |
 
-## Planted slips in a real voice (ear `1e2964f`)
+## Planted slips in a real voice (ear `abdb92c`)
 
 **These are spliced clips, not learners.** One person reads two lines. Word B is cut out of one line and put in the place of word A in the other line.
 
@@ -192,9 +194,9 @@ whole speakers again, because the words of one speaker belong together. FLEURS g
 | Tamil (voices the ear was tuned on) | 17 | 7 | **53%** (9) | 26 to 78 | 0 | 2 | 6 | 41% (7) | 14 to 71 | 10 |
 | Telugu | 20 | 9 | **75%** (15) | 58 to 94 | 0 | 1 | 4 | 15% (3) | 5 to 30 | 16 |
 | Malayalam | 21 | 7 | **57%** (12) | 43 to 76 | 0 | 6 | 3 | 33% (7) | 18 to 48 | 14 |
-| Marathi | 17 | 6 | **53%** (9) | 18 to 74 | 0 | 5 | 3 | 29% (5) | 10 to 67 | 11 |
+| Marathi | 17 | 6 | **53%** (9) | 18 to 74 | 0 | 6 | 2 | 29% (5) | 10 to 67 | 11 |
 | Gujarati | 12 | 4 | **75%** (9) | 47 to 91 | 0 | 1 | 2 | 33% (4) | 14 to 61 | 8 |
-| Bengali | 20 | 5 | **50%** (10) | 30 to 70 | 0 | 5 | 5 | 35% (7) | 15 to 57 | 11 |
+| Bengali | 20 | 5 | **50%** (10) | 30 to 70 | 0 | 6 | 4 | 35% (7) | 15 to 57 | 11 |
 | Hindi | 22 | 5 | **36%** (8) | 19 to 53 | 2 | 7 | 7 | 68% (15) | 41 to 87 | 6 |
 
 **Two kinds of pair.** The ear treats some pairs as one word by rule, for example ಇದು and ಇದೂ, where only the length of the last vowel differs. Speech-to-text writes the
@@ -240,7 +242,7 @@ By kind of slip, all languages together (spliced clips, not learners):
 | other | 4 | 25% | 25% |
 | sibilant | 2 | 0% | 50% |
 
-## One word alone, said right (ear `1e2964f`)
+## One word alone, said right (ear `abdb92c`)
 
 Kannada 60 words by **11 speakers**, Tamil 60 words by **2 speakers** (few people). People recorded single words of their own language for [Lingua Libre](https://lingualibre.org) on Wikimedia Commons. This is the closest free test that we found for the one-word try of the game.
 It is the same path as in the game: a line of one word through the whole loop of the ear. The game takes the word as right only when the verdict is "ok".
@@ -302,6 +304,8 @@ counts for each language for each branch. The builder gets counts, and no word a
 | 26 Dec 2026 | branch `ear-bengali`, trial file sha256 `ecefa988ee04eebf`, count 1 | Cost and harm of reading a Bengali letter the same in its two stored forms (`trial.py`) | All 10, and the hard-word sets of Kannada and Tamil | Bengali only: 4 of 228 right words go from "not sure" to right, and 6 are open (4 were right, 2 were "not sure"). Then we bought the missing listens (3 were enough, `open_words.py`): the 4 stay right, the 2 stay "not sure". Final: 208 right, 17 "not sure". Blamed stays 2, asked stays 1, no change on 20 planted slips |
 | 26 Dec 2026 | The trial files of `ear-bengali` and `ear-game-pairs` again, still count 1 | The same counts, when the Bengali test grew from 228 to 503 right words | Bengali | `ear-bengali`: "not sure" goes from 47 to 40, blamed stays 2. `ear-game-pairs`: no change |
 | 26 Dec 2026 | `1e2964f`, the ear after the merges of `ear-bengali`, `ear-hindi`, `ear-game-pairs` and the eight more languages | The new state of the product. Not a look for choosing: the merges were decided before (`rescore.py`, the same recordings, 6 new listens) | All 10, and the hard-word and one-word sets | No right word is blamed that `7819df9` did not blame. Bengali: 7 words go from "not sure" to right. Hindi: 2 blamed words are now asked, 1 "not sure" word is asked, 2 right words are now "not sure". 3 of 20 planted Telugu slips go from "not sure" to caught. All else is the same |
+| 26 Dec 2026 | branch `ear-split`, trial file sha256 `6d20d7643412a465`, count 1 | Cost and harm of one new rule (`trial.py`): when only two listens wrote the right word, and as many wrote one and the same likely slip, the word is "not sure" and does not pass as right. The rule comes from one real try on the live site: "halli" (lizard) for "haLLi" (village) had passed | All 10, and the hard-word sets of Kannada and Tamil | No change in blamed or asked words, in any set. Right words that go from right to "not sure": 5 of 1200 in the clean Kannada set, 1 of 972 in the clean Tamil set, 1 of 753 Kannada words of the tuning people, 1 of 57 Kannada hard words, none in the other sets. Planted slips that passed as right and are now "not sure": 1 of 17 Marathi, 1 of 20 Bengali. No new listen |
+| 26 Dec 2026 | `abdb92c`, the ear with that rule | The new state of the product. Not a look for choosing (`rescore.py`, the same recordings, 0 new listens) | All 10, and the hard-word and one-word sets | The same counts as the trial. The one-word sets do not change |
 
 ## Limits
 
@@ -345,18 +349,18 @@ Your own voice: read the lines of `record.md`, then `./run.sh score_recordings.p
 
 ## Cost
 
-8396 calls, 16961 seconds of sound, about **174 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
+8710 calls, 18322 seconds of sound, about **186 rupees** at 0.49 rupees a minute. Each call is counted as whole seconds, rounded up.
 This holds every call of this folder, also the first Kannada clips that ran on an older recipe and are not in the tables.
 
 | Language | Calls | Seconds | Rupees |
 |---|---|---|---|
-| Kannada | 2973 | 6279.8 | 63.24 |
-| Tamil | 1844 | 3687.3 | 37.91 |
-| Telugu | 340 | 741.5 | 7.54 |
-| Malayalam | 356 | 729.4 | 7.55 |
-| Marathi | 368 | 755.8 | 7.65 |
-| Gujarati | 301 | 632.9 | 6.47 |
-| Bengali | 633 | 1264.3 | 12.91 |
-| Hindi | 1038 | 1906.5 | 19.98 |
+| Kannada | 3029 | 6553.1 | 65.71 |
+| Tamil | 1878 | 3859.9 | 39.49 |
+| Telugu | 380 | 934.1 | 9.29 |
+| Malayalam | 398 | 901.2 | 9.15 |
+| Marathi | 402 | 900.9 | 8.98 |
+| Gujarati | 325 | 743.3 | 7.48 |
+| Bengali | 673 | 1425.2 | 14.41 |
+| Hindi | 1082 | 2040.5 | 21.26 |
 | Punjabi | 286 | 472.5 | 5.11 |
 | Odia | 257 | 491.0 | 5.14 |

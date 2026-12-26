@@ -297,6 +297,9 @@ fn judge(word: &PlanWord, found: &Found, cuts: &[(u32, WordHeard)], asked: bool,
         (_, Some((n, s))) if n >= AGREE && right <= against && to_blame(&word.meant, s, lang) => (Verdict::Slip, Some(s)),
         _ if other.is_some() => (Verdict::Slip, other),
         (_, None) if right > 0 => (Verdict::Ok, None),
+        // The listens are split: only two wrote the right word, and as many wrote one and the same likely slip.
+        // Nobody can tell which side is right, so this must not pass as "understood".
+        (_, Some((n, s))) if n >= right && right == ENOUGH_RIGHT && to_blame(&word.meant, s, lang) => (Verdict::Unsure, Some(s)),
         _ if right >= ENOUGH_RIGHT => (Verdict::Ok, None),
         (_, Some((_, s))) => (Verdict::Unsure, Some(s)),
         _ => (Verdict::Unsure, cuts.first().map(|(_, l)| l).or(whole)),

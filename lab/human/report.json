@@ -1,5 +1,5 @@
 {
- "ear": "1e2964f",
+ "ear": "abdb92c",
  "model": "saaras:v4",
  "date": "2026-12-26",
  "falseAlarms": {
@@ -20,7 +20,7 @@
       0.02208
      ],
      "askedOnceMore": 0,
-     "unsure": 63,
+     "unsure": 68,
      "linesBlamed": 17
     }
    },
@@ -30,7 +30,7 @@
    "seconds": 851.8,
    "words": 1200,
    "slip": 18,
-   "unsure": 63,
+   "unsure": 68,
    "missing": 0,
    "falseAlarm": 0.015,
    "falseAlarm95": [
@@ -66,10 +66,10 @@
     ]
    },
    "tunedOn": false,
-   "unsureRate": 0.0525,
+   "unsureRate": 0.05667,
    "unsure95": [
-    0.03852,
-    0.06749
+    0.04232,
+    0.07182
    ],
    "clipsWithFalseAlarm95": [
     0.06494,
@@ -116,7 +116,7 @@
       0.0398
      ],
      "askedOnceMore": 0,
-     "unsure": 59,
+     "unsure": 60,
      "linesBlamed": 23
     }
    },
@@ -126,7 +126,7 @@
    "seconds": 627.3,
    "words": 972,
    "slip": 27,
-   "unsure": 59,
+   "unsure": 60,
    "missing": 6,
    "falseAlarm": 0.02778,
    "falseAlarm95": [
@@ -162,10 +162,10 @@
     ]
    },
    "tunedOn": false,
-   "unsureRate": 0.0607,
+   "unsureRate": 0.06173,
    "unsure95": [
-    0.04651,
-    0.07513
+    0.04767,
+    0.07598
    ],
    "clipsWithFalseAlarm95": [
     0.1,
@@ -214,7 +214,7 @@
       0.02095
      ],
      "askedOnceMore": 0,
-     "unsure": 35,
+     "unsure": 36,
      "linesBlamed": 9
     }
    },
@@ -224,7 +224,7 @@
    "seconds": 742.4,
    "words": 753,
    "slip": 9,
-   "unsure": 35,
+   "unsure": 36,
    "missing": 1,
    "falseAlarm": 0.01195,
    "falseAlarm95": [
@@ -260,10 +260,10 @@
     ]
    },
    "tunedOn": true,
-   "unsureRate": 0.04648,
+   "unsureRate": 0.04781,
    "unsure95": [
-    0.03157,
-    0.06265
+    0.03265,
+    0.0643
    ],
    "clipsWithFalseAlarm95": [
     0.02395,
@@ -1680,15 +1680,15 @@
     "speakers": 6,
     "caught": 9,
     "askedOnceMore": 0,
-    "unsure": 5,
+    "unsure": 6,
     "missing": 0,
-    "passed": 3,
+    "passed": 2,
     "caughtRate": 0.52941,
     "caught95": [
      0.18182,
      0.73684
     ],
-    "passedRate": 0.17647,
+    "passedRate": 0.11765,
     "plainFixed": 5,
     "plainFixedRate": 0.29412,
     "plainShown": 11,
@@ -1702,15 +1702,15 @@
     "speakers": 4,
     "caught": 8,
     "askedOnceMore": 0,
-    "unsure": 0,
+    "unsure": 1,
     "missing": 0,
-    "passed": 1,
+    "passed": 0,
     "caughtRate": 0.88889,
     "caught95": [
      0.56499,
      0.98011
     ],
-    "passedRate": 0.11111,
+    "passedRate": 0.0,
     "plainFixed": 2,
     "plainFixedRate": 0.22222,
     "plainShown": 7,
@@ -1746,15 +1746,15 @@
     "speakers": 1,
     "caught": 0,
     "askedOnceMore": 0,
-    "unsure": 0,
+    "unsure": 1,
     "missing": 0,
-    "passed": 1,
+    "passed": 0,
     "caughtRate": 0.0,
     "caught95": [
      0.0,
      0.79346
     ],
-    "passedRate": 1.0,
+    "passedRate": 0.0,
     "plainFixed": 1,
     "plainFixedRate": 1.0,
     "plainShown": 0,
@@ -1915,15 +1915,15 @@
     "speakers": 5,
     "caught": 10,
     "askedOnceMore": 0,
-    "unsure": 5,
+    "unsure": 6,
     "missing": 0,
-    "passed": 5,
+    "passed": 4,
     "caughtRate": 0.5,
     "caught95": [
      0.29929,
      0.70071
     ],
-    "passedRate": 0.25,
+    "passedRate": 0.2,
     "plainFixed": 7,
     "plainFixedRate": 0.35,
     "plainShown": 11,
@@ -1959,15 +1959,15 @@
     "speakers": 5,
     "caught": 10,
     "askedOnceMore": 0,
-    "unsure": 5,
+    "unsure": 6,
     "missing": 0,
-    "passed": 5,
+    "passed": 4,
     "caughtRate": 0.5,
     "caught95": [
      0.29929,
      0.70071
     ],
-    "passedRate": 0.25,
+    "passedRate": 0.2,
     "plainFixed": 7,
     "plainFixedRate": 0.35,
     "plainShown": 11,
@@ -2163,19 +2163,24 @@
  },
  "cost": {
   "all": {
-   "calls": 8396,
-   "seconds": 16961.0,
-   "rupees": 173.52
+   "calls": 8710,
+   "seconds": 18321.7,
+   "rupees": 186.03
   },
   "bn-IN": {
-   "calls": 633,
-   "seconds": 1264.3,
-   "rupees": 12.91
+   "calls": 673,
+   "seconds": 1425.2,
+   "rupees": 14.41
   },
   "bn-IN check": {
    "calls": 20,
    "seconds": 19.0,
    "rupees": 0.21
+  },
+  "bn-IN hint": {
+   "calls": 40,
+   "seconds": 161.0,
+   "rupees": 1.5
   },
   "bn-IN right": {
    "calls": 510,
@@ -2188,14 +2193,19 @@
    "rupees": 2.59
   },
   "gu-IN": {
-   "calls": 301,
-   "seconds": 632.9,
-   "rupees": 6.47
+   "calls": 325,
+   "seconds": 743.3,
+   "rupees": 7.48
   },
   "gu-IN check": {
    "calls": 12,
    "seconds": 11.5,
    "rupees": 0.12
+  },
+  "gu-IN hint": {
+   "calls": 24,
+   "seconds": 110.4,
+   "rupees": 1.01
   },
   "gu-IN right": {
    "calls": 231,
@@ -2208,14 +2218,19 @@
    "rupees": 1.56
   },
   "hi-IN": {
-   "calls": 1038,
-   "seconds": 1906.5,
-   "rupees": 19.98
+   "calls": 1082,
+   "seconds": 2040.5,
+   "rupees": 21.26
   },
   "hi-IN check": {
    "calls": 48,
    "seconds": 40.2,
    "rupees": 0.42
+  },
+  "hi-IN hint": {
+   "calls": 44,
+   "seconds": 134.0,
+   "rupees": 1.27
   },
   "hi-IN readnet": {
    "calls": 261,
@@ -2243,9 +2258,9 @@
    "rupees": 4.29
   },
   "kn-IN": {
-   "calls": 2973,
-   "seconds": 6279.8,
-   "rupees": 63.24
+   "calls": 3029,
+   "seconds": 6553.1,
+   "rupees": 65.71
   },
   "kn-IN alone": {
    "calls": 126,
@@ -2266,6 +2281,11 @@
    "calls": 226,
    "seconds": 301.6,
    "rupees": 3.32
+  },
+  "kn-IN hint": {
+   "calls": 56,
+   "seconds": 273.3,
+   "rupees": 2.47
   },
   "kn-IN known": {
    "calls": 179,
@@ -2288,14 +2308,19 @@
    "rupees": 4.48
   },
   "ml-IN": {
-   "calls": 356,
-   "seconds": 729.4,
-   "rupees": 7.55
+   "calls": 398,
+   "seconds": 901.2,
+   "rupees": 9.15
   },
   "ml-IN check": {
    "calls": 22,
    "seconds": 21.0,
    "rupees": 0.25
+  },
+  "ml-IN hint": {
+   "calls": 42,
+   "seconds": 171.8,
+   "rupees": 1.6
   },
   "ml-IN right": {
    "calls": 222,
@@ -2308,14 +2333,19 @@
    "rupees": 2.77
   },
   "mr-IN": {
-   "calls": 368,
-   "seconds": 755.8,
-   "rupees": 7.65
+   "calls": 402,
+   "seconds": 900.9,
+   "rupees": 8.98
   },
   "mr-IN check": {
    "calls": 20,
    "seconds": 18.9,
    "rupees": 0.21
+  },
+  "mr-IN hint": {
+   "calls": 34,
+   "seconds": 145.1,
+   "rupees": 1.32
   },
   "mr-IN right": {
    "calls": 240,
@@ -2348,9 +2378,9 @@
    "rupees": 5.11
   },
   "ta-IN": {
-   "calls": 1844,
-   "seconds": 3687.3,
-   "rupees": 37.91
+   "calls": 1878,
+   "seconds": 3859.9,
+   "rupees": 39.49
   },
   "ta-IN alone": {
    "calls": 139,
@@ -2366,6 +2396,11 @@
    "calls": 938,
    "seconds": 1924.5,
    "rupees": 19.71
+  },
+  "ta-IN hint": {
+   "calls": 34,
+   "seconds": 172.6,
+   "rupees": 1.58
   },
   "ta-IN known": {
    "calls": 289,
@@ -2383,14 +2418,19 @@
    "rupees": 2.55
   },
   "te-IN": {
-   "calls": 340,
-   "seconds": 741.5,
-   "rupees": 7.54
+   "calls": 380,
+   "seconds": 934.1,
+   "rupees": 9.29
   },
   "te-IN check": {
    "calls": 22,
    "seconds": 21.7,
    "rupees": 0.25
+  },
+  "te-IN hint": {
+   "calls": 40,
+   "seconds": 192.5,
+   "rupees": 1.76
   },
   "te-IN right": {
    "calls": 207,

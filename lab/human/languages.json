@@ -1,5 +1,5 @@
 {
- "ear": "1e2964f",
+ "ear": "abdb92c",
  "model": "saaras:v4",
  "date": "2026-12-26",
  "rule": {
@@ -50,8 +50,8 @@
      ]
     },
     "notSure": {
-     "count": 63,
-     "rate": 0.0525
+     "count": 68,
+     "rate": 0.05667
     },
     "linesBlamedAtOnce": {
      "count": 17,
@@ -84,7 +84,7 @@
    "oneWord": {
     "measured": true,
     "proven": true,
-    "ear": "1e2964f",
+    "ear": "abdb92c",
     "words": 60,
     "people": 11,
     "passRate": {
@@ -137,8 +137,8 @@
      ]
     },
     "notSure": {
-     "count": 59,
-     "rate": 0.0607
+     "count": 60,
+     "rate": 0.06173
     },
     "linesBlamedAtOnce": {
      "count": 23,
@@ -171,7 +171,7 @@
    "oneWord": {
     "measured": true,
     "proven": false,
-    "ear": "1e2964f",
+    "ear": "abdb92c",
     "words": 60,
     "people": 2,
     "passRate": {
@@ -401,8 +401,8 @@
       0.73684
      ]
     },
-    "notSure": 5,
-    "missed": 3,
+    "notSure": 6,
+    "missed": 2,
     "plainSaarasWroteTheRightWord": 5,
     "earWasTunedOnThesePeople": false
    },
@@ -545,8 +545,8 @@
       0.70071
      ]
     },
-    "notSure": 5,
-    "missed": 5,
+    "notSure": 6,
+    "missed": 4,
     "plainSaarasWroteTheRightWord": 7,
     "earWasTunedOnThesePeople": false
    },
