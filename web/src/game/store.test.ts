@@ -236,6 +236,23 @@ describe("a word that only sounded wrong alone", () => {
     expect((await until((s) => s.ear?.fixed.length === 1)).slips[0]?.fixed).toBe(true);
   });
 
+  it("goes with its tiles when the player says something new, and he answers that", async () => {
+    const street = mockTransport(new URLSearchParams("ms=0&say=ask,win&drill=unsure"));
+    const heard = { text: "ಅಣ್ಣ, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗಬೇಕು", roman: "aNNa, mejesTikge hoogabeeku" };
+    const drill: Transport["drill"] = async (...a) => {
+      const out = await street.drill(...a);
+      return { ...out, turn: { ...out.turn!, heard } };
+    };
+    const { game, until } = await asked({ net: { ...street, drill } });
+    const tiles: boolean[] = [];
+    game.watch(() => void (game.get().mode === "npc" && tiles.push(!!game.get().ear)));
+    game.talk();
+    const s = await until((s) => s.mode === "yours");
+    expect(tiles).toContain(false);
+    expect(tiles).not.toContain(true);
+    expect(s).toMatchObject({ prop: null, slips: [], turn: { heard } });
+  });
+
   it.each([
     ["it is right", { query: "drill=ok" }, "ok"],
     ["nobody can tell again", { query: "drill=ask" }, "unsure"],

@@ -692,7 +692,9 @@ export function createGame(d: Deps, ui: Lang) {
       }
     }
     if (!turn) return charge(money, local);
-    await d.wait(DECIDED_MS);
+    // They said something new, and he answers that: the question about the word is over, so its tiles go.
+    if (end === "open" && turn.heard) set({ ear: null });
+    else await d.wait(DECIDED_MS);
     if (id === flow) await reply(id, before, turn, end === "slip");
   }
 
