@@ -117,6 +117,12 @@ fn neighbourhood(caller: &str) -> &str {
     names(caller).find(|n| n.starts_with(NETWORK)).or_else(|| names(caller).next()).unwrap_or_default()
 }
 
+/// The last money of a day is for people who come for the first time that day. So somebody who comes late still gets a live
+/// answer, however much the others talked. A day that is smaller than ten times this keeps nothing back.
+const NEWCOMERS: u64 = 15_000_000;
+/// Who used less than this today is a newcomer.
+const NEWCOMER: u64 = 3_000_000;
+
 // Only the Telegram webhook issues names in this namespace.
 pub const TELEGRAM: &str = "tg-";
 const TELEGRAM_DAY: u64 = 25_000_000;
@@ -133,7 +139,9 @@ impl Book {
     /// Is there no room for this much money? Then whose limit is in the way.
     pub fn full(&mut self, caller: &str, micros: u64, limits: Limits, now_ms: u64) -> Option<Full> {
         self.turn_page(now_ms);
-        if self.total + micros > limits.day {
+        let used = |name: &str| self.addresses.get(name).map_or(0, |e| e.spent) + micros;
+        let kept = if limits.day < 10 * NEWCOMERS || names(caller).all(|n| used(n) <= NEWCOMER * share(n) as u64) { 0 } else { NEWCOMERS };
+        if self.total + micros > limits.day - kept {
             return Some(Full::Street);
         }
         let mut address = limits.address;
@@ -143,7 +151,7 @@ impl Book {
             }
             address = address.min(TELEGRAM_ACCOUNT);
         }
-        let over = |name: &str| self.addresses.get(name).map_or(0, |e| e.spent) + micros > address * share(name) as u64;
+        let over = |name: &str| used(name) > address * share(name) as u64;
         names(caller).any(over).then_some(Full::You)
     }
 
@@ -477,6 +485,23 @@ mod tests {
         b.take("b", 1, LIMITS, NOON + DAY);
         b.settle("a", 50, 0, day);
         assert_eq!(b.total, 1, "yesterday's work must not change today");
+    }
+
+    #[test]
+    fn who_comes_late_in_the_day_still_gets_a_live_answer() {
+        let limits = Limits { address: 60_000_000, per_minute: 1_000, ..Limits::default() };
+        let mut b = Book::default();
+        // Three people talk until the street closes for them.
+        for who in ["a", "b", "c"] {
+            while b.take(who, 1_000_000, limits, NOON) == Answer::Yes {}
+        }
+        assert_eq!((b.total, b.full("c", 1_000_000, limits, NOON)), (135_000_000, Some(Full::Street)));
+        let mut late = 0;
+        while (0..3).all(|_| b.take(&format!("late{late}"), 1_000_000, limits, NOON) == Answer::Yes) {
+            assert_eq!(b.take(&format!("late{late}"), 1_000_000, limits, NOON), Answer::Spent, "a first try, and not a whole evening");
+            late += 1;
+        }
+        assert_eq!((late, b.total), (5, limits.day), "and the day never costs more than its limit");
     }
 
     #[test]

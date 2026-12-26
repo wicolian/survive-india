@@ -132,7 +132,8 @@ the guard does not answer, the call is refused with `budget`. Set `DAILY_RUPEES`
 `wrangler.jsonc`. A refusal is a `429` with `full`: `street` (the limit of the day, for everybody) or `you` (this address), and
 `retryAfter`, the seconds until midnight in India. Its `reason` is `closed`. No ride starts when there is no room to finish it. A call with a
 developer's key counts against the key, its account, the address that it comes from, all keys together, and the day. An IPv6
-network (/48) has three times the limit of one address. `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
+network (/48) has three times the limit of one address. The last ₹15 of a day are for people
+who used less than ₹3 that day, so somebody who comes late still gets a live answer (only when the day has ₹150 or more). `REQUESTS_PER_MINUTE` (90) is for each address too: a turn is two paid requests. The header `x-sarvam-rupees` tells what an answer cost.
 
 **Two pots over all days.** Each paid call takes from one of two pots, and none pays for the other:
 
