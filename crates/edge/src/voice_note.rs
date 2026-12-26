@@ -116,6 +116,13 @@ pub fn decode(mut file: &[u8]) -> Option<Wav> {
         }
         if seq >= 2 {
             previous = granule;
+            // Some phones never mark the last page: Telegram for iPhone before
+            // 26 Oct 2026, and often its older Android recorder. A file that
+            // stops right after a whole page of sound is complete. Without the
+            // mark there is no padding to remove.
+            if file.is_empty() {
+                break total;
+            }
         }
         seq += 1;
     };
@@ -215,6 +222,20 @@ mod tests {
         let crc = checksum(header);
         header[22..26].copy_from_slice(&crc.to_le_bytes());
         assert_eq!(decode(&file).unwrap().samples.len(), 12_800);
+    }
+
+    #[test]
+    fn a_phone_may_leave_out_the_end_mark() {
+        let mut file = note("1");
+        let last = file.windows(5).rposition(|w| w == b"OggS\0").unwrap();
+        file[last + 5] = 0;
+        let crc = checksum(&file[last..]);
+        file[last + 22..last + 26].copy_from_slice(&crc.to_le_bytes());
+        // 51 packets of 20 ms, less the 312 ticks before the sound starts.
+        assert_eq!(decode(&file).unwrap().samples.len(), (51 * 960 - 312) / 3);
+        // Cut in the middle of its last page, it is not whole.
+        assert!(decode(&file[..file.len() - 1]).is_none());
+        assert!(decode(&file[..last + 27]).is_none());
     }
 
     #[test]
