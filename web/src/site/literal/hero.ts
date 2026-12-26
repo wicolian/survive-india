@@ -146,7 +146,7 @@ function choose(n: number) {
   scene.drop(null);
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
-  $("[data-driver]").textContent = line.driver;
+  $("[data-ask]").textContent = line.ask;
   $("[data-tongue]").textContent = language.textContent = copy.languages[line.lang];
   mic.setAttribute("aria-label", micLabel);
   note.textContent = startNote();
@@ -241,14 +241,15 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   other.closest<HTMLElement>("div")!.hidden = heard !== line.heard;
   if (heard === line.heard) tile(other, heard);
   $("[data-sound]").hidden = !heard;
-  $("[data-cue]").replaceChildren(...(asked ? [copy.toBeSure(proof === "alone", heard!, line.meant)] : sound()));
+  // One thing to do. Why it is a question, and what the plain transcript said, stand under "More".
+  $("[data-cue]").replaceChildren(...sound());
   $("[data-stock]").hidden = !liveCheck; // the line above says it for a recording
   const reply = heard ? (heard === line.heard ? line.reply : null) : line.yes;
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
   // The transcript is named only when it really did keep the intended word.
   const missed = heard && plain.own === line.meant.own ? copy.transcript(line.meant.en) : "";
-  $("[data-from]").textContent = [liveCheck ? "" : copy.resultOfRecording, missed].filter(Boolean).join(" ");
-  $("[data-how]").textContent = liveCheck ? liveCheck + driver : "";
+  $("[data-from]").textContent = liveCheck ? "" : copy.resultOfRecording;
+  $("[data-how]").textContent = [asked && copy.toBeSure(proof === "alone", heard!, line.meant), missed, liveCheck && liveCheck + driver].filter(Boolean).join(" ");
   // After a right line comes the next line of the same language, when there is one.
   const sister = heard ? -1 : lines.findIndex((l, i) => l.lang === line.lang && i !== at);
   next = sister < 0 ? at : sister;

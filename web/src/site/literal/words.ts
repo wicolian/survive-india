@@ -297,7 +297,7 @@ type HindiPair = (typeof hindi.pairs)["ox"];
 export const lines: readonly Line[] = PAGE === "en" ? (allLines as Line[]) : (allLines as Line[]).map((l) => {
   const h = (hindi.lines as Record<string, HindiLine>)[l.id]!;
   return {
-    ...l, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound },
+    ...l, ask: h.ask, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound },
     meant: { ...l.meant, en: h.meant }, heard: { ...l.heard, en: h.heard },
     reply: l.reply && { ...l.reply, en: h.reply }, yes: { ...l.yes, en: h.yes },
   };

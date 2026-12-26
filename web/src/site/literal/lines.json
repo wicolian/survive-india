@@ -1,6 +1,7 @@
 [
  {
   "id": "village",
+  "ask": "Tell Manju how far your village is.",
   "lang": "kn-IN",
   "scene": "bengaluru-auto",
   "driver": "Manju",
@@ -85,6 +86,7 @@
  },
  {
   "id": "rain",
+  "ask": "Tell Selvam that it will rain.",
   "lang": "ta-IN",
   "scene": "chennai-auto",
   "driver": "Selvam",
@@ -159,6 +161,7 @@
  },
  {
   "id": "ox",
+  "ask": "Warn Raju about the ox on the road.",
   "lang": "hi-IN",
   "scene": "delhi-auto",
   "driver": "Raju",
@@ -238,6 +241,7 @@
  },
  {
   "id": "person",
+  "ask": "Tell Biju that one more can get in.",
   "lang": "ml-IN",
   "scene": "kochi-auto",
   "driver": "Biju",
@@ -313,6 +317,7 @@
  },
  {
   "id": "milk",
+  "ask": "Ask Manju for a glass of milk.",
   "lang": "kn-IN",
   "scene": "bengaluru-auto",
   "driver": "Manju",
@@ -392,6 +397,7 @@
  },
  {
   "id": "promise",
+  "ask": "Tell Jassi that he can trust you.",
   "lang": "pa-IN",
   "scene": "amritsar-auto",
   "driver": "Jassi",
@@ -470,6 +476,7 @@
  },
  {
   "id": "taxi",
+  "ask": "Tell Tapan what you need.",
   "lang": "bn-IN",
   "scene": "kolkata-taxi",
   "driver": "Tapan",
@@ -548,6 +555,7 @@
  },
  {
   "id": "bridge",
+  "ask": "Tell Sachin where to stop.",
   "lang": "mr-IN",
   "scene": "mumbai-auto",
   "driver": "Sachin",
@@ -622,6 +630,7 @@
  },
  {
   "id": "vehicle",
+  "ask": "Ask Bhavesh to stop here.",
   "lang": "gu-IN",
   "scene": "ahmedabad-auto",
   "driver": "Bhavesh",
@@ -700,6 +709,7 @@
  },
  {
   "id": "old",
+  "ask": "Tell Srinu that the vehicle is old.",
   "lang": "te-IN",
   "scene": "hyderabad-auto",
   "driver": "Srinu",
@@ -774,6 +784,7 @@
  },
  {
   "id": "empty",
+  "ask": "Tell Bapi that the auto is empty.",
   "lang": "od-IN",
   "scene": "bhubaneswar-auto",
   "driver": "Bapi",

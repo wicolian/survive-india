@@ -47,6 +47,20 @@ SOUNDS = {
     "old": ("t", "touch your teeth with your tongue"),
     "empty": ("kh", "with a puff of air"),
 }
+# Why you say the line to this driver. It stands above the line. Ours too.
+ASKS = {
+    "village": "Tell Manju how far your village is.",
+    "rain": "Tell Selvam that it will rain.",
+    "ox": "Warn Raju about the ox on the road.",
+    "person": "Tell Biju that one more can get in.",
+    "milk": "Ask Manju for a glass of milk.",
+    "promise": "Tell Jassi that he can trust you.",
+    "taxi": "Tell Tapan what you need.",
+    "bridge": "Tell Sachin where to stop.",
+    "vehicle": "Ask Bhavesh to stop here.",
+    "old": "Tell Srinu that the vehicle is old.",
+    "empty": "Tell Bapi that the auto is empty.",
+}
 # A driver whose answer to this word is already in the repo as a recording. The others answer in writing.
 VOICED = {"village": "/watch/6d693d4a2f.mp3"}
 # He asks you in when you said it right. It is one of his own greetings. The street is at dusk, so not the ones about the sun.
@@ -103,7 +117,7 @@ def one(id, scene, meant, heard, voice, en, wrong, right):
     letters, tip = SOUNDS[id]
     assert letters in roman(meant, lang), (id, "the word does not have these letters")
     return {
-        "id": id, "lang": lang, "scene": scene, "driver": place["npc"]["name"],
+        "id": id, "ask": ASKS[id], "lang": lang, "scene": scene, "driver": place["npc"]["name"],
         "ride": {"to": place["want"]["meaning"]["en-IN"], "newcomer": place["money"]["outsider"], "fair": place["money"]["fair"]}, "gentle": STATE[lang] != "strict",
         "words": [{"own": w, "roman": roman(w, lang)} for w in words], "at": at, "en": en.replace("}", "{").split("{"),
         "meant": {"own": meant, "roman": roman(meant, lang), "en": trap and trap.get("meantMeaning") or pair[a + "Meaning"].split(",")[0]},
