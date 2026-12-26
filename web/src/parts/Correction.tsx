@@ -10,7 +10,7 @@ import { Heard } from "./HowHeard";
 import { Icon } from "./Icon";
 import { Proof } from "./WordLines";
 
-interface Sound {
+export interface Sound {
   label: string;
   tone: "wrong" | "right" | "unsure";
   /** It plays now. A tap stops it. */
@@ -103,7 +103,7 @@ export function OneWord({ own, turn, word, busy, hear, clip }: Props) {
   if (!clip && word.audio) sounds.push({ label: t("say.slow"), tone: "unsure", onTap: () => void hear(word.audio, "helper", 0.72) });
   return (
     <CorrectionCard
-      lang={own.lang} roman={word.roman} text={word.text} sounds={sounds} busy={busy}
+      lang={own.lang} roman={word.roman} text={word.text} meaning={word.meaning ?? slip?.slip?.meantMeaning} sounds={sounds} busy={busy}
       tip={slip?.slip?.tip ?? (step === "repeat" ? t("slip.notYet") : t("ask.line", { meant: word.roman }))}
       proof={ear && (() => (
         <>

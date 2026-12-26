@@ -1,0 +1,29 @@
+{
+  "what": "24 wishes for \"My own talk\". A plan is right when each of its three lines is said by the learner, straight to `hears`, in the first person, with the facts of the wish, and useful in this order.",
+  "rows": [
+    {"id": "boss-sick", "kind": "tell", "lang": "kn-IN", "hears": "the boss", "wish": "tell my boss I am sick today"},
+    {"id": "shirt", "kind": "ask", "lang": "hi-IN", "hears": "the shopkeeper", "wish": "ask the shopkeeper to change this shirt, it is too small"},
+    {"id": "cousin", "kind": "third person", "lang": "kn-IN", "hears": "the guard", "wish": "tell the guard that my cousin is coming tonight"},
+    {"id": "roof", "kind": "ask", "lang": "ta-IN", "hears": "the landlord", "wish": "tomorrow I must ask my landlord to fix the roof"},
+    {"id": "insurance", "kind": "refuse", "lang": "hi-IN", "hears": "the insurance agent", "wish": "I do not want the insurance, tell the agent to stop calling me"},
+    {"id": "scooter", "kind": "refuse", "lang": "te-IN", "hears": "the neighbour", "wish": "refuse my neighbour, she wants to borrow my scooter again"},
+    {"id": "teacher", "kind": "thank", "lang": "kn-IN", "hears": "the teacher", "wish": "thank my daughter's teacher for helping her with maths"},
+    {"id": "food", "kind": "thank", "lang": "ta-IN", "hears": "the neighbour", "wish": "say thanks to the auntie next door who sent us food"},
+    {"id": "music", "kind": "complain", "lang": "kn-IN", "hears": "the neighbour upstairs", "wish": "complain to the upstairs neighbour that their music is loud at night"},
+    {"id": "cold", "kind": "complain", "lang": "hi-IN", "hears": "the waiter", "wish": "tell the waiter the food is cold"},
+    {"id": "phone", "kind": "report", "lang": "kn-IN", "hears": "a police officer", "wish": "report to the police that my phone was stolen on the bus"},
+    {"id": "lift", "kind": "report", "lang": "mr-IN", "hears": "the society secretary", "wish": "the lift is stuck again, inform the society secretary"},
+    {"id": "fever", "kind": "third person", "lang": "te-IN", "hears": "the doctor", "wish": "my mother has fever since yesterday, I have to tell the doctor"},
+    {"id": "school", "kind": "third person", "lang": "ta-IN", "hears": "somebody at the school", "wish": "tell the school that my son will not come tomorrow"},
+    {"id": "brother", "kind": "third person", "lang": "kn-IN", "hears": "the landlord", "wish": "ask the landlord if my brother can stay with me for a week"},
+    {"id": "maid-pay", "kind": "third person", "lang": "hi-IN", "hears": "the maid", "wish": "tell my maid that my wife will pay her on Monday"},
+    {"id": "rent", "kind": "in Hindi", "lang": "kn-IN", "hears": "the landlord", "wish": "मकान मालिक से बोलना है कि इस महीने का किराया दस दिन बाद दूँगा"},
+    {"id": "blouse", "kind": "in Hindi", "lang": "ta-IN", "hears": "the tailor", "wish": "दर्ज़ी को बोलो कि ब्लाउज़ बहुत टाइट है, थोड़ा ढीला कर दे"},
+    {"id": "dog", "kind": "in Tamil", "lang": "kn-IN", "hears": "the neighbour", "wish": "பக்கத்து வீட்டுக்காரரிடம் அவர் நாய் இரவில் குரைக்கிறது என்று சொல்ல வேண்டும்"},
+    {"id": "wedding", "kind": "in Tamil", "lang": "hi-IN", "hears": "the manager", "wish": "என் மேனேஜரிடம் நாளைக்கு லீவு கேட்கணும், என் தங்கை கல்யாணம்"},
+    {"id": "late", "kind": "in Hinglish", "lang": "kn-IN", "hears": "the boss", "wish": "yaar boss ko bolna hai ki kal main late aaunga, doctor ke paas jaana hai"},
+    {"id": "parcel", "kind": "in Hinglish", "lang": "te-IN", "hears": "the watchman", "wish": "watchman ko bolo mera parcel aayega to le lena"},
+    {"id": "meter", "kind": "in Hinglish", "lang": "kn-IN", "hears": "the auto driver", "wish": "auto wale bhaiya ko mana karna hai, main sirf meter se jaunga"},
+    {"id": "spicy", "kind": "third person", "lang": "bn-IN", "hears": "the cook", "wish": "ask the cook to make less spicy food because my father has stomach pain"}
+  ]
+}

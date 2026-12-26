@@ -83,6 +83,13 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
     void paintCard(state.computer ? { ...receipt, fixed: [] } : receipt, scene, firstQuote).then(setCard, () => setCard(null));
   }, [receipt, scene, firstQuote, watching, state.computer]);
 
+  const share = (look: string) => (
+    <button type="button" className={look} disabled={!card} onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}>
+      <Icon name="share" size={20} />
+      {t(saved ? "won.saved" : "won.share")}
+    </button>
+  );
+
   return (
     <>
       <Top>{pick && <PickMeter pick={pick} who={scene.npc.name} />}</Top>
@@ -131,13 +138,14 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             </Suspense>
           )}
           <Unsure />
-          <RideMade />
-          {!watching && state.sounds.length > 0 && (
-            <button type="button" className="link" onClick={() => openPage("sounds")}>
-              {t("won.sounds")}
-            </button>
+          {watching ? <RideMade /> : (
+            <More>
+              {state.sounds.length > 0 && <SoundsLink />}
+              <button type="button" className="link" onClick={() => history.back()}>
+                {t("won.other")}
+              </button>
+            </More>
           )}
-          {!watching && <TellLink />}
         </div>
         {watch ? (
           pick ? (
@@ -159,21 +167,11 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <div className="dock stack">
             <Offer />
             {listens && <Village onOpen={game.speaker.stop} />}
-            <button
-              type="button"
-              className={offer || listens ? "link" : "btn main wide"}
-              disabled={!card}
-              onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}
-            >
-              <Icon name="share" size={20} />
-              {t(saved ? "won.saved" : "won.share")}
-            </button>
+            {!offer && !listens && share("btn main wide")}
             <div className="pair">
+              {(offer || listens) && share("link")}
               <button type="button" className="link" onClick={game.board}>
                 {t("won.again")}
-              </button>
-              <button type="button" className="link" onClick={() => history.back()}>
-                {t("won.other")}
               </button>
             </div>
           </div>
@@ -191,6 +189,24 @@ const Again = ({ line, lang }: { line: Line; lang: string }) => (
       <span className="caption-means">{line.meaning}</span>
     </div>
   </div>
+);
+
+/** What nobody needs to go on: one quiet line that opens. */
+const More = ({ children }: { children: ReactNode }) => (
+  <details className="why end-more">
+    <summary>{t("start.more")}</summary>
+    <div className="stack">
+      {children}
+      <TellLink />
+      <RideMade />
+    </div>
+  </details>
+);
+
+const SoundsLink = () => (
+  <button type="button" className="link" onClick={() => openPage("sounds")}>
+    {t("won.sounds")}
+  </button>
 );
 
 /** The word that slipped, in a sentence that was not in the ride. */
@@ -218,16 +234,12 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <SlipCard />
         <OnceCard />
         <Unsure />
-        <RideMade />
-        <TellLink />
+        <More><SoundsLink /></More>
       </div>
       <div className="dock stack">
         <Offer />
-        <button type="button" className={freshOffer(state) ? "btn wide" : "btn main wide"} onClick={again}>
+        <button type="button" className={freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
           {t("lost.again")}
-        </button>
-        <button type="button" className="link" onClick={() => openPage("sounds")}>
-          {t("won.sounds")}
         </button>
       </div>
     </section>

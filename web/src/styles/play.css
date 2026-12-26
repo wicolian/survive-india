@@ -511,7 +511,6 @@ button.talk { border-radius: var(--r-card); }
 .listen-wrote [data-tone="unsure"] { color: var(--unsure); }
 .listen-wrote [data-tone="none"] { font-weight: 400; color: var(--ink-2); }
 .word-lines .proof + .tip { margin-top: 0.5rem; }
-/* The same at the end of the ride, with one more try */
 /* What it used at Sarvam: one quiet line that opens */
 .made { max-width: 24rem; margin: 0.25rem auto 0; font-size: 0.9375rem; color: var(--ink-2); }
 .made summary { display: flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 2.75rem; cursor: pointer; list-style: none; }
@@ -534,9 +533,17 @@ button.talk { border-radius: var(--r-card); }
 .burn-list dt { color: var(--jasmine); }
 .burn-list :is(dd, p) { color: var(--jasmine-dim); }
 
+/* The end of a ride: the same card on the paper of the sheet, with no box around it. */
+.end-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; max-width: 24rem; margin: 1.25rem auto 0; }
+.play .end-card .cue { font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-align: center; }
+.end-card > .link { justify-self: center; }
+.play .end-card.manners .cue { text-align: left; }
+.end-more { margin-top: 0.25rem; }
+.end-more .stack { justify-items: center; }
 .slip-card { display: grid; gap: 0.75rem; margin: 1rem auto 0.5rem; max-width: 24rem; padding: 1rem 1.125rem; border-radius: var(--r-card); background: var(--well); }
 .slip-card h2 { font-size: 1.1875rem; line-height: 1.25; }
-.say-again { --level: 0; background: var(--raised); }
+.say-again { --level: 0; }
+.btn.say-again { background: var(--raised); }
 .say-again[data-mic="listening"] { box-shadow: 0 0 0 calc(2px + var(--level) * 10px) var(--auto-yellow); }
 .tip { margin-top: 0.375rem; font-size: 1.0625rem; color: var(--ink-2); }
 .ab { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.625rem; }
@@ -608,7 +615,7 @@ button.talk { border-radius: var(--r-card); }
 .receipt dd { flex: none; white-space: nowrap; font: 600 1.0625rem var(--mono); }
 [data-watch] .receipt dl { margin-top: 0; padding-top: 0; border: none; }
 [data-watch] .won .receipt { margin-top: 0.75rem; padding-block: 0.625rem 1rem; }
-[data-watch] .won .slip-card { gap: 0.5rem; margin-block: 0.75rem 0; padding-block: 0.75rem; }
+[data-watch] .won .end-card { gap: 0.5rem; margin-block: 0.75rem 0; }
 [data-watch] .won .proof div { padding-block: 0.25rem; }
 .check-clip { text-align: center; }
 .recheck { margin-top: 0.75rem; text-align: left; }
@@ -691,6 +698,14 @@ button.talk { border-radius: var(--r-card); }
   .proof div, .proof:has([data-tone="unsure"]) div { grid-template-columns: minmax(0, 1fr); }
   .slip-card { grid-template-columns: minmax(0, 1fr); }
   .receipt dl div { flex-wrap: wrap; }
+  /* The two sounds stay next to each other, and the big button stays in view. */
+  .end-card .ab { grid-auto-flow: column; }
+  .play:not([data-watch], [data-watch] *) :is(.won, .lost) .dock { position: sticky; bottom: 0; z-index: 2; }
+  .play :is(.won, .lost) .dock .link { padding-inline: 0.25rem; font-size: 0.875rem; }
+  .play :is(.won, .lost) .dock .pair { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+  .won .receipt { margin-top: 0.5rem; padding-block: 0.5rem 0.875rem; }
+  .won .receipt-place { display: none; }
+  .won .receipt dl { margin-top: 0; padding-top: 0; border: none; }
 }
 
 /* A label that opens the files */

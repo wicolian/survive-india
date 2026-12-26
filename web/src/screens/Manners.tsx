@@ -22,8 +22,8 @@ export function Manners() {
     </div>
   );
   return (
-    <div className="slip-card manners">
-      <h2>{t("manners.title")}</h2>
+    <div className="end-card manners">
+      <h2 className="cue">{t("manners.title")}</h2>
       {list.map((m) => (
         <div key={`${m.said?.text}${m.say.text}`}>
           {!m.said && <p>{t("manners.rude")}</p>}
