@@ -32,6 +32,8 @@ impl Complex32 {
 pub(crate) struct KissFft {
     nfft: usize,
     inv_twiddles: Vec<Complex32>,
+    /// `exp(-2 pi i k / nfft)` for the forward transform, in double precision.
+    fwd_twiddles: Vec<(f64, f64)>,
 }
 
 impl KissFft {
@@ -45,7 +47,17 @@ impl KissFft {
             let phase = 2.0 * PI * (k as f32) / (nfft as f32);
             inv_twiddles.push(Complex32::new(phase.cos(), phase.sin()));
         }
-        Self { nfft, inv_twiddles }
+        let fwd_twiddles = (0..nfft)
+            .map(|k| {
+                let (sin, cos) = (-2.0 * core::f64::consts::PI * k as f64 / nfft as f64).sin_cos();
+                (cos, sin)
+            })
+            .collect();
+        Self {
+            nfft,
+            inv_twiddles,
+            fwd_twiddles,
+        }
     }
 
     /// Return FFT size configured in this plan.
@@ -106,29 +118,63 @@ impl KissFft {
         }
         Ok(())
     }
+
+    /// Compute the forward DFT on flat interleaved complex buffers.
+    ///
+    /// Params: `input`/`output` are `[re0, im0, re1, im1, ...]` with at least
+    /// `self.len()` complex samples each.
+    /// Returns: nothing; writes the forward transform to `output`.
+    pub fn flat_forward(&self, input: &[f32], output: &mut [f32]) {
+        let n = self.nfft;
+        assert!(input.len() >= 2 * n && output.len() >= 2 * n);
+        let mut work = vec![(0.0f64, 0.0f64); n];
+        self.split(input, 0, 1, &mut work);
+        for (out, (re, im)) in output.chunks_exact_mut(2).zip(work) {
+            out[0] = re as f32;
+            out[1] = im as f32;
+        }
+    }
+
+    /// One step of a mixed radix transform, decimated in time. It reads every
+    /// `stride`th sample from `first`, and `stride * out.len()` is the full size.
+    fn split(&self, input: &[f32], first: usize, stride: usize, out: &mut [(f64, f64)]) {
+        let n = out.len();
+        if n == 1 {
+            out[0] = (input[2 * first] as f64, input[2 * first + 1] as f64);
+            return;
+        }
+        // CELT sizes are 60, 120, 240 and 480. Any other factor is a plain DFT.
+        let radix = [4, 2, 3, 5].into_iter().find(|r| n % r == 0).unwrap_or(n);
+        let m = n / radix;
+        for (i, part) in out.chunks_exact_mut(m).enumerate() {
+            self.split(input, first + i * stride, stride * radix, part);
+        }
+        let mut few = [(0.0f64, 0.0f64); 5];
+        let mut many = Vec::new();
+        let parts = if radix <= few.len() {
+            &mut few[..radix]
+        } else {
+            many.resize(radix, (0.0, 0.0));
+            &mut many[..]
+        };
+        for k in 0..m {
+            for (i, part) in parts.iter_mut().enumerate() {
+                *part = times(out[i * m + k], self.fwd_twiddles[i * k * stride]);
+            }
+            for q in 0..radix {
+                let mut sum = parts[0];
+                for (i, &part) in parts.iter().enumerate().skip(1) {
+                    let turned = times(part, self.fwd_twiddles[i * q % radix * m * stride]);
+                    sum = (sum.0 + turned.0, sum.1 + turned.1);
+                }
+                out[q * m + k] = sum;
+            }
+        }
+    }
 }
 
-/// Compute forward DFT on flat interleaved complex buffers.
-///
-/// Params: `input`/`output` are `[re0, im0, re1, im1, ...]` and `n` is the
-/// number of complex samples.
-/// Returns: nothing; writes the forward transform to `output`.
-pub(crate) fn flat_fft_forward(input: &[f32], output: &mut [f32], n: usize) {
-    assert!(input.len() >= 2 * n && output.len() >= 2 * n);
-    for k in 0..n {
-        let mut sum_re = 0.0f64;
-        let mut sum_im = 0.0f64;
-        for j in 0..n {
-            let angle = -2.0 * PI as f64 * (k as f64) * (j as f64) / (n as f64);
-            let (sin_a, cos_a) = angle.sin_cos();
-            let re = input[2 * j] as f64;
-            let im = input[2 * j + 1] as f64;
-            sum_re += re * cos_a - im * sin_a;
-            sum_im += re * sin_a + im * cos_a;
-        }
-        output[2 * k] = sum_re as f32;
-        output[2 * k + 1] = sum_im as f32;
-    }
+fn times(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
+    (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0)
 }
 
 #[cfg(test)]
