@@ -146,8 +146,9 @@ In [`migrations/`](../../migrations). Every table with a `player` column loses i
 | `key_totals` | rupees of deleted accounts for one day, with no name or id | after 2 days |
 | `notes` | what felt wrong: a choice, words, scene, language. No player and no address. | after 90 days |
 | `limits` | counts for each address and each IPv6 network (a keyed hash, not the address) | after the hour or day |
+| `rematch_...` | the test with invited friends, with their recordings: [docs/rematch.md](../../docs/rematch.md). No player is in it | when the friend deletes it, or after 31 January 2027 |
 
-No sound is stored. Our code stores no IP address: the tables hold a keyed hash of it, for an hour or a day. The request
+No sound is stored, except the recordings of the rematch. Our code stores no IP address: the tables hold a keyed hash of it, for an hour or a day. The request
 logs of Cloudflare are a separate thing. They can hold the address of a visitor for some days, and a setting turns them
 off: `observability.logs.invocation_logs` in [`wrangler.jsonc`](../../wrangler.jsonc). Look there before you promise more
 than this.

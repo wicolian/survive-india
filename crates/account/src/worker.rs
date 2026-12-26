@@ -31,6 +31,11 @@ impl Db for D1 {
     }
 }
 
+/// The database, for the parts that need nothing else of the desk.
+pub fn d1(env: &Env) -> Outcome<D1> {
+    env.d1("ACCOUNT_DB").map(D1).map_err(|e| Refusal::with(Reason::Server, format!("ACCOUNT_DB: {e}")))
+}
+
 /// Opens the desk with the bindings of the README. When one is missing, every call is refused.
 fn desk(env: &Env) -> Outcome<Desk<D1>> {
     let missing = |name: &str| Refusal::with(Reason::Server, format!("{name} is not set"));
@@ -45,8 +50,7 @@ fn desk(env: &Env) -> Outcome<Desk<D1>> {
         Some(v) => v.parse::<u32>().map(|r| i64::from(r) * 1_000_000).map_err(|_| Refusal::with(Reason::Server, format!("{name} is not a number"))),
     };
     let caps = Caps { account: rupees("ACCOUNT_DAILY_RUPEES", 20)?, all_keys: rupees("KEYS_DAILY_RUPEES", 40)? };
-    let db = env.d1("ACCOUNT_DB").map_err(|e| Refusal::with(Reason::Server, format!("ACCOUNT_DB: {e}")))?;
-    Ok(Desk::new(D1(db), site, secret.as_bytes(), caps))
+    Ok(Desk::new(d1(env)?, site, secret.as_bytes(), caps))
 }
 
 /// Plain HTTP only on a developer's own machine.

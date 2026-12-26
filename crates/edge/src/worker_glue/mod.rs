@@ -3,6 +3,7 @@
 mod net;
 mod objects;
 mod reach;
+mod rematch;
 mod telegram;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
@@ -110,6 +111,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         }
         return env.assets("ASSETS")?.fetch_request(req).await;
     }
+    if rematch::is_mine(&path) {
+        return rematch::answer(req, &path, &env, &ctx).await;
+    }
     // These answers carry a cookie. They must never get the header that opens them to every site.
     if account::worker::is_mine(&path) {
         if req.method() != Method::Get {
@@ -162,6 +166,12 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         Ok(r) => r,
         Err(f) => refuse(&f, &ui)?,
     })
+}
+
+/// Every day after midnight in India: see `triggers` in wrangler.jsonc.
+#[event(scheduled)]
+async fn scheduled(_: ScheduledEvent, env: Env, _: ScheduleContext) {
+    rematch::daily(&env).await;
 }
 
 fn practice_word(s: &serde_json::Value) -> Option<(strict_ear::Lang, &str)> {

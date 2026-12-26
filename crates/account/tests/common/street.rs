@@ -194,4 +194,8 @@ impl Sqlite {
     pub fn add_practice(&self) {
         self.0.borrow().execute_batch(include_str!("../../../../migrations/0003_practice.sql")).unwrap();
     }
+
+    pub fn add_rematch(&self) {
+        self.0.borrow().execute_batch(include_str!("../../../../migrations/0004_rematch.sql")).unwrap();
+    }
 }
