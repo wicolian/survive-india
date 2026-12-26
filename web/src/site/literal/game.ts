@@ -1,7 +1,7 @@
 // "Can you fool the transcript?" Two recordings of one line, one with a wrong word. Speech to text wrote the same text for both.
 // Every answer here was given for these clips before, and is kept with them. The game sends no request.
 import { say } from "./hero";
-import { take } from "./floor";
+import { holds, take } from "./floor";
 import { calm } from "./scene";
 import { hush, openSound, play, warmUp } from "./voice";
 import { PAGE, pairs, words, type Pair } from "./words";
@@ -61,6 +61,7 @@ function pick(i: number) {
     proof.hidden = false;
   });
   $("[data-verdict]").textContent = words.verdict(yes, wrong === 1, pair.heard.en, unsure);
+  $("[data-verdict]").focus();
   const next = $("[data-more]");
   next.textContent = n + 1 < pairs.length ? words.nextPair : words.playAgain(found, pairs.length);
   if (!calm) $("[data-verdict]").animate([{ transform: "translateY(0.5rem)", opacity: 0 }, {}], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
@@ -74,15 +75,17 @@ cards.forEach((c, i) => {
     void sound(e.currentTarget as HTMLElement, sides[i]!, { from: from - 0.03, to: to + 0.04, rate: 0.8 });
   };
 });
-$("[data-more]").onclick = () => { n = (n + 1) % pairs.length; if (!n) found = 0; deal(); };
+$("[data-more]").onclick = () => { n = (n + 1) % pairs.length; if (!n) found = 0; deal(); $("[data-hear]").focus(); };
 $("[data-now]").onclick = () => { hush(); say(pair.line ?? "village"); };
-// The letters and the voices of the game come when somebody moves to it, so that they do not hold the hero back.
+// Warm the recordings only when the listening test opens.
 const near = () => {
   if ("near" in root.dataset) return;
   root.dataset.near = "";
   for (const p of pairs) for (const s of ["right", "slip"]) void warmUp(`/literal/${p.id}-${s}.mp3`).catch(() => {});
 };
-addEventListener("scroll", near, { once: true, passive: true });
-root.addEventListener("focusin", near, { once: true });
-setTimeout(near, 12000);
+const test = $<HTMLDetailsElement>("details");
+test.ontoggle = () => {
+  if (test.open) near();
+  else if (holds(hush)) hush();
+};
 deal();

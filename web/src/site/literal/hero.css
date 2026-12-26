@@ -1,134 +1,100 @@
-/* The first screen: what this is and for whom stays on top, the street is under it, and one sheet holds the line and the mic. */
-.hero { --top: 3.75rem; position: relative; display: grid; grid-template: auto minmax(15.5rem, 1fr) auto / minmax(0, 1fr); min-height: min(100svh - var(--top), 60rem); overflow: hidden; background: var(--night); isolation: isolate; }
-.hero-street { grid-area: 2 / 1 / 4 / 2; position: absolute; inset: 0; z-index: -1; }
+.hero {
+  display: grid;
+  grid-template: auto minmax(10rem, 1fr) auto / minmax(0, 1fr);
+  min-height: min(100svh, 68rem);
+  padding: calc(0.75rem + var(--safe-t)) var(--side) calc(1rem + var(--safe-b));
+  gap: clamp(0.875rem, 3svh, 2.25rem);
+}
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.mast h1 { font: 700 clamp(1.625rem, 5vw, 2rem)/1.2 var(--board-type); }
+.mast .language { margin-right: -0.5rem; }
+.intro p { color: var(--ink-2); max-width: 28rem; text-wrap: balance; font-size: clamp(1rem, 2.5vw, 1.1875rem); }
+.hero-street { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--well); }
 .hero-street :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-street picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.hero-street canvas { opacity: 0; transition: opacity 320ms linear; }
+.hero-street picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.hero-street canvas { opacity: 0; transition: opacity 480ms linear; }
 .hero-street[data-live] canvas { opacity: 1; }
-/* The night comes down from the sky, so that the words can be read on each city. */
-.hero-street::after { content: ""; position: absolute; inset: 0 0 auto; height: 13rem; background: linear-gradient(rgb(21 16 26 / 0.78), rgb(21 16 26 / 0.5) 55%, transparent); pointer-events: none; }
-.hero-street .thing { position: absolute; left: 50%; top: 4rem; width: 11rem; height: 6.25rem; object-fit: contain; object-position: 50% 100%; translate: -50%; animation: thud 620ms var(--settle); }
-.hero-street .thing[data-mood="right"] { width: 7rem; left: 80%; top: 11rem; }
-@keyframes thud { from { transform: translateY(-14rem) scale(0.5); } 45% { transform: scale(0.6, 0.5); } }
+.hero-street .thing { position: absolute; left: 40%; top: 1%; width: 40%; height: 35%; object-fit: contain; object-position: 50% 100%; translate: -50%; animation: arrive 520ms var(--settle); }
+.hero-street .thing[src$="/lizard.webp"] { width: 49%; height: 40%; left: 30%; }
+.hero-street .thing[data-mood="right"] { left: 80%; top: 50%; }
+@keyframes arrive { from { transform: translateY(-12%); opacity: 0; } }
 
-.hero-words { grid-area: 2 / 1; align-self: start; padding: 1.125rem var(--gap) 0; color: var(--jasmine); transition: opacity 160ms linear; }
-.hero h1 { font-size: clamp(2rem, 9vw, 2.625rem); }
-.hero h1 span { display: block; }
-/* It never goes away: whoever comes in the middle of the joke still reads what this is. */
-.hero-lead { grid-area: 1 / 1; padding: 0.125rem var(--gap) 0.75rem; background: var(--night); color: var(--jasmine-dim); line-height: 1.35; }
-/* Until the letters of the headline are here, letters of the same width stand in, so that the street does not jump. */
-@font-face { font-family: BoardWait; font-weight: 100 800; size-adjust: 91%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Roboto Bold"), local("Liberation Sans Bold"); }
-.hero-lead strong { display: block; font: 650 clamp(1.0625rem, 4.5vw, 1.375rem)/1.3 Board, BoardWait, var(--board-type); color: var(--jasmine); }
-.hero-lead span { display: block; }
-.hero:is([data-state="slip"], [data-state="right"]) .hero-words { opacity: 0; }
-
-/* The split. The left tile is the good news. The right one lands on it. */
-.split { grid-area: 2 / 1; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.875rem var(--gap) 0; }
-.split[hidden] { display: none; }
-.split p { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.4375rem; padding: 0.4375rem 0.6875rem 0.375rem; border-radius: var(--r-tile); background: var(--jasmine); color: var(--meter-black); animation: tile-in 260ms var(--settle); }
-.split p[hidden] { display: none; }
-.split span { flex: 0 0 100%; font-size: 0.875rem; line-height: 1.25; }
-.split b { font-size: 1.1875rem; font-weight: 650; line-height: 1.5; }
-.split i { font: 700 1.3125rem/1.2 var(--board-type); }
-.split [data-ok]::after { content: ""; position: absolute; right: 0.75rem; top: 0.5rem; width: 0.5rem; height: 0.9375rem; border: solid var(--auto-green); border-width: 0 0.1875rem 0.1875rem 0; rotate: 42deg; }
-.split [data-tone="slip"] { background: var(--kumkum); color: var(--jasmine); animation: tile-slam 380ms var(--settle); }
-.split [data-tone="ask"] { background: var(--auto-yellow); }
-.split [data-tone="ok"] { background: var(--auto-green); color: var(--jasmine); }
-/* When the thing lands, the two tiles become one slim row, and the street has the stage. */
-.split p > * { transition: font-size 200ms var(--settle); }
-.split[data-slim] p { align-items: center; padding-block: 0.25rem 0.1875rem; }
-.split[data-slim] { grid-template-columns: auto 1fr; }
-.split[data-slim] p:not(:has(i:empty)) b { display: none; }
-.split[data-slim] p[data-ok] { padding-right: 1.5rem; }
-.split[data-slim] span { flex: 0 1 auto; font-size: 0.8125rem; }
-.split[data-slim] i { font-size: 1.125rem; }
-.split[data-slim] p { padding-inline: 0.5rem; column-gap: 0.3125rem; }
-.split[data-slim] [data-ok]::after { top: 0.4375rem; right: 0.625rem; width: 0.375rem; height: 0.75rem; }
-@keyframes tile-in { from { opacity: 0; transform: translateY(0.5rem); } }
-@keyframes tile-slam { from { opacity: 0; transform: scale(1.5) rotate(-4deg); } }
-
-.quiet-button { grid-area: 2 / 1; place-self: end; margin: 0 0.75rem 0.75rem 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgb(21 16 26 / 0.6); color: var(--jasmine); }
-.quiet-button[hidden], .hero:has(.bubble:not([hidden])) .quiet-button { display: none; }
-.quiet-button[aria-pressed="true"] { opacity: 0.55; }
-
-/* The sheet. Its two faces share one place, so the street above never moves. */
-.hero-sheet { grid-row: 3; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 1rem var(--gap) calc(0.75rem + var(--safe-b)); background: var(--sheet-solid); border-radius: var(--r-sheet) var(--r-sheet) 0 0; touch-action: pan-y; }
-.hero-sheet > [data-face-of] { grid-area: 1 / 1; transition: opacity 180ms linear; }
-.hero-sheet > [inert] { opacity: 0; visibility: hidden; transition: none; }
-.hero-sheet h2 { font: 650 1.1875rem/1.25 var(--board-type); letter-spacing: 0; }
-.say-top { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; }
-.say-top .link { margin-right: -0.75rem; white-space: nowrap; }
-.pager { display: flex; align-items: center; margin-right: -0.625rem; text-align: center; font-size: 0.875rem; line-height: 1.25; }
-.pager > span { min-width: 4.5rem; }
-.pager > span > * { display: block; }
-.pager > span > span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.pager .link { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; color: var(--ink); }
-
-.words { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin: 0.25rem 0 0 -0.375rem; padding: 0; list-style: none; }
-.words li { display: grid; justify-items: center; padding: 0.125rem 0.375rem 0.25rem; border-radius: var(--r-tile); transition: background-color 120ms linear; }
-.words b { font-size: 1.5rem; font-weight: 650; line-height: 1.45; }
-.words i { font-style: normal; font-size: 0.9375rem; line-height: 1.2; color: var(--ink-2); }
-.words [data-key] { box-shadow: inset 0 -3px var(--auto-yellow); }
-.words [data-now] { background: var(--auto-yellow); color: var(--meter-black); }
-.words [data-now] i { color: inherit; }
-.means { margin-top: 0.5rem; font-size: 1.0625rem; line-height: 1.4; }
-.means s { color: var(--ink-3); }
-.means strong { display: inline-block; padding: 0.1875rem 0.375rem 0; line-height: 1.3; border-radius: 0.3125rem; background: var(--auto-yellow); color: var(--meter-black); }
-.means strong[data-flip="slip"] { background: var(--kumkum); color: var(--jasmine); }
-
-.controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.625rem; margin-top: 0.75rem; }
-.controls .btn { min-height: 3.25rem; padding-inline: 0.375rem; gap: 0.375rem; font-size: 0.9375rem; white-space: nowrap; }
-.mic { position: relative; display: grid; place-items: center; width: 4.75rem; height: 4.75rem; border: 0; border-radius: 50%; background: var(--auto-yellow); color: var(--meter-black); transition: scale 120ms var(--settle); }
-.mic svg { width: 2.125rem; height: 2.125rem; }
-.mic:active { scale: 0.95; background: var(--auto-yellow-pressed); }
-.mic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--auto-yellow); opacity: 0.4; scale: calc(1 + var(--level, 0) * 0.5); }
-:is(.hero, .own)[data-state="listening"] .mic { background: var(--kumkum); color: var(--jasmine); }
-:is(.hero, .own)[data-state="listening"] .mic::before { background: var(--kumkum); }
-:is(.hero, .own):is([data-state="checking"], [data-state="opening"]) .mic { opacity: 0.6; }
-/* Live voice rests: the recording is the way on, and the mic says why when it is tapped. */
-:is(.hero, .own)[data-rest] .mic { background: var(--well); color: var(--ink-3); }
-.hero[data-rest] [data-play="slip"] { background: var(--auto-yellow); color: var(--meter-black); }
-.hero[data-rest] [data-one] { display: none; }
-.hero[data-rest] [data-clip] { grid-column: 1 / -1; }
-.hero-links { display: flex; flex-wrap: wrap; justify-content: center; margin-inline: -0.75rem; }
-/* Three ways on, in the one row that two had. */
-[data-face-of="say"] .hero-links { margin-inline: -0.5rem; }
-[data-face-of="say"] .hero-links .link { padding-inline: 0.5rem; font-size: 0.9375rem; }
-/* Where this goes is always in sight. While the live voice rests, a key of your own is the way on. */
-.hero:not([data-rest]) .hero-links [data-key], .hero[data-rest] .hero-links [data-ride] { display: none; }
-.hero-sheet .small-print { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.35; text-align: center; text-wrap: balance; }
-.hero[data-told] [data-note] { font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
-
-.two { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
-.two > div { flex: 1; min-width: 0; }
-.two > [hidden] { display: none; }
-.word { position: relative; display: grid; grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; column-gap: 0.625rem; width: 100%; min-height: 4rem; padding: 0.4375rem 0.75rem; border: 0; border-radius: var(--r-tile); background: var(--right-wash); color: var(--right); text-align: left; transition: scale 120ms var(--settle); }
-.word:active { scale: 0.97; }
-.word svg { grid-row: 1 / 3; }
-.word b { font-size: 1.25rem; font-weight: 650; line-height: 1.4; }
-.word i { margin-left: -0.125rem; font-style: normal; font-size: 1rem; font-weight: 600; white-space: nowrap; }
-.word [data-en] { grid-column: 2 / -1; font: 650 1.0625rem/1.15 var(--board-type); }
-.word[data-tone="slip"] { background: var(--wrong-wash); color: var(--wrong); }
-.word[data-tone="ask"] { background: var(--well); color: var(--ink); }
-.word[data-now] { outline: 3px solid currentColor; }
-@media (max-width: 22.4em) { .word { column-gap: 0.375rem; padding-inline: 0.5rem; } }
-.cue { margin-top: 0.375rem; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-2); }
-.out-go { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
-.out-go .btn { padding-inline: 0.5rem; white-space: nowrap; font-size: 1rem; }
-
-/* The clip to take away. */
-.out-go .main { grid-column: 1 / -1; }
-/* The word is a question: amber, and the mic for this one word is the main button. */
-.hero[data-asks] .word[data-tone="ask"] { box-shadow: inset 0 -3px var(--auto-yellow); }
-
-/* No answer came. It stands where the visitor looks, and nothing in it is red. */
-.hero-sheet > [data-face-of="miss"] { align-self: center; }
-.hero-sheet [data-missed] { font-size: 1.625rem; text-wrap: balance; }
+.hero-sheet { text-align: center; min-width: 0; }
+.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem clamp(0.375rem, 2.25vw, 0.875rem); }
+.words li { display: grid; justify-items: center; max-width: 100%; overflow-wrap: anywhere; border-radius: var(--r-tile); }
+.words b { font-size: clamp(1.25rem, 6vw, 2rem); font-weight: 630; line-height: 1.55; }
+.words i { font-style: normal; font-size: clamp(0.875rem, 4vw, 1.125rem); color: var(--ink-2); }
+.words [data-now] { background: var(--well-pressed); }
+.means { margin-top: 0.5rem; font-size: clamp(1rem, 2.5vw, 1.125rem); }
+.controls, .out-go, .two { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+.controls { margin-top: clamp(1.25rem, 3.5svh, 2.5rem); }
+.hero .controls { flex-direction: column; }
+.mic {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(4.25rem, 11svh, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--auto-yellow);
+  color: var(--meter-black);
+  transition: scale 180ms var(--settle);
+}
+.mic svg { width: 44%; height: 44%; }
+.mic:active { scale: 0.96; }
+[data-state="listening"] .mic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0.3; scale: calc(1.1 + var(--level, 0) * 0.4); }
+[data-state="listening"] .mic::after { content: ""; width: 31%; aspect-ratio: 1; background: var(--meter-black); border-radius: 18%; }
+[data-state="listening"] .mic svg { display: none; }
+:is([data-state="checking"], [data-state="opening"]) .mic { opacity: 0.6; }
+.listen, [data-face-of="out"] summary { font-size: 0.9375rem; color: var(--ink-2); }
+.listen svg { width: 1.25rem; }
+[data-note] { display: grid; align-items: center; min-height: 2.75rem; text-wrap: balance; }
+[data-note]:empty, .hero:not([data-rest]) a[data-key], .hero:not([data-state="idle"]) .listen { display: none; }
+[data-rest] .mic { background: var(--well); color: var(--ink-2); }
+.hero[data-rest] .listen { background: var(--auto-yellow); color: var(--meter-black); padding-inline: 1rem; border-radius: 2rem; }
 .hero-sheet h2:focus { outline: none; }
-.out-go [hidden] { display: none; }
-[data-face-of="miss"] .out-go { grid-template-columns: 1fr; }
-[data-face-of="miss"] .cue { margin-top: 0.5rem; font-size: 1.0625rem; }
-[data-step-of][hidden] { display: none; }
+.hero-sheet h2 { text-wrap: balance; }
+.hero-sheet [data-title] { white-space: pre-line; font-size: clamp(1.375rem, 6.8vw, 2.25rem); }
+.hero-sheet :is(.small-print, .cue) { margin-top: 0.625rem; text-wrap: balance; color: var(--ink-2); }
+.hero-sheet .btn.main { margin-block: 1.25rem 0.5rem; }
+.out-go, .two { margin-top: 1rem; }
+.out-go .btn.main { margin: 0; }
+[data-face-of="miss"] .btn { padding-inline: 0.875rem; font-size: 0.9375rem; }
+[data-face-of="miss"] .out-go + .out-go { margin-top: 0.25rem; }
+@media (max-width: 23rem) {
+  [data-face-of="miss"] .btn svg { display: none; }
+  [data-face-of="miss"] .btn { padding-inline: 0.625rem; }
+  .hero-sheet [data-missed] { font-size: 1.5rem; }
+}
+.word { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.5rem; padding: 0.75rem; min-height: 3rem; background: var(--well); border-radius: var(--r-tile); }
+.word i { font-style: normal; }
+.word span { width: 100%; color: var(--ink-2); }
+.word[data-now] { outline: 2px solid var(--ink); }
+
+@media (max-height: 39rem) {
+  .hero { padding-block: calc(0.375rem + var(--safe-t)) calc(0.375rem + var(--safe-b)); gap: 0.75rem; }
+  .controls { margin-top: 1rem; }
+}
+@media (min-width: 46rem) and (max-width: 63.99rem) {
+  .hero { grid-template-rows: auto minmax(17rem, 1fr) auto; padding-block: 2rem; }
+}
+@media (min-width: 64rem) {
+  .hero {
+    grid-template: 1fr auto auto 1fr / minmax(0, 6fr) minmax(0, 5fr);
+    gap: 0 5vw;
+    min-height: min(100svh, 57rem);
+    padding-block: clamp(2rem, 8svh, 5rem);
+  }
+  .hero-street { grid-area: 1 / 1 / -1; min-height: 34rem; }
+  .hero-street picture img { object-position: 50% 28%; }
+  @media (aspect-ratio > 2/1) { .hero-street picture img { object-position: 12% 50%; } }
+  .intro { grid-area: 2 / 2; align-self: end; padding-bottom: 3rem; }
+  .intro p { margin-top: 1rem; }
+  .hero-sheet { grid-area: 3 / 2; }
+  .words b { font-size: clamp(1.5rem, 2.15vw, 2rem); }
+  .hero-sheet [data-title] { font-size: clamp(1.75rem, 2.55vw, 2.25rem); }
+}
 .reel-bar { height: 0.5rem; margin-top: 1.25rem; border-radius: 0.25rem; background: var(--well); overflow: hidden; }
 .reel-bar i { display: block; height: 100%; background: var(--auto-yellow); transform-origin: 0 50%; animation: reel 8.6s linear both; }
 @keyframes reel { from { transform: scaleX(0); } }
@@ -147,104 +113,11 @@
 .film-go [hidden] { display: none; }
 .film-done .link { min-height: 2.75rem; margin: 0; color: inherit; }
 
-/* What the driver says. It stands on the sheet, and its tail points up to him. */
-.bubble { position: absolute; left: var(--gap); right: var(--gap); bottom: calc(100% + 0.75rem); width: fit-content; max-width: 22rem; margin-inline: auto; padding: 0.625rem 0.9375rem 0.6875rem; border-radius: var(--r-card); background: var(--jasmine); color: var(--meter-black); text-align: center; transform-origin: 50% 0; animation: speak 300ms var(--settle); }
-.bubble[hidden] { display: none; }
-.bubble::before { content: ""; position: absolute; left: calc(50% - 0.5rem); top: -0.4375rem; width: 1rem; height: 1rem; border-radius: 0.1875rem; background: inherit; rotate: 45deg; }
-.bubble b { display: block; font-size: 0.9375rem; font-weight: 500; line-height: 1.4; }
-.bubble span { font: 700 1.1875rem/1.2 var(--board-type); }
-@keyframes speak { from { opacity: 0; transform: scale(0.7); } }
-
-/* On a phone his bubble would cover his face, so the street moves up while he talks. */
-@media (max-width: 63.99rem) {
-  .hero-street { transition: translate 320ms var(--settle); }
-  .hero[data-face="out"] .hero-street { translate: 0 -3.5rem; }
-}
-
-/* Below this height the street needs the room of the third line, and the tiles show what it says. */
-@media (max-height: 50rem) and (max-width: 63.99rem) { .hero-lead span + span { display: none; } }
-
-/* A short phone, as in Safari with its bars: the driver stays in the picture, so the sheet says less. */
-@media (max-height: 45rem) and (max-width: 63.99rem) {
-  .bubble { bottom: calc(100% + 0.375rem); padding-block: 0.4375rem 0.5rem; }
-  .bubble b, [data-face-of="out"] .means { display: none; }
-  .bubble span { font-size: 1.0625rem; }
-  .out-go:not(:has([data-voice])) { grid-template-columns: auto auto 1fr; }
-  .out-go :is([data-one], [data-clip]) { grid-column: auto; padding-inline: 1.125rem; }
-  .out-go :is([data-one], [data-clip]) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .out-go .main { grid-column: auto; }
-  .hero[data-rest] .out-go:not(:has([data-voice])) { grid-template-columns: auto 1fr; }
-  .hero[data-rest] .out-go [data-clip] { grid-column: auto; }
-  .hero-sheet > [data-face-of="miss"] { align-self: start; }
-  .hero[data-told] [data-note] { font-size: 1rem; text-wrap: wrap; }
-  .hero[data-asks] .out-go:has([data-one]) { grid-template-columns: 1fr auto; }
-  .hero[data-asks] .out-go [data-one] { grid-column: auto; }
-  .hero[data-asks] .out-go [data-one] span { position: static; width: auto; height: auto; clip-path: none; }
-  .hero[data-asks] .out-go [data-ride] { display: none; }
-  .hero .out-go:has([data-retry]:not([hidden])) { grid-template-columns: 1fr 1fr; }
-  .hero .out-go:has([data-retry][hidden]) { grid-template-columns: 1fr; }
-}
-
-@media (min-width: 64rem) {
-  /* The words stand on paper, and the street is one picture in the column under them. */
-  .hero { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 28rem; height: calc(100svh - var(--top)); min-height: 46rem; max-height: 62rem; padding: clamp(2rem, 5svh, 3.5rem) var(--side) 0; background: none; overflow: visible; }
-  .hero .hero-words { display: contents; }
-  .hero h1 { grid-area: 1 / 1 / 2 / 3; font-size: clamp(3rem, 5vw, 4.25rem); text-align: center; color: var(--ink); }
-  .hero-lead { grid-area: 2 / 1 / 3 / 3; margin: 0.875rem 0 1.75rem; padding: 0; background: none; font-size: 1.1875rem; text-align: center; color: var(--ink-2); }
-  .hero-lead strong { font-size: 1.625rem; color: var(--ink); }
-  .hero-lead span { display: inline; }
-  .hero-street { grid-area: 3 / 1 / 4 / 3; border-radius: var(--r-sheet); overflow: hidden; }
-  .hero-street::after { display: none; }
-  .split { grid-area: 3 / 1; justify-self: start; padding: 1.5rem 0 0 1.5rem; grid-template-columns: repeat(2, 12rem); }
-  .split p { padding: 0.75rem 1rem; }
-  .split span { font-size: 0.9375rem; }
-  .split :is(b, i) { font-size: 1.75rem; }
-  .hero-sheet { grid-area: 3 / 2; align-self: center; margin-right: 1.5rem; padding: 1.5rem; border-radius: var(--r-card); }
-  /* He speaks from the pavement: the lizard has the roof and the sky. */
-  .bubble { bottom: -3.25rem; left: auto; right: calc(100% + 1.5rem); width: max-content; transform-origin: 0 0; }
-  /* The answer makes the sheet taller. Then the bubble must stay above the end of the street. */
-  .hero[data-face="out"] .bubble { bottom: -1.25rem; }
-  .bubble::before { left: 2.5rem; }
-  .hero-street .thing { left: 31%; top: 5.5rem; width: 15rem; height: 8.5rem; }
-  .hero-street .thing[data-mood="right"] { left: 50%; top: 58%; }
-  .split[data-slim] span { font-size: 0.9375rem; }
-  .split[data-slim] i { font-size: 1.375rem; }
-  .quiet-button { grid-area: 3 / 1; place-self: end start; margin: 0 0 1.25rem 1.25rem; }
-}
-@media (prefers-reduced-motion: reduce) { .hero *, .hero *::before { animation: none !important; transition: none !important; } }
-
-/* The narrowest phones: the words on the buttons matter more than their pictures. */
-@media (max-width: 23.4rem) {
-  .controls .btn svg { display: none; }
-  .out-go .main { white-space: normal; }
-  /* Five short words stay in one row: the driver needs that height. */
-  .hero .words { gap: 0; }
-  .hero .words li { padding-inline: 0.3125rem; }
-}
-@media (max-width: 21.4rem) {
-  .hero { grid-template-rows: auto minmax(13rem, 1fr) auto; } /* the mic is on the first screen */
-  .hero .words b { font-size: 1.25rem; }
-  .hero .words i { font-size: 0.875rem; }
-  .hero h1 { font-size: 1.625rem; } /* so that the sound button never stands on its last word */
-  .controls .btn { padding-inline: 0.125rem; font-size: 0.875rem; }
-}
-
-/* Leave separate room for the text, sound switch and answer at high text sizes. */
-@media (max-width: 19em) {
-  .hero { grid-template-rows: auto minmax(18rem, auto) auto; }
-  .hero-words { padding-bottom: 4rem; }
-  .hero .split { grid-template-columns: 1fr; padding-bottom: 7rem; }
-  .hero-sheet > [inert] { display: none; }
-  .say-top, .two { flex-direction: column; align-items: stretch; gap: 0.5rem; }
-  .hero-links { margin-inline: 0; }
-  .pager { justify-content: space-between; margin-right: 0; }
-  .pager .link { width: 44px; height: 44px; flex: none; }
-  .say-top .link { margin-right: 0; white-space: normal; }
-  .controls { grid-template-columns: 1fr; }
-  .mic { justify-self: center; }
-  .controls .btn, .out-go .btn { white-space: normal; }
-  .hero .out-go:not(:has([data-voice])), .out-go { grid-template-columns: 1fr; }
-  .hero .out-go :is([data-one], [data-clip]) span { position: static; width: auto; height: auto; clip-path: none; }
-  .film-done[open] { height: auto; grid-template-rows: auto 50dvh auto auto auto; }
-  .film-go { flex-wrap: wrap; }
+/* Keep the working action and the reason in view when live checks are unavailable. */
+.hero[data-rest][data-state="idle"] .controls { flex-direction: row; margin-top: 0.75rem; }
+.hero[data-rest] :is([data-note], a[data-key]) { flex-basis: 100%; }
+.hero[data-rest][data-state="idle"] [data-note] { order: -1; min-height: 0; font-size: 0.9375rem; color: var(--ink-2); }
+.hero[data-rest] .mic { width: 2.75rem; }
+@media (prefers-reduced-motion: reduce) {
+  [data-state="listening"] .mic::before { scale: 1.1; }
 }
