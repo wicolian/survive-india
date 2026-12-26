@@ -97,7 +97,7 @@ For a word with a known near word, the second rule is different: at least two li
 
 There is one more case: another word altogether. If the whole line and two close listens wrote the same other word, and no close listen heard the right one, that is a slip too.
 
-Everything else is `unsure`. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
+Everything else is `unsure`. That includes a split: when only two listens wrote the right word, and as many or more wrote one and the same likely slip, the ear does not pass the word. If all close listens of a word failed, for example at the rate limit, the word is `unsure` too. `unsure` never lowers the score.
 
 A teacher who corrects a right word is worse than one who misses a wrong word. So the ear is built to stay silent when it is not sure.
 

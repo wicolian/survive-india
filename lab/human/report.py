@@ -201,7 +201,7 @@ def change_text(right, planted, ear):
     """What the last changes of the ear gave and what they cost: the same recordings with the versions before it and with this one."""
     try:
         old = []
-        for v in ("34b6deb", "ba11efc"):
+        for v in ("34b6deb", "ba11efc", "1e2964f"):
             with open(os.path.join(HERE, "before", v + ".json")) as f:
                 old.append(json.load(f))
         with open(os.path.join(HERE, "..", "compare", "report.json")) as g:
@@ -236,7 +236,8 @@ def change_text(right, planted, ear):
     out = [f"\n## Before and after the last changes of the ear ({names})\n\nThe change in `ba11efc`: a word with a known near word (village and lizard) is also heard alone from the start, and a neighbour cannot clear it any more. "
            "The change in `84f7cf2`: the book form that speech-to-text writes for a spoken Kannada word is the same word. "
            "The change in `6fee564`: each slip says its proof. \"Together\": also a listen with a neighbour, or the line, wrote the wrong word. Then the game blames. \"Alone\": only the listens to the word alone did. "
-           "Then the game blames nobody and asks for that one word once more. Same recordings, same day.\n",
+           "Then the game blames nobody and asks for that one word once more. "
+           "The change in `abdb92c`: when only two listens wrote the right word, and as many wrote one and the same likely slip, the word is \"not sure\". Before, it passed as right. Same recordings for all.\n",
            table(["Test"] + [f"Ear `{v['ear']}`" for v in vs], rows),
            """
 **Read this before you quote it.** The slips with computer voices are the first set of the project. 5 of their 8 word pairs stand in the ear's own list of known pairs since `ba11efc`, so the higher number there is no

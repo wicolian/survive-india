@@ -20,7 +20,7 @@ It is careful about blame. 126 people read 1,200 Kannada words right ([the test]
 | The same transcript, with our sound rules | 54 (4.5%) |
 | The full strict ear | **18** (1.5%) |
 
-The ear also said "not sure" about 63 words, and blames nobody for those. The 18 sit in 17 of 150 lines.
+The ear also said "not sure" about 68 words, and blames nobody for those. The 18 sit in 17 of 150 lines.
 
 Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
 
@@ -55,7 +55,7 @@ Rust picks the word and the day ([`progress.rs`](crates/account/src/progress.rs)
 
 1. **Plan.** For the line you were asked to say, plan many narrow listens: each word with a neighbour, so the model has little context to repair with.
 2. **Listen.** Run the listens on Saaras, at the same time.
-3. **Agree.** A word is a slip only when three listens agree, and only when the change is one a learner makes (a retroflex made flat, a long vowel made short, a lost breath). In all other cases the ear says "not sure", and the game asks for the word again. It never blames you on a doubt.
+3. **Agree.** A word is a slip only when three listens agree, and only when the change is one a learner makes (a retroflex made flat, a long vowel made short, a lost breath). When the listens are split, the ear says "not sure": the first screen asks for the word again, and a ride marks the word with "?" or asks. It never blames you on a doubt.
 4. **Say the kind of proof.** If the whole line, or a listen that holds a neighbour, also wrote the near word, the slip is said at once. If only the word cut out alone sounded like the near word, the ear says so (`proof: alone`), and the app asks for that one word once more. Nobody is blamed until then: a right word said fast can sound the same.
 5. **Show.** For each word you see three things: what you meant, what a normal ear wrote (plain Saaras), and what the street heard.
 
