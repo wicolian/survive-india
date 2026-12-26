@@ -1,0 +1,69 @@
+/* The result of the rematch. The tiles of the first page again: one for each recording, so a person can count them. */
+.result { --tile-right: var(--right); }
+.result h1 { max-width: 22ch; }
+.result h1 span { display: block; color: var(--ink-2); }
+.result .top-line { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); }
+.result .kept { max-width: 44rem; color: var(--ink-2); }
+@media (min-width: 60rem) {
+  .result .top-line { grid-template-columns: 1fr 1fr; align-items: end; }
+  .result .kept { grid-column: 1 / -1; }
+}
+
+.days-heard dl { display: grid; gap: 1.25rem; }
+.days-heard dt { font-weight: 600; }
+.days-heard dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.375rem 1rem; max-width: 26.75rem; }
+.days-heard dd { display: contents; }
+.days-heard b { font: 700 1.5rem/1.1 var(--board-type); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.days-heard figcaption { margin-top: 1.25rem; }
+/* Twelve in a row for everybody, so one friend looks like one friend. */
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 2rem)); gap: 0.25rem; }
+.tiles i { aspect-ratio: 1; border-radius: 18%; }
+.mark { display: inline-block; width: 0.875rem; height: 0.875rem; border-radius: 0.25rem; vertical-align: -0.0625rem; }
+.tiles i, .mark { box-shadow: inset 0 0 0 2px var(--ink-3); }
+.tiles i[data-right], .mark[data-right] { background: var(--tile-right); box-shadow: none; }
+
+.result .part { padding: clamp(3.5rem, 7vw, 5.5rem) 0 0; min-width: 0; }
+.result .part > * + * { margin-top: 1rem; }
+.result .part > p { max-width: 40rem; color: var(--ink-2); }
+.result .two { display: grid; gap: 0 clamp(2rem, 6vw, 5rem); }
+@media (min-width: 60rem) { .result .two { grid-template-columns: 1fr 1fr; } }
+
+.result table { width: 100%; max-width: 40rem; border-collapse: collapse; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.result table th, .result table td { padding: 0.625rem 0.75rem 0.625rem 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--seam); font-weight: 400; overflow-wrap: normal; }
+.result thead th { color: var(--ink-2); font-size: 0.9375rem; }
+.result table td, .result .word ~ tr th { white-space: nowrap; }
+.result .word th { padding-top: 1.25rem; font-weight: 650; }
+.result .alone small { display: block; font-weight: 400; color: var(--ink-2); font-size: 0.9375rem; }
+.result .word + tr td, .result .alone th, .result .alone td { font-weight: 650; }
+
+.pairs { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); margin-top: 2rem; }
+.pairs > li { min-width: 0; padding-top: 1.25rem; border-top: 1px solid var(--seam); }
+.pairs > li > div { display: grid; gap: 1.5rem; margin-top: 0.75rem; }
+.pairs h4 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--ink-2); }
+.pairs ul { display: grid; gap: 0.75rem; margin-top: 0.625rem; }
+.pairs ul li { display: flex; flex-wrap: wrap; align-items: start; gap: 0.75rem; }
+.pairs audio { width: 100%; }
+.pairs p { flex: 1 1 8rem; min-width: 0; font-weight: 600; line-height: 1.35; }
+.pairs small { display: block; margin-top: 0.125rem; font-size: 0.9375rem; font-weight: 400; color: var(--ink-2); }
+.pairs small:empty { display: none; }
+.hear { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge); transition: background 120ms, scale 120ms var(--settle); }
+.hear:active { scale: 0.94; }
+.hear[data-on] { background: var(--auto-yellow); color: var(--meter-black); }
+@media (hover: hover) and (pointer: fine) { .hear:not([data-on]):hover { background: color-mix(in srgb, var(--raised), var(--ink) 6%); } }
+@media (min-width: 30rem) { .pairs > li > div { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 72rem) { .pairs { grid-template-columns: 1fr 1fr; } }
+
+.steps, .limits { display: grid; gap: 0.625rem; max-width: 40rem; padding-left: 1.375rem; }
+.steps { list-style: decimal; }
+.limits { list-style: disc; }
+.steps li::marker, .limits li::marker { color: var(--ink-3); }
+.result .part .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* The text size of the browser at 200% on a phone. */
+@media (max-width: 19em) {
+  .days-heard dl > div { grid-template-columns: minmax(0, 1fr); }
+  .result table, .result tbody, .result tr, .result th, .result td { display: block; }
+  .result thead { position: absolute; clip-path: inset(50%); }
+  .result table td, .result .word ~ tr th { white-space: normal; }
+  .result td::before { content: attr(data-when) ": "; }
+}
