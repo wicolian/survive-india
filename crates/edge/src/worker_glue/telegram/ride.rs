@@ -87,8 +87,10 @@ impl Chat<'_> {
                 if let Some(list) = data.strip_prefix("city/") {
                     let (menu, city) = list.split_once('/').unwrap_or(("0", list));
                     return match self.current().await {
-                        // A list from before the last answer: that answer may be paid for and still on its way.
-                        Ok(ride) if menu.parse::<u64>().map_or(true, |menu| menu < ride.menu) => self.old_button(ride).await,
+                        // A paid answer that waits goes first. A list from before the last answer is an old button.
+                        Ok(ride) if ride.unsent.is_some() || menu.parse::<u64>().map_or(true, |menu| menu < ride.menu) => {
+                            self.old_button(ride).await
+                        }
                         _ => self.start(city, id).await,
                     };
                 }

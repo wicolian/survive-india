@@ -59,6 +59,18 @@ pub trait Transport {
     fn now_ms(&self) -> u64;
 }
 
+impl<T: Transport> Transport for &T {
+    async fn send(&self, request: Request) -> Result<Response, NetError> {
+        (**self).send(request).await
+    }
+    fn sleep(&self, ms: u32) -> impl Future<Output = ()> + 'static {
+        (**self).sleep(ms)
+    }
+    fn now_ms(&self) -> u64 {
+        (**self).now_ms()
+    }
+}
+
 impl<T: Transport> Transport for std::rc::Rc<T> {
     async fn send(&self, request: Request) -> Result<Response, NetError> {
         (**self).send(request).await

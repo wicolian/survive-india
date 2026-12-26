@@ -187,6 +187,45 @@ pub fn listens_for(words: usize, seconds: f32) -> u32 {
     1 + words.min(2 + (seconds * FASTEST / 2.0).ceil() as usize) as u32
 }
 
+/// One call on its way to Sarvam. Its second tries are its own, so a short call never pays the price of a long one.
+pub struct Call<'d, 'a, T: Transport> {
+    desk: &'d Desk<'a, T>,
+    pub sarvam: Sarvam<&'a T>,
+    product: Product,
+    worst: Cost,
+    open: u64,
+    waiting: bool,
+}
+
+impl<T: Transport> Call<'_, '_, T> {
+    /// Counts a call that worked, and one that failed but may be on the bill.
+    pub fn settle<V>(mut self, answer: Result<sarvam::Reply<V>, Error>) -> Result<V, Error> {
+        self.waiting = false;
+        // Nobody knows if Sarvam bills a call that ended in an error. The guard must rather count too much.
+        let failed = self.sarvam.resent() + answer.as_ref().is_err_and(Error::may_cost) as u32;
+        self.pay_worst(failed);
+        let reply = answer?;
+        self.desk.pay(self.product, reply.cost);
+        Ok(reply.value)
+    }
+
+    fn pay_worst(&self, times: u32) {
+        for _ in 0..times {
+            self.desk.pay(self.product, self.worst);
+        }
+    }
+}
+
+impl<T: Transport> Drop for Call<'_, '_, T> {
+    fn drop(&mut self) {
+        self.desk.open.set(self.desk.open.get() - self.open);
+        // Nobody waits for the answer any more, but Sarvam may have worked on it.
+        if self.waiting {
+            self.pay_worst(self.sarvam.resent() + 1);
+        }
+    }
+}
+
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
         Desk { sarvam, library, bill: RefCell::default(), open: Cell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, fixed_only: false, loud: None }
@@ -208,17 +247,11 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.spent().micros + self.open.get()
     }
 
-    /// Counts a call as open until the guard is dropped.
-    fn sent(&self, worst: Cost, tries: u32) -> impl Drop + '_ {
-        struct Open<'a>(&'a Cell<u64>, u64);
-        impl Drop for Open<'_> {
-            fn drop(&mut self) {
-                self.0.set(self.0.get() - self.1);
-            }
-        }
-        let micros = worst.micros * tries.max(1) as u64;
-        self.open.set(self.open.get() + micros);
-        Open(&self.open, micros)
+    /// Counts a call as open until it is settled or dropped.
+    pub fn call(&self, product: Product, worst: Cost, tries: u32) -> Call<'_, 'a, T> {
+        let open = worst.micros * tries.max(1) as u64;
+        self.open.set(self.open.get() + open);
+        Call { desk: self, sarvam: self.sarvam.one(), product, worst, open, waiting: true }
     }
 
     /// What was used so far, product by product.
@@ -285,26 +318,6 @@ impl<'a, T: Transport> Desk<'a, T> {
         self.bill.borrow_mut().add(product, cost);
     }
 
-    /// Counts a call that worked, and one that failed but may be on the bill.
-    pub fn settle<V>(&self, product: Product, worst: Cost, answer: Result<sarvam::Reply<V>, Error>) -> Result<V, Error> {
-        // Nobody knows if Sarvam bills a call that ended in an error. The guard must rather count too much.
-        for _ in 0..self.sarvam.resent() {
-            self.pay(product, worst);
-        }
-        match answer {
-            Ok(r) => {
-                self.pay(product, r.cost);
-                Ok(r.value)
-            }
-            Err(e) => {
-                if e.may_cost() {
-                    self.pay(product, worst);
-                }
-                Err(e)
-            }
-        }
-    }
-
     async fn listen(&self, wav: &Wav, lang: Lang, mode: Mode, terms: &[String], times: bool, limit: Limit) -> Result<Heard, Error> {
         let mode = match mode {
             Mode::Transcribe => sarvam::Mode::Transcribe,
@@ -319,10 +332,9 @@ impl<'a, T: Transport> Desk<'a, T> {
         let ask = Listen { wav: wav.write(), seconds: wav.seconds(), lang, mode, keyterms: terms, times };
         self.listens.set(self.listens.get() + 1);
         let worst = Cost::listen(wav.seconds());
-        let open = self.sent(worst, limit.tries as u32);
-        let answer = self.sarvam.listen(ask, limit).await;
-        drop(open);
-        let mut heard = self.settle(Product::Saaras, worst, answer)?;
+        let call = self.call(Product::Saaras, worst, limit.tries);
+        let answer = call.sarvam.listen(ask, limit).await;
+        let mut heard = call.settle(answer)?;
         for text in std::iter::once(&mut heard.text).chain(heard.words.iter_mut().map(|w| &mut w.text)) {
             *text = one_form(text);
         }
@@ -501,10 +513,9 @@ impl<'a, T: Transport> Desk<'a, T> {
             }
             let ask = Chat { model: TALK, system, messages: &messages, max_tokens: max, temperature: heat, schema: Some(schema.clone()) };
             let worst = Cost::chat(size, max);
-            let open = self.sent(worst, limit.tries as u32);
-            let answer = self.sarvam.chat(ask, Limit::new(left, limit.tries)).await;
-            drop(open);
-            match self.settle(Product::Sarvam105B, worst, answer) {
+            let call = self.call(Product::Sarvam105B, worst, limit.tries);
+            let answer = call.sarvam.chat(ask, Limit::new(left, limit.tries)).await;
+            match call.settle(answer) {
                 Ok(text) => {
                     if let Ok(answer) = serde_json::from_str(&text) {
                         return Some(answer);

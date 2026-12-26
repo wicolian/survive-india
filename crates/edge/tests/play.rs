@@ -633,6 +633,37 @@ async fn a_call_that_is_sent_again_after_an_error_is_counted_again() {
     assert_eq!(ask().await, once);
 }
 
+/// Listens run side by side. A long one that is sent again must not be counted at the price of a short one that ends first.
+#[tokio::test]
+async fn a_second_try_costs_what_its_own_clip_costs() {
+    let p = Player::new(mock());
+    let desk = Desk::new(&p.sarvam, &p.library);
+    let (long, short) = (speech(&["ಮನೆ"; 30].join(" ")), speech("ಮನೆ"));
+    p.sarvam.net.fault(STT, Fault::Status(500));
+    p.sarvam.net.fault(STT, Fault::Slow(300));
+    p.sarvam.net.fault(STT, Fault::Slow(900));
+    let kn = strict_ear::Lang::Kn;
+    let (a, b) = futures_util::future::join(desk.transcribe(&long, kn, &[]), desk.transcribe(&short, kn, &[])).await;
+    assert!(a.is_ok() && b.is_ok());
+    let price = |clip: &Wav| sarvam::Cost::listen(clip.seconds()).micros;
+    assert!(price(&long) > price(&short));
+    assert_eq!(desk.spent().micros, 2 * price(&long) + price(&short));
+    assert_eq!(desk.at_most(), desk.spent().micros);
+}
+
+/// The game stops waiting for a line that it no longer needs. Sarvam may have written it all the same.
+#[tokio::test]
+async fn a_call_that_nobody_waits_for_stays_on_the_books() {
+    use futures_util::FutureExt;
+    let p = Player::new(mock());
+    let desk = Desk::new(&p.sarvam, &p.library);
+    let clip = speech("ಮನೆ");
+    p.sarvam.net.fault(STT, Fault::Slow(500));
+    assert!(desk.transcribe(&clip, strict_ear::Lang::Kn, &[]).now_or_never().is_none());
+    assert_eq!(p.sarvam.net.calls(STT).len(), 1);
+    assert_eq!(desk.spent().micros, sarvam::Cost::listen(clip.seconds()).micros);
+}
+
 /// A player on a street that knows the words of respect, at the first price.
 async fn at_the_price(mock: Mock) -> Player {
     let mut p = Player::new(mock);

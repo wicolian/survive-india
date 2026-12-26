@@ -153,9 +153,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     work.await;
     let (ui, answer) = done.take().ok_or("the work gave no answer")?;
     if let (Some(ride), Some(key), Ok(r)) = (ride, path.strip_prefix(PATH), &answer) {
-        if r.headers().has(RUPEES)? {
+        if let Some(price) = r.headers().get(RUPEES)? {
             let key = key.to_string();
-            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key).await });
+            ctx.wait_until(async move { objects::note_sound(&env, &ride, &key, &price).await });
         }
     }
     open_to_all(match answer {

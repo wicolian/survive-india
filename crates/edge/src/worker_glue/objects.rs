@@ -84,6 +84,7 @@ struct Fields {
     word: String,
     address: String,
     key: String,
+    rupees: String,
     /// See [`Desk::with_loudness`].
     loud: String,
 }
@@ -141,17 +142,20 @@ impl Ride {
     }
 }
 
-/// What this sound cost, when it was made for this answer. A sound from the store has no price.
-fn voiced(link_key: &str, env: &Env) -> Option<Bill> {
+/// What this sound cost, when it was made for this answer. A sound from the store has no price. `rupees` is the price on
+/// the answer: with second tries it is more than one call.
+fn voiced(link_key: &str, env: &Env, rupees: &str) -> Option<Bill> {
     let sound = shop(env).ok()?.signer.open(link_key)?;
+    let once = Cost::speak(&sound.text, &sound.model);
+    let tries = (rupees.parse::<f64>().ok()? / once.rupees()).round().clamp(1.0, TRIES as f64) as u32;
     let mut bill = Bill::default();
-    bill.add(Product::Bulbul, Cost::speak(&sound.text, &sound.model));
+    (0..tries).for_each(|_| bill.add(Product::Bulbul, once));
     Some(bill)
 }
 
 /// Tells a ride that the app fetched a sound that had to be made.
-pub async fn note_sound(env: &Env, ride: &str, key: &str) {
-    if let Err(f) = ask_session(env, ride, "heard", &[("key", key)], vec![], None).await {
+pub async fn note_sound(env: &Env, ride: &str, key: &str, rupees: &str) {
+    if let Err(f) = ask_session(env, ride, "heard", &[("key", key), ("rupees", rupees)], vec![], None).await {
         console_error!("a sound is not on the receipt: {f:?}");
     }
 }
@@ -200,7 +204,7 @@ impl Play {
         let session: Option<Session> = storage.get(SESSION).await.map_err(broken)?;
         session.ok_or(Fail::Gone)?;
         if req.path() == "/heard" {
-            if let Some(bill) = voiced(&f.key, &self.env) {
+            if let Some(bill) = voiced(&f.key, &self.env, &f.rupees) {
                 self.ride.add(&storage, &bill, 0).await;
             }
             return Response::empty().map_err(broken);
@@ -320,8 +324,8 @@ impl Play {
         ride.open.set(ride.open.get() + 1);
         self.state.wait_until(async move {
             // A failure shows when the app asks for the sound itself.
-            let made = sound(&env, &key, &payer).await.is_ok_and(|r| r.headers().has(RUPEES).unwrap_or(false));
-            if let Some(bill) = voiced(&key, &env).filter(|_| made) {
+            let price = sound(&env, &key, &payer).await.ok().and_then(|r| r.headers().get(RUPEES).ok()?);
+            if let Some(bill) = price.and_then(|p| voiced(&key, &env, &p)) {
                 ride.add(&storage, &bill, 0).await;
             }
             ride.open.set(ride.open.get() - 1);
@@ -398,8 +402,9 @@ impl DurableObject for Sounds {
     }
 }
 
-/// How many times a sound may be asked for.
+/// How many times a sound may be asked for, and the milliseconds for all of them.
 const TRIES: u32 = 3;
+const MAKING_MS: u32 = 8_000;
 
 /// The same link always gives the same sound, so a browser may keep it.
 const KEEP: &str = "public, max-age=604800, immutable";
@@ -413,7 +418,8 @@ impl Sounds {
     async fn serve(&self, req: Request) -> Answer {
         let f: SoundAsk = req.query().map_err(broken)?;
         let payer = Payer::passed_on(&f.address, &req);
-        for _ in 0..500 {
+        // A little longer than a sound can take to make.
+        for _ in 0..MAKING_MS / 8 + 250 {
             if let Some(bytes) = self.stored(&f.hash).await? {
                 return mp3(bytes, KEEP);
             }
@@ -440,7 +446,7 @@ impl Sounds {
             pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
         };
         let sarvam = shop.sarvam(&self.env, payer);
-        let made = sarvam.act(speak, sound.acting(), Limit::new(8_000, TRIES)).await;
+        let made = sarvam.act(speak, sound.acting(), Limit::new(MAKING_MS, TRIES)).await;
         let spent = once * sarvam.charged(&made);
         self.state.wait_until(purse.close(spent, 0));
         let bytes = made?.value;

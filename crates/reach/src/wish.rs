@@ -42,9 +42,10 @@ impl<T: Transport + Get> Reach<T> {
         let style = json!({"rules": rules}).to_string();
         let (kind, body) =
             form(&[("language_code", "auto"), ("mode", "transcribe"), ("style", &style)], ("clip.wav", "audio/wav", wav));
-        let raw: Raw = self.post("/v2/dictate", &kind, &body, until).await?;
         // 0.50 rupees a minute.
-        let mut cost = self.paid(sarvam::Product::Dictate, Cost { micros: (seconds.max(1.0).ceil() as u64 * 500_000).div_ceil(60), calls: 1, seconds: seconds.ceil() as u32, ..Cost::default() });
+        let price = Cost { micros: (seconds.max(1.0).ceil() as u64 * 500_000).div_ceil(60), calls: 1, seconds: seconds.ceil() as u32, ..Cost::default() };
+        let raw: Raw = self.post("/v2/dictate", &kind, &body, until, (sarvam::Product::Dictate, price)).await?;
+        let mut cost = self.paid(sarvam::Product::Dictate, price);
 
         let text = raw.text.split_whitespace().collect::<Vec<_>>().join(" ");
         let heard = raw.transcript.unwrap_or_default();

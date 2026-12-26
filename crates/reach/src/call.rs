@@ -93,7 +93,15 @@ impl<T: Transport + Get> Reach<T> {
     }
 
     pub(crate) async fn chat(&self, ask: Chat<'_>, limit: Limit) -> Result<Reply<String>, sarvam::Error> {
-        let answer = self.sarvam.chat(ask, limit).await?;
+        // About one token for a letter, as the game counts its own chats.
+        let size = ask.system.chars().count() + ask.messages.iter().map(|(_, text)| text.chars().count()).sum::<usize>();
+        let worst = Cost::chat(size as u32, ask.max_tokens);
+        let one = self.sarvam.one();
+        let answer = one.chat(ask, limit).await;
+        for _ in 0..one.resent() + answer.as_ref().is_err_and(sarvam::Error::may_cost) as u32 {
+            self.paid(Product::Sarvam105B, worst);
+        }
+        let answer = answer?;
         self.paid(Product::Sarvam105B, answer.cost);
         Ok(answer)
     }
@@ -106,14 +114,19 @@ impl<T: Transport + Get> Reach<T> {
         vec![("api-subscription-key", self.key.clone())]
     }
 
-    /// One POST, and one more when the first got no answer, a 429 or a 5xx.
-    pub(crate) async fn post<V: DeserializeOwned>(&self, path: &str, kind: &str, body: &[u8], until: u64) -> Result<V, Error> {
+    /// One POST, and one more when the first got no answer, a 429 or a 5xx. The caller pays for a good answer. Here `price`
+    /// is paid for each failed one that may be on the bill.
+    pub(crate) async fn post<V: DeserializeOwned>(&self, path: &str, kind: &str, body: &[u8], until: u64, price: (Product, Cost)) -> Result<V, Error> {
         let mut again = true;
         loop {
             let mut headers = self.headers();
             headers.push(("content-type", kind.into()));
             let request = Request { url: format!("{}{path}", self.base), headers, body: body.to_vec() };
-            match self.answer(self.net.send(request), until).await {
+            let answer = self.answer(self.net.send(request), until).await;
+            if matches!(&answer, Err(Error::Sarvam(e)) if e.may_cost()) {
+                self.paid(price.0, price.1);
+            }
+            match answer {
                 Err(Error::Sarvam(sarvam::Error::Network(_) | sarvam::Error::Busy { .. } | sarvam::Error::Server { .. })) if again => {
                     again = false;
                     self.net.sleep(400).await;
@@ -133,10 +146,11 @@ impl<T: Transport + Get> Reach<T> {
     /// Questions about a text, answered with chances. The answers, by the id of the question.
     pub(crate) async fn prism(&self, state: Value, questions: Value, limit: Limit) -> Result<(Value, Cost), Error> {
         let body = json!({"model": "sarvam-prism", "state": state, "questions": questions}).to_string();
-        let mut raw: Value = self.post("/v2/systemone", "application/json", body.as_bytes(), self.now() + limit.ms as u64).await?;
-        let tokens = raw["usage"]["input_tokens"].as_u64().unwrap_or(1000);
         // 4 rupees for a million tokens in, nothing for the answer.
-        let cost = self.paid(Product::Prism, Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() });
+        let price = |tokens: u64| Cost { micros: tokens * 4, calls: 1, tokens: tokens as u32, ..Cost::default() };
+        let worst = (Product::Prism, price(body.chars().count() as u64));
+        let mut raw: Value = self.post("/v2/systemone", "application/json", body.as_bytes(), self.now() + limit.ms as u64, worst).await?;
+        let cost = self.paid(Product::Prism, price(raw["usage"]["input_tokens"].as_u64().unwrap_or(1000)));
         Ok((raw["answers"].take(), cost))
     }
 
