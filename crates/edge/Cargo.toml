@@ -26,6 +26,9 @@ account = { path = "../account", features = ["worker"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 serde_bytes = "0.11"
 worker = "0.9"
+web-sys = { version = "0.3", features = ["BlobPropertyBag"] }
+hmac = "0.13"
+sha2-mac = { package = "sha2", version = "0.11", default-features = false }
 
 [dev-dependencies]
 sarvam = { path = "../sarvam", features = ["mock", "native"] }

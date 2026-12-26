@@ -71,6 +71,7 @@ pub struct Desk<'a, T> {
     talk_ms: u32,
     /// How many listens of a line may go at once.
     room: u32,
+    fixed_only: bool,
     loud: Option<f32>,
 }
 
@@ -186,7 +187,14 @@ pub fn listens_for(words: usize, seconds: f32) -> u32 {
 
 impl<'a, T: Transport> Desk<'a, T> {
     pub fn new(sarvam: &'a Sarvam<T>, library: &'a Library) -> Self {
-        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, loud: None }
+        Desk { sarvam, library, bill: RefCell::default(), listens: Cell::default(), lost: Cell::default(), marks: RefCell::default(), notes: RefCell::default(), talk_ms: IN_A_TALK_MS, room: u32::MAX, fixed_only: false, loud: None }
+    }
+
+    /// Use only the scene's lines for replies. The sound store can then never
+    /// keep a model's echo of something a private caller said.
+    pub fn fixed_replies(mut self) -> Self {
+        self.fixed_only = true;
+        self
     }
 
     pub fn spent(&self) -> Cost {
@@ -534,6 +542,7 @@ impl<'a, T: Transport> Desk<'a, T> {
     /// The model says the move in the character's own way. `None` when it fails or when the engine refuses the wording.
     pub async fn word(&self, scene: &Scene, mv: Move, mood: Mood, feel: Feel, tone: Tone, transcript: &str, ui: &str) -> Option<Worded> {
         let numbers = self.library.numbers(scene.lang)?;
+        if self.fixed_only { return None; }
         let example = scene.lines.get(&mv)?.first()?;
         let job = match mv {
             Move::AskWant => "Greet them back, and ask where they want to go or what they want.",

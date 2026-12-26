@@ -1,0 +1,203 @@
+//! Private voice notes. Only this request sees the chat number. One Play per
+//! HMAC, in a namespace the site's 32-digit session links cannot reach.
+mod api;
+mod ride;
+
+use super::{broken, hex, net::Payer, objects};
+use crate::contract::{Fail, Failure};
+use crate::desk::{speaks, LONGEST_CLIP};
+use crate::play::LIFE_MS;
+use crate::voice_note::MAX_BYTES;
+use api::Bot;
+use hmac::{Hmac, KeyInit, Mac};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2_mac::Sha256;
+use std::time::Duration;
+use strict_ear::Lang;
+use worker::*;
+
+type Outcome<T> = std::result::Result<T, Failure>;
+const HEADER: &str = "X-Telegram-Bot-Api-Secret-Token";
+const DAY: u64 = 86_400_000;
+const CURSOR: &str = "telegram";
+const RIDE: &str = "ride";
+
+fn mac(key: &str, data: &str) -> Hmac<Sha256> {
+    Hmac::new_from_slice(key.as_bytes()).expect("HMAC accepts any key length").chain_update(data)
+}
+
+fn token(env: &Env) -> Option<String> {
+    env.secret("TELEGRAM_TOKEN").ok().map(|t| t.to_string()).filter(|t| !t.is_empty())
+}
+
+pub(super) async fn hook(mut req: Request, env: Env, ctx: Context) -> Result<Response> {
+    let hook = env.secret("TELEGRAM_HOOK").ok().map(|t| t.to_string()).filter(|t| !t.is_empty());
+    let (Some(token), Some(hook)) = (token(&env), hook) else { return Response::error("Not found", 404) };
+    let sent = req.headers().get(HEADER)?.unwrap_or_default();
+    let tag = mac(&token, &sent).finalize().into_bytes();
+    if req.method() != Method::Post || mac(&token, &hook).verify_slice(&tag).is_err() {
+        return Response::error("Forbidden", 403);
+    }
+    let Ok(stream) = req.stream() else { return Response::empty() };
+    let Ok(body) = api::bounded(stream, 64 * 1024).await else { return Response::empty() };
+    let Some(update) = serde_json::from_slice::<Value>(&body).ok().and_then(|v| Update::private(&v)) else {
+        return Response::empty();
+    };
+    // Keep the token and all client headers (including own keys and judge cookies) here.
+    let key = env.secret("ACCOUNT_SECRET").ok().map(|k| k.to_string()).filter(|k| !k.is_empty()).unwrap_or(token);
+    let digest = mac(&key, &format!("telegram:{}", update.chat)).finalize().into_bytes();
+    let id = format!("tg-{}", hex(&digest));
+    let body = serde_json::to_vec(&update)?;
+    ctx.wait_until(async move {
+        let _ = objects::ask_session(&env, &id, "telegram", &[], body, None).await;
+    });
+    Response::empty()
+}
+
+#[derive(Serialize, Deserialize)]
+struct Update {
+    id: u64,
+    chat: u64,
+    ui: Lang,
+    action: Action,
+}
+
+#[derive(Serialize, Deserialize)]
+enum Action {
+    Start(String),
+    Cities,
+    Stop,
+    Privacy,
+    Button { query: String, data: String },
+    Note { file: String, size: usize },
+    Other,
+}
+
+impl Update {
+    fn private(v: &Value) -> Option<Self> {
+        let cb = &v["callback_query"];
+        let (message, from) = if cb.is_null() { (&v["message"], &v["message"]["from"]) } else { (&cb["message"], &cb["from"]) };
+        let chat = message["chat"]["id"].as_u64()?;
+        if message["chat"]["type"] != "private"
+            || from["id"] != chat
+            || from["is_bot"] != false
+            || !message["forward_origin"].is_null()
+            || !message["via_bot"].is_null()
+            || !message["forward_from"].is_null()
+            || !message["photo"].is_null()
+            || !message["document"].is_null()
+        {
+            return None;
+        }
+        let lang = from["language_code"].as_str().unwrap_or("").split('-').next()?.to_ascii_lowercase();
+        let two = if lang == "or" { "od" } else { &lang };
+        let ui = speaks(&format!("{two}-IN")).unwrap_or(Lang::En);
+        let action = if !cb.is_null() {
+            Action::Button { query: cb["id"].as_str()?.into(), data: cb["data"].as_str()?.into() }
+        } else if let Some(voice) = message.get("voice") {
+            let size = voice["file_size"].as_u64().unwrap_or(0);
+            if (1..=MAX_BYTES as u64).contains(&size) && voice["duration"].as_u64().is_some_and(|t| t <= LONGEST_CLIP as u64) {
+                Action::Note { file: voice["file_id"].as_str()?.into(), size: size as usize }
+            } else {
+                Action::Other
+            }
+        } else {
+            match message["text"].as_str().unwrap_or("").split_whitespace().next().unwrap_or("").split('@').next()? {
+                "/start" | "/new" => Action::Start("bengaluru".into()),
+                "/cities" => Action::Cities,
+                "/stop" => Action::Stop,
+                "/privacy" => Action::Privacy,
+                _ => Action::Other,
+            }
+        };
+        Some(Self { id: v["update_id"].as_u64()?, chat, ui, action })
+    }
+}
+
+// Telegram holds undelivered updates for a day. Keep just the high-water
+// mark after /stop and expiry. Use one webhook connection for ordered delivery.
+#[derive(Serialize, Deserialize, Default)]
+struct Cursor {
+    last: Option<u64>,
+    until: u64,
+    hint_after: u64,
+}
+
+async fn schedule(storage: &Storage, until: u64) -> Result<()> {
+    storage.set_alarm(Duration::from_millis(until.saturating_sub(Date::now().as_millis()).max(1))).await
+}
+
+pub(super) async fn alarm(storage: &Storage) -> Result<()> {
+    if let Some(cursor) = storage.get::<Cursor>(CURSOR).await? {
+        let now = Date::now().as_millis();
+        if let Some(ride) = storage.get::<ride::Ride>(RIDE).await? {
+            let end = ride.session.started_ms + LIFE_MS;
+            if end > now {
+                return schedule(storage, end).await;
+            }
+            storage.delete(RIDE).await?;
+        }
+        if cursor.until > now {
+            return schedule(storage, cursor.until).await;
+        }
+    }
+    storage.delete_all().await
+}
+
+struct Chat<'a> {
+    env: &'a Env,
+    bot: Bot,
+    payer: Payer,
+    ui: Lang,
+    storage: Storage,
+}
+
+impl Chat<'_> {
+    fn line(&self, key: &str) -> String {
+        ::reach::line(key, self.ui, self.ui, None)
+    }
+}
+
+pub(super) async fn receive(env: &Env, storage: Storage, mut req: Request) -> Result<Response> {
+    let Some(token) = token(env) else { return Response::empty() };
+    let update: Update = serde_json::from_slice(&req.bytes().await?)?;
+    let now = Date::now().as_millis();
+    let mut cursor = storage.get::<Cursor>(CURSOR).await?.unwrap_or_default();
+    if cursor.until > now && cursor.last.is_some_and(|id| id >= update.id) {
+        return Response::empty();
+    }
+    cursor.last = Some(update.id);
+    cursor.until = now + DAY;
+    let skip = matches!(update.action, Action::Other) && now < cursor.hint_after;
+    if !skip && matches!(update.action, Action::Other) {
+        cursor.hint_after = now + 60_000;
+    }
+    if storage.get_alarm().await?.is_none() {
+        schedule(&storage, cursor.until).await?;
+    }
+    storage.put(CURSOR, &cursor).await?;
+    if skip {
+        return Response::empty();
+    }
+
+    #[derive(Deserialize)]
+    struct Address {
+        id: String,
+    }
+    let name = req.query::<Address>()?.id;
+    let chat = Chat { env, storage, bot: Bot::new(env, token, update.chat), payer: Payer::site(name), ui: update.ui };
+    if let Action::Button { query, .. } = &update.action {
+        let _ = chat.bot.call("answerCallbackQuery", json!({"callback_query_id":query})).await;
+    }
+    if let Err(f) = chat.play(update.action, update.id).await {
+        let text = match f.kind {
+            Fail::Budget => format!("{} https://survive.kelashik.in", chat.line("advice.used_up")),
+            Fail::Audio => chat.line("advice.clip"),
+            Fail::Gone => chat.line("bot.start"),
+            _ => chat.line("advice.try_again"),
+        };
+        let _ = chat.bot.text(&text).await;
+    }
+    Response::empty()
+}

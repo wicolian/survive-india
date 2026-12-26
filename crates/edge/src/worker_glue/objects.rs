@@ -93,6 +93,7 @@ pub struct Play {
     state: State,
     env: Env,
     busy: Cell<bool>,
+    notes: futures_util::lock::Mutex<()>,
     ride: Rc<Ride>,
 }
 
@@ -157,10 +158,15 @@ pub async fn note_sound(env: &Env, ride: &str, key: &str) {
 
 impl DurableObject for Play {
     fn new(state: State, env: Env) -> Self {
-        Play { state, env, busy: Cell::new(false), ride: Rc::default() }
+        Play { state, env, busy: Cell::new(false), notes: Default::default(), ride: Rc::default() }
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
+        if req.path() == "/telegram" {
+            // Serialize a button, its note and /stop across all network waits.
+            let _lock = self.notes.lock().await;
+            return super::telegram::receive(&self.env, self.state.storage(), req).await;
+        }
         if matches!(req.path().as_str(), "/heard" | "/receipt") {
             return self.count(&req).await.or_else(|f| refuse(&f, engine::EN));
         }
@@ -176,7 +182,8 @@ impl DurableObject for Play {
 
     /// The play is over: nothing of it stays.
     async fn alarm(&self) -> Result<Response> {
-        self.state.storage().delete_all().await?;
+        let _lock = self.notes.lock().await;
+        super::telegram::alarm(&self.state.storage()).await?;
         Response::ok("")
     }
 }
@@ -215,7 +222,7 @@ impl Play {
         let shop = shop(&self.env)?;
         let sarvam = shop.sarvam(&self.env, &payer);
         let desk = Desk::new(&sarvam, &shop.library).with_loudness(f.loud.parse().ok());
-        let mut street = Street { desk, signer: &shop.signer };
+        let street = Street { desk, signer: &shop.signer };
         let storage = self.state.storage();
         let now = now_ms();
         let path = req.path();
@@ -273,28 +280,8 @@ impl Play {
             return answer.map_err(broken);
         }
         let clip = clip?;
-        let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
-        // The whole line, and about one listen for each word of it.
-        let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
-        let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
-        let worst = worst_case(clip.seconds(), words);
         let since = street.desk.now();
-        // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
-        let purse = if word.is_some() && asked.is_none() {
-            Purse::open(&self.env, &payer, worst, listens).await?
-        } else {
-            // The answer to an asked word decides if somebody is blamed, so all its listens matter.
-            let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
-            let first = match (word, read, lang) {
-                (Some(_), ..) => listens,
-                (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
-                _ => 1,
-            };
-            Purse::open_for_a_talk(&self.env, &payer, worst, listens, first).await?
-        };
-        if purse.listens < listens {
-            street.desk = street.desk.with_room(purse.listens);
-        }
+        let (street, purse) = for_turn(&self.env, &payer, street, &session, (line, word), asked.is_some(), clip.seconds()).await?;
         street.desk.mark("guard", since);
         let answer = patient(|| async {
             let mut next = session.clone();
@@ -340,6 +327,35 @@ impl Play {
             ride.open.set(ride.open.get() - 1);
         });
     }
+}
+
+/// The web game and Telegram reserve the same worst case and share the lane of listens.
+pub(super) async fn for_turn<'a>(
+    env: &Env, payer: &Payer, mut street: Street<'a, Net>, session: &Session,
+    (line, word): (Option<&str>, Option<&str>), asked: bool, seconds: f32,
+) -> std::result::Result<(Street<'a, Net>, Purse), Failure> {
+    let words = session.say.iter().map(|l| l.text.split_whitespace().count()).max().unwrap_or(0).max(4);
+    // The whole line, and about one listen for each word of it.
+    let read = line.and_then(|id| session.say.iter().find(|l| l.id == id));
+    let listens = if word.is_some() { 3 } else { 1 + read.map_or(0, |l| l.text.split_whitespace().count() as u32) };
+    let worst = worst_case(seconds, words);
+    // The character waits for an asked word as for a line. With no room for close listens nobody can blame it: cleared.
+    let purse = if word.is_some() && !asked {
+        Purse::open(env, payer, worst, listens).await?
+    } else {
+        // The answer to an asked word decides if somebody is blamed, so all its listens matter.
+        let lang = street.desk.library.scene(&session.game.scene).map(|s| s.lang);
+        let first = match (word, read, lang) {
+            (Some(_), ..) => listens,
+            (None, Some(line), Some(lang)) => first_listens(&line.text, lang),
+            _ => 1,
+        };
+        Purse::open_for_a_talk(env, payer, worst, listens, first).await?
+    };
+    if purse.listens < listens {
+        street.desk = street.desk.with_room(purse.listens);
+    }
+    Ok((street, purse))
 }
 
 /// What this answer cost at Sarvam, for the people who measure it.
