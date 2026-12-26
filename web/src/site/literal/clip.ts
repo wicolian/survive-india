@@ -1,6 +1,7 @@
 // The clip to take away: the street, the two words and the sound, painted and recorded on this phone. Nothing leaves it.
 import type { Scene } from "./scene";
 import { openSound, speaker } from "./voice";
+import { words } from "./words";
 
 export const WIDE = 720, TALL = 1280;
 export const ADDRESS = "survive.kelashik.in";
@@ -118,10 +119,10 @@ export function roll(hero: HTMLElement, scene: Scene, voice: string): Reel {
       box(32, 930, WIDE - 64, 190, color.ink, 28);
       g.textAlign = "center";
       g.fillStyle = color.cream;
-      fit("Speech to text forgives you.", 46, WIDE - 120);
-      g.fillText("Speech to text forgives you.", WIDE / 2, 1010);
+      fit(words.forgives, 46, WIDE - 120);
+      g.fillText(words.forgives, WIDE / 2, 1010);
       g.fillStyle = color.yellow;
-      g.fillText("The street does not.", WIDE / 2, 1076);
+      g.fillText(words.doesNot, WIDE / 2, 1076);
       g.textAlign = "left";
     } else if (!bubble.hidden) reply(bubble);
     else if (find("[data-split]").hidden) say();

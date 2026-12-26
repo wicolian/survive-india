@@ -44,7 +44,7 @@ export async function ask(line: { lang: string; text: string }, wav: Blob, signa
   form.set("audio", wav, "clip.wav");
   form.set("text", line.text);
   form.set("lang", line.lang as Lang);
-  form.set("ui", "en-IN");
+  form.set("ui", document.documentElement.lang === "hi" ? "hi-IN" : "en-IN"); // the language of the meanings in the answer
   const res = await fetch("/v1/ear", { method: "POST", headers: paying(), body: form, signal });
   const json = res.headers.get("content-type")?.includes("json");
   if (!res.ok) {

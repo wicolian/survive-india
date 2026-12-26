@@ -19,6 +19,21 @@ lesson of Duolingo, the live request box of the Stripe docs, the passkey sheet o
 
 **Built with** `vite.ts` (a plugin): shared head and footer, docs from `docs/ear`, numbers from `lab`. No word of the docs and no number is typed twice.
 
+## The front page in Hindi (`/hi/`)
+
+There is one layout: `index.html`. `hi/index.html` only says "the front page in Hindi", and the build puts Hindi words into the same layout.
+
+- **Words of the page, the header and the footer:** `make/hi.json`. The key is the English text. `<1>...</1>` is a link or a bold part in it,
+  and `<2/>` is a part that keeps its own words, for example a number. The order can change, but every number must be there.
+- **Words that a script writes** (hero, game, clip): `literal/words.ts`, English and Hindi next to each other.
+- **The meaning of each line, the tip and the driver's answer:** `literal/hi.json`.
+- **You changed an English text?** The build stops until `make/hi.json` has the new text as a key. `node src/site/make/check.mjs` prints every
+  text that is missing, and every key that is not on the page any more.
+- `lang` or `translate="no"` on an element keeps its words as they are: the lines to practise.
+- A link to the game gets `?ui=hi-IN`. The game uses it only when the player has not picked a language, and does not save it.
+- Nobody is sent to `/hi/` by the language of the browser. The link in the header is the only way.
+- The Hindi comes from a model and from `content/`. No native speaker has checked it.
+
 ## The hero and the game (`literal/`)
 
 You say one line to a driver. Speech to text writes the right word. The street hears the other one, and that thing falls on the auto.

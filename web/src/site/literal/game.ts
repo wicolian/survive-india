@@ -1,16 +1,14 @@
 // "Can you fool the transcript?" Two recordings of one line, one with a wrong word. Speech to text wrote the same text for both.
 // Every answer here was given for these clips before, and is kept with them. The game sends no request.
 import { say } from "./hero";
-import pairs from "./game.json";
 import { calm } from "./scene";
 import { hush, openSound, play, warmUp } from "./voice";
+import { PAGE, pairs, words, type Pair } from "./words";
 
-type Pair = (typeof pairs)[number];
 type Side = "right" | "slip";
 const root = document.querySelector<HTMLElement>("[data-game]")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => root.querySelector<T>(what)!;
 const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
-const PLACE = ["first", "second"];
 
 let n = 0, found = 0, sides: Side[] = [], pair: Pair = pairs[0]!;
 const lang = () => pair.lang.slice(0, 2);
@@ -23,8 +21,8 @@ function deal() {
   sides = Math.random() < 0.5 ? ["right", "slip"] : ["slip", "right"];
   root.dataset.state = "ask";
   own($("[data-text]"), pair.clips.slip.whole.replace(/[.।]$/, ""));
-  $("[data-meaning]").textContent = pair.en.join("");
-  $("[data-round]").textContent = `Pair ${n + 1} of ${pairs.length}`;
+  $("[data-meaning]").textContent = lang() === PAGE ? "" : pair.en.join(""); // a Hindi line on the Hindi page needs no translation
+  $("[data-round]").textContent = words.round(n + 1, pairs.length);
   $("[data-verdict]").textContent = "";
   for (const c of cards) {
     delete c.dataset.side;
@@ -57,15 +55,12 @@ function pick(i: number) {
     proof.querySelector("[data-en]")!.textContent = word.en;
     own(proof.querySelector("[data-whole]")!, pair.meant.own);
     own(proof.querySelector("[data-short]")!, clip.short.join(", "));
-    proof.querySelector("[data-says]")!.textContent = side === "right" ? "The right word." : unsure ? "Not sure. It asks for the line once more." : `It sounded like ${word.en}.`;
+    proof.querySelector("[data-says]")!.textContent = side === "right" ? words.rightWord : unsure ? words.unsure : words.soundedLike(word.en);
     proof.hidden = false;
   });
-  const which = `the ${PLACE[wrong]} one`;
-  $("[data-verdict]").textContent = unsure
-    ? `${yes ? "Yes" : "No"}, ${which} says "${pair.heard.en}". Here the ear heard something odd too, but its listens did not agree. So it blames nobody.`
-    : yes ? `Yes, ${which} says "${pair.heard.en}". You heard it. The transcript did not.` : `It was ${which}: it says "${pair.heard.en}". The transcript missed it too.`;
+  $("[data-verdict]").textContent = words.verdict(yes, wrong === 1, pair.heard.en, unsure);
   const next = $("[data-more]");
-  next.textContent = n + 1 < pairs.length ? "Next pair" : `You found ${found} of ${pairs.length}. Play again`;
+  next.textContent = n + 1 < pairs.length ? words.nextPair : words.playAgain(found, pairs.length);
   if (!calm) $("[data-verdict]").animate([{ transform: "translateY(0.5rem)", opacity: 0 }, {}], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
 }
 

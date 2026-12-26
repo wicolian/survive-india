@@ -40,9 +40,10 @@ const storage = {
   },
 };
 
+/** The Hindi front page links to /play/?ui=hi-IN. It counts only until the player picks a language, and it is not kept. */
 export function firstUi(): Lang {
-  const kept = storage.load<Lang>("ui");
-  return kept && uiLangs.includes(kept) ? kept : guessUi();
+  const kept = storage.load<Lang>("ui"), asked = new URLSearchParams(location.search).get("ui");
+  return uiLangs.find((l) => l === kept) ?? uiLangs.find((l) => l === asked) ?? guessUi();
 }
 
 /** `other` puts something else in the place of a part: a recorded voice for the microphone, for example. */

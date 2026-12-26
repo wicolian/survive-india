@@ -11,11 +11,13 @@
 //   <!--site:proof forgiven-->   a link to the report of that number, at the commit where it was measured
 //   <!--site:result-->           the page of the rematch, from content/rematch/result.json
 //   <!--site:tested-->           its line on the first page. Nothing while there is no such file
+//   <!--site:hindi-->            the whole front page once more, from index.html, with the words of make/hi.json
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
 import path from "node:path";
 import { codeBlock, esc, markdown } from "./markdown";
-import { resultLine, resultPage } from "./result";
+import { resultLine, resultLineHindi, resultPage } from "./result";
 import { foot, head, top } from "./shell";
+import { tongue } from "./tongue";
 
 const WEB = path.resolve(process.cwd(), existsSync("src/site") ? "." : "web");
 const ROOT = path.dirname(WEB);
@@ -102,7 +104,8 @@ export function gaps() {
   for (const [key, now] of Object.entries(measured)) {
     if (now !== undefined && String(now) !== facts[key]?.value) list.push(`"${key}" is ${now} in its report, and ${facts[key]?.value} in web/src/site/numbers.json.`);
   }
-  return list;
+  const { wrong, unused } = hindi();
+  return [...list, ...wrong, ...unused];
 }
 
 /** A link of a docs file, as an address on the site. What the site does not hold opens on GitHub. */
@@ -235,23 +238,47 @@ function scenes() {
 
 const attrs = (s) => Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
 
-function fill(html) {
+/** /hi/ has no layout of its own. It is index.html with other words, so the two pages cannot drift. */
+function hindi() {
+  const site = (file) => JSON.parse(read(path.join(WEB, "src/site", file)));
+  const t = tongue(site("make/hi.json"));
+  const html = fill(t.html(read(path.join(WEB, "index.html")).replace('<html lang="en">', '<html lang="hi">')), "hi", t)
+    // The game opens in Hindi too, when the player has not chosen a language there.
+    .replace(/href="\/play\/(\?[^"#]*)?/g, (_, query) => `href="/play/${query ? `${query}&amp;` : "?"}ui=hi-IN`);
+  const { lines, pairs } = site("literal/hi.json");
+  const wrong = [
+    ...t.wrong().map((w) => `web/src/site/make/hi.json has ${w}`),
+    ...site("literal/lines.json").filter((l) => !lines[l.id]).map((l) => `web/src/site/literal/hi.json has no line "${l.id}"`),
+    ...site("literal/game.json").filter((p) => !pairs[p.id]).map((p) => `web/src/site/literal/hi.json has no pair "${p.id}"`),
+  ];
+  return { html, wrong, unused: t.unused().map((key) => `web/src/site/make/hi.json has words for a text that is not on the page: ${key}`) };
+}
+function hindiPage() {
+  const { html, wrong } = hindi();
+  if (wrong.length) throw new Error(`The Hindi front page is not complete.\n${wrong.join("\n")}`);
+  return html;
+}
+
+/** `t` has the words of another language. Without it the page is English. */
+function fill(html, lang = "en", t = undefined) {
+  if (html.includes("<!--site:hindi-->")) return hindiPage();
   const facts = numbers();
   const fact = (key) => {
     if (!facts[key]) throw new Error(`numbers.json has no "${key}"`);
     return facts[key];
   };
+  const inWords = (made) => (t ? t.html(made) : made);
   return html.replace(/<!--site:(\w+)\s*(.*?)-->/gs, (_, part, rest) => {
     const arg = rest.trim();
-    if (part === "head") return head(attrs(arg));
-    if (part === "top") return top(attrs(arg).now);
-    if (part === "foot") return foot();
+    if (part === "head") return head(attrs(arg), lang, t?.say);
+    if (part === "top") return inWords(top(attrs(arg).now, lang));
+    if (part === "foot") return inWords(foot(attrs(arg).now, lang));
     if (part === "ways") return WAYS;
     if (part === "doc") return docPage(arg);
     if (part === "start") return startTabs();
     if (part === "clips") return Array.from({ length: +fact("clips").value }, (_, i) => `<li${i < +fact("forgiven").value ? "" : " data-written"}></li>`).join("");
-    if (part === "n") return esc(fact(arg).value);
-    if (part === "tested") return existsSync(RESULT) ? resultLine(JSON.parse(read(RESULT))) : "";
+    if (part === "n") return esc(t && /[a-z]/i.test(fact(arg).value) ? t.say(fact(arg).value) : fact(arg).value);
+    if (part === "tested") return existsSync(RESULT) ? (t ? resultLineHindi : resultLine)(JSON.parse(read(RESULT))) : "";
     if (part === "result") {
       const result = JSON.parse(read(RESULT));
       const here = result.pairs.flatMap((p) => [...p.before, ...p.next_day]).every((c) => existsSync(path.join(WEB, "public", c.audio)));
@@ -282,7 +309,7 @@ export function site() {
       if (id === `\0${LEARNERS}`) return `export default ${JSON.stringify(learners())}`;
       if (id === `\0${SCENES}`) return `export default ${JSON.stringify(scenes())}`;
     },
-    transformIndexHtml: { order: "pre", handler: fill },
+    transformIndexHtml: { order: "pre", handler: (html) => fill(html) },
     generateBundle() {
       for (const f of filesOf()) this.emitFile({ type: "asset", fileName: `docs/files/${f}`, source: readFileSync(path.join(DOCS, f)) });
     },
@@ -295,7 +322,7 @@ export function site() {
     },
     configureServer(server) {
       server.watcher.add([DOCS, path.join(WEB, "src/site"), path.dirname(RESULT)]);
-      server.watcher.on("change", (f) => (f.startsWith(DOCS) || f.endsWith("numbers.json") || f === RESULT) && server.ws.send({ type: "full-reload" }));
+      server.watcher.on("change", (f) => (f.startsWith(DOCS) || f.endsWith("numbers.json") || f.endsWith("hi.json") || f === RESULT) && server.ws.send({ type: "full-reload" }));
       server.middlewares.use((req, res, next) => {
         const name = req.url?.match(/^\/docs\/files\/([\w.-]+)$/)?.[1];
         if (!name || !filesOf().includes(name)) return next();

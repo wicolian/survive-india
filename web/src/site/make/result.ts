@@ -42,6 +42,13 @@ export function verdict(r: Result): [string, string?] {
 export const resultLine = (r: Result) =>
   `<p class="small-print">We tested one word with ${some(r.people.started, "friend", "friends")} over two days. ${verdict(r).filter(Boolean).join(" ")} <a class="text-link" href="/rematch/result/">See the whole test</a></p>`;
 
+/** The same line on the Hindi front page. The page of the test itself is English. */
+export function resultLineHindi(r: Result): string {
+  const t = first(r)?.judges.village, right = ([n, all]: Count) => `${all} में से ${n} सही`;
+  const said = !t ? "दूसरे दिन तक कोई नहीं पहुँचा, इसलिए कोई नतीजा नहीं है।" : `${better(t) ? "अगले दिन" : "अगले दिन सुधार नहीं हुआ"}: ${right(t.next_day)}। पहले: ${right(t.before)}।`;
+  return `<p class="small-print">हमने ${r.people.started} ${r.people.started === 1 ? "दोस्त" : "दोस्तों"} के साथ एक शब्द की दो दिन जाँच की। ${said} <a class="text-link" href="/rematch/result/">पूरी जाँच देखिए (अंग्रेज़ी में)</a></p>`;
+}
+
 const date = (iso: string, o: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", ...o });
 const LONG = { day: "numeric", month: "long", year: "numeric" } as const;
 const dates = ({ from, to }: Result) => {

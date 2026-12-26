@@ -4,14 +4,11 @@ import { decide, inDoubt } from "../../ear/doubt";
 import { evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
 import { ask, EarError, openNow } from "../ear";
-import all from "./lines.json";
 import { calm, makeScene, type Mood } from "./scene";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
 import { hush, openSound, play, warmUp } from "./voice";
+import { lines, PAGE, words as copy, type Line } from "./words";
 
-type Line = (typeof all)[number];
-const lines: readonly Line[] = all;
-const LANGUAGE: Record<string, string> = { "kn-IN": "Kannada", "ta-IN": "Tamil", "ml-IN": "Malayalam", "pa-IN": "Punjabi", "hi-IN": "Hindi", "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "te-IN": "Telugu", "od-IN": "Odia" };
 const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 
 const hero = document.querySelector<HTMLElement>(".hero")!;
@@ -27,20 +24,19 @@ function resting(r: StreetOpen) {
   rest = r;
   restAt = Date.now();
   hero.dataset.rest = "";
-  document.querySelector("[data-now]")!.textContent = "See it on the street";
+  document.querySelector("[data-now]")!.textContent = copy.seeIt;
   if (hero.dataset.state === "idle") note.textContent = restLine();
 }
 const usedUp = () => rest!.reason === "used_up" || rest!.full === "ever";
-const backAt = () => (rest!.retryAfter ? new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0") : "");
+const backAt = () => (rest!.retryAfter ? new Intl.DateTimeFormat(copy.clockOf, copy.clock).format(new Date(Math.round((restAt + rest!.retryAfter * 1000) / 60_000) * 60_000)).replace(/\s/, "\u00a0") : "");
 function restLine() {
-  if (usedUp()) return "Live voice is used up. The recordings still play.";
-  return `Live voice is resting${backAt() && ` until ${backAt()}`}. The recordings still play.`;
+  return usedUp() ? copy.usedUp : copy.resting(backAt());
 }
 /** The same for somebody who spoke, or wanted to: whose limit it is, and when it ends. */
 function restReason() {
-  if (usedUp()) return "The money for live voice is used up.";
-  const why = rest!.full === "you" ? "You used your live voice of today." : rest!.full === "street" ? "Today's money for live voice is used up." : "Live voice is closed now.";
-  return backAt() ? `${why} It is back at ${backAt()}.` : why;
+  if (usedUp()) return copy.whyUsedUp;
+  const why = rest!.full === "you" ? copy.whyYou : rest!.full === "street" ? copy.whyStreet : copy.whyClosed;
+  return backAt() ? copy.backAt(why, backAt()) : why;
 }
 const startNote = () => (rest ? restLine() : START_NOTE);
 
@@ -55,7 +51,7 @@ let touched = false, muted = false;
  * only a fact, and it asks for the word once more for the other two (`counts` and `gentle` in crates/engine/src/game.rs).
  */
 type Proof = "fact" | "alone" | "sounded";
-const HEARD: Record<Proof, string> = { fact: "The street heard", alone: "Alone, the street heard", sounded: "It sounded like" };
+const HEARD: Record<Proof, string> = copy.heard;
 let proof: Proof = "fact";
 const tone = () => (proof === "fact" ? "slip" : "ask");
 /** A recording never asks for the word once more: nobody spoke. */
@@ -75,7 +71,7 @@ function face(name: "say" | "out" | "miss" | "clip") {
   if (held && held.dataset.faceOf !== name) (name === "say" ? mic : $(`[data-face-of=${name}] h2`)).focus({ preventScroll: true });
 }
 
-/** The line in its own script, in Roman letters, and in English. It is always the line to say: with `heard`, what he heard
+/** The line in its own script, in Roman letters, and in the language of the page. It is always the line to say: with `heard`, what he heard
  *  stands under it, so nobody learns the wrong word from "Say this". */
 function write(heard: { own: string; roman: string; en: string } | null = null) {
   words.lang = tongue(line);
@@ -89,7 +85,7 @@ function write(heard: { own: string; roman: string; en: string } | null = null) 
   if (!heard) return means.replaceChildren(...meaning(null));
   const now = el("strong", `${heard.roman}, ${heard.en}`);
   now.dataset.flip = tone();
-  means.replaceChildren(proof === "fact" ? `${line.driver} heard ` : `${HEARD[proof]} `, now);
+  means.replaceChildren(proof === "fact" ? copy.heardBy(line.driver) : `${HEARD[proof]} `, now);
 }
 function meaning(heard: string | null): (Node | string)[] {
   const [before, word, after] = line.en as [string, string, string];
@@ -117,7 +113,7 @@ function fill(box: HTMLElement, title: string, w: Word) {
   box.querySelector("i")!.textContent = w.en || w.roman || "";
 }
 function showWrote(w: Word) {
-  fill(wrote, "Speech to text wrote", w);
+  fill(wrote, copy.wrote, w);
   wrote.toggleAttribute("data-ok", w.own === line.meant.own);
   heardTile.hidden = true;
   split.hidden = false;
@@ -126,9 +122,9 @@ function showWrote(w: Word) {
 /** Two words are enough once the thing is there. */
 function slim() {
   split.dataset.slim = "";
-  wrote.querySelector("span")!.textContent = "Speech to text";
-  if (heardTile.dataset.tone !== "ask") heardTile.querySelector("span")!.textContent = "The street";
-  else if (proof === "alone") heardTile.querySelector("span")!.textContent = "Alone, heard";
+  wrote.querySelector("span")!.textContent = copy.machine;
+  if (heardTile.dataset.tone !== "ask") heardTile.querySelector("span")!.textContent = copy.street;
+  else if (proof === "alone") heardTile.querySelector("span")!.textContent = copy.aloneShort;
 }
 function showHeard(w: Word, mood: Mood) {
   fill(heardTile, mood === "slip" ? HEARD[proof] : HEARD.fact, w);
@@ -162,8 +158,8 @@ function choose(n: number) {
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
   $("[data-driver]").textContent = line.driver;
-  $("[data-language]").textContent = LANGUAGE[line.lang]!;
-  $("[data-count]").textContent = `${at + 1} of ${lines.length}`;
+  $("[data-language]").textContent = copy.languages[line.lang];
+  $("[data-count]").textContent = copy.count(at + 1, lines.length);
   for (const b of hero.querySelectorAll("[data-ride-to]")) b.textContent = line.ride.to;
   note.textContent = startNote();
   write();
@@ -173,7 +169,8 @@ function choose(n: number) {
 
 function speak(reply: { own: string; en: string } | null) {
   bubble.hidden = reply === null;
-  if (reply) bubble.replaceChildren(...(reply.own ? [el("b", reply.own, tongue(line))] : []), el("span", reply.en));
+  // A Hindi driver on the Hindi page: his own words need no second line.
+  if (reply) bubble.replaceChildren(...(tongue(line) === PAGE ? [el("span", reply.own)] : [el("b", reply.own, tongue(line)), el("span", reply.en)]));
 }
 
 // ---- what happens on the street
@@ -226,7 +223,7 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   hero.dataset.state = "playing";
   delete hero.dataset.told;
   scene.npc("listening");
-  note.textContent = why || (aloud ? "A computer voice says it." : "A recording, without sound.");
+  note.textContent = why || (aloud ? copy.computerSays : copy.silent);
   const each = (t: number) => light(words, wordAt(mood, t));
   if (aloud && !(await play(clip(line, mood), { each }).catch(() => false)) && mine === turn) aloud = false;
   if (!aloud) for (const from = performance.now(); mine === turn;) { const t = (performance.now() - from) / 1000; each(t); if (t > line.clips[mood].seconds) break; await wait(33); }
@@ -236,11 +233,11 @@ async function recorded(mood: Mood, aloud: boolean, why = "", ready: Promise<unk
   if (touched) {
     shot = { mood, heard: mood === "slip" ? line.heard : null, thing: mood === "slip" ? line.wrong : line.right, plain: keptPlain(mood), proof, own: null };
     await wait(calm ? 300 : 1900);
-    if (mine === turn) result(shot.heard, why ? why.replace("The recordings still play.", "This is a recording.") : "A computer voice, and the answer that the ear gave for it.");
+    if (mine === turn) result(shot.heard, why ? why.replace(copy.stillPlay, copy.isRecording) : copy.resultOfRecording);
   }
   await shown;
   if (mine !== turn || touched) return;
-  note.textContent = rest ? restLine() : "That was a recording. Now you say it.";
+  note.textContent = rest ? restLine() : copy.nowYou;
   await wait(1600);
   if (mine === turn) write();
 }
@@ -252,14 +249,14 @@ function result(heard: Line["heard"] | null, from: string) {
   hero.toggleAttribute("data-asks", asked !== null);
   $("[data-one]").classList.toggle("main", asked !== null);
   $(".out-go [data-ride]").classList.toggle("main", asked === null);
-  $("[data-title]").textContent = asked ? `Say ${line.meant.roman} once more` : heard ? "Tap to hear the two words" : "Tap to hear the word";
+  $("[data-title]").textContent = asked ? copy.sayOnceMore(line.meant) : heard ? copy.tapTwo : copy.tapOne;
   const other = $<HTMLButtonElement>("[data-word=heard]");
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   other.closest<HTMLElement>("div")!.hidden = !heard;
   if (heard) { tile(other, heard); other.dataset.tone = tone(); }
-  $("[data-cue]").textContent = asked ? `${proof === "alone" ? "Alone, this" : "This"} sounded like ${heard!.roman}, ${heard!.en}. Say ${line.meant.roman} once more to be sure.` : heard ? line.tip : `${line.driver} understood you. Now the fare to ${line.ride.to}: newcomers are asked up to ₹${line.ride.newcomer}, and ₹${line.ride.fair} is fair.`;
+  $("[data-cue]").textContent = asked ? copy.toBeSure(proof === "alone", heard!, line.meant) : heard ? line.tip : copy.understood(line.driver, line.ride.to, line.ride.newcomer, line.ride.fair);
   $("[data-from]").textContent = from;
-  $("[data-one] span").textContent = `Say "${line.meant.roman}"`;
+  $("[data-one] span").textContent = copy.say(line.meant);
   face("out");
 }
 function tile(b: HTMLButtonElement, w: { own: string; roman: string; en: string }) {
@@ -283,12 +280,6 @@ async function oneWord(which: "meant" | "heard", button: HTMLElement) {
 
 // ---- your own voice
 
-const TROUBLE = {
-  denied: "The mic is blocked. Tap one of the two buttons: a recording says it.",
-  nomic: "No mic here. Tap one of the two buttons: a recording says it.",
-  micbusy: "Another app has the mic. Tap one of the two buttons: a recording says it.",
-  unsupported: "This browser gives no mic. Tap one of the two buttons: a recording says it.",
-};
 let stop: (() => void) | null = null;
 /**
  * How long we wait for an answer. The server gives the first listen 6 s and the close listens of a line 4 s (crates/edge/src/desk.rs),
@@ -303,7 +294,7 @@ let asked: string | null = null;
 async function listen(only: boolean) {
   if (stop) return stop();
   if (hero.dataset.state === "checking") return;
-  if (rest) return missed("I cannot check your voice now.", restReason());
+  if (rest) return missed(copy.cannotNow, restReason());
   const mine = ++turn, question = only ? asked : null;
   kept = null;
   hush();
@@ -321,19 +312,19 @@ async function listen(only: boolean) {
   split.hidden = true;
   hero.dataset.state = "opening";
   delete hero.dataset.told;
-  note.textContent = "Open the mic.";
+  note.textContent = copy.openMic;
   const mineToStop = (stop = () => recorder.finish());
   try {
     const got = await recorder.record({
-      onOpen: () => { hero.dataset.state = "listening"; note.textContent = only ? `Now say "${line.meant.roman}".` : "Now say the line."; if (only) light(words, line.at); },
+      onOpen: () => { hero.dataset.state = "listening"; note.textContent = only ? copy.sayWord(line.meant) : copy.sayLine; if (only) light(words, line.at); },
       onLevel: (l) => mic.style.setProperty("--level", l.toFixed(2)),
     });
     if (mine !== turn) return;
     light(words, -1);
-    if (!got.spoke) return idle("I heard nothing. Come closer and say it once more.");
+    if (!got.spoke) return idle(copy.nothing);
     kept = { wav: got.wav, only };
   } catch (e) {
-    if (mine === turn) idle(e instanceof MicError ? TROUBLE[e.problem] : startNote(), e instanceof MicError);
+    if (mine === turn) idle(e instanceof MicError ? copy[e.problem] : startNote(), e instanceof MicError);
     return;
   } finally {
     if (stop === mineToStop) stop = null;
@@ -346,8 +337,8 @@ async function listen(only: boolean) {
 async function send(mine: number) {
   const { wav, only } = kept!;
   hero.dataset.state = "checking";
-  note.textContent = "The street listens to each word.";
-  const slow = setTimeout(() => { if (mine === turn) note.textContent = "Still listening. A slow network takes a little longer."; }, SLOW);
+  note.textContent = copy.listens;
+  const slow = setTimeout(() => { if (mine === turn) note.textContent = copy.slow; }, SLOW);
   try {
     const report = await ask({ lang: line.lang, text: only ? line.meant.own : line.words.map((w) => w.own).join(" ") }, wav, AbortSignal.timeout(PATIENCE));
     clearTimeout(slow); // the answer is here: it must not be written over while he speaks
@@ -357,9 +348,9 @@ async function send(mine: number) {
     if (mine !== turn) return;
     if (e instanceof EarError && e.rest) resting(e.rest);
     // The server got the recording and cannot use it: the same one again does not help.
-    if (e instanceof EarError && (e.reason === "audio" || e.reason === "input")) return idle("I could not use that recording. Say it once more.");
-    const why = rest ? restReason() : !navigator.onLine ? "There is no internet." : e instanceof DOMException && e.name === "TimeoutError" ? "The ear took too long." : e instanceof EarError && e.reason === "busy" ? "Too many people speak now. Wait a few seconds." : "The ear did not answer.";
-    missed("I could not check your voice.", rest ? why : `${why} Your recording is still here, so you do not have to say it again.`);
+    if (e instanceof EarError && (e.reason === "audio" || e.reason === "input")) return idle(copy.badSound);
+    const why = rest ? restReason() : !navigator.onLine ? copy.offline : e instanceof DOMException && e.name === "TimeoutError" ? copy.tooLong : e instanceof EarError && e.reason === "busy" ? copy.busy : copy.noAnswer;
+    missed(copy.couldNot, rest ? why : copy.stillHere(why));
   } finally {
     clearTimeout(slow);
   }
@@ -387,14 +378,14 @@ function idle(text: string, told = true) {
 }
 
 /** What this one answer used at Sarvam stands next to it. */
-const checked = ({ sarvam }: EarReport, twice = false) => `Your own voice, ${twice ? "heard twice" : "checked just now"}.${sarvam?.rupees ? ` About ₹${sarvam.rupees.toFixed(2)} at Sarvam.` : ""}`;
+const checked = ({ sarvam }: EarReport, twice = false) => copy.checked(twice, sarvam?.rupees ? sarvam.rupees.toFixed(2) : "");
 
 async function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer | null) {
   const question = only ? asked : null;
   asked = null;
   if (!muted) scene.sound(true);
-  note.textContent = "Your own voice, checked just now.";
-  if (!only && !isThisLine(report)) return again(report.heard ? `That was not this line. Say it in ${LANGUAGE[line.lang]}: the small letters show how.` : "I heard no words. Come closer and say it once more.");
+  note.textContent = copy.checkedNow;
+  if (!only && !isThisLine(report)) return again(report.heard ? copy.otherLine(copy.languages[line.lang]) : copy.noWords);
   const w = report.words[only ? 0 : line.at]!, other = report.words.find((x) => x !== w && x.verdict === "slip");
   const text = w.plain ?? "";
   const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w.plainRoman ?? "", en: "" };
@@ -408,7 +399,7 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
   // The second listen decides, as in the ride: a slip after all, or a word that nobody can tell. There is no third question.
   if (w.verdict === "slip" && (!only || decide(w).end === "slip")) {
     const known = w.heard === line.heard.own;
-    const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? "something else" };
+    const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? copy.somethingElse };
     proof = !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
     shot = { mood: "slip", heard, thing: known ? line.wrong : "?", plain, proof, own };
     const shown = happen(mine, heard, known ? line.wrong : "?", true, plain);
@@ -419,16 +410,16 @@ async function answer(mine: number, report: EarReport, only: boolean, own: Audio
     }
     return shown;
   }
-  if (other) return again(inDoubt(other) ? `Alone, "${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more to be sure.` : `"${other.meantRoman}" sounded like "${other.heardRoman}". Say the line once more.`);
+  if (other) return again(inDoubt(other) ? copy.otherWordAsk(other.meantRoman, other.heardRoman) : copy.otherWord(other.meantRoman, other.heardRoman));
   const split = disagree(report, w);
-  again(question ? `I cannot tell if that was "${line.meant.roman}". ${split || "It does not count as a slip."}` : split ? `Not sure. ${split} Say the line once more.` : `I am not sure about "${line.meant.roman}". Say it once more, a little slower.`);
+  again(question ? copy.cannotTell(line.meant, split) : split ? copy.notSure(split) : copy.notSureOf(line.meant));
 }
 /** Why the ear is not sure, when its listens to the word wrote both words. The numbers come from this one answer. */
 function disagree(report: EarReport, w: EarWord): string {
   if (w.verdict !== "unsure" || w.heard === w.meant) return "";
   const said = evidence(report, w)?.shown.map((l) => l.says) ?? [];
   const meant = said.filter((s) => s === "meant").length, near = said.filter((s) => s === "near").length;
-  return meant && near ? `${meant} of ${said.length} listens wrote ${w.meantRoman}, ${near} wrote ${w.heardRoman}.` : "";
+  return meant && near ? copy.disagree(meant, said.length, near, w.meantRoman, w.heardRoman) : "";
 }
 /** Nothing is shown on the street, and the mic waits. */
 function again(text: string) {
@@ -466,7 +457,7 @@ async function makeClip(own: boolean) {
   if (mine !== turn) return;
   // A word that only the visitor said has no recording. Then the line is shown without a voice.
   const spare = !s.heard || s.heard === line.heard ? clip(line, s.mood) : null;
-  reel = roll(hero, scene, voice ? "My own voice" : spare ? "Computer voice" : "");
+  reel = roll(hero, scene, voice ? copy.ownVoice : spare ? copy.computerVoice : "");
   const n = line.words.length;
   if (voice) { const part = spoken(voice); await play(voice, { ...part, each: (t) => light(words, t < 0 ? -1 : Math.min(n - 1, Math.floor(((t - part.from) / (part.to - part.from)) * n))) }).catch(() => false); }
   else if (spare) await play(spare, { each: (t) => light(words, wordAt(s.mood, t)) }).catch(() => false);
@@ -483,8 +474,8 @@ async function makeClip(own: boolean) {
   if (mine !== turn) return;
   const url = URL.createObjectURL(film), video = film.type.startsWith("video");
   shown.replaceChildren(video ? moving(url) : Object.assign(new Image(), { src: url, alt: shareText() }));
-  $("[data-clip-title]").textContent = video ? "Your clip is ready" : "Your picture is ready";
-  $("[data-clip-cue]").textContent = `${video ? "Tap the clip for sound. " : ""}Made on this device, nothing is uploaded.`;
+  $("[data-clip-title]").textContent = video ? copy.clipReady : copy.pictureReady;
+  $("[data-clip-cue]").textContent = copy.clipCue(video);
   const save = $<HTMLAnchorElement>("[data-save]");
   save.href = url;
   save.download = film.name;
@@ -499,7 +490,7 @@ function moving(src: string) {
 }
 function shareText() {
   const s = shot!, wroteWord = s.plain.en || s.plain.own;
-  return `Speech to text: ${wroteWord}. ${s.heard && s.proof !== "fact" ? HEARD[s.proof] : "The street"}: ${(s.heard ?? line.meant).en}.`;
+  return copy.shareText(wroteWord, s.heard && s.proof !== "fact" ? HEARD[s.proof] : copy.street, (s.heard ?? line.meant).en);
 }
 
 // ---- hands
