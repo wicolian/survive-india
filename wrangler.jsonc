@@ -47,9 +47,10 @@
   "vars": {
     // One wallet pays for the live site, staging and the lab. These five lines say how much of it may go, in rupees. Each is
     // one setting: change it here and deploy. The count goes on after a deploy, so a higher total gives only the difference.
-    // The public: in a day, for one address in a day, and over all days.
-    "DAILY_RUPEES": "80",
-    "DAILY_RUPEES_PER_ADDRESS": "20",
+    // The public: in a day, for one address in a day, and over all days. An office or a college is one address, so 20 was too
+    // little for it. The total did not change.
+    "DAILY_RUPEES": "150",
+    "DAILY_RUPEES_PER_ADDRESS": "60",
     "TOTAL_RUPEES": "450",
     // The judges have an own pot: people who opened /judge/<code>, where the code is the secret JUDGE_CODE. The public can never
     // touch it, and the judges take nothing from the public. Over all days, and for one address in a day.
