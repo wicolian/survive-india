@@ -31,3 +31,9 @@ it.each([
   const last = /say exactly this[^:]*: (.+)/.exec(instructions)?.[1];
   expect(last && found(last, tongue)).toBe(true);
 });
+
+/** From a real call on the live site: he said "I am turning left", and the auto stood still. "Shall I turn left?" is not a turn. */
+it("the auto turns when he says that he is turning, and not when he asks", () => {
+  expect(moves("சரி, இடது பக்கம் திரும்புறேன். அங்க என்ன இருக்கு?", "temple", TAMIL)).toBe("turned");
+  expect(moves("இடது பக்கம் திரும்பணுமா?", "temple", TAMIL)).toBe("temple");
+});
