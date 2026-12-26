@@ -1,7 +1,7 @@
 //! The game API without the web server: what happens for a start, a turn, a drill and a voice copy.
 
 use crate::contract::*;
-use crate::desk::{code, spoken_as, Desk, Feel, Label, Worded};
+use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Worded};
 use crate::sound::{Signer, Sound};
 use engine::{from_hint, pick, understand, Asked, Fixed, Game, Library, Manners, Moment, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
@@ -470,10 +470,25 @@ impl<'a, T: Transport> Street<'a, T> {
             Some((key, self.words(scene, key, &session.held, &session.ui).await))
         };
         let longest = asked.then(|| self.desk.talk_ms());
-        let (ear, ahead) = join(self.desk.hear_within(clip, word, scene.lang, longest), ahead).await;
+        let hear = async {
+            let start = self.desk.now();
+            let (plan, heard) = self.desk.first(clip, word, scene.lang).await?;
+            self.desk.mark("listen", start);
+            // Nobody has to say the word again. A new sentence without it says nothing about how the word was said.
+            if asked && heard.first().is_some_and(|h| engine::talk::something_else(word, &h.text, scene.lang)) {
+                return Ok(None);
+            }
+            let from = self.desk.now();
+            let report = self.desk.closer(clip, &plan, heard, longest).await;
+            self.desk.mark("ear", from);
+            Ok(Some(Ear { report, ms: self.desk.now().saturating_sub(start) as u32 }))
+        };
+        let (ear, ahead) = join(hear, ahead).await;
         let ear = match ear {
+            Ok(Some(ear)) => ear,
+            Ok(None) => return self.went_on(session, word, clip, now_ms).await,
             Err(_) if asked => return self.unheard(session, word, now_ms).await,
-            ear => ear?,
+            Err(e) => return Err(e),
         };
         let right = ear.report.words.iter().all(|w| w.verdict == Verdict::Ok);
         if session.game.drilled(word, right) {
@@ -500,8 +515,23 @@ impl<'a, T: Transport> Street<'a, T> {
 
     /// A try that nobody could hear: silence, or no answer from the ear. The player gets the benefit.
     pub async fn unheard(&self, session: &mut Session, word: &str, now_ms: u64) -> Result<EarWord, Failure> {
-        let scene = self.lived(session, now_ms)?;
         let turn = self.carry_on(session, now_ms)?;
+        self.forgotten(session, word, turn, now_ms).await
+    }
+
+    /// Asked for a word, the player said something new. The question is forgotten, and he answers what they say now.
+    async fn went_on(&self, session: &mut Session, word: &str, clip: &Wav, now_ms: u64) -> Result<EarWord, Failure> {
+        let mut next = session.clone();
+        next.game.settle(self.lived(session, now_ms)?, None);
+        next.held.clear();
+        let turn = self.turn_with(&mut next, clip, None, now_ms, |_| {}).await?;
+        *session = next;
+        self.forgotten(session, word, turn, now_ms).await
+    }
+
+    /// The answer to an asked word that nobody can judge, with the turn that comes now.
+    async fn forgotten(&self, session: &Session, word: &str, turn: TurnOut, now_ms: u64) -> Result<EarWord, Failure> {
+        let scene = self.lived(session, now_ms)?;
         let nothing = strict_ear::report(&strict_ear::plan(word, scene.lang), &[]);
         let word = self.ear_out(&nothing, &session.ui, 0, Some(scene)).await.words.into_iter().next().ok_or(Fail::Server)?;
         let money = Some(money(scene, &session.game));

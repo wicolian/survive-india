@@ -932,6 +932,28 @@ async fn a_lizard_in_a_line_of_their_own_is_asked_about_and_counts_only_at_the_s
     }
 }
 
+/// He asks for the word once more, and the player goes on with the talk. A sentence without the word is no second try: nobody is
+/// blamed for it, and he answers what they say now.
+#[tokio::test]
+async fn a_new_sentence_in_place_of_the_asked_word_is_answered_and_blames_nobody() {
+    let mut p = Player::new(mock());
+    let out = p.play(speech("ಅಣ್ಣ ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ"), None).await.unwrap();
+    assert_eq!(out.ask.as_ref().map(|a| a.word.as_str()), Some("ಹಳ್ಳಿ"));
+    let asked = p.session.clone();
+
+    let mut session = asked.clone();
+    let out = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ಅಣ್ಣ ನಾನು ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗಬೇಕು"), NOW).await.unwrap();
+    assert_eq!((out.verdict, out.asked), (strict_ear::Verdict::Unsure, Some(Asked::Cleared)));
+    let turn = out.turn.unwrap();
+    assert!(turn.misheard.is_none() && turn.money.asked > 0, "he heard the place and says his price: {:?}", turn.money);
+    assert!(turn.heard.unwrap().text.contains("ಮೆಜೆಸ್ಟಿಕ್"));
+
+    // The word inside a sentence is still a try, and the ear judges it.
+    let mut session = asked.clone();
+    let out = p.street().drill(&mut session, "ಹಳ್ಳಿ", &speech("ನಮ್ಮ ಹಲ್ಲಿ ದೂರ"), NOW).await.unwrap();
+    assert_eq!((out.verdict, out.heard.as_str()), (strict_ear::Verdict::Slip, "ಹಲ್ಲಿ"));
+}
+
 /// The real speech-to-text writes the village for some cuts of a clear lizard. So he asks when two of three cuts wrote the lizard,
 /// and he blames nobody. When the first cut wrote the village, nobody listens again.
 #[tokio::test]

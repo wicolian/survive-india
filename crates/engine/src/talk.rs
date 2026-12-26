@@ -344,6 +344,12 @@ pub fn tried(line: &str, said: &str, lang: Lang) -> bool {
     there > 0 && there * 2 >= line.len() && said.len() - there <= there
 }
 
+/// Asked to say one word again, did they say something new? A sentence with no word that is near the asked one is not a try at it.
+pub fn something_else(word: &str, said: &str, lang: Lang) -> bool {
+    let said = words(said);
+    said.len() > 1 && said.iter().all(|s| f64::from(strict_ear::compare(word, s, lang).distance) > TRIED)
+}
+
 /// What the person says to a wrong word: a line with that word in it, and never the player's own line.
 pub fn check_funny(text: &str, heard: &str, line: &str, lang: Lang, library: &Library) -> Result<String, Unfit> {
     let text = tidy(text);
