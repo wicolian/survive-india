@@ -12,7 +12,7 @@ The code of this repo is under the [MIT licence](LICENSE). These parts are the w
 
 The drivers and shopkeepers speak with Sarvam Bulbul. They are computer voices, and so are the other test clips in this repo.
 
-The narrator of the [film](https://survive.kelashik.in/demo/) is a computer voice too: "Kabir", a stock voice of the ElevenLabs library. The driver in the film speaks with Bulbul.
+The narrator of the [film](https://survive.kelashik.in/demo/) is a computer voice too: "Kabir", a stock voice of the ElevenLabs library. The driver in the film speaks with Bulbul. In [the 15-second live turn](https://survive.kelashik.in/site/live-turn.mp4) a Bulbul voice speaks into the microphone, and the driver answers with a Bulbul voice too.
 
 ## Photos
 
