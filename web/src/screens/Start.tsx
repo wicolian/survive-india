@@ -171,15 +171,16 @@ function Cities({ scenes: all, now, onPick }: { scenes: SceneInfo[]; now: SceneI
     // Restore the chosen board before the scroll handler treats that as a swipe.
     let width = box.clientWidth;
     const resize = new ResizeObserver(() => {
-      if (!box.clientWidth || box.clientWidth === width) return;
+      if (box.clientWidth === width) return;
       width = box.clientWidth;
       clearTimeout(timer);
-      go(wanted.current ?? at, "instant");
+      if (width) go(wanted.current ?? at, "instant");
     });
     resize.observe(box);
     const rest = () => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
+        if (!box.clientWidth || box.clientWidth !== width) return;
         const middle = box.scrollLeft + box.clientWidth / 2;
         const far = [...box.children].map((c) => Math.abs((c as HTMLElement).offsetLeft + c.clientWidth / 2 - middle));
         const i = far.indexOf(Math.min(...far));
