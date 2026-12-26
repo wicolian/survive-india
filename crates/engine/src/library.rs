@@ -84,6 +84,8 @@ pub struct Library {
     tips: HashMap<String, Tips>,
     /// English meanings of the words that the content worker listed.
     meanings: HashMap<(Lang, String), String>,
+    /// The two words of each pair of `content/pairs`.
+    pairs: Vec<(Lang, String, String)>,
     /// Files that were left out, and why.
     pub problems: Vec<String>,
 }
@@ -190,6 +192,7 @@ impl Library {
         }
         for (_, f) in parse::<PairFile>("pairs", pairs, &mut lib.problems) {
             for p in f.pairs {
+                lib.pairs.push((f.lang, p.a.clone(), p.b.clone()));
                 lib.meanings.insert((f.lang, p.a), p.a_meaning);
                 lib.meanings.insert((f.lang, p.b), p.b_meaning);
             }
@@ -290,11 +293,14 @@ impl Library {
     /// The line that the player meant, guessed from what plain speech-to-text wrote in free speech, and which of its words have a
     /// near word that we know: the traps of the scene and `content/pairs`. When the transcript holds the odd word of a trap
     /// ("our lizard is far"), the word of the trap was meant ("our village"). Those words come first, then the other words of a
-    /// trap: these the street can show. The list is empty for most lines, and then there is nothing to listen to again.
+    /// trap: these the street can show. A word that calls the driver is never one of them. The list is empty for most lines, and then there is nothing to listen to again.
     pub fn guess(&self, scene: &Scene, transcript: &str) -> (String, Vec<usize>) {
         let mut line: Vec<String> = strict_ear::plan(transcript, scene.lang).words.into_iter().map(|w| w.meant).collect();
         let mut near: Vec<(u8, usize)> = vec![];
         for (i, word) in line.iter_mut().enumerate() {
+            if self.calls(scene.lang, word).is_some() {
+                continue;
+            }
             let odd = scene.traps.iter().find(|t| t.heard == *word);
             if let Some(t) = odd {
                 near.push((0, i));
@@ -314,6 +320,24 @@ impl Library {
             }
         }
         (line.join(" "), words)
+    }
+
+    /// The word that calls the driver ("brother"), when this is one or a near word of one ("rice"). People put it in every line and
+    /// say it fast, so in free speech it is what was meant.
+    pub fn calls(&self, lang: Lang, word: &str) -> Option<&str> {
+        let kind = |w: &str| self.manners.get(&lang)?.polite.iter().map(|p| p.native.as_str()).find(|p| *p == w);
+        kind(word).or_else(|| {
+            self.pairs.iter().filter(|(l, ..)| *l == lang).find_map(|(_, a, b)| if a == word { kind(b) } else if b == word { kind(a) } else { None })
+        })
+    }
+
+    /// Free speech with "brother" where speech-to-text wrote a near word of it.
+    pub fn with_calls(&self, lang: Lang, text: &str) -> String {
+        let word = |t: &str| {
+            let bare = t.trim_matches(|c: char| c.is_ascii_punctuation() || c == '।');
+            self.calls(lang, bare).map_or_else(|| t.to_string(), |c| t.replacen(bare, c, 1))
+        };
+        text.split_whitespace().map(word).collect::<Vec<_>>().join(" ")
     }
 
     /// The English meaning of a listed near word.

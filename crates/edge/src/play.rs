@@ -278,7 +278,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let from = self.desk.now();
             let report = self.desk.first_hearing(self.desk.closer(clip, &plan, heard, Some(self.desk.talk_ms())).await);
             self.desk.mark("ear", from);
-            return Ok(Heard { report: Some(report), draft: None, read: true, ..free });
+            return Ok(Heard { transcript, report: Some(report), draft: None, read: true, ..free });
         }
         let numbers = self.numbers(scene)?;
         let hint = scene.hints.iter().find(|h| h.id == line.id);
@@ -355,7 +355,7 @@ impl<'a, T: Transport> Street<'a, T> {
         &self, scene: &Scene, session: &Session, clip: &Wav, whole: Option<strict_ear::ProbeResult>,
         ready: impl Fn(&Turn, Option<&Worded>, u32),
     ) -> Result<Heard, Failure> {
-        let whole = match whole {
+        let mut whole = match whole {
             Some(w) => w,
             None => {
                 let terms: Vec<String> = scene.keyterms.iter().chain(&scene.want.words).filter(|t| t.chars().count() <= 64).take(50).cloned().collect();
@@ -365,6 +365,10 @@ impl<'a, T: Transport> Street<'a, T> {
                 whole
             }
         };
+        // "Rice" in place of "brother": from here on he is called brother, for the ear, for the model and on the screen.
+        let called = |text: &str| self.desk.library.with_calls(scene.lang, text);
+        whole.text = called(&whole.text);
+        whole.words.iter_mut().for_each(|w| w.text = called(&w.text));
         let transcript = whole.text.clone();
         let numbers = self.numbers(scene)?;
         let step = |said: &Said, report: Option<&Report>, tone: Tone| {
