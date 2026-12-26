@@ -23,9 +23,14 @@ sha2 = { version = "0.10", default-features = false }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 account = { path = "../account", features = ["worker"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
+opus-decoder = "=0.1.1"
 serde_bytes = "0.11"
 worker = "0.9"
+web-sys = { version = "0.3", features = ["BlobPropertyBag"] }
+hmac = "0.13"
+sha2-mac = { package = "sha2", version = "0.11", default-features = false }
 
 [dev-dependencies]
+opus-decoder = "=0.1.1"
 sarvam = { path = "../sarvam", features = ["mock", "native"] }
 tokio = { version = "1", features = ["time", "rt", "macros"] }

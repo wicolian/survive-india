@@ -2,6 +2,7 @@ use crate::budget::{until_tomorrow, Answer, Full};
 use crate::contract::{Fail, Failure};
 use futures_util::StreamExt;
 use sarvam::{NetError, Request as Out, Response as In, Transport};
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::cell::Cell;
 use std::future::Future;
@@ -221,6 +222,10 @@ impl Purse {
         }
     }
 
+    pub fn hold(&self) -> Hold {
+        Hold { address: self.address.clone(), taken: self.taken, day: self.day, spent: 0 }
+    }
+
     /// Gives back what was not used. When this fails, the guard only thinks that we spent more.
     pub fn close(self, spent: u64, listens: u32) -> impl Future<Output = ()> + 'static {
         async move {
@@ -230,6 +235,29 @@ impl Purse {
             if let Err(e) = post::<serde_json::Value>(guard, "settle", &body).await {
                 console_error!("the guard did not settle: {e}");
             }
+        }
+    }
+}
+
+/// A note about an open [`Purse`], for an object that can die before it closes it. The object that finds the note gives back
+/// what cannot have been spent.
+#[derive(Serialize, Deserialize)]
+pub struct Hold {
+    address: String,
+    taken: u64,
+    day: u64,
+    /// The most that the work can have cost so far.
+    pub spent: u64,
+}
+
+impl Hold {
+    /// The lane of listens is left alone: it forgets a lost call by itself.
+    pub async fn settle(self, env: &Env) {
+        let body = json!({"address": self.address, "taken": self.taken, "spent": self.spent.min(self.taken), "day": self.day,
+            "planned": 0, "listens": 0, "photo": false});
+        let done = async { post::<serde_json::Value>(&guard(env).map_err(|_| "no guard")?, "settle", &body).await };
+        if let Err(e) = done.await {
+            console_error!("the guard did not settle: {e}");
         }
     }
 }

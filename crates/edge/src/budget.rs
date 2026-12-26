@@ -59,6 +59,12 @@ pub struct Book {
     pub day: u64,
     pub total: u64,
     addresses: HashMap<String, Entry>,
+    /// Included in total. Held money counts until the call settles.
+    #[serde(default)]
+    telegram: u64,
+    /// A deployment may lower the ceiling. Never persist a previous deployment's setting.
+    #[serde(skip)]
+    pub(crate) telegram_limit: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -102,11 +108,16 @@ fn neighbourhood(caller: &str) -> &str {
     names(caller).find(|n| n.starts_with(NETWORK)).or_else(|| names(caller).next()).unwrap_or_default()
 }
 
+// Only the Telegram webhook issues names in this namespace.
+pub const TELEGRAM: &str = "tg-";
+const TELEGRAM_DAY: u64 = 25_000_000;
+const TELEGRAM_ACCOUNT: u64 = 6_000_000;
+
 impl Book {
     fn turn_page(&mut self, now_ms: u64) {
         let day = (now_ms + INDIA) / DAY;
         if day != self.day {
-            *self = Book { day, ..Book::default() };
+            *self = Book { day, telegram_limit: self.telegram_limit, ..Book::default() };
         }
     }
 
@@ -116,7 +127,14 @@ impl Book {
         if self.total + micros > limits.day {
             return Some(Full::Street);
         }
-        let over = |name: &str| self.addresses.get(name).map_or(0, |e| e.spent) + micros > limits.address * share(name) as u64;
+        let mut address = limits.address;
+        if caller.starts_with(TELEGRAM) {
+            if self.telegram + micros > self.telegram_limit.unwrap_or(TELEGRAM_DAY).min(TELEGRAM_DAY) {
+                return Some(Full::Street);
+            }
+            address = address.min(TELEGRAM_ACCOUNT);
+        }
+        let over = |name: &str| self.addresses.get(name).map_or(0, |e| e.spent) + micros > address * share(name) as u64;
         names(caller).any(over).then_some(Full::You)
     }
 
@@ -136,6 +154,9 @@ impl Book {
             let e = self.addresses.entry(name.to_string()).or_default();
             (e.minute, e.asked) = (minute, asked(e) + 1);
             e.spent += micros;
+        }
+        if caller.starts_with(TELEGRAM) {
+            self.telegram += micros;
         }
         self.total += micros;
         Answer::Yes
@@ -175,6 +196,9 @@ impl Book {
         }
         let fix = |sum: u64| (sum + spent).saturating_sub(taken);
         self.total = fix(self.total);
+        if caller.starts_with(TELEGRAM) {
+            self.telegram = fix(self.telegram);
+        }
         for name in names(caller) {
             if let Some(e) = self.addresses.get_mut(name) {
                 e.spent = fix(e.spent);
@@ -385,6 +409,24 @@ impl Lanes {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn telegram_reservations_and_refunds_share_the_public_day() {
+        let mut b = Book::default();
+        let limits = Limits { day: 80_000_000, ..Limits::default() };
+        for id in 0..4 {
+            assert_eq!(b.take(&format!("tg-{id}"), 6_000_000, limits, 0), Answer::Yes);
+        }
+        assert_eq!(b.full("tg-0", 1, limits, 0), Some(Full::You));
+        assert_eq!(b.take("tg-4", 1_000_000, limits, 0), Answer::Yes);
+        assert_eq!(b.take("tg-5", 1, limits, 0), Answer::Spent);
+        b.settle("tg-0", 6_000_000, 5_000_000, b.day);
+        assert_eq!(b.take("tg-0", 1_000_000, limits, 0), Answer::Yes);
+        assert_eq!(b.full("tg-5", 1, limits, 0), Some(Full::Street));
+        assert_eq!(b.take("web", 20_000_000, limits, 0), Answer::Yes);
+        assert_eq!(b.total, 45_000_000);
+        assert_eq!(b.take("tg-0", 6_000_000, limits, DAY), Answer::Yes);
+    }
 
     const LIMITS: Limits = Limits { day: 100, address: 60, per_minute: 3, listens: 150 };
     const NOON: u64 = 1_800_000_000_000;
