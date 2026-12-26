@@ -1,6 +1,6 @@
 /** A canned street, so that every screen and every state can be seen without a server.
  *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
-import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, OwnNo, OwnTalk, OwnTurn, OwnWord, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
+import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, OwnNo, OwnPlace, OwnTalk, OwnTurn, OwnWord, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
 import REACH from "./reach.json";
@@ -119,6 +119,7 @@ SAY["own-3"] = {
   meaning: "Please get it repaired tomorrow",
   trap: { word: 1, heard: "ನಾ:naa ಲೆ:le", kind: "retroflex", at: [1], meant: "tomorrow", meaning: "", tip: "Curl the tongue back for L.", answer: PUZZLED },
 };
+const OWN_ASIDE: [string, string, string] = ["ಅಡುಗೆ ಮನೇಲಾ? ಸರಿ, ನೋಡೋಣ", "aDuge maneelaa? sari, nooDooNa", "In the kitchen? All right, let us see"];
 const OWN_SAYS: [string, string, string][] = [
   ["ನಮಸ್ಕಾರ, ಹೇಳಿ, ಏನಾಯ್ತು?", "namaskaara, heeLi, eenaaytu?", "Hello, tell me, what happened?"],
   ["ಅಯ್ಯೋ, ಯಾವಾಗಿಂದ ಹೀಗಾಗಿದೆ?", "ayyoo, yaavaaginda hiigaagide?", "Oh no, since when is it like this?"],
@@ -532,7 +533,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const scene = SCENES.find((s) => s.lang === lang) ?? SCENES[0]!;
       const { name: who } = scene.npc;
       const said = ([text, roman, meaning]: [string, string, string]): Line => ({ id: "opening", text, roman, meaning, audio: hum(9) });
-      const about = { role: "landlord", goal: "Get the tap repaired tomorrow" };
+      const place = (query.get("place") ?? "home") as OwnPlace;
+      const about = { role: "landlord", goal: "Get the tap repaired tomorrow", place };
       onPart?.({ opening: said(OWN_SAYS[0]!), who, ...about });
       await wait(ms * 2, signal);
       fail(then as Outcome);
@@ -545,31 +547,34 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       void ui;
       return talk;
     },
-    /** `?own=wrong,repeat,ok,ask,ok,again,ok`: what happens with each clip. */
+    /** `?own=wrong,repeat,ok,ask,ok,again,aside,ok`: what happens with each clip. */
     async own({ talk, skip }, signal) {
       await wait(skip ? ms / 2 : ms * 1.4, signal);
       const all = (query.get("own") ?? "wrong,ok,ok,unsure").split(",");
       const outcome = skip ? "ok" : all[ownTurns++ % all.length]!;
       fail(outcome as Outcome);
-      const { at, word, watch } = (talk === "0" ? { at: 0, watch: [] } : JSON.parse(talk)) as { at: number; word?: OwnWord; watch: OwnWord[] };
+      const { at: last, word, watch, missed } = (talk === "0" ? { at: 0, watch: [], missed: [0, 1, 2] } : JSON.parse(talk)) as { at: number; word?: OwnWord; watch: OwnWord[]; missed: number[] };
+      const at = last > 2 ? missed[0]! : last;
       const id = OWN[at]!;
-      const ear = listen(id, outcome === "wrong" || outcome === "repeat" ? "slip" : outcome === "again" ? "missing" : (outcome as Outcome));
+      const ear = listen(id, outcome === "wrong" || outcome === "repeat" ? "slip" : outcome === "again" || outcome === "aside" ? "missing" : (outcome as Outcome));
       const slip = ear.words[SAY[id]!.trap.word]!;
       const now: OwnWord = {
         text: slip.meant, roman: slip.meantRoman, heard: slip.heard, heardRoman: slip.heardRoman, audio: hum(4), practice: true,
         meaning: SAY[id]!.trap.meant, ...(slip.slip?.heardMeaning ? { heardMeaning: slip.slip.heardMeaning } : {}),
       };
-      const next = (step: OwnTurn["step"], to: number, w?: OwnWord, seen = watch, npc?: [string, string, string]): OwnTurn => ({
-        talk: JSON.stringify({ at: to, word: w, watch: seen }), step, at: to, over: to > 2, watch: seen, ...(w ? { word: w } : {}),
+      const next = (step: OwnTurn["step"], to: number, w?: OwnWord, seen = watch, npc?: [string, string, string], open = missed): OwnTurn => ({
+        talk: JSON.stringify({ at: to, word: w, watch: seen, missed: open }), step, at: to, over: to > 2, watch: seen, missed: open, ...(w ? { word: w } : {}),
         ...(npc ? { npc: { id: step, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(9) } } : {}),
         ...(skip ? {} : { ear: word ? { ...ear, words: [slip] } : ear }),
       });
       if (outcome === "again") return next("again", at);
+      if (outcome === "aside") return next("aside", at, undefined, watch, OWN_ASIDE);
       if (outcome === "ask") return next("ask", at, now);
       if (outcome === "repeat") return next("repeat", at, word ?? now);
       if (outcome === "wrong") return next("wrong", at, now, [...watch, { ...now, fixed: false }], SAY[id]!.trap.answer);
       const right = outcome === "ok" && !skip;
-      return next("goes", at + 1, undefined, watch.map((w) => (w.text === word?.text ? { ...w, fixed: right } : w)), OWN_SAYS[at + 1]);
+      const open = skip ? missed : missed.filter((i) => i !== at);
+      return next("goes", open.find((i) => i > at) ?? 3, undefined, watch.map((w) => (w.text === word?.text ? { ...w, fixed: right } : w)), skip ? undefined : OWN_SAYS[at + 1], open);
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);

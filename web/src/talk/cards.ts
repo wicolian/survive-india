@@ -8,6 +8,8 @@ export interface Card {
   watch: OwnWord[];
   /** The goal was reached. Else the player left early, and the lines are still of use. */
   ready: boolean;
+  /** How many of the three lines were said, when a line was skipped. */
+  said?: number;
 }
 
 const NAME = "street.talks";

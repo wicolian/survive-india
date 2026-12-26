@@ -40,6 +40,8 @@
 // v22 26 Dec  `listens` on EarReport and DrillOut: every listen behind the answer, with its place in the clip and what Saaras wrote.
 // v23 26 Dec  "Practise your own talk": POST /v1/talk makes a talk of three lines from a wish, and POST /v1/talk/turn hears one line
 //             of it. OwnPart, OwnTalk, OwnTurn and OwnWord are new. Nothing else changed.
+// v24 26 Dec  The person of an own talk answers what was really said: the new step "aside" of OwnTurn. OwnTurn.missed: the lines that were
+//             skipped, and POST /v1/talk/turn takes the first of them also after the end. `place` on OwnTalk and its first part.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -580,12 +582,15 @@ export interface HeardWord {
 export type OwnPart =
   | { heard: string; spoken: Lang | null }
   /** `who` of our street plays `role`. The meaning of the opening is still blank here. */
-  | { opening: Line; who: string; role: string; goal: string }
+  | { opening: Line; who: string; role: string; goal: string; place?: OwnPlace }
   | { talk: OwnTalk }
   | { no: OwnNo };
 
 /** no_talk: there is nobody to speak to in this wish. harmful: this talk would hurt somebody. */
 export type OwnNo = "no_talk" | "harmful";
+
+/** Where the person stands. ride: only for a driver. */
+export type OwnPlace = "home" | "counter" | "clinic" | "ride";
 
 export interface OwnTalk {
   /** Signed. It comes back with the first line, and again when the talk is practised once more. It is good for 30 days. */
@@ -599,6 +604,8 @@ export interface OwnTalk {
   goal: string;
   /** With doctor, police and law the app says that this is no advice. */
   topic: "doctor" | "police" | "law" | "other";
+  /** A talk that was kept before 26 Dec has none. */
+  place?: OwnPlace;
   opening: Line;
   /** Always three. Rust checked the count, the length, the script, the digits, the manners and that no line comes twice. */
   lines: Line[];
@@ -607,7 +614,7 @@ export interface OwnTalk {
 
 /**
  * POST /v1/talk/turn    multipart { talk, audio (wav) or skip: "yes", ui }
- * `audio` is line `at` of the talk, or only `word` when the last answer had one.
+ * `audio` is line `at` of the talk, or only `word` when the last answer had one. With `skip` the person says nothing.
  */
 export interface OwnTurn {
   /** Send this one with the next line. */
@@ -615,11 +622,14 @@ export interface OwnTurn {
   /**
    * again: most of the line was not there. ask: only the word alone sounded different, so say it once more, and nobody is
    * blamed. wrong: the person heard another word and acts on it. repeat: the word was not right yet. goes: the talk goes on.
+   * aside: it was something else that fits this talk. The person answers it, and the same line comes next.
    */
-  step: "again" | "ask" | "wrong" | "repeat" | "goes";
+  step: "again" | "aside" | "ask" | "wrong" | "repeat" | "goes";
   /** The line to say now, from 0. 3 when the talk is over. */
   at: number;
   over: boolean;
+  /** The lines that were not said yet, from 0. After the end, `audio` can still be the first one of them. */
+  missed?: number[];
   npc?: Line;
   /** Say only this word now. */
   word?: OwnWord;

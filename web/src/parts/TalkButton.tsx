@@ -94,7 +94,8 @@ export function TalkButton({ mic, onTap, label, listening, sending: own, max, sl
           <Icon name={mic === "listening" ? "stop" : listening ? "play" : "mic"} size={34} />
         </span>
       </button>
-      <p className="talk-says" aria-live="polite">
+      {/* The words are under the button and not in it, and people tap them too. */}
+      <p className="talk-says" aria-live="polite" onClick={() => button.current?.click()}>
         {says}
       </p>
     </div>

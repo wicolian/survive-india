@@ -4,6 +4,10 @@ const PATHS = {
   stop: "M7 7h10v10H7z",
   sound: "M4 10v4h3.5L12 18V6L7.5 10H4Zm11.5-1.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12",
   next: "M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5",
+  skip: "M6.500 6.500 14 12l-7.500 5.500v-11ZM17.500 6.500v11",
+  list: "M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.1M4.500 12h.1M4.500 17.500h.1",
+  pause: "M7.500 6.500h2.500v11H7.500zM14 6.500h2.500v11H14z",
+  bin: "M5 7h14M10 4.500h4M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5",
   on: "M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5",
   close: "M6 6l12 12M18 6 6 18",
   back: "M14.5 5 8 12l6.5 7",
@@ -25,7 +29,7 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
-  const solid = name === "play" || name === "stop";
+  const solid = name === "play" || name === "stop" || name === "pause";
   return (
     <svg
       width={size}
