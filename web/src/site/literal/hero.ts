@@ -6,9 +6,8 @@ import { isThisLine } from "../../ear/other-line";
 import { openWay } from "../../net/near";
 import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
-import { languageList } from "./language";
-import { askFirst, meansFor } from "./first";
-import { keep, lastScene } from "../../game/first";
+import { meansFor, topMenus } from "./first";
+import { keep, lastScene, micWorks } from "../../game/first";
 import { take } from "./floor";
 import { restLine, restReason, resting, setRest, whenResting } from "./rest";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
@@ -20,7 +19,7 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
 const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]");
-const mic = $<HTMLButtonElement>("[data-mic]"), language = $<HTMLButtonElement>("[data-language]");
+const mic = $<HTMLButtonElement>("[data-mic]");
 const scene = makeScene($(".hero-street"));
 const doubt = $<HTMLDetailsElement>("[data-doubt]");
 const micLabel = mic.getAttribute("aria-label")!;
@@ -46,13 +45,18 @@ const tone = () => (proof === "fact" ? "slip" : "ask");
 /** A recording never asks for the word once more: nobody spoke. */
 const ofRecording = (l: Line): Proof => (l.gentle ? "sounded" : "fact");
 
+/** After a right line the visitor can say the other word on purpose. The same mic and the same ear: the thing lands only when it is heard. */
+let dare = false;
+
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clip = (l: Line, mood: Mood) => `/literal/${l.id}-${mood}.mp3`;
 const el = (tag: string, text: string, lang?: string) => Object.assign(document.createElement(tag), { textContent: text, ...(lang ? { lang } : {}) });
 
+const showMenus = topMenus(hero, { now: () => line, changed: () => write(), go: (l) => { take(leave); choose(lines.indexOf(l)); } });
+
 // ---- what the sheet shows
 
-function face(name: "first" | "say" | "out" | "miss" | "clip") {
+function face(name: "say" | "out" | "miss" | "clip") {
   const held = document.activeElement?.closest<HTMLElement>("[data-face-of]");
   hero.dataset.face = name;
   if (name !== "out") $<HTMLDetailsElement>("[data-face-of=out] details").open = false;
@@ -72,15 +76,22 @@ function write() {
   words.replaceChildren(...line.words.map((w, i) => {
     const li = document.createElement("li");
     if (i === line.at) li.dataset.key = "";
-    li.append(el("b", w.own), el("i", w.roman, "en"));
+    const said = dare && i === line.at ? line.heard : w;
+    li.append(el("b", said.own), el("i", said.roman, "en"));
     // The letters of the hint are marked in the word that they belong to.
-    if (i === line.at) {
+    if (i === line.at && !dare) {
       const { letters } = line.sound, from = w.roman.indexOf(letters);
       li.lastElementChild!.replaceChildren(w.roman.slice(0, from), el("u", letters), w.roman.slice(from + letters.length));
     }
     return li;
   }));
-  $("[data-hint]").replaceChildren(...sound());
+  $("[data-ask]").textContent = dare ? copy.dareAsk : line.ask;
+  $("[data-hint]").replaceChildren(...(dare ? [copy.dareHow(line.dare, line.heard.roman)] : sound()));
+  // What the other word means is the surprise.
+  means.hidden = dare;
+  $("[data-play=right]").hidden = dare;
+  $("[data-privacy]").hidden = micWorks.load(); // it is there before the first voice is sent
+  $("[data-play=slip]").hidden = !dare && !taught.has(line.id);
   const own = meansFor(line);
   means.textContent = own?.text ?? line.en.join("");
   means.lang = own?.lang ?? "";
@@ -137,6 +148,7 @@ const taught = new Set<string>();
 
 function choose(n: number) {
   turn++;
+  dare = false;
   drop();
   stop = null;
   mic.style.removeProperty("--level");
@@ -150,14 +162,13 @@ function choose(n: number) {
   asked = kept = null;
   hero.dataset.state = "idle";
   delete hero.dataset.told;
-  $("[data-play=slip]").hidden = !taught.has(line.id);
   split.hidden = true;
   speak(null);
   scene.drop(null);
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
-  $("[data-ask]").textContent = line.ask;
-  $("[data-tongue]").textContent = language.textContent = copy.languages[line.lang];
+  $("[data-tongue]").textContent = copy.languages[line.lang];
+  showMenus();
   mic.setAttribute("aria-label", micLabel);
   note.textContent = startNote();
   write();
@@ -213,6 +224,7 @@ async function happen(mine: number, shot: Shot) {
 /** A recorded voice says the line, and the street runs from the answer that the ear gave for this same clip. No request is sent. */
 async function recorded(mood: Mood) {
   const mine = ++turn;
+  if (mood === "right") dare = false;
   hush();
   scene.mouth(0);
   proof = ofRecording(line);
@@ -242,8 +254,9 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   shot = answer;
   const { heard, plain } = answer;
   hero.dataset.state = answer.mood;
-  $("[data-title]").textContent = !heard ? copy.clear(line.driver, line.meant.en)
+  $("[data-title]").textContent = !heard ? (dare ? copy.held : copy.clear)(line.driver, line.meant.en)
     : !liveCheck ? copy.example(proof === "fact" ? line.driver : "", heard.en)
+    : dare ? copy.dared(proof === "fact" ? copy.drove(line.driver) : HEARD.sounded, heard.en)
     : proof !== "fact" ? copy.tentative(heard.en)
     : copy.contrast(line.meant.en, line.driver, heard.en);
   const other = $<HTMLButtonElement>("[data-word=heard]");
@@ -259,17 +272,22 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
   // The transcript is named only when it really did keep the intended word.
   const missed = heard && plain.own === line.meant.own ? copy.transcript(line.meant.en) : "";
-  $("[data-from]").textContent = liveCheck ? "" : copy.resultOfRecording;
+  $("[data-from]").textContent = !liveCheck ? copy.resultOfRecording : dare && !heard ? copy.heldWhy : "";
   $("[data-how]").textContent = [asked && copy.toBeSure(proof === "alone", heard!, line.meant), missed, liveCheck && liveCheck + driver].filter(Boolean).join(" ");
-  // After a right line comes the next line of the same language, when there is one.
-  const sister = heard ? -1 : lines.findIndex((l, i) => l.lang === line.lang && i !== at);
+  // A right line leads to the ride, and to the dare. So does the dare. A slip leads to another try. After a recording it is the first one.
+  const on = dare || !heard;
+  // The next line of the same language stands under "More", when there is one.
+  const sister = on ? lines.findIndex((l, i) => l.lang === line.lang && i !== at) : -1;
   next = sister < 0 ? at : sister;
-  $("[data-face-of=out] > [data-again]").textContent = sister < 0 ? copy.back : copy.another;
-  // A right line leads to the ride. A slip leads to another try. After a recording it is the first one.
+  $("[data-face-of=out] [data-again]").textContent = sister < 0 ? copy.back : copy.another;
   $("[data-try]").textContent = asked ? copy.say(line.meant) : liveCheck ? copy.tryAgain : copy.nowYou;
-  $("[data-try]").hidden = !heard;
-  $("[data-face-of=out] > [data-again]").hidden = $("[data-face-of=out] > [data-ride]").hidden = !!heard;
-  $("[data-face-of=out] details [data-again]").hidden = !heard;
+  $("[data-try]").hidden = on;
+  $("[data-face-of=out] > [data-ride]").hidden = !on;
+  $("[data-dare]").hidden = dare || !!heard;
+  $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
+  $("[data-wrong]").hidden = !dare || !!heard;
+  // The example is ready before somebody asks for it.
+  if (!heard) void warmUp(clip(line, "slip")).catch(() => {});
   face("out");
   // Who scrolled down to the button would miss the title, and with it whose voice this was.
   if ($("[data-title]").getBoundingClientRect().top < 0) hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
@@ -354,6 +372,7 @@ async function listen(only: boolean) {
     if (mine !== turn) return;
     light(words, -1);
     if (!got.spoke) return idle(copy.nothing);
+    micWorks.save();
     kept = { wav: got.wav, only };
   } catch (e) {
     if (mine === turn) idle(e instanceof MicError ? copy[e.problem] : startNote(), e instanceof MicError);
@@ -426,11 +445,13 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
     return result(mine, { mood: "right", heard: null, thing: line.right, plain, proof, own }, checked(report));
   }
   // The second listen decides, as in the ride: a slip after all, or a word that nobody can tell. There is no third question.
+  // It was on purpose, so there is no second question. And what nobody can tell is no slip and no miss.
+  if (dare && !other && w.verdict !== "slip") return again(copy.notSure);
   if (w.verdict === "slip" && (!only || decide(w).end === "slip")) {
     const known = w.heard === line.heard.own;
     const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? copy.somethingElse };
     proof = !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
-    asked = proof === "fact" ? null : w.heard;
+    asked = dare || proof === "fact" ? null : w.heard;
     return result(mine, { mood: "slip", heard, thing: known ? line.wrong : "?", plain, proof, own }, checked(report, question === w.heard));
   }
   if (other) return again(inDoubt(other) ? copy.otherWordAsk(other.meantRoman, other.heardRoman) : copy.otherWord(other.meantRoman, other.heardRoman));
@@ -537,14 +558,13 @@ whenResting(() => {
 const touch = () => { take(leave); openSound(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood); };
 mic.onclick = () => { touch(); void listen(false); };
+$("[data-dare]").onclick = () => { touch(); dare = true; void listen(false); };
 $("[data-try]").onclick = () => { touch(); void listen(asked !== null); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(hero.dataset.face === "out" ? next : at); };
 // The words under the mic are a part of it.
 note.onclick = () => { if (hero.dataset.state === "idle" && !resting()) mic.click(); };
 $("[data-retry]").onclick = () => { if (!kept) return; touch(); face("say"); scene.npc("listening"); void send(++turn); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
-const first = lines.flatMap((l, i) => (lines.findIndex((o) => o.lang === l.lang) === i ? [i] : []));
-languageList(language, first.map((i) => copy.languages[lines[i]!.lang]), () => first.findIndex((i) => lines[i]!.lang === line.lang), (i) => { take(leave); choose(first[i]!); });
 $("[data-clip]").onclick = () => { if (!shot) return; touch(); if (shot?.own) { turn++; hush(); $("[data-clip-source]").textContent = ""; clipStep("ask"); } else void makeClip(false); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.onclick = () => { touch(); void makeClip(b.dataset.voice === "own"); };
 $("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };
@@ -569,7 +589,6 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.a
 // Let the entire picture frame the driver. No panel overlaps the scene.
 function cover() { scene.cover({ bottom: 0 }); }
 choose(at);
-askFirst(hero, { show: () => face("first"), done: (scene) => { touch(); choose(Math.max(0, lines.findIndex((l) => l.scene === scene))); } });
 void openNow().then((r) => { if (!r.open) setRest(r); });
 openWay();
 if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {

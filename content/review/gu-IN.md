@@ -1,4 +1,4 @@
-# Gujarati: 20 lines, 5 minutes
+# Gujarati: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,31 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | જીભની અણી પાછળ વાળો, મોંના તાળવાને અડાડો, પછી છોડી દો. | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | બેવડા અવાજ પર એક ક્ષણ રોકાઓ, પછી છોડો. | Stop on the double sound for a moment before you let it go. | |
 | 20 | તમારો અવાજ સંભળાયો નહીં. બટન દબાવી રાખો, બોલો, પછી છોડી દો. | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | વરસાદ જુઓ! અંદર આવો. | Look at that rain! Come in. | |
+| 22 | આજે તમે મારા પહેલા ગ્રાહક છો! | You're my first customer today! | |
+| 23 | ગઈ કાલે રાત્રે ભારત જીત્યું! જોયું? | India won last night! Did you see? | |
+| 24 | પેટ્રોલ પંપ પર કેટલી લાંબી લાઇન હતી! | What a queue at the petrol pump! | |
+| 25 | આ છેલ્લું, પછી ઘરે. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | વરસાદ જલદી બંધ થશે. | The rain will stop soon. | |
+| 27 | દિવસની શરૂઆત સારી કરીએ. | Let's start the day well. | |
+| 28 | શું મેચ હતી! | What a match! | |
+| 29 | કૃપા કરીને ભાવ થોડો ઓછો કરો. | Please lower the price a little. | |
+| 30 | તમે ક્યાં રહો છો? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} આમ જ બોલાય? | Is this how you say {words}? | |

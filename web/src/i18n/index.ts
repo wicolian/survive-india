@@ -2,7 +2,7 @@ import { Fragment, createElement, type ReactNode } from "react";
 import type { HeardLang, Lang } from "../contract";
 import en from "./en.json";
 import NAMES from "./languages/names.json";
-import { UI_LANGS } from "./own-names";
+import { langOfPhone, UI_LANGS } from "./own-names";
 
 export { UI_LANGS };
 
@@ -23,14 +23,7 @@ export async function loadUi(lang: Lang): Promise<void> {
 }
 
 /** The language of this phone, when we have it. */
-export function guessUi(): Lang {
-  for (const l of navigator.languages ?? []) {
-    const two = l.slice(0, 2).toLowerCase();
-    const hit = uiLangs.find((u) => u.startsWith(two === "or" ? "od" : two));
-    if (hit) return hit;
-  }
-  return "en-IN";
-}
+export const guessUi = (): Lang => langOfPhone(uiLangs);
 
 type Values = Record<string, string | number>;
 

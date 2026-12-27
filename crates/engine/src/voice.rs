@@ -230,6 +230,13 @@ pub fn check_meaning(text: &str, mv: Move) -> Result<(), Refused> {
     }
 }
 
+/// Does he give our note about the day back? "You are asking more today" is what we told him. "A long queue at the petrol pump" and
+/// "You are my first customer today" are what a driver says, so only a row of our words with a "you" in it counts.
+pub fn tells_the_day(text: &str, fact: &str) -> bool {
+    let (text, fact) = (words_of(text), words_of(fact));
+    fact.windows(5).any(|row| row.iter().any(|w| w == "you" || w == "your") && text.windows(5).any(|w| w == row))
+}
+
 /// Can the player read this meaning? It is in the letters of their language. A name in Latin letters may stand in it. For a Hindi
 /// player two of 30 meanings came in Kannada and Telugu letters on 28 Dec 2026.
 pub fn can_be_read(text: &str, ui: Lang) -> bool {
@@ -245,8 +252,8 @@ pub fn speaks_about_them(text: &str, ui: Lang) -> bool {
     let words = words_of(text);
     let any = |list: &[&str]| words.iter().any(|w| list.contains(&w.as_str()));
     match ui {
-        Lang::En => any(&["customer", "customer's", "translation"]) || (any(&["their", "they", "them"]) && any(&["effort", "efforts", "speak", "speaking", "language"])),
-        Lang::Hi => any(&["ग्राहक", "अनुवाद"]) || (any(&["उनका", "उनकी", "उनके", "वे"]) && any(&["कोशिश", "प्रयास", "भाषा", "बोलने"])),
+        Lang::En => any(&["translation"]) || words.windows(2).any(|w| w[0] == "the" && w[1].starts_with("customer")) || (any(&["their", "they", "them"]) && any(&["effort", "efforts", "speak", "speaking", "language"])),
+        Lang::Hi => any(&["अनुवाद"]) || (any(&["ग्राहक"]) && !any(&["आप", "तुम", "मेरे"])) || (any(&["उनका", "उनकी", "उनके", "वे"]) && any(&["कोशिश", "प्रयास", "भाषा", "बोलने"])),
         _ => false,
     }
 }
@@ -267,11 +274,21 @@ mod tests {
         for (text, ui) in [("Their effort in speaking Kannada is nice", Lang::En), ("हिंदी में अनुवाद: बंगाली सुनकर मन अच्छा हो गया", Lang::Hi), ("उनकी कोशिश अच्छी है", Lang::Hi)] {
             assert!(speaks_about_them(text, ui), "{text}");
         }
-        for (text, ui) in [("You speak Kannada nicely, good try", Lang::En), ("They dug up the road again, {price} rupees", Lang::En), ("आप अच्छी कन्नड़ बोलते हैं", Lang::Hi)] {
+        for (text, ui) in [("You speak Kannada nicely, good try", Lang::En), ("You are my first customer today", Lang::En), ("आप आज के पहले ग्राहक हैं", Lang::Hi), ("They dug up the road again, {price} rupees", Lang::En), ("आप अच्छी कन्नड़ बोलते हैं", Lang::Hi)] {
             assert!(!speaks_about_them(text, ui) && can_be_read(text, ui), "{text}");
         }
         assert!(!can_be_read("ಹೀಗೆ ಕನ್ನಡ ಕೇಳಿ ತುಂಬಾ ಸಂತೋಷವಾಯಿತು. ₹{price}.", Lang::Hi));
         assert!(!can_be_read("Charminar? అక్కడే బిర్యానీ దొరుకుతుంది", Lang::En));
         assert!(can_be_read("T Nagar? {price} रुपये लगेंगे", Lang::Hi));
+    }
+    #[test]
+    fn he_talks_about_the_day_and_never_reads_our_note_about_it() {
+        let says = |text: &str| crate::Day::ALL.iter().any(|d| tells_the_day(text, d.fact(false)));
+        for note in ["It is raining and you are asking more today, {price} rupees", "This is your first customer today"] {
+            assert!(says(note), "{note}");
+        }
+        for line in ["It is raining, so {price} rupees today", "India won last night's cricket match! {price} rupees", "A long queue at the petrol pump tired me out", "You are my first customer today"] {
+            assert!(!says(line), "{line}");
+        }
     }
 }

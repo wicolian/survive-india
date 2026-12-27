@@ -1,11 +1,11 @@
-import type { CallOut, DrillOut, EarReport, HeardLang, HeardLanguage, Lang, OwnNo, OwnPart, OwnResult, OwnTalk, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
+import type { StartRide, CallOut, DrillOut, EarReport, HeardLang, HeardLanguage, Lang, OwnNo, OwnPart, OwnResult, OwnTalk, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
 
 /** Everything the app asks of a server. `http.ts` is the real one, `mock.ts` is canned. */
 export interface Transport {
   scenes(ui: Lang): Promise<SceneInfo[]>;
   /** Is there room for one more ride today? It costs nothing. */
   open(): Promise<StreetOpen>;
-  start(a: { city: string; scene?: string; ui: Lang }): Promise<TurnOut>;
+  start(a: StartRide): Promise<TurnOut>;
   /** `loud`: next to the first line of the player. 1 is the same, 2 is twice the level. A hint, never a proof.
    *  `at`: the number of the turn that this answers. A line that was sent too early is taken back by sending the whole one. */
   turn(a: { session: string; audio: Blob; line?: string; loud?: number; at?: number }, signal?: AbortSignal): Promise<TurnOut>;

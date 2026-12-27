@@ -4,7 +4,7 @@
 //! the meaning must be the same line, said to "you".
 
 use edge::desk::{Desk, Feel};
-use engine::{Library, Mood, Move, Tone};
+use engine::{Day, Library, Mood, Move, Tone};
 use futures_util::future::join_all;
 use sarvam::native::{key, Native};
 use sarvam::Sarvam;
@@ -45,6 +45,12 @@ const MOMENTS: [(&str, Move, Mood, Feel, Tone, &str); 30] = [
     ("kochi-auto", Move::Hold, Idle, Learner, Tone::Plain, "ഇത് കൂടുതലാണ്"),
 ];
 
+/// On a second ride the driver knows what day it is, and the player can speak of it.
+const DAYS: [(Day, &str); 5] = [
+    (Day::Rain, "ಇವತ್ತು ತುಂಬಾ ಮಳೆ"), (Day::First, "ನಾನೇ ಮೊದಲ ಗಿರಾಕಿನಾ"), (Day::Cricket, "ನಿನ್ನೆ ಮ್ಯಾಚ್ ನೋಡಿದ್ರಾ"),
+    (Day::Queue, "ಪೆಟ್ರೋಲ್ ಬಂಕ್‌ನಲ್ಲಿ ಸಾಲು ಇತ್ತಾ"), (Day::Home, "ನಿಮ್ಮ ಮನೆ ದಾರಿಯಲ್ಲೇ ಇದೆಯಾ"),
+];
+
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let library = Library::built_in();
@@ -54,7 +60,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (n, some) in MOMENTS.chunks(3).enumerate() {
             let said = join_all(some.iter().map(|(scene, mv, mood, feel, tone, line)| async {
                 let scene = library.scene(scene)?;
-                desk.word(scene, *mv, *mood, *feel, *tone, line, ui, scene.money.fair).await
+                desk.word(scene, *mv, *mood, *feel, *tone, line, ui, scene.money.fair, None).await
             }))
             .await;
             // The key has a limit for each minute, and the live game uses it too.
@@ -63,6 +69,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let (text, meaning) = w.map_or(("refused".into(), String::new()), |w| (w.text, w.meaning));
                 println!("{ui} {:2} {:?} | {text} | {meaning}", n * 3 + i + 1, m.1);
             }
+        }
+    }
+    let scene = library.scene("bengaluru-auto").ok_or("the scene is missing")?;
+    for ui in ["en-IN", "hi-IN"] {
+        tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+        let said = join_all(DAYS.iter().map(|(day, line)| desk.word(scene, Move::Nudge, Idle, Learner, Tone::Plain, line, ui, scene.money.fair, Some(*day)))).await;
+        for ((day, _), w) in DAYS.iter().zip(said) {
+            let (text, meaning) = w.map_or(("refused".into(), String::new()), |w| (w.text, w.meaning));
+            println!("{ui} {day:?} | {text} | {meaning}");
         }
     }
     println!("{:.3} rupees. {:?}", desk.spent().micros as f64 / 1e6, desk.notes());

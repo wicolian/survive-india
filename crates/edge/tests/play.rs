@@ -1308,3 +1308,21 @@ async fn the_meaning_is_said_to_the_player_and_in_letters_that_they_can_read() {
         assert!(shown.is_none_or(|s| s == npc.meaning), "{ui}: {npc:?}");
     }
 }
+
+#[tokio::test]
+async fn a_missed_price_returns_as_a_question_and_never_as_a_bid() {
+    let sarvam = Sarvam::new(mock(), "k");
+    let library = Library::built_in();
+    let signer = Signer::new("k");
+    let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
+    let scene = library.scene("bengaluru-auto").unwrap();
+    let words = vec!["unlisted".into(), "ಫಿಫ್ಟಿ".into(), "ಕೊಡ್ತೀನಿ".into()];
+    let (mut session, out) = street.start_again(scene, "ride".into(), "en-IN", NOW, Some(&[]), words);
+    let question = &out.say[0];
+    assert!(question.text.contains("ಫಿಫ್ಟಿ") && question.text.contains("ಕೊಡ್ತೀನಿ"));
+    assert!(!question.text.contains("unlisted"));
+    let next = street.turn(&mut session, &speech(&question.text), Some(&question.id), NOW + 1).await.unwrap();
+    assert_eq!(next.money.asked, 0);
+    assert!(next.say[0].id.starts_with("want"));
+    assert!(next.day.is_some() && next.day == out.day);
+}

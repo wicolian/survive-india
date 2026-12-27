@@ -24,11 +24,28 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <style>html{background:#15101a}</style>
+    <style>
+      html { background: #15101a }
+      #root > img { position: fixed; inset: 0; width: 100%; height: 64vh; height: 64lvh; object-fit: cover }
+      @media (min-width: 60rem) { #root > img { height: 100% } }
+      #root > progress { position: fixed; inset: 82vh 0 auto; margin-inline: auto; accent-color: #f7c51e }
+    </style>
   </head>
   <body>
     <div id="root">
-      <progress aria-label="Survive India" style="position: fixed; inset: 0; margin: auto; accent-color: #f7c51e"></progress>
+      <progress aria-label="Survive India"></progress>
+      <!-- The street of the last city is there at once. The game shows the same picture until its own street is ready. -->
+      <script>
+        {
+          let scene;
+          try { scene = JSON.parse(localStorage.getItem("street.scene")) } catch {}
+          const street = document.createElement("img");
+          street.alt = "";
+          street.onerror = () => street.remove();
+          street.src = `/street/stills/${/^[a-z-]+$/.test(scene) ? scene : "bengaluru-auto"}.webp`;
+          document.currentScript.before(street);
+        }
+      </script>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,4 +1,4 @@
-# Tamil: 20 lines, 5 minutes
+# Tamil: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,31 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | நாக்கு நுனியை பின்னால் மடக்கி, மேல் அண்ணத்தைத் தொட்டு, பிறகு விடுங்கள். | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | இரட்டை ஒலியில் ஒரு நொடி நின்று, பிறகு விடுங்கள். | Stop on the double sound for a moment before you let it go. | |
 | 20 | உங்கள் குரல் கேட்கவில்லை. பட்டனை அழுத்திப் பிடித்து, பேசி, பிறகு விடுங்கள். | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | மழையைப் பாருங்க! உள்ளே வாங்க. | Look at that rain! Come in. | |
+| 22 | இன்னைக்கு நீங்கதான் முதல் வாடிக்கையாளர்! | You're my first customer today! | |
+| 23 | நேத்து ராத்திரி இந்தியா ஜெயிச்சது! பார்த்தீங்களா? | India won last night! Did you see? | |
+| 24 | பெட்ரோல் பங்கில் எவ்வளவு நீளமான வரிசை! | What a queue at the petrol pump! | |
+| 25 | இதுதான் கடைசி, அப்புறம் வீட்டுக்கு. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | மழை சீக்கிரம் நின்னுடும். | The rain will stop soon. | |
+| 27 | நல்லபடியா நாளைத் தொடங்கலாம். | Let's start the day well. | |
+| 28 | என்ன ஒரு மேட்ச்! | What a match! | |
+| 29 | தயவு செய்து கொஞ்சம் விலையைக் குறைங்க. | Please lower the price a little. | |
+| 30 | உங்க வீடு எங்கே? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} இப்படித்தான் சொல்வாங்களா? | Is this how you say {words}? | |

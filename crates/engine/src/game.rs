@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{one_form, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap, OFFER};
+use crate::{one_form, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap, OFFER};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -69,6 +69,10 @@ pub enum Asked {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Game {
     pub scene: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day: Option<Day>,
+    #[serde(default)]
+    home_discount: bool,
     pub stage: Stage,
     pub turn: u32,
     /// 0 to 100: how local the player sounds so far.
@@ -184,9 +188,19 @@ pub struct Turn {
 impl Game {
     /// The scene opens: the character greets first.
     pub fn start(scene: &Scene) -> (Game, Turn) {
+        Self::start_on(scene, None)
+    }
+
+    pub fn start_on(scene: &Scene, day: Option<Day>) -> (Game, Turn) {
+        let patience = PATIENCE + match day {
+            Some(Day::Cricket) => 1,
+            Some(Day::Queue) => -1,
+            _ => 0,
+        };
         let game = Game {
+            day, home_discount: false,
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
-            fixed: vec![], counters: 0, patience: PATIENCE, called_back: false, last_offer: None, named: None, sprung: vec![],
+            fixed: vec![], counters: 0, patience, called_back: false, last_offer: None, named: None, sprung: vec![],
             slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None,
         };
         (game, act(Move::Greet, None, Mood::Idle))
@@ -244,6 +258,11 @@ impl Game {
 
     /// The same, when the tone of the player's OWN words is known. The caller makes sure that a rude word was heard twice.
     pub fn step_in_tone(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone) -> Turn {
+        self.step_spoken(scene, said, ear, tone, false)
+    }
+
+    /// `on_way` comes only from words heard in this turn. Every scene has one right destination.
+    pub fn step_spoken(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone, on_way: bool) -> Turn {
         if tone.hurts() && !self.over() {
             self.turn += 1;
             self.unheard_bid = None;
@@ -259,7 +278,21 @@ impl Game {
         }
         self.respect.kind |= tone == Tone::Polite;
         let calmed = tone == Tone::Sorry && self.sorry(scene);
+        let was_asked = self.asked;
         let mut turn = self.take(scene, said, ear);
+        if self.day == Some(Day::Home) && on_way && !self.home_discount && !self.hurt()
+            && said.place != Place::Other && !matches!(turn.mv, Move::Misheard | Move::Unclear) && !self.over()
+        {
+            self.home_discount = true;
+            if self.stage == Stage::Bargain {
+                self.come_down(scene);
+                if self.asked < was_asked || turn.mv == Move::Quote {
+                    // A joke about a word stays in front of the new price.
+                    let trap = turn.trap;
+                    turn = Turn { trap, ..act(if was_asked == 0 { Move::Quote } else { Move::Counter }, Some(self.asked), Mood::Happy) };
+                }
+            }
+        }
         if calmed && turn.mv == Move::Nudge && self.stage == Stage::Bargain {
             // "Sorry, brother", and nothing else: the old price is back on the table.
             turn = act(Move::Counter, Some(self.asked), Mood::Idle);
@@ -439,7 +472,14 @@ impl Game {
         match (said.place, said.act) {
             (Place::Right, a) if a != Act::No && a != Act::Leave => {
                 self.stage = Stage::Bargain;
-                self.asked = (first_price(scene.money, self.local) + self.respect.more).min(scene.money.outsider);
+                let normal = first_price(scene.money, self.local);
+                let today = match self.day {
+                    Some(Day::Rain) => normal + STEP,
+                    Some(Day::Cricket) => normal.saturating_sub(STEP),
+                    Some(Day::Home) if self.home_discount => normal.saturating_sub(STEP),
+                    _ => normal,
+                };
+                self.asked = (today + self.respect.more).clamp(lowest_price(scene.money, self.local), scene.money.outsider);
                 act(Move::Quote, Some(self.asked), Mood::Idle)
             }
             (_, Act::Leave) => self.lose(Move::Bye),
@@ -503,8 +543,15 @@ impl Game {
         self.counters += 1;
         // With a bid, meet them half way. With only a "no", come down a third of the way.
         let step = if offer > 0 { (self.asked - offer) / 2 } else { (self.asked - lowest) / 3 };
-        let step = step + if self.counters == 1 && self.respect.kind { STEP } else { 0 };
-        self.asked = round(self.asked - step).clamp(lowest, self.asked - 10);
+        let step = if self.counters == 1 {
+            let kind = if self.respect.kind { STEP } else { 0 };
+            step + kind + match self.day {
+                Some(Day::First) => STEP,
+                Some(Day::Queue) => kind,
+                _ => 0,
+            }
+        } else { step };
+        self.asked = round(self.asked.saturating_sub(step)).clamp(lowest, self.asked - 10);
         act(Move::Counter, Some(self.asked), Mood::Idle)
     }
 

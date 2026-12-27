@@ -5,8 +5,8 @@ import { canDraw } from "../../stage/street";
 export type Mood = "slip" | "right";
 export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Drawings in public/things for a thing that has another name there, or none. */
-const DRAWN: Record<string, string | null> = { rain: null, hut: null, bridge: null };
+/** Drawings in public/things for a thing that has another name there. A picture cannot rain. */
+const DRAWN: Record<string, string> = { rain: "smile" };
 
 export interface Scene {
   /** True when the 3D street is on the screen. */
@@ -34,6 +34,18 @@ export function makeScene(root: HTMLElement): Scene {
   let street: StreetHandle | null = null, on = false, opening: Promise<boolean> | null = null;
   let place = "", want: string[] = [], frame: { bottom?: number; right?: number; top?: number } = {}, state: NpcState = "idle", sounds = false;
   let look: StreetLook = "dusk", last: { kind: string | null; mood: Mood } = { kind: null, mood: "slip" }, painted: (() => void) | null = null;
+
+  // The picture has one face. Its glad one lies over it, cut like the picture, and it loads when the mic opens.
+  let glad: HTMLPictureElement | null = null;
+  const gladFace = () => {
+    if (glad) return glad;
+    glad = root.querySelector("picture")!.cloneNode(true) as HTMLPictureElement;
+    for (const s of glad.querySelectorAll("source")) if (s.type === "image/avif") s.remove(); else s.srcset = "/site/street-phone-glad.webp";
+    Object.assign(glad.querySelector("img")!, { alt: "", src: "/site/street-glad.webp" });
+    glad.hidden = true;
+    canvas.before(glad);
+    return glad;
+  };
 
   const off = () => {
     street?.dispose();
@@ -82,7 +94,7 @@ export function makeScene(root: HTMLElement): Scene {
       place = id;
       if (on) void street?.prepareBig(want);
     },
-    npc(s) { state = s; street?.npc(s); },
+    npc(s) { state = s; street?.npc(s); if (s === "listening" && !on) gladFace(); },
     warm: () => street?.warm(),
     win: () => void street?.win(),
     mouth: (l) => street?.mouth(l),
@@ -92,7 +104,8 @@ export function makeScene(root: HTMLElement): Scene {
       const next = kind === "rain" ? "night" : "dusk";
       if (next !== look) street?.look((look = next));
       if (on) { drawn.hidden = true; return street!.big(kind === "rain" ? null : kind, mood); }
-      const file = kind === null ? null : kind in DRAWN ? DRAWN[kind] : kind;
+      if (mood === "right" || glad) gladFace().hidden = mood !== "right";
+      const file = kind === null ? null : DRAWN[kind] ?? kind;
       drawn.hidden = !file;
       if (!file) return;
       drawn.dataset.mood = mood;

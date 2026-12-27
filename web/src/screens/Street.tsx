@@ -92,8 +92,8 @@ export function Street() {
   const cue = watching ? "The learner says"
     : sorry ? t("tone.saySorry", { who })
     : moved ? t(moved, { who })
-    : lesson ? t("street.lesson", { who, word: lesson.roman })
     : priceOnly ? t("street.priceOnly", { who })
+    : lesson && !priceOnly ? t("street.lesson", { word: lesson.roman })
     : puzzled ? t("street.wholeLine", { who })
     : first ? t("street.yourTurn")
     : null;
@@ -175,6 +175,7 @@ export function Street() {
       </header>
 
       <div className="caption on-street" aria-live="polite">
+        {turn?.day && <span className="day-sign">{t(`day.${turn.day}`)}</span>}
         {!caption && heHeard && <div className="caption-box">{heHeard}</div>}
         {caption && saying && (
           <button

@@ -7,6 +7,8 @@
   import * as THREE from "three/webgpu";
   import { makeMaterials, makeNoise, applyMood } from "/src/street/materials.ts";
   import { makeProps, PROP_KINDS } from "/src/street/props.ts";
+  import { HOMES, isHome } from "/src/street/literal-things.ts";
+  import { now } from "/src/street/sculpt.ts";
 
   const canvas = document.querySelector("#c");
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: true, forceWebGL: true });
@@ -32,16 +34,21 @@
   const props = makeProps(mats, [0, 0, 0], 0.25, true);
   scene.add(props.group);
   const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 40);
-  window.kinds = PROP_KINDS;
+  // The village house and the bridge stand on the street of the front page only, so they are not in the props.
+  const homes = Object.fromEntries(Object.entries(HOMES).map(([name, make]) => [name, new THREE.Mesh(now(make()), mats.kit)]));
+  for (const m of Object.values(homes)) (m.visible = false), (m.rotation.y = 0.5), scene.add(m);
+  window.kinds = [...PROP_KINDS, ...Object.keys(HOMES)];
   window.shoot = async (kind) => {
     props.show(null);
     for (let i = 0; i < 20; i++) props.update(0, 0.05);
-    props.show(kind);
+    for (const [name, m] of Object.entries(homes)) m.visible = name === kind;
+    if (!isHome(kind)) props.show(kind);
     for (let i = 0; i < 20; i++) props.update(0, 0.05);
     props.group.children[0].visible = false; // the crates
     scene.updateMatrixWorld();
     const size = new THREE.Box3();
     props.group.children[1].children.forEach((m) => m.visible && size.expandByObject(m));
+    if (isHome(kind)) size.setFromObject(homes[kind]);
     const mid = size.getCenter(new THREE.Vector3()), r = size.getSize(new THREE.Vector3());
     const far = (Math.max(r.x, r.y) / 2) * 1.12 / Math.tan((11 * Math.PI) / 180) + r.z / 2;
     camera.position.set(mid.x, mid.y + far * 0.16, mid.z + far);

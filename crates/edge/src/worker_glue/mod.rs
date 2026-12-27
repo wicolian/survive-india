@@ -413,6 +413,9 @@ async fn carry_on(mut req: Request, env: &Env, payer: &Payer) -> Answer {
 
 #[derive(Deserialize)]
 struct StartAsk {
+    #[serde(rename = "recentDays")]
+    recent_days: Option<serde_json::Value>,
+    practice: Option<serde_json::Value>,
     city: String,
     scene: Option<String>,
     ui: Option<String>,
@@ -493,7 +496,11 @@ async fn start(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (Strin
         Purse::look(env, payer, ROOM_FOR_A_RIDE).await?;
         let mut id = [0u8; 16];
         getrandom::fill(&mut id).map_err(|e| Failure::with(Fail::Server, e.to_string()))?;
-        objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui)], vec![], Some(payer)).await
+        let recent = ask.recent_days.and_then(|v| serde_json::from_value::<Vec<engine::Day>>(v).ok());
+        let practice: Vec<String> = ask.practice.and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
+        let words: Vec<_> = practice.into_iter().take(12).filter(|w| w.len() <= 128 && !w.is_empty()).collect();
+        let body = serde_json::to_vec(&(recent.filter(|r| r.len() <= 4), words)).map_err(|_| Fail::Server)?;
+        objects::ask_session(env, &hex(&id), "start", &[("scene", &scene.id), ("ui", &ui)], body, Some(payer)).await
     };
     let answer = answer.await;
     (ui, answer)

@@ -275,6 +275,8 @@ pub enum StageName {
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TurnOut {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub day: Option<engine::Day>,
     pub session: String,
     pub turn: u32,
     pub scene: SceneInfo,

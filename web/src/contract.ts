@@ -46,6 +46,8 @@
 //             listens again to known near words in free speech too, and asks: TurnOut.ask and .ear, with the asked word only.
 // v26 27 Dec  OwnTurn.surprise: listen once more after speaking. POST /v1/talk/turn with choice returns OwnResult.
 
+// v27 28 Dec  StartRide can carry recent days and practice words. A replay returns TurnOut.day.
+
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
 
@@ -183,7 +185,7 @@ export interface Line {
   roman: string;
   /** In the player's language. */
   meaning: string;
-  /** URL of the spoken line, when there is one. The sound is made on the first GET, so ask for it early. */
+  /** URL of the spoken line, when there is one. Day openings are kept MP3 files. Other sounds can be made on the first GET. */
   audio?: string;
   /** URL of the same line, said slowly. Present on the lines in `say`. */
   slow?: string;
@@ -271,7 +273,21 @@ export interface HeardLine {
   wrong?: { text: string; roman: string; meaning?: string };
 }
 
+export type RideDay = "rain" | "first" | "cricket" | "queue" | "home";
+
+export interface StartRide {
+  city: string;
+  scene?: string;
+  ui: Lang;
+  /** Omit on a first ride. Replays send up to four distinct days, oldest first, [] on the first replay.
+   * A malformed history is ignored. A requested day or price has no effect. */
+  recentDays?: RideDay[];
+  /** Up to 12 missed or uncertain words from this scene, in its script. Only known words can return in a hint. */
+  practice?: string[];
+}
+
 export interface TurnOut {
+  day?: RideDay;
   session: string;
   turn: number;
   scene: SceneInfo;
@@ -684,7 +700,7 @@ export interface OwnWord {
   practice: boolean;
 }
 
-// POST /api/start   json { city: string, scene?: string, ui: Lang }                    -> TurnOut
+// POST /api/start   json StartRide                                                     -> TurnOut
 // POST /api/turn    multipart { session, audio (wav), line? (id of the hint used), loud? }  -> TurnOut
 //                   `loud`: how loud this clip is next to the player's own first line, as a number. 1 is the same, 2 is twice the
 //                   level (RMS). It is only a hint: it makes a rude word an angry one, and alone it does nothing.

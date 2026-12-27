@@ -329,3 +329,20 @@ This shows the shape. The words are drafts by a model, and no native speaker has
   "keyterms": ["Majestic", "Jayanagar"]
 }
 ```
+
+## Another day
+
+`days.json` holds rain, first customer, cricket, petrol queue and home. Each entry has an
+`opening` and a `hint`, both keyed by language. The scene language gives the words to
+say and the selected UI language gives their meaning. `trains` lists the sounds in
+the hint. The home entry also lists questions about home and ways to say please in
+`listen`. Only the Rust game changes the price.
+
+The opening clips live in `web/public/days/<scene>/<day>.mp3`. Each was spoken by
+Bulbul v4 Flash with that character's speaker and talk settings. Replace the clip
+when the words or voice change. Other lines keep the usual sound links.
+
+A missed or uncertain word comes back in a greeting or request when it fits.
+`replay.json` supplies a question for other words, so practising a price or a
+goodbye does not make an offer or end the ride. The server fills the slot from
+known scene words only. The review sheets include the question and day lines.

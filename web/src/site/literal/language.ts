@@ -1,10 +1,12 @@
 import { PAGE } from "./words";
 
+/** `lang`: the name is in its own script. `small`: a second word, in grey. */
+interface Choice { name: string; lang?: string; small?: string }
+
 /** A modal list of buttons. The browser handles focus containment, Escape and return focus. */
-export function languageList(trigger: HTMLButtonElement, labels: string[], current: () => number, select: (index: number) => void) {
+export function languageList(trigger: HTMLButtonElement, labels: (string | Choice)[], current: () => number, select: (index: number) => void, title = PAGE === "hi" ? "भाषा चुनिए" : "Choose a language") {
   const dialog = document.createElement("dialog");
   dialog.className = "languages";
-  const title = PAGE === "hi" ? "भाषा चुनिए" : "Choose a language";
   dialog.setAttribute("aria-label", title);
   const header = document.createElement("header");
   const close = document.createElement("button");
@@ -15,7 +17,8 @@ export function languageList(trigger: HTMLButtonElement, labels: string[], curre
   dialog.append(header);
   const choices = labels.map((label, i) => {
     const option = document.createElement("button");
-    option.textContent = label;
+    const { name, lang = "", small } = typeof label === "string" ? { name: label } as Choice : label;
+    option.append(Object.assign(document.createElement("span"), { textContent: name, lang }), ...(small ? [Object.assign(document.createElement("small"), { textContent: small })] : []));
     option.onclick = () => {
       dialog.close();
       select(i);
