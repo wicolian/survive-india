@@ -309,10 +309,10 @@ export function createGame(d: Deps, ui: Lang) {
     slipLost: false,
   };
   let began = 0;
-  /** Null when nothing was said in it yet, when it is too old, or in another language than the page now. */
-  const leftRide = () => {
+  /** Keep the ride in the tab while the player looks at other scenes. */
+  const leftRide = (scene = state.scene) => {
     const ride = d.ride?.load() ?? null;
-    return ride?.turn?.stage === "talk" && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
+    return ride?.turn?.stage === "talk" && ride.scene === scene?.id && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
   };
   const keepRide = () => {
     const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost } = state;
@@ -1092,7 +1092,8 @@ export function createGame(d: Deps, ui: Lang) {
       // Asked with the scenes, so that nobody gives the microphone to a street that is closed.
       const [scenes, room] = await Promise.all([d.net.scenes(state.ui), d.net.open().catch(() => null)]);
       const id = state.scene?.id ?? d.load<string>("scene");
-      set({ scenes, left: leftRide(), scene: scenes.find((s) => s.id === id) ?? scenes.find((s) => s.id === FIRST_SCENE) ?? scenes[0] ?? null });
+      const scene = scenes.find((s) => s.id === id) ?? scenes.find((s) => s.id === FIRST_SCENE) ?? scenes[0] ?? null;
+      set({ scenes, scene, left: leftRide(scene) });
       if (room?.open === false && state.screen === "start")
         trouble(new NetError("budget", undefined, room.retryAfter, undefined, room.full), () => void loadScenes());
     } catch (e) {
@@ -1103,7 +1104,7 @@ export function createGame(d: Deps, ui: Lang) {
   /** Goes on where the ride was left: he says his last line once more, and the player answers. */
   async function takeUp(): Promise<void> {
     const ride = leftRide();
-    const scene = state.scenes?.find((s) => s.id === ride?.scene);
+    const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
     leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id) });
@@ -1154,12 +1155,12 @@ export function createGame(d: Deps, ui: Lang) {
     async setUi(lang: Lang) {
       d.save("ui", lang);
       await d.loadUi(lang);
-      set({ ui: lang });
+      set({ ui: lang, left: null });
       void loadScenes();
     },
     pick(scene: SceneInfo) {
       d.save("scene", scene.id);
-      set({ scene });
+      set({ scene, left: leftRide(scene) });
     },
     /** From the first screen: check the microphone once, then go straight to the street. */
     go() {
