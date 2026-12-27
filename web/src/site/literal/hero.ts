@@ -91,7 +91,6 @@ function write() {
   means.hidden = dare;
   $("[data-play=right]").hidden = dare;
   $("[data-privacy]").hidden = micWorks.load(); // it is there before the first voice is sent
-  $("[data-play=slip]").hidden = !dare && !taught.has(line.id);
   const own = meansFor(line);
   means.textContent = own?.text ?? line.en.join("");
   means.lang = own?.lang ?? "";
@@ -142,9 +141,6 @@ function wordAt(mood: Mood, second: number): number {
   if (second <= to) return line.at;
   return Math.min(n - 1, line.at + 1 + Math.floor(((second - to) / (c.seconds - to)) * (n - 1 - line.at)));
 }
-
-/** The lines that played right once. Only then the page offers the mistake: first the sound, then the slip. */
-const taught = new Set<string>();
 
 function choose(n: number) {
   turn++;
@@ -246,7 +242,6 @@ async function recorded(mood: Mood) {
   if (!played) return idle(copy.own.noSound);
   // The right line leaves the phrase ready to repeat. It is not a score for the visitor.
   if (mood === "right") {
-    taught.add(line.id);
     void warmUp(clip(line, "slip")).catch(() => {});
     return choose(at);
   }
@@ -297,7 +292,8 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   if (!heard) void warmUp(clip(line, "slip")).catch(() => {});
   face("out");
   // Who scrolled down to the button would miss the title, and with it whose voice this was.
-  if ($("[data-title]").getBoundingClientRect().top < 0) hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  const street = $(".hero-street");
+  if (street.getBoundingClientRect().top < 0) street.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
   void happen(mine, answer);
 }
 function tile(b: HTMLButtonElement, w: { own: string; roman: string; en: string }) {

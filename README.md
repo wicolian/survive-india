@@ -18,7 +18,7 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 2. Take the dare: **Now say it wrong**. Keep your tongue flat, say *halli*, and a lizard lands instead. You see what you meant, what speech to text wrote, and what the street heard.
 3. Tap **Now bargain for the fare** and get into the auto.
 
-Cannot talk now? Tap **Hear it**, then **Hear an example mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
+Cannot talk now? Tap **Hear it** or **Hear a mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
 ## One ride
 
