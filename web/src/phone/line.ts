@@ -30,6 +30,10 @@ const PATIENCE_S = 12;
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
 export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void): Promise<HangUp> {
+  if (import.meta.env.VITE_TRANSPORT === "mock") {
+    const { mockCall } = await import("./mock");
+    return mockCall(tongue, hears, input);
+  }
   // The SDK opens the line first and asks for the microphone second. A "no" would then cost a call.
   await askMic();
   const { ConversationAgent, BrowserAudioInterface, InteractionType, AgentState } = await import("@sarvam/voice-agents-sdk/browser");
