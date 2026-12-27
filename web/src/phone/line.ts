@@ -169,7 +169,11 @@ function part({ starts }: Call, way?: Way): { from: number; to?: number } {
   return way === "left" ? { from: left } : way === "right" ? { from: right, to: left } : { from: 0, to: right };
 }
 
-/** A recorded call, with the lines at their real times. It costs nothing. It stops where Manju needs the way, and `way` goes on from there. */
+/** How long the last line stays when no sound says where the call ends. */
+const LAST_LINE_MS = 4000;
+
+/** A recorded call, with the lines at their real times. It costs nothing. It stops where Manju needs the way, and `way` goes on from there.
+ *  A device that cannot play the sound still shows the call: the lines come at the same pace. */
 export function replay(call: Call, hears: Hears, speaker: Speaker, way?: Way): HangUp {
   const { from, to } = part(call, way);
   const lines = call.lines.filter(([ms]) => ms >= from && ms < (to ?? Infinity));
@@ -177,35 +181,49 @@ export function replay(call: Call, hears: Hears, speaker: Speaker, way?: Way): H
   let next = 0;
   let open = true;
   let who: Said["who"] = way ? "you" : "manju";
+  let clock: ReturnType<typeof setInterval> | undefined;
   const over = () => {
     if (!open) return;
     open = false;
+    clearInterval(clock);
     hears.over();
   };
   const until = (ms: number) => {
     for (let line = lines[next]; line && line[0] <= ms; line = lines[++next]) hears.said({ who: line[1], text: line[2] });
+  };
+  /** The time in the call now. */
+  const goOn = (level: number) => {
+    started ||= performance.now();
+    const ms = from + performance.now() - started;
+    until(ms);
+    const last = lines[next - 1]?.[0] ?? from;
+    const now = call.starts.some((s) => s <= ms && s > last) ? "you" : "manju";
+    if (now !== who) hears.turn((who = now));
+    hears.level(who, level);
+    return ms;
+  };
+  const end = () => {
+    if (!open || !to) return over();
+    // A page in the background gets no frames, so a line can still wait here.
+    until(to);
+    hears.asks();
   };
   hears.turn(who);
   void speaker
     .play(call.sound, {
       from: from / 1000,
       ...(to ? { to: to / 1000 } : {}),
-      onLevel: (level) => {
-        if (!open) return;
-        started ||= performance.now();
-        const ms = from + performance.now() - started;
-        until(ms);
-        const last = lines[next - 1]?.[0] ?? from;
-        const now = call.starts.some((s) => s <= ms && s > last) ? "you" : "manju";
-        if (now !== who) hears.turn((who = now));
-        hears.level(who, level);
-      },
+      onLevel: (level) => void (open && goOn(level)),
     })
     .then((how) => {
-      if (!open || how !== "played" || !to) return over();
-      // A page in the background gets no frames, so a line can still wait here.
-      until(to);
-      hears.asks();
+      if (!open || how === "played") return end();
+      if (how === "stopped") return over();
+      const stop = to ?? lines.at(-1)![0] + LAST_LINE_MS;
+      clock = setInterval(() => {
+        if (goOn(0) < stop) return;
+        clearInterval(clock);
+        end();
+      }, 50);
     });
   return () => {
     over();

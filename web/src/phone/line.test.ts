@@ -48,3 +48,24 @@ it("the player can hang up while the recorded call waits for the way", async () 
   hangUp();
   expect(ends.mock.calls.flat()).toEqual(["asks", "over"]);
 });
+
+/** A machine with no working sound output: the call used to be over at once, with nothing said. */
+it("the recorded call is still shown when the device cannot play the sound", async () => {
+  vi.useFakeTimers();
+  try {
+    const said: string[] = [];
+    const ends: string[] = [];
+    const broken: Speaker = { unlock() {}, stop() {}, play: async () => "failed" };
+    const hears: Hears = { said: ({ text }) => said.push(text), turn() {}, level() {}, asks: () => ends.push("asks"), over: () => ends.push("over") };
+    replay(CALLS["kn-IN"], hears, broken);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(ends).toEqual(["asks"]);
+    replay(CALLS["kn-IN"], hears, broken, "left");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(ends).toEqual(["asks", "over"]);
+    const last = CALLS["kn-IN"].lines.at(-1)![2];
+    expect(said).toContain(last);
+  } finally {
+    vi.useRealTimers();
+  }
+});
