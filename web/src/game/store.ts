@@ -214,6 +214,8 @@ export interface Deps {
   load<T>(key: string): T | null;
   /** For this tab only: a ride that a reload would lose. */
   ride?: { save(ride: LeftRide | null): void; load(): LeftRide | null };
+  /** For this tab only: the microphone heard a voice, on the front page or in a ride. */
+  micWorks?: { save(): void; load(): boolean };
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
   /** Where the words that come back are kept: the account, or a demo that brings its own. */
@@ -293,7 +295,7 @@ export function createGame(d: Deps, ui: Lang) {
     tapToHear: false,
     voice: "unasked",
     sample: null,
-    hello: "idle",
+    hello: d.micWorks?.load() ? "heard" : "idle",
     again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
     slips: [],
@@ -377,6 +379,7 @@ export function createGame(d: Deps, ui: Lang) {
       ...o,
     });
     d.onLevel(0, 0);
+    if (clip.spoke) d.micWorks?.save();
     return id === flow ? clip : null;
   }
 
@@ -1169,6 +1172,13 @@ export function createGame(d: Deps, ui: Lang) {
       leave("mic", { hello: "idle" });
       callEarly();
       void sayHello();
+    },
+    /** From the ride link of the front page: no start page. A browser opens the microphone only in a tap, so a check waits for one. */
+    comeIn() {
+      if (state.screen !== "start" || !state.scene || state.trouble || state.left) return;
+      if (state.hello === "heard") return void board();
+      leave("mic", { hello: "idle" });
+      callEarly();
     },
     /** No microphone, or no wish to talk here: the ride goes on with recordings. */
     withoutMic() {

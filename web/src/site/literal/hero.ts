@@ -8,7 +8,7 @@ import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
 import { languageList } from "./language";
 import { askFirst, meansFor } from "./first";
-import { keep, lastScene } from "../../game/first";
+import { keep, lastScene, micWorks } from "../../game/first";
 import { take } from "./floor";
 import { restLine, restReason, resting, setRest, whenResting } from "./rest";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
@@ -89,6 +89,7 @@ function write() {
   // What the other word means is the surprise.
   means.hidden = dare;
   $("[data-play=right]").hidden = dare;
+  $("[data-privacy]").hidden = micWorks.load(); // it is there before the first voice is sent
   $("[data-play=slip]").hidden = !dare && !taught.has(line.id);
   const own = meansFor(line);
   means.textContent = own?.text ?? line.en.join("");
@@ -369,6 +370,7 @@ async function listen(only: boolean) {
     if (mine !== turn) return;
     light(words, -1);
     if (!got.spoke) return idle(copy.nothing);
+    micWorks.save();
     kept = { wav: got.wav, only };
   } catch (e) {
     if (mine === turn) idle(e instanceof MicError ? copy[e.problem] : startNote(), e instanceof MicError);

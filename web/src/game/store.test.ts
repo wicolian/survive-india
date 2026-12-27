@@ -11,7 +11,7 @@ import type { Feel } from "./tone";
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true; mic?: { save(): void; load(): boolean } } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -35,6 +35,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
       load: <T,>(key: string) => (over.kept?.[key] ?? null) as T | null,
+      ...(over.mic && { micWorks: over.mic }),
       ...(over.tab && { ride: { save: (r: unknown) => void (over.tab!.ride = JSON.stringify(r)), load: () => JSON.parse(over.tab!.ride) } }),
       clipOf: over.clipOf ?? (async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true })),
     },
@@ -95,6 +96,41 @@ describe("a ride that a reload cut", () => {
     const after = await ride("ok", { tab, stay: true });
     void after.game.takeUp();
     expect((await after.until((s) => s.mode === "yours")).slipLost).toBe(true);
+  });
+});
+
+describe("the ride link of the front page", () => {
+  const tab = (heard: boolean) => ({ save: () => void (heard = true), load: () => heard });
+
+  it("goes straight to the driver when the microphone worked in this visit", async () => {
+    const { game, until, record } = await ride("ok", { stay: true, mic: tab(true) });
+    game.comeIn();
+    expect(game.get().screen).toBe("street");
+    await until((s) => s.mode === "yours");
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it("tests a new microphone first, in a tap, and never again in this visit", async () => {
+    const mic = tab(false);
+    const { game, until, record } = await ride("ok", { stay: true, mic });
+    game.comeIn();
+    expect(game.get().screen).toBe("mic");
+    expect(record).not.toHaveBeenCalled();
+    game.talk();
+    await until((s) => s.screen === "street" && s.mode === "yours");
+    const next = await ride("ok", { stay: true, mic });
+    next.game.go();
+    expect(next.game.get().screen).toBe("street");
+  });
+
+  it("offers a ride that was left in the middle before it starts another one", async () => {
+    const left = { ride: "null" };
+    const before = await ride("ok", { tab: left });
+    before.game.talk();
+    await before.until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    const { game } = await ride("ok", { tab: left, stay: true, mic: tab(true) });
+    game.comeIn();
+    expect(game.get()).toMatchObject({ screen: "start", left: { scene: "bengaluru-auto" } });
   });
 });
 

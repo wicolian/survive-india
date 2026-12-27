@@ -83,7 +83,7 @@
 .listen, [data-face-of="out"] summary { font-size: 0.9375rem; color: var(--ink-2); }
 .listen svg { width: 1.25rem; }
 [data-note] { display: grid; align-items: center; min-height: 2.75rem; text-wrap: balance; }
-[data-note]:empty, .hero:not([data-rest]) a[data-key], .hero:not([data-state="idle"]) .listens { display: none; }
+[data-note]:empty, .hero:not([data-rest]) a[data-key], .hero:not([data-state="idle"]) :is(.listens, [data-privacy]) { display: none; }
 [data-rest] .mic { background: var(--well); color: var(--ink-2); }
 .hero[data-rest] [data-face-of="say"] [data-play="right"] { background: var(--auto-yellow); color: var(--meter-black); padding-inline: 1rem; border-radius: 2rem; }
 .hero-sheet h2:focus { outline: none; }

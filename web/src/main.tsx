@@ -38,7 +38,14 @@ const { game, watch, word } = nextDay
     : { game: openGame(net, ui, { takes }), watch: null, word: null };
 if (!watching) void takes.tidy();
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
-void game.loadScenes().then(() => {
+// "Now bargain for the fare" on the front page: straight to the street of that city. The link counts once, and "back" is the front page.
+const comes = !watching && query.has("ride") && import.meta.env.VITE_TRANSPORT !== "mock";
+if (comes) {
+  query.delete("ride");
+  history.replaceState({ ride: true }, "", location.pathname + (query.size ? `?${query}` : ""));
+}
+const scenes = game.loadScenes().then(() => {
+  if (comes) game.comeIn();
   // The account link holds only the word key. The server checks that it is still open for this player.
   if (!watching && location.hash.startsWith("#practise/") && game.get().screen === "start" && !game.get().trouble) {
     const key = new URLSearchParams(location.hash.slice("#practise/".length));
@@ -117,4 +124,6 @@ async function startWatch() {
   show(recorded.game, recorded.watch);
   recorded.watch.play();
 }
+// The picture of the page stays until the street is known. Then the start page does not flash before a ride.
+if (comes) await scenes;
 show(game, watch);
