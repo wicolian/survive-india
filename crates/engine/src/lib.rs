@@ -5,6 +5,7 @@
 //! 2. [`Game::step`] picks the character's [`Move`] and every number.
 //! 3. [`voice::check`] decides if the model's wording of that move may be spoken. If not, the scene has fixed lines.
 
+mod day;
 mod game;
 mod heard;
 mod library;
@@ -15,6 +16,7 @@ mod tone;
 mod understand;
 pub mod voice;
 
+pub use day::Day;
 pub use game::*;
 pub use heard::{compare as compare_plain, compare_in, one_form, HeardLanguage, HeardPhrase, HeardWord, Measured, NotCompared, State};
 pub use library::*;
