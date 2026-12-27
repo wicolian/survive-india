@@ -19,7 +19,7 @@ import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
 import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
 import { gotThrough, noDoubtLeft, notHeard } from "./EarSays";
-import { Choices, meansWithGap, withGap } from "./RideLine";
+import { Choices, cueOf, meansWithGap, withGap } from "./RideLine";
 import { Said } from "./Said";
 import { WordCard } from "./WordCard";
 
@@ -151,7 +151,7 @@ export function Street() {
       return (
         <div className="hint" key={line.id}>
           {cue ? <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>{cue}</p> : <p className="sr">{t("street.youCanSay")}</p>}
-          <p className="say">{riddle ? withGap(line, line.roman) : lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
+          <p className="say">{riddle ? withGap(line, line.roman, known ? "?" : cueOf(line)) : lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
           <CapitalHint text={riddle ? line.roman.split(" ").toSpliced(gapAt(line), 1).join(" ") : line.roman} />
           {script && <p className="say-own" lang={lang}>{riddle ? withGap(line, line.text) : line.text}</p>}
           {!native && <p className="say-means">{riddle ? meansWithGap(line, known) : line.meaning}</p>}

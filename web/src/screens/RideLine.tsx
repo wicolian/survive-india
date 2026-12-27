@@ -11,6 +11,9 @@ export function withGap(line: Line, text: string, inGap = "?"): ReactNode[] {
   return text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? gap(inGap) : w]);
 }
 
+/** The first sound of the word in the gap: a cue for who has no meaning to go by. */
+export const cueOf = (line: Line) => `${/^(?:aa|ii|uu|ee|oo|ai|au|[a-z])/i.exec(line.roman.split(" ")[gapAt(line)] ?? "")?.[0] ?? ""}…`;
+
 /** What the line means. The meaning of the word in the gap is marked, and the word itself is never given away here. */
 export function meansWithGap(line: Line, word: string | undefined): ReactNode {
   const { meaning } = line, roman = line.roman.split(" ")[gapAt(line)]!.replace(/[,.?!]+$/, "");
@@ -39,7 +42,7 @@ export const Choices = ({ say, at, lang, native, gapped, onPick }: Props) => (
       <li key={line.id}>
         <button type="button" aria-pressed={i === at} onClick={() => onPick(i)}>
           {native ? <b lang={htmlLang(lang)}>{line.text}</b> : <b>{gapped(line) ? meansWithGap(line, undefined) : line.meaning}</b>}
-          <span>{gapped(line) ? withGap(line, line.roman) : line.roman}</span>
+          <span>{gapped(line) ? withGap(line, line.roman, cueOf(line)) : line.roman}</span>
         </button>
       </li>
     ))}

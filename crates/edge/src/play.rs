@@ -228,7 +228,8 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         })
         .await;
-        let heard = (!manner.tone.hurts()).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref())).flatten();
+        // English in the letters of the street reads like a mistake ("vil yu"). His answer says what he noticed.
+        let heard = (!manner.tone.hurts() && tongue != Tongue::Other).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref())).flatten();
         if let Some(report) = &report {
             session.practice.retain(|word| !report.words.iter().any(|w| &w.meant == word && w.verdict != Verdict::Missing));
         }

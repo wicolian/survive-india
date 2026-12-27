@@ -8,7 +8,7 @@
 }
 
 /* A word to remember: the same gap as in the new sentence after a ride. */
-.street mark.gap { padding: 0.08em 0.5em 0.12em; border-radius: 0.3em; box-shadow: inset 0 0 0 0.125rem var(--auto-yellow); font-weight: 600; }
+.street mark.gap { color: inherit; background: none; padding: 0.08em 0.5em 0.12em; border-radius: 0.3em; box-shadow: inset 0 0 0 0.125rem var(--auto-yellow); font-weight: 600; }
 .street .say-means mark, .street .choices mark { color: inherit; background: none; }
 .street .say-means mark:not(.gap) { box-shadow: inset 0 -0.125rem var(--auto-yellow); }
 
