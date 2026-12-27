@@ -47,6 +47,16 @@ pub struct Session {
     pub manners: Vec<Lesson>,
 }
 
+/// The ride that a line answers. The app sends a line at the first pause of the player, and takes it back when they go on: then the
+/// whole line comes with the number of the turn that it answers, and the ride goes on from there. `before`: the ride as it was one
+/// turn ago.
+pub fn answers(now: Session, before: Option<Session>, at: Option<u32>) -> Session {
+    match before.filter(|b| at.is_some_and(|at| at != now.game.turn && at == b.game.turn && b.id == now.id)) {
+        Some(before) => before,
+        None => now,
+    }
+}
+
 /// A rude word of our list that the player said, and what to say in its place. The word is not there when only the model
 /// called the line rude: we do not repeat a word that is not on our list.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -6,8 +6,9 @@ export interface Transport {
   /** Is there room for one more ride today? It costs nothing. */
   open(): Promise<StreetOpen>;
   start(a: { city: string; scene?: string; ui: Lang }): Promise<TurnOut>;
-  /** `loud`: next to the first line of the player. 1 is the same, 2 is twice the level. A hint, never a proof. */
-  turn(a: { session: string; audio: Blob; line?: string; loud?: number }, signal?: AbortSignal): Promise<TurnOut>;
+  /** `loud`: next to the first line of the player. 1 is the same, 2 is twice the level. A hint, never a proof.
+   *  `at`: the number of the turn that this answers. A line that was sent too early is taken back by sending the whole one. */
+  turn(a: { session: string; audio: Blob; line?: string; loud?: number; at?: number }, signal?: AbortSignal): Promise<TurnOut>;
   drill(a: { session: string; word: string; audio: Blob }, signal?: AbortSignal): Promise<DrillOut>;
   /** The player does not say the word of `ask` again. */
   carryOn(a: { session: string }, signal?: AbortSignal): Promise<TurnOut>;

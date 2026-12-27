@@ -2,7 +2,7 @@
 
 use edge::contract::{EarState, Fail, Failure, StageName, TurnOut};
 use edge::desk::{clip, Desk, LONGEST_CLIP};
-use edge::play::{Session, Street, LIFE_MS};
+use edge::play::{answers, Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
 use engine::{Asked, Library, Mood, Tone};
 use sarvam::mock::{speech, Fault, Mock};
@@ -1228,5 +1228,26 @@ async fn another_price_in_english_is_the_bid_that_the_player_made() {
         assert!(out.ear.iter().flat_map(|e| &e.words).all(|w| w.verdict != Verdict::Slip), "{heard}: {:?}", out.ear);
         let next = p.session.say.iter().find_map(|l| l.offer).unwrap();
         assert!(next > 160, "{heard}: the next bid is {next}, so 160 was understood");
+    }
+}
+
+/// The app sends a line at the first pause. "160 rupees, but ..." can go on, and then the whole line is answered as if the first half
+/// was never said: at the old price, and as the same turn.
+#[tokio::test]
+async fn a_line_that_was_sent_too_early_is_taken_back_by_the_whole_line() {
+    let mut p = at_the_price(mock()).await;
+    let (before, last) = (p.session.clone(), p.last.clone());
+    let at = Some(before.game.turn);
+    p.read("yes", None).await;
+    assert_eq!(p.last.stage, StageName::Won);
+    let half = p.session.clone();
+
+    (p.session, p.last) = (answers(half.clone(), Some(before.clone()), at), last);
+    let whole = p.read("offer", None).await;
+    assert_eq!((whole.stage, whole.turn), (StageName::Talk, before.game.turn + 1));
+
+    // The next line, an app that does not say what it answers, and a number that is too old: the ride as it is.
+    for at in [Some(half.game.turn), None, Some(before.game.turn - 1)] {
+        assert_eq!(answers(half.clone(), Some(before.clone()), at), half, "{at:?}");
     }
 }

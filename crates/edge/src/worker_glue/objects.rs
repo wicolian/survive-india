@@ -9,7 +9,7 @@ use crate::busy::Busy;
 use crate::contract::{Fail, Failure, SarvamReceipt};
 use crate::desk::{clip, turn_listens, worst_case, Desk, LONGEST_CLIP};
 use crate::kept::Kept;
-use crate::play::{Session, Street, LIFE_MS};
+use crate::play::{answers, Session, Street, LIFE_MS};
 use crate::pots::{Pot, Pots, Share, Shares};
 use crate::sound::{Sound, PATH};
 use engine::Library;
@@ -113,6 +113,8 @@ struct Fields {
     /// For `/begin`, from the Worker: how long the clip is, and the number of the request.
     seconds: f32,
     request: String,
+    /// For `/begin`: the number of the turn that a line answers, when the app says it. See [`answers`].
+    at: Option<u32>,
     /// For `/done`: see [`Done`].
     ticket: u64,
     /// For `/heard`: this sound was on its way when its turn was done. See [`Ride::open`].
@@ -231,7 +233,17 @@ impl DurableObject for Play {
         if req.path() == "/done" {
             return self.done(req).await.or_else(|f| refuse(&f, engine::EN));
         }
-        let entered = self.busy.borrow_mut().enter(now_ms());
+        let mut entered = self.busy.borrow_mut().enter(now_ms());
+        if req.query::<Fields>().is_ok_and(|f| f.at.is_some()) {
+            // The line that this one takes back can still be at work.
+            for _ in 0..TAKEN_BACK_MS / 25 {
+                if entered.is_some() {
+                    break;
+                }
+                Delay::from(Duration::from_millis(25)).await;
+                entered = self.busy.borrow_mut().enter(now_ms());
+            }
+        }
         let Some(ticket) = entered else { return refuse(&Fail::Busy.into(), engine::EN) };
         let mut ui = engine::EN.to_string();
         let own = req.headers().has(OWN_KEY)?;
@@ -253,6 +265,10 @@ impl DurableObject for Play {
 }
 
 const SESSION: &str = "session";
+/// The ride as it was before the last line. It goes with the ride.
+const BEFORE: &str = "before";
+/// A line is taken back while its turn is still on its way. The next one waits so long for its place.
+const TAKEN_BACK_MS: u64 = 4_000;
 /// Micros, for the guard. A line of 125 characters in the player's own voice.
 const WORST_COPY: u64 = 250_000;
 
@@ -288,7 +304,11 @@ impl Play {
     async fn begin(&self, req: Request, ui: &mut String, ticket: u64) -> Answer {
         let f: Fields = req.query().map_err(broken)?;
         let payer = Payer::passed_on(&f.address, &req).for_request(Some(f.request));
-        let session: Session = self.state.storage().get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
+        let storage = self.state.storage();
+        let mut session: Session = storage.get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
+        if f.at.is_some_and(|at| at != session.game.turn) {
+            session = answers(session, storage.get(BEFORE).await.map_err(broken)?, f.at);
+        }
         ui.clone_from(&session.ui);
         let library = &shop(&self.env)?.library;
         let need = Need::of(library, &session, some(&f.line), some(&f.word), f.seconds);
@@ -308,6 +328,11 @@ impl Play {
             return Err(Fail::Busy.into());
         }
         if let Some(session) = done.session {
+            let old: Option<Session> = storage.get(SESSION).await.map_err(broken)?;
+            // After a line was taken back, the one before it is still the right one.
+            if let Some(old) = old.filter(|old| old.game.turn < session.game.turn) {
+                storage.put(BEFORE, &old).await.map_err(broken)?;
+            }
             storage.put(SESSION, &session).await.map_err(broken)?;
         }
         Response::empty().map_err(broken)

@@ -20,6 +20,8 @@ pub struct Turn<'a> {
     pub word: Option<&'a str>,
     pub line: Option<&'a str>,
     pub loud: &'a str,
+    /// The number of the turn that this answers, as the app says it.
+    pub at: &'a str,
 }
 
 /// The sounds of this turn. The receipt at the end of a ride waits for those that are late.
@@ -38,8 +40,10 @@ pub async fn turn(env: &Env, ask: Turn<'_>, clip: &Wav, payer: &Payer) -> Answer
     let from = now_ms();
     let shop = shop(env)?;
     let (line, word) = (ask.line.unwrap_or_default(), ask.word.unwrap_or_default());
-    let fields = [("line", line), ("word", word), ("seconds", &*clip.seconds().to_string()), ("request", payer.request())];
-    let mut begun = objects::ask_session(env, ask.ride, "begin", &fields, vec![], Some(payer)).await?;
+    let fields = [("line", line), ("word", word), ("seconds", &*clip.seconds().to_string()), ("request", payer.request()), ("at", ask.at)];
+    // An empty number is no number.
+    let fields = &fields[..fields.len() - ask.at.is_empty() as usize];
+    let mut begun = objects::ask_session(env, ask.ride, "begin", fields, vec![], Some(payer)).await?;
     if begun.status_code() != 200 {
         return Ok(begun);
     }

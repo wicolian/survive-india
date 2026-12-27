@@ -1,6 +1,6 @@
 import { warmWay } from "../net/near";
 import workletUrl from "./capture.worklet.ts?worker&url";
-import { createEndpoint, LINE, type EndpointOptions } from "./endpoint";
+import { createEndpoint, LINE, PAUSE_MS, type EndpointOptions } from "./endpoint";
 import { audioRole } from "./session";
 import { encodeWav, toEarRate } from "./wav";
 
@@ -31,6 +31,10 @@ export interface RecordOptions {
   steady?: boolean;
   /** The microphone is open and samples arrive: now the player may talk. */
   onOpen?: () => void;
+  /** The player stopped for a moment, and it can be the end: all that was said until now. The recording goes on. */
+  onPause?: (clip: Promise<Clip>) => void;
+  /** It was not the end: the player talks again. */
+  onMore?: () => void;
   /** 0..1, shaped for the eye. Many times a second: do not put it in React state. */
   onLevel?: (level: number, ms: number) => void;
 }
@@ -102,6 +106,18 @@ export function createRecorder(): Recorder {
     let open = false;
     const limits = o.endpoint ?? LINE;
     const endpoint = createEndpoint(limits);
+    let paused = false;
+
+    const clip = async (rate: number): Promise<Clip> => {
+      const all = new Float32Array(blocks.reduce((n, b) => n + b.length, 0));
+      let at = 0;
+      for (const b of blocks) {
+        all.set(b, at);
+        at += b.length;
+      }
+      const { spoke, early } = endpoint;
+      return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke, live: true, ...(early ? { early: true } : {}) };
+    };
 
     const take = (block: Float32Array) => {
       if (ended) return;
@@ -119,6 +135,13 @@ export function createRecorder(): Recorder {
       const db = 20 * Math.log10(rms + 1e-6);
       o.onLevel?.(Math.max(0, Math.min(1, (db + 50) / 36)), ms);
       const state = endpoint.push(rms, step);
+      if (paused && state === "talking" && !endpoint.resting) {
+        paused = false;
+        o.onMore?.();
+      } else if (!paused && o.onPause && endpoint.resting >= PAUSE_MS) {
+        paused = true;
+        o.onPause(clip(ctx.sampleRate));
+      }
       if (ms >= limits.maxMs || (!o.steady && (state === "done" || state === "nothing"))) mine("finish");
     };
 
@@ -154,13 +177,7 @@ export function createRecorder(): Recorder {
     void ctx.close();
     if ((ended as string | null) === "cancel") throw new DOMException("cancelled", "AbortError");
 
-    const all = new Float32Array(blocks.reduce((n, b) => n + b.length, 0));
-    let at = 0;
-    for (const b of blocks) {
-      all.set(b, at);
-      at += b.length;
-    }
-    return { wav: encodeWav(await toEarRate(all, rate)), seconds: all.length / rate, spoke: endpoint.spoke, live: true, ...(endpoint.early ? { early: true } : {}) };
+    return clip(rate);
   }
 
   return { record, finish: () => end?.("finish"), cancel: () => end?.("cancel"), warm: () => void fetch(workletUrl).catch(() => {}) };

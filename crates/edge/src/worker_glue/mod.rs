@@ -630,6 +630,7 @@ async fn turn(mut req: Request, env: &Env, payer: &Payer, what: &str) -> Answer 
     }
     let (line, word) = (fields.text("line").unwrap_or_default(), fields.text("word").unwrap_or_default());
     let loud = fields.text("loud").unwrap_or_default();
+    let at = fields.text("at").filter(|at| at.parse::<u32>().is_ok()).unwrap_or_default();
     let audio = fields.file(name, largest).await?;
     if let (true, Ok(clip)) = (what != "voice", clip(&audio, LONGEST_CLIP)) {
         let some = |field| Some(field).filter(|f: &&str| !f.is_empty());
@@ -637,7 +638,7 @@ async fn turn(mut req: Request, env: &Env, payer: &Payer, what: &str) -> Answer 
             return Err(Failure::with(Fail::Input, "the field \"word\" is missing"));
         }
         let word = some(&*word).filter(|_| what == "drill");
-        let ask = ride::Turn { ride: &session, word, line: some(&line), loud: &loud };
+        let ask = ride::Turn { ride: &session, word, line: some(&line), loud: &loud, at: &at };
         return ride::turn(env, ask, &clip, &payer.for_request(fields.text("request"))).await;
     }
     // A voice copy, and a clip that nobody can hear. The ride knows what silence means there.

@@ -12,6 +12,9 @@ export interface EndpointOptions {
 export type EndpointState = "waiting" | "talking" | "done" | "nothing";
 
 export const LINE: EndpointOptions = { silenceMs: 1300, patienceMs: 6000, maxMs: 10_000 };
+/** Quiet for this long can be the end of a line, and mostly it is. The line can go to the server now, while the microphone still
+ *  waits for more words: see `onPause` of the recorder. */
+export const PAUSE_MS = 450;
 /** One word, not a line: a shorter wait at its end. */
 export const WORD: EndpointOptions = { silenceMs: 800, patienceMs: 5000, maxMs: 5000 };
 
@@ -49,6 +52,10 @@ export function createEndpoint(o: EndpointOptions = LINE) {
     },
     get spoke() {
       return state === "talking" || state === "done";
+    },
+    /** The player said something, and has been quiet for this long. */
+    get resting() {
+      return state === "talking" ? quiet : 0;
     },
     /** The player talked before the microphone was open, so the first word is cut. A loud street is not that: it is
      *  loud at the end too. */

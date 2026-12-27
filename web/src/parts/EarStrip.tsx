@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { EarReport, EarWord } from "../contract";
 import { inDoubt } from "../ear/doubt";
-import { SETTLE } from "../game/store";
+import { SETTLE, tileMs, tilesOf } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
 
@@ -36,9 +36,9 @@ interface Props {
  *  what it sounded like. A word in doubt stays unpainted: no colour, no mark. When it sounded like another word alone, it has a yellow edge. */
 export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
   let n = 0;
-  const tiles = report.words.reduce((sum, w) => sum + Math.max(1, w.aksharas.length), 0);
+  const tiles = tilesOf(report), step = tileMs(tiles);
   const oneUnsure = report.words.filter((w) => w.verdict === "unsure").length === 1;
-  const flipAt = SETTLE.base + tiles * SETTLE.tile;
+  const flipAt = SETTLE.base + tiles * step;
   return (
     <ol
       className="strip"
@@ -59,7 +59,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
                     key={j}
                     className="tile"
                     data-off={(!a.ok && !asks) || undefined}
-                    style={{ "--d": `${SETTLE.base + (from + j) * SETTLE.tile}ms` } as CSSProperties}
+                    style={{ "--d": `${SETTLE.base + (from + j) * step}ms` } as CSSProperties}
                   >
                     <b lang={htmlLang(report.lang)}>{a.text}</b>
                     <i>{a.roman}</i>
