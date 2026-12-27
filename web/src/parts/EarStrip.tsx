@@ -5,7 +5,8 @@ import { SETTLE } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
 
-/** A word in doubt gets no mark: the ear has nothing to say about it. Under a word it could not tell stands "not sure". */
+/** A word in doubt gets no mark: the ear has nothing to say about it. Under one word it could not tell stands "not sure".
+ *  With more of them the line below the tiles says it once: six labels in a row looked like six mistakes. */
 const MARK: Partial<Record<EarWord["verdict"], IconName>> = { ok: "check", slip: "ear", missing: "ear" };
 
 const says = (w: EarWord) => {
@@ -36,6 +37,7 @@ interface Props {
 export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
   let n = 0;
   const tiles = report.words.reduce((sum, w) => sum + Math.max(1, w.aksharas.length), 0);
+  const oneUnsure = report.words.filter((w) => w.verdict === "unsure").length === 1;
   const flipAt = SETTLE.base + tiles * SETTLE.tile;
   return (
     <ol
@@ -77,7 +79,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
               {mark && <Icon name={mark} size={14} />}
               {turned && w.slip?.heardMeaning}
               {w.verdict === "missing" && t("strip.gone")}
-              {w.verdict === "unsure" && t("strip.notSure")}
+              {w.verdict === "unsure" && oneUnsure && t("strip.notSure")}
             </span>
             <span className="sr">{says(w)}</span>
           </>

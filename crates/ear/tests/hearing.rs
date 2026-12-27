@@ -575,3 +575,26 @@ fn every_listen_is_shown_with_its_place_and_what_it_wrote() {
     assert_eq!(village, [(5, LINE, Some("ಹಳ್ಳಿ")), (2, "ನಮ್ಮ ಹಲ್ಲಿ", Some("ಹಲ್ಲಿ")), (1, "ಹಲ್ಲಿತು", Some("ಹಲ್ಲಿ")), (1, "ಹಳ್ಳಿ.", Some("ಹಳ್ಳಿ"))]);
     assert!(all.iter().any(|l| l.failed && l.words == [3, 4]), "{all:#?}");
 }
+
+/// Real answers for a real person who had never seen the game. "aNNa, nuura" (brother, hundred) was said in one go. The whole
+/// line has it right, and each cut wrote "anna" (cooked rice), with the n of the next word. The driver blamed them for it.
+#[test]
+fn a_word_that_runs_into_the_same_sound_is_only_a_question() {
+    let line = "ಅಣ್ಣ, ನೂರ ಅರವತ್ತು ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ?";
+    let said = |next_starts: f32, whole: &str| {
+        let plan = plan(line, Lang::Kn);
+        let times = [(0.37, 0.74), (next_starts, 1.24), (1.26, 2.0), (2.3, 3.16), (3.16, 3.87)];
+        let words = whole.split(' ').zip(times).map(|(w, (start, end))| HeardWord { text: w.into(), start, end }).collect();
+        let mut heard = vec![ProbeResult { id: 0, text: whole.into(), words }];
+        for (id, text) in [(1, "ಅನ್ನ ನೂರ"), (3, "ಆವ್ರಾತು ರೂಪಾಯಿ ಗಯೇ"), (4, "ರೂಪಾಯಾ ಗಯೇ ಬರ್ತಿರಾ"), (101, "ಅನ್ನ"), (301, "ಅನ್ನ"), (201, "ಅನ್ನ.")] {
+            heard.push(ProbeResult { id, text: text.into(), words: vec![] });
+        }
+        let w = report(&plan, &heard).words[0].clone();
+        (w.verdict, w.heard, w.proof)
+    };
+    let rice = |proof| (Verdict::Slip, "ಅನ್ನ".to_string(), Some(proof));
+    assert_eq!(said(0.74, line), rice(Proof::Alone));
+    // With a pause the n is their own, and when the whole line wrote rice too, that is what they said.
+    assert_eq!(said(1.0, line), rice(Proof::Together));
+    assert_eq!(said(0.74, "ಅನ್ನ, ನೂರ ಅರವತ್ತು ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ?"), rice(Proof::Together));
+}

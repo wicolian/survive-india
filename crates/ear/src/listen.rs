@@ -6,7 +6,7 @@ use crate::prices::rupees;
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
 use crate::settings::settings;
-use crate::sound::{shares, slides_in, starts_with_stop, starts_with_vowel};
+use crate::sound::{shares, ends_as_next_starts, slides_in, starts_with_stop, starts_with_vowel};
 use crate::*;
 
 /// Words of a line that the ear follows. Speech-to-text takes 30 seconds at
@@ -26,6 +26,8 @@ const ALONE_PLAIN: u32 = 201;
 const ALONE_TIGHT: u32 = 301;
 /// Two words with a longer silence between them are not cut together.
 const LONGEST_GAP: f32 = 0.8;
+/// Two words closer than this are said in one go.
+const NO_PAUSE: f32 = 0.12;
 /// Listens that must tell the same story before a word is called a slip.
 const AGREE: usize = 3;
 /// Listens that say the word was right settle it, when there is no slip.
@@ -184,6 +186,16 @@ fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[Prob
     })
 }
 
+/// The last consonant of the heard word is the first one of the next word, and nothing else differs. "aNNa, nuura" (brother,
+/// hundred) said in one go: the tongue is on its way to the n of "nuura", and each cut writes "anna" (cooked rice). So when the
+/// whole line has the word right, the ear asks for it once more and blames nobody.
+fn takes_the_next_sound(meant: &str, heard: &str, next: &str, lang: Lang) -> bool {
+    let differs = compare(meant, heard, lang).differences;
+    let last = group(meant, lang).len().saturating_sub(1) as u32;
+    let one_place = matches!(&differs[..], [d] if d.at == last && d.kind == SlipKind::Retroflex);
+    one_place && ends_as_next_starts(heard, next, lang)
+}
+
 /// The two words differ in the last vowel and in nothing else.
 fn last_vowel_only(meant: &str, near: &str, lang: Lang) -> bool {
     let last = group(meant, lang).len().saturating_sub(1) as u32;
@@ -230,7 +242,10 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
             // "ki" said fast is "ke" for every close listen, and the person said it right.
             let tiny = settings(plan.lang).judge_tiny_words && group(&word.meant, plan.lang).len() == 1;
             let only_a_question = tiny && f.listen.as_ref().is_some_and(|l| l.with.same());
-            done.proof = Some(if shown && !only_a_question { Proof::Together } else { Proof::Alone });
+            let borrowed = f.listen.as_ref().is_some_and(|l| l.with.same())
+                && f.span.zip(found.get(after).and_then(|n| n.span)).is_some_and(|(a, b)| b.0 - a.1 < NO_PAUSE)
+                && takes_the_next_sound(&word.meant, &done.heard, &plan.words[after].meant, plan.lang);
+            done.proof = Some(if shown && !only_a_question && !borrowed { Proof::Together } else { Proof::Alone });
         }
         reports.push(done);
     }

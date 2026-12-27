@@ -369,6 +369,16 @@ pub(crate) fn starts_with_vowel(word: &str, lang: Lang) -> bool {
     matches!(phones(word, lang).first().map(|p| p.sound), Some(Sound::V { .. }))
 }
 
+/// "anna" and "nuura": the last consonant of the one is the first sound of the other, long or short.
+pub(crate) fn ends_as_next_starts(word: &str, next: &str, lang: Lang) -> bool {
+    let place = |p: &Phone| match p.sound {
+        Sound::C { place, manner, voiced, .. } => Some((place, manner, voiced)),
+        Sound::V { .. } => None,
+    };
+    let last = phones(word, lang).iter().rev().find_map(place);
+    last.is_some() && last == phones(next, lang).first().and_then(place)
+}
+
 /// A small y or v slides in before a word that starts with a vowel: "aDugege avu" is said "aDugegeyavu". That is how the
 /// languages of the south are spoken, so it is never held against the speaker.
 pub(crate) fn slides_in(meant: &str, heard: &str, lang: Lang) -> bool {

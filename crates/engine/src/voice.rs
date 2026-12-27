@@ -42,6 +42,8 @@ pub enum Refused {
     Echo,
     /// The ride starts in this line, and nobody agreed on a price yet.
     TooEarly,
+    /// "Hello ma'am". Nobody told the character who is there.
+    Guess,
 }
 
 /// "rupees", as it is said after a number.
@@ -139,6 +141,25 @@ pub fn starts_too_early(text: &str, mv: Move, lang: Lang) -> bool {
     }
     let open = matches!(mv, Move::AskWant | Move::WrongWant | Move::Nudge);
     open && text.split_inclusive(['?', '!', '.', '।']).any(|part| !part.ends_with('?') && has(part, go(lang)))
+}
+
+/// Does the character call the customer sir or madam? It hears words only, and it does not know who said them. A person who played
+/// for the first time was greeted with "amma" (ma'am), and nobody had said who they are. A line that is refused by mistake costs nothing: the scene has its own.
+pub fn guesses_who(text: &str, lang: Lang) -> bool {
+    let list: &[&str] = match lang {
+        Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್"],
+        Lang::Hi | Lang::Mr => &["मैडम", "मॅडम", "सर", "साहब", "साहेब"],
+        Lang::Ta => &["அம்மா", "மேடம்", "சார்"],
+        Lang::Te => &["అమ్మా", "అమ్మ", "మేడమ్", "మేడం", "సార్"],
+        Lang::Ml => &["മാഡം", "സാർ", "സാറേ"],
+        Lang::Bn => &["ম্যাডাম", "স্যার"],
+        Lang::Gu => &["મેડમ", "સાહેબ", "સર"],
+        Lang::Pa => &["ਮੈਡਮ", "ਸਰ"],
+        Lang::Od => &["ମ୍ୟାଡାମ୍", "ସାର୍"],
+        Lang::En => &["ma'am", "maam", "madam", "miss", "lady", "sir"],
+        _ => &[],
+    };
+    text.to_lowercase().replace('\u{2019}', "'").split(|c: char| c.is_whitespace() || ",.!?;:।\"".contains(c)).any(|w| list.contains(&w))
 }
 
 fn words_of(text: &str) -> Vec<String> {

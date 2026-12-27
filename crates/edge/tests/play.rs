@@ -1077,6 +1077,20 @@ async fn he_does_not_start_the_ride_before_there_is_a_deal() {
     }
 }
 
+/// The first person who had never seen the game was greeted with "Hello ma'am". The driver cannot know who is there.
+#[tokio::test]
+async fn he_never_says_sir_or_madam() {
+    for (line, meaning) in [("ನಮಸ್ಕಾರ ಅಮ್ಮ, ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು ಹೇಳಿ?", "Hello, tell me where you need to go."), ("ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು ಹೇಳಿ?", "Hello ma\u{2019}am, tell me where you need to go.")] {
+        let mut p = Player::new(Mock::default().chat(move |b| match wants(b, "line") {
+            true => json!({"line": line, "meaning": meaning}).to_string(),
+            false => json!({"act": "other", "place": "none", "offer": null, "off": null}).to_string(),
+        }));
+        let own: Vec<_> = p.library.scenes[0].lines[&engine::Move::AskWant].iter().map(|l| l.text.clone()).collect();
+        let said = p.play(speech("ಮಳೆ ಬಂತು"), None).await.unwrap().npc.text.clone();
+        assert!(own.contains(&said), "his line of the scene, and not: {said}");
+    }
+}
+
 /// The player waits for the ear, the model's reading and the character's words. They run side by side.
 #[tokio::test]
 async fn an_answer_to_a_line_of_their_own_waits_for_one_chat_and_not_for_two() {

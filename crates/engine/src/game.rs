@@ -562,7 +562,8 @@ impl Game {
     }
 
     /// Up to three lines that the player can say next, with the price that belongs in an offer. The choice changes from
-    /// turn to turn, and it starts with the easiest line.
+    /// turn to turn, and it starts with the easiest line. The first person who had never seen the game got nine words for the
+    /// first offer.
     pub fn hints<'a>(&self, scene: &'a Scene) -> Vec<(&'a Hint, Option<u32>)> {
         if self.over() {
             return vec![];
@@ -579,11 +580,14 @@ impl Game {
                 (1..=3).filter_map(|l| one(says, Some(l), turn)).map(|h| (h, None)).collect()
             }
             _ => {
+                // The first answer to a price is a short line. Each time that the price comes down, the next line may be longer.
+                let up_to = 1 + self.counters.min(2) as u8;
+                let step = |says: Says| scene.hints.iter().filter(|h| h.says == says && h.level <= up_to).map(|h| h.level).max();
                 let out = if turn % 2 == 0 { Says::Leave } else { Says::No };
                 let bid = self.next_bid(scene).map(|bid| (Says::Offer, Some(bid)));
                 bid.into_iter()
                     .chain([(Says::Yes, None), (out, None)])
-                    .filter_map(|(says, bid)| Some((one(says, None, turn)?, bid)))
+                    .filter_map(|(says, bid)| Some((one(says, step(says), turn)?, bid)))
                     .collect()
             }
         }

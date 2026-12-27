@@ -297,3 +297,23 @@ fn a_suggested_offer_is_never_less_than_what_the_player_offered() {
     assert_eq!(suggested(&g, s), None);
     assert_eq!(g.hints(s)[0].0.says, Says::Yes);
 }
+
+/// The first person who had never seen the game was asked to say nine words for the first offer: "I need money for milk and
+/// vegetables too, brother. Make it 150 rupees."
+#[test]
+fn the_first_offer_is_a_short_line_and_a_longer_one_comes_after_a_better_price() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let level = |g: &Game| g.hints(s).iter().find(|(h, _)| h.says == Says::Offer).map(|(h, _)| h.level);
+    // However many turns it took to get to the price.
+    for lost in 0..4 {
+        let (mut g, _) = Game::start(s);
+        for _ in 0..lost {
+            g.step(s, &said(Act::Other), None);
+        }
+        assert_eq!(g.step(s, &said(Act::Want), None).mv, Move::Quote, "{lost}");
+        assert_eq!(level(&g), Some(1), "{lost} turns before the price");
+        assert_eq!(g.step(s, &bid(150), None).mv, Move::Counter);
+        assert_eq!(level(&g), Some(2), "{lost} turns before the price");
+    }
+}
