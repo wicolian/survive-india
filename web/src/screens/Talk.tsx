@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { EarReport, Lang, Line, OwnNo, OwnPart, OwnPlace, OwnTalk, OwnTurn, OwnWord } from "../contract";
+import type { EarReport, Lang, Line, OwnNo, OwnPart, OwnPlace, OwnResult, OwnTalk, OwnTurn, OwnWord } from "../contract";
 import { account } from "../account/api";
 import { chime } from "../audio/chime";
 import { LINE, WORD } from "../audio/endpoint";
@@ -52,13 +52,15 @@ export const Talk = () => (usePart() === "lines" ? <Lines /> : <OwnTalkPage />);
 function OwnTalkPage() {
   const { game, state } = useGame();
   const part = usePart();
-  const [stage, setStage] = useState<"wish" | "talk" | "card" | "recall" | "word">("wish");
+  const [stage, setStage] = useState<"wish" | "talk" | "listen" | "card" | "recall" | "word">("wish");
   const [picked, setLang] = useState<Lang | null>(null);
   const lang = picked ?? state.scene?.lang ?? "kn-IN";
   const [no, setNo] = useState<OwnNo | null>(null);
   const [making, setMaking] = useState<Making>({});
   const [own, setOwn] = useState<OwnTalk | null>(null);
   const [turn, setTurn] = useState<OwnTurn | null>(null);
+  const [result, setResult] = useState<OwnResult | null>(null);
+  const [choosing, setChoosing] = useState(false);
   /** What the person said last. A question about one word leaves it standing. */
   const [spoke, setSpoke] = useState<Line | null>(null);
   const [example, setExample] = useState<Example | null>(null);
@@ -80,12 +82,14 @@ function OwnTalkPage() {
   const open = useRef<OpenWord[]>([]);
 
   const plays = useRef(0);
-  const hear = async (sound: string | Blob | undefined, by: "person" | "helper" = "helper", rate = 1) => {
+  const hear = async (sound: string | Blob | undefined, by: "person" | "helper" | "last" = "helper", rate = 1) => {
     if (!sound) return;
     const mine = ++plays.current;
-    setTalking(by === "person");
-    await game.speaker.play(sound, { rate, ...(by === "person" ? { onLevel: (l: number) => face.current?.style.setProperty("--mouth", l.toFixed(2)) } : {}) });
-    if (mine === plays.current) setTalking(false);
+    setTalking(by !== "helper");
+    const how = await game.speaker.play(sound, { rate, ...(by !== "helper" ? { onLevel: (l: number) => face.current?.style.setProperty("--mouth", l.toFixed(2)) } : {}) });
+    if (mine !== plays.current) return;
+    setTalking(false);
+    if (by === "last" && (how === "blocked" || how === "failed")) talk.setWrong(t("listen.failed"));
   };
 
   const make = async (wish: Wish, live: () => boolean) => {
@@ -141,7 +145,7 @@ function OwnTalkPage() {
       keepTalk(from, out.watch, open.current);
     }
     setCard(done);
-    if (done.ready) chime("good");
+    if (done.ready && !out.surprise) chime("good");
   };
 
   const answered = (from: OwnTalk, out: OwnTurn, live: () => boolean) => {
@@ -156,7 +160,18 @@ function OwnTalkPage() {
     setTurn(out);
     if (out.npc) setSpoke(out.npc);
     if (out.over) finish(from, out);
-    // The recorded talk ends by itself. An own talk waits: the lines can be said once more, without looking.
+    if (out.surprise) {
+      const { audio } = out.surprise;
+      setResult(null);
+      setChoosing(false);
+      game.speaker.fetch?.(audio);
+      return hear(out.npc?.audio, "person").then(() => {
+        if (!live()) return;
+        setStage("listen");
+        void hear(audio, "last");
+      });
+    }
+    // With no listening step the recorded talk ends by itself. An own talk waits.
     return hear(out.npc?.audio, "person").then(() => live() && out.over && isExample(from) && setStage("card"));
   };
 
@@ -180,6 +195,22 @@ function OwnTalkPage() {
         if (live()) void answered(own, out, live);
       } finally {
         setSkipping(false);
+      }
+    });
+
+  const choose = (choice: number) =>
+    run(async (live) => {
+      if (!turn?.surprise || choosing || (result && !result.retry)) return;
+      setChoosing(true);
+      try {
+        const answer = example
+          ? example.choose(choice, !!result)
+          : await game.net.choose({ talk: result?.retry ?? turn.talk, choice, ui: state.ui });
+        if (!live()) return;
+        setResult(answer);
+        if (answer.right) chime("good");
+      } finally {
+        if (live()) setChoosing(false);
       }
     });
 
@@ -319,7 +350,7 @@ function OwnTalkPage() {
     voice.current = true;
     talk.tap(now, stage === "talk" && turn?.word ? WORD : LINE);
   };
-  useDrop(mic === "off" && !rest && !example && (stage === "wish" || (stage === "talk" && own !== null)) ? onFile : null);
+  useDrop(mic === "off" && !rest && !example && (stage === "wish" || (stage === "talk" && own !== null && !turn?.surprise)) ? onFile : null);
 
   if ((stage === "recall" || stage === "word") && card) return <Again card={card} words={stage === "word"} said={(line, report, looked) => said(card, line, report, looked)} done={() => setStage("card")} />;
 
@@ -377,7 +408,9 @@ function OwnTalkPage() {
 
   const word = turn?.word;
   const missed = turn?.missed ?? [];
-  const mood = turn?.word ? "confused" : turn?.over && !missed.length ? "happy" : "idle";
+  const listening = stage === "listen" && turn?.surprise;
+  const happy = turn?.surprise ? listening && result?.right : turn?.over && !missed.length;
+  const mood = turn?.word ? "confused" : happy ? "happy" : "idle";
   const at = Math.min(turn?.at ?? 0, 2);
   const cards = (
     <button type="button" className="btn main wide" onClick={toCard}>
@@ -386,8 +419,8 @@ function OwnTalkPage() {
   );
   /** The one thing to do after the last line, and the card below it. */
   const last = missed.length ? { label: t(sayKey(missed.length)), act: sayMissed } : own && hidden(own) ? { label: t("recall.go"), act: recall } : null;
-  return (
-    <main className="play phone own" data-stage="talk">
+  const scene = (
+    <>
       <Corner at={face} npc={mic === "listening" || learner ? "listening" : talking ? "talking" : mood} place={own?.place ?? making.place ?? "home"} about={own ?? making} lang={own?.lang ?? lang} city={own?.city} />
       <header className="top on-street">
         <button type="button" className="round" aria-label={t("back")} onClick={own && turn ? toCard : fresh}>
@@ -397,8 +430,31 @@ function OwnTalkPage() {
       </header>
       <div className="caption on-street">
         {role && <span className="caller">{t("own.your", { role })}</span>}
-        <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} brief={example !== null} hear={() => void hear(npc.audio, "person")} />
+        {!listening && <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} brief={example !== null} hear={() => void hear(npc.audio, "person")} />}
       </div>
+    </>
+  );
+  if (listening) return (
+    <main className="play phone own" data-stage="talk">
+      {scene}
+      <LastChoice
+        surprise={listening}
+        result={result}
+        busy={choosing}
+        error={wrong}
+        hear={async (sound, _, rate) => {
+          talk.setWrong(null);
+          game.speaker.unlock();
+          await hear(sound, "last", rate);
+        }}
+        choose={choose}
+        done={toCard}
+      />
+    </main>
+  );
+  return (
+    <main className="play phone own" data-stage="talk">
+      {scene}
       <section className="sheet street" data-review={word ? true : undefined}>
         <div className="sheet-body">
           {!own ? (
@@ -423,6 +479,10 @@ function OwnTalkPage() {
           {!own ? (
             <button type="button" className="link own-cancel" onClick={fresh}>
               {t("street.cancel")}
+            </button>
+          ) : turn?.surprise ? (
+            <button type="button" className="link own-cancel" onClick={toCard}>
+              {t("own.skip")}
             </button>
           ) : example ? (
             turn?.over ? (
@@ -603,6 +663,58 @@ function Sounds({ audio, busy, hear }: { audio?: string | undefined; busy: boole
         </>
       )}
     </div>
+  );
+}
+
+interface LastChoiceProps {
+  surprise: NonNullable<OwnTurn["surprise"]>;
+  result: OwnResult | null;
+  busy: boolean;
+  error: string | null;
+  hear: Hear;
+  choose: (choice: number) => void;
+  done: () => void;
+}
+
+/** The speaker stays in the scene. There is nothing to read back until the visitor acts. */
+function LastChoice({ surprise, result, busy, error, hear, choose, done }: LastChoiceProps) {
+  const finished = result && !result.retry;
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [result]);
+  return (
+    <section className="sheet street own-choice" aria-labelledby="own-question">
+      <div className="sheet-body">
+        <div className="hint own-line">
+          <h1 className="say" id="own-question" ref={heading} tabIndex={-1} aria-describedby={result ? "own-meaning" : undefined} data-tone={result?.right ? "right" : undefined}>
+            {result ? (result.right ? t("own.gotIt") : result.consequence) : t("own.do")}
+          </h1>
+          {result && <p id="own-meaning" className="say-means"><q>{result.meaning}</q></p>}
+          <Sounds audio={surprise.audio} busy={busy} hear={hear} />
+          {error && <p className="note" role="alert">{error}</p>}
+        </div>
+      </div>
+      <div className="dock" aria-busy={busy}>
+        {finished ? (
+          <button type="button" className="btn main wide" onClick={done}>
+            {t("own.card")}
+          </button>
+        ) : (
+          <>
+            {result && <p className="cue">{t("own.onceMore")}</p>}
+            {surprise.actions.map((action, i) => (
+              <button type="button" className="btn wide" key={i} disabled={busy} onClick={() => choose(i)}>
+                {action}
+              </button>
+            ))}
+            <button type="button" className="link own-cancel" onClick={done}>
+              {t("own.skip")}
+            </button>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 

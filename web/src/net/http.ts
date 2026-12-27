@@ -1,4 +1,4 @@
-import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, OwnPart, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
+import type { AdviceError, CallOut, DrillOut, EarReport, HeardLanguage, OwnPart, OwnResult, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetPart, TurnOut } from "../contract";
 import { askForKey, paying } from "../own-key";
 import { send } from "./near";
 import { NetError, type Failure, type Transport } from "./transport";
@@ -121,6 +121,7 @@ export function httpTransport(base = ""): Transport {
       }
       throw new NetError("offline");
     },
+    choose: (a, signal) => json<OwnResult>("/v1/talk/turn", form(a), signal),
     own: (a, signal) => json<OwnTurn>("/v1/talk/turn", form(a), signal),
     ear: (a, signal) => json<EarReport>("/v1/ear", form(a), signal),
     phrases: () => json<HeardLanguage[]>("/v1/phrases"),

@@ -1,6 +1,10 @@
 //! "Practise your own talk": the wish of the player, the plan of the model, and each turn. The rules are in [`engine::talk`]:
 //! nothing that the model wrote is used before they said yes.
 
+mod ending;
+mod seal;
+pub use seal::TalkSeal;
+
 use crate::contract::{EarReport, EarState, Fail, Failure, Line, OwnTalkOut, OwnTurn, OwnWord};
 use crate::desk::{code, name, speaks, Desk};
 use crate::play::{Offered, Street};
@@ -108,6 +112,8 @@ pub struct OwnTalk {
     means: Vec<String>,
     answers: Vec<(String, String)>,
     pub talk: Talk,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ending: Option<ending::Last>,
     /// A word, what it means, and what was heard in its place.
     words: Vec<(String, Option<String>, Option<String>)>,
     /// What the player really said, and what the person answered, from the first line on.
@@ -586,7 +592,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// All the words of the talk.
     pub async fn own_talk(&self, plan: Draft, topic: Topic, scene: &Scene, ui: &str) -> Result<OwnTalk, Failure> {
         let (answers, means) = join!(self.desk.answers(&plan, topic, scene, ui), self.desk.meant(&plan, scene, ui));
-        Ok(OwnTalk { lang: scene.lang, ui: ui.into(), topic, means: means?, answers: answers?, plan, talk: Talk::default(), words: vec![], told: vec![] })
+        Ok(OwnTalk { lang: scene.lang, ui: ui.into(), topic, means: means?, answers: answers?, plan, talk: Talk::default(), ending: None, words: vec![], told: vec![] })
     }
 
     /// What the app shows of a talk. The seal is made by the caller.
@@ -704,7 +710,8 @@ impl<'a, T: Transport> Street<'a, T> {
         Ok(self.own_step(own, scene, &step, None, None))
     }
 
-    fn own_step(&self, own: &OwnTalk, scene: &Scene, step: &Step, npc: Option<Line>, ear: Option<EarReport>) -> OwnTurn {
+    fn own_step(&self, own: &mut OwnTalk, scene: &Scene, step: &Step, npc: Option<Line>, ear: Option<EarReport>) -> OwnTurn {
+        let surprise = npc.as_ref().and_then(|_| self.surprise(own, scene));
         let word = |word: &str, heard: &str, fixed: Option<bool>| {
             let known = own.words.iter().find(|x| x.0 == word);
             // Our word pairs have meanings in English only. A word that nobody knows shows none.
@@ -735,6 +742,7 @@ impl<'a, T: Transport> Street<'a, T> {
             over: own.talk.over(),
             missed: own.talk.missed().into_iter().map(|i| i as u32).collect(),
             npc,
+            surprise,
             word: own.talk.waiting.as_ref().map(|w| {
                 let heard = own.talk.watch.iter().find(|x| x.word == w.word).filter(|_| w.why == Why::Repair);
                 word(&w.word, heard.map_or("", |x| &x.heard), None)

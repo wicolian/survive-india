@@ -10,6 +10,7 @@ pub mod kept;
 pub mod near;
 pub mod play;
 pub mod pots;
+mod private;
 pub mod sound;
 pub mod street;
 pub mod talk;

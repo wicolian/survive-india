@@ -1,4 +1,4 @@
-import type { CallOut, DrillOut, EarReport, HeardLang, HeardLanguage, Lang, OwnNo, OwnPart, OwnTalk, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
+import type { CallOut, DrillOut, EarReport, HeardLang, HeardLanguage, Lang, OwnNo, OwnPart, OwnResult, OwnTalk, OwnTurn, PhraseHeard, ReviewOut, SarvamReceipt, SayOut, SceneInfo, StreetError, StreetOpen, StreetReading, TurnOut } from "../contract";
 
 /** Everything the app asks of a server. `http.ts` is the real one, `mock.ts` is canned. */
 export interface Transport {
@@ -27,6 +27,7 @@ export interface Transport {
   plan(a: { audio?: Blob; wish?: string; lang: Lang; ui: Lang }, signal?: AbortSignal, onPart?: (part: OwnPart) => void): Promise<OwnTalk | { no: OwnNo }>;
   /** One line of that talk, or the one word it waits for. `skip`: the player goes on without it. */
   own(a: { talk: string; audio?: Blob; skip?: "yes"; ui: Lang }, signal?: AbortSignal): Promise<OwnTurn>;
+  choose(a: { talk: string; choice: number; ui: Lang }, signal?: AbortSignal): Promise<OwnResult>;
   /** `fixed`: a sample file of the page, so a kept answer will do. Never for the voice of a person. */
   ear(a: { audio: Blob; text: string; lang: Lang; ui: Lang; fixed?: "yes" }, signal?: AbortSignal): Promise<EarReport>;
   /** The languages that Sarvam hears and does not speak, with their ten phrases. */

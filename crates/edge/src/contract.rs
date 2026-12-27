@@ -385,6 +385,24 @@ pub struct OwnWord {
     pub practice: bool,
 }
 
+/// The last instruction is heard before the visitor can read what it means.
+#[derive(Clone, Debug, Serialize)]
+pub struct OwnSurprise {
+    pub audio: String,
+    pub actions: [String; 2],
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct OwnResult {
+    pub right: bool,
+    pub meaning: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub consequence: Option<String>,
+    /// Only the first miss returns another turn.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retry: Option<String>,
+}
+
 /// One turn of an own talk.
 #[derive(Clone, Debug, Serialize)]
 pub struct OwnTurn {
@@ -395,6 +413,8 @@ pub struct OwnTurn {
     pub over: bool,
     /// The lines that were not said yet, from 0. When the talk is over, the app can still send the first one of them.
     pub missed: Vec<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub surprise: Option<OwnSurprise>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub npc: Option<Line>,
     /// The one word to say now.

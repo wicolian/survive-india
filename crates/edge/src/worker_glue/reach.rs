@@ -8,7 +8,7 @@ use crate::desk::{clip, code, first_listens, speaks, street as street_lang, wors
 use crate::play::Street;
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
-use crate::talk::{words_now, worst_wish, OwnTalk, Planned, LONGEST_WISH};
+use crate::talk::{words_now, worst_wish, OwnTalk, Planned, TalkSeal, LONGEST_WISH};
 use futures_util::stream::{poll_fn, StreamExt};
 use reach::{line, Agent, Call, Said, Seal, WORST_PHOTO};
 use sarvam::{Cost, Limit};
@@ -477,8 +477,8 @@ async fn review(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Do
     priced(&out, spent)
 }
 
-fn talk_seal(shop: &Shop) -> Seal {
-    Seal::new(&shop.key, "own talk")
+fn talk_seal(shop: &Shop) -> TalkSeal {
+    TalkSeal::new(&shop.key)
 }
 
 /// Makes a sound now, so that it is ready when the app asks for it. The store pays for it once.
@@ -536,7 +536,7 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
             put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": plan.role, "goal": plan.goal, "place": topic.place()})), false);
             let own = street.own_talk(plan, topic, scene, ui).await?;
             let mut talk = street.own_out(&own)?;
-            talk.talk = talk_seal(&shop).close(&own, now_ms() + OWN_TALK_LIFE_MS);
+            talk.talk = talk_seal(&shop).close(&own, now_ms() + OWN_TALK_LIFE_MS)?;
             talk.sarvam = Some(street.desk.receipt(since));
             Ok(json!({"talk": talk}))
         };
@@ -556,17 +556,28 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     let payer = &payer.for_request(fields.text("request"));
     let shop = shop(env)?;
     let gone = || Failure::with(Fail::Gone, "this talk was not made here, was changed, is over, or is too old");
-    // A talk that is over still takes a line that was skipped.
-    let mut own: OwnTalk = talk_seal(&shop).open(&fields.need("talk")?, now_ms()).filter(|o: &OwnTalk| !o.talk.over() || !o.talk.missed().is_empty()).ok_or_else(gone)?;
+    let seal = talk_seal(&shop);
+    let mut own = seal.open(&fields.need("talk")?, now_ms()).ok_or_else(gone)?;
     who.street = own.lang;
+    let sealed = |own: &OwnTalk| seal.close(own, now_ms() + OWN_TALK_LIFE_MS);
+    if let Some(choice) = fields.text("choice") {
+        let mut answer = own.choose(choice.parse().map_err(|_| Fail::Input)?)?;
+        if own.can_choose() {
+            answer.retry = Some(sealed(&own)?);
+        }
+        return priced(&answer, 0);
+    }
+    // A talk that is over still takes a line that was skipped.
+    if own.talk.over() && own.talk.missed().is_empty() {
+        return Err(gone().into());
+    }
     let sarvam = shop.sarvam(env, payer);
     let mut street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
-    let sealed = |own: &OwnTalk| talk_seal(&shop).close(own, now_ms() + OWN_TALK_LIFE_MS);
     if fields.text("skip").is_some() {
         let mut next = own;
         let mut out = street.own_carry_on(&mut next)?;
         out.npc.iter().filter_map(|l| l.audio.as_deref()).for_each(|link| warm(env, payer, link));
-        out.talk = sealed(&next);
+        out.talk = sealed(&next)?;
         return priced(&out, 0);
     }
     let clip = clip(&fields.file("audio", LARGEST_CLIP).await?, LONGEST_CLIP)?;
@@ -593,8 +604,11 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     wait_until(purse.close(spent, street.desk.listens()));
     street.desk.notes().iter().for_each(|n| console_warn!("{n}"));
     let (next, mut out) = done?;
-    out.talk = sealed(&next);
+    out.talk = sealed(&next)?;
     out.sarvam = Some(street.desk.receipt(since));
+    if let Some(last) = &out.surprise {
+        warm(env, payer, &last.audio);
+    }
     let mut r = priced(&out, spent)?;
     r.headers_mut().set("server-timing", &street.desk.timing()).map_err(broken)?;
     Ok(r)

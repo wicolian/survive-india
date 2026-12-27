@@ -4,7 +4,7 @@ use edge::contract::{Fail, OwnTurn};
 use edge::desk::{Desk, LONGEST_CLIP};
 use edge::play::Street;
 use edge::sound::Signer;
-use edge::talk::{worst_wish, Kind, OwnTalk, Planned, Topic};
+use edge::talk::{worst_wish, Kind, OwnTalk, Planned, TalkSeal, Topic};
 use engine::Library;
 use sarvam::mock::{own_talk, speech, Mock};
 use sarvam::Sarvam;
@@ -240,4 +240,69 @@ async fn a_mark_before_a_prepared_answer_is_not_shown_when_the_model_goes_silent
     });
     let own = serde_json::to_value(room.talk(Lang::Kn).await).unwrap();
     assert_eq!(own["answers"][0][0], "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆಯಾ? ಯಾವಾಗಿಂದ?");
+}
+
+/// The three lines of a talk about a tap, and the last turn.
+async fn to_the_end(room: &Room, own: &mut OwnTalk) -> OwnTurn {
+    for _ in 0..2 {
+        assert!(say(room, own, None).await.surprise.is_none());
+    }
+    say(room, own, None).await
+}
+
+#[tokio::test]
+async fn the_last_instruction_can_only_be_heard_until_the_player_chose() {
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+    let readable = |sealed: &str| String::from_utf8_lossy(&URL_SAFE_NO_PAD.decode(sealed.rsplit('.').next().unwrap()).unwrap()).into_owned();
+    let (room, seal) = (Room::new(|b| own_talk(b).unwrap()), TalkSeal::new("k"));
+    let mut own = room.talk(Lang::Kn).await;
+    assert!(own.choose(0).is_err());
+    let end = to_the_end(&room, &mut own).await;
+    let shown = end.surprise.as_ref().unwrap();
+    let sound = room.signer.open(shown.audio.strip_prefix(edge::sound::PATH).unwrap()).unwrap();
+    let token = seal.close(&own, 100).unwrap();
+
+    // The app gets a sound and two actions. Neither its link nor the state of the talk can be read.
+    assert!(!serde_json::to_string(&end).unwrap().contains(&sound.text));
+    assert!(!readable(&shown.audio).contains(&sound.text) && !readable(&token).contains("landlord"));
+    assert!(seal.open(&token, 101).is_none());
+
+    // One action fits what was said. The other one tells what goes wrong, and leaves one more choice.
+    let answers = [0, 1].map(|i| seal.open(&token, 10).unwrap().choose(i).unwrap());
+    let right = answers.iter().position(|a| a.right).unwrap();
+    assert!(answers[right].consequence.is_none() && answers[1 - right].consequence.is_some());
+    assert_eq!(answers[0].meaning, answers[1].meaning);
+    let mut again = seal.open(&token, 10).unwrap();
+    assert!(again.choose(2).is_err());
+    assert!(!again.choose(1 - right).unwrap().right && again.can_choose());
+    assert!(!again.choose(1 - right).unwrap().right && !again.can_choose());
+    assert!(again.choose(right).is_err());
+}
+
+#[tokio::test]
+async fn a_doctor_or_the_police_gives_no_made_up_instruction() {
+    let room = Room::new(|b| own_talk(b).unwrap());
+    let street = room.street();
+    let scene = street.player_of(Lang::Kn).unwrap();
+    let Ok(Planned::Talk(plan, _)) = street.desk.plan_talk("the tap", scene, "en-IN").await else { panic!() };
+    for topic in [Topic::Doctor, Topic::Medicine, Topic::Police, Topic::Law] {
+        let mut own = street.own_talk(plan.clone(), topic, scene, "en-IN").await.unwrap();
+        let end = to_the_end(&room, &mut own).await;
+        assert!(end.over && end.surprise.is_none());
+    }
+}
+
+/// A language that is missing here would end the talk without the question, and nobody would notice.
+#[test]
+fn every_last_instruction_is_there_in_all_languages_in_their_own_letters() {
+    let pairs: Vec<Vec<std::collections::HashMap<String, std::collections::HashMap<Lang, String>>>> = serde_json::from_str(include_str!("../src/talk/endings.json")).unwrap();
+    let langs = [Lang::Kn, Lang::Hi, Lang::Ta, Lang::Te, Lang::Ml, Lang::Mr, Lang::Bn, Lang::Gu, Lang::Pa, Lang::Od, Lang::En];
+    for (pair, field, lang) in pairs.iter().flat_map(|p| ["line", "action", "miss"].into_iter().flat_map(move |f| langs.map(|l| (p, f, l)))) {
+        let [a, b] = [&pair[0][field][&lang], &pair[1][field][&lang]];
+        assert_ne!(a, b);
+        for text in [a, b] {
+            let latin = text.chars().any(|c| c.is_ascii_alphabetic());
+            assert!(!text.trim().is_empty() && latin == (lang == Lang::En), "{text}");
+        }
+    }
 }

@@ -1,6 +1,7 @@
 //! Links to spoken lines. A link holds the words and the voice, and a signature: nobody can spend our money on a text
 //! of their own, and no table of lines is needed.
 
+use crate::private::Private;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use engine::{Moment, Voice};
 use sarvam::Acting;
@@ -54,12 +55,16 @@ impl Sound {
 #[derive(Clone)]
 pub struct Signer {
     secret: [u8; 32],
+    private: Private,
 }
 
 impl Signer {
     /// `secret` is any secret of the deployment. Only a hash of it is used.
     pub fn new(secret: &str) -> Signer {
-        Signer { secret: Sha256::new().chain_update(b"survive-india audio links").chain_update(secret).finalize().into() }
+        Signer {
+            secret: Sha256::new().chain_update(b"survive-india audio links").chain_update(secret).finalize().into(),
+            private: Private::new(secret, b"survive-india listening clip"),
+        }
     }
 
     fn sign(&self, body: &[u8]) -> [u8; SIGNATURE] {
@@ -76,8 +81,16 @@ impl Signer {
         format!("{PATH}{}", URL_SAFE_NO_PAD.encode(all))
     }
 
+    /// A link for an instruction that can only be heard. The same link serves both playback speeds.
+    pub(crate) fn listening(&self, sound: &Sound) -> Option<String> {
+        Some(format!("{PATH}listen.{}", self.private.close(sound)?))
+    }
+
     /// The sound behind the last part of a link. `None` when we did not make the link.
     pub fn open(&self, key: &str) -> Option<Sound> {
+        if let Some(token) = key.strip_prefix("listen.") {
+            return self.private.open(token);
+        }
         let all = URL_SAFE_NO_PAD.decode(key).ok()?;
         let (signature, body) = all.split_at_checked(SIGNATURE)?;
         let wrong = signature.iter().zip(self.sign(body)).fold(0, |d, (a, b)| d | (a ^ b));

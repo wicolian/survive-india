@@ -1,4 +1,4 @@
-import type { EarReport, EarWord, Lang, Line, OwnTalk, OwnTurn, OwnWord, TurnOut } from "../contract";
+import type { EarReport, EarWord, Lang, Line, OwnResult, OwnTalk, OwnTurn, OwnWord, TurnOut } from "../contract";
 import { t } from "../i18n";
 import words from "./example.json";
 
@@ -7,6 +7,7 @@ import words from "./example.json";
  *  together as a talk. The model did not plan it, and the page says that it is a recording. */
 export interface Example {
   talk: OwnTalk;
+  choose: (choice: number, retry: boolean) => OwnResult;
   /** What the learner says, and what came back. */
   steps: { clip: string; out: OwnTurn }[];
 }
@@ -45,11 +46,15 @@ export async function openExample(ui: Lang): Promise<Example> {
       opening: npc(hello.out.npc!, say("opening")),
       lines: [line("line1", heard, say("line1")), line("line2", second.out.ear!, say("line2"), second.clip), line("line3", last.out.ear!, say("line3"), last.clip)],
     },
+    // The driver's last recording already tells the passenger what to do. Keep it off the screen until they choose.
+    choose: (choice, retry) => choice === 0
+      ? { right: true, meaning: say("answer3") }
+      : { right: false, meaning: say("answer3"), consequence: t("own.left"), ...(!retry && { retry: "example" }) },
     steps: [
       { clip: slip.clip, out: turn(0, { step: "ask", npc: npc(slip.out.npc!, say("lizardSeat")), word, ear: { ...heard, words: heard.words.map((w) => (w === wrong ? mine : w)) } }) },
       { clip: fixed.clip, out: turn(1, { npc: npc(fixed.out.turn!.npc, say("answer1")), ear: { ...heard, meant: wrong.meant, heard: wrong.meant, words: [again as unknown as EarWord] } }) },
       { clip: second.clip, out: turn(2, { npc: npc(second.out.npc!, say("answer2")), ear: second.out.ear! }) },
-      { clip: last.clip, out: turn(3, { npc: npc(last.out.npc!, say("answer3")), ear: last.out.ear! }) },
+      { clip: last.clip, out: turn(3, { surprise: { audio: last.out.npc!.audio!, actions: [t("own.getIn"), t("own.wait")] }, ear: last.out.ear! }) },
     ],
   };
 }

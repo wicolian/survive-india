@@ -44,6 +44,7 @@
 //             skipped, and POST /v1/talk/turn takes the first of them also after the end. `place` on OwnTalk and its first part.
 // v25 26 Dec  TurnOut.heard: the words that the character acted on, for one quiet line on the screen. In a strict language the ear
 //             listens again to known near words in free speech too, and asks: TurnOut.ask and .ear, with the asked word only.
+// v26 27 Dec  OwnTurn.surprise: listen once more after speaking. POST /v1/talk/turn with choice returns OwnResult.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -645,12 +646,23 @@ export interface OwnTurn {
   /** The lines that were not said yet, from 0. After the end, `audio` can still be the first one of them. */
   missed?: number[];
   npc?: Line;
+  /** After all three lines. The voice and two actions, with no transcript or hint about which to take. */
+  surprise?: { audio: string; actions: [string, string] };
   /** Say only this word now. */
   word?: OwnWord;
   /** The words of this talk that sounded like another one. */
   watch: OwnWord[];
   ear?: EarReport;
   sarvam?: SarvamReceipt;
+}
+
+/** POST /v1/talk/turn multipart { talk, choice (index from 0), ui }. No microphone or new voice. */
+export interface OwnResult {
+  right: boolean;
+  meaning: string;
+  consequence?: string;
+  /** A new seal for one more try, only after the first miss. */
+  retry?: string;
 }
 
 export interface OwnWord {

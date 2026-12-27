@@ -129,3 +129,15 @@
   .phone.own .sheet-body { padding-top: 0.875rem; }
   .phone.own .own-about { margin-bottom: 0.25rem; }
 }
+
+/* Both choices have the same weight. Only the result can give the answer away. */
+.own-choice { overflow-wrap: anywhere; }
+.own-choice .dock { display: grid; gap: 0.5rem; text-align: center; }
+.own-choice .say:focus { outline: none; }
+.own-choice .say[data-tone="right"] { color: var(--right); }
+.phone.own .caption:has(+ .own-choice) { padding-bottom: 1rem; overflow-wrap: anywhere; text-align: center; }
+@media (max-height: 36em) and (max-width: 40em) {
+  .phone.own:has(.own-choice) .stage { opacity: 1; }
+  :root:not(:lang(en)) .phone.own .own-choice .say { font-size: 1.125rem; }
+  :root:not(:lang(en)) .own-choice .btn { padding-inline: 0.75rem; font-size: 1rem; }
+}

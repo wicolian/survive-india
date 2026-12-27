@@ -3,7 +3,11 @@
 import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, OwnNo, OwnPlace, OwnTalk, OwnTurn, OwnWord, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
+import { t } from "../i18n";
 import REACH from "./reach.json";
+
+/** The last instruction of a made-up talk. */
+const COME = "Don’t call. Come here tomorrow morning.";
 
 type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
@@ -545,9 +549,10 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       await wait(ms * 2, signal);
       fail(then as Outcome);
       ownTurns = 0;
-      const topic = wish && /doctor|डॉक्टर/i.test(wish) ? "doctor" : "other";
+      const topic = wish && (wish === t("own.ex2") || /doctor|डॉक्टर/i.test(wish)) ? "doctor" : "other";
+      const surprise = topic === "other" && query.get("surprise") !== "off";
       const talk: OwnTalk = {
-        talk: "0", lang: "kn-IN", ear: scene.ear ?? "strict", who, scene: scene.id, city: scene.city, ...about, topic, opening: said(OWN_SAYS[0]!),
+        talk: JSON.stringify({ at: 0, watch: [], missed: [0, 1, 2], surprise }), lang: "kn-IN", ear: scene.ear ?? "strict", who, scene: scene.id, city: scene.city, ...about, topic, opening: said(OWN_SAYS[0]!),
         lines: OWN.map((id) => ({ ...hint(id), audio: hum(8) })).map(({ slow: _, ...l }) => l),
       };
       void ui;
@@ -559,7 +564,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const all = (query.get("own") ?? "wrong,ok,ok,unsure").split(",");
       const outcome = skip ? "ok" : all[ownTurns++ % all.length]!;
       fail(outcome as Outcome);
-      const { at: last, word, watch, missed } = (talk === "0" ? { at: 0, watch: [], missed: [0, 1, 2] } : JSON.parse(talk)) as { at: number; word?: OwnWord; watch: OwnWord[]; missed: number[] };
+      const { at: last, word, watch, missed, surprise } = (talk === "0" ? { at: 0, watch: [], missed: [0, 1, 2] } : JSON.parse(talk)) as { at: number; word?: OwnWord; watch: OwnWord[]; missed: number[]; surprise?: boolean };
       const at = last > 2 ? missed[0]! : last;
       const id = OWN[at]!;
       const ear = listen(id, outcome === "wrong" || outcome === "repeat" ? "slip" : outcome === "again" || outcome === "aside" ? "missing" : (outcome as Outcome));
@@ -569,8 +574,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         meaning: SAY[id]!.trap.meant, ...(slip.slip?.heardMeaning ? { heardMeaning: slip.slip.heardMeaning } : {}),
       };
       const next = (step: OwnTurn["step"], to: number, w?: OwnWord, seen = watch, npc?: [string, string, string], open = missed): OwnTurn => ({
-        talk: JSON.stringify({ at: to, word: w, watch: seen, missed: open }), step, at: to, over: to > 2, watch: seen, missed: open, ...(w ? { word: w } : {}),
+        talk: JSON.stringify({ at: to, word: w, watch: seen, missed: open, surprise }), step, at: to, over: to > 2, watch: seen, missed: open, ...(w ? { word: w } : {}),
         ...(npc ? { npc: { id: step, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(9) } } : {}),
+        ...(surprise && !skip && to > 2 && !open.length ? { surprise: { audio: hum(6), actions: ["Call tomorrow", "Come here tomorrow"] } } : {}),
         ...(skip ? {} : { ear: word ? { ...ear, words: [slip] } : ear }),
       });
       if (outcome === "again") return next("again", at);
@@ -581,6 +587,11 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const right = outcome === "ok" && !skip;
       const open = skip ? missed : missed.filter((i) => i !== at);
       return next("goes", open.find((i) => i > at) ?? 3, undefined, watch.map((w) => (w.text === word?.text ? { ...w, fixed: right } : w)), skip ? undefined : OWN_SAYS[at + 1], open);
+    },
+    async choose({ talk, choice }, signal) {
+      await wait(ms / 2, signal);
+      if (choice === 1) return { right: true, meaning: COME };
+      return { right: false, meaning: COME, consequence: "You’d call, and nobody would pick up.", ...(talk !== "retry" && { retry: "retry" }) };
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);
