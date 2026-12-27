@@ -126,7 +126,7 @@ export function makeSound(): Sound {
     on(v) { wanted = v; if (v) open(); apply(); },
     stream() { if (ctx && !tap) last.connect((tap = ctx.createMediaStreamDestination())); return tap?.stream ?? null; },
     play,
-    look(l) { rain = l === "night" ? 0.3 : 0; const r = loops.get("rain"); if (r) glide(r.gain.gain, rain, 1.5); else if (rain && ctx) void startLoop("rain"); },
+    look(l) { rain = l === "night" || l === "rain" ? 0.3 : 0; const r = loops.get("rain"); if (r) glide(r.gain.gain, rain, 1.5); else if (rain && ctx) void startLoop("rain"); },
     city(id) { tram = id === "kolkata"; },
     engine(level, pitch) {
       const l = loops.get("auto");
