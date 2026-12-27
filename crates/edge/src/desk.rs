@@ -117,6 +117,8 @@ pub fn turn_listens(library: &Library, lang: Lang, line: Option<&str>) -> (u32, 
 /// The ear's report and the words that nobody listened to in time.
 pub struct Ear {
     pub report: Report,
+    /// They said another sentence, so nobody listened closely and no word is marked.
+    pub other: bool,
     pub ms: u32,
 }
 
@@ -622,14 +624,22 @@ impl<'a, T: Transport> Desk<'a, T> {
         let start = self.sarvam.net.now_ms();
         let (plan, heard) = self.first(clip, meant, lang).await?;
         self.mark("listen", start);
-        let from = self.now();
-        let report = self.closer(clip, &plan, heard, ms).await;
-        self.mark("ear", from);
-        Ok(Ear { report, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
+        let other = heard.first().is_some_and(|h| strict_ear::other_line(meant, &h.text, &[], lang));
+        let report = if other {
+            self.close.replace(strict_ear::listens(&plan, &heard, &[], clip.seconds()));
+            strict_ear::not_this_line(strict_ear::report(&plan, &heard))
+        } else {
+            let from = self.now();
+            let report = self.closer(clip, &plan, heard, ms).await;
+            self.mark("ear", from);
+            report
+        };
+        Ok(Ear { report, other, ms: self.sarvam.net.now_ms().saturating_sub(start) as u32 })
     }
 
     /// What a first hearing of a line may say in this language: in a gentle one, no slip counts yet.
     pub fn first_hearing(&self, report: Report) -> Report {
+        let report = strict_ear::without_far_guesses(report);
         if self.library.strict(report.lang) { report } else { engine::gentle(report) }
     }
 

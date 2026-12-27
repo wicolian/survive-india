@@ -311,12 +311,14 @@ impl<'a, T: Transport> Street<'a, T> {
         let clear = there as f32 / quick.words.len().max(1) as f32;
         // Their own words, and not our line: a "brother" that is in both does not make it ours. To listen closely for the words
         // of our line would find nothing.
-        let mostly = there < quick.words.len() && quick.reading.added.len() > there;
-        let own_words = clear < 0.34 || (mostly && line.id != SORRY && self.desk.library.strict(scene.lang));
-        if own_words && transcript.chars().any(char::is_alphanumeric) {
+        let mostly = there < quick.words.len() && quick.reading.added.len() > there && self.desk.library.strict(scene.lang);
+        // An earlier line that they still had in mind is not this one either.
+        let offered: Vec<&str> = scene.hints.iter().map(|h| h.text.as_str()).chain(session.say.iter().map(|l| l.text.as_str())).collect();
+        let other = line.id != SORRY && strict_ear::other_line(&line.text, &transcript, &offered, scene.lang);
+        if (clear < 0.34 || other || (mostly && line.id != SORRY)) && transcript.chars().any(char::is_alphanumeric) {
             let free = self.free_line(scene, session, clip, heard.first().cloned(), ready).await?;
             // Nobody understood it. Then it can be our line after all, said badly, and the ear shows which words were not there.
-            if !matches!(free.said.act, engine::Act::Unclear) {
+            if other || !matches!(free.said.act, engine::Act::Unclear) {
                 return Ok(free);
             }
             let from = self.desk.now();
@@ -523,7 +525,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let from = self.desk.now();
             let report = self.desk.closer(clip, &plan, heard, longest).await;
             self.desk.mark("ear", from);
-            Ok(Some(Ear { report, ms: self.desk.now().saturating_sub(start) as u32 }))
+            Ok(Some(Ear { report, other: false, ms: self.desk.now().saturating_sub(start) as u32 }))
         };
         let (ear, ahead) = join(hear, ahead).await;
         let ear = match ear {
@@ -873,6 +875,7 @@ impl<'a, T: Transport> Street<'a, T> {
             listens: self.desk.close_listens(),
             ms,
             measured: report.measured,
+            other: false,
             sarvam: None,
         }
     }
