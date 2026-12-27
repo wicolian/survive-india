@@ -116,7 +116,8 @@ A product is marked **used** only when a real call from our code did a real job.
 
 - **Planning the talk.** On [the talk screen](https://survive.kelashik.in/play/#talk) the player types a wish or Saaras writes down what they said. 105B translates the wish into English before naming the listener and planning the three lines. Prism compares the goal and plan with the original wish, checking the direction of the change and any added facts. Rust also rejects inconsistent size requests. 105B writes each line two ways in the street language. Prism compares each with the English line, then checks the chosen lines together against the original wish. The opening waits for those checks. A failed check can mean another try or no talk.
 - **He answers what you said.** 105B writes each answer after Saaras has written your sentence, also when the sentence is your own. Prism refuses an answer that only says your sentence back. Rust decides the step, and a late or refused answer gives way to the prepared one.
-- **The last instruction.** After three spoken lines, Prism scores six possible instructions in one call. It sees the person, place, goal and the last exchange, including the answer the player actually heard. Rust picks at random among instructions scoring at least 0.7 and shuffles the two actions. The player hears the instruction and sees only the actions. A low score for all six, an error or a wait of 200 ms ends the talk with the answer alone. Doctor, pharmacy, police and legal talks skip this step.
+- **The last instruction.** After all three lines, Prism sees the person, place, goal and earlier turns, including the actual last answer. One call checks 22 possible lines, their 11 situations and whether the person has said goodbye. Rust drops repeats, needs a situation score of at least 0.6 and a line score of at least 0.7, then picks at random within 0.1 of the best remaining line. The player hears the line and sees two actions in random order. A farewell, no match, a failed call or a 290 ms timeout leaves the last answer in place and skips the question. Doctor, pharmacy, police and legal talks always skip it.
+- **Eight more pairs.** The visitor listens for photo or video, call or message if something goes wrong, keep or hand over the receipt, check size or price, wait inside or outside, send or skip a written message, check for leaks or water flow after a repair, and give or skip advance notice next time. Nobody has to send money or give personal details. We wrote all 11 languages and checked the 480 new non-English texts with Sarvam 105B, giving it the setting and asking it to translate each line, action and consequence back into English. We corrected ambiguous wording and checked again. The actions have at most five words. No native speaker review.
 - **The shop pair.** In a clothes shop, the choice is where to try the item on. On 27 Dec we sent all six texts per language (both instructions, actions and consequences) to Sarvam Translate. Isolated phrases could be ambiguous. For instance it read a Kannada action as trying hockey at home. We also asked Sarvam 105B for an English translation with the setting “clothing shop”, without giving it the English answers. We revised the Gujarati, Punjabi and Odia consequences and checked again. Below are the two spoken lines translated back in that setting. In all ten languages the two actions kept the same distinction. The consequences were leaving without checking the fit and looking for a changing room in vain. No native speaker check.
 
 | App language | Here | At home |
@@ -172,7 +173,21 @@ Eight baseline shirt plans asked for a smaller size. The Tamil goal was “Get a
 | dog | Kannada | W 648 → W 750 | Both add that the barking keeps the learner awake. |
 | wedding | Hindi | R 1231 → R 1408 | Both ask the manager for leave tomorrow. |
 
-I separately replayed the final selector on 91 completed, eligible text exchanges from three development runs. The old rule always offered an instruction. The new rule offered 10, nine to try the garment on here and one to wait while food was heated. One shop answer already mentioned trying it on. The median check took 74 ms and the slowest 175 ms. “Take tomorrow off” and “I will repair it today” also got no instruction in separate English and Hindi controls. These are checks of the selector, not a measure of how often a player finishes a talk.
+### Listening instructions on 27 Dec
+
+The first version with three context-checked pairs offered 10 instructions in 91 eligible exchanges. The older random choice always offered one. The expanded version offered **62 in 95 text replays**. I read each exchange and judged **60 of the 62** instructions a natural next step. The two weak choices asked a parent who had already given notice to do so next time and suggested trying on a shirt after the seller said the exchange was complete.
+
+| Exchange | Available | Offered | Judged a fit |
+| --- | ---: | ---: | ---: |
+| Earlier shirt exchanges | 30 | 26 | 25 |
+| Earlier tap repairs | 28 | 26 | 26 |
+| Other earlier talks | 27 | 4 | 3 |
+| Fresh talks | 10 | 6 | 6 |
+| Total | 95 | 62 | 60 |
+
+The earlier build directory was gone. I recovered the six spoken lines for 85 of the 91 exchanges from the run output and reconstructed the role, place and goal from the prompts and wishes. Six exchanges were incomplete. Counting all six as misses gives **62/101 (61.4%)**. The ten fresh exchanges came from real 105B text calls. I used this set while tuning the choices. It has many more shirts and taps than other topics, so it cannot predict the rate in everyday use.
+
+The Rust selector called live Prism once per exchange. Median elapsed time was 123 ms. The longest was 295 ms, including one timeout that skipped the question. I checked that each selected line matched the accepted button and its meaning. Eighteen separate controls included an already handed-over bill, a broken phone and a day off. No recorded speech, audio playback or deployed worker was measured.
 
 ## Dictate
 
