@@ -62,7 +62,8 @@ function customers(k: Kit) {
   const shirts = [0x3d6f82, 0xe2a43a, 0xc4b3a6, 0x6b8c44, 0x995043, 0xddcbb1, 0x427499];
   shirts.forEach((shirt, i) => {
     const sari = i % 3 === 1;
-    const p: V3 = [-2.08 + 0.13 * Math.cos(i * 2), 0, -0.6 - i * 0.96];
+    // Leave a gap behind the seller's head from the player's side of the cart.
+    const p: V3 = [-2.08 + 0.13 * Math.cos(i * 2), 0, -0.6 - i * 0.96 - (i >= 2 ? 0.91 : 0)];
     const yaw = i === 0 ? 1.58 : 0.18 + 0.12 * Math.cos(i);
     figure(k, p, yaw, shirt, sari ? 0x9d3555 : 0x243245, 0.97 + 0.07 * Math.sin(i * 4), 0x955938, sari, true);
     k.ball(0.32, p, { c: 0x121116 }, [1, 0.025, 0.66], 10);
