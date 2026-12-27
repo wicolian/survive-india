@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEndpoint, LINE } from "./endpoint";
+import { createEndpoint, LINE, PAUSE_MS } from "./endpoint";
 import { encodeWav } from "./wav";
 
 describe("the clip that goes to the ear", () => {
@@ -35,6 +35,16 @@ describe("when the microphone stops by itself", () => {
 
   it("lets a learner stop for a second between two words", () => {
     expect(run([[0.004, 400], [0.1, 600], [0.004, 1000], [0.1, 500]]).state).toBe("talking");
+  });
+
+  it("knows a short rest before it knows the end, and forgets it when the player goes on", () => {
+    const e = createEndpoint(LINE);
+    const hear = (level: number, ms: number) => { for (let i = 0; i < ms; i += STEP) e.push(level, STEP); return e.resting; };
+    expect(hear(0.004, 900)).toBe(0);
+    expect(hear(0.1, 600)).toBe(0);
+    expect(hear(0.004, 500)).toBeGreaterThanOrEqual(PAUSE_MS);
+    expect(e.state).toBe("talking");
+    expect(hear(0.1, 200)).toBe(0);
   });
 
   it("ends soon after the last word", () => {

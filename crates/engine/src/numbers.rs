@@ -8,6 +8,9 @@ use strict_ear::Lang;
 #[derive(Clone, Debug, Deserialize)]
 pub struct Numbers {
     pub lang: Lang,
+    /// "How many rupees?", for a price that was not heard well.
+    #[serde(default)]
+    pub ask: Option<String>,
     say: BTreeMap<u32, String>,
     /// Other ways that people say a price. They are understood, and never spoken.
     #[serde(default)]

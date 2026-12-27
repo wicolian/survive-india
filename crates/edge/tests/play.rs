@@ -2,7 +2,7 @@
 
 use edge::contract::{EarState, Fail, Failure, StageName, TurnOut};
 use edge::desk::{clip, Desk, LONGEST_CLIP};
-use edge::play::{Session, Street, LIFE_MS};
+use edge::play::{answers, Session, Street, LIFE_MS};
 use edge::sound::{Signer, Sound, PATH};
 use engine::{Asked, Library, Mood, Tone};
 use sarvam::mock::{speech, Fault, Mock};
@@ -1228,6 +1228,84 @@ async fn another_price_in_english_is_the_bid_that_the_player_made() {
         assert!(out.ear.iter().flat_map(|e| &e.words).all(|w| w.verdict != Verdict::Slip), "{heard}: {:?}", out.ear);
         let next = p.session.say.iter().find_map(|l| l.offer).unwrap();
         assert!(next > 160, "{heard}: the next bid is {next}, so 160 was understood");
+    }
+}
+
+/// The app sends a line at the first pause. "160 rupees, but ..." can go on, and then the whole line is answered as if the first half
+/// was never said: at the old price, and as the same turn.
+#[tokio::test]
+async fn a_line_that_was_sent_too_early_is_taken_back_by_the_whole_line() {
+    let mut p = at_the_price(mock()).await;
+    let (before, last) = (p.session.clone(), p.last.clone());
+    let at = Some(before.game.turn);
+    p.read("yes", None).await;
+    assert_eq!(p.last.stage, StageName::Won);
+    let half = p.session.clone();
+
+    (p.session, p.last) = (answers(half.clone(), Some(before.clone()), at), last);
+    let whole = p.read("offer", None).await;
+    assert_eq!((whole.stage, whole.turn), (StageName::Talk, before.game.turn + 1));
+
+    // The next line, an app that does not say what it answers, and a number that is too old: the ride as it is.
+    for at in [Some(half.game.turn), None, Some(before.game.turn - 1)] {
+        assert_eq!(answers(half.clone(), Some(before.clone()), at), half, "{at:?}");
+    }
+}
+
+/// The second offer line: "Brother, will you come for 160 rupees?" "Rice" in place of brother makes him joke, and the price moves in
+/// the same answer. When the number is what got lost, he asks for the number and the player says only that.
+#[tokio::test]
+async fn a_bid_with_rice_in_it_gets_the_joke_and_the_new_price_in_one_answer() {
+    let mut p = Player::new(mock().forgive("ಅನ್ನ", "ಅಣ್ಣ"));
+    p.library = Library::built_in();
+    let i = p.library.scenes.iter().position(|s| s.id == "bengaluru-auto").unwrap();
+    (p.session, p.last) = p.street().start(&p.library.scenes[i], "0".repeat(32), "hi-IN", NOW);
+    p.read("greet", None).await;
+    p.read("want", None).await;
+    p.read("offer", None).await;
+    let (session, last) = (p.session.clone(), p.last.clone());
+    let offer = last.say.iter().find(|l| l.id.starts_with("offer")).unwrap().clone();
+    assert!(offer.text.contains("ಅಣ್ಣ"), "{}", offer.text);
+
+    let out = p.read("offer", Some(("ಅಣ್ಣ", "ಅನ್ನ"))).await.clone();
+    let rice = out.misheard.expect("the joke");
+    assert!(rice.answered && !out.ask_price);
+    assert!(out.money.asked < last.money.asked, "the bid counts: {:?}", out.money);
+    assert!(out.npc.meaning.contains(&out.money.asked.to_string()), "{}", out.npc.meaning);
+    assert!(out.npc.text.starts_with(&p.library.scenes[i].traps.iter().find(|t| t.heard == rice.word).unwrap().line.text));
+    assert!(out.ear.unwrap().words.iter().any(|w| w.verdict == Verdict::Slip), "the word is there to practise");
+
+    // The number was mumbled, with and without the rice.
+    let price = p.library.numbers(p.library.scenes[i].lang).unwrap().say(session.say.iter().find_map(|l| l.offer).unwrap()).unwrap().to_string();
+    for brother in ["ಅನ್ನ", "ಅಣ್ಣ"] {
+        (p.session, p.last) = (session.clone(), last.clone());
+        let out = p.play(speech(&offer.text.replace(&price, "").replace("ಅಣ್ಣ", brother)), Some(&offer.id)).await.unwrap().clone();
+        assert_eq!((out.ask_price, out.misheard.is_some(), out.money.asked), (true, brother == "ಅನ್ನ", last.money.asked), "{out:?}");
+        assert!(out.npc.text.ends_with("ಎಷ್ಟು ರೂಪಾಯಿ?") && out.npc.meaning.ends_with("कितने रुपये?"), "{:?}", out.npc);
+        assert_eq!(out.say[0].text, format!("{price} ರೂಪಾಯಿ"));
+        let out = p.read("offer", None).await;
+        assert!(!out.ask_price && out.money.asked < last.money.asked, "{:?}", out.money);
+    }
+}
+
+/// The player reads what he said to them, in their own letters. The real model wrote the English in the place of the Kannada, and for
+/// a Hindi player it wrote the meaning in Kannada. A note about the player is never shown.
+#[tokio::test]
+async fn the_meaning_is_said_to_the_player_and_in_letters_that_they_can_read() {
+    const KANNADA: &str = "ಬನ್ನಿ, ನೀವು ಕನ್ನಡ ಚೆನ್ನಾಗಿ ಮಾತಾಡ್ತೀರಾ";
+    for (ui, line, meaning, shown) in [
+        ("en-IN", KANNADA, "Come, you speak Kannada nicely", Some("Come, you speak Kannada nicely")),
+        ("en-IN", "Come, you speak Kannada nicely", KANNADA, Some("Come, you speak Kannada nicely")),
+        ("en-IN", KANNADA, "Their effort in speaking Kannada is nice", None),
+        ("hi-IN", KANNADA, KANNADA, None),
+    ] {
+        let answer = json!({"line": line, "meaning": meaning}).to_string();
+        let mut p = Player::new(Mock::default().chat(move |b| if wants(b, "line") { answer.clone() } else { "not json".into() }));
+        (p.session, p.last) = p.street().start(&p.library.scenes[0], "0".repeat(32), ui, NOW);
+        let npc = p.read("greet", None).await.npc.clone();
+        let own = p.library.scenes[0].lines[&engine::Move::AskWant].iter().any(|l| l.text == npc.text);
+        assert_eq!((npc.text == KANNADA, own), (shown.is_some(), shown.is_none()), "{ui}: {npc:?}");
+        assert!(shown.is_none_or(|s| s == npc.meaning), "{ui}: {npc:?}");
     }
 }
 

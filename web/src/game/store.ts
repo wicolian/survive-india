@@ -210,6 +210,12 @@ export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" |
 /** The server lets go of a ride after 15 minutes. The offer ends earlier, so that there is time for a few lines. */
 const LEFT_MS = 12 * 60_000;
 
+/** A line that is on its way before the microphone is closed. Null: it did not get through. */
+interface Ahead {
+  answer: Promise<{ turn: TurnOut; clip: Clip } | null>;
+  stop(): void;
+}
+
 export interface Deps {
   net: Transport;
   recorder: Recorder;
@@ -248,17 +254,24 @@ const DECIDED_MS = 1100;
 const ANGRY_MS = 900;
 /** Between the try of an earlier day and the one of today. */
 const THEN_NOW_MS = 350;
-/** Time to see the smile for a polite word. */
-const WARM_MS = 650;
+/** The smile for a polite word stays at least so long. It mostly stays longer: until his voice comes. */
+const WARM_MS = 200;
+/** His words wait for his voice, but not longer than this. */
+const VOICE_MS = 2500;
+/** One line is sent before its end so many times at most: each time costs money. */
+const AHEAD = 2;
 /** Time to see that the street heard the hello, before the driver comes. */
 const HELLO_MS = 1100;
 export const firstRed = firstOpen;
 
-/** How long the tiles need to settle. The CSS uses the same numbers. */
-export const SETTLE = { base: 350, tile: 70, flip: 650 };
+/** How long the tiles need to settle. The CSS uses the same numbers. The driver waits for a red word, so a long line is painted
+ *  faster and not longer. */
+export const SETTLE = { base: 350, tile: 70, most: 600, flip: 650 };
+export const tileMs = (tiles: number) => Math.min(SETTLE.tile, SETTLE.most / Math.max(1, tiles));
+export const tilesOf = (report: EarReport) => report.words.reduce((n, w) => n + Math.max(1, w.aksharas.length), 0);
 export function settleMs(report: EarReport): number {
-  const tiles = report.words.reduce((n, w) => n + Math.max(1, w.aksharas.length), 0);
-  return SETTLE.base + tiles * SETTLE.tile + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
+  const tiles = tilesOf(report);
+  return SETTLE.base + tiles * tileMs(tiles) + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
 }
 
 /** Languages with the same letters. Every other one has letters of its own. */
@@ -347,7 +360,11 @@ export function createGame(d: Deps, ui: Lang) {
   /** Each new flow gets a number. An older flow that wakes up late sees a newer number and stops. */
   let flow = 0;
   let abort: AbortController | null = null;
+  /** The line of the player, sent at the first pause. When it was the end of the line, the answer is on its way already. */
+  let ahead: Ahead | null = null;
   const begin = () => {
+    ahead?.stop();
+    ahead = null;
     abort?.abort();
     abort = new AbortController();
     d.recorder.cancel();
@@ -408,22 +425,33 @@ export function createGame(d: Deps, ui: Lang) {
     return how;
   }
 
-  /** The character says the line. Without sound the mouth still moves for the time it takes to read. */
-  async function speak(id: number, line: Line, as: Feel = "talking"): Promise<void> {
-    set({ saying: line, tapToHear: false });
-    act(as);
+  /** The character says the line, and his words come with his voice. Without sound the mouth still moves for the time it takes to
+   *  read. Gives the time at which his words were there. */
+  async function speak(id: number, line: Line, as: Feel = "talking"): Promise<number> {
+    let since = 0;
+    const show = () => {
+      if (since || id !== flow) return;
+      since = Date.now();
+      set({ saying: line });
+      act(as);
+    };
+    set({ tapToHear: false });
     if (line.audio) {
-      const how = await sound(id, "npc", line.audio, { onLevel: d.onMouth });
-      if (id !== flow) return;
+      void d.wait(VOICE_MS).then(show);
+      const how = await sound(id, "npc", line.audio, { onLevel: d.onMouth, onStart: show });
+      show();
+      if (id !== flow) return since;
       if (how === "blocked") set({ tapToHear: true });
-      if (how === "played") return;
+      if (how === "played") return since;
     }
+    show();
     const until = readMs(line);
     for (let ms = 0; ms < until && id === flow; ms += 90) {
       d.onMouth(0.25 + 0.55 * Math.abs(Math.sin(ms / 130)));
       await d.wait(90);
     }
     d.onMouth(0);
+    return since;
   }
 
   /** His words go away after this. A voice can be faster than the eye, so they stay until they can be read. */
@@ -521,16 +549,41 @@ export function createGame(d: Deps, ui: Lang) {
     return Math.round((now / voice) * 100) / 100;
   }
 
-  async function sendLine(clip: Clip, line: string | undefined, loud?: number): Promise<void> {
+  const turnFor = (before: TurnOut, clip: Clip, line: string | undefined, loud: number | undefined, signal: AbortSignal) =>
+    d.net.turn({ session: before.session, audio: clip.wav, at: before.turn, ...(line ? { line } : {}), ...(loud ? { loud } : {}) }, signal);
+
+  /** Sends what was said until now. A line that goes on after it is sent once more, and the server takes this one back. */
+  function sendAhead(said: Promise<Clip>, line: string | undefined): Ahead {
+    const before = state.turn!;
+    const stop = new AbortController();
+    const answer = (async () => {
+      const clip = await said;
+      const loud = await louder(clip);
+      stop.signal.throwIfAborted();
+      const turn = await turnFor(before, clip, line, loud, stop.signal);
+      if (turn.npc.audio && !stop.signal.aborted) d.speaker.fetch?.(turn.npc.audio);
+      return { turn, clip };
+    })();
+    // A failure is no trouble: the whole line goes the normal way.
+    return { answer: answer.catch(() => null), stop: () => stop.abort() };
+  }
+
+  async function sendLine(whole: Clip, line: string | undefined, loud?: number, sent?: Ahead | null): Promise<void> {
     const id = begin();
     const before = state.turn;
     if (!before) return;
+    let clip = whole;
     set({ mic: "sending", trouble: null });
     try {
-      const turn = await patient(
-        id,
-        d.net.turn({ session: before.session, audio: clip.wav, ...(line ? { line } : {}), ...(loud ? { loud } : {}) }, abort!.signal),
-      );
+      const { signal } = abort!;
+      signal.addEventListener("abort", () => sent?.stop());
+      const turn = await patient(id, (async () => {
+        const early = await sent?.answer;
+        if (!early) return turnFor(before, whole, line, loud, signal);
+        // The ear gave the places of the words in this clip.
+        clip = { ...early.clip, ...(whole.early ? { early: true as const } : {}) };
+        return early.turn;
+      })());
       if (id !== flow) return;
       await answer(id, before, turn, clip);
     } catch (e) {
@@ -569,12 +622,10 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
     }
     if (report && red >= 0) {
-      // First the player sees the word turn over, then he reacts to it.
+      // The player sees the word turn over, and he reacts to it.
       await d.wait(settleMs(report) - SETTLE.flip);
       if (id !== flow) return;
       if (!asks) d.buzz("slip");
-      await d.wait(SETTLE.flip);
-      if (id !== flow) return;
     } else if (report?.words.every((w) => w.verdict === "ok")) {
       // Nothing to look at first, so he answers while the tiles are painted. "Good" is for a line where every word was clear.
       // A line with a word in the dark says nothing.
@@ -598,8 +649,7 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(WARM_MS);
       if (id !== flow) return;
     }
-    const since = Date.now();
-    await speak(id, turn.npc, as);
+    const since = await speak(id, turn.npc, as);
     if (id === flow && (review || turn.stage !== "talk")) await readable(turn.npc, since);
     if (id !== flow) return;
 
@@ -628,8 +678,18 @@ export function createGame(d: Deps, ui: Lang) {
   async function talkLine(): Promise<void> {
     const id = begin();
     const line = state.turn?.say[state.hint]?.id;
+    let left = AHEAD;
+    const more = () => {
+      ahead?.stop();
+      ahead = null;
+    };
     try {
-      const clip = await listen(id);
+      const clip = await listen(id, {
+        onPause: (said) => {
+          if (id === flow && left-- > 0) ahead = sendAhead(said, line);
+        },
+        onMore: () => id === flow && more(),
+      });
       if (!clip) return;
       d.buzz("stop");
       if (!clip.spoke) {
@@ -637,7 +697,10 @@ export function createGame(d: Deps, ui: Lang) {
         return set({ mic: "off", quiet: true });
       }
       const loud = await louder(clip);
-      if (id === flow) await sendLine(clip, line, loud);
+      if (id !== flow) return;
+      const sent = ahead;
+      ahead = null;
+      await sendLine(clip, line, loud, sent);
     } catch (e) {
       if (id === flow) trouble(e, () => void talkLine());
     }
@@ -647,6 +710,8 @@ export function createGame(d: Deps, ui: Lang) {
   const lessonAt = (turn: TurnOut | null) => (owesSorry(turn) ? 0 : Math.max(0, turn?.say.findIndex((l) => holds(l.text, state.lesson)) ?? 0));
   /** After the hello comes a short line. A long one with the word waits, and "Another" shows it first. */
   const hintAt = (turn: TurnOut | null) => {
+    // He asks for the price and for nothing else, and that line is the first one.
+    if (turn?.askPrice && !owesSorry(turn)) return 0;
     const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
     return !state.lesson?.returning && turn?.turn === 1 && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
   };

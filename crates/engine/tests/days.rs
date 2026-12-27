@@ -113,3 +113,21 @@ fn manju_changes_his_counter_offer_and_how_long_he_waits() {
         }
     }
 }
+
+/// The last ride before home: a kind request brings the price down, and the joke about a wrong word in it is not lost.
+#[test]
+fn on_the_way_home_a_wrong_word_in_the_bid_keeps_its_joke_and_the_bid_counts() {
+    let library = Library::built_in();
+    let scene = library.scene("bengaluru-auto").unwrap();
+    let (mut game, _) = Game::start_on(scene, Some(Day::Home));
+    game.step(scene, &line(Act::Want), None);
+    let asked = game.asked;
+    let report = serde_json::from_value(serde_json::json!({"lang": "kn-IN", "meant": "ಅಣ್ಣ, ನೂರ ಅರವತ್ತು ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ?", "heard": "", "score": 0, "words": [
+        {"meant": "ಅಣ್ಣ", "heard": "ಅನ್ನ", "verdict": "slip", "start": 0.0, "end": 0.0, "slip": {"kind": "retroflex", "at": [1], "rival": true}, "aksharas": []},
+        {"meant": "ಅರವತ್ತು", "heard": "ಅರವತ್ತು", "verdict": "ok", "start": 0.0, "end": 0.0, "aksharas": []},
+    ]})).unwrap();
+    let bid = Said { offer: Some(160), ..line(Act::Offer) };
+    let turn = game.step_spoken(scene, &bid, Some(&report), Tone::Polite, true);
+    assert_eq!(scene.traps[turn.trap.expect("the joke")].meant, "ಅಣ್ಣ");
+    assert!(game.asked < asked && turn.price == Some(game.asked), "{turn:?}");
+}

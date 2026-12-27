@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{one_form, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap};
+use crate::{one_form, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap, OFFER};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -108,6 +108,9 @@ pub struct Game {
     /// Only in a gentle play: words that sounded different, and nobody could tell. No blame.
     #[serde(default)]
     pub not_sure: Vec<String>,
+    /// The bid in the line that the player read, when its number did not come through.
+    #[serde(default)]
+    unheard_bid: Option<u32>,
 }
 
 /// What the character remembers of how the player spoke.
@@ -175,8 +178,11 @@ pub struct Turn {
     /// The number that belongs in the line, for the moves that have one.
     pub price: Option<u32>,
     pub mood: Mood,
-    /// For [`Move::Misheard`]: which trap of the scene.
+    /// The word that sounded like another one: which trap of the scene. With [`Move::Misheard`] he has heard nothing else. With
+    /// another move he makes his joke, and answers the bid too.
     pub trap: Option<usize>,
+    /// He asks for the price only: the rest of the line got through. See [`Game::asks_price`].
+    pub asks_price: bool,
 }
 
 impl Game {
@@ -195,7 +201,7 @@ impl Game {
             day, home_discount: false,
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience, called_back: false, last_offer: None, named: None, sprung: vec![],
-            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![],
+            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None,
         };
         (game, act(Move::Greet, None, Mood::Idle))
     }
@@ -227,6 +233,11 @@ impl Game {
         self.open(passed);
     }
 
+    /// The number that did not come through, while the character asks for it. The player says the price once more, and nothing else.
+    pub fn asks_price(&self) -> Option<u32> {
+        self.unheard_bid.filter(|_| !self.over())
+    }
+
     /// The player was rude and has not said sorry yet.
     pub fn hurt(&self) -> bool {
         self.respect.hurt && !self.over()
@@ -254,6 +265,7 @@ impl Game {
     pub fn step_spoken(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone, on_way: bool) -> Turn {
         if tone.hurts() && !self.over() {
             self.turn += 1;
+            self.unheard_bid = None;
             let asked = self.asking.take().map(|a| a.word);
             self.leave_open(asked);
             if let Some(report) = ear {
@@ -275,7 +287,9 @@ impl Game {
             if self.stage == Stage::Bargain {
                 self.come_down(scene);
                 if self.asked < was_asked || turn.mv == Move::Quote {
-                    turn = act(if was_asked == 0 { Move::Quote } else { Move::Counter }, Some(self.asked), Mood::Happy);
+                    // A joke about a word stays in front of the new price.
+                    let trap = turn.trap;
+                    turn = Turn { trap, ..act(if was_asked == 0 { Move::Quote } else { Move::Counter }, Some(self.asked), Mood::Happy) };
                 }
             }
         }
@@ -291,14 +305,30 @@ impl Game {
 
     fn take(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
         self.turn += 1;
+        let missed = self.unheard_bid.take();
         // Who speaks on instead of trying again is not asked a second time.
         let asked = self.asking.take().map(|a| a.word);
         self.leave_open(asked);
         if let Some(report) = ear {
             self.listen(report);
+            let price = if self.stage == Stage::Bargain { price_in(scene, said, report, missed) } else { PriceIn::None };
             if let Some(i) = self.spring(scene, report) {
-                // The character is busy with the lizard. The player says it again, and nothing else is lost.
-                return self.close_if_late(misheard(i));
+                return match price {
+                    PriceIn::Heard => self.jokes_and_answers(scene, said, i),
+                    PriceIn::Unclear(bid) => {
+                        self.unheard_bid = Some(bid);
+                        self.close_if_late(Turn { asks_price: true, ..misheard(i) })
+                    }
+                    // The character is busy with the lizard. The player says it again, and nothing else is lost.
+                    PriceIn::None => self.close_if_late(misheard(i)),
+                };
+            }
+            let some = report.words.iter().any(|w| w.verdict == Verdict::Ok);
+            if let (PriceIn::Unclear(bid), Act::Other | Act::Unclear, true) = (price, said.act, some || missed.is_some()) {
+                // The rest of the line got through. So he asks for the number, and for nothing else.
+                self.open_rest(report);
+                self.unheard_bid = Some(bid);
+                return self.close_if_late(Turn { asks_price: true, ..act(Move::Unclear, None, Mood::Confused) });
             }
             // In the last turn there is no time to ask.
             if self.turn < MOST_TURNS && !(self.gentle && self.questions >= QUESTIONS) {
@@ -311,6 +341,13 @@ impl Game {
             }
         }
         self.answer(scene, said)
+    }
+
+    /// One word was another one, and the price was clear: he makes his joke, and the bid counts as if the word was right.
+    fn jokes_and_answers(&mut self, scene: &Scene, said: &Said, trap: usize) -> Turn {
+        let turn = self.answer(scene, said);
+        let mood = if self.over() { turn.mood } else { Mood::Confused };
+        Turn { trap: Some(trap), mood, ..turn }
     }
 
     /// What the character makes of the words alone.
@@ -414,9 +451,11 @@ impl Game {
         if let Some(s) = &slip.slip {
             self.slip(&word, s.kind);
         }
-        let turn = held.map(|(i, _)| {
+        let turn = held.map(|(i, said)| {
             self.sprung.push(scene.traps[i].meant.clone());
-            misheard(i)
+            // The bid waited for this word, and it is not said again.
+            let bid = self.stage == Stage::Bargain && said.act == Act::Offer && said.offer.is_some();
+            if bid { self.jokes_and_answers(scene, &said, i) } else { misheard(i) }
         });
         Some((Asked::Confirmed, turn))
     }
@@ -664,7 +703,43 @@ fn misheard(trap: usize) -> Turn {
 }
 
 fn act(mv: Move, price: Option<u32>, mood: Mood) -> Turn {
-    Turn { mv, price, mood, trap: None }
+    Turn { mv, price, mood, trap: None, asks_price: false }
+}
+
+/// The price in a line that the player read.
+enum PriceIn {
+    /// It is no bid.
+    None,
+    Heard,
+    /// The bid of our line. The number in it did not come through.
+    Unclear(u32),
+}
+
+/// Did the ear get the number? `asked`: the bid that he asked for in the turn before. In free speech there is no line of ours to
+/// compare with: a number that the words gave is the number.
+fn price_in(scene: &Scene, said: &Said, report: &Report, asked: Option<u32>) -> PriceIn {
+    if !matches!(said.act, Act::Offer | Act::Other | Act::Unclear) {
+        return PriceIn::None;
+    }
+    let rupees = |text: &str| strict_ear::rupees(text, scene.lang);
+    let offer = said.offer.filter(|_| said.act == Act::Offer);
+    let line = report.meant.as_str();
+    let ours = |bid: &u32| {
+        let is = |text: &str| text.split_once(OFFER).is_some_and(|(a, b)| line.starts_with(a) && line.ends_with(b));
+        let hint = |h: &Hint| h.says == Says::Offer && (is(&h.text) || h.mixed.as_deref().is_some_and(is));
+        asked == Some(*bid) || scene.hints.iter().any(hint)
+    };
+    let Some(bid) = rupees(line).filter(ours) else {
+        return if offer.is_some() { PriceIn::Heard } else { PriceIn::None };
+    };
+    let number = || report.words.iter().filter(|w| rupees(&w.meant).is_some());
+    let wrong = number().any(|w| matches!(w.verdict, Verdict::Slip | Verdict::Missing));
+    let unsure = number().any(|w| w.verdict == Verdict::Unsure);
+    match offer {
+        Some(offer) if !wrong && (!unsure || offer == bid) => PriceIn::Heard,
+        None if !wrong && !unsure => PriceIn::None,
+        _ => PriceIn::Unclear(bid),
+    }
 }
 
 /// To the nearest 10. Every price that is said has words in the numbers file.

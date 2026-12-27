@@ -469,6 +469,8 @@ button.talk { border-radius: var(--r-card); }
 .sheet[data-review] .word:is([data-verdict="ok"]:not([data-fixed]), [data-verdict="ask"]) .word-mark { display: none; }
 .word[data-verdict="slip"] .word-turn { transform: rotateX(180deg); animation: turn-over 620ms var(--flip-at) var(--turn) backwards; }
 .word[data-verdict="unsure"] .tile { background: var(--well); color: var(--ink-2); animation: settle 420ms var(--d) var(--settle) backwards; }
+/* He understood it. No paint, because we do not know the sound, and nothing that looks like a mistake. */
+.strip[data-calm] .word[data-verdict="unsure"] .tile { background: var(--well-pressed); color: var(--ink); }
 /* A question, not a verdict: no paint, only the yellow edge. */
 .word[data-verdict="ask"] .tile { background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 2px var(--auto-yellow); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="missing"] .tile { background: none; animation: settle 420ms var(--d) var(--settle) backwards; outline: 2px dashed var(--ink-3); outline-offset: -2px; color: var(--ink-3); }

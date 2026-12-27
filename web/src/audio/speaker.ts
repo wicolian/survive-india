@@ -8,6 +8,8 @@ export interface PlayOptions {
   to?: number;
   /** Below 1 is slower. The pitch stays. */
   rate?: number;
+  /** The first sound is out. */
+  onStart?: () => void;
   /** 0..1, about 60 times a second. For the mouth of the character. */
   onLevel?: (level: number) => void;
 }
@@ -134,6 +136,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
         } catch (e) {
           return finish(e instanceof DOMException && e.name === "NotAllowedError" ? "blocked" : "failed");
         }
+        if (!dead) o.onStart?.();
         const tick = () => {
           if (dead || el.paused) return;
           if (o.to !== undefined && el.currentTime >= o.to) return finish("played");

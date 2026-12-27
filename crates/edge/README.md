@@ -86,6 +86,13 @@ From the end of the player's speech to the first sound of the driver, 25 Dec 202
 real Sarvam, the Worker on a server in Hyderabad: **median 0.95 s, 90 % under 1.25 s, worst 1.79 s**. The player's voice was
 synthetic. Not measured: a phone on a mobile network. A play cost 0.34 rupees at Sarvam.
 
+On the page the wait was longer than that: it waited 1.3 s of silence before it sent the line. Now the line goes out at the first
+pause of 0.45 s, and the recording goes on. When the player speaks on, the whole line is sent too, with the same `at` (the number of
+the turn that it answers), and the ride takes the early line back. At most two early lines for each line. From the end of the speech
+to the first sound, 28 Dec 2026, a browser on a computer, the Worker on the same computer, real Sarvam, a synthetic voice, 8 turns
+each: **2.43 s before, 1.42 s now** (median), worst 2.60 s and 1.66 s. A learner who rests in the middle of a line costs about 0.06 to
+0.1 rupees more. Not measured: a phone, and the live site.
+
 The header `server-timing` of `/v1/ear`, of each turn of a ride and of an own talk tells where the time went: `ride` or `guard`
 (`ride-city` and `guard-city` are where these objects run), `listen`, `ear` or `near` (the second listens), `words` or `reply`, `save` and `total`. `total`
 starts when the request reaches the Worker, so the last part of the way of the clip is in it.

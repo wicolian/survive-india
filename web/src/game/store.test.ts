@@ -11,7 +11,7 @@ import type { Feel } from "./tone";
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true; mic?: { save(): void; load(): boolean } } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; play?: Deps["speaker"]["play"]; wait?: Deps["wait"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true; mic?: { save(): void; load(): boolean } } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -26,8 +26,8 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
     {
       net,
       recorder: { record, finish() {}, cancel() {} },
-      speaker: { unlock() {}, stop() {}, play: async () => "played" },
-      wait: () => new Promise((r) => setTimeout(r, 0)),
+      speaker: { unlock() {}, stop() {}, play: over.play ?? (async () => "played") },
+      wait: over.wait ?? (() => new Promise((r) => setTimeout(r, 0))),
       onLevel() {},
       onMouth() {},
       onStreet: (feel) => void did.push(feel),
@@ -233,6 +233,53 @@ describe("a turn", () => {
     expect(game.get().slips[0]?.fixed).toBe(true);
     expect(saved.sounds).toMatchObject([{ roman: "haLLi" }]);
   });
+});
+
+describe("a line that is sent at the first pause", () => {
+  const half = clip(), whole = clip();
+  const said = (goesOn: boolean) => async (o?: Parameters<Recorder["record"]>[0]) => {
+    o?.onOpen?.();
+    o?.onPause?.(Promise.resolve(half));
+    await new Promise((r) => setTimeout(r, 5));
+    if (goesOn) o?.onMore?.();
+    return whole;
+  };
+
+  it("is answered from there when it was the whole line, and is sent only once", async () => {
+    const { game, until, turn } = await ride("ok", { record: said(false) });
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(turn.mock.calls.map(([a]) => [a.audio === half.wav, a.at])).toEqual([[true, 0]]);
+  });
+
+  it("is taken back when the player goes on, and he answers the whole line as the same turn", async () => {
+    const street = mockTransport(new URLSearchParams("ms=0&say=ok"));
+    const slow: Transport["turn"] = (a, signal) =>
+      a.audio === half.wav ? new Promise((_, no) => signal?.addEventListener("abort", () => no(signal.reason))) : street.turn(a, signal);
+    const { game, until, turn } = await ride("ok", { record: said(true), net: { ...street, turn: slow } });
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(turn.mock.calls.map(([a, signal]) => [a.audio === whole.wav, a.at, signal?.aborted])).toEqual([[false, 0, true], [true, 0, false]]);
+  });
+
+  it("goes the normal way when the early one did not get through", async () => {
+    const { game, until, turn } = await ride("offline,ok", { record: said(false) });
+    game.talk();
+    expect((await until((s) => s.turn?.turn === 1 && s.mode === "yours")).trouble).toBeNull();
+    expect(turn.mock.calls[1]?.[0].audio).toBe(whole.wav);
+  });
+});
+
+it("shows his words when his voice starts, and not before", async () => {
+  const hello = vi.fn<Deps["speaker"]["play"]>(async () => "played");
+  const { game, until } = await ride("ok", { play: hello, wait: (ms) => new Promise((r) => ms < 2000 && setTimeout(r, 0)) });
+  let start = () => {};
+  hello.mockImplementation((_, o) => new Promise(() => (start = () => o?.onStart?.())));
+  game.talk();
+  await until((s) => s.turn?.turn === 1 && s.playing === "npc");
+  expect(game.get().saying).toBeNull();
+  start();
+  expect(game.get().saying?.id).toBe("npc-1");
 });
 
 // Alone, a right word said fast can sound like its neighbour. So one more try decides, and a guess blames nobody.

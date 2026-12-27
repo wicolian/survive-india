@@ -208,6 +208,8 @@ export interface Misheard {
   meaning: string;
   /** A thing the street can show: "lizard", "tooth", "rat". */
   prop?: string;
+  /** The price was clear: he made his joke and answered the bid too. The line is not said again. */
+  answered?: boolean;
 }
 
 export interface Receipt {
@@ -299,6 +301,8 @@ export interface TurnOut {
   /** What the ear made of the player's last line. */
   ear?: EarReport;
   misheard?: Misheard;
+  /** Only the number did not come through. The first line in `say` is the price alone. */
+  askPrice?: boolean;
   /**
    * Ask the player to say this one word once more, alone: POST /api/drill with it. A right word said fast can sound like its
    * neighbour, so nothing counts yet: no price moved and nothing is saved. With `misheard`, the character is puzzled and
@@ -439,7 +443,7 @@ export interface DrillOut extends EarWord {
   asked?: "confirmed" | "cleared";
   /**
    * With `asked`, when the character waited for the word: the play as it stands now. Show it as the answer of a turn.
-   * Confirmed: puzzled as before, with `misheard`, and the price has not moved. Cleared: no `misheard`, and the character
+   * Confirmed: puzzled as before, with `misheard`. The price moves only when that line was a bid (`misheard.answered`). Cleared: no `misheard`, and the character
    * answers the line that the player had said before. The player does not say that line again.
    */
   turn?: TurnOut;
