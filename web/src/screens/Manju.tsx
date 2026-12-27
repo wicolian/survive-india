@@ -22,7 +22,7 @@ const LAST_WORDS_MS = 4200;
 export function Manju() {
   const { game, state } = useGame();
   /** The address says the language, so a link can open the call in Hindi. */
-  const tongue = tongueOf(usePart()) ?? KANNADA;
+  const tongue = tongueOf(usePart()) ?? tongueOf(state.scene?.lang ?? "") ?? KANNADA;
   const { lang, lines: help } = tongue;
   const own = lang.slice(0, 2);
   const spell = useRoman();

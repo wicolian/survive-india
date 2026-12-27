@@ -21,7 +21,9 @@ import { PageTop } from "./EarPage";
  *  microphone is the one big button, and the two sounds stand at its sides. */
 export function Say() {
   const { game, state } = useGame();
-  const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
+  // By a direct link the city comes after the page.
+  const [picked, setLang] = useState<Lang | null>(null);
+  const lang = picked ?? state.scene?.lang ?? "kn-IN";
   const [line, setLine] = useState<SayOut | null>(null);
   const wish = useTalk();
   const ear = useEar();

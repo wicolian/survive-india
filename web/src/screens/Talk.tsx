@@ -53,7 +53,8 @@ function OwnTalkPage() {
   const { game, state } = useGame();
   const part = usePart();
   const [stage, setStage] = useState<"wish" | "talk" | "card" | "recall" | "word">("wish");
-  const [lang, setLang] = useState<Lang>("kn-IN");
+  const [picked, setLang] = useState<Lang | null>(null);
+  const lang = picked ?? state.scene?.lang ?? "kn-IN";
   const [no, setNo] = useState<OwnNo | null>(null);
   const [making, setMaking] = useState<Making>({});
   const [own, setOwn] = useState<OwnTalk | null>(null);
@@ -665,7 +666,10 @@ function Wishes({ lang, onLang, talk, no, failed, retry, ask, example, open, sho
     <button type="button" className={rest ? "btn main wide" : "own-row"} disabled={busy} onClick={example}>
       <Icon name="play" size={20} />
       <span>
-        <b>{t("own.example")}</b>
+        <b>
+          {t("own.example")}
+          {lang !== "kn-IN" && ` (${languageName("kn-IN", state.ui)})`}
+        </b>
         <small>{t("own.exampleHow")}</small>
       </span>
     </button>

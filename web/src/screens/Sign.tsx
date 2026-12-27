@@ -27,7 +27,8 @@ interface Shot {
 /** A photo of a real sign: what it says, and a line to say there. */
 export function Sign() {
   const { game, state } = useGame();
-  const [lang, setLang] = useState<Lang>(state.scene?.lang ?? "kn-IN");
+  const [picked, setLang] = useState<Lang | null>(null);
+  const lang = picked ?? state.scene?.lang ?? "kn-IN";
   const [shot, setShot] = useState<Shot | null>(null);
   const [reading, setReading] = useState<StreetReading | null>(null);
   /** The words that are read already, while the rest comes. */
