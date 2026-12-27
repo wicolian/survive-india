@@ -11,14 +11,28 @@ const BLOCK = EAR_RATE / 50;
 const MIN_LEVEL = 0.012;
 
 /** Where the talking starts and stops, with a little room on each side. Null when it is quiet all the way. */
+const loud = (block: Float32Array) => {
+  let sum = 0;
+  for (const s of block) sum += s * s;
+  return Math.sqrt(sum / block.length) >= MIN_LEVEL;
+};
+
+/** Where the last quiet before the end begins. Null: it is loud all the way, so nobody can say where a voice began. */
+export function lastQuiet(samples: Float32Array): number | null {
+  let from: number | null = null;
+  for (let end = samples.length; end >= BLOCK; end -= BLOCK) {
+    if (!loud(samples.subarray(end - BLOCK, end))) from = end - BLOCK;
+    else if (from !== null) break;
+  }
+  return from;
+}
+
 export function speechIn(samples: Float32Array): [from: number, to: number] | null {
   let first = -1;
   let last = -1;
   for (let at = 0; at < samples.length; at += BLOCK) {
     const block = samples.subarray(at, at + BLOCK);
-    let sum = 0;
-    for (const s of block) sum += s * s;
-    if (Math.sqrt(sum / block.length) < MIN_LEVEL) continue;
+    if (!loud(block)) continue;
     if (first < 0) first = at;
     last = at + block.length;
   }

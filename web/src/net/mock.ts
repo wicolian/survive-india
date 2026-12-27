@@ -336,6 +336,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     if (FAILS.has(o)) throw new NetError(o as Failure, undefined, o === "busy" ? 5 : full && full !== "ever" ? 9000 : undefined, undefined, full ?? undefined);
   };
 
+  const phone = (query.get("phone") ?? "").split(",").filter((s) => s !== "empty") as Outcome[];
   const tries = (query.get("drill") ?? "ok").split(",");
   /** What the ear hears in the new sentence after the ride: `?fresh=slip,unsure,ok`. */
   const fresh = (query.get("fresh") ?? "ok").split(",") as Outcome[];
@@ -583,6 +584,12 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     },
     async ear({ text, lang }, signal) {
       await wait(ms * 1.4, signal);
+      if (query.has("phone") || (typeof location !== "undefined" && location.hash.startsWith("#manju"))) {
+        const outcome = phone.length > 1 ? phone.shift()! : phone[0] || "unsure";
+        if (outcome === "budget") throw new NetError("budget", undefined, 9000, undefined, "street");
+        fail(outcome);
+        return (await import("../phone/mock")).mockCheck(text, lang, outcome);
+      }
       const bus = await busLine(text);
       if (bus) {
         fail(query.get("bus") as Outcome);

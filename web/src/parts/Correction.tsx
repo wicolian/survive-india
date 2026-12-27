@@ -36,6 +36,17 @@ interface CardProps {
   onOpen?: (() => void) | undefined;
 }
 
+export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => (
+  <div className="ab">
+    {sounds.map(({ label, tone, on, onTap }) => (
+      <button key={label} type="button" className="ab-button" data-tone={tone} aria-pressed={on} disabled={busy} onClick={onTap}>
+        <Icon name={on ? "stop" : "play"} size={20} />
+        {label}
+      </button>
+    ))}
+  </div>
+);
+
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
 export function CorrectionCard({ lang, roman, text, script = true, capital = true, meaning, sounds, busy, tip, proof, fold: name, onOpen }: CardProps) {
   const [open, setOpen] = useState(false);
@@ -61,14 +72,7 @@ export function CorrectionCard({ lang, roman, text, script = true, capital = tru
         {meaning && <p className="say-means">{meaning}</p>}
         {capital && <CapitalHint text={roman} />}
       </div>
-      <div className="ab">
-        {sounds.map(({ label, tone, on, onTap }) => (
-          <button key={label} type="button" className="ab-button" data-tone={tone} aria-pressed={on} disabled={busy} onClick={onTap}>
-            <Icon name={on ? "stop" : "play"} size={20} />
-            {label}
-          </button>
-        ))}
-      </div>
+      <Sounds sounds={sounds} busy={busy} />
       <p className="tip">{tip}</p>
       {proof && (
         <details ref={fold} className="why how" onToggle={(event) => {

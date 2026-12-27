@@ -79,5 +79,8 @@ export function useTalk() {
   const file = (sound: File, got: Got, seconds = FILE_SECONDS.line) =>
     void run("sending", () => clipFromFile(sound, seconds).catch(() => null), got);
 
-  return { mic, wrong, setWrong, noMic, rest, turn, clear, fail, tap, file };
+  /** A turn already captured by a call. Use the same sending, cancellation and error states. */
+  const send = (clip: Clip, got: Got) => void run("sending", async () => clip, got);
+
+  return { mic, wrong, setWrong, noMic, rest, turn, clear, fail, tap, file, send };
 }

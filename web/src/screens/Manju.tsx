@@ -11,7 +11,9 @@ import { Map } from "../phone/Map";
 import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
-import { KANNADA, TONGUES, tongueOf, type Way } from "../phone/tongues";
+import { Check } from "../phone/Check";
+import { CallTurns, type Take } from "../phone/turns";
+import { KANNADA, TONGUES, tongueOf, type Tongue, type Way } from "../phone/tongues";
 
 type Stage = "rings" | "opening" | "talk" | "after";
 
@@ -20,9 +22,16 @@ const LAST_WORDS_MS = 4200;
 
 /** Manju phones you, live, on Sarvam Voice Agents. He listens all the time and can be interrupted, like on a real phone. */
 export function Manju() {
-  const { game, state } = useGame();
   /** The address says the language, so a link can open the call in Hindi. */
-  const tongue = tongueOf(usePart()) ?? tongueOf(state.scene?.lang ?? "") ?? KANNADA;
+  const { scene } = useGame().state;
+  const tongue = tongueOf(usePart()) ?? tongueOf(scene?.lang ?? "") ?? KANNADA;
+  return <Phone key={tongue.lang} tongue={tongue} />;
+}
+
+function Phone({ tongue }: { tongue: Tongue }) {
+  const { game, state } = useGame();
+  const [turns] = useState(() => new CallTurns());
+  const [take, setTake] = useState<Take | null>(null);
   const { lang, lines: help } = tongue;
   const own = lang.slice(0, 2);
   const spell = useRoman();
@@ -45,14 +54,27 @@ export function Manju() {
   /** A call that is over, or that we left, must not touch the next one. */
   const calls = useRef(0);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const release = () => {
       calls.current++;
       hangUp.current?.();
+      hangUp.current = null;
+      turns.clear();
       game.speaker.stop();
-    },
-    [game],
-  );
+    };
+    // A page in the back/forward cache may never unmount.
+    const hide = () => {
+      release();
+      setTake(null);
+      setStage("rings");
+      setLines([]);
+    };
+    addEventListener("pagehide", hide);
+    return () => {
+      removeEventListener("pagehide", hide);
+      release();
+    };
+  }, [game, turns]);
   useEffect(() => {
     if (stage !== "talk" || asks) return;
     const from = Date.now() - seconds * 1000;
@@ -67,6 +89,8 @@ export function Manju() {
     hangUp.current = null;
     game.speaker.stop();
     game.speaker.unlock();
+    turns.clear();
+    setTake(null);
     setWrong(null);
     setLines([]);
     setSpot("gate");
@@ -82,13 +106,20 @@ export function Manju() {
         if (!here()) return;
         setStage("talk");
         setLines((all) => [...all, line]);
-        if (line.who === "you") return;
+        if (line.who === "you") {
+          if (live) turns.said(line.text, tongue);
+          return;
+        }
         setSpot((from) => moves(line.text, from, tongue));
         if (!found(line.text, tongue)) return;
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
-      turn: (who) => here() && setTurn(who),
+      turn: (who) => {
+        if (!here()) return;
+        if (live) turns.turn(who);
+        setTurn(who);
+      },
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
       asks: () => {
         if (!here()) return;
@@ -98,6 +129,9 @@ export function Manju() {
       over: () => {
         if (!here()) return;
         calls.current++;
+        hangUp.current = null;
+        setTake(turns.best());
+        turns.clear();
         chime("hang");
         setStage("after");
       },
@@ -110,12 +144,13 @@ export function Manju() {
     }
     if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
     try {
-      const stop = await dial(tongue, hears);
+      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm));
       if (!here()) return stop();
       hangUp.current = stop;
     } catch (e) {
       if (!here()) return;
       calls.current++;
+      turns.clear();
       setStage("rings");
       if (e instanceof MicError) setWrong(`${t(`trouble.${e.problem}.title`)}. ${t(`trouble.${e.problem}.body`)}`);
       else if (e instanceof NetError && e.failure === "budget") setWrong(t("manju.off"));
@@ -161,7 +196,7 @@ export function Manju() {
       <main className="play line" data-stage="after">
         <Map at={map} spot={spot} talks={null} tongue={tongue} />
         {header}
-        <After lines={lines} won={lines.some((l) => l.who === "manju" && found(l.text, tongue))} lang={own} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
+        <After lines={lines} won={lines.some((l) => l.who === "manju" && found(l.text, tongue))} tongue={tongue} take={take} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
       </main>
     );
 
@@ -309,46 +344,63 @@ interface Recall {
   go: () => void;
 }
 
-function After({ lines, won, lang, seconds, recorded, roman, again, recall }: { lines: Said[]; won: boolean; lang: string; seconds: number; recorded: boolean; roman: (text: string) => string; again: () => void; recall: Recall | null }) {
+function After({ lines, won, tongue, take, seconds, recorded, roman, again, recall }: {
+  lines: Said[];
+  won: boolean;
+  tongue: Tongue;
+  take: Take | null;
+  seconds: number;
+  recorded: boolean;
+  roman: (text: string) => string;
+  again: () => void;
+  recall: Recall | null;
+}) {
+  const lang = tongue.lang.slice(0, 2);
   const understood = won && !recorded;
   const tries = recall && !recall.right;
-  const check = (
-    <button type="button" className={understood ? "btn main wide" : "link"} onClick={() => openPage("ear")}>
-      {t("manju.checkSounds")}
-    </button>
+  const summary = (reviewing: boolean) => (
+    <>
+      <h1 className="small">{recall?.right != null ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word }) : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
+      {!understood && !reviewing && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
+      {lines.length > 0 && (
+        <details className="why" key={String(reviewing)}>
+          <summary>{t("manju.transcript")}</summary>
+          {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
+          <ol className="line-said-all">
+            {lines.map(({ who, text }, i) => (
+              <li key={i} data-who={who}>
+                <span lang={lang}>{text}</span>
+                <small>{roman(text)}</small>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </>
+  );
+  if (!recorded) return (
+    <section className="sheet won line-check">
+      <Check take={take} tongue={tongue} roman={roman} again={again} summary={summary} />
+    </section>
   );
   return (
     <section className="sheet won">
-      <div className="sheet-body centre">
-        <h1 className="small">{recall?.right != null ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word }) : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
-        {!understood && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
-        {lines.length > 0 && (
-          <details className="why">
-            <summary>{t("manju.transcript")}</summary>
-            {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
-            <ol className="line-said-all">
-              {lines.map(({ who, text }, i) => (
-                <li key={i} data-who={who}>
-                  <span lang={lang}>{text}</span>
-                  <small>{roman(text)}</small>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
-      </div>
+      <div className="sheet-body centre">{summary(false)}</div>
       <div className="dock stack">
-        {understood && check}
         {tries && (
           <button type="button" className="btn main wide" onClick={recall.go}>
             {t("manju.recall")}
           </button>
         )}
-        <button type="button" className={understood || tries ? "link" : "btn main wide"} onClick={again}>
+        <button type="button" className={tries ? "link" : "btn main wide"} onClick={again}>
           <Icon name="phone" />
-          {t(recorded ? "manju.nowYou" : "call.again")}
+          {t("manju.nowYou")}
         </button>
-        {!understood && !tries && check}
+        {!tries && (
+          <button type="button" className="link" onClick={() => openPage("ear")}>
+            {t("manju.checkSounds")}
+          </button>
+        )}
       </div>
     </section>
   );
