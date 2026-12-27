@@ -97,6 +97,9 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
     async play(src, o = {}) {
       stop?.();
       let dead = false;
+      // A player's Blob is never in the sound cache. Its URL must go too, even
+      // when stop() raced the load or another sound took its place.
+      let temporary: string | undefined;
       let finish: (how: Played) => void = () => {};
       const result = new Promise<Played>((r) => (finish = r));
       const halt = () => {
@@ -111,6 +114,10 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
           clip = await load(src);
         } catch {
           return finish("failed");
+        }
+        if (typeof src !== "string") {
+          if (dead) return URL.revokeObjectURL(clip.url);
+          temporary = clip.url;
         }
         if (dead) return;
         let levels: Float32Array | null = null;
@@ -144,7 +151,9 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
         el.onplaying = null;
         stop = null;
         el.pause();
+        if (temporary) el.removeAttribute("src");
       }
+      if (temporary) URL.revokeObjectURL(temporary);
       o.onLevel?.(0);
       return how;
     },

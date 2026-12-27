@@ -11,7 +11,8 @@ import { Map } from "../phone/Map";
 import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
-import { KANNADA, TONGUES, tongueOf, type Way } from "../phone/tongues";
+import { CallTurns } from "../phone/turns";
+import { KANNADA, TONGUES, tongueOf, type Tongue, type Way } from "../phone/tongues";
 
 type Stage = "rings" | "opening" | "talk" | "after";
 
@@ -20,9 +21,14 @@ const LAST_WORDS_MS = 4200;
 
 /** Manju phones you, live, on Sarvam Voice Agents. He listens all the time and can be interrupted, like on a real phone. */
 export function Manju() {
-  const { game, state } = useGame();
   /** The address says the language, so a link can open the call in Hindi. */
   const tongue = tongueOf(usePart()) ?? KANNADA;
+  return <Phone key={tongue.lang} tongue={tongue} />;
+}
+
+function Phone({ tongue }: { tongue: Tongue }) {
+  const { game, state } = useGame();
+  const [turns] = useState(() => new CallTurns());
   const { lang, lines: help } = tongue;
   const own = lang.slice(0, 2);
   const spell = useRoman();
@@ -45,14 +51,26 @@ export function Manju() {
   /** A call that is over, or that we left, must not touch the next one. */
   const calls = useRef(0);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const release = () => {
       calls.current++;
       hangUp.current?.();
+      hangUp.current = null;
+      turns.clear();
       game.speaker.stop();
-    },
-    [game],
-  );
+    };
+    // A page in the back/forward cache may never unmount.
+    const hide = () => {
+      release();
+      setStage("rings");
+      setLines([]);
+    };
+    addEventListener("pagehide", hide);
+    return () => {
+      removeEventListener("pagehide", hide);
+      release();
+    };
+  }, [game, turns]);
   useEffect(() => {
     if (stage !== "talk" || asks) return;
     const from = Date.now() - seconds * 1000;
@@ -67,6 +85,7 @@ export function Manju() {
     hangUp.current = null;
     game.speaker.stop();
     game.speaker.unlock();
+    turns.clear();
     setWrong(null);
     setLines([]);
     setSpot("gate");
@@ -82,13 +101,20 @@ export function Manju() {
         if (!here()) return;
         setStage("talk");
         setLines((all) => [...all, line]);
-        if (line.who === "you") return;
+        if (line.who === "you") {
+          if (live) turns.said(line.text, tongue);
+          return;
+        }
         setSpot((from) => moves(line.text, from, tongue));
         if (!found(line.text, tongue)) return;
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
-      turn: (who) => here() && setTurn(who),
+      turn: (who) => {
+        if (!here()) return;
+        if (live) turns.turn(who);
+        setTurn(who);
+      },
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
       asks: () => {
         if (!here()) return;
@@ -110,12 +136,13 @@ export function Manju() {
     }
     if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
     try {
-      const stop = await dial(tongue, hears);
+      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm));
       if (!here()) return stop();
       hangUp.current = stop;
     } catch (e) {
       if (!here()) return;
       calls.current++;
+      turns.clear();
       setStage("rings");
       if (e instanceof MicError) setWrong(`${t(`trouble.${e.problem}.title`)}. ${t(`trouble.${e.problem}.body`)}`);
       else if (e instanceof NetError && e.failure === "budget") setWrong(t("manju.off"));

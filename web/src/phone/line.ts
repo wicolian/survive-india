@@ -29,7 +29,7 @@ const ASK = { org_id: "survive-india", workspace_id: "phone" };
 const PATIENCE_S = 12;
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
-export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
+export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void): Promise<HangUp> {
   // The SDK opens the line first and asks for the microphone second. A "no" would then cost a call.
   await askMic();
   const { ConversationAgent, BrowserAudioInterface, InteractionType, AgentState } = await import("@sarvam/voice-agents-sdk/browser");
@@ -42,6 +42,15 @@ export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
     audioRole("playback");
     hears.over();
   };
+  // Tap the SDK's own 16 kHz mono PCM. Never open another microphone for the check.
+  class CallAudio extends BrowserAudioInterface {
+    override start(send: (pcm: Uint8Array, frames: number) => Promise<void>) {
+      return super.start((pcm, frames) => {
+        if (!ended) input(pcm);
+        return send(pcm, frames);
+      });
+    }
+  }
   const agent = new ConversationAgent({
     apiKey: "",
     baseUrl: `${location.origin}/api/phone/`,
@@ -55,7 +64,7 @@ export async function dial(tongue: Tongue, hears: Hears): Promise<HangUp> {
       input_sample_rate: 16_000,
       output_sample_rate: 16_000,
     } as ConstructorParameters<typeof ConversationAgent>[0]["config"],
-    audioInterface: new BrowserAudioInterface(16_000),
+    audioInterface: new CallAudio(16_000),
     transcriptCallback: async ({ role, content }) => hears.said({ who: String(role) === "user" ? "you" : "manju", text: content }),
     stateCallback: async (state) => {
       if (state === AgentState.SPEAKING) {
