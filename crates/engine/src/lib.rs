@@ -13,6 +13,7 @@ mod numbers;
 mod scene;
 pub mod talk;
 mod tone;
+mod tongue;
 mod understand;
 pub mod voice;
 
@@ -23,4 +24,5 @@ pub use library::*;
 pub use numbers::Numbers;
 pub use scene::*;
 pub use tone::*;
+pub use tongue::Tongue;
 pub use understand::*;

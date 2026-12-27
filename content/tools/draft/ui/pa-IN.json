@@ -550,5 +550,15 @@
  "horses": "ਘੋੜੇ",
  "Horses? My auto has an engine, not horses!": "ਘੋੜੇ? ਮੇਰੇ ਆਟੋ ਵਿੱਚ ਤਾਂ ਇੰਜਣ ਲੱਗਿਆ ਹੈ, ਘੋੜੇ ਨਹੀਂ!",
  "sugarcane": "ਗੰਨਾ",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "ਗੰਨਾ? ਰੁਕੋ, ਪਹਿਲਾਂ ਆਪਾਂ ਗੰਨੇ ਦਾ ਰਸ ਪੀ ਲਈਏ!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "ਗੰਨਾ? ਰੁਕੋ, ਪਹਿਲਾਂ ਆਪਾਂ ਗੰਨੇ ਦਾ ਰਸ ਪੀ ਲਈਏ!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} ਰੁਪਏ। ਕੰਨੜ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} ਰੁਪਏ। ਹਿੰਦੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} ਰੁਪਏ। ਤਾਮਿਲ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} ਰੁਪਏ। ਤੇਲਗੂ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} ਰੁਪਏ। ਮਲਿਆਲਮ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} ਰੁਪਏ। ਮਰਾਠੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} ਰੁਪਏ। ਬੰਗਾਲੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} ਰੁਪਏ। ਗੁਜਰਾਤੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} ਰੁਪਏ। ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} ਰੁਪਏ। ਉੜੀਆ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ!"
 }

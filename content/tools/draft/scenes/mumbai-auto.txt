@@ -48,6 +48,7 @@ hold | {price} रुपयांपेक्षा कमी नाही, म�
 hold | नाही हो, {price} रुपये. हा शेवटचा भाव | No, {price} rupees. That is the last price
 too_low | एवढ्यात फक्त वडापाव येतो! {price} रुपये | That only buys a vada pav! {price} rupees
 too_low | एवढ्यात फक्त हॉर्न वाजेल! {price} रुपये | For that, only the horn will work! {price} rupees
+tease | {price} रुपये. मराठीत विचारा, कमी होतील! | {price} rupees. Ask me in Marathi and it costs less!
 call_back | अहो, थांबा थांबा! {price} रुपयांत या | Hey, wait, wait! Come for {price} rupees
 call_back | रागावता कशाला? या, {price} रुपये पुरे | Why be angry? Come, {price} rupees is enough
 agree | ठीक आहे, {price} रुपये. बसा, निघूया | Okay, {price} rupees. Sit down, let us go

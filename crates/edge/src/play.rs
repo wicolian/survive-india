@@ -1,9 +1,9 @@
 //! The game API without the web server: what happens for a start, a turn, a drill and a voice copy.
 
 use crate::contract::*;
-use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Worded};
+use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Past, Spoke, Worded};
 use crate::sound::{Signer, Sound};
-use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
+use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Tongue, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -51,6 +51,15 @@ pub struct Session {
     /// What the end card teaches about respect. Only words of our own lists, never the player's line.
     #[serde(default)]
     pub manners: Vec<Lesson>,
+    /// What the character said, with `{price}` in the place of each number, so that he says nothing twice. Never the player's words.
+    #[serde(default)]
+    pub said: Vec<String>,
+}
+
+impl Session {
+    fn past(&self, tongue: Tongue) -> Past<'_> {
+        Past { tongue, said: &self.said }
+    }
 }
 
 /// The ride that a line answers. The app sends a line at the first pause of the player, and takes it back when they go on: then the
@@ -88,15 +97,16 @@ struct Heard {
     manner: Manner,
     /// The player said the line that the app showed, and not something of their own.
     read: bool,
+    tongue: Tongue,
 }
 
 /// All that the words of an answer depend on. When these are the same, words that were found early still fit.
-type Key = (Move, Mood, Feel, Tone, u32, Option<Day>);
+type Key = (Move, Mood, Feel, Tone, u32, Option<Day>, Tongue);
 
-fn key(turn: &Turn, game: &Game, tone: Tone) -> Key {
+fn key(turn: &Turn, game: &Game, tone: Tone, tongue: Tongue) -> Key {
     // He is puzzled about a word, and has a line for that, also when he answers the bid behind it.
     let mv = if turn.trap.is_some() { Move::Misheard } else { turn.mv };
-    (mv, turn.mood, Feel::of(game.local), tone, game.asked, game.day)
+    (mv, turn.mood, Feel::of(game.local), tone, game.asked, game.day, tongue)
 }
 
 /// The line that the player can say after a rude one.
@@ -132,7 +142,7 @@ impl<'a, T: Transport> Street<'a, T> {
         // The id is random, so it can pick the greeting.
         let salt = id.bytes().map(usize::from).sum();
         let npc = match day {
-            None => self.fixed_line(scene, &turn, 0, ui, salt),
+            None => self.fixed_line(scene, &turn, 0, ui, salt, Past::default()),
             Some(d) => Offered {
                 id: format!("day-{}", d.name()), text: d.lines().opening[lang].clone(),
                 meaning: pick(&d.lines().opening, ui).into(), offer: None, recall: None,
@@ -142,8 +152,9 @@ impl<'a, T: Transport> Street<'a, T> {
             self.desk.library.replay_words(scene, lang, words)
         } else { vec![] };
         let mut session = Session {
-            id, ui: ui.into(), started_ms: now_ms, game, practice, npc, say: vec![], words: vec![], held: String::new(), manners: vec![],
+            id, ui: ui.into(), started_ms: now_ms, game, practice, npc, say: vec![], words: vec![], held: String::new(), manners: vec![], said: vec![],
         };
+        self.remember(scene, &mut session, turn.price);
         session.say = self.offers(scene, &session);
         let out = self.out(scene, &session, &turn, None);
         (session, out)
@@ -179,8 +190,8 @@ impl<'a, T: Transport> Street<'a, T> {
         let salt = session.game.turn as usize + 1 + session.id.len() + session.started_ms as usize % 7;
         let start = self.desk.now();
         let doubts = RefCell::new(vec![]);
-        let ready = |turn: &Turn, words: Option<&Worded>, asked: u32| voice(turn, &self.answer(scene, turn, words, asked, &session.ui, salt));
-        let Heard { transcript, said, report, draft, manner, read } = match &line {
+        let ready = |turn: &Turn, words: Option<&Worded>, key: Key| voice(turn, &self.answer(scene, turn, words, key.4, &session.ui, salt, session.past(key.6)));
+        let Heard { transcript, said, report, draft, manner, read, tongue } = match &line {
             Some(l) => self.read_line(scene, session, l, clip, &doubts, ready).await?,
             None => self.free_line(scene, session, clip, None, ready).await?,
         };
@@ -188,7 +199,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
 
         let mut game = session.game.clone();
-        let turn = game.step_spoken(scene, &said, report.as_ref(), manner.tone, on_way(scene, &game, &transcript));
+        let turn = game.step_in_tongue(scene, &said, report.as_ref(), manner.tone, on_way(scene, &game, &transcript), tongue);
         if let Some(report) = &report {
             game.only_a_doubt(&doubts.borrow(), report);
         }
@@ -197,10 +208,10 @@ impl<'a, T: Transport> Street<'a, T> {
             let from = self.desk.now();
             let worded = match draft {
                 Some(words) => words,
-                None => self.words(scene, key(&turn, &game, manner.tone), &transcript, &session.ui).await,
+                None => self.words(scene, session, key(&turn, &game, manner.tone, tongue), &transcript).await,
             };
             self.desk.mark(if worded.is_some() { "words" } else { "fixed" }, from);
-            let npc = self.answer(scene, &turn, worded.as_ref(), game.asked, &session.ui, salt);
+            let npc = self.answer(scene, &turn, worded.as_ref(), game.asked, &session.ui, salt, session.past(tongue));
             voice(&turn, &npc);
             npc
         };
@@ -222,6 +233,7 @@ impl<'a, T: Transport> Street<'a, T> {
         }
         session.game = game;
         session.npc = npc;
+        self.remember(scene, session, turn.price);
         session.held = line.filter(|_| session.game.asking().is_some()).map(|l| l.text).unwrap_or_default();
         session.words = report.map(|r| r.words.into_iter().map(|w| w.meant).collect()).unwrap_or_default();
         if manner.tone.hurts() {
@@ -231,8 +243,14 @@ impl<'a, T: Transport> Street<'a, T> {
         Ok(TurnOut { tone: Some(manner.tone), heard, ..self.out(scene, session, &turn, ear) })
     }
 
-    async fn words(&self, scene: &Scene, (mv, mood, feel, tone, asked, day): Key, transcript: &str, ui: &str) -> Option<Worded> {
-        self.desk.word(scene, mv, mood, feel, tone, transcript, ui, asked, day).await
+    async fn words(&self, scene: &Scene, session: &Session, (mv, mood, feel, tone, asked, day, tongue): Key, transcript: &str) -> Option<Worded> {
+        self.desk.word(scene, mv, mood, feel, tone, transcript, &session.ui, asked, day, session.past(tongue)).await
+    }
+
+    /// Keeps the line that the character says now. The same line with another number is the same line.
+    fn remember(&self, scene: &Scene, session: &mut Session, price: Option<u32>) {
+        let words = price.and_then(|p| self.desk.library.numbers(scene.lang)?.say(p));
+        session.said.push(words.map_or(session.npc.text.clone(), |w| session.npc.text.replace(w, PRICE)));
     }
 
     /// The words that the character acted on: what speech-to-text wrote, with the word that the ear heard in its place. One
@@ -303,7 +321,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// it looks at that moment, when its words are there before the ear is done.
     async fn read_line(
         &self, scene: &Scene, session: &Session, line: &Offered, clip: &Wav, doubts: &RefCell<Vec<String>>,
-        ready: impl Fn(&Turn, Option<&Worded>, u32),
+        ready: impl Fn(&Turn, Option<&Worded>, Key),
     ) -> Result<Heard, Failure> {
         let from = self.desk.now();
         let (plan, heard) = self.desk.first(clip, &line.text, scene.lang).await?;
@@ -349,9 +367,9 @@ impl<'a, T: Transport> Street<'a, T> {
         let answer = |said: &Said, report: &Report, tone: Tone| {
             let mut game = session.game.clone();
             let turn = game.step_spoken(scene, said, test(said).then_some(report), tone, on_way(scene, &game, &transcript));
-            (key(&turn, &game, tone), turn)
+            (key(&turn, &game, tone, Tongue::Street), turn)
         };
-        let done = |said, report, draft, manner| Heard { transcript: transcript.clone(), said, report, draft, manner, read: true };
+        let done = |said, report, draft, manner| Heard { transcript: transcript.clone(), said, report, draft, manner, read: true, tongue: Tongue::Street };
 
         let closer = pin!(async {
             let from = self.desk.now();
@@ -380,7 +398,7 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         };
         let (guess, turn) = answer(&said, &quick, manner.tone);
-        let draft = pin!(self.words(scene, guess, &transcript, &session.ui));
+        let draft = pin!(self.words(scene, session, guess, &transcript));
         let (report, draft) = match select(closer, draft).await {
             Either::Left((report, draft)) if answer(&said, &report, manner.tone).0 == guess => {
                 let from = self.desk.now();
@@ -390,7 +408,7 @@ impl<'a, T: Transport> Street<'a, T> {
             }
             Either::Left((report, _)) => (report, None),
             Either::Right((words, closer)) => {
-                ready(&turn, words.as_ref(), guess.4);
+                ready(&turn, words.as_ref(), guess);
                 let report = closer.await;
                 let holds = answer(&said, &report, manner.tone).0 == guess;
                 (report, holds.then_some(words))
@@ -405,7 +423,7 @@ impl<'a, T: Transport> Street<'a, T> {
     /// already. No word is counted against the player here: see [`Desk::near_words`].
     async fn free_line(
         &self, scene: &Scene, session: &Session, clip: &Wav, whole: Option<strict_ear::ProbeResult>,
-        ready: impl Fn(&Turn, Option<&Worded>, u32),
+        ready: impl Fn(&Turn, Option<&Worded>, Key),
     ) -> Result<Heard, Failure> {
         let mut whole = match whole {
             Some(w) => w,
@@ -423,10 +441,11 @@ impl<'a, T: Transport> Street<'a, T> {
         whole.words.iter_mut().for_each(|w| w.text = called(&w.text));
         let transcript = whole.text.clone();
         let numbers = self.numbers(scene)?;
-        let step = |said: &Said, report: Option<&Report>, tone: Tone| {
+        let sure = self.desk.library.tongue(scene, &transcript);
+        let step = |said: &Said, report: Option<&Report>, tone: Tone, tongue: Tongue| {
             let mut game = session.game.clone();
-            let turn = game.step_spoken(scene, said, report, tone, on_way(scene, &game, &transcript));
-            (key(&turn, &game, tone), turn)
+            let turn = game.step_in_tongue(scene, said, report, tone, on_way(scene, &game, &transcript), tongue);
+            (key(&turn, &game, tone, tongue), turn)
         };
         let from = self.desk.now();
         let puzzled = Cell::new(false);
@@ -443,10 +462,10 @@ impl<'a, T: Transport> Street<'a, T> {
         // Most lines mean what their words say, so the answer starts from that, and the model's reading comes on the way.
         let empty = !transcript.chars().any(char::is_alphanumeric);
         let listed = self.desk.library.manners.get(&scene.lang).is_some_and(|m| m.find(&transcript).is_some());
-        let guess = (!empty && !listed).then(|| step(&understand(None, &transcript, scene, numbers, session.game.asked), None, Tone::Plain).0);
+        let guess = (!empty && !listed).then(|| step(&understand(None, &transcript, scene, numbers, session.game.asked), None, Tone::Plain, sure.unwrap_or_default()).0);
         let early = async {
             match guess {
-                Some(guess) => self.words(scene, guess, &transcript, &session.ui).await,
+                Some(guess) => self.words(scene, session, guess, &transcript).await,
                 None => None,
             }
         }
@@ -456,14 +475,20 @@ impl<'a, T: Transport> Street<'a, T> {
             let ((said, label), checked) = join(self.understood(scene, &session.game, &transcript, numbers), self.manner(scene, clip, &transcript, None)).await;
             let manner = if listed { checked } else { self.manner(scene, clip, &transcript, label.as_ref()).await };
             self.desk.mark("read", from);
-            let (now, turn) = step(&said, None, manner.tone);
+            // The model is asked only when the words alone cannot tell.
+            let tongue = sure.unwrap_or(match label.as_ref().map(|l| l.spoken).unwrap_or_default() {
+                Spoke::Street => Tongue::Street,
+                Spoke::Other => Tongue::Other,
+                Spoke::Unsure => Tongue::Plain,
+            });
+            let (now, turn) = step(&said, None, manner.tone, tongue);
             // He is puzzled about a word, and has a line for that.
             if puzzled.get() {
                 return (said, manner, now, None);
             }
-            let words = if guess == Some(now) { early.clone().await } else { self.words(scene, now, &transcript, &session.ui).await };
+            let words = if guess == Some(now) { early.clone().await } else { self.words(scene, session, now, &transcript).await };
             if !puzzled.get() {
-                ready(&turn, words.as_ref(), now.4);
+                ready(&turn, words.as_ref(), now);
             }
             (said, manner, now, Some(words))
         };
@@ -478,8 +503,8 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         };
         let (report, (said, manner, now, words)) = join(near, answer).await;
-        let holds = step(&said, report.as_ref(), manner.tone).0 == now;
-        Ok(Heard { transcript: transcript.clone(), said, report, draft: words.filter(|_| holds), manner, read: false })
+        let holds = step(&said, report.as_ref(), manner.tone, now.6).0 == now;
+        Ok(Heard { transcript: transcript.clone(), said, report, draft: words.filter(|_| holds), manner, read: false, tongue: now.6 })
     }
 
     async fn understood(&self, scene: &Scene, game: &Game, transcript: &str, numbers: &engine::Numbers) -> (Said, Option<Label>) {
@@ -513,8 +538,8 @@ impl<'a, T: Transport> Street<'a, T> {
         let ahead = async {
             let mut game = session.game.clone();
             let turn = game.settle(scene, None).filter(|_| asked)?.1?;
-            let key = key(&turn, &game, Tone::Plain);
-            Some((key, self.words(scene, key, &session.held, &session.ui).await))
+            let key = key(&turn, &game, Tone::Plain, Tongue::Street);
+            Some((key, self.words(scene, session, key, &session.held).await))
         };
         let longest = asked.then(|| self.desk.talk_ms());
         let hear = async {
@@ -543,7 +568,7 @@ impl<'a, T: Transport> Street<'a, T> {
         }
         let settled = if asked { session.game.settle(scene, Some(&ear.report)) } else { None };
         let mut turn = settled.as_ref().and_then(|s| s.1.as_ref()).map(|turn| {
-            let key = key(turn, &session.game, Tone::Plain);
+            let key = key(turn, &session.game, Tone::Plain, Tongue::Street);
             let words = ahead.filter(|a| a.0 == key).and_then(|a| a.1);
             Box::new(self.resumed(scene, session, turn, words.as_ref()))
         });
@@ -600,7 +625,8 @@ impl<'a, T: Transport> Street<'a, T> {
     /// The turn that waited for a word.
     fn resumed(&self, scene: &Scene, session: &mut Session, turn: &Turn, words: Option<&Worded>) -> TurnOut {
         let salt = session.game.turn as usize + session.id.len() + session.started_ms as usize % 7;
-        session.npc = self.answer(scene, turn, words, session.game.asked, &session.ui, salt);
+        session.npc = self.answer(scene, turn, words, session.game.asked, &session.ui, salt, session.past(Tongue::Street));
+        self.remember(scene, session, turn.price);
         session.say = self.offers(scene, session);
         session.held.clear();
         self.out(scene, session, turn, None)
@@ -625,20 +651,20 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     /// The character's answer: the model's words when they are good, else a line of the scene file.
-    fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, asked: u32, ui: &str, salt: usize) -> Offered {
+    fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, asked: u32, ui: &str, salt: usize, past: Past<'_>) -> Offered {
         match words {
             Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
-            None => self.fixed_line(scene, turn, asked, ui, salt),
+            None => self.fixed_line(scene, turn, asked, ui, salt, past),
         }
     }
 
-    fn fixed_line(&self, scene: &Scene, turn: &Turn, asked: u32, ui: &str, salt: usize) -> Offered {
+    fn fixed_line(&self, scene: &Scene, turn: &Turn, asked: u32, ui: &str, salt: usize, past: Past<'_>) -> Offered {
         if let Some(i) = turn.trap {
             // "Rice? I drive an auto!" And then what the price is now, or the question for it.
             let joke = &scene.traps[i].line;
             let rest = match turn.mv {
                 Move::Misheard => turn.asks_price.then(|| self.how_many(scene, ui)).flatten(),
-                _ => Some(self.fixed_line(scene, &Turn { trap: None, ..turn.clone() }, asked, ui, salt)),
+                _ => Some(self.fixed_line(scene, &Turn { trap: None, ..turn.clone() }, asked, ui, salt, past)),
             };
             let joke = Offered { id: "npc".into(), text: joke.text.clone(), meaning: pick(&joke.meaning, ui).into(), offer: None, recall: None };
             return match rest {
@@ -651,7 +677,7 @@ impl<'a, T: Transport> Street<'a, T> {
         }
         // The checks of a scene file make sure that every move has lines.
         let lines = &scene.lines[&spoken_as(turn.mv, asked)];
-        let spoken = &lines[salt % lines.len()];
+        let spoken = past.next(lines, scene.lang, salt).unwrap_or(&lines[0]);
         let meaning = pick(&spoken.meaning, ui);
         let scold = self.desk.library.manners.get(&scene.lang).filter(|_| turn.mood == Mood::Angry).map_or(&[][..], |m| &m.scold);
         match scold.get(salt % scold.len().max(1)) {

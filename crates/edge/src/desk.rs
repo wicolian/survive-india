@@ -2,7 +2,7 @@
 
 use crate::contract::{Fail, Failure, PhraseHeard, SarvamReceipt};
 use engine::voice::{can_be_read, check, check_meaning, echoes, guesses_who, names_a_price, speaks_about_them, starts_too_early, tells_the_day, tells_the_job, with_price, Refused};
-use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Tone};
+use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Spoken, Tone, Tongue};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
 use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Transport, TALK};
@@ -131,6 +131,18 @@ pub struct Label {
     pub tone: Tone,
     #[serde(default)]
     pub tone_word: Option<String>,
+    #[serde(default)]
+    pub spoken: Spoke,
+}
+
+/// The model's word on the language of a line. It only counts when the words alone cannot tell: see [`Library::tongue`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Spoke {
+    #[default]
+    Street,
+    Other,
+    Unsure,
 }
 
 /// A line of the character, checked and with its number in place.
@@ -139,6 +151,35 @@ pub struct Worded {
     /// With `{price}` still in it.
     pub text: String,
     pub meaning: String,
+}
+
+/// What the character keeps in mind for his next words.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Past<'a> {
+    /// The language of the player's line.
+    pub tongue: Tongue,
+    /// His own lines so far, with `{price}` in the place of the number.
+    pub said: &'a [String],
+}
+
+impl Past<'_> {
+    /// "You speak Kannada nicely" is for a line in Kannada, and once in a ride.
+    pub fn may_praise(&self, lang: Lang) -> bool {
+        self.tongue == Tongue::Street && !self.said.iter().any(|l| Library::names_the_language(lang, l))
+    }
+
+    pub fn has(&self, line: &str) -> bool {
+        self.said.iter().any(|l| l.contains(line))
+    }
+
+    /// The fixed line for this moment: one that is true now and was not said yet, starting from `salt`. When all of them were
+    /// said, the one that is the longest time ago.
+    pub fn next<'l>(&self, lines: &'l [Spoken], lang: Lang, salt: usize) -> Option<&'l Spoken> {
+        let turned = || (0..lines.len()).map(|i| &lines[(salt + i) % lines.len()]);
+        let fits = |l: &&Spoken| self.may_praise(lang) || !Library::names_the_language(lang, &l.text);
+        let last = |l: &&Spoken| self.said.iter().rposition(|s| s.contains(&l.text)).map_or(0, |i| i + 1);
+        turned().filter(fits).min_by_key(last).or_else(|| turned().next())
+    }
 }
 
 /// How the player sounds to the character. The words of the character depend on this, and not on each point of the meter.
@@ -716,7 +757,10 @@ impl<'a, T: Transport> Desk<'a, T> {
             tone: how they speak to the driver or seller. polite: a kind word such as brother, sir or please. rude: a \
             \"you\" without respect, or an order without respect. angry: an insult. sorry: they say sorry for how they \
             spoke. plain: everything else. To refuse a price, or to call it too much, is plain.\n\
-            tone_word: the one word of the line that shows the tone, copied exactly. null when the tone is plain.";
+            tone_word: the one word of the line that shows the tone, copied exactly. null when the tone is plain.\n\
+            spoken: the language that they spoke, by its words and not by its letters: English is often written in the \
+            letters of the street language. street: the words are of \"language\", also with some English in between. \
+            other: the sentence is English or another language. unsure: only a number, a name, or one word.";
         let price = if asked > 0 { format!("{asked} rupees") } else { "no price yet".into() };
         let user = json!({
             "language": code(scene.lang), "wanted": engine::pick(&scene.want.meaning, engine::EN),
@@ -724,23 +768,25 @@ impl<'a, T: Transport> Desk<'a, T> {
         });
         let number = json!({"type": ["integer", "null"]});
         let schema = json!({
-            "type": "object", "additionalProperties": false, "required": ["act", "place", "offer", "off", "tone", "tone_word"],
+            "type": "object", "additionalProperties": false, "required": ["act", "place", "offer", "off", "tone", "tone_word", "spoken"],
             "properties": {
                 "act": {"type": "string", "enum": ["greet", "want", "offer", "yes", "no", "less", "leave", "other", "unclear"]},
                 "place": {"type": "string", "enum": ["right", "other", "none"]},
                 "offer": number, "off": number,
                 "tone": {"type": "string", "enum": ["polite", "plain", "rude", "angry", "sorry"]},
                 "tone_word": {"type": ["string", "null"]},
+                "spoken": {"type": "string", "enum": ["street", "other", "unsure"]},
             },
         });
-        self.ask(system, user.to_string(), schema, 90, 0.0, READING).await
+        self.ask(system, user.to_string(), schema, 100, 0.0, READING).await
     }
 
     /// The model says the move in the character's own way. `None` when it fails or when the engine refuses the wording.
-    pub async fn word(&self, scene: &Scene, mv: Move, mood: Mood, feel: Feel, tone: Tone, transcript: &str, ui: &str, asked: u32, day: Option<engine::Day>) -> Option<Worded> {
+    pub async fn word(&self, scene: &Scene, mv: Move, mood: Mood, feel: Feel, tone: Tone, transcript: &str, ui: &str, asked: u32, day: Option<engine::Day>, past: Past<'_>) -> Option<Worded> {
         let numbers = self.library.numbers(scene.lang)?;
         if self.fixed_only { return None; }
-        let example = scene.lines.get(&spoken_as(mv, asked))?.first()?;
+        let example = past.next(scene.lines.get(&spoken_as(mv, asked))?, scene.lang, 0)?;
+        let praise = past.may_praise(scene.lang);
         let job = match mv {
             Move::AskWant => "Greet them back, and ask where they want to go or what they want.",
             Move::WrongWant => "They named another place or thing. Say so, and ask again.",
@@ -754,7 +800,8 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::Nudge => "They talked about something else. Give it half a sentence, then ask if your price is all right for them.",
             Move::NpcLeaves => "You have had enough. You end the talk and go.",
             Move::Bye => "They walked away. Say goodbye to them, without anger.",
-            Move::Greet | Move::Unclear | Move::Misheard => return None,
+            // He has one line for it, and nobody has to wait for that.
+            Move::Greet | Move::Unclear | Move::Misheard | Move::Tease => return None,
         };
         let job = match (mood, tone, mv.has_price()) {
             (Mood::Angry, _, true) => "They spoke to you without respect. Tell them off in a few words: one does not talk to you like that. Then say your price: {price} rupees.",
@@ -772,9 +819,10 @@ impl<'a, T: Transport> Desk<'a, T> {
             _ => " There is no deal yet: nobody sits down, nobody starts, and you do not say that you go now. The order is: what they want, then the price, then you go.",
         };
         let feel = match feel {
+            _ if past.tongue == Tongue::Other => format!("They did not speak {0} now, and you understood them. Never say that they speak {0}, and do not talk about their language.", name(scene.lang)),
             Feel::Visitor => "They sound like a visitor.".to_string(),
             // From "with effort" the model made "Their effort in speaking Kannada is nice".
-            Feel::Learner if mv == Move::Counter => format!("They are new to {0}, and you like to hear it. You may say so to them in three or four words, like \"You speak {0} nicely!\". Never speak of effort.", name(scene.lang)),
+            Feel::Learner if mv == Move::Counter && praise => format!("They are new to {0}, and you like to hear it. You may say so to them in three or four words, like \"You speak {0} nicely!\". Never speak of effort.", name(scene.lang)),
             Feel::Learner => format!("They are new to {}. You like it, and you do not talk about it.", name(scene.lang)),
             Feel::Local => "They sound almost local, and it makes you happy.".to_string(),
         };
@@ -804,11 +852,15 @@ impl<'a, T: Transport> Desk<'a, T> {
         for amount in numbers.find(&said).into_iter().rev() {
             said.replace_range(amount.start..amount.end, "(a price)");
         }
-        let user = json!({
+        let mut user = json!({
             "customer_said": said, "about_the_customer": feel, "your_mood": mood, "your_job_now": job,
             "a_plain_example": {"line": example.text, "meaning": engine::pick(&example.meaning, ui)},
             "answer": format!("line: your line in {0}. meaning: the same line, as a friendly person who grew up with {1} says it at the roadside. {1} only. Say what it means and not each word: people say \"Have you eaten?\" and not \"Is the food done?\". Add nothing and leave nothing out. Speak to the customer as {2}, never about them, and as \"I\", never as \"he\". It is what you say, never what your job is.", name(scene.lang), ui_name(ui), if speaks(ui) == Some(Lang::Hi) { "\"आप\"" } else { "\"you\"" }),
         });
+        if !past.said.is_empty() {
+            let from = past.said.len().saturating_sub(3);
+            user["you_said_before"] = json!({"lines": past.said[from..], "rule": "Say something new. Use none of these sentences again."});
+        }
         let text = json!({"type": "string"});
         let schema = json!({
             "type": "object", "additionalProperties": false, "required": ["line", "meaning"],
@@ -835,6 +887,8 @@ impl<'a, T: Transport> Desk<'a, T> {
         let clean = |text: &str, lang: Lang| if self.library.insults(text, lang) { Err(Refused::Insult) } else { Ok(()) };
         let guess = |text: &str, lang: Lang| if guesses_who(text, lang) { Err(Refused::Guess) } else { Ok(()) };
         let line = || check(&text, mv, scene.lang, numbers).and_then(|_| guess(&text, scene.lang)).and_then(|_| own_price(&text, scene.lang)).and_then(|_| clean(&text, scene.lang)).and_then(|_| if echo { Err(Refused::Echo) } else { Ok(()) })
+            .and_then(|_| if !praise && Library::names_the_language(scene.lang, &text) { Err(Refused::Praise) } else { Ok(()) })
+            .and_then(|_| if past.has(&text) { Err(Refused::Again) } else { Ok(()) })
             .and_then(|_| if starts_too_early(&text, mv, scene.lang) { Err(Refused::TooEarly) } else { Ok(()) });
         let shown = || check_meaning(&meaning, mv).and_then(|_| guess(&meaning, shown_in)).and_then(|_| own_price(&meaning, shown_in)).and_then(|_| clean(&meaning, shown_in))
             .and_then(|_| if tells_the_job(&meaning, job) || today.is_some_and(|fact| tells_the_day(&meaning, fact)) { Err(Refused::Job) } else { Ok(()) })

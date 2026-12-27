@@ -550,5 +550,15 @@
  "horses": "ಕುದುರೆಗಳು",
  "Horses? My auto has an engine, not horses!": "ಕುದುರೆಗಳಾ? ನನ್ನ ಆಟೋಗೆ ಇಂಜಿನ್ ಇದೆ, ಕುದುರೆ ಅಲ್ಲ!",
  "sugarcane": "ಕಬ್ಬು",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "ಕಬ್ಬಾ? ಇರಿ, ಮೊದಲು ಕಬ್ಬಿನ ಹಾಲು ಕುಡಿಯೋಣ!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "ಕಬ್ಬಾ? ಇರಿ, ಮೊದಲು ಕಬ್ಬಿನ ಹಾಲು ಕುಡಿಯೋಣ!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} ರೂಪಾಯಿ. ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} ರೂಪಾಯಿ. ಹಿಂದಿಯಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} ರೂಪಾಯಿ. ತಮಿಳಿನಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} ರೂಪಾಯಿ. ತೆಲುಗಿನಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} ರೂಪಾಯಿ. ಮಲಯಾಳಂನಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} ರೂಪಾಯಿ. ಮರಾಠಿಯಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} ರೂಪಾಯಿ. ಬಂಗಾಳಿಯಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} ರೂಪಾಯಿ. ಗುಜರಾತಿಯಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} ರೂಪಾಯಿ. ಪಂಜಾಬಿಯಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} ರೂಪಾಯಿ. ಒಡಿಯಾದಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!"
 }

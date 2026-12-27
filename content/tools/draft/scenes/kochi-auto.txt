@@ -48,6 +48,7 @@ hold | {price} രൂപയിൽ കുറയില്ല, എന്റെ വ�
 hold | ഇല്ല, {price} രൂപ. ഇത് അവസാന വാക്കാ | No, {price} rupees. That is my last word
 too_low | അതിന് ഒരു പഴംപൊരി കിട്ടും! {price} രൂപ | That buys one banana fritter! {price} rupees
 too_low | അതിന് ഹോൺ മാത്രം അടിക്കാം! {price} രൂപ | For that I can only blow the horn! {price} rupees
+tease | {price} രൂപ. മലയാളത്തിൽ ചോദിച്ചാൽ കുറയും! | {price} rupees. Ask me in Malayalam and it costs less!
 call_back | അയ്യോ, നിൽക്കൂ നിൽക്കൂ! {price} രൂപയ്ക്ക് വരൂ | Oh, wait, wait! Come for {price} rupees
 call_back | ദേഷ്യം എന്തിനാ? വരൂ, {price} രൂപ മതി | Why be angry? Come, {price} rupees is enough
 agree | ശരി, {price} രൂപ. കയറൂ, പോകാം | Okay, {price} rupees. Get in, let us go

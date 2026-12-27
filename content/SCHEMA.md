@@ -128,6 +128,7 @@ An object: move to a list of `{ text, meaning }`. Two or more for each move. The
 | `counter` | A lower price than before | `{price}` required |
 | `hold` | No lower than this | `{price}` required |
 | `too_low` | The offer is an insult. The price stays | `{price}` required |
+| `tease` | One is enough, and a scene can do without. They bargained in English: he understood, holds his price and says what would lower it | `{price}` required |
 | `call_back` | The player starts to walk away. Call them back with a lower price | `{price}` required |
 | `agree` | Deal | `{price}` required |
 | `unclear` | Not understood. Ask to say it again, kindly | |

@@ -48,6 +48,7 @@ hold | {price} રૂપિયાથી ઓછા નહીં થાય, મા
 hold | ના ના, {price} રૂપિયા. આ છેલ્લી વાત | No no, {price} rupees. That is my last word
 too_low | એટલામાં તો ફાફડા આવે, જલેબી નહીં! {price} રૂપિયા | That buys the fafda, but not the jalebi! {price} rupees
 too_low | એટલામાં તો ફક્ત હોર્ન વાગે! {price} રૂપિયા | For that, only the horn will work! {price} rupees
+tease | {price} રૂપિયા. ગુજરાતીમાં બોલો, તો ઓછા થશે! | {price} rupees. Ask me in Gujarati and it costs less!
 call_back | અરે, ઊભા રહો ઊભા રહો! {price} રૂપિયામાં આવો | Hey, wait, wait! Come for {price} rupees
 call_back | ગુસ્સો કેમ કરો છો? આવો, {price} રૂપિયા ચાલશે | Why be angry? Come, {price} rupees is enough
 agree | ઠીક છે, {price} રૂપિયા. બેસો, જઈએ | Okay, {price} rupees. Sit down, let us go

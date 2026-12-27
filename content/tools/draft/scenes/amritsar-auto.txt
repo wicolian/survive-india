@@ -48,6 +48,7 @@ hold | {price} ਰੁਪਏ ਤੋਂ ਘੱਟ ਨਹੀਂ ਜੀ, ਮੇਰ�
 hold | ਨਹੀਂ ਜੀ, {price} ਰੁਪਏ। ਇਹ ਆਖ਼ਰੀ ਗੱਲ ਹੈ | No ji, {price} rupees. That is my last word
 too_low | ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਕੁਲਚਾ ਵੀ ਨਹੀਂ ਆਉਂਦਾ! {price} ਰੁਪਏ | That does not even buy a kulcha! {price} rupees
 too_low | ਇੰਨੇ ਵਿੱਚ ਤਾਂ ਸਿਰਫ਼ ਹਾਰਨ ਵੱਜੇਗਾ! {price} ਰੁਪਏ | For that, only the horn will work! {price} rupees
+tease | {price} ਰੁਪਏ। ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ, ਤਾਂ ਘੱਟ ਲੱਗਣਗੇ! | {price} rupees. Ask me in Punjabi and it costs less!
 call_back | ਓ ਰੁਕੋ ਰੁਕੋ ਜੀ! {price} ਰੁਪਏ ਵਿੱਚ ਆ ਜਾਓ | Oh wait, wait ji! Come for {price} rupees
 call_back | ਗੁੱਸਾ ਕਿਉਂ ਕਰਦੇ ਹੋ? ਆਓ, {price} ਰੁਪਏ ਬਹੁਤ ਨੇ | Why be angry? Come, {price} rupees is enough
 agree | ਠੀਕ ਹੈ ਜੀ, {price} ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ | Okay ji, {price} rupees. Sit down, let us go

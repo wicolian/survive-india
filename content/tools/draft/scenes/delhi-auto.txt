@@ -48,6 +48,7 @@ hold | {price} रुपये से कम नहीं होगा, मे�
 hold | नहीं जी, {price} रुपये। यही आख़िरी बात है | No ji, {price} rupees. That is my last word
 too_low | इतने में तो बस छोले मिलेंगे, भटूरे नहीं! {price} रुपये | That only buys the chole, not the bhature! {price} rupees
 too_low | इतने में तो सिर्फ़ हॉर्न बजेगा! {price} रुपये | For that, only the horn will work! {price} rupees
+tease | {price} रुपये। हिंदी में बोलिए, तो कम लगेगा! | {price} rupees. Ask me in Hindi and it costs less!
 call_back | अरे रुको रुको! {price} रुपये में आ जाओ | Hey, wait, wait! Come for {price} rupees
 call_back | नाराज़ क्यों होते हो? आओ, {price} रुपये बहुत हैं | Why be angry? Come, {price} rupees is enough
 agree | ठीक है, {price} रुपये। बैठो, चलते हैं | Okay, {price} rupees. Sit down, let us go

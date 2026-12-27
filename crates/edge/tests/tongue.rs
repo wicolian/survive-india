@@ -1,0 +1,117 @@
+//! The language of the street has a price. A bid in English is understood, joked about once, and never praised.
+
+use edge::contract::TurnOut;
+use edge::desk::Desk;
+use edge::play::{Session, Street};
+use edge::sound::Signer;
+use engine::{Library, Scene};
+use sarvam::mock::{speech, Mock};
+use sarvam::Sarvam;
+use serde_json::{json, Value};
+
+const NOW: u64 = 1_800_000_000_000;
+
+struct Town {
+    sarvam: Sarvam<Mock>,
+    library: Library,
+    signer: Signer,
+}
+
+impl Town {
+    fn new(chat: impl Fn(&Value) -> String + 'static) -> Town {
+        Town { sarvam: Sarvam::new(Mock::default().chat(chat), "k"), library: Library::built_in(), signer: Signer::new("k") }
+    }
+
+    async fn at_a_price(&self, scene: &Scene) -> (Session, TurnOut) {
+        let street = Street { desk: Desk::new(&self.sarvam, &self.library), signer: &self.signer };
+        let (mut session, _) = street.start(scene, "ride".into(), "en-IN", NOW);
+        let line = scene.hints.iter().find(|h| h.id == "want-1").unwrap();
+        let out = self.say(&mut session, &line.text).await;
+        assert!(out.money.asked > 0);
+        (session, out)
+    }
+
+    /// Something of their own, and not a line of the screen.
+    async fn say(&self, session: &mut Session, said: &str) -> TurnOut {
+        let street = Street { desk: Desk::new(&self.sarvam, &self.library), signer: &self.signer };
+        street.turn(session, &speech(said), None, NOW + 1).await.unwrap()
+    }
+}
+
+/// The ride of 28 Dec 2026: "You speak Kannada, so give 180 rupees", twice, to a player who had spoken English.
+#[tokio::test]
+async fn an_english_bid_gets_one_joke_and_the_price_comes_down_for_the_language_of_the_street() {
+    let town = Town::new(|_| "not json".into());
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, quote) = town.at_a_price(scene).await;
+    let asked = quote.money.asked;
+    let mut lines = vec![quote.npc.text];
+    let first = town.say(&mut session, "200 ಇಸ್ ಟೂ ಮಚ್ ಬ್ರದರ್. ಐ ಆಮ್ ಎ ಪೂರ್ ಸ್ಟೂಡೆಂಟ್. ಪ್ಲೀಸ್, 110.").await;
+    assert_eq!((first.money.asked, first.npc.meaning.as_str()), (asked, format!("{asked} rupees. Ask me in Kannada and it costs less!").as_str()));
+    let second = town.say(&mut session, "ವಿಲ್ ಯು ಕಮ್ ಫಾರ್ 120 ರುಪೀಸ್").await;
+    assert_eq!(second.money.asked, asked);
+    let kannada = town.say(&mut session, "ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ ಅಣ್ಣ").await;
+    assert!(kannada.money.asked < asked);
+    for out in [&first, &second, &kannada] {
+        lines.push(out.npc.text.clone());
+    }
+    let about = |out: &TurnOut| out.npc.meaning.contains("Kannada");
+    assert!(!about(&second), "{}", second.npc.meaning);
+    assert!((1..lines.len()).all(|i| !lines[..i].contains(&lines[i])), "{lines:?}");
+}
+
+/// He understands the number: a fair bid in English is a deal.
+#[tokio::test]
+async fn a_fair_bid_in_english_is_a_deal() {
+    let town = Town::new(|_| "not json".into());
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, quote) = town.at_a_price(scene).await;
+    let out = town.say(&mut session, &format!("ಐ ವಿಲ್ ಗಿವ್ ಯು {}", quote.money.asked)).await;
+    assert_eq!(out.receipt.map(|r| r.paid), Some(quote.money.asked));
+}
+
+/// With no model he has two or three sentences for a moment. None comes again while another one fits.
+#[tokio::test]
+async fn he_does_not_say_one_sentence_twice_while_he_has_another() {
+    let town = Town::new(|_| "not json".into());
+    for scene in &town.library.scenes {
+        let (mut session, _) = town.at_a_price(scene).await;
+        let no = &scene.hints.iter().find(|h| h.id == "no-1").unwrap().text;
+        let mut counters: Vec<String> = vec![];
+        for _ in 0..4 {
+            town.say(&mut session, no).await;
+        }
+        let names = |l: &String| Library::names_the_language(scene.lang, l);
+        for mv in [engine::Move::Counter, engine::Move::Hold] {
+            let lines = &scene.lines[&mv];
+            let said: Vec<&String> = session.said.iter().filter(|s| lines.iter().any(|l| l.text == **s)).collect();
+            assert!(said.len() < 2 || said[0] != said[1], "{}: {said:?}", scene.id);
+            counters.extend(said.into_iter().cloned());
+        }
+        assert!(counters.len() >= 2 && counters.iter().filter(|l| names(l)).count() <= 1, "{}: {counters:?}", scene.id);
+    }
+}
+
+/// The model hears what was said and in which language, and its praise passes for a line of the street only, and once.
+#[tokio::test]
+async fn the_model_praises_only_a_line_of_the_street_and_only_once() {
+    let town = Town::new(|b| {
+        let fields = &b["response_format"]["json_schema"]["schema"]["properties"];
+        if fields.get("act").is_some() {
+            // The words alone cannot tell the language of "ಭಯ್ಯಾ ಥೋಡಾ ಕಮ್ ಕರೋ": the model can.
+            let user = b["messages"].to_string();
+            let hindi = user.contains("ಥೋಡಾ");
+            return json!({"act": "less", "place": "none", "offer": null, "off": null, "tone": "plain", "tone_word": null, "spoken": if hindi { "other" } else { "street" }}).to_string();
+        }
+        json!({"line": "ನಿಮ್ಮ ಕನ್ನಡ ಚೆನ್ನಾಗಿದೆ, {price} ರೂಪಾಯಿ", "meaning": "Your Kannada is good, {price} rupees"}).to_string()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, quote) = town.at_a_price(scene).await;
+    let praised = |out: &TurnOut| out.npc.meaning.contains("Your Kannada is good");
+    let already = praised(&quote);
+    let hindi = town.say(&mut session, "ಭಯ್ಯಾ ಥೋಡಾ ಕಮ್ ಕರೋ").await;
+    assert!(!praised(&hindi) && hindi.money.asked == quote.money.asked);
+    let one = town.say(&mut session, "ಅಣ್ಣ, ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ").await;
+    let two = town.say(&mut session, "ಅಣ್ಣ, ಇನ್ನೂ ಕಡಿಮೆ ಮಾಡಿ").await;
+    assert_eq!([already, praised(&one), praised(&two)].iter().filter(|p| **p).count(), 1);
+}

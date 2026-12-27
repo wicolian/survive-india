@@ -550,5 +550,15 @@
  "horses": "గుర్రాలు",
  "Horses? My auto has an engine, not horses!": "గుర్రాలా? నా ఆటోకి ఇంజిన్ ఉంది, గుర్రాలు లేవు!",
  "sugarcane": "చెరకు",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "చెరకా? ముందుగా కొంచెం చెరకు రసం తాగుదాం!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "చెరకా? ముందుగా కొంచెం చెరకు రసం తాగుదాం!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} రూపాయలు. కన్నడలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} రూపాయలు. హిందీలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} రూపాయలు. తమిళంలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} రూపాయలు. తెలుగులో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} రూపాయలు. మలయాళంలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} రూపాయలు. మరాఠీలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} రూపాయలు. బెంగాలీలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} రూపాయలు. గుజరాతీలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} రూపాయలు. పంజాబీలో అడిగితే తగ్గుతుంది!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} రూపాయలు. ఒడియాలో అడిగితే తగ్గుతుంది!"
 }
