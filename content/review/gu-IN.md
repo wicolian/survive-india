@@ -1,4 +1,4 @@
-# Gujarati: 30 lines
+# Gujarati: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | બેવડા અવાજ પર એક ક્ષણ રોકાઓ, પછી છોડો. | Stop on the double sound for a moment before you let it go. | |
 | 20 | તમારો અવાજ સંભળાયો નહીં. બટન દબાવી રાખો, બોલો, પછી છોડી દો. | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | શું મેચ હતી! | What a match! | |
 | 29 | કૃપા કરીને ભાવ થોડો ઓછો કરો. | Please lower the price a little. | |
 | 30 | તમે ક્યાં રહો છો? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} આમ જ બોલાય? | Is this how you say {words}? | |

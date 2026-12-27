@@ -1,4 +1,4 @@
-# Odia: 30 lines
+# Odia: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | ଯୋଡ଼ା ଶବ୍ଦରେ ଟିକେ ଅଟକନ୍ତୁ, ତାପରେ ଛାଡ଼ନ୍ତୁ। | Stop on the double sound for a moment before you let it go. | |
 | 20 | ଆପଣଙ୍କ କଥା ଶୁଣାଗଲା ନାହିଁ। ବଟନ ଦବାଇ ରଖନ୍ତୁ, କୁହନ୍ତୁ, ତାପରେ ଛାଡ଼ନ୍ତୁ। | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | କି ମ୍ୟାଚ୍ ଥିଲା! | What a match! | |
 | 29 | ଦୟାକରି ଦାମ ଟିକେ କମାନ୍ତୁ। | Please lower the price a little. | |
 | 30 | ଆପଣ କେଉଁଠି ରୁହନ୍ତି? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} ଏମିତି କୁହନ୍ତି କି? | Is this how you say {words}? | |

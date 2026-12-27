@@ -103,6 +103,9 @@ for (const [name, path] of files("tips/")) {
 }
 
 const days = read("days.json");
+const replay = read("replay.json");
+meaning(replay, "replay.json", APP);
+for (const ui of APP) need(replay[ui]?.split("{words}").length === 2, ui, "missing word slot on replay");
 for (const [name, path] of files("scenes/")) {
   const s = read(path);
   if (!s) continue;

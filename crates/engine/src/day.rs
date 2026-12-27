@@ -84,8 +84,78 @@ impl Day {
     }
 
     pub fn home_request(self, lang: strict_ear::Lang, heard: &str) -> bool {
-        self == Self::Home && self.lines().listen.get(&lang).is_some_and(|phrases| {
-            phrases.iter().any(|p| crate::Manners::says(heard, p))
-        })
+        self == Self::Home
+            && self
+                .lines()
+                .listen
+                .get(&lang)
+                .is_some_and(|phrases| phrases.iter().any(|p| crate::Manners::says(heard, p)))
     }
+}
+
+impl crate::Library {
+    /// A returned word can go into a spoken question. Keep only exact words of
+    /// this scene, including the two ways a player may have read a price.
+    pub fn replay_words(
+        &self,
+        scene: &crate::Scene,
+        lang: &str,
+        words: Vec<String>,
+    ) -> Vec<String> {
+        use std::collections::HashSet;
+        if words.is_empty() {
+            return vec![];
+        }
+        let mut known = HashSet::new();
+        let mut add = |line: &str| {
+            for word in
+                line.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।')
+            {
+                if !word.is_empty() && word != "offer" && !word.is_ascii() {
+                    known.insert(word.to_owned());
+                }
+            }
+        };
+        for hint in &scene.hints {
+            add(&hint.text);
+            if let Some(text) = &hint.mixed {
+                add(text);
+            }
+        }
+        if let Some(numbers) = self.numbers(scene.lang) {
+            for price in (10..=scene.money.outsider).step_by(10) {
+                if let Some(text) = numbers.say(price) {
+                    add(text);
+                }
+                if let Some(text) = numbers.english(price) {
+                    add(text);
+                }
+            }
+        }
+        if let Some(sorry) = self.manners.get(&scene.lang).and_then(|m| m.sorry.first()) {
+            add(&sorry.native);
+        }
+        for d in Day::ALL {
+            if let Some(line) = d.lines().hint.get(lang) {
+                add(line);
+            }
+        }
+        words
+            .into_iter()
+            .take(12)
+            .filter(|w| known.remove(w))
+            .collect()
+    }
+}
+
+/// A word like "goodbye" cannot lead the new conversation by itself.
+pub fn replay_question(lang: &str, ui: &str, words: &str, roman: &str) -> (String, String) {
+    use std::sync::LazyLock;
+    static QUESTION: LazyLock<crate::Words> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../../content/replay.json")).expect("return question")
+    });
+    (
+        QUESTION[lang].replace("{words}", words),
+        crate::pick(&QUESTION, ui).replace("{words}", roman),
+    )
 }

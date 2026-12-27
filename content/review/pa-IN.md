@@ -1,4 +1,4 @@
-# Punjabi: 30 lines
+# Punjabi: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | ਦੂਹਰੀ ਆਵਾਜ਼ ਤੇ ਇੱਕ ਪਲ ਰੁਕੋ, ਫਿਰ ਛੱਡੋ। | Stop on the double sound for a moment before you let it go. | |
 | 20 | ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤੀ। ਬਟਨ ਦਬਾ ਕੇ ਰੱਖੋ, ਬੋਲੋ, ਫਿਰ ਛੱਡ ਦਿਓ। | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | ਕੀ ਮੈਚ ਸੀ! | What a match! | |
 | 29 | ਕਿਰਪਾ ਕਰਕੇ ਰੇਟ ਥੋੜ੍ਹਾ ਘਟਾਓ। | Please lower the price a little. | |
 | 30 | ਤੁਸੀਂ ਕਿੱਥੇ ਰਹਿੰਦੇ ਹੋ? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | ਕੀ {words} ਇਸ ਤਰ੍ਹਾਂ ਬੋਲਦੇ ਹਨ? | Is this how you say {words}? | |

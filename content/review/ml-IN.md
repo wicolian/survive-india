@@ -1,4 +1,4 @@
-# Malayalam: 30 lines
+# Malayalam: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | ഇരട്ട ശബ്ദത്തിൽ ഒരു നിമിഷം നിന്ന്, പിന്നെ വിടുക. | Stop on the double sound for a moment before you let it go. | |
 | 20 | നിങ്ങൾ പറഞ്ഞത് കേട്ടില്ല. ബട്ടൺ അമർത്തിപ്പിടിച്ച് സംസാരിക്കൂ, പിന്നെ വിടൂ. | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | എന്തൊരു കളി! | What a match! | |
 | 29 | ദയവായി വില കുറച്ചു തരൂ. | Please lower the price a little. | |
 | 30 | നിങ്ങളുടെ വീട് എവിടെയാണ്? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} എന്ന് ഇങ്ങനെയാണോ പറയുന്നത്? | Is this how you say {words}? | |

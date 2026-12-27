@@ -1,4 +1,4 @@
-# Telugu: 30 lines
+# Telugu: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | ఒత్తు శబ్దం మీద ఒక్క క్షణం ఆగి, తర్వాత వదలండి. | Stop on the double sound for a moment before you let it go. | |
 | 20 | మీ మాట వినపడలేదు. బటన్ నొక్కి పట్టుకుని, మాట్లాడి, తర్వాత వదలండి. | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | ఏం మ్యాచ్! | What a match! | |
 | 29 | దయచేసి కాస్త ధర తగ్గించండి. | Please lower the price a little. | |
 | 30 | మీ ఇల్లు ఎక్కడ? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} అని ఇలాగే అంటారా? | Is this how you say {words}? | |

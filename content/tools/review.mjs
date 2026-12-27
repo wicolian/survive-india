@@ -1,5 +1,5 @@
 // node content/tools/review.mjs
-// Writes content/review/<lang>.md: one page for a native speaker, the 30 lines that a player meets most.
+// Writes content/review/<lang>.md: one page for a native speaker, the 31 lines that a player meets most.
 // A sheet that somebody has filled in is never written again.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { LANGS } from "./sounds.mjs";
@@ -27,10 +27,12 @@ for (const [lang, id] of Object.entries(SCENE)) {
   part("Help on the screen", [["tips", "length"], ["tips", "retroflex"], ["tips", "double"], ["errors", "audio"]].map(([a, k]) => [tips[a][k], en[a][k]]));
   if (n !== 20) throw new Error(`${lang} has ${n} lines, not 20`);
   const days = Object.values(read("days.json"));
-  rows.push("", "No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.");
+  rows.push("", "No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.");
   for (const [field, title] of [["opening", "Another day on the street"], ["hint", "Your reply"]]) {
     part(title, days.map((d) => [d[field][lang], d[field]["en-IN"]]));
   }
+  const replay = read("replay.json");
+  part("A word from the last ride", [[replay[lang], replay["en-IN"]]]);
   const path = here(`review/${lang}.md`);
   if (existsSync(path) && /^\| \d+ \|.*\| +[^|\s][^|]*\|$/m.test(readFileSync(path, "utf8"))) { console.log(`${lang}: somebody has filled in this sheet, so it stays.`); continue; }
   writeFileSync(path, `# ${LANGS[lang].name}: ${n} lines

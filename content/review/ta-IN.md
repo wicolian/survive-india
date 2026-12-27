@@ -1,4 +1,4 @@
-# Tamil: 30 lines
+# Tamil: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | இரட்டை ஒலியில் ஒரு நொடி நின்று, பிறகு விடுங்கள். | Stop on the double sound for a moment before you let it go. | |
 | 20 | உங்கள் குரல் கேட்கவில்லை. பட்டனை அழுத்திப் பிடித்து, பேசி, பிறகு விடுங்கள். | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | என்ன ஒரு மேட்ச்! | What a match! | |
 | 29 | தயவு செய்து கொஞ்சம் விலையைக் குறைங்க. | Please lower the price a little. | |
 | 30 | உங்க வீடு எங்கே? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} இப்படித்தான் சொல்வாங்களா? | Is this how you say {words}? | |

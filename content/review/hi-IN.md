@@ -1,4 +1,4 @@
-# Hindi: 30 lines
+# Hindi: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -49,7 +49,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 19 | दोहरी आवाज़ पर एक पल रुकिए, फिर उसे छोड़िए। | Stop on the double sound for a moment before you let it go. | |
 | 20 | हम आपको सुन नहीं पाए। बटन दबाए रखिए, बोलिए, फिर छोड़ दीजिए। | We could not hear you. Hold the button, speak, then let go. | |
 
-No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
 
 **Another day on the street**
 
@@ -70,3 +70,9 @@ No native speaker has checked the next ten lines. Sarvam Prism compared the mean
 | 28 | क्या मैच था! | What a match! | |
 | 29 | कृपया दाम थोड़ा कम कीजिए। | Please lower the price a little. | |
 | 30 | आप कहाँ रहते हैं? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | क्या {words} ऐसे बोलते हैं? | Is this how you say {words}? | |
