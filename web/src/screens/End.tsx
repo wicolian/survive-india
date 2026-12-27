@@ -117,6 +117,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 </div>
               )}
             </dl>
+            {turn?.day && <p className="receipt-cue">{t(`day.${turn.day}Result`)} {kept > 0 && t("day.saved", { amount: kept })}</p>}
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
             {!state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}

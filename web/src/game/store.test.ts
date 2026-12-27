@@ -552,3 +552,28 @@ describe("the word that slipped, in a new sentence after the ride", () => {
     await until((s) => s.fresh?.end === "right");
   });
 });
+
+it("brings back a slip and an uncertain word on the next ride in this scene", async () => {
+  const net = mockTransport(new URLSearchParams("ms=0"));
+  const start = vi.fn<Transport["start"]>(async (ask) => {
+    const first = await net.start(ask);
+    if (!ask.recentDays) return first;
+    return { ...first, day: "rain", say: first.say.toReversed() };
+  });
+  const { game, until } = await ride("both,win", { net: { start } });
+  expect(start.mock.calls[0]![0].recentDays).toBeUndefined();
+  game.talk();
+  await until((s) => s.mode === "review");
+  game.carryOn();
+  game.talk();
+  await until((s) => s.screen === "receipt");
+  game.board();
+  const replay = await until((s) => s.mode === "yours");
+  expect(start.mock.calls[1]![0]).toMatchObject({ recentDays: [], practice: ["ಹಳ್ಳಿ", "ನನ್ನ"] });
+  expect(replay.lesson).toMatchObject({ roman: "haLLi", returning: true });
+  expect(replay.turn!.say[replay.hint]!.text).toContain("ಹಳ್ಳಿ");
+  game.pick(replay.scenes!.find((s) => s.id === "chennai-auto")!);
+  game.board();
+  await until((s) => s.mode === "yours");
+  expect(start.mock.calls[2]![0].recentDays).toBeUndefined();
+});
