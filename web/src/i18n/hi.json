@@ -169,6 +169,7 @@
   "keep.undo": "इसे न रखें",
   "keep.failed": "हम इसे रख नहीं पाए।",
   "fresh.offer": "{word} को नए वाक्य में कहें",
+  "fresh.again": "{word} फिर से बोलिए",
   "fresh.title": "{word} के साथ एक नया वाक्य",
   "fresh.recall": "{meaning} के लिए कौन सा शब्द था?",
   "fresh.show": "शब्द दिखाएं",

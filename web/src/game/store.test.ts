@@ -590,6 +590,26 @@ describe("the word that slipped, in a new sentence after the ride", () => {
     expect(freshOffer(end)).toBeNull();
   });
 
+  it("offers a word that nobody could tell in the line of the ride, and a clear try takes it off the end card with no slip", async () => {
+    const { game, until, saved, buzzed } = await ride("unsure,win");
+    game.talk();
+    const after = await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(notSure(after).map((w) => w.roman)).toEqual(["haLLi"]);
+    game.talk();
+    await until((s) => s.screen === "receipt");
+    game.openFresh();
+    const { fresh } = game.get();
+    expect(fresh?.line.meaning).toBe("My village is very far");
+    expect(hidden(fresh!)).toBe(false);
+    void game.talkFresh();
+    const end = await until((s) => s.fresh?.end === "right" && s.mic === "off");
+    expect(notSure(end)).toEqual([]);
+    expect(end.slips).toEqual([]);
+    expect(buzzed).not.toContain("slip");
+    expect(saved.sounds).toBeUndefined();
+    expect(freshOffer(end)).toBeNull();
+  });
+
   it("goes on with a recording when the microphone is off, and the ride is still there", async () => {
     let lines = 0;
     const { game, until } = await opened("ok", {

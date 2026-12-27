@@ -28,9 +28,10 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
   const gap = hidden(fresh) ? recallOf(fresh)! : undefined;
   const practice = !("before" in slip);
   const demo = use(TomorrowContext) !== null;
+  const open = "before" in slip && slip.open;
   const right = () => {
     if (demo) return `${word}: right today. Day ${fresh.days}!`;
-    if ("before" in slip) return inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right");
+    if ("before" in slip) return open || inDoubt(slip.word) ? t("ear.fixed", { meant: word }) : t("fresh.right");
     if (fresh.unsaved || !fresh.days) return t("ear.fixed", { meant: word });
     return fresh.days === 1 ? t("practice.first", { word }) : t("practice.days", { n: fresh.days, word });
   };
@@ -60,6 +61,9 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
                   {!demo && !fresh.shown && !fresh.tries && recallOf(fresh) && <p className="note">{t("fresh.memory")}</p>}
                   {fresh.unsaved && <p className="note">{t("practice.unsaved")}</p>}
                 </>
+              ) : open ? (
+                // It was no slip, so there is no "before" to show. In the line of the ride it was not a new sentence either.
+                slip.word.again && <p className="lead">{t("fresh.rightBody", { word })}</p>
               ) : (
                 <>
                   <p className="lead">{t("fresh.rightBody", { word })}</p>
@@ -85,7 +89,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
           <>
             <div className="sheet-body centre">
               <h1 className="cue" ref={title} tabIndex={-1}>
-                {gap ? rich("fresh.recall", { meaning: <strong>{gap}</strong> }) : t("fresh.title", { word })}
+                {gap ? rich("fresh.recall", { meaning: <strong>{gap}</strong> }) : t(open && !slip.word.again ? "fresh.again" : "fresh.title", { word })}
               </h1>
               <Sentence line={fresh.line} meant={slip.word.meant} lang={htmlLang(slip.lang)} gap={gap} />
               {demo && <p className="note">The game has three other sentences for this word. This one has a saved recording.</p>}
@@ -101,7 +105,7 @@ export function NewSentence({ fresh }: { fresh: Fresh }) {
 
 /** The sentence, with the one word that counts marked in both scripts. `gap`: only the meaning stands in its place. */
 function Sentence({ line, meant, lang, gap }: { line: Line; meant: string; lang: string; gap?: string | undefined }) {
-  const at = line.text.split(" ").indexOf(meant);
+  const at = line.text.split(" ").findIndex((w) => w.replace(/[,.?!।]+$/, "") === meant);
   const marked = (text: string, inGap: string) =>
     text.split(" ").flatMap((w, i) => [i ? " " : "", i !== at ? w : gap ? <mark key="gap" className="gap">{inGap}</mark> : <mark key={i}>{w}</mark>]);
   return (

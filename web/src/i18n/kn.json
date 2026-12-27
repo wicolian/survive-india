@@ -169,6 +169,7 @@
   "keep.undo": "ಇದನ್ನು ಇಡಬೇಡಿ",
   "keep.failed": "ಇದನ್ನು ಇಡಲು ಆಗಲಿಲ್ಲ.",
   "fresh.offer": "{word} ಪದವನ್ನು ಹೊಸ ವಾಕ್ಯದಲ್ಲಿ ಹೇಳಿ",
+  "fresh.again": "{word} ಮತ್ತೆ ಹೇಳಿ",
   "fresh.title": "{word} ಇರುವ ಹೊಸ ವಾಕ್ಯ",
   "fresh.recall": "{meaning} ಎನ್ನಲು ಯಾವ ಪದ ಇತ್ತು?",
   "fresh.show": "ಪದ ತೋರಿಸಿ",

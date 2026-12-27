@@ -169,6 +169,7 @@
   "keep.undo": "এটি রাখবেন না",
   "keep.failed": "এটি রাখা গেল না।",
   "fresh.offer": "{word} একটা নতুন বাক্যে বলুন",
+  "fresh.again": "{word} আবার বলুন",
   "fresh.title": "{word} দিয়ে একটা নতুন বাক্য",
   "fresh.recall": "{meaning} বোঝাতে শব্দটা কী ছিল?",
   "fresh.show": "শব্দটা দেখান",
