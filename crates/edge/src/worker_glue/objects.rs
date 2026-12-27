@@ -513,7 +513,8 @@ impl Sounds {
         let purse = Purse::open(&self.env, payer, once * TRIES as u64, 0).await?;
         let speak = Speak {
             text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
-            pace: sound.pace as f32 / 100.0, codec: Codec::Mp3,
+            pace: sound.pace as f32 / 100.0,
+            codec: if sound.clear { Codec::ClearMp3 } else { Codec::Mp3 },
         };
         let sarvam = shop.sarvam(&self.env, payer);
         let made = sarvam.act(speak, sound.acting(), Limit::new(MAKING_MS, TRIES)).await;

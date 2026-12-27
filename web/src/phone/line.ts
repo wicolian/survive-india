@@ -2,6 +2,7 @@ import { askMic } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import type { Speaker } from "../audio/speaker";
 import { NetError } from "../net/transport";
+import { cleanRate } from "./clean";
 import type { Call } from "./recorded";
 import type { Tongue, Way } from "./tongues";
 
@@ -76,6 +77,13 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
   };
   // Tap the SDK's own 16 kHz mono PCM. Never open another microphone for the check.
   class CallAudio extends BrowserAudioInterface {
+    private readonly rate = cleanRate();
+
+    constructor(rate: number) {
+      super(rate);
+      this["resampleForOutput"] = (sound: Float32Array, from: number, to: number) => this.rate.change(sound, from, to);
+    }
+
     override start(send: (pcm: Uint8Array, frames: number) => Promise<void>) {
       return super.start((pcm, frames) => {
         if (!ended) input(pcm);
@@ -97,6 +105,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
 
     override interrupt() {
       super.interrupt();
+      this.rate.clear();
       until = 0;
       yoursIn(PAUSE_MS);
     }
@@ -112,7 +121,8 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       user_identifier_type: "custom",
       interaction_type: InteractionType.CALL,
       input_sample_rate: 16_000,
-      output_sample_rate: 16_000,
+      // The most a call can give (27 Dec): Sarvam answers 24,000 with an error 500.
+      output_sample_rate: 22_050,
     } as ConstructorParameters<typeof ConversationAgent>[0]["config"],
     audioInterface: new CallAudio(16_000),
     transcriptCallback: async ({ role, content }) => {
