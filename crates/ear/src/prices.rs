@@ -181,6 +181,13 @@ fn latin(p: Part) -> &'static str {
     ENGLISH.iter().find(|(_, q)| *q == p).and_then(|(w, _)| w.split(' ').next()).unwrap_or_default()
 }
 
+/// Is this one word a part of a price: a number, or a word for rupees?
+pub(crate) fn is_price(word: &str, lang: Lang) -> bool {
+    let mut parts = vec![];
+    tokens(word, lang).iter().for_each(|t| Book::of(lang).read(t, &mut parts));
+    !parts.is_empty() && !parts.contains(&Part::Other)
+}
+
 /// Every price of a line, in any way to say or write it.
 pub(crate) fn values(text: &str, lang: Lang) -> Vec<u32> {
     numbers(text, lang).into_iter().map(|n| n.value).collect()

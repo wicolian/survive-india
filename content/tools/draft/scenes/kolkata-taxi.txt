@@ -48,6 +48,7 @@ hold | {price} টাকার কমে হবে না, আমার গা�
 hold | না না, {price} টাকা। এটাই শেষ কথা | No no, {price} rupees. That is my last word
 too_low | ওই টাকায় শুধু ফুচকা হয়! {price} টাকা | That money only buys phuchka! {price} rupees
 too_low | ওতে তো শুধু হর্ন বাজবে! {price} টাকা | For that, only the horn will work! {price} rupees
+tease | {price} টাকা। বাংলায় বললে কম হবে! | {price} rupees. Ask me in Bengali and it costs less!
 call_back | আরে দাঁড়ান দাঁড়ান! {price} টাকায় চলুন | Hey, wait, wait! Come for {price} rupees
 call_back | রাগ করছেন কেন? আসুন, {price} টাকা দিলেই হবে | Why be angry? Come, {price} rupees is enough
 agree | ঠিক আছে, {price} টাকা। বসুন, যাওয়া যাক | Okay, {price} rupees. Sit down, let us go

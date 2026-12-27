@@ -47,6 +47,7 @@ hold | {price} ರೂಪಾಯಿಗಿಂತ ಕಡಿಮೆ ಆಗಲ್ಲ, �
 hold | ಇಲ್ಲ, {price} ರೂಪಾಯಿ. ಇದೇ ಕೊನೆ ಮಾತು | No, {price} rupees. That is my last word
 too_low | ಅಷ್ಟಕ್ಕೆ ಸಿಪ್ಪೆ ಮಾತ್ರ ಸಿಗುತ್ತೆ! {price} ರೂಪಾಯಿ | That only buys the peel! {price} rupees
 too_low | ಅಷ್ಟಕ್ಕೆ ಹಣ್ಣಿನ ವಾಸನೆ ಮಾತ್ರ! {price} ರೂಪಾಯಿ | That only buys the smell of the fruit! {price} rupees
+tease | {price} ರೂಪಾಯಿ. ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ! | {price} rupees. Ask me in Kannada and it costs less!
 call_back | ಅಯ್ಯೋ, ನಿಲ್ಲಿ ನಿಲ್ಲಿ! {price} ರೂಪಾಯಿಗೆ ತಗೊಳ್ಳಿ | Oh, wait, wait! Take it for {price} rupees
 call_back | ಕೋಪ ಯಾಕೆ? ಬನ್ನಿ, {price} ರೂಪಾಯಿ ಕೊಡಿ ಸಾಕು | Why be angry? Come, {price} rupees is enough
 agree | ಸರಿ, {price} ರೂಪಾಯಿ. ಒಂದು ಹಣ್ಣು ಜಾಸ್ತಿ ಹಾಕಿದ್ದೀನಿ | Okay, {price} rupees. I put in one extra

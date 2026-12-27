@@ -93,6 +93,11 @@ impl Day {
     }
 }
 
+/// The words of a line of ours, each one as it stands there.
+pub fn spoken_words(line: &str) -> impl Iterator<Item = &str> {
+    line.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।').filter(|w| !w.is_empty())
+}
+
 impl crate::Library {
     /// A returned word can go into a spoken question. Keep only exact words of
     /// this scene, including the two ways a player may have read a price.
@@ -108,13 +113,7 @@ impl crate::Library {
         }
         let mut known = HashSet::new();
         let mut add = |line: &str| {
-            for word in
-                line.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।')
-            {
-                if !word.is_empty() && word != "offer" && !word.is_ascii() {
-                    known.insert(word.to_owned());
-                }
-            }
+            known.extend(spoken_words(line).filter(|w| !w.is_ascii()).map(str::to_owned));
         };
         for hint in &scene.hints {
             add(&hint.text);

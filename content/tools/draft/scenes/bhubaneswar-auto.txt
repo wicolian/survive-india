@@ -48,6 +48,7 @@ hold | {price} ଟଙ୍କାରୁ କମ ହେବ ନାହିଁ, ମୋ �
 hold | ନା ନା, {price} ଟଙ୍କା। ଏହା ଶେଷ କଥା | No no, {price} rupees. That is my last word
 too_low | ସେତିକିରେ ଖାଲି ବରା ମିଳିବ! {price} ଟଙ୍କା | That only buys a bara! {price} rupees
 too_low | ସେତିକିରେ ଖାଲି ହର୍ଣ୍ଣ ବାଜିବ! {price} ଟଙ୍କା | For that, only the horn will work! {price} rupees
+tease | {price} ଟଙ୍କା। ଓଡ଼ିଆରେ କହିଲେ କମ୍ ହେବ! | {price} rupees. Ask me in Odia and it costs less!
 call_back | ଆରେ, ରୁହନ୍ତୁ ରୁହନ୍ତୁ! {price} ଟଙ୍କାରେ ଆସନ୍ତୁ | Hey, wait, wait! Come for {price} rupees
 call_back | ରାଗ କାହିଁକି? ଆସନ୍ତୁ, {price} ଟଙ୍କା ଦେଲେ ହେବ | Why be angry? Come, {price} rupees is enough
 agree | ଠିକ ଅଛି, {price} ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା | Okay, {price} rupees. Sit down, let us go

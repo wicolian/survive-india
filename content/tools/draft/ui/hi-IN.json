@@ -550,5 +550,15 @@
  "horses": "घोड़े",
  "Horses? My auto has an engine, not horses!": "घोड़े? मेरे ऑटो में इंजन है, घोड़े नहीं!",
  "sugarcane": "गन्ना",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "गन्ना? रुको, पहले गन्ने का रस पीते हैं!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "गन्ना? रुको, पहले गन्ने का रस पीते हैं!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} रुपये। कन्नड़ में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} रुपये। हिंदी में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} रुपये। तमिल में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} रुपये। तेलुगु में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} रुपये। मलयालम में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} रुपये। मराठी में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} रुपये। बांग्ला में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} रुपये। गुजराती में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} रुपये। पंजाबी में बोलिए, तो कम लगेगा!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} रुपये। ओड़िया में बोलिए, तो कम लगेगा!"
 }

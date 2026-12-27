@@ -168,6 +168,9 @@ pub enum Move {
     Nudge,
     NpcLeaves,
     Bye,
+    /// He understood the bid, and it was not in the language of the street: he jokes about that and holds his price. A scene can
+    /// do without a line for it.
+    Tease,
     /// Reacts to a trap word. The line is in the trap, not in `lines`.
     Misheard,
 }
@@ -180,7 +183,7 @@ impl Move {
     ];
 
     pub fn has_price(self) -> bool {
-        matches!(self, Move::Quote | Move::Counter | Move::Hold | Move::TooLow | Move::CallBack | Move::Agree)
+        matches!(self, Move::Quote | Move::Counter | Move::Hold | Move::TooLow | Move::CallBack | Move::Agree | Move::Tease)
     }
 }
 
@@ -270,9 +273,9 @@ impl Scene {
             need(ok, format!("hints: at least {n} with says {says:?}").to_lowercase());
         }
 
-        for mv in Move::WRITTEN {
+        for mv in Move::WRITTEN.into_iter().chain([Move::Tease]) {
             let lines = self.lines.get(&mv).map_or(&[][..], Vec::as_slice);
-            need(lines.len() >= 2, format!("lines.{mv:?}: two or more"));
+            need(lines.len() >= 2 || mv == Move::Tease, format!("lines.{mv:?}: two or more"));
             for (i, l) in lines.iter().enumerate() {
                 let at = format!("lines.{mv:?}[{i}]");
                 need(english(&l.meaning), format!("{at}: meaning en-IN is missing"));

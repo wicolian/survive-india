@@ -550,5 +550,15 @@
  "horses": "കുതിരകൾ",
  "Horses? My auto has an engine, not horses!": "കുതിരകളോ? എന്റെ ഓട്ടോയ്ക്ക് എഞ്ചിനാണ്, കുതിരകളല്ല!",
  "sugarcane": "കരിമ്പ്",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "കരിമ്പോ? നിൽക്കൂ, ആദ്യം നമുക്കൊരു കരിമ്പിൻ ജ്യൂസ് കുടിക്കാം!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "കരിമ്പോ? നിൽക്കൂ, ആദ്യം നമുക്കൊരു കരിമ്പിൻ ജ്യൂസ് കുടിക്കാം!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} രൂപ. കന്നഡയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} രൂപ. ഹിന്ദിയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} രൂപ. തമിഴിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} രൂപ. തെലുങ്കിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} രൂപ. മലയാളത്തിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} രൂപ. മറാഠിയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} രൂപ. ബംഗാളിയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} രൂപ. ഗുജറാത്തിയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} രൂപ. പഞ്ചാബിയിൽ ചോദിച്ചാൽ കുറയും!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} രൂപ. ഒഡിയയിൽ ചോദിച്ചാൽ കുറയും!"
 }

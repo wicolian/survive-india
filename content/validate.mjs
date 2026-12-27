@@ -22,6 +22,8 @@ need(KINDS.length >= 9 && KINDS.includes("other"), "crates/ear/README.md", "the 
 const EAR = JSON.parse(readFileSync(here("tools/ear.json"), "utf8"));
 const ERRORS = ["busy", "budget", "audio", "input", "gone", "server"];
 const PRICED = ["quote", "counter", "hold", "too_low", "call_back", "agree"];
+/** A scene can do without these: the engine has another move for the same moment. */
+const EXTRA = ["tease"];
 const MOVES = ["greet", "ask_want", "wrong_want", ...PRICED, "unclear", "nudge", "npc_leaves", "bye"];
 /** A digit in any script. */
 const DIGIT = /\p{Nd}/u;
@@ -149,7 +151,8 @@ for (const [name, path] of files("scenes/")) {
     for (const k of h.trains) need(KINDS.includes(k), `${path} ${h.id}`, `unknown slip kind ${k}`);
   }
   if (s.kind === "bargain") for (const stage of ["greet", "want", "bargain"]) for (const level of [1, 2, 3]) need(s.hints.some((h) => h.stage === stage && h.level === level), path, `no ${stage} hint of level ${level}`);
-  for (const [move, list] of Object.entries(s.lines)) list.forEach((l, i) => line(l, PRICED.includes(move) ? "{price}" : "", `${path} ${move}[${i}]`));
+  for (const [move, list] of Object.entries(s.lines)) list.forEach((l, i) => line(l, [...PRICED, ...EXTRA].includes(move) ? "{price}" : "", `${path} ${move}[${i}]`));
+  for (const move of Object.keys(s.lines)) need([...MOVES, ...EXTRA].includes(move), path, `${move} is no move`);
   if (s.kind === "bargain") for (const m of MOVES) need(s.lines[m]?.length >= 2, path, `${m} needs two lines`);
   for (const t of s.traps) {
     const at = `${path} trap ${t.meant}`;

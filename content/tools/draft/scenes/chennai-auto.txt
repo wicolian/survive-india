@@ -48,6 +48,7 @@ hold | {price} ரூபாய்க்கு கீழ வராது, என�
 hold | இல்லங்க, {price} ரூபாய். இதுதான் கடைசி | No, {price} rupees. This is my last price
 too_low | அந்த காசுக்கு சுண்டல் தான் கிடைக்கும்! {price} ரூபாய் | For that money you only get beach sundal! {price} rupees
 too_low | அதுக்கு கடல் காத்து கூட வராது! {price} ரூபாய் | For that, even the sea breeze will not come! {price} rupees
+tease | {price} ரூபாய். தமிழ்ல கேட்டா கம்மி ஆகும்! | {price} rupees. Ask me in Tamil and it costs less!
 call_back | அட, நில்லுங்க நில்லுங்க! {price} ரூபாய்க்கு வாங்க | Hey, wait, wait! Come for {price} rupees
 call_back | கோபம் எதுக்கு? வாங்க, {price} ரூபாய் போதும் | Why be angry? Come, {price} rupees is enough
 agree | சரி, {price} ரூபாய். உக்காருங்க, போலாம் | Okay, {price} rupees. Sit down, let us go

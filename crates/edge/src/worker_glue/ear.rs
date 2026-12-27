@@ -60,7 +60,7 @@ async fn heard(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, payer: &Paye
             let from = street.desk.now();
             let out = street.ear_out(&report, ask.ui, ear.ms, None).await;
             street.desk.mark("meanings", from);
-            Ok(EarReport { sarvam: Some(street.desk.receipt(since)), ..out })
+            Ok(EarReport { other: ear.other, sarvam: Some(street.desk.receipt(since)), ..out })
         }
         Err(e) => Err(e),
     };

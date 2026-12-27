@@ -550,5 +550,15 @@
  "horses": "குதிரைகள்",
  "Horses? My auto has an engine, not horses!": "குதிரைகளா? என் ஆட்டோல இன்ஜின் இருக்கு, குதிரைகள் இல்ல!",
  "sugarcane": "கரும்பு",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "கரும்பா? இருங்க, முதல்ல கொஞ்சம் கரும்பு ஜூஸ் குடிச்சிடலாம்!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "கரும்பா? இருங்க, முதல்ல கொஞ்சம் கரும்பு ஜூஸ் குடிச்சிடலாம்!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} ரூபாய். கன்னடத்துல கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} ரூபாய். இந்தியில கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} ரூபாய். தமிழ்ல கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} ரூபாய். தெலுங்குல கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} ரூபாய். மலையாளத்துல கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} ரூபாய். மராத்தியில கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} ரூபாய். பெங்காலியில கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} ரூபாய். குஜராத்தியில கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} ரூபாய். பஞ்சாபியில கேட்டா கம்மி ஆகும்!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} ரூபாய். ஒடியாவில கேட்டா கம்மி ஆகும்!"
 }

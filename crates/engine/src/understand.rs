@@ -303,6 +303,19 @@ fn is_no(word: &str, lang: Lang) -> bool {
     of(lexicon(lang)) || of(lexicon(Lang::En))
 }
 
+/// A word of our plain lists for this language: a yes, a no, "less", "too much", hello.
+pub(crate) fn plain_word(word: &str, lang: Lang) -> bool {
+    let l = lexicon(lang);
+    let starts = [l.yes, l.much, l.less, l.leave, l.greet].into_iter().flatten().any(|w| word.starts_with(w));
+    starts || l.no.contains(&word)
+}
+
+/// "Rupees" after a number, with any ending.
+pub(crate) fn is_rupees(word: &str, lang: Lang) -> bool {
+    let start: String = crate::voice::rupees(lang).chars().take(3).collect();
+    word.starts_with(&start)
+}
+
 fn lexicon(lang: Lang) -> Lexicon {
     match lang {
         Lang::Kn => Lexicon {

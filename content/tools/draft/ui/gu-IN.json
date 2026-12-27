@@ -550,5 +550,15 @@
  "horses": "ઘોડા",
  "Horses? My auto has an engine, not horses!": "ઘોડા? મારી રિક્ષામાં એન્જિન છે, ઘોડા નથી!",
  "sugarcane": "શેરડી",
- "Sugarcane? Wait, first let us drink some sugarcane juice!": "શેરડી? ઊભા રહો, પહેલાં થોડો શેરડીનો રસ પી લઈએ!"
+ "Sugarcane? Wait, first let us drink some sugarcane juice!": "શેરડી? ઊભા રહો, પહેલાં થોડો શેરડીનો રસ પી લઈએ!",
+ "{price} rupees. Ask me in Kannada and it costs less!": "{price} રૂપિયા. કન્નડમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Hindi and it costs less!": "{price} રૂપિયા. હિન્દીમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Tamil and it costs less!": "{price} રૂપિયા. તમિલમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Telugu and it costs less!": "{price} રૂપિયા. તેલુગુમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Malayalam and it costs less!": "{price} રૂપિયા. મલયાલમમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Marathi and it costs less!": "{price} રૂપિયા. મરાઠીમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Bengali and it costs less!": "{price} રૂપિયા. બંગાળીમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Gujarati and it costs less!": "{price} રૂપિયા. ગુજરાતીમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Punjabi and it costs less!": "{price} રૂપિયા. પંજાબીમાં બોલો, તો ઓછા થશે!",
+ "{price} rupees. Ask me in Odia and it costs less!": "{price} રૂપિયા. ઓડિયામાં બોલો, તો ઓછા થશે!"
 }

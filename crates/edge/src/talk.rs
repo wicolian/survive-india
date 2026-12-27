@@ -634,7 +634,7 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     fn says(&self, scene: &Scene, id: &str, text: &str, meaning: &str, moment: Moment) -> Line {
-        let line = self.line(scene, &Offered { id: id.into(), text: text.into(), meaning: meaning.into(), offer: None }, moment);
+        let line = self.line(scene, &Offered { id: id.into(), text: text.into(), meaning: meaning.into(), offer: None, recall: None }, moment);
         // "Slowly" is the same sound at a slower speed on the phone, so nobody pays for it.
         Line { slow: None, ..line }
     }
@@ -698,7 +698,8 @@ impl<'a, T: Transport> Street<'a, T> {
             let (plan, heard) = self.desk.first(clip, meant, own.lang).await?;
             self.desk.mark("listen", since);
             let said = heard.first().map(|h| h.text.clone()).unwrap_or_default();
-            if !tried(&line, &said, own.lang) {
+            let others: Vec<&str> = own.plan.lines.iter().map(String::as_str).collect();
+            if !tried(&line, &said, own.lang) || strict_ear::other_line(&line, &said, &others, own.lang) {
                 // A sentence of their own. Nobody listens closely, because no sound of it belongs to the line.
                 let (said, fits, answer) = reply(said, true).await;
                 let step = own.talk.other(fits && answer.is_some());

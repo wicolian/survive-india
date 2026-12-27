@@ -343,3 +343,16 @@ async fn a_talk_is_still_made_when_the_judge_of_plans_is_down() {
     let own = room.talk(Lang::Kn).await;
     assert_eq!(own.plan.goal, "Get the tap repaired tomorrow");
 }
+
+#[tokio::test]
+async fn another_line_of_the_talk_puts_no_word_of_this_one_on_the_card() {
+    // Two lines share half of their words, as the lines of one talk often do.
+    let room = Room::new(|b| own_talk(b).unwrap_or_default());
+    let mut own = room.talk(Lang::Kn).await;
+    own.plan.lines[0] = "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ಕೆಟ್ಟಿದೆ".into();
+    own.plan.lines[1] = "ನಮ್ಮ ಮನೆ ನಲ್ಲಿ ನಿನ್ನೆಯಿಂದ ತುಂಬಾ ಸೋರುತ್ತಿದೆ".into();
+    let said = own.plan.lines[1].clone();
+    let turn = room.street().own_turn(&mut own, &speech(&said), |_| ()).await.unwrap();
+    assert!(turn.ear.is_none() && turn.word.is_none() && own.talk.watch.is_empty());
+    assert_eq!(own.talk.at, 0);
+}

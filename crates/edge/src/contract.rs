@@ -130,6 +130,10 @@ pub struct EarReport {
     /// False when the ear was never scored on real people in this language. Only then the JSON has it.
     #[serde(skip_serializing_if = "Clone::clone")]
     pub measured: bool,
+    /// The clip was another sentence than the line that was asked for. Then no word is marked wrong or doubtful, and the
+    /// other words are "missing". Only then the JSON has it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub other: bool,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,
@@ -208,6 +212,10 @@ pub struct Line {
     pub audio: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slow: Option<String>,
+    /// Only on a line to say, on a second ride: a word that they missed before, exactly as it stands in `text`. The page can
+    /// leave a gap there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recall: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]

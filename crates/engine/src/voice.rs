@@ -44,6 +44,10 @@ pub enum Refused {
     TooEarly,
     /// "Hello ma'am". Nobody told the character who is there.
     Guess,
+    /// "You speak Kannada nicely", when they did not, or for the second time.
+    Praise,
+    /// He said this very line before.
+    Again,
     /// Our order to the model, given back as if the character had said it.
     Job,
     /// The meaning speaks about the customer, or calls itself a translation. The player reads it as said to them.

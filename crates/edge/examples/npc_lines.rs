@@ -3,7 +3,7 @@
 //! `cargo run -p edge --example npc_lines`. It needs SARVAM_API_KEY and costs about half a rupee. A person has to read the answers:
 //! the meaning must be the same line, said to "you".
 
-use edge::desk::{Desk, Feel};
+use edge::desk::{Desk, Feel, Past};
 use engine::{Day, Library, Mood, Move, Tone};
 use futures_util::future::join_all;
 use sarvam::native::{key, Native};
@@ -60,7 +60,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (n, some) in MOMENTS.chunks(3).enumerate() {
             let said = join_all(some.iter().map(|(scene, mv, mood, feel, tone, line)| async {
                 let scene = library.scene(scene)?;
-                desk.word(scene, *mv, *mood, *feel, *tone, line, ui, scene.money.fair, None).await
+                desk.word(scene, *mv, *mood, *feel, *tone, line, ui, scene.money.fair, None, Past::default()).await
             }))
             .await;
             // The key has a limit for each minute, and the live game uses it too.
@@ -74,7 +74,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let scene = library.scene("bengaluru-auto").ok_or("the scene is missing")?;
     for ui in ["en-IN", "hi-IN"] {
         tokio::time::sleep(std::time::Duration::from_secs(4)).await;
-        let said = join_all(DAYS.iter().map(|(day, line)| desk.word(scene, Move::Nudge, Idle, Learner, Tone::Plain, line, ui, scene.money.fair, Some(*day)))).await;
+        let said = join_all(DAYS.iter().map(|(day, line)| desk.word(scene, Move::Nudge, Idle, Learner, Tone::Plain, line, ui, scene.money.fair, Some(*day), Past::default()))).await;
         for ((day, _), w) in DAYS.iter().zip(said) {
             let (text, meaning) = w.map_or(("refused".into(), String::new()), |w| (w.text, w.meaning));
             println!("{ui} {day:?} | {text} | {meaning}");

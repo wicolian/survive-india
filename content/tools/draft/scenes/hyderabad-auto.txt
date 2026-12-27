@@ -47,6 +47,7 @@ hold | {price} రూపాయల కంటే తక్కువ కాదు, 
 hold | లేదండి, {price} రూపాయలు. ఇదే చివరి మాట | No, {price} rupees. That is my last word
 too_low | ఆ డబ్బుకి ఇరానీ చాయ్ మాత్రమే వస్తుంది! {price} రూపాయలు | That money only buys an Irani chai! {price} rupees
 too_low | దానికి హారన్ మాత్రమే కొడతాను! {price} రూపాయలు | For that I will only blow the horn! {price} rupees
+tease | {price} రూపాయలు. తెలుగులో అడిగితే తగ్గుతుంది! | {price} rupees. Ask me in Telugu and it costs less!
 call_back | అయ్యో, ఆగండి ఆగండి! {price} రూపాయలకి రండి | Oh, wait, wait! Come for {price} rupees
 call_back | కోపం ఎందుకు? రండి, {price} రూపాయలు చాలు | Why be angry? Come, {price} rupees is enough
 agree | సరే, {price} రూపాయలు. కూర్చోండి, వెళ్దాం | Okay, {price} rupees. Sit down, let us go

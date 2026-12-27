@@ -324,6 +324,11 @@ pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Rep
     }
 }
 
+/// The same report after a verdict changed: its score and its marks are counted again.
+pub(crate) fn marks_again(report: Report) -> Report {
+    Report { score: score(&report.words), reading: reading(&report.words, report.reading.added), ..report }
+}
+
 fn reading(words: &[WordReport], added: Vec<AddedWord>) -> Reading {
     let with = |v: Verdict| (0..).zip(words).filter(|(_, w)| w.verdict == v).map(|(i, _)| i).collect::<Vec<u32>>();
     let (in_doubt, skipped, changed) = (with(Verdict::Unsure), with(Verdict::Missing), with(Verdict::Slip));

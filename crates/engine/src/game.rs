@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{one_form, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Trap, OFFER};
+use crate::{one_form, only_a_breath, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Tongue, Trap, OFFER};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -111,6 +111,12 @@ pub struct Game {
     /// The bid in the line that the player read, when its number did not come through.
     #[serde(default)]
     unheard_bid: Option<u32>,
+    /// He joked about the language of the player already.
+    #[serde(default)]
+    teased: bool,
+    /// The last thing that he heard was only a breath, and he asked what it was.
+    #[serde(default)]
+    breath: bool,
 }
 
 /// What the character remembers of how the player spoke.
@@ -201,7 +207,7 @@ impl Game {
             day, home_discount: false,
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience, called_back: false, last_offer: None, named: None, sprung: vec![],
-            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None,
+            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None, teased: false, breath: false,
         };
         (game, act(Move::Greet, None, Mood::Idle))
     }
@@ -301,6 +307,39 @@ impl Game {
             turn.mood = Mood::Happy;
         }
         turn
+    }
+
+    /// A sigh can sound like "yes", and a yes ends the ride at his price. So a yes that is only a breath is not understood: he
+    /// asks. The same sound as the answer to that is a yes.
+    pub fn yes_or_breath(&self, said: Said, heard: &str, lang: strict_ear::Lang) -> Said {
+        let doubt = said.act == Act::Yes && !self.breath && only_a_breath(heard, lang);
+        if doubt { Said { act: Act::Unclear, ..said } } else { said }
+    }
+
+    /// Call it after the step, with what was heard in it.
+    pub fn heard(&mut self, said: &Said, heard: &str, lang: strict_ear::Lang) {
+        self.breath = said.act == Act::Unclear && only_a_breath(heard, lang);
+    }
+
+    /// The same, when it is known in which language the player spoke. He understands a bid in English, and may take it. But his
+    /// price only comes down for the language of the street, and he says so once.
+    pub fn step_in_tongue(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone, on_way: bool, tongue: Tongue) -> Turn {
+        let before = self.clone();
+        let turn = self.step_spoken(scene, said, ear, tone, on_way);
+        let bargains = matches!(turn.mv, Move::Counter | Move::Hold | Move::TooLow) && turn.trap.is_none();
+        // A number that he says back is a deal to agree to, and to be on his way home has its own price.
+        let settled = said.doubt && said.act == Act::Offer || self.home_discount != before.home_discount;
+        if tongue != Tongue::Other || !bargains || settled || before.stage != Stage::Bargain || !matches!(tone, Tone::Plain | Tone::Polite) {
+            return turn;
+        }
+        (self.asked, self.counters, self.last_offer) = (before.asked, before.counters, before.last_offer);
+        let first = !std::mem::replace(&mut self.teased, true) && scene.lines.contains_key(&Move::Tease);
+        let (mv, mood) = match turn.mv {
+            _ if first => (Move::Tease, Mood::Happy),
+            Move::Counter => (Move::Hold, turn.mood),
+            mv => (mv, turn.mood),
+        };
+        act(mv, Some(self.asked), mood)
     }
 
     fn take(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>) -> Turn {
