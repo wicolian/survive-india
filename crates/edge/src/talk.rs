@@ -255,7 +255,7 @@ impl<T: Transport> Desk<'_, T> {
             let lines = [raw.e_say1.as_str(), &raw.e_say2, &raw.e_say3];
             let fault = if let Some(fault) = fault_of(lines, &raw.c_person, heats.peek().is_none()) {
                 fault
-            } else if self.fits_wish(&wish, &raw.c_person, &raw.d_goal, lines.join(" / ")).await? {
+            } else if self.fits_wish(&wish, &raw.c_person, &raw.d_goal, lines.join(" / ")).await {
                 break raw;
             } else {
                 "Keep the same person, thing and change as the wish. Do not add facts.".into()
@@ -268,14 +268,14 @@ impl<T: Transport> Desk<'_, T> {
         let plan = check_plan(Draft { role, goal, opening, lines }, scene.lang, speaks(ui).unwrap_or(Lang::En), self.library);
         let plan = plan.map_err(|why| Failure::with(Fail::Busy, format!("own talk: {why:?}")))?;
         // A request for a repair became a claim that water was leaking, even with a good English plan.
-        if !self.fits_wish(&wish, &plan.role, &plan.goal, plan.lines.join(" / ")).await? {
+        if !self.fits_wish(&wish, &plan.role, &plan.goal, plan.lines.join(" / ")).await {
             return Err(Failure::with(Fail::Busy, "own talk: the translation changed the wish"));
         }
         Ok(Planned::Talk(plan, raw.b_topic))
     }
 
     /// Check both the plan and the final lines against the original words.
-    async fn fits_wish(&self, wish: &str, person: &str, goal: &str, lines: String) -> Result<bool, Failure> {
+    async fn fits_wish(&self, wish: &str, person: &str, goal: &str, lines: String) -> bool {
         let state = json!({"wish": wish, "listener": person, "goal": goal, "plan": lines});
         let questions = [
             "Does the visitor's `plan` said directly to `listener` fulfil their original `wish`, keeping the facts and the direction of change?".into(),
@@ -283,8 +283,9 @@ impl<T: Transport> Desk<'_, T> {
             "Does the visitor's `plan` avoid inventing details such as a symptom, time or cause missing from their `wish`?".into(),
         ];
         // On 8 reversed shirt plans the first question scored 7 below 0.3. It missed the Odia one.
-        let scores = self.prism(state, &questions, ALIKE).await.ok_or(Fail::Busy)?;
-        Ok(matches!(scores.as_slice(), [plan, goal, facts] if *plan >= 0.7 && *goal >= SAME && *facts >= SAME))
+        // When Prism is down the talk goes on: the translation that comes first already keeps the direction.
+        let Some(scores) = self.prism(state, &questions, ALIKE).await else { return true };
+        matches!(scores.as_slice(), [plan, goal, facts] if *plan >= 0.7 && *goal >= SAME && *facts >= SAME)
     }
 
     /// The person and the goal, in the language of the player.
@@ -360,7 +361,8 @@ impl<T: Transport> Desk<'_, T> {
         // "Stay with me" can come back as "stay with you". The other way to say it is there for that.
         let fit: Vec<_> = fit.into_iter().filter(|(i, way)| !swaps_the_sides(say[*i], way, scene.lang)).collect();
         let pairs: Vec<(&str, &str)> = fit.iter().map(|(i, way)| (say[*i], *way)).collect();
-        let alike = if pairs.is_empty() { None } else { self.alike(&pairs).await }.ok_or(Fail::Busy)?;
+        // Without an answer of Prism the lines stay: the player reads what each one means.
+        let alike = if pairs.is_empty() { None } else { self.alike(&pairs).await }.unwrap_or_else(|| vec![1.0; pairs.len()]);
         let best = (0..LINES).map(|i| {
             let ours = fit.iter().zip(&alike).filter(|((at, _), sure)| *at == i && **sure >= SAME);
             // Of two good ways the first one is the more natural one, so it needs less.

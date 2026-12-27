@@ -333,3 +333,13 @@ async fn a_fluent_plan_that_fails_the_wish_check_never_reaches_the_card() {
     let own = room.talk(Lang::Kn).await;
     assert_eq!(own.plan.goal, "Get the tap repaired tomorrow");
 }
+
+#[tokio::test]
+async fn a_talk_is_still_made_when_the_judge_of_plans_is_down() {
+    let room = Room::new(|b| own_talk(b).unwrap());
+    for _ in 0..20 {
+        room.sarvam.net.fault("/v2/systemone", sarvam::mock::Fault::Status(500));
+    }
+    let own = room.talk(Lang::Kn).await;
+    assert_eq!(own.plan.goal, "Get the tap repaired tomorrow");
+}
