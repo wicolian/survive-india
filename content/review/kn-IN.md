@@ -15,7 +15,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 |---|---|---|---|
 | 1 | ನಮಸ್ಕಾರ ಅಣ್ಣ | Hello, brother | |
 | 2 | ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ? | Will you come to Majestic? | |
-| 3 | ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give 150 rupees | |
+| 3 | ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ | I will give 150 rupees | |
 | 4 | ಬೇರೆ ಆಟೋ ನೋಡ್ತೀನಿ | I will look for another auto | |
 
 **The driver says this**

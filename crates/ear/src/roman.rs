@@ -43,6 +43,19 @@ fn stop(ch: char) -> char {
     }
 }
 
+/// The same as [`roman`], but a price that is said in English is written in English: "one fifty koDtiini" for
+/// "ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", and not "on phiphTi".
+pub fn roman_as_people_write(text: &str, lang: Lang) -> String {
+    let (mut out, mut at) = (String::new(), 0);
+    for n in crate::prices::english_numbers(text, lang) {
+        out.push_str(&roman(&text[at..n.start], lang));
+        out.push_str(&n.latin);
+        at = n.end;
+    }
+    out.push_str(&roman(&text[at..], lang));
+    out
+}
+
 fn roman_word(word: &str, lang: Lang) -> String {
     let letters: Vec<_> = word.chars().map(|c| read(c, lang)).collect();
     if letters.iter().any(|l| matches!(l.class, Class::Foreign | Class::Digit)) {

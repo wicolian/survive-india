@@ -187,3 +187,46 @@ fn a_sentence_that_is_not_new_is_not_offered() {
     assert_eq!([has("ಹಳ್ಳಿ"), has("ಬೇಗ"), has("ಹಾಲು")], [false, false, true]);
     assert_eq!(lib.problems.len(), 2, "{:?}", lib.problems);
 }
+
+/// "One fifty okay?": people mix the price in, also where our own lines do not. 200 is on the table.
+#[test]
+fn a_price_in_english_is_a_bid_in_every_scene_with_and_without_the_model() {
+    let lib = Library::built_in();
+    let local = |lang| match lang {
+        Lang::Kn => "ಒನ್ ಫಿಫ್ಟಿ ಓಕೆ?",
+        Lang::Hi | Lang::Mr => "वन फिफ्टी ओके?",
+        Lang::Ta => "ஒன் ஃபிஃப்டி ஓகே?",
+        Lang::Te => "వన్ ఫిఫ్టీ ఓకే?",
+        Lang::Ml => "വൺ ഫിഫ്റ്റി ഓക്കേ?",
+        Lang::Bn => "ওয়ান ফিফটি ওকে?",
+        Lang::Gu => "વન ફિફ્ટી ઓકે?",
+        Lang::Pa => "ਵਨ ਫਿਫਟੀ ਓਕੇ?",
+        Lang::Od => "ୱାନ ଫିଫ୍ଟି ଓକେ?",
+        _ => unreachable!("no scene"),
+    };
+    assert_eq!(lib.scenes.len(), 12);
+    for s in &lib.scenes {
+        let n = lib.numbers(s.lang).unwrap();
+        for line in ["one fifty okay?", "150 okay?", local(s.lang)] {
+            // The model may take the "okay" for a yes to 200. That must not cost the player 50 rupees.
+            for reading in [None, Some(read(Act::Offer, Some(150), None)), Some(read(Act::Yes, None, None))] {
+                let got = understand(reading.as_ref(), line, s, n, 200);
+                assert_eq!((got.act, got.offer), (Act::Offer, Some(150)), "{}: {line} read as {reading:?}", s.id);
+            }
+        }
+    }
+    // The refused price comes first and the bid after it, in two languages.
+    let (s, n) = (&lib.scenes.iter().find(|s| s.id == "bengaluru-auto").unwrap(), lib.numbers(Lang::Kn).unwrap());
+    let got = understand(Some(&read(Act::Offer, Some(150), None)), "ನೂರ ಎಂಬತ್ತು ಬೇಡ, ಒನ್ ಫಿಫ್ಟಿ", s, n, 200);
+    assert_eq!((got.act, got.offer), (Act::Offer, Some(150)));
+    let less = understand(None, "ಫಿಫ್ಟಿ ಕಡಿಮೆ ಮಾಡಿ", s, n, 200);
+    assert_eq!((less.act, less.offer), (Act::Offer, Some(150)), "fifty less is no bid of 50");
+}
+
+/// The player says "one fifty", so the model may say it back. The price of the driver comes from Rust only.
+#[test]
+fn the_model_may_not_name_a_price_in_english_either() {
+    let lib = Library::built_in();
+    let n = lib.numbers(Lang::Kn).unwrap();
+    assert_eq!(voice::check("ಒನ್ ಫಿಫ್ಟಿ ಆಗಲ್ಲ, {price} ರೂಪಾಯಿ ಕೊಡಿ", Move::Counter, Lang::Kn, n), Err(voice::Refused::Number));
+}

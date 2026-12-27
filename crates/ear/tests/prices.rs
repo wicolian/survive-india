@@ -1,6 +1,6 @@
 //! Prices a passenger or a driver says. A wrong number here is wrong money.
 
-use strict_ear::{rupees, Lang};
+use strict_ear::{english_numbers, roman_as_people_write, rupees, Lang};
 
 fn check(lang: Lang, cases: &[(&str, Option<u32>)]) {
     for (said, want) in cases {
@@ -95,9 +95,11 @@ fn every_price_in_the_content_reads_back() {
     struct Numbers {
         lang: Lang,
         say: std::collections::BTreeMap<String, String>,
+        #[serde(default)]
+        english: std::collections::BTreeMap<String, String>,
     }
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/numbers");
-    let mut read = 0;
+    let (mut read, mut english) = (0, 0);
     for file in std::fs::read_dir(dir).expect("content/numbers") {
         let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
         let n: Numbers = serde_json::from_str(&text).unwrap();
@@ -105,6 +107,52 @@ fn every_price_in_the_content_reads_back() {
             assert_eq!(rupees(say, n.lang), value.parse().ok(), "{:?} {say}", n.lang);
             read += 1;
         }
+        // The price in English too, and on the screen it is written as a person writes it.
+        for (value, say) in &n.english {
+            assert_eq!(rupees(say, n.lang), value.parse().ok(), "{:?} {say}", n.lang);
+            let shown = roman_as_people_write(say, n.lang);
+            assert_eq!(rupees(&shown, Lang::En), value.parse().ok(), "{:?} {say}: {shown}", n.lang);
+            english += 1;
+        }
     }
     assert!(read >= 500, "{read}");
+    assert!(english >= 200, "{english}");
+}
+
+/// 150 and 180 in English, in the letters of each language of the street. People say a price like this inside their own sentence.
+const IN_ENGLISH: [(Lang, &str, &str); 10] = [
+    (Lang::Kn, "ಒನ್ ಫಿಫ್ಟಿ/ವನ್ ಫಿಫ್ಟಿ/ಒನ್‌ಫಿಫ್ಟಿ/ಒನ್ ಫಿಫ್ಟಿಗೆ/ಒನ್ ಫಿಫ್ಟಿಕೊಡ್ತೀನಿ", "ಒನ್ ಎಯ್ಟಿ/ಒನ್ ಏಟಿ"),
+    (Lang::Hi, "वन फिफ्टी/वन फ़िफ़्टी/वनफिफ्टी", "वन एटी/वन एट्टी/वनएटी"),
+    (Lang::Ta, "ஒன் ஃபிஃப்டி/ஒன் பிஃப்டி/ஒன்ஃபிஃப்டி/ஒன் ஃபிஃப்டிக்கு", "ஒன் எயிட்டி/ஒன் எய்ட்டி"),
+    (Lang::Te, "వన్ ఫిఫ్టీ/వన్ ఫిఫ్టి/వన్‌ఫిఫ్టీ/వన్ ఫిఫ్టీకి", "వన్ ఎయిటీ/వన్ ఎయ్టీ"),
+    (Lang::Ml, "വൺ ഫിഫ്റ്റി/വൺ ഫിഫ്ടി/വൺഫിഫ്റ്റി/വൺ ഫിഫ്റ്റിക്ക്", "വൺ എയ്റ്റി/വൺ എയിറ്റി"),
+    (Lang::Mr, "वन फिफ्टी/वनफिफ्टी/वन फिफ्टीला", "वन एटी/वन एइटी"),
+    (Lang::Bn, "ওয়ান ফিফটি/ওয়ান ফিফ্টি/ওয়ানফিফটি", "ওয়ান এইটি/ওয়ান এইটটি"),
+    (Lang::Gu, "વન ફિફ્ટી/વનફિફ્ટી/વન ફિફ્ટીમાં", "વન એઇટી/વન એટી"),
+    (Lang::Pa, "ਵਨ ਫਿਫਟੀ/ਵਨਫਿਫਟੀ", "ਵਨ ਏਟੀ/ਵਨ ਐਟੀ"),
+    (Lang::Od, "ୱାନ ଫିଫ୍ଟି/ୱାନ ଫିଫଟି/ୱାନଫିଫ୍ଟି", "ୱାନ ଏଇଟି"),
+];
+
+/// A price in English is money too. When it is read as nothing, or as 50, the driver answers a bid that nobody made.
+#[test]
+fn a_price_said_in_english_is_read_in_every_language_of_the_street() {
+    for (lang, fifty, eighty) in IN_ENGLISH {
+        for (value, spellings) in [(150, fifty), (180, eighty)] {
+            for said in spellings.split('/') {
+                assert_eq!(rupees(said, lang), Some(value), "{lang:?} {said}");
+            }
+        }
+        for said in ["one fifty", "onefifty", "One-fifty", "one 50", "150", "₹150", "one hundred and fifty"] {
+            assert_eq!(rupees(said, lang), Some(150), "{lang:?} {said}");
+        }
+    }
+}
+
+/// Bengali and Odia "eiTi" is "this one", Tamil "ten" is south, Malayalam "teen" is honey, Hindi "van" is a forest.
+#[test]
+fn a_word_that_only_sounds_like_an_english_number_is_no_price() {
+    for (lang, said) in [(Lang::Bn, "এটি কত"), (Lang::Bn, "এইটি ভালো"), (Lang::Od, "ଏଇଟି କେତେ"), (Lang::Ta, "தென் பக்கம்"), (Lang::Ml, "തേൻ വേണം"), (Lang::Hi, "वन में")] {
+        assert_eq!((rupees(said, lang), english_numbers(said, lang)), (None, vec![]), "{said}");
+    }
+    assert_eq!(rupees("এইটি টাকা", Lang::Bn), Some(80));
 }

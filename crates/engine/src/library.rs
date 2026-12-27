@@ -168,7 +168,7 @@ impl Library {
         }
         for (name, m) in parse::<Manners>("tone", &lists, &mut self.problems) {
             let hints = self.scenes.iter().filter(|s| s.lang == m.lang).flat_map(|s| &s.hints);
-            let bad = m.problems(&hints.map(|h| h.text.as_str()).collect::<Vec<_>>());
+            let bad = m.problems(&hints.flat_map(|h| [Some(&h.text), h.mixed.as_ref()]).flatten().map(String::as_str).collect::<Vec<_>>());
             if bad.is_empty() {
                 self.manners.insert(m.lang, m);
             }

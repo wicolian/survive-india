@@ -54,8 +54,14 @@ enum Part {
 fn numbers(text: &str, lang: Lang) -> Vec<Number> {
     let book = Book::of(lang);
     let mut parts = vec![];
-    for token in tokens(text, lang) {
-        book.read(&token, &mut parts);
+    let tokens = tokens(text, lang);
+    for (i, token) in tokens.iter().enumerate() {
+        let beside = |j: Option<usize>| j.and_then(|j| tokens.get(j)).map(String::as_str);
+        if book.says_this_one(token, beside(i.checked_sub(1)), beside(Some(i + 1))) {
+            parts.push(Part::Other);
+        } else {
+            book.read(token, &mut parts);
+        }
     }
     let said = parts.iter().filter(|p| !matches!(p, Part::Rupees | Part::And)).count();
     let mut out: Vec<Number> = vec![];
@@ -98,6 +104,119 @@ fn numbers(text: &str, lang: Lang) -> Vec<Number> {
         }
     }
     close(&mut sum, rupees_before, used);
+    out
+}
+
+/// A number that was said in English inside a line of another language: "one fifty", "ಒನ್ ಫಿಫ್ಟಿ".
+#[derive(Clone, Debug, PartialEq)]
+pub struct EnglishNumber {
+    pub value: u32,
+    /// The bytes of the line that hold it.
+    pub start: usize,
+    pub end: usize,
+    /// As a person writes it in Latin letters: "one fifty".
+    pub latin: String,
+}
+
+/// The numbers of 10 or more that a line says in English, in Latin letters or in the script of the language, in order.
+/// A smaller one is left out: Hindi "van" is one, and it is a forest.
+pub fn english_numbers(text: &str, lang: Lang) -> Vec<EnglishNumber> {
+    let book = Book::of(lang);
+    let mut out = vec![];
+    let mut sum = Sum::default();
+    let mut now = EnglishNumber { value: 0, start: 0, end: 0, latin: String::new() };
+    let mut close = |sum: &mut Sum, now: &mut EnglishNumber| {
+        let latin = std::mem::take(&mut now.latin);
+        if let Some(value) = std::mem::take(sum).value().filter(|v| *v >= 10) {
+            out.push(EnglishNumber { value, latin, ..*now });
+        }
+    };
+    let words = letters(text, lang);
+    let mut last = 0;
+    for (i, &(start, word)) in words.iter().enumerate() {
+        // Only a space or a hyphen stands inside a number.
+        if !text[last..start].chars().all(|c| c.is_whitespace() || c == '-') {
+            close(&mut sum, &mut now);
+        }
+        last = start + word.len();
+        let beside = |j: Option<usize>| j.and_then(|j| words.get(j)).map(|w| w.1);
+        let native = book.says_this_one(word, beside(i.checked_sub(1)), beside(Some(i + 1)));
+        let Some((parts, tail)) = book.english(word).filter(|_| !native) else {
+            let and = word.eq_ignore_ascii_case("and") && sum.takes_and();
+            if and { now.latin.push_str(" and") } else { close(&mut sum, &mut now) }
+            continue;
+        };
+        for p in parts {
+            if !sum.add(p) {
+                close(&mut sum, &mut now);
+                sum.add(p);
+            }
+            let first = now.latin.is_empty();
+            if first {
+                now.start = start;
+            }
+            now.latin.push_str(if first { "" } else { " " });
+            now.latin.push_str(latin(p));
+            now.end = last;
+        }
+        if !tail.is_empty() {
+            now.latin.push('-');
+            now.latin.push_str(&tail);
+            close(&mut sum, &mut now);
+        }
+    }
+    close(&mut sum, &mut now);
+    out
+}
+
+/// One word that is an English number word, in Latin letters: "ಫಿಫ್ಟಿ" is "fifty". Use it for a word that stands for a number
+/// in its line. Alone, a small one can be a word of the language.
+pub fn english_number_word(word: &str, lang: Lang) -> Option<String> {
+    let (parts, tail) = Book::of(lang).english(word)?;
+    let said = parts.into_iter().map(latin).collect::<Vec<_>>().join(" ");
+    Some(if tail.is_empty() { said } else { format!("{said}-{tail}") })
+}
+
+fn latin(p: Part) -> &'static str {
+    ENGLISH.iter().find(|(_, q)| *q == p).and_then(|(w, _)| w.split(' ').next()).unwrap_or_default()
+}
+
+/// Every price of a line, in any way to say or write it.
+pub(crate) fn values(text: &str, lang: Lang) -> Vec<u32> {
+    numbers(text, lang).into_iter().map(|n| n.value).collect()
+}
+
+/// Does `text` hold the number word `word`, in any way to say or write it: "ಫಿಫ್ಟಿ", "fifty", "50", "ಐವತ್ತು"?
+pub(crate) fn holds_number_word(text: &str, word: &str, lang: Lang) -> bool {
+    let book = Book::of(lang);
+    let read = |t: &str| {
+        let mut parts = vec![];
+        book.read(t, &mut parts);
+        parts.into_iter().filter_map(|p| match p {
+            Part::Num(v) | Part::Digits(v) | Part::English(v) | Part::Times(v) => Some(v),
+            _ => None,
+        }).collect::<Vec<f32>>()
+    };
+    let meant = read(word);
+    let heard: Vec<f32> = tokens(text, lang).iter().flat_map(|t| read(t)).collect();
+    !meant.is_empty() && heard.windows(meant.len()).any(|w| w == meant)
+}
+
+/// The runs of letters of a line, each with the byte where it starts.
+fn letters(text: &str, lang: Lang) -> Vec<(usize, &str)> {
+    let mut out: Vec<(usize, &str)> = vec![];
+    let mut from = None;
+    for (i, c) in text.char_indices().take(2000).chain([(text.len(), ' ')]) {
+        let part = !matches!(read(c, lang).class, Class::Space | Class::Digit) && !c.is_ascii_digit() && c != '₹';
+        match from {
+            None if part => from = Some(i),
+            Some(start) if !part => {
+                out.push((start, &text[start..i]));
+                from = None;
+            }
+            _ => {}
+        }
+    }
     out
 }
 
@@ -155,6 +274,13 @@ impl Sum {
                 true
             }
             Part::Digits(v) => {
+                // "One 50": one word and two digits of one price.
+                if self.english && self.thousands == 0.0 && (1.0..10.0).contains(&self.now) && (10.0..100.0).contains(&v) {
+                    self.now *= 100.0;
+                    self.now += v;
+                    self.digits = true;
+                    return true;
+                }
                 if self.shift.is_some() || self.now > 0.0 || (self.thousands > 0.0 && v >= 1000.0) {
                     return false;
                 }
@@ -172,7 +298,8 @@ impl Sum {
                 } else if self.now >= 100.0 && tail == 0.0 {
                     v < 100.0
                 } else if self.now >= 20.0 && ten == 0.0 && tail != 0.0 {
-                    v < 10.0
+                    // Nobody says "one fifty" and then a five of the language. Telugu "okee" (okay) sounds like its "oka" (one).
+                    v < 10.0 && english == self.english
                 } else if english && self.english && self.now < 10.0 && (10.0..100.0).contains(&v) {
                     self.now *= 100.0;
                     true
@@ -246,8 +373,12 @@ fn tokens(text: &str, lang: Lang) -> Vec<String> {
 /// A rough spelling: length, doubling and curled sounds are gone, because a
 /// learner gets them wrong and speech-to-text spells them in more than one way.
 fn fold(word: &str, lang: Lang) -> String {
+    fold_sound(&roman(word, lang))
+}
+
+fn fold_sound(roman: &str) -> String {
     let mut out = String::new();
-    for c in roman(word, lang).to_lowercase().replace("ph", "f").chars() {
+    for c in roman.to_lowercase().replace("ph", "f").chars() {
         if c.is_alphanumeric() && !out.ends_with(c) {
             out.push(c);
         }
@@ -260,7 +391,10 @@ struct Book {
     /// Keyed by the exact sound. Folding makes a few words equal: Bengali 7 and 60.
     exact: Vec<(String, Part)>,
     entries: Vec<(String, Part)>,
+    /// English number words in the letters of the language, folded. Longer words first.
     english: Vec<(String, Part)>,
+    /// The letters that a word of `english` can start with, as it is written.
+    first: Vec<char>,
     endings: &'static [&'static str],
 }
 
@@ -303,19 +437,28 @@ impl Book {
         entries.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
         // English words in the letters of the language. They are written once, in
         // Devanagari, and moved to the block of the language.
-        let mut english = vec![];
+        let (mut english, mut first): (Vec<(String, Part)>, Vec<char>) = (vec![], vec![]);
         if let Some(block) = crate::script::block_of(lang) {
             for (w, p) in ENGLISH_BY_SOUND {
                 for w in w.split(' ') {
                     let mut moved: String = w.chars().filter_map(|c| char::from_u32(c as u32 - 0x0900 + block)).collect();
+                    first.extend(moved.chars().next());
                     english.push((fold(&moved, lang), *p));
                     // The south marks a final consonant with a virama: "ಒನ್".
                     moved.extend(char::from_u32(block + 0x4D));
                     english.push((fold(&moved, lang), *p));
                 }
             }
+            for (w, p) in english_of(lang) {
+                first.extend(w.split(' ').filter_map(|w| w.chars().next()));
+                english.extend(w.split(' ').map(|w| (fold(w, lang), *p)));
+            }
+            english.retain(|(k, _)| !k.is_empty());
+            english.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
         }
-        Book { lang, exact, entries, english, endings: words.endings }
+        first.sort_unstable();
+        first.dedup();
+        Book { lang, exact, entries, english, first, endings: words.endings }
     }
 
     fn read(&self, token: &str, out: &mut Vec<Part>) {
@@ -332,7 +475,10 @@ impl Book {
         }
         if token.is_ascii() {
             let low = token.to_ascii_lowercase();
-            return out.push(ENGLISH.iter().find(|(w, _)| w.split(' ').any(|w| w == low)).map_or(Part::Other, |(_, p)| *p));
+            if let Some((_, p)) = ENGLISH.iter().find(|(w, _)| w.split(' ').any(|w| w == low)) {
+                return out.push(*p);
+            }
+            return if !self.read_english(token, out) { out.push(Part::Other) };
         }
         let sound = roman(token, self.lang);
         if let Some((_, p)) = self.exact.iter().find(|(k, _)| *k == sound) {
@@ -342,8 +488,8 @@ impl Book {
         if let Some((_, p)) = self.entries.iter().find(|(k, _)| *k == key) {
             return out.push(*p);
         }
-        if let Some((_, p)) = self.english.iter().find(|(k, _)| *k == key) {
-            return out.push(*p);
+        if self.read_english(token, out) {
+            return;
         }
         let mut parts = vec![];
         if key.len() <= 60 && (self.split(&key, &mut parts, 0, false) || self.split(&key, &mut parts, 0, true)) {
@@ -357,6 +503,112 @@ impl Book {
             }
         }
         out.push(Part::Other)
+    }
+
+    /// Bengali and Odia "eiTi" is eighty, and far more often it is "this one". It is a number only next to another one, or
+    /// next to a word for rupees.
+    fn says_this_one(&self, word: &str, before: Option<&str>, after: Option<&str>) -> bool {
+        let this = matches!(self.lang, Lang::Bn | Lang::Od) && !word.is_ascii() && matches!(fold(word, self.lang).as_str(), "eti" | "eiti");
+        let number = before.and_then(|w| self.english(w)).is_some();
+        let rupees = after.is_some_and(|w| {
+            let mut parts = vec![];
+            self.read(w, &mut parts);
+            parts == [Part::Rupees]
+        });
+        this && !number && !rupees
+    }
+
+    fn read_english(&self, token: &str, out: &mut Vec<Part>) -> bool {
+        let Some((parts, tail)) = self.english(token) else { return false };
+        out.extend(parts);
+        if self.entries.iter().any(|(k, p)| *k == tail && *p == Part::Rupees) {
+            out.push(Part::Rupees);
+        } else if !tail.is_empty() && !self.ends_a_number(&tail) {
+            out.push(Part::Other);
+        }
+        true
+    }
+
+    fn ends_a_number(&self, tail: &str) -> bool {
+        self.endings.contains(&tail) || CASES.contains(&tail)
+    }
+
+    /// The English number words that one written word holds, and what is joined to them: a case ending ("ಫಿಫ್ಟಿಗೆ") or the
+    /// next word ("ಫಿಫ್ಟಿಕೊಡ್ತೀನಿ"). `None` for a word that is a number of the language itself.
+    fn english(&self, word: &str) -> Option<(Vec<Part>, String)> {
+        let mut parts = vec![];
+        if word.is_ascii() {
+            let low = word.to_ascii_lowercase();
+            let mut list: Vec<(&str, Part)> = ENGLISH.iter().filter(|(_, p)| matches!(p, Part::English(_) | Part::Times(_)))
+                .flat_map(|(w, p)| w.split(' ').map(|w| (w, *p))).collect();
+            list.sort_by_key(|(w, _)| std::cmp::Reverse(w.len()));
+            let tail = [false, true].into_iter().find_map(|open| self.pieces(&low, &list, &mut parts, open))?;
+            return Some((parts, tail));
+        }
+        if !word.starts_with(&self.first[..]) {
+            return None;
+        }
+        let sound = roman(word, self.lang);
+        let key = fold_sound(&sound);
+        // Most words are out here. The last sound of a number word can melt into what is joined to it.
+        let starts = |k: &str| key.as_bytes().starts_with(&k.as_bytes()[..k.len() - 1]);
+        if !self.english.iter().any(|(k, _)| starts(k)) {
+            return None;
+        }
+        if self.exact.iter().any(|(k, _)| *k == sound) || self.entries.iter().any(|(k, _)| *k == key) {
+            return None;
+        }
+        // Without a curled T these are other words: Tamil "ten" is south, Malayalam "teen" is honey.
+        let curled = sound.contains('T');
+        let list: Vec<(&str, Part)> = self.english.iter().filter(|(k, _)| curled || !matches!(k.as_str(), "ten" | "tu" | "eti")).map(|(k, p)| (k.as_str(), *p)).collect();
+        if let Some(tail) = self.pieces(&key, &list, &mut parts, false) {
+            return Some((parts, tail));
+        }
+        // "ಒನ್‌ನೈಂಟಿ" in one word: at the seam the sounds run together, so the letters are cut and not the sounds.
+        let one_first = list.iter().any(|(k, p)| matches!(p, Part::English(v) if *v < 10.0) && starts(k));
+        for (at, _) in word.char_indices().skip(1).filter(|_| one_first) {
+            let first = fold(&word[..at], self.lang);
+            let small = |(k, p): &&(&str, Part)| *k == first && matches!(p, Part::English(v) if *v < 10.0);
+            let Some((_, one)) = list.iter().find(small) else { continue };
+            let rest = word[at..].trim_start_matches(['\u{200C}', '\u{200D}']);
+            match self.english(rest) {
+                Some((more, tail)) if matches!(more[0], Part::Times(_)) || matches!(more[0], Part::English(v) if v >= 10.0) => {
+                    return Some(([vec![*one], more].concat(), tail));
+                }
+                _ => {}
+            }
+        }
+        let tail = self.pieces(&key, &list, &mut parts, true)?;
+        Some((parts, tail))
+    }
+
+    /// Takes number words off the front of `key`, and gives what is left. Only with `open` may something be left.
+    fn pieces(&self, key: &str, list: &[(&str, Part)], parts: &mut Vec<Part>, open: bool) -> Option<String> {
+        for (word, p) in list {
+            let joins = match (parts.last(), p) {
+                (None, _) => true,
+                (Some(Part::English(a)), Part::English(b)) => *a < 10.0 && *b >= 10.0 || *a >= 20.0 && *b < 10.0,
+                (Some(Part::English(a)), Part::Times(_)) => *a < 10.0,
+                (Some(Part::Times(_)), Part::English(_)) => true,
+                _ => false,
+            };
+            let Some(rest) = key.strip_prefix(word).filter(|_| joins) else { continue };
+            parts.push(*p);
+            if rest.is_empty() {
+                return Some(String::new());
+            }
+            if let Some(tail) = self.pieces(rest, list, parts, open) {
+                return Some(tail);
+            }
+            // "Fifty" and an n is the start of "fifteen".
+            let long = word.len() >= 5 && !rest.starts_with('n');
+            let big = !matches!(p, Part::English(v) if *v < 10.0);
+            if open && big && (long || self.ends_a_number(rest)) {
+                return Some(rest.into());
+            }
+            parts.pop();
+        }
+        None
     }
 
     /// Reads a joined number word such as "ನೂರೈವತ್ತು" or "दीडशे". Every letter
@@ -442,6 +694,68 @@ const ENGLISH_BY_SOUND: &[(&str, Part)] = &[
     ("एटी एइटी", Part::English(80.0)), ("नाइंटी नैंटी", Part::English(90.0)),
     ("हंड्रेड हंड्रेड् हन्ड्रड", Part::Times(100.0)), ("थाउजेंड थौसंड", Part::Times(1000.0)),
 ];
+
+/// Endings that people put on an English number too: "for fifty", "in fifty".
+const CASES: &[&str] = &["ke", "ku", "ki", "ge", "ko", "ka", "la", "ma", "te", "re", "inu", "me", "men"];
+
+/// The same words as each script writes them by itself. A model wrote the list, and no native speaker has checked it.
+fn english_of(lang: Lang) -> &'static [(&'static str, Part)] {
+    use Part::{English as E, Times};
+    match lang {
+        Lang::Kn => &[
+            ("ಒನ್ ವನ್ ಓನ್ ವಾನ್", E(1.0)), ("ಟೂ ಟು", E(2.0)), ("ತ್ರೀ ಥ್ರೀ", E(3.0)), ("ಫೋರ್ ಫೊರ್", E(4.0)), ("ಫೈವ್ ಫಾಯಿವ್", E(5.0)),
+            ("ಸಿಕ್ಸ್", E(6.0)), ("ಸೆವೆನ್ ಸೆವನ್", E(7.0)), ("ಎಯ್ಟ್ ಏಟ್ ಎಯಿಟ್", E(8.0)), ("ನೈನ್", E(9.0)), ("ಟೆನ್", E(10.0)),
+            ("ಟ್ವೆಂಟಿ ಟ್ವಂಟಿ ಟ್ವೆನ್ಟಿ", E(20.0)), ("ಥರ್ಟಿ ತರ್ಟಿ", E(30.0)), ("ಫಾರ್ಟಿ ಫೋರ್ಟಿ", E(40.0)), ("ಫಿಫ್ಟಿ ಫಿಪ್ಟಿ ಪಿಫ್ಟಿ", E(50.0)),
+            ("ಸಿಕ್ಸ್ಟಿ ಸಿಕ್ಸಟಿ", E(60.0)), ("ಸೆವೆಂಟಿ ಸೆವಂಟಿ", E(70.0)), ("ಎಯ್ಟಿ ಏಟಿ ಎಯಿಟಿ", E(80.0)), ("ನೈಂಟಿ ನೈನ್ಟಿ", E(90.0)),
+            ("ಹಂಡ್ರೆಡ್ ಹಂಡ್ರಡ್", Times(100.0)),
+        ],
+        Lang::Te => &[
+            ("వన్", E(1.0)), ("టూ టు", E(2.0)), ("త్రీ థ్రీ", E(3.0)), ("ఫోర్", E(4.0)), ("ఫైవ్", E(5.0)), ("సిక్స్", E(6.0)), ("సెవెన్ సెవన్", E(7.0)),
+            ("ఎయిట్ ఎయ్ట్", E(8.0)), ("నైన్", E(9.0)), ("టెన్", E(10.0)), ("ట్వెంటీ ట్వంటీ", E(20.0)), ("థర్టీ తర్టీ", E(30.0)),
+            ("ఫార్టీ ఫోర్టీ", E(40.0)), ("ఫిఫ్టీ", E(50.0)), ("సిక్స్టీ సిక్స్‌టీ", E(60.0)), ("సెవెంటీ సెవంటీ", E(70.0)), ("ఎయిటీ ఎయ్టీ", E(80.0)),
+            ("నైంటీ", E(90.0)), ("హండ్రెడ్ హండ్రడ్", Times(100.0)),
+        ],
+        Lang::Ta => &[
+            ("ஒன் வன்", E(1.0)), ("டூ டு", E(2.0)), ("த்ரீ", E(3.0)), ("ஃபோர்", E(4.0)), ("ஃபைவ் பைவ்", E(5.0)), ("சிக்ஸ்", E(6.0)), ("செவன்", E(7.0)),
+            ("எயிட் எய்ட்", E(8.0)), ("நைன்", E(9.0)), ("டென்", E(10.0)), ("ட்வென்டி ட்வெண்டி ட்வென்ட்டி ட்வெண்ட்டி டுவென்டி ட்வன்டி", E(20.0)),
+            ("தர்ட்டி தேர்ட்டி தர்டி", E(30.0)), ("ஃபார்ட்டி ஃபோர்ட்டி ஃபார்டி ஃபோர்டி", E(40.0)), ("ஃபிஃப்டி ஃபிஃப்ட்டி பிஃப்டி பிப்டி ஃபிப்டி", E(50.0)),
+            ("சிக்ஸ்டி சிக்ஸ்ட்டி", E(60.0)), ("செவன்டி செவென்டி செவன்ட்டி செவண்டி", E(70.0)), ("எயிட்டி எய்ட்டி எயிடி எய்டி", E(80.0)),
+            ("நைன்டி நைண்டி நைன்ட்டி", E(90.0)), ("ஹண்ட்ரட் ஹண்ட்ரெட் ஹன்ட்ரட் ஹண்ட்ரட்", Times(100.0)),
+        ],
+        Lang::Ml => &[
+            ("വൺ വൻ ഒൺ", E(1.0)), ("ടു ടൂ", E(2.0)), ("ത്രീ", E(3.0)), ("ഫോർ", E(4.0)), ("ഫൈവ്", E(5.0)), ("സിക്സ്", E(6.0)), ("സെവൻ സെവൺ", E(7.0)),
+            ("എയ്റ്റ് എയ്ട്ട്", E(8.0)), ("നൈൻ നയൻ", E(9.0)), ("ടെൻ", E(10.0)), ("ട്വന്റി ട്വെന്റി ട്വൻ്റി ട്വന്റീ", E(20.0)), ("തേർട്ടി തർട്ടി", E(30.0)),
+            ("ഫോർട്ടി ഫോർടി ഫോർറ്റി", E(40.0)), ("ഫിഫ്റ്റി ഫിഫ്ടി ഫിഫ്ട്ടി", E(50.0)), ("സിക്സ്റ്റി സിക്സ്ടി", E(60.0)), ("സെവന്റി സെവൻ്റി സെവെന്റി", E(70.0)),
+            ("എയ്റ്റി എയിറ്റി എയ്ട്ടി", E(80.0)), ("നയന്റി നൈന്റി നയൻ്റി", E(90.0)), ("ഹണ്ട്രഡ് ഹൺഡ്രഡ് ഹൻഡ്രഡ് ഹണ്ട്രെഡ്", Times(100.0)),
+        ],
+        Lang::Hi | Lang::Mr => &[
+            ("वन वॅन", E(1.0)), ("सेवेन", E(7.0)), ("ट्वेंटी ट्वेन्टी ट्वंटी", E(20.0)), ("फिफ्टी फ़िफ़्टी", E(50.0)), ("फोर्टी फ़ोर्टी फॉर्टी", E(40.0)),
+            ("सेवंटी सेवेंटी", E(70.0)), ("एट्टी एइटी एटी", E(80.0)), ("नाइंटी नाइन्टी नाईंटी", E(90.0)), ("हंड्रेड हंड्रड", Times(100.0)),
+            ("फाइव्ह फाईव्ह", E(5.0)), ("सेव्हन", E(7.0)), ("सेव्हंटी सेव्हन्टी", E(70.0)),
+        ],
+        Lang::Bn => &[
+            ("ওয়ান ওয়ন", E(1.0)), ("টু", E(2.0)), ("থ্রি থ্রী", E(3.0)), ("ফোর", E(4.0)), ("ফাইভ", E(5.0)), ("সিক্স", E(6.0)), ("সেভেন", E(7.0)), ("এইট", E(8.0)),
+            ("নাইন", E(9.0)), ("টেন", E(10.0)), ("টোয়েন্টি টুয়েন্টি টোয়েনটি টুয়েনটি", E(20.0)), ("থার্টি", E(30.0)), ("ফোর্টি ফরটি ফর্টি", E(40.0)),
+            ("ফিফটি ফিফ্টি", E(50.0)), ("সিক্সটি", E(60.0)), ("সেভেন্টি সেভেনটি", E(70.0)), ("এইটটি এইটি", E(80.0)), ("নাইনটি নাইন্টি", E(90.0)),
+            ("হান্ড্রেড হানড্রেড", Times(100.0)),
+        ],
+        Lang::Gu => &[
+            ("વન", E(1.0)), ("ફાઇવ ફાઈવ", E(5.0)), ("ટ્વેન્ટી ટ્વેંટી", E(20.0)), ("થર્ટી", E(30.0)), ("ફોર્ટી ફૉર્ટી", E(40.0)), ("ફિફ્ટી", E(50.0)),
+            ("સિક્સ્ટી સિક્સટી", E(60.0)), ("સેવન્ટી સેવેન્ટી સેવંટી", E(70.0)), ("એઇટી એઈટી એટી", E(80.0)), ("નાઇન્ટી નાઈન્ટી", E(90.0)), ("હન્ડ્રેડ હંડ્રેડ", Times(100.0)),
+        ],
+        Lang::Pa => &[
+            ("ਵਨ ਵੰਨ", E(1.0)), ("ਟੂ", E(2.0)), ("ਥ੍ਰੀ", E(3.0)), ("ਫੋਰ ਫ਼ੋਰ", E(4.0)), ("ਫਾਈਵ ਫਾਇਵ", E(5.0)), ("ਸਿਕਸ", E(6.0)), ("ਸੈਵਨ ਸੇਵਨ", E(7.0)), ("ਏਟ", E(8.0)),
+            ("ਨਾਈਨ ਨਾਇਨ", E(9.0)), ("ਟੈਨ ਟੇਨ", E(10.0)), ("ਟਵੰਟੀ ਟਵੈਂਟੀ ਟਵੇਂਟੀ", E(20.0)), ("ਥਰਟੀ", E(30.0)), ("ਫੋਰਟੀ ਫੌਰਟੀ ਫਾਰਟੀ", E(40.0)), ("ਫਿਫਟੀ ਫ਼ਿਫ਼ਟੀ", E(50.0)),
+            ("ਸਿਕਸਟੀ", E(60.0)), ("ਸੈਵਨਟੀ ਸੈਵੰਟੀ ਸੇਵੰਟੀ", E(70.0)), ("ਏਟੀ ਐਟੀ", E(80.0)), ("ਨਾਈਂਟੀ ਨਾਇਨਟੀ ਨਾਈਨਟੀ", E(90.0)), ("ਹੰਡਰਡ ਹੰਡਰੇਡ ਹੰਡ੍ਰੇਡ", Times(100.0)),
+        ],
+        Lang::Od => &[
+            ("ୱାନ ଓ୍ବାନ ଓ୍ୱାନ", E(1.0)), ("ଟୁ", E(2.0)), ("ଥ୍ରି", E(3.0)), ("ଫୋର", E(4.0)), ("ଫାଇଭ", E(5.0)), ("ସିକ୍ସ", E(6.0)), ("ସେଭେନ", E(7.0)), ("ଏଇଟ", E(8.0)),
+            ("ନାଇନ", E(9.0)), ("ଟେନ", E(10.0)), ("ଟ୍ୱେଣ୍ଟି ଟୁଏଣ୍ଟି ଟ୍ବେଣ୍ଟି", E(20.0)), ("ଥାର୍ଟି ଥର୍ଟି", E(30.0)), ("ଫୋର୍ଟି ଫର୍ଟି", E(40.0)), ("ଫିଫ୍ଟି ଫିଫଟି", E(50.0)),
+            ("ସିକ୍ସଟି ସିକ୍ସ୍ଟି", E(60.0)), ("ସେଭେଣ୍ଟି", E(70.0)), ("ଏଇଟି", E(80.0)), ("ନାଇଣ୍ଟି", E(90.0)), ("ହଣ୍ଡ୍ରେଡ ହଣ୍ଡ୍ରେଡ୍", Times(100.0)),
+        ],
+        _ => &[],
+    }
+}
 
 struct Words {
     /// 1, 2, 3 ... in order. A slash parts two forms of one number.

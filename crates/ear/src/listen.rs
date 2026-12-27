@@ -2,7 +2,7 @@
 
 use crate::compare::{compare, compare_seams, Comparison};
 use crate::known::known;
-use crate::prices::rupees;
+use crate::prices::{english_number_word, english_numbers, holds_number_word, rupees, values};
 use crate::rivals::rivals;
 use crate::script::{group, read, words, Akshara, Class};
 use crate::settings::settings;
@@ -46,6 +46,49 @@ pub fn plan(meant: &str, lang: Lang) -> Plan {
     Plan { lang, meant: meant.trim().to_string(), words }
 }
 
+/// Words `from..to` of the line say one number in English. Nobody is taught how to say "fifty", and speech-to-text writes it
+/// in many ways ("150", "one fifty", "ಒನ್ ಫಿಫ್ಟಿ"), so such a word is never a slip: it was heard, or it is in doubt.
+#[derive(Clone, Copy)]
+struct English {
+    from: usize,
+    to: usize,
+    value: u32,
+}
+
+/// For each word of the line: the English number that it belongs to.
+fn english(plan: &Plan) -> Vec<Option<English>> {
+    let mut out = vec![None; plan.words.len()];
+    let mut starts = vec![];
+    let mut line = String::new();
+    for w in &plan.words {
+        starts.push(line.len());
+        line.push_str(&w.meant);
+        line.push(' ');
+    }
+    for n in english_numbers(&line, plan.lang) {
+        let from = starts.partition_point(|s| *s <= n.start) - 1;
+        let to = starts.partition_point(|s| *s < n.end);
+        out[from..to].fill(Some(English { from, to, value: n.value }));
+    }
+    // The player can say one word of the line again, and then "one" stands alone. In the south no word sounds like it.
+    if let ([word], None) = (&plan.words[..], out.first().copied().flatten()) {
+        let value = Some(&word.meant).filter(|w| crate::sound::is_dravidian(plan.lang) && english_number_word(w, plan.lang).is_some());
+        out[0] = value.and_then(|w| rupees(w, plan.lang)).map(|value| English { from: 0, to: 1, value });
+    }
+    out
+}
+
+/// Each word of the plan that is part of a number said in English, as a person writes it in Latin letters: "one", "fifty".
+/// `None` for every other word.
+pub fn number_words(plan: &Plan) -> Vec<Option<String>> {
+    plan.words.iter().zip(english(plan)).map(|(w, e)| e.and_then(|_| english_number_word(&w.meant, plan.lang))).collect()
+}
+
+/// Does this text hold the English number, or at least this word of it?
+fn says_number(e: &English, word: &str, text: &str, lang: Lang) -> bool {
+    values(text, lang).contains(&e.value) || holds_number_word(text, word, lang)
+}
+
 /// The listens to run now, from the answers so far. An empty list means done.
 ///
 /// A span can end a little after the end of the clip: the caller cuts it there.
@@ -72,7 +115,7 @@ fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     let Some(whole) = heard.iter().find(|r| r.id == 0) else {
         return vec![Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true }];
     };
-    let found = locate(plan, whole).words;
+    let Located { words: found, english, .. } = locate(plan, whole);
     let probe = |id: u32, part: (f32, f32), mode: Mode| Probe {
         id,
         span: Some(cut(id, part)),
@@ -82,9 +125,17 @@ fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     };
     let asked = |round: u32| heard.iter().any(|r| (round..round + 100).contains(&r.id));
     if !asked(TWO_WORDS) {
-        let two = windows(plan, &found);
+        let mut two = windows(plan, &found);
+        // The whole line has the English number right: a closer listen to it has nothing to find.
+        let clear = |i: usize| found.get(i).zip(english.get(i)).is_some_and(|(f, e)| e.is_some() && f.listen.as_ref().is_some_and(|l| l.with.same()));
+        for i in 0..two.len() {
+            if clear(i) && (two[i] == found[i].span || clear(i + 1)) {
+                two[i] = None;
+            }
+        }
         let alone = (0..).zip(plan.words.iter().zip(&found)).filter_map(|(i, (word, f))| {
             let already = two[i as usize] == f.span;
+            let careful = careful && english[i as usize].is_none();
             (careful && !already && known(&word.meant, plan.lang).into_iter().any(|near| hides(&word.meant, near, plan.lang))).then_some(probe(ALONE + i, f.span?, Mode::Verbatim))
         });
         let alone: Vec<Probe> = alone.collect();
@@ -95,7 +146,8 @@ fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     }
     (0..)
         .zip(plan.words.iter().zip(&found))
-        .filter(|(i, (word, f))| in_doubt(f, &cuts_of(plan, *i, word, heard)))
+        .filter(|(i, _)| english[*i as usize].is_none())
+        .filter(|(i, (word, f))| in_doubt(f, &cuts_of(plan, *i, word, heard, None)))
         .filter_map(|(i, (_, f))| Some((i, f.span?)))
         .flat_map(|(i, span)| {
             let second = if heard.iter().any(|r| r.id == ALONE + i) { ALONE_TIGHT } else { ALONE };
@@ -143,7 +195,11 @@ fn about(i: u32, id: u32) -> bool {
 }
 
 /// What all listens but the first gave for word `i`, with their ids.
-fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(u32, WordHeard)> {
+fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult], number: Option<English>) -> Vec<(u32, WordHeard)> {
+    if let Some(e) = number {
+        let right = |t: &str| says_number(&e, &word.meant, t, plan.lang).then(|| WordHeard { text: word.meant.clone(), with: Comparison::same_as_meant() });
+        return heard.iter().filter(|r| about(i, r.id)).filter_map(|r| Some((r.id, right(&r.text).or_else(|| hear_word(&word.meant, &r.text, plan.lang))?))).collect();
+    }
     let listens: Vec<_> = heard.iter().filter(|r| about(i, r.id)).map(|r| (r, hear_word(&word.meant, &r.text, plan.lang))).collect();
     // "2" is another way to write "do". When one listen wrote the near word and another
     // one its number in digits, both heard the same word.
@@ -168,7 +224,7 @@ fn cuts_of(plan: &Plan, i: u32, word: &PlanWord, heard: &[ProbeResult]) -> Vec<(
 /// all cuts of the word alone, because they end at that place. There the last vowel needs a
 /// witness: the whole line, or the listen with the word before, wrote the near word too.
 fn said_known(plan: &Plan, i: u32, word: &PlanWord, found: &Found, heard: &[ProbeResult], runs_on: bool) -> Option<WordHeard> {
-    let cuts = cuts_of(plan, i, word, heard);
+    let cuts = cuts_of(plan, i, word, heard, None);
     let listens = |alone: bool| cuts.iter().filter(move |(id, _)| (*id >= ALONE) == alone).map(|(_, l)| l.clone());
     if listens(true).any(|l| l.with.same()) {
         return None;
@@ -220,16 +276,24 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
 pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Report {
     let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
     let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
-    let Located { words: found, added } = locate(plan, whole);
+    let Located { words: found, added, english } = locate(plan, whole);
     let two = windows(plan, &found);
     // A listen of round 1 can hold one word only, when there is a pause around it.
     let beside = |id: u32| id < ALONE && id.checked_sub(TWO_WORDS).is_some_and(|w| two[w as usize] != found[w as usize].span);
     let mut reports = vec![];
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
+        let number = english[i];
         let i = i as u32;
-        let cuts = cuts_of(plan, i, word, heard);
+        let mut cuts = cuts_of(plan, i, word, heard, number);
         let asked = heard.iter().any(|r| about(i, r.id));
         let lost = cuts.is_empty() && lost.iter().any(|id| about(i, *id));
+        if number.is_some() {
+            // Only a listen that heard the number counts. No other one is held against the speaker.
+            cuts.retain(|(_, l)| l.with.same());
+            let clear = f.listen.as_ref().is_some_and(|l| l.with.same());
+            reports.push(judge(word, f, &cuts, true, lost && !clear, None, plan.lang));
+            continue;
+        }
         // Said without a pause, and the next word starts with a vowel.
         let after = i as usize + 1;
         let close = f.span.zip(found.get(after).and_then(|n| n.span)).is_some_and(|(a, b)| b.0 - a.1 < LONGEST_GAP);
@@ -559,9 +623,9 @@ pub fn listens(plan: &Plan, heard: &[ProbeResult], failed: &[u32], seconds: f32)
     let Some(whole) = heard.iter().find(|r| r.id == 0) else {
         return vec![];
     };
-    let found = locate(plan, whole).words;
+    let Located { words: found, english, .. } = locate(plan, whole);
     let two = windows(plan, &found);
-    let cuts: Vec<_> = (0..).zip(&plan.words).map(|(i, word)| cuts_of(plan, i, word, heard)).collect();
+    let cuts: Vec<_> = (0..).zip(plan.words.iter().zip(english)).map(|(i, (word, number))| cuts_of(plan, i, word, heard, number)).collect();
     let round = |s: f32| (s.min(seconds).max(0.0) * 100.0).round() / 100.0;
     let one = |r: &ProbeResult| {
         let (words, (from, to)) = match r.id {
@@ -591,7 +655,7 @@ pub fn listens(plan: &Plan, heard: &[ProbeResult], failed: &[u32], seconds: f32)
             from,
             to,
             mode: if r.id == 0 || (ALONE_PLAIN..ALONE_TIGHT).contains(&r.id) { Mode::Transcribe } else { Mode::Verbatim },
-            roman: crate::roman(&text, plan.lang),
+            roman: crate::roman_as_people_write(&text, plan.lang),
             text,
             failed,
         })
@@ -604,6 +668,8 @@ struct Located {
     words: Vec<Found>,
     /// What was said between them.
     added: Vec<AddedWord>,
+    /// See [`English`]. One for each meant word.
+    english: Vec<Option<English>>,
 }
 
 /// Lines up the meant words with the words of the whole-line answer. Writing
@@ -638,6 +704,13 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
     let band = n.abs_diff(m) + 8;
     let digits_meant: Vec<bool> = meant.iter().map(|w| has_digit(w)).collect();
     let digits_heard: Vec<bool> = heard.iter().map(|h| has_digit(&h.0)).collect();
+    let numbers = english(plan);
+    // The words of an English number, against the same number in any way to say or write it.
+    let same_price = |i: usize, a: usize, j: usize, b: usize| {
+        let Some(e) = numbers.get(i).copied().flatten().filter(|e| (e.from, e.to) == (i, i + a)) else { return false };
+        let run: Vec<&str> = heard[j..j + b].iter().map(|h| h.0.as_str()).collect();
+        run.iter().all(|w| w.eq_ignore_ascii_case("and") || !values(w, lang).is_empty()) && values(&run.join(" "), lang) == [e.value]
+    };
     for i in 0..=n {
         for j in 0..=m {
             let here = cost[i * w + j];
@@ -656,6 +729,13 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
             }
             if j < m {
                 offer(0, 1, SKIP_HEARD);
+            }
+            if let Some(e) = numbers.get(i).copied().flatten().filter(|e| e.from == i) {
+                for b in (1..=MOST_NUMBER_WORDS).filter(|b| j + b <= m) {
+                    if same_price(i, e.to - i, j, b) {
+                        offer(e.to - i, b, 0.02);
+                    }
+                }
             }
             for (a, b) in SHAPES {
                 if i + a <= n && j + b <= m {
@@ -697,6 +777,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
             let group_words = &meant[i..i + a];
             let text = join(j, b);
             let all = match same_number(group_words, &heard_run(j, b), lang) {
+                _ if same_price(i, a, j, b) => Comparison::same_as_meant(),
                 Some(true) => Comparison::same_as_meant(),
                 _ => compare(&group_words.concat(), &text, lang),
             };
@@ -709,7 +790,10 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
             let total: usize = sizes.iter().sum();
             let mut before = 0;
             for (k, size) in sizes.iter().enumerate() {
-                let part = if a == 1 { all.clone() } else { share(&all, before as u32, *size as u32) };
+                let mut part = if a == 1 { all.clone() } else { share(&all, before as u32, *size as u32) };
+                if numbers[i + k].is_some_and(|e| says_number(&e, group_words[k], &heard_run(j, b).join(" "), lang)) {
+                    part = Comparison::same_as_meant();
+                }
                 // A pair with nothing in common only marks the place in the line.
                 found[i + k] = Found {
                     listen: Some(WordHeard { text: text.clone(), with: part }),
@@ -720,6 +804,14 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
                 };
                 before += size;
             }
+        }
+    }
+    // The number is in the line, joined to something else: "ಒನ್ ಫಿಫ್ಟಿಕೊಡ್ತೀನಿ".
+    let whole_line = heard.iter().map(|h| h.0.as_str()).collect::<Vec<_>>().join(" ");
+    let said = if numbers.iter().any(Option::is_some) { values(&whole_line, lang) } else { vec![] };
+    for (i, f) in found.iter_mut().enumerate() {
+        if numbers[i].is_some_and(|e| said.contains(&e.value)) && !f.listen.as_ref().is_some_and(|l| l.with.same()) {
+            f.listen = Some(WordHeard { text: meant[i].to_string(), with: Comparison::same_as_meant() });
         }
     }
     // A word that was not written, but has room between its neighbours, is
@@ -736,7 +828,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
         }
     }
     added.reverse();
-    Located { words: found, added }
+    Located { words: found, added, english: numbers }
 }
 
 fn share(all: &Comparison, first: u32, size: u32) -> Comparison {

@@ -71,7 +71,7 @@ for (const [name, path] of files("pairs/")) {
   }
 }
 
-const say = {};
+const say = {}, english = {};
 for (const [name, path] of files("numbers/")) {
   const d = read(path);
   if (!d) continue;
@@ -80,6 +80,12 @@ for (const [name, path] of files("numbers/")) {
   const all = Array.from({ length: 50 }, (_, i) => d.say[(i + 1) * 10]);
   need(all.every((w) => w && inScript(w, name)), path, "a multiple of 10 from 10 to 500 is missing or in the wrong script");
   need(new Set(all).size === 50, path, "two amounts share one word");
+  english[name] = d.english;
+  if (d.english) {
+    const mixed = Array.from({ length: 50 }, (_, i) => d.english[(i + 1) * 10]);
+    need(mixed.every((w) => w && inScript(w, name)), path, "english: a multiple of 10 from 10 to 500 is missing or in the wrong script");
+    need(new Set(mixed).size === 50, path, "english: two amounts share one word");
+  }
 }
 
 for (const ui of APP) need(existsSync(here(`tips/${ui}.json`)), `tips/${ui}.json`, `the app has ${ui}, and this file is missing`);
@@ -120,6 +126,11 @@ for (const [name, path] of files("scenes/")) {
   meaning(s.want?.meaning, `${path} want`, uis);
   for (const h of s.hints) {
     line(h, h.says === "offer" ? "{offer}" : "", `${path} ${h.id}`);
+    if (h.mixed) {
+      line({ text: h.mixed, meaning: h.meaning }, "{offer}", `${path} ${h.id} mixed`);
+      need(h.says === "offer" && h.level === 1, `${path} ${h.id} mixed`, "only for an offer of level 1: the later offers teach the number of the language");
+      need(english[s.lang], `${path} ${h.id} mixed`, `numbers/${s.lang}.json has no english`);
+    }
     for (const k of h.trains) need(KINDS.includes(k), `${path} ${h.id}`, `unknown slip kind ${k}`);
   }
   if (s.kind === "bargain") for (const stage of ["greet", "want", "bargain"]) for (const level of [1, 2, 3]) need(s.hints.some((h) => h.stage === stage && h.level === level), path, `no ${stage} hint of level ${level}`);

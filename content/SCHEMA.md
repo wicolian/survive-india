@@ -95,11 +95,25 @@ stage    string    "greet" | "want" | "bargain"
 says     string    what the line does: "greet" | "want" | "offer" | "yes" | "no" | "leave"
 level    number    1 easy and short, 2 normal, 3 how a local says it
 text     string    native script. A line with says "offer" must hold {offer}
+mixed    string    optional, only on an offer of level 1: the same offer with the price in English, {offer} in it. See "A price in English"
 meaning  words map  may hold {offer}
 trains   string[]  slip kinds in the line: retroflex, length, double, aspiration, voicing, vowel, nasal, sibilant
 ```
 
 Give for each scene at least: 3 for `greet` (one of each level), 3 for `want` (one of each level), and for `bargain` 3 with `offer`, 2 with `yes`, 1 with `no`, 1 with `leave`. The game shows up to three at a time. At least half of the lines hold the `meant` word of a trap.
+
+#### A price in English
+
+The first person who had never seen the game said that nobody says a price in pure Kannada: people mix English in, and the number was
+the hardest part of the line. So the first offer of a ride can have its price in English, inside the sentence of the language:
+"ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", on the screen "one fifty koDtiini". It is the offer of level 1. When the price has come down once, the offers of
+level 2 and 3 come, with the number of the language, and the driver says every price in the language. So the player still learns it.
+
+`mixed` is there for Kannada only, the language that the person spoke of. We tried it with computer voices on 27 December 2026. All 4
+Kannada prices came back right from speech to text. In Tamil "one forty tareen" came back as 143 and "ninety tareen" as 93, and in Malayalam
+"two thirty taraam" came back as "2:30 30". A wrong number costs the player money, so the other languages keep their own number in the
+offer. In all ten languages the game still understands a price in English.
+A model wrote these lines and the English number words, and no native speaker has checked them.
 
 ### lines
 
@@ -142,6 +156,9 @@ Prices are always multiples of 10. Every multiple of 10 from 10 to 500 is requir
 ```
 
 In a spoken `text`, `{price}` and `{offer}` become these words. In a `meaning`, they become digits: `180`. The spoken line itself holds the word for rupees when it needs one.
+
+`english` is optional: each multiple of 10 from 10 to 500 in English, in the script of the language: `{ "150": "ಒನ್ ಫಿಫ್ಟಿ" }`. It becomes
+`{offer}` in a `mixed` line. The voice reads it, so it is never in Latin letters. The screen shows "one fifty".
 
 `also` is optional: other ways to say a price, `{ "150": ["एक सौ पचास"] }`. The game understands them and never says them.
 

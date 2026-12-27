@@ -1143,3 +1143,77 @@ async fn he_is_called_brother_and_never_asks_about_rice_in_a_line_of_their_own()
         assert!(read.borrow().contains("ನಮ್ಮ ಬಸ್") && !read.borrow().contains("ಅನ್ನ, ನಮ್ಮ"), "the model reads \"brother\"");
     }
 }
+
+/// The first person who had never seen the game said: "No one speaks pure Kannada. The numericals ... make it easy." So the
+/// first offer has the price in English, whatever speech-to-text makes of it, and the next one has the number of the language.
+#[tokio::test]
+async fn the_first_offer_has_the_price_in_english_and_the_next_one_in_the_language() {
+    let mut mixed = vec![];
+    for i in 0..Library::built_in().scenes.len() {
+        let mut p = Player::new(mock());
+        p.library = Library::built_in();
+        (p.session, p.last) = p.street().start(&p.library.scenes[i], "0".repeat(32), "en-IN", NOW);
+        let (id, lang) = (p.library.scenes[i].id.clone(), p.library.scenes[i].lang);
+        p.read("greet", None).await;
+        p.read("want", None).await;
+        let offer = p.last.say.iter().find(|l| l.id.starts_with("offer")).unwrap().clone();
+        let bid = p.session.say.iter().find(|l| l.id == offer.id).unwrap().offer.unwrap();
+        let numbers = p.library.numbers(lang).unwrap();
+        let local = numbers.say(bid).unwrap().to_string();
+        let Some(english) = numbers.english(bid).filter(|e| offer.text.contains(e)).map(String::from) else {
+            assert!(offer.text.contains(&local), "{id}: {}", offer.text);
+            continue;
+        };
+        // The screen shows "one fifty koDtiini". The voice gets the letters of its language.
+        let shown = strict_ear::rupees(&offer.roman, strict_ear::Lang::En);
+        assert_eq!((shown, offer.meaning.contains(&bid.to_string())), (Some(bid), true), "{id}: {}", offer.roman);
+        assert!(offer.text.contains(&english) && !offer.text.is_ascii(), "{id}: {}", offer.text);
+        let sound = p.signer.open(offer.audio.as_ref().unwrap().strip_prefix(PATH).unwrap()).unwrap();
+        assert!(sound.text.contains(&english), "{id}: {}", sound.text);
+
+        for heard in [english.clone(), bid.to_string(), format!("₹{bid}"), shown_price(&offer.roman)] {
+            let (session, last) = (p.session.clone(), p.last.clone());
+            let asked = last.money.asked;
+            let out = p.play(speech(&offer.text.replace(&english, &heard)), Some(&offer.id)).await.unwrap().clone();
+            let ear = out.ear.as_ref().unwrap();
+            assert!(ear.words.iter().all(|w| w.verdict == Verdict::Ok), "{id}, heard {heard}: {ear:?}");
+            // The tiles have whole number words: "one", "fifty".
+            let tiles: Vec<String> = ear.words.iter().map(|w| w.aksharas.iter().map(|a| a.roman.as_str()).collect()).collect();
+            assert!(offer.roman.starts_with(&tiles[..english.split(' ').count()].join(" ")), "{id}: {tiles:?}");
+            assert!(out.money.asked < asked, "{id}, heard {heard}: a bid of {bid} brings the price down");
+            // Now the number of the language.
+            if let Some(next) = out.say.iter().find(|l| l.id.starts_with("offer")) {
+                let bid = p.session.say.iter().find(|l| l.id == next.id).unwrap().offer.unwrap();
+                assert!(next.text.contains(p.library.numbers(lang).unwrap().say(bid).unwrap()), "{id}: {}", next.text);
+            }
+            (p.session, p.last) = (session, last);
+        }
+        mixed.push(id);
+    }
+    assert_eq!(mixed, ["bengaluru-auto", "bengaluru-flowers", "bengaluru-fruit"]);
+}
+
+/// "one fifty koDtiini" without the last word.
+fn shown_price(roman: &str) -> String {
+    roman.rsplit_once(' ').unwrap().0.into()
+}
+
+/// 160 in place of 150 is another bid, and the player pays what they said.
+#[tokio::test]
+async fn another_price_in_english_is_the_bid_that_the_player_made() {
+    for heard in ["ಒನ್ ಸಿಕ್ಸ್ಟಿ ಕೊಡ್ತೀನಿ", "one sixty ಕೊಡ್ತೀನಿ", "160 ಕೊಡ್ತೀನಿ"] {
+        // The model fails, so only our own rules read the line.
+        let mut p = Player::new(Mock::default().chat(|_| "not json".into()));
+        p.library = Library::built_in();
+        let i = p.library.scenes.iter().position(|s| s.id == "bengaluru-auto").unwrap();
+        (p.session, p.last) = p.street().start(&p.library.scenes[i], "0".repeat(32), "en-IN", NOW);
+        p.read("greet", None).await;
+        p.read("want", None).await;
+        let offer = p.last.say.iter().find(|l| l.id.starts_with("offer")).unwrap().clone();
+        assert_eq!(offer.roman, "one fifty koDtiini");
+        let out = p.play(speech(heard), Some(&offer.id)).await.unwrap().clone();
+        assert!(out.ear.iter().flat_map(|e| &e.words).all(|w| w.verdict != Verdict::Slip), "{heard}: {:?}", out.ear);
+        let next = p.session.say.iter().find_map(|l| l.offer).unwrap();
+        assert!(next > 160, "{heard}: the next bid is {next}, so 160 was understood");
+    }
+}

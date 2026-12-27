@@ -34,7 +34,7 @@ for (const file of readdirSync(here("draft/scenes/")).filter((f) => f.endsWith("
     else if (/ \d$/.test(key)) {
       const [name, level] = key.split(" ");
       const says = name.split("-")[0];
-      hints.push({ id: name, stage: ["greet", "want"].includes(says) ? says : "bargain", says, level: Number(level), text: cells[0], meaning: say(cells[1]), trains: trains(cells[0], head.lang) });
+      hints.push({ id: name, stage: ["greet", "want"].includes(says) ? says : "bargain", says, level: Number(level), text: cells[0], ...(cells[2] ? { mixed: cells[2] } : {}), meaning: say(cells[1]), trains: trains(cells[0], head.lang) });
     } else (lines[key] ??= []).push({ text: cells[0], meaning: say(cells[1]) });
   }
   const strings = {};
@@ -67,15 +67,31 @@ const NUMBERS = {
   "pa-IN": ["ਦਸ ਵੀਹ ਤੀਹ ਚਾਲੀ ਪੰਜਾਹ ਸੱਠ ਸੱਤਰ ਅੱਸੀ ਨੱਬੇ", "ਸੌ,ਦੋ ਸੌ,ਤਿੰਨ ਸੌ,ਚਾਰ ਸੌ,ਪੰਜ ਸੌ", "ਇੱਕ ਸੌ,ਦੋ ਸੌ,ਤਿੰਨ ਸੌ,ਚਾਰ ਸੌ", { 150: "ਡੇਢ ਸੌ", 250: "ਢਾਈ ਸੌ" }],
   "od-IN": ["ଦଶ କୋଡ଼ିଏ ତିରିଶ ଚାଳିଶ ପଚାଶ ଷାଠିଏ ସତୁରି ଅଶୀ ନବେ", "ଶହେ,ଦୁଇଶହ,ତିନିଶହ,ଚାରିଶହ,ପାଞ୍ଚଶହ", "ଶହେ,ଦୁଇଶହ,ତିନିଶହ,ଚାରିଶହ", { 150: "ଦେଢ଼ଶହ", 250: "ଅଢ଼େଇଶହ" }],
 };
+// The price in English, in the letters of the language, for the first offer of a ride: one .. five | ten, twenty .. ninety |
+// hundred. Only for the languages whose scenes have such a line. SCHEMA.md says which, and why.
+const ENGLISH = {
+  "kn-IN": ["ಒನ್ ಟೂ ತ್ರೀ ಫೋರ್ ಫೈವ್", "ಟೆನ್ ಟ್ವೆಂಟಿ ಥರ್ಟಿ ಫಾರ್ಟಿ ಫಿಫ್ಟಿ ಸಿಕ್ಸ್ಟಿ ಸೆವೆಂಟಿ ಎಯ್ಟಿ ನೈಂಟಿ", "ಹಂಡ್ರೆಡ್"],
+  "ta-IN": ["ஒன் டூ த்ரீ ஃபோர் ஃபைவ்", "டென் ட்வென்டி தர்ட்டி ஃபார்ட்டி ஃபிஃப்டி சிக்ஸ்டி செவன்டி எயிட்டி நைன்டி", "ஹண்ட்ரட்"],
+  "te-IN": ["వన్ టూ త్రీ ఫోర్ ఫైవ్", "టెన్ ట్వెంటీ థర్టీ ఫార్టీ ఫిఫ్టీ సిక్స్టీ సెవెంటీ ఎయిటీ నైంటీ", "హండ్రెడ్"],
+  "ml-IN": ["വൺ ടൂ ത്രീ ഫോർ ഫൈവ്", "ടെൻ ട്വന്റി തേർട്ടി ഫോർട്ടി ഫിഫ്റ്റി സിക്സ്റ്റി സെവന്റി എയ്റ്റി നയന്റി", "ഹണ്ട്രഡ്"],
+};
+/** 80 is "eighty", 150 is "one fifty", 200 is "two hundred". */
+function inEnglish(lang, n) {
+  const [ones, tens, hundred] = ENGLISH[lang].map((w) => w.split(" "));
+  const h = Math.floor(n / 100), t = (n % 100) / 10;
+  return [h && ones[h - 1], t ? tens[t - 1] : hundred[0]].filter(Boolean).join(" ");
+}
+
 mkdirSync(here("../numbers/"), { recursive: true });
 for (const [lang, [tenWords, plain, starts, short = {}, other = {}]] of Object.entries(NUMBERS)) {
   const tens = tenWords.split(" "), hundreds = plain.split(","), stems = starts.split(",");
-  const out = {}, also = {};
+  const out = {}, also = {}, english = {};
   for (let n = 10; n <= 500; n += 10) {
     const h = Math.floor(n / 100), t = (n % 100) / 10;
     const full = !h ? tens[t - 1] : !t ? hundreds[h - 1] : `${stems[h - 1]} ${tens[t - 1]}`;
     out[n] = short[n] ?? full;
     if (short[n] || other[n]) also[n] = [other[n] ?? full];
+    if (ENGLISH[lang]) english[n] = inEnglish(lang, n);
   }
-  writeFileSync(here(`../numbers/${lang}.json`), JSON.stringify({ lang, say: out, ...(Object.keys(also).length ? { also } : {}), checked: "model" }, null, 1).normalize("NFC") + "\n");
+  writeFileSync(here(`../numbers/${lang}.json`), JSON.stringify({ lang, say: out, ...(Object.keys(also).length ? { also } : {}), ...(ENGLISH[lang] ? { english } : {}), checked: "model" }, null, 1).normalize("NFC") + "\n");
 }

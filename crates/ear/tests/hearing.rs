@@ -598,3 +598,58 @@ fn a_word_that_runs_into_the_same_sound_is_only_a_question() {
     assert_eq!(said(1.0, line), rice(Proof::Together));
     assert_eq!(said(0.74, "ಅನ್ನ, ನೂರ ಅರವತ್ತು ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ?"), rice(Proof::Together));
 }
+
+/// Speech-to-text writes "one fifty" in many ways, and all of them are right. A red "fifty" teaches nobody anything.
+#[test]
+fn an_english_price_in_the_line_is_never_blamed_however_it_is_written() {
+    let lines = [
+        (Lang::Kn, "ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", "ವನ್ ಫಿಫ್ಟಿ/ಒನ್‌ಫಿಫ್ಟಿ/ಓನ್ ಫಿಪ್ಟಿ/ನೂರೈವತ್ತು"),
+        (Lang::Ta, "ஒன் ஃபிஃப்டி தரேன்", "வன் பிஃப்டி/ஒன்ஃபிஃப்டி/ஒன் பிப்டி"),
+        (Lang::Te, "వన్ ఫిఫ్టీ ఇస్తాను", "వన్ ఫిఫ్టి/వన్‌ఫిఫ్టీ"),
+        (Lang::Ml, "വൺ ഫിഫ്റ്റി തരാം", "വൺ ഫിഫ്ടി/വൻ ഫിഫ്റ്റി/വൺഫിഫ്റ്റി"),
+        (Lang::Hi, "वन फिफ्टी ले लो", "वन फ़िफ़्टी/वनफिफ्टी"),
+    ];
+    for (lang, line, spellings) in lines {
+        let after: Vec<&str> = line.split_whitespace().skip(2).collect();
+        for price in ["150", "₹150", "one fifty", "One Fifty", "onefifty", "one 50"].into_iter().chain(spellings.split('/')) {
+            let whole = format!("{price} {}", after.join(" "));
+            // A close listen writes the price in the same way, or something else altogether.
+            for close in [price, "ಆನ್ ಫಿಟ್ಟಿ", "50", ""] {
+                let words = price.split(' ').count();
+                let r = hear_in(lang, line, &whole, |i| match i {
+                    0 => close.into(),
+                    i if i < words => String::new(),
+                    i => nth(&whole, i),
+                });
+                assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{whole}, close: {close}: {r:#?}");
+            }
+        }
+    }
+    let joined = "ಒನ್ ಫಿಫ್ಟಿಕೊಡ್ತೀನಿ";
+    let r = hear("ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", joined, |i| nth(joined, i));
+    assert!(r.words.iter().all(|w| w.verdict == Verdict::Ok), "{r:#?}");
+}
+
+/// Another price is not a slip of the tongue: the ear does not blame it, and it does not say that it was right.
+#[test]
+fn another_english_price_is_not_blamed_and_not_called_right() {
+    let line = "ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ";
+    for whole in ["ಒನ್ ಸಿಕ್ಸ್ಟಿ ಕೊಡ್ತೀನಿ", "one sixty ಕೊಡ್ತೀನಿ", "160 ಕೊಡ್ತೀನಿ"] {
+        let r = hear(line, whole, |i| nth(whole, i));
+        let verdicts: Vec<Verdict> = r.words.iter().map(|w| w.verdict).collect();
+        assert_eq!(verdicts[1..], [Verdict::Unsure, Verdict::Ok], "{whole}: {r:#?}");
+        assert_ne!(verdicts[0], Verdict::Slip, "{whole}");
+        assert_eq!(rupees(&r.heard, Lang::Kn), Some(160));
+    }
+}
+
+/// The word next to the price is the one that the player learns: "kodtiini" for "koDtiini" is a slip, as beside a Kannada number.
+#[test]
+fn the_word_beside_an_english_price_is_judged_as_ever() {
+    for (line, whole) in [("ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", "150 ಕೊದ್ತೀನಿ"), ("ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", "ವನ್ ಫಿಫ್ಟಿ ಕೊದ್ತೀನಿ"), ("ನೂರ ಐವತ್ತು ಕೊಡ್ತೀನಿ", "ನೂರ ಐವತ್ತು ಕೊದ್ತೀನಿ")] {
+        let r = hear(line, whole, |i| nth(whole, i));
+        let verdicts: Vec<Verdict> = r.words.iter().map(|w| w.verdict).collect();
+        assert_eq!(verdicts, [Verdict::Ok, Verdict::Ok, Verdict::Slip], "{whole}: {r:#?}");
+        assert_eq!(r.words[2].slip.as_ref().unwrap().kind, SlipKind::Retroflex);
+    }
+}

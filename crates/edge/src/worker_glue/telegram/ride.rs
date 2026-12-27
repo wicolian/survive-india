@@ -108,7 +108,7 @@ impl Chat<'_> {
                 } else {
                     let line = ride.session.say.get(index.parse::<usize>().map_err(|_| Fail::Gone)?).ok_or(Fail::Gone)?;
                     ride.choice = Some(Choice::Line(line.id.clone()));
-                    format!("{}\n{}\n{}", line.text, roman(&line.text, scene), line.meaning)
+                    format!("{}\n{}\n{}", line.text, strict_ear::roman_as_people_write(&line.text, scene), line.meaning)
                 };
                 self.storage.put(RIDE, &ride).await.map_err(broken)?;
                 self.bot.text(&format!("{message}\n\n{}", self.line("bot.note"))).await
