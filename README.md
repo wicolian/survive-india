@@ -27,9 +27,9 @@ Cannot talk now? Tap **Hear it**, then **Hear an example mistake**, or [watch a 
 | ![An auto driver at Majestic in the evening. His meter shows 300 rupees](web/public/site/ride-ask.webp) | ![A low red stool stands next to the auto, because the word for house was said like the word for low stool](web/public/site/ride-stool.webp) | ![The driver smiles. His meter shows 170 rupees](web/public/site/ride-fair.webp) |
 | You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again | The receipt compares his first price with what you paid |
 
-He answers about 1.4 seconds after you stop talking ([how we measured](crates/edge/README.md)). Be rude and he gets angry. Say sorry and he calms down.
+He answers about 1.4 seconds after you stop talking ([how we measured](crates/edge/README.md)). Bargain in English and he says "Ask me in Kannada and it costs less!" Be rude and he gets angry. Say sorry and he calms down.
 
-**Ride again and it is another day.** It rains, or India won the match, or there is a long petrol queue. His mood and his first price change with it, and the word you missed is waiting in his first lines. It comes back the next day too, until you get it right three times in a row.
+**Ride again and it is another day.** It rains, or India won the match, or there is a long petrol queue. His mood and his first price change with it, and the word you missed is now a gap in a line that you need. Say it from memory, or tap **Show me**. It comes back the next day too, until you get it right three times in a row.
 
 ![The same auto on five days: rain, sunrise with the first customer, cricket flags after India won, a petrol queue, and late at night on the way home](docs/media/days.webp)
 
