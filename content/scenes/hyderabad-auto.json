@@ -340,6 +340,7 @@
       "says": "offer",
       "level": 1,
       "text": "{offer} రూపాయలు ఇస్తాను",
+      "mixed": "{offer} ఇస్తాను",
       "meaning": {
         "en-IN": "I will give {offer} rupees",
         "bn-IN": "আমি {offer} টাকা দেব",

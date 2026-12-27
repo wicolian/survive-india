@@ -21,7 +21,7 @@ want-2 2 | ಅಣ್ಣ, ಒಂದು ಮಲ್ಲಿಗೆ ಹಾರ ಕೊಡ�
 want-3 2 | ಅಣ್ಣ, ಬೇಗ ಒಂದು ಹಾರ ಕೊಡಿ | Brother, give me a garland quickly
 want-4 3 | ಸ್ನೇಹಿತರ ಮದುವೆ ಇದೆ, ಮಲ್ಲಿಗೆ ಹೂವು ಬೇಕು | It is my friend's wedding, I need jasmine flowers
 want-5 3 | ದಾರಿ ತುಂಬಾ ದೂರ, ಬೇಗ ಒಂದು ಹಾರ ಕಟ್ಟಿ ಕೊಡಿ | I have a long way to go, tie me a garland quickly
-offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees
+offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees | {offer} ಕೊಡ್ತೀನಿ
 offer-2 2 | ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ? | Brother, will you give it for {offer} rupees?
 offer-3 3 | ಹೂವು ಚಿಕ್ಕದಾಗಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ | The flowers are small, brother, take {offer} rupees
 offer-4 3 | ಮಳೆ ಬರ್ತಿದೆ ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡಿ | The rain is coming, brother, give it for {offer} rupees

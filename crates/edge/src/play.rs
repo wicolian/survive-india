@@ -10,7 +10,7 @@ use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
 use serde::{Deserialize, Serialize};
 use std::cell::{Cell, RefCell};
 use std::pin::pin;
-use strict_ear::{roman, Lang, Report, Verdict};
+use strict_ear::{english_number_word, roman_as_people_write as roman, Lang, Report, Verdict};
 
 /// A session ends 15 minutes after it starts.
 pub const LIFE_MS: u64 = 15 * 60 * 1000;
@@ -616,7 +616,16 @@ impl<'a, T: Transport> Street<'a, T> {
 
     fn offers(&self, scene: &Scene, session: &Session) -> Vec<Offered> {
         let lines = session.game.hints(scene).into_iter();
-        let mut say: Vec<Offered> = lines.map(|(h, offer)| self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, offer)).collect();
+        let english = |offer: Option<u32>| self.desk.library.numbers(scene.lang)?.english(offer?);
+        let mut say: Vec<Offered> = lines.map(|(h, offer)| {
+            let line = self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, offer);
+            // The first offer has the price as people say it in the city: "ಒನ್ ಫಿಫ್ಟಿ". It is in the script of the language, so the
+            // voice can say it.
+            match h.mixed.as_ref().zip(english(offer)) {
+                Some((mixed, price)) => Offered { text: mixed.replace(OFFER, price), ..line },
+                None => line,
+            }
+        }).collect();
         // Who hurt the character can say sorry: it takes the place of the last line.
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
@@ -710,9 +719,11 @@ impl<'a, T: Transport> Street<'a, T> {
         let first = strict_ear::ProbeResult { id: 0, text: report.heard.clone(), words: vec![] };
         let plan = strict_ear::plan(&report.meant, lang);
         // The report of free speech has some words of its line only.
-        let mut plain = plan.words.iter().zip(strict_ear::plain_words(&plan, &[first]));
+        let mut plain = plan.words.iter().zip(strict_ear::plain_words(&plan, &[first]).into_iter().zip(strict_ear::number_words(&plan)));
         let words = report.words.iter().map(|w| {
-            let plain = plain.by_ref().find(|(p, _)| p.meant == w.meant).and_then(|(_, plain)| plain);
+            // `number`: the word is part of a price in English, as a person writes it: "fifty".
+            let (plain, number) = plain.by_ref().find(|(p, _)| p.meant == w.meant).map(|(_, found)| found).unwrap_or_default();
+            let roman = |t: &str, lang| number.as_ref().and_then(|_| english_number_word(t, lang)).unwrap_or_else(|| roman(t, lang));
             let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
             let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
             let drill = matches!(w.verdict, Verdict::Slip | Verdict::Unsure | Verdict::Missing);
@@ -735,7 +746,8 @@ impl<'a, T: Transport> Street<'a, T> {
                         .unwrap_or_else(|| self.desk.library.tip(s.kind, ui, &roman(&w.meant, lang))),
                 }),
                 proof: w.proof,
-                aksharas: w.aksharas.iter().map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok }).collect(),
+                // Nobody reads "fifty" in syllables, and no part of it is ever wrong.
+                aksharas: number.iter().map(|n| EarAkshara { text: w.meant.clone(), roman: n.clone(), ok: w.verdict != Verdict::Missing }).chain(w.aksharas.iter().filter(|_| number.is_none()).map(|a| EarAkshara { text: a.text.clone(), roman: roman(&a.text, lang), ok: a.ok })).collect(),
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,

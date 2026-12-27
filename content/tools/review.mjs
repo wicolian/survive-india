@@ -11,15 +11,15 @@ const en = read("tips/en-IN.json");
 mkdirSync(here("review/"), { recursive: true });
 
 for (const [lang, id] of Object.entries(SCENE)) {
-  const s = read(`scenes/${id}.json`), tips = read(`tips/${lang}.json`), say = read(`numbers/${lang}.json`).say;
+  const s = read(`scenes/${id}.json`), tips = read(`tips/${lang}.json`), { say, english } = read(`numbers/${lang}.json`);
   const { outsider, fair, floor } = s.money, rows = [];
   let n = 0;
   const fill = (text, value) => text.replace(/\{(price|offer)\}/, value);
   const part = (title, list) => {
     rows.push("", `**${title}**`, "", "| | Line | It must mean | ok / fix |", "|---|---|---|---|");
-    for (const [text, meaning, price] of list) rows.push(`| ${++n} | ${fill(text, say[price])} | ${fill(meaning, price)} | |`);
+    for (const [text, meaning, price, words = say] of list) rows.push(`| ${++n} | ${fill(text, words[price])} | ${fill(meaning, price)} | |`);
   };
-  const hint = (h) => { const x = s.hints.find((l) => l.id === h); return [x.text, x.meaning["en-IN"], floor]; };
+  const hint = (h) => { const x = s.hints.find((l) => l.id === h); return [x.mixed ?? x.text, x.meaning["en-IN"], floor, x.mixed ? english : say]; };
   const line = (move, price) => [s.lines[move][0].text, s.lines[move][0].meaning["en-IN"], price];
   part("You say this to the driver", ["greet-1", "want-1", "offer-1", "leave-1"].map(hint));
   part("The driver says this", [line("greet"), line("quote", outsider), line("counter", fair + 20), line("too_low", outsider), line("agree", fair)]);

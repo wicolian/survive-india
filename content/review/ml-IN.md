@@ -15,7 +15,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 |---|---|---|---|
 | 1 | നമസ്കാരം ചേട്ടാ | Hello, brother | |
 | 2 | ഫോർട്ട് കൊച്ചി പോകണം | I need to go to Fort Kochi | |
-| 3 | ഇരുനൂറ്റി മുപ്പത് രൂപ തരാം | I will give 230 rupees | |
+| 3 | ടൂ തേർട്ടി തരാം | I will give 230 rupees | |
 | 4 | വേറെ ഓട്ടോ നോക്കാം | I will look for another auto | |
 
 **The driver says this**

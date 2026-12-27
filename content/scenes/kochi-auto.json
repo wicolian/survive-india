@@ -351,6 +351,7 @@
       "says": "offer",
       "level": 1,
       "text": "{offer} രൂപ തരാം",
+      "mixed": "{offer} തരാം",
       "meaning": {
         "en-IN": "I will give {offer} rupees",
         "bn-IN": "আমি {offer} টাকা দেব",

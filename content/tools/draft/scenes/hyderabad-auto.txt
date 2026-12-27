@@ -21,7 +21,7 @@ want-2 2 | అన్న, చార్మినార్ వస్తారా? |
 want-3 2 | పాత బస్తీలో చార్మినార్ దగ్గరికి వెళ్ళాలి | I need to go near Charminar, in the old city
 want-4 3 | కాలు నొప్పిగా ఉంది, చార్మినార్ దాకా వస్తారా? | My leg hurts. Will you come as far as Charminar?
 want-5 3 | చార్మినార్ ఎంత దూరం? ఎంత అవుతుంది? | How far is Charminar? How much will it be?
-offer-1 1 | {offer} రూపాయలు ఇస్తాను | I will give {offer} rupees
+offer-1 1 | {offer} రూపాయలు ఇస్తాను | I will give {offer} rupees | {offer} ఇస్తాను
 offer-2 2 | అన్న, {offer} రూపాయలకి వస్తారా? | Brother, will you come for {offer} rupees?
 offer-3 3 | అన్న, ఎంత దూరం అనేది తెలుసు, {offer} రూపాయలు తీసుకోండి | Brother, I know how far it is. Take {offer} rupees
 offer-4 3 | మీ బండి బాగుంది అన్న, {offer} రూపాయలు ఇస్తాను | Your auto is nice, brother. I will give {offer} rupees

@@ -21,7 +21,7 @@ want-2 2 | ಅಣ್ಣ, ನಾನು ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ �
 want-3 2 | ಒಂದು ಆಟೋ ಬೇಕು, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಹೋಗ್ಬೇಕು | I want an auto, I need to go to Majestic
 want-4 3 | ಇಲ್ಲಿ ಬನ್ನಿ ಅಣ್ಣ, ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಎಷ್ಟು ಆಗುತ್ತೆ? | Come here, brother. How much is it to Majestic?
 want-5 3 | ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ | The bus to my village is at Majestic, let us go quickly
-offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees
+offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees | {offer} ಕೊಡ್ತೀನಿ
 offer-2 2 | ಅಣ್ಣ, {offer} ರೂಪಾಯಿಗೆ ಬರ್ತೀರಾ? | Brother, will you come for {offer} rupees?
 offer-3 3 | ನಾನು ಇಲ್ಲಿ ದಿನಾ ಓಡಾಡ್ತೀನಿ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ | I travel here every day, take {offer} rupees
 offer-4 3 | ಹಾಲು ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ, {offer} ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ | I need money for milk and vegetables too, brother. Make it {offer} rupees

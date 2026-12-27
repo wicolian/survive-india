@@ -21,7 +21,7 @@ want-2 2 | ಅಕ್ಕ, ಒಂದು ಕೆಜಿ ಬಾಳೆಹಣ್ಣು �
 want-3 2 | ಬಾಳೆಹಣ್ಣು ಬೆಲೆ ಎಷ್ಟು ಅಕ್ಕ? | What is the price of bananas, sister?
 want-4 3 | ನಮ್ಮ ಮಗು ಬಾಳೆಹಣ್ಣು ಕೇಳ್ತಿದೆ, ಒಂದು ಕೆಜಿ ಬೇಕು | Our child is asking for bananas, I need one kilo
 want-5 3 | ಹಾಲು ಬಾಳೆಹಣ್ಣು ಎರಡೂ ಬೇಕು ಅಕ್ಕ | I need milk and bananas, both, sister
-offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees
+offer-1 1 | {offer} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ | I will give {offer} rupees | {offer} ಕೊಡ್ತೀನಿ
 offer-2 2 | ಅಕ್ಕ, {offer} ರೂಪಾಯಿಗೆ ಕೊಡ್ತೀರಾ? | Sister, will you give it for {offer} rupees?
 offer-3 3 | ಬೆಲೆ ನನಗೆ ಗೊತ್ತು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ತಗೊಳ್ಳಿ | I know the price, sister, take {offer} rupees
 offer-4 3 | ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಕ್ಕ, {offer} ರೂಪಾಯಿ ಮಾಡ್ಕೊಳ್ಳಿ | I need money for vegetables too, sister. Make it {offer} rupees

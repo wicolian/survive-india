@@ -21,7 +21,7 @@ want-2 2 | ചേട്ടാ, ഫോർട്ട് കൊച്ചിക്ക
 want-3 2 | ഈ വണ്ടി ഫോർട്ട് കൊച്ചിക്ക് പോകുമോ? | Will this auto go to Fort Kochi?
 want-4 3 | ഫോർട്ട് കൊച്ചിയിൽ എനിക്ക് കുറച്ച് പണി ഉണ്ട് | I have some work in Fort Kochi
 want-5 3 | മഴ വരുന്നതിന് മുമ്പ് ഫോർട്ട് കൊച്ചിയിൽ എത്തണം | I need to reach Fort Kochi before the rain comes
-offer-1 1 | {offer} രൂപ തരാം | I will give {offer} rupees
+offer-1 1 | {offer} രൂപ തരാം | I will give {offer} rupees | {offer} തരാം
 offer-2 2 | ചേട്ടാ, {offer} രൂപയ്ക്ക് വരുമോ? | Brother, will you come for {offer} rupees?
 offer-3 2 | എനിക്ക് വില അറിയാം ചേട്ടാ, {offer} രൂപ തരാം | I know the price, brother, I will give {offer} rupees
 offer-4 3 | എന്റെ കാൽ വേദനിക്കുന്നു ചേട്ടാ, {offer} രൂപ എടുക്കൂ | My leg hurts, brother, take {offer} rupees

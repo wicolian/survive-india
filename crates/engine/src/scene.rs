@@ -142,6 +142,10 @@ pub struct Hint {
     pub says: Says,
     pub level: u8,
     pub text: String,
+    /// The same offer with the price in English, as people mix it in the city. Only on an offer of level 1: the player says
+    /// this one first, and the later offers have the number of the language.
+    #[serde(default)]
+    pub mixed: Option<String>,
     pub meaning: Words,
     #[serde(default)]
     pub trains: Vec<SlipKind>,
@@ -249,6 +253,14 @@ impl Scene {
                 need(t.contains(OFFER) == slot, format!("{at}: {OFFER} in meaning {ui}"));
             }
             self.spoken_problems(&at, &h.text, OFFER, &mut need);
+            if let Some(mixed) = &h.mixed {
+                let at = format!("{at} mixed");
+                need(slot && h.level == 1 && mixed.contains(OFFER), format!("{at}: only for an offer of level 1, with {OFFER}"));
+                self.spoken_problems(&at, mixed, OFFER, &mut need);
+                for price in (10..=m.outsider).step_by(10) {
+                    need(numbers.english(price).is_some(), format!("{at}: numbers: {price} is missing in english"));
+                }
+            }
         }
         let count = |says, n| (self.hints.iter().filter(|h| h.says == says).count() >= n, says, n);
         for (ok, says, n) in [

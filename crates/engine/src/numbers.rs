@@ -12,11 +12,18 @@ pub struct Numbers {
     /// Other ways that people say a price. They are understood, and never spoken.
     #[serde(default)]
     also: BTreeMap<u32, Vec<String>>,
+    /// The price in English, in the script of the language: "ಒನ್ ಫಿಫ್ಟಿ". For the first offer that a player is given to say.
+    #[serde(default)]
+    english: BTreeMap<u32, String>,
 }
 
 impl Numbers {
     pub fn say(&self, amount: u32) -> Option<&str> {
         self.say.get(&amount).map(String::as_str)
+    }
+
+    pub fn english(&self, amount: u32) -> Option<&str> {
+        self.english.get(&amount).map(String::as_str)
     }
 
     /// Is this word at most one letter away from a word of a price?
@@ -25,7 +32,7 @@ impl Numbers {
     }
 
     /// Every amount in a text, in order, with the byte where it starts and ends. It reads digits in any Indian script
-    /// ("180", "೧೮೦", "1,500") and the words of the numbers file.
+    /// ("180", "೧೮೦", "1,500"), the words of the numbers file, and a price in English ("one eighty", "ಒನ್ ಎಯ್ಟಿ").
     pub fn find(&self, text: &str) -> Vec<Amount> {
         let mut out = digits(text);
         let also = self.also.iter().flat_map(|(value, words)| words.iter().map(move |w| (value, w)));
@@ -43,6 +50,11 @@ impl Numbers {
                 if whole && !out.iter().any(|a| a.start < end && start < a.end) {
                     out.push(Amount { value: *value, start, end });
                 }
+            }
+        }
+        for n in strict_ear::english_numbers(text, self.lang) {
+            if !out.iter().any(|a| a.start < n.end && n.start < a.end) {
+                out.push(Amount { value: n.value, start: n.start, end: n.end });
             }
         }
         out.sort_by_key(|a| a.start);

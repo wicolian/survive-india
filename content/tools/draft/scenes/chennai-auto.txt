@@ -21,7 +21,7 @@ want-2 2 | அண்ணா, மெரினா பீச் வருவீங�
 want-3 2 | மெரினா போற வழி தெரியுமா அண்ணா? | Do you know the way to Marina, brother?
 want-4 3 | மெரினால அலை பாக்கணும், வாங்க போலாம் | I want to see the waves at Marina. Come, let us go
 want-5 3 | மழை வர்றதுக்குள்ள மெரினா போகணும் | I need to get to Marina before the rain comes
-offer-1 1 | {offer} ரூபாய் தரேன் | I will give {offer} rupees
+offer-1 1 | {offer} ரூபாய் தரேன் | I will give {offer} rupees | {offer} தரேன்
 offer-2 2 | அண்ணா, {offer} ரூபாய்க்கு வருவீங்களா? | Brother, will you come for {offer} rupees?
 offer-3 2 | எனக்கு வழி தெரியும் அண்ணா, {offer} ரூபாய் தரேன் | I know the way, brother. I will give {offer} rupees
 offer-4 3 | எனக்கும் பசி அண்ணா, {offer} ரூபாய் வாங்கிக்கோங்க | I am hungry too, brother. Take {offer} rupees
