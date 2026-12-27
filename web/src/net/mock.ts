@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import REACH from "./reach.json";
 
 /** The last instruction of a made-up talk. */
-const COME = "Don’t call. Come here tomorrow morning.";
+const COME = "Don’t call. Come here this evening.";
 
 type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
@@ -576,7 +576,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const next = (step: OwnTurn["step"], to: number, w?: OwnWord, seen = watch, npc?: [string, string, string], open = missed): OwnTurn => ({
         talk: JSON.stringify({ at: to, word: w, watch: seen, missed: open, surprise }), step, at: to, over: to > 2, watch: seen, missed: open, ...(w ? { word: w } : {}),
         ...(npc ? { npc: { id: step, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(9) } } : {}),
-        ...(surprise && !skip && to > 2 && !open.length ? { surprise: { audio: hum(6), actions: ["Call tomorrow", "Come here tomorrow"] } } : {}),
+        ...(surprise && !skip && to > 2 && !open.length ? { surprise: { audio: hum(6), actions: ["Call this evening", "Come here this evening"] } } : {}),
         ...(skip ? {} : { ear: word ? { ...ear, words: [slip] } : ear }),
       });
       if (outcome === "again") return next("again", at);
