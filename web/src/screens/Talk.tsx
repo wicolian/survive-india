@@ -54,6 +54,7 @@ function OwnTalkPage() {
   const { game, state } = useGame();
   const part = usePart();
   const [stage, setStage] = useState<"wish" | "talk" | "listen" | "card" | "recall" | "word">("wish");
+  const [linkGone, setLinkGone] = useState(false);
   const [suggested, setSuggested] = useState<string>();
   const [picked, setLang] = useState<Lang | null>(null);
   const lang = picked ?? state.scene?.lang ?? "kn-IN";
@@ -96,6 +97,7 @@ function OwnTalkPage() {
 
   const make = async (wish: Wish, live: () => boolean, language = lang) => {
     setNo(null);
+    setLinkGone(false);
     setFailed(null);
     setExample(null);
     setOwn(null);
@@ -122,6 +124,7 @@ function OwnTalkPage() {
       if (!live()) return;
       game.speaker.stop();
       setStage("wish");
+      if ("ready" in wish && e instanceof NetError && e.failure === "gone") return setLinkGone(true);
       if (e instanceof NetError && e.failure !== "audio" && e.failure !== "budget" && e.failure !== "gone") setFailed(wish);
       throw e;
     }
@@ -326,12 +329,14 @@ function OwnTalkPage() {
   // Clear the fragment before opening the signed plan. A changed or expired seal
   // returns to the usual question without submitting a new wish.
   useEffect(() => {
-    if (!part.startsWith("lang=")) return;
+    if (!part || part === "example" || part === "show") return;
     const link = talkLink(part);
     swapPage("talk");
     fresh();
     setSuggested(link?.wish);
-    if (!link) return talk.setWrong(t("trouble.gone.title"));
+    setLinkGone(!link);
+    setFailed(null);
+    if (!link) return;
     setLang(link.lang);
     const { ready } = link;
     if (ready) {
@@ -398,6 +403,7 @@ function OwnTalkPage() {
     return (
       <>
         <Wishes
+          linkGone={linkGone}
           suggested={suggested}
           lang={lang}
           onLang={(l) => (talk.clear(), setNo(null), setLang(l))}
@@ -775,6 +781,7 @@ function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn |
 }
 
 interface WishesProps {
+  linkGone: boolean;
   suggested?: string;
   lang: Lang;
   onLang: (l: Lang) => void;
@@ -791,7 +798,7 @@ interface WishesProps {
 }
 
 /** One question. The language of the street has a good first answer, so a spoken wish is all that it takes. */
-function Wishes({ suggested, lang, onLang, talk, no, failed, retry, ask, example, open, show, onTap, onFile }: WishesProps) {
+function Wishes({ linkGone, suggested, lang, onLang, talk, no, failed, retry, ask, example, open, show, onTap, onFile }: WishesProps) {
   const { state } = useGame();
   const { mic, wrong, noMic, rest } = talk;
   const [kept] = useState(cards);
@@ -812,6 +819,7 @@ function Wishes({ suggested, lang, onLang, talk, no, failed, retry, ask, example
   return (
     <main className="page sayit own">
       <PageTop title={t("page.talk")} />
+      {linkGone && <p className="note" role="alert">{t("own.linkGone")}</p>}
       <h1>{t("own.title")}</h1>
       <p className="lead">{t("own.lead", { language: languageName(lang, state.ui) })}</p>
       <div className="lab">

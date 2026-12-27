@@ -1,6 +1,7 @@
 """Exercise the real Worker with mock Sarvam. Run python3 crates/edge/eval/mcp.py."""
 import base64
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,12 +56,22 @@ def check(edge):
     link = urllib.parse.urlsplit(result["link"])
     assert link.path == "/play/" and not link.query and link.fragment.startswith("talk/")
     token = urllib.parse.parse_qs(link.fragment[5:])["ready"][0]
+    assert len(result["link"]) < 80 and re.fullmatch("[23456789abcdefghjkmnpqrstuvwxyz]{10}", token), "Cowork needs a short practice link"
     status, head, raw = edge.ask("/v1/talk", "192.0.2.7", body={"ready": token, "lang": "kn-IN"}, audio=b"unused")
     assert status == 200 and float(head["x-sarvam-rupees"]) == 0
     opened = json.loads(raw)["talk"]
     assert opened["talk"] == token and [l["text"] for l in opened["lines"]] == [l["text"] for l in result["lines"]]
     status, _, _ = edge.ask("/v1/talk", "192.0.2.7", body={"ready": token[:-8], "lang": "kn-IN"}, audio=b"unused")
     assert status == 410
+    # A link must be playable, not just readable. After one turn the usual seal takes over.
+    status, _, raw = edge.ask("/v1/talk/turn", "192.0.2.7", body={"talk": token, "skip": "yes"}, audio=b"unused")
+    assert status == 200 and json.loads(raw)["at"] == 1
+
+    # An older link carries a whole plan, like one from the site.
+    status, _, raw = edge.ask("/v1/talk", "192.0.2.7", body={"wish": WISH, "lang": "kn-IN"}, audio=b"unused")
+    original = json.loads(raw.splitlines()[-1])["talk"]
+    status, _, raw = edge.ask("/v1/talk", "192.0.2.7", body={"ready": original["talk"], "lang": "kn-IN"}, audio=b"unused")
+    assert status == 200 and json.loads(raw)["talk"]["lines"] == original["lines"]
     refused = practice(edge, "beat the landlord")
     assert refused["isError"] and "hurt" in refused["content"][0]["text"] and "link" not in refused["structuredContent"]
 

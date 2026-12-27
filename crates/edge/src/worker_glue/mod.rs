@@ -5,6 +5,7 @@ mod mcp;
 mod net;
 mod objects;
 mod phone;
+mod practice_links;
 mod reach;
 mod rematch;
 mod ride;
@@ -223,6 +224,7 @@ fn shown_pass(req: &Request, env: &Env) -> Shown {
 /// Every day after midnight in India: see `triggers` in wrangler.jsonc.
 #[event(scheduled)]
 async fn scheduled(_: ScheduledEvent, env: Env, _: ScheduleContext) {
+    practice_links::daily(&env).await;
     rematch::daily(&env).await;
 }
 

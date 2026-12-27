@@ -1,7 +1,7 @@
 //! Stateless Streamable HTTP. 2026 clients discover capabilities on demand. The three
 //! earlier HTTP revisions start with initialize and do not need a session either.
 use super::reach::Prepared;
-use super::{address, reach, shop, Payer, Purse};
+use super::{address, practice_links, reach, shop, Payer, Purse};
 use crate::budget::Full;
 use crate::contract::{Fail, Failure};
 use crate::desk::{code, Desk, MOST_WORDS};
@@ -249,6 +249,7 @@ async fn practise(args: &Value, req: &Request, env: &Env, ctx: &Context, origin:
     let env = env.clone();
     let work = async move {
         let env = &env;
+        let wish_link = || format!("{link}&wish={}", URL_SAFE_NO_PAD.encode(wish.trim()));
         let Ok(shop) = shop(env) else { return problem("Practice is unavailable. Try again later.") };
         let sarvam = shop.sarvam(env, &payer);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
@@ -262,7 +263,7 @@ async fn practise(args: &Value, req: &Request, env: &Env, ctx: &Context, origin:
                     Some((Full::Street, _)) => "Today's public practice budget is used up.",
                     None => "The practice budget could not be checked. Try again later.",
                 };
-                return output(json!({"message":message,"link":format!("{link}&wish={}", URL_SAFE_NO_PAD.encode(wish.trim()))}), true);
+                return output(json!({"message":message,"link":wish_link()}), true);
             }
             Err(_) => return problem("Practice is busy. Try again later."),
         };
@@ -271,7 +272,14 @@ async fn practise(args: &Value, req: &Request, env: &Env, ctx: &Context, origin:
         match made {
             Ok(Prepared::Ready(talk)) => {
                 let lines: Vec<_> = talk.lines.iter().map(|l| json!({"text":l.text,"roman":l.roman,"meaning":l.meaning})).collect();
-                let mut data = json!({"role":talk.role,"goal":talk.goal,"lines":lines,"link":format!("{link}&ready={}", talk.talk)});
+                let practice = practice_links::save(env, &shop, &talk.talk).await;
+                let mut data = json!({"role":talk.role,"goal":talk.goal,"lines":lines});
+                if let Some(id) = practice {
+                    data["link"] = json!(format!("{link}&ready={id}"));
+                } else {
+                    data["link"] = json!(wish_link());
+                    data["notice"] = json!("The link opens your request. Tap it to make a new set of lines.");
+                }
                 if talk.topic != Topic::Other {
                     data["note"] = json!("These are words to practise. They give no medical or legal advice.");
                 }
