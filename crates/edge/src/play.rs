@@ -100,6 +100,13 @@ struct Heard {
     tongue: Tongue,
 }
 
+/// The words that the character answers. Speech-to-text can join two words of a line into another sentence ("where is your
+/// house" into "in your house"). When the ear heard each word of the line and nothing more, the player said the line.
+fn answered<'a>(line: &'a str, report: &Report, transcript: &'a str) -> &'a str {
+    let all = !report.words.is_empty() && report.reading.added.is_empty() && report.words.iter().all(|w| w.verdict == Verdict::Ok);
+    if all { line } else { transcript }
+}
+
 /// All that the words of an answer depend on. When these are the same, words that were found early still fit.
 type Key = (Move, Mood, Feel, Tone, u32, Option<Day>, Tongue);
 
@@ -209,7 +216,10 @@ impl<'a, T: Transport> Street<'a, T> {
             let from = self.desk.now();
             let worded = match draft {
                 Some(words) => words,
-                None => self.words(scene, session, key(&turn, &game, manner.tone, tongue), &transcript).await,
+                None => {
+                    let told = line.as_ref().zip(report.as_ref()).map_or(transcript.as_str(), |(l, r)| answered(&l.text, r, &transcript));
+                    self.words(scene, session, key(&turn, &game, manner.tone, tongue), told).await
+                }
             };
             self.desk.mark(if worded.is_some() { "words" } else { "fixed" }, from);
             let npc = self.answer(scene, &turn, worded.as_ref(), game.asked, &session.ui, salt, session.past(tongue));
@@ -400,7 +410,7 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         };
         let (guess, turn) = answer(&said, &quick, manner.tone);
-        let draft = pin!(self.words(scene, session, guess, &transcript));
+        let draft = pin!(self.words(scene, session, guess, answered(&line.text, &quick, &transcript)));
         let (report, draft) = match select(closer, draft).await {
             Either::Left((report, draft)) if answer(&said, &report, manner.tone).0 == guess => {
                 let from = self.desk.now();

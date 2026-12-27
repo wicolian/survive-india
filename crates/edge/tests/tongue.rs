@@ -8,6 +8,8 @@ use engine::{Library, Scene};
 use sarvam::mock::{speech, Mock};
 use sarvam::Sarvam;
 use serde_json::{json, Value};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 const NOW: u64 = 1_800_000_000_000;
 
@@ -111,4 +113,28 @@ async fn the_model_praises_only_a_line_of_the_street_and_only_once() {
     let one = town.say(&mut session, "ಅಣ್ಣ, ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ").await;
     let two = town.say(&mut session, "ಅಣ್ಣ, ಇನ್ನೂ ಕಡಿಮೆ ಮಾಡಿ").await;
     assert_eq!([already, praised(&one), praised(&two)].iter().filter(|p| **p).count(), 1);
+}
+
+/// The ride of 28 Dec 2026: "Where is your house?" was said well, Saaras joined two words into "in your house", and he
+/// answered "You want to go to your home?". A line of ours that was said well reaches him as our line.
+#[tokio::test]
+async fn a_line_said_well_is_answered_as_that_line_also_when_two_words_were_joined() {
+    let told = Rc::new(RefCell::new(vec![]));
+    let seen = told.clone();
+    let town = Town::new(move |b| {
+        seen.borrow_mut().push(b["messages"].to_string());
+        "not json".into()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let street = Street { desk: Desk::new(&town.sarvam, &town.library), signer: &town.signer };
+    let (mut session, _) = street.start_again(scene, "ride".into(), "en-IN", NOW, Some(&[]), vec![]);
+    let mut line = session.say[0].clone();
+    line.text = "ನಿಮ್ಮ ಮನೆ ಎಲ್ಲಿ?".into();
+    let id = line.id.clone();
+    session.say = vec![line];
+    let out = street.turn(&mut session, &speech("ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ"), Some(&id), NOW + 1).await.unwrap();
+    let ear = out.ear.unwrap();
+    assert!(ear.words.iter().all(|w| w.verdict == strict_ear::Verdict::Ok), "{:?}", ear.words);
+    let told = told.borrow();
+    assert!(told.iter().any(|m| m.contains("ನಿಮ್ಮ ಮನೆ ಎಲ್ಲಿ")) && !told.iter().any(|m| m.contains("ಮನೆಯಲ್ಲಿ")), "{told:?}");
 }
