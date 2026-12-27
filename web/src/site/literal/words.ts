@@ -40,7 +40,9 @@ const en = {
   resultOfRecording: "Computer voice and recorded result.",
 
   // The result.
-  contrast: (own: boolean, meant: string, driver: string, heard: string) => `${own ? "You wanted" : "The line says"} “${meant}”.\n${driver} heard “${heard}”.`,
+  contrast: (meant: string, driver: string, heard: string) => `You wanted “${meant}”.\n${driver} heard “${heard}”.`,
+  /** The title of a recording. Its first words say whose voice it was: nobody may take it for their own result. */
+  example: (driver: string, heard: string) => `Example, not your voice.\n${driver ? `${driver} heard` : "It sounded like"} “${heard}”.`,
   transcript: (word: string) => `Speech to text still wrote “${word}”.`,
   clear: (driver: string, word: string) => `That was right.\n${driver} heard “${word}”.`,
   tapMic: "Tap and say it",
@@ -80,8 +82,8 @@ const en = {
   noWords: "I heard no words. Come closer and say it once more.",
   otherWordAsk: (meant: string, heard: string) => `Alone, "${meant}" sounded like "${heard}". Say the line once more to be sure.`,
   otherWord: (meant: string, heard: string) => `"${meant}" sounded like "${heard}". Say the line once more.`,
-  cannotTell: (w: Word, why: string) => `I cannot tell if that was "${w.roman}". ${why || "It does not count as a slip."}`,
-  notSure: (why: string) => `Not sure. ${why} Say the line once more.`,
+  cannotTell: (w: Word) => `I cannot tell if that was "${w.roman}". It does not count as a slip.`,
+  notSure: "Not sure. Say it once more.",
   notSureOf: (w: Word) => `I am not sure about "${w.roman}". Say it once more, a little slower.`,
   disagree: (meant: number, all: number, near: number, meantRoman: string, heardRoman: string) => `${meant} of ${all} listens wrote ${meantRoman}, ${near} wrote ${heardRoman}.`,
 
@@ -179,7 +181,8 @@ const hi: typeof en = {
   computerSays: "कंप्यूटर की रिकॉर्ड की हुई आवाज़",
   resultOfRecording: "कंप्यूटर की आवाज़ और पहले से दर्ज नतीजा।",
 
-  contrast: (own, meant, driver, heard) => `${own ? "आप कहना चाहते थे" : "वाक्य में था"} “${meant}”।\n${driver} ने सुना “${heard}”।`,
+  contrast: (meant, driver, heard) => `आप कहना चाहते थे “${meant}”।\n${driver} ने सुना “${heard}”।`,
+  example: (driver, heard) => `उदाहरण, आपकी आवाज़ नहीं।\n${driver ? `${driver} ने सुना “${heard}”` : `“${heard}” जैसा सुनाई दिया`}।`,
   transcript: (word) => `मशीन ने फिर भी “${word}” ही लिखा।`,
   clear: (driver, word) => `बिल्कुल सही।\n${driver} ने सुना “${word}”।`,
   tapMic: "दबाइए और बोलिए",
@@ -217,8 +220,8 @@ const hi: typeof en = {
   noWords: "कोई शब्द सुनाई नहीं दिया। फ़ोन के पास आकर एक बार और बोलिए।",
   otherWordAsk: (meant, heard) => `सिर्फ़ वह शब्द सुनने पर "${meant}" की जगह "${heard}" जैसा लगा। पक्का करने के लिए लाइन एक बार और बोलिए।`,
   otherWord: (meant, heard) => `"${meant}" की जगह "${heard}" जैसा सुनाई दिया। लाइन एक बार और बोलिए।`,
-  cannotTell: (w, why) => `पता नहीं चला कि वह "${w.roman}" था या नहीं। ${why || "इसे गलती नहीं गिना जाएगा।"}`,
-  notSure: (why) => `पक्का नहीं है। ${why} लाइन एक बार और बोलिए।`,
+  cannotTell: (w) => `पता नहीं चला कि वह "${w.roman}" था या नहीं। इसे गलती नहीं गिना जाएगा।`,
+  notSure: "पक्का नहीं है। एक बार और बोलिए।",
   notSureOf: (w) => `"${w.roman}" पक्का सुनाई नहीं दिया। एक बार और बोलिए, थोड़ा धीरे।`,
   disagree: (meant, all, near, meantRoman, heardRoman) => `${all} बार सुना: ${meant} बार ${meantRoman} लिखा, ${near} बार ${heardRoman}।`,
 
