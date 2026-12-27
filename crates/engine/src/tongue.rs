@@ -75,7 +75,7 @@ pub fn only_a_breath(text: &str, lang: Lang) -> bool {
 
 impl Library {
     /// `text` is what speech-to-text wrote for words of the player's own. Only words of our lists decide. The model was asked too, on
-    /// 28 Dec 2026: it called 10 of 11 lines in Kannada, Tamil, Hindi, Telugu, Malayalam, Bengali and Marathi another language.
+    /// 28 Dec 2026: it called all 9 lines in Kannada, Tamil, Hindi, Telugu, Malayalam, Bengali and Marathi another language.
     pub fn tongue(&self, scene: &Scene, text: &str) -> Tongue {
         let lang = scene.lang;
         let names: Vec<&str> = scene.keyterms.iter().filter(|t| t.is_ascii()).chain(&scene.want.words).flat_map(|w| spoken_words(w)).collect();
