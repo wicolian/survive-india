@@ -22,6 +22,7 @@ const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelec
 const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]");
 const mic = $<HTMLButtonElement>("[data-mic]"), language = $<HTMLButtonElement>("[data-language]");
 const scene = makeScene($(".hero-street"));
+const doubt = $<HTMLDetailsElement>("[data-doubt]");
 const micLabel = mic.getAttribute("aria-label")!;
 
 const startNote = () => (resting() ? restLine() : copy.tapMic);
@@ -55,6 +56,9 @@ function face(name: "first" | "say" | "out" | "miss" | "clip") {
   const held = document.activeElement?.closest<HTMLElement>("[data-face-of]");
   hero.dataset.face = name;
   if (name !== "out") $<HTMLDetailsElement>("[data-face-of=out] details").open = false;
+  // Every step comes through here first, so the numbers of the last try never stand next to a new one.
+  doubt.hidden = true;
+  doubt.open = false;
   for (const f of hero.querySelectorAll<HTMLElement>("[data-face-of]")) f.inert = f.dataset.faceOf !== name;
   // The button that had the focus is gone. The keyboard and the screen reader go on at the new title, or at the mic.
   if (held && held.dataset.faceOf !== name) {
@@ -239,8 +243,9 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   const { heard, plain } = answer;
   hero.dataset.state = answer.mood;
   $("[data-title]").textContent = !heard ? copy.clear(line.driver, line.meant.en)
+    : !liveCheck ? copy.example(proof === "fact" ? line.driver : "", heard.en)
     : proof !== "fact" ? copy.tentative(heard.en)
-    : copy.contrast(!!liveCheck, line.meant.en, line.driver, heard.en);
+    : copy.contrast(line.meant.en, line.driver, heard.en);
   const other = $<HTMLButtonElement>("[data-word=heard]");
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   // A different slip has no matching audio. Never play the stock recording under its label.
@@ -266,6 +271,8 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   $("[data-face-of=out] > [data-again]").hidden = $("[data-face-of=out] > [data-ride]").hidden = !!heard;
   $("[data-face-of=out] details [data-again]").hidden = !heard;
   face("out");
+  // Who scrolled down to the button would miss the title, and with it whose voice this was.
+  if ($("[data-title]").getBoundingClientRect().top < 0) hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   void happen(mine, answer);
 }
 function tile(b: HTMLButtonElement, w: { own: string; roman: string; en: string }) {
@@ -428,7 +435,7 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
   }
   if (other) return again(inDoubt(other) ? copy.otherWordAsk(other.meantRoman, other.heardRoman) : copy.otherWord(other.meantRoman, other.heardRoman));
   const split = disagree(report, w);
-  again(question ? copy.cannotTell(line.meant, split) : split ? copy.notSure(split) : copy.notSureOf(line.meant));
+  again(question ? copy.cannotTell(line.meant) : split ? copy.notSure : copy.notSureOf(line.meant), split);
 }
 /** Why the ear is not sure, when its listens to the word wrote both words. The numbers come from this one answer. */
 function disagree(report: EarReport, w: EarWord): string {
@@ -437,10 +444,12 @@ function disagree(report: EarReport, w: EarWord): string {
   const meant = said.filter((s) => s === "meant").length, near = said.filter((s) => s === "near").length;
   return meant && near ? copy.disagree(meant, said.length, near, w.meantRoman, w.heardRoman) : "";
 }
-/** Nothing is shown on the street, and the mic waits. */
-function again(text: string) {
+/** Nothing is shown on the street, and the mic waits. `why`: the numbers, for who asks. */
+function again(text: string, why = "") {
   scene.drop(null);
   idle(text);
+  doubt.querySelector("p")!.textContent = why;
+  doubt.hidden = !why;
   scene.npc("confused");
 }
 

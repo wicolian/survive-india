@@ -177,6 +177,8 @@ export interface State {
   byFile: boolean;
   /** A computer voice said something in this ride. Then the ride does not count as the player's own: see diary.ts. */
   computer: boolean;
+  /** Did the player ask to see the letters of the street, or to hide them? Null: not asked yet. See `showsScript`. */
+  script: boolean | null;
   /** Came back to the first screen from a ride. */
   rode: boolean;
   /** The last file was not a sound. */
@@ -230,6 +232,12 @@ export function settleMs(report: EarReport): number {
   return SETTLE.base + tiles * SETTLE.tile + (firstOpen(report.words) >= 0 ? SETTLE.flip : 250);
 }
 
+/** Languages with the same letters. Every other one has letters of its own. */
+const LETTERS: Partial<Record<Lang, string>> = { "hi-IN": "Devanagari", "mr-IN": "Devanagari" };
+const lettersOf = (lang: Lang) => LETTERS[lang] ?? lang;
+/** The letters of the street are for who can read them: the player asked for them, or the app is in the same letters. */
+export const showsScript = ({ script, ui }: Pick<State, "script" | "ui">, lang: Lang) => script ?? lettersOf(ui) === lettersOf(lang);
+
 /** For the end card: what the server could not tell, and what the ear of the app was told. */
 export const notSure = (s: Pick<State, "unsure" | "turn">) => {
   const all = [...(s.turn?.notSure ?? []), ...s.unsure];
@@ -280,6 +288,7 @@ export function createGame(d: Deps, ui: Lang) {
     fresh: null,
     byFile: false,
     computer: false,
+    script: d.load<boolean>("script"),
     rode: false,
     badFile: false,
   };
@@ -1196,6 +1205,11 @@ export function createGame(d: Deps, ui: Lang) {
     goOn(next: Partial<State>) {
       begin();
       set({ mic: "off", hint: 0, saved: 0, playing: null, quiet: false, trouble: null, ...next });
+    },
+    /** The letters of the street, on or off. It is kept for the next ride. */
+    setScript(script: boolean) {
+      d.save("script", script);
+      set({ script });
     },
     nextHint() {
       const n = state.turn?.say.length ?? 0;

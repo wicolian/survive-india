@@ -52,7 +52,10 @@
 .words i { font-style: normal; font-size: clamp(0.875rem, 4vw, 1.125rem); color: var(--ink-2); }
 .words [data-now] { background: var(--well-pressed); }
 .hero u { font-weight: 650; text-decoration: underline 0.15em var(--auto-yellow); text-underline-offset: 0.2em; }
-.listens { column-gap: 1.25rem; }
+/* The example of a mistake comes under "Hear it" and never takes its place: a second tap there must not start it. */
+.hero .listens { flex-direction: column; gap: 0; }
+.doubt summary { min-width: 2.75rem; justify-content: center; }
+.doubt p { font-size: 0.9375rem; }
 .sound { margin-top: 0.25rem; font-size: 0.9375rem; }
 .sound u { color: var(--ink); }
 .means { margin-top: 0.5rem; font-size: clamp(1rem, 2.5vw, 1.125rem); }
