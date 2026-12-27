@@ -24,7 +24,7 @@ export interface Transport {
   call(a: { agent: string; ui: Lang } | { call: string; audio: Blob; ui: Lang }, signal?: AbortSignal): Promise<CallOut>;
   review(a: { call: string; ui: Lang }): Promise<ReviewOut>;
   /** "Practise your own talk": a wish, spoken or written, becomes a talk of three lines. `onPart` gets each part as it comes. */
-  plan(a: { audio?: Blob; wish?: string; lang: Lang; ui: Lang }, signal?: AbortSignal, onPart?: (part: OwnPart) => void): Promise<OwnTalk | { no: OwnNo }>;
+  plan(a: { audio?: Blob; wish?: string; ready?: string; lang: Lang; ui: Lang }, signal?: AbortSignal, onPart?: (part: OwnPart) => void): Promise<OwnTalk | { no: OwnNo }>;
   /** One line of that talk, or the one word it waits for. `skip`: the player goes on without it. */
   own(a: { talk: string; audio?: Blob; skip?: "yes"; ui: Lang }, signal?: AbortSignal): Promise<OwnTurn>;
   choose(a: { talk: string; choice: number; ui: Lang }, signal?: AbortSignal): Promise<OwnResult>;

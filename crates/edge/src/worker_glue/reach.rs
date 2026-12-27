@@ -3,12 +3,12 @@
 
 use super::net::{Net, Payer, Purse};
 use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
-use crate::contract::{Fail, Failure, SarvamReceipt};
+use crate::contract::{Fail, Failure, OwnTalkOut, SarvamReceipt};
 use crate::desk::{clip, code, first_listens, speaks, street as street_lang, worst_case, Desk, LONGEST_CLIP, NO_VOICE};
 use crate::play::Street;
 use crate::sound::{Sound, PATH};
 use crate::street::{street_out, LARGEST_PHOTO};
-use crate::talk::{words_now, worst_wish, OwnTalk, Planned, TalkSeal, LONGEST_WISH};
+use crate::talk::{words_now, worst_wish, Kind, OwnTalk, Planned, TalkSeal, LONGEST_WISH};
 use futures_util::stream::{poll_fn, StreamExt};
 use reach::{line, Agent, Call, Said, Seal, WORST_PHOTO};
 use sarvam::{Cost, Limit};
@@ -489,12 +489,47 @@ fn warm(env: &Env, payer: &Payer, link: &str) {
     });
 }
 
+pub(super) enum Prepared {
+    Ready(OwnTalkOut),
+    Refused(Kind),
+}
+
+/// The site streams the opening while the remaining answers are written. MCP waits for all three lines.
+pub(super) async fn prepare(
+    street: &Street<'_, Net>, shop: &Shop, wish: &str, scene: &engine::Scene, ui: &str,
+    opening: impl FnOnce(&crate::contract::Line, &str, &str, crate::talk::Place),
+) -> std::result::Result<Prepared, Failure> {
+    let planned = match street.desk.plan_talk(wish, scene, ui).await {
+        Err(f) if f.kind == Fail::Busy => street.desk.plan_talk(wish, scene, ui).await,
+        planned => planned,
+    };
+    let (plan, topic) = match planned? {
+        Planned::Talk(plan, topic) => (plan, topic),
+        Planned::No(why) => return Ok(Prepared::Refused(why)),
+    };
+    opening(&street.opening(&plan, scene), &plan.role, &plan.goal, topic.place());
+    let own = street.own_talk(plan, topic, scene, ui).await?;
+    let mut talk = street.own_out(&own)?;
+    talk.talk = talk_seal(shop).close(&own, now_ms() + OWN_TALK_LIFE_MS)?;
+    Ok(Prepared::Ready(talk))
+}
+
 /// POST /v1/talk, a form with `audio` or `wish`, `lang` and `ui`: "Practise your own talk". The answer comes in parts, one
 /// JSON object on a line: what was heard, the first line of the person, and then the whole talk.
 async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> Done {
     let fields = form(&mut req, who).await?;
     let payer = &payer.for_request(fields.text("request"));
     who.street = need_lang(fields.text("lang"))?;
+    // A practice link carries the same seal as a pocket card. Opening it never buys another plan.
+    if let Some(token) = fields.text("ready") {
+        let shop = shop(env)?;
+        let own = talk_seal(&shop).open(&token, now_ms()).filter(|o| o.lang == who.street && o.talk.at == 0).ok_or(Fail::Gone)?;
+        let sarvam = shop.sarvam(env, payer);
+        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let mut talk = street.own_out(&own)?;
+        talk.talk = token;
+        return priced(&json!({"talk": talk}), 0);
+    }
     let wish = fields.text("wish");
     if wish.as_ref().is_some_and(|w| w.chars().count() > LONGEST_WISH) {
         return Err(Failure::with(Fail::Input, format!("the wish must be {LONGEST_WISH} characters or less")).into());
@@ -523,20 +558,14 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
                 }
                 (None, wish) => wish.unwrap_or_default(),
             };
-            let planned = match street.desk.plan_talk(&wish, scene, ui).await {
-                Err(f) if f.kind == Fail::Busy => street.desk.plan_talk(&wish, scene, ui).await,
-                planned => planned,
+            let made = prepare(&street, &shop, &wish, scene, ui, |opening, role, goal, place| {
+                opening.audio.iter().for_each(|link| warm(&env, &payer, link));
+                put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": role, "goal": goal, "place": place})), false);
+            }).await?;
+            let mut talk = match made {
+                Prepared::Ready(talk) => talk,
+                Prepared::Refused(why) => return Ok(json!({"no": why})),
             };
-            let (plan, topic) = match planned? {
-                Planned::Talk(plan, topic) => (plan, topic),
-                Planned::No(why) => return Ok(json!({"no": why})),
-            };
-            let opening = street.opening(&plan, scene);
-            opening.audio.iter().for_each(|link| warm(&env, &payer, link));
-            put(&out, Ok(json!({"opening": opening, "who": scene.npc.name, "role": plan.role, "goal": plan.goal, "place": topic.place()})), false);
-            let own = street.own_talk(plan, topic, scene, ui).await?;
-            let mut talk = street.own_out(&own)?;
-            talk.talk = talk_seal(&shop).close(&own, now_ms() + OWN_TALK_LIFE_MS)?;
             talk.sarvam = Some(street.desk.receipt(since));
             Ok(json!({"talk": talk}))
         };
