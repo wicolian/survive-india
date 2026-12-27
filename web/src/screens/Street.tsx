@@ -91,7 +91,7 @@ export function Street() {
   const cue = watching ? "The learner says"
     : sorry ? t("tone.saySorry", { who })
     : moved ? t(moved, { who })
-    : lesson ? t("street.lesson", { who, word: lesson.roman })
+    : lesson ? t("street.lesson", { word: lesson.roman })
     : puzzled ? t("street.wholeLine", { who })
     : first ? t("street.yourTurn")
     : null;

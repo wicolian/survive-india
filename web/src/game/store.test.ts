@@ -255,6 +255,24 @@ describe("the word that the player tried on the front page", () => {
     expect(saved.lesson).toBeNull();
   });
 
+  it("waits under \"Another\" when its line is long and the player has only said hello", async () => {
+    const net = mockTransport(new URLSearchParams("ms=0&say=ok"));
+    const line = (id: string, text: string) => ({ id, text, roman: id, meaning: id });
+    const say = [line("short", "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ?"), line("other", "ನಾನು ಹೋಗ್ಬೇಕು"), line("long", "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ")];
+    const scene = (await net.scenes("en-IN"))[0]!.id;
+    const { game, until } = await ride("ok", {
+      net: { turn: async (a) => ({ ...(await net.turn(a)), ear: undefined, say }) },
+      kept: { lesson: { scene, word: "ಹಳ್ಳಿ", roman: "haLLi" } },
+    });
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    const shown = () => game.get().turn!.say[game.get().hint]!.id;
+    const seen = [shown()];
+    for (let i = 0; i < 3; i++) seen.push((game.nextHint(), shown()));
+    expect(seen).toEqual(["short", "long", "other", "short"]);
+    expect(game.get().lesson?.word).toBe("ಹಳ್ಳಿ");
+  });
+
   it("changes nothing on another street, or when no line has it", async () => {
     expect((await start("ಅಣ್ಣ", "another-street")).game.get()).toMatchObject({ hint: 0, lesson: null });
     expect((await start("ಎತ್ತು")).game.get().hint).toBe(0);

@@ -267,7 +267,9 @@ export const LONG_LINE = 60;
 
 /** A word from the front page, and the street where it belongs. */
 export interface Lesson { scene: string; word: string; roman: string }
-const wordsOf = (text: string) => text.split(/[\s,.?!।]+/);
+const wordsOf = (text: string) => text.split(/[\s,.?!।]+/).filter(Boolean);
+/** More words than this are a lot for the first line after the hello. */
+const SHORT_LINE = 5;
 export const holds = (text: string, lesson: Lesson | null) => !!lesson && wordsOf(text).includes(lesson.word);
 
 export function createGame(d: Deps, ui: Lang) {
@@ -417,7 +419,7 @@ export function createGame(d: Deps, ui: Lang) {
   const yourTurn = () => {
     keepRide();
     act("idle");
-    set({ mode: "yours", hint: lessonAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
+    set({ mode: "yours", hint: hintAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
@@ -603,6 +605,11 @@ export function createGame(d: Deps, ui: Lang) {
 
   /** Where the line with the word of the front page is. A sorry that is owed comes first. */
   const lessonAt = (turn: TurnOut | null) => (owesSorry(turn) ? 0 : Math.max(0, turn?.say.findIndex((l) => holds(l.text, state.lesson)) ?? 0));
+  /** After the hello comes a short line. A long one with the word waits, and "Another" shows it first. */
+  const hintAt = (turn: TurnOut | null) => {
+    const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
+    return turn?.turn === 1 && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
+  };
   const lessonFor = (scene: string) => {
     const lesson = d.load<Lesson>("lesson");
     return lesson?.scene === scene ? lesson : null;
@@ -1274,7 +1281,8 @@ export function createGame(d: Deps, ui: Lang) {
       const n = state.turn?.say.length ?? 0;
       if (n > 1 && state.mic === "off") {
         d.speaker.stop();
-        set({ hint: (state.hint + 1) % n, quiet: false });
+        const order = [...new Set([hintAt(state.turn), lessonAt(state.turn), ...state.turn!.say.keys()])];
+        set({ hint: order[(order.indexOf(state.hint) + 1) % n]!, quiet: false });
       }
     },
     openWord(i: number) {
