@@ -17,9 +17,11 @@ export async function mockCall(tongue: Tongue, hears: Hears, input: (pcm: Uint8A
   hears.turn("manju");
   hears.said({ who: "manju", text: tongue.greeting });
   hears.turn("you");
+  hears.hearing?.("you");
   input(new Uint8Array(bytes!, 44));
   hears.said({ who: "you", text: empty ? tongue.lines[2]!.own : text });
   hears.turn("manju");
+  hears.hearing?.("manju");
   if (!empty) hears.said({ who: "manju", text: call.lines.at(-1)![2] });
   const timer = setTimeout(hears.over, 400);
   return () => {

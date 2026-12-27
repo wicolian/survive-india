@@ -115,11 +115,8 @@ function Phone({ tongue }: { tongue: Tongue }) {
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
-      turn: (who) => {
-        if (!here()) return;
-        if (live) turns.turn(who);
-        setTurn(who);
-      },
+      turn: (who) => here() && setTurn(who),
+      hearing: (who) => here() && turns.turn(who),
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
       asks: () => {
         if (!here()) return;

@@ -14,6 +14,8 @@ export interface Hears {
   said(line: Said): void;
   /** Who can be heard now. */
   turn(who: Said["who"]): void;
+  /** Live only: whose words Sarvam is taking down. People answer while his voice still plays, so this is not `turn`. */
+  hearing?(who: Said["who"]): void;
   /** 0..1, many times a second: do not put it in React state. */
   level(who: Said["who"], level: number): void;
   /** Only in a recorded call: it waits, and the page says which way. */
@@ -27,6 +29,9 @@ export type HangUp = () => void;
 /** Our server signs the address and pays, so the page never has a key. Of the path it reads only which Manju. */
 const ASK = { org_id: "survive-india", workspace_id: "phone" };
 const PATIENCE_S = 12;
+/** The gap between two sentences of his. Shorter than this is not the player's turn. */
+const PAUSE_MS = 500;
+const SOUND_LATE_MS = 3000;
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
 export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void): Promise<HangUp> {
@@ -40,9 +45,26 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
   const loud = { manju: 0.2, you: 0.12 };
   let greeted = false;
   let ended = false;
+  let playing = false;
+  let due: ReturnType<typeof setTimeout> | undefined;
+  const his = () => {
+    clearTimeout(due);
+    if (!ended) hears.turn("manju");
+  };
+  const yoursIn = (ms: number) => {
+    clearTimeout(due);
+    due = setTimeout(() => !ended && hears.turn("you"), ms);
+  };
+  /** His words are known, but their sound can come seconds later, or never. */
+  const speaks = () => {
+    if (playing) return;
+    his();
+    yoursIn(SOUND_LATE_MS);
+  };
   const over = () => {
     if (ended) return;
     ended = true;
+    clearTimeout(due);
     audioRole("playback");
     hears.over();
   };
@@ -55,31 +77,26 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       });
     }
 
-    // The SDK estimates LISTENING from network messages. The greeting can have
-    // no completion message at all. Its browser player (0.0.42) exposes no
-    // drain event, but removes each scheduled source on its own ended event.
-    private playing = false;
-    readonly followPlayback = () => {
-      if (ended || !greeted) return;
-      const sources: Set<AudioBufferSourceNode> | undefined = this["activeSources"];
-      const next = sources?.values().next().value;
+    // The SDK estimates LISTENING from network messages, seconds before or after the
+    // sound. Its browser player (0.0.42) exposes no drain event, but removes each
+    // scheduled source on its own ended event.
+    private readonly follow = () => {
+      const next = (this["activeSources"] as Set<AudioBufferSourceNode> | undefined)?.values().next().value;
       if (next) {
-        // A reply can start even if the agent never left SPEAKING.
-        if (!this.playing) hears.turn("manju");
-        this.playing = true;
-        next.addEventListener("ended", this.followPlayback, { once: true });
+        playing = true;
+        his();
+        next.addEventListener("ended", this.follow, { once: true });
       } else {
-        this.playing = false;
-        hears.turn("you");
+        playing = false;
+        yoursIn(PAUSE_MS);
       }
     };
 
     override async output(pcm: Uint8Array, rate?: number) {
       await super.output(pcm, rate);
-      if (!this.playing && this["activeSources"]?.size) this.followPlayback();
+      if (!playing && this["activeSources"]?.size) this.follow();
     }
   }
-  const audio = new CallAudio(16_000);
   const agent = new ConversationAgent({
     apiKey: "",
     baseUrl: `${location.origin}/api/phone/`,
@@ -93,15 +110,20 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       input_sample_rate: 16_000,
       output_sample_rate: 16_000,
     } as ConstructorParameters<typeof ConversationAgent>[0]["config"],
-    audioInterface: audio,
-    transcriptCallback: async ({ role, content }) => hears.said({ who: String(role) === "user" ? "you" : "manju", text: content }),
+    audioInterface: new CallAudio(16_000),
+    transcriptCallback: async ({ role, content }) => {
+      const who = String(role) === "user" ? "you" : "manju";
+      hears.said({ who, text: content });
+      if (who === "manju") speaks();
+    },
     stateCallback: async (state) => {
       if (state === AgentState.SPEAKING) {
         // Sarvam sends the greeting as sound only.
         if (!greeted) hears.said({ who: "manju", text: tongue.greeting });
         greeted = true;
-        hears.turn("manju");
-      } else if (state === AgentState.LISTENING) audio.followPlayback();
+        hears.hearing?.("manju");
+        speaks();
+      } else if (state === AgentState.LISTENING && greeted) hears.hearing?.("you");
     },
     audioLevelCallback: ({ direction, rms }) => {
       const who = direction === "input" ? "you" : "manju";
@@ -115,6 +137,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
     if (!(await agent.waitForConnect(PATIENCE_S))) throw new NetError("late");
   } catch (e) {
     ended = true;
+    clearTimeout(due);
     audioRole("playback");
     void agent.stop().catch(() => {});
     const status = (e as { statusCode?: number }).statusCode;
