@@ -1,4 +1,5 @@
 import { createContext, use, useId, type CSSProperties } from "react";
+import type { RideDay } from "../contract";
 import { PEOPLE, Person, type Looks } from "./Person";
 import { Thing } from "./Thing";
 
@@ -74,8 +75,14 @@ const Own = createContext("");
 
 /** The street as a still picture, drawn by hand: an auto at the kerb, a sodium lamp, the last light.
  *  Shown first on every phone, and kept on phones that cannot run the 3D street. */
-export function Still({ city = "bengaluru", scene, thing = null }: { city?: string | undefined; scene?: string | undefined; thing?: string | null }) {
+export function Still({ city = "bengaluru", scene, day, thing = null }: { city?: string; scene?: string; day?: RideDay; thing?: string | null }) {
   const stall = scene?.match(/-(fruit|flowers)$/)?.[1] as "fruit" | "flowers" | undefined;
+  // The drawing shows through when the driver steps out or leaves.
+  const sky = day === "first" ? ["#5687a6", "#f1b885", "#ffce7d", "#ffd888"]
+    : day === "home" ? ["#060821", "#10183c", "#223666", "#3c5078"]
+    : day === "rain" ? ["#142841", "#536f81", "#7195a2", "#92b3bb"]
+    : day === "queue" ? ["#3f8fd8", "#8cc4ee", "#c9deeb", "#f3e6cc"]
+    : ["#1b1430", "#57294f", "#c05a3c", "#f2a24e"];
   const place = PLACES[city] ?? PLACES.bengaluru!;
   const own = useId();
   return (
@@ -83,10 +90,10 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
     <svg className="still" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id={`${own}sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1b1430" />
-          <stop offset="0.45" stopColor="#57294f" />
-          <stop offset="0.78" stopColor="#c05a3c" />
-          <stop offset="1" stopColor="#f2a24e" />
+          <stop offset="0" stopColor={sky[0]} />
+          <stop offset="0.45" stopColor={sky[1]} />
+          <stop offset="0.78" stopColor={sky[2]} />
+          <stop offset="1" stopColor={sky[3]} />
         </linearGradient>
         <linearGradient id={`${own}road`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#3d2c33" />
@@ -185,9 +192,10 @@ export function Still({ city = "bengaluru", scene, thing = null }: { city?: stri
           {stall ? <Cart kind={stall} /> : city === "kolkata" ? <Taxi /> : <Auto looks={PEOPLE[city] ?? PEOPLE.bengaluru!} />}
         </g>
       </g>
-      {/* Rendered with street.html, dusk, idle and a blank meter. The fare still comes from the game.
+      {/* Rendered with street.html, idle and a blank meter. The fare still comes from the game.
           The drawing underneath covers missing images and the two actions that leave the seat. */}
       {scene && <image className="street-frame" href={`/street/stills/${encodeURIComponent(scene)}.webp`} width="1200" height="900" />}
+      {scene && day && <image className="street-frame" href={`/street/days/${encodeURIComponent(scene)}-${encodeURIComponent(day)}.webp`} width="1200" height="900" />}
       <Thing kind={thing} />
       <g className="petals" fill="#f79a1e">
         {PETALS.map(({ x, y, at, turn }) => (

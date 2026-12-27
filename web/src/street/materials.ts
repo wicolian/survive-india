@@ -13,7 +13,7 @@ import { SUN } from "./layout";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type N = any;
 
-export type Mood = "dusk" | "day" | "night";
+export type Mood = "dusk" | "day" | "night" | "rain" | "first" | "home";
 
 export interface MoodValues {
   top: number; mid: number; low: number; sun: number; cloud: number;
@@ -32,6 +32,21 @@ export const MOODS: Record<Mood, MoodValues> = {
     top: 0x3f8fd8, mid: 0x8cc4ee, low: 0xf3e6cc, sun: 0xfff2d0, cloud: 0xffffff, sunPower: 0.4,
     key: 0xfff0d8, keyPower: 4.2, rimPower: 0.9, hemiSky: 0xbfdcff, hemiGround: 0x8a7a66, hemiPower: 1.7,
     lamps: 0.04, glow: 0.35, env: 0.9, fog: 0.008, stars: 0, exposure: 0.85, wet: 0.15,
+  },
+  first: {
+    top: 0x508cb7, mid: 0xffc69d, low: 0xffae57, sun: 0xffc268, cloud: 0xffe7c7, sunPower: 1.6,
+    key: 0xffdc9a, keyPower: 3.2, rimPower: 3.2, hemiSky: 0xc7daff, hemiGround: 0x8c7167, hemiPower: 1.45,
+    lamps: 0.06, glow: 0.29, env: 0.85, fog: 0.034, stars: 0, exposure: 0.92, wet: 0.32,
+  },
+  home: {
+    top: 0x020514, mid: 0x071431, low: 0x172f57, sun: 0x6984c4, cloud: 0x101c3a, sunPower: 0.04,
+    key: 0xffce91, keyPower: 2.7, rimPower: 1.3, hemiSky: 0x597bde, hemiGround: 0x241d2a, hemiPower: 0.71,
+    lamps: 0.18, glow: 0.57, env: 0.38, fog: 0.015, stars: 0.9, exposure: 1.05, wet: 0.18,
+  },
+  rain: {
+    top: 0x142841, mid: 0x536f81, low: 0x7195a2, sun: 0x9ab7c2, cloud: 0x364957, sunPower: 0.1,
+    key: 0xffdfae, keyPower: 2.6, rimPower: 0.8, hemiSky: 0x89b5db, hemiGround: 0x313748, hemiPower: 1.12,
+    lamps: 0.76, glow: 1, env: 0.64, fog: 0.044, stars: 0, exposure: 1, wet: 1.75,
   },
   night: {
     top: 0x050a1f, mid: 0x111a3d, low: 0x39305a, sun: 0x5a4a78, cloud: 0x2c2c52, sunPower: 0.15,

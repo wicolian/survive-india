@@ -1,4 +1,4 @@
-import type { CreateStreet, NpcState, StreetHandle } from "../street/api";
+import type { CreateStreet, NpcState, StreetHandle, StreetLook } from "../street/api";
 import type { Feel } from "../game/tone";
 
 /** The 3D street, when it is built. The glob is empty until then, and the still picture stays. */
@@ -9,13 +9,17 @@ let broken = false;
 let unguard = () => {};
 /** The cities that the 3D street has. A city that is not here keeps its still picture. */
 const cities: readonly string[] = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
-const now = { scene: "", npc: "idle" as NpcState, out: false, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
+const now = { look: "dusk" as StreetLook, scene: "", npc: "idle" as NpcState, out: false, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
 /** Remembers what the app asked for, so a street that loads late starts in the right state. */
 export const street = {
   setScene(id: string) {
     if (id !== now.scene) handle?.setScene(id);
     now.scene = id;
+  },
+  look(name: StreetLook) {
+    if (name !== now.look) handle?.look(name);
+    now.look = name;
   },
   npc(feel: Feel) {
     const stage = document.querySelector<HTMLElement>(".stage");
@@ -104,6 +108,7 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     }
     document.documentElement.dataset.street = made.quality;
     if (now.scene) made.setScene(now.scene);
+    if (now.look !== "dusk") made.look(now.look);
     if (now.out) made.npc("angry");
     made.npc(now.npc);
     made.prop(now.prop);

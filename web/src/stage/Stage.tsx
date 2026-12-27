@@ -6,7 +6,8 @@ import { Still } from "./Still";
 export function Stage() {
   const { state } = useGame();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [live, setLive] = useState(false);
+  // While 3D is starting, keep the loading picture. Only a confirmed fallback needs a day frame.
+  const [live, setLive] = useState<boolean | null>(null);
 
   useEffect(() => {
     let gone = false;
@@ -73,7 +74,9 @@ export function Stage() {
   }, [state.screen, step, state.mode, state.saying]);
 
   const { scene } = state;
-  const shown = live && street.has(scene?.city);
+  const day = state.screen === "street" || state.screen === "receipt" ? state.turn?.day : undefined;
+  useEffect(() => street.look(day ?? "dusk"), [day]);
+  const shown = live === true && street.has(scene?.city);
   useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
 
   return (
@@ -83,9 +86,9 @@ export function Stage() {
       data-win={(state.screen === "receipt" && state.turn?.stage === "won") || undefined}
       aria-hidden="true"
     >
-      <Still city={scene?.city} scene={scene?.id} thing={shown ? null : state.prop} />
+      <Still city={scene?.city} scene={scene?.id} day={live === false ? day : undefined} thing={shown ? null : state.prop} />
       <canvas ref={canvas} />
-      {state.screen === "street" && state.turn?.day === "rain" && <div className="rain" />}
+      {!shown && day === "rain" && <div className="rain" />}
     </div>
   );
 }

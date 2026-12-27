@@ -1,6 +1,7 @@
 // What moves behind the driver: a bus, cars, scooters, other autos, the metro, people on foot.
 // Each kind is one instanced mesh. Nothing is allocated while it runs.
 import * as THREE from "three/webgpu";
+import type { StreetLook } from "./api";
 import type { City } from "./cities";
 import { Kit, dice, recolour, type Look, type V3 } from "./kit";
 import { figure, STALL, type Halos } from "./corner";
@@ -128,6 +129,7 @@ const FROM = -78, SPAN = 98;
 const LANE_X = [-1.85, -4.75] as const;
 
 export interface Traffic {
+  look(name: StreetLook, market: boolean): void;
   group: THREE.Group;
   /** 1: everything. 0: an empty road, people stay. */
   level(v: number): void;
@@ -156,7 +158,8 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
   const cars = inst(car(), 4, [0xc8402c, 0xe8e8ea, 0x3a6ea8, 0x9aa0a6]);
   const scooters = inst(scooter(), 5, [0x3fa0a8, 0xe04a3a, 0xf0c040, 0x7a86d8, 0xf0f0f0]);
   const riders = inst(rider(), 5);
-  const autos = inst(autoFar(), 2);
+  const autos = inst(autoFar(), 4);
+  autos.count = 2;
   const coach = inst(bus(), 1);
   const led = makeSigns(512, 128, () => 220);
   group.add(led.mesh);
@@ -192,7 +195,17 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
   let rails = true, aside = 0, amount = 1, dist0 = 24, dist1 = 30, flow0 = 1, flow1 = 1;
   const all = [cars, scooters, riders, autos, coach];
 
+  let queue = false, quiet = false;
+  const showTraffic = () => {
+    for (const a of all) a.visible = amount > 0.5 && !quiet;
+    led.mesh.visible = coach.visible;
+    if (queue) autos.visible = true;
+    autos.count = queue ? 4 : 2;
+    men.visible = women.visible = !quiet;
+  };
+
   const update = (t: number, dt: number) => {
+    if (quiet) return;
     // each lane moves as one, and breathes: a little faster, a little slower. Nobody can crash.
     flow0 = 5.2 + Math.sin(t * 0.21) * 1.8;
     flow1 = 6.0 + Math.sin(t * 0.17 + 2) * 2.0;
@@ -216,7 +229,6 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
         else halos.place(light++, lx, c.h, z + c.long + 0.05, 0.75, 1.0 * lit, front);
       }
     }
-    halos.flush();
     for (const a of all) a.instanceMatrix.needsUpdate = true;
 
     const mz = ((t * 15 + 60) % 420) - 130;
@@ -264,7 +276,23 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
       rails = city.landmark === "metro";
       aside = city.vehicle.kind === "taxi" ? -0.42 : 0; // a car is wider than an auto
     },
-    level(v) { amount = v; for (const a of all) a.visible = v > 0.5; led.mesh.visible = v > 0.5; },
+    look(name, market) {
+      queue = name === "queue" && !market;
+      quiet = name === "rain" || name === "home" || name === "first" || name === "queue";
+      showTraffic();
+      if (quiet) {
+        metro.visible = false;
+        let light = 1;
+        for (const c of movers) for (let i = 0; i < c.lights; i++) halos.place(light++, 0, 0, 0, 0, 0);
+      }
+      // The usual traffic gives way to the petrol line, even at the lowest detail level.
+      if (queue) {
+        for (let i = 0; i < autos.count; i++)
+          autos.setMatrixAt(i, m.makeRotationY(Math.PI + 0.06 * Math.sin(i * 5)).setPosition(-4.66, 0, -8.7 + 2.88 * i));
+        autos.instanceMatrix.needsUpdate = true;
+      }
+    },
+    level(v) { amount = v; showTraffic(); },
     update,
   };
   return traffic;
