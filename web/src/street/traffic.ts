@@ -278,7 +278,7 @@ export function makeTraffic(mats: Materials, halos: Halos): Traffic {
     },
     look(name, market) {
       queue = name === "queue" && !market;
-      quiet = name === "home" || name === "first" || name === "queue";
+      quiet = name === "rain" || name === "home" || name === "first" || name === "queue";
       showTraffic();
       if (quiet) {
         metro.visible = false;
