@@ -48,6 +48,35 @@ So the still picture is for: iOS 14 and older, very old Android phones with no W
 
 An iPhone gets the 3D street. Safari, and so every browser on an iPhone, always draws with WebGL 2 here: WebGL 2 is the older and safer way, and it was as fast in our measurements.
 
+## Replay days
+
+The game passes the turn’s day to `street.look`. The regular ride uses `dusk`. Only the petrol queue moves the camera up a little, so the line of autos is visible above the roof. At the markets the customers wait behind the seller instead.
+
+The light street uses a WebP from `web/public/street/days` named for the scene and day. Each is a render from this same street. To refresh one, open `/street.html?lab=1&calm=1&quality=high&backend=webgl&ui=0&city=bengaluru-auto` at 1200 × 900 with a pixel ratio of 1. Substitute the scene ID and run this in the page after it opens.
+
+```js
+await street.ready
+street.pause()
+street.fare(null)
+street.look("first")
+const canvas = document.querySelector("#street")
+canvas.lab.step(16) // photograph the shops for the wet road
+street.after(() => {
+  const link = document.createElement("a")
+  link.download = "bengaluru-auto-first.webp"
+  let quality = 0.88
+  do {
+    link.href = canvas.toDataURL("image/webp", quality)
+    quality -= 0.05
+  } while (link.href.length > 175024 && quality > 0.4)
+  link.click()
+})
+canvas.lab.step(16)
+street.after(null)
+```
+
+Use the same scene ID and day in the filename. Check that the result is under 132 KB. The app requests only the active replay picture when the 3D street is unavailable.
+
 ## Numbers
 
 Measured on 25 December 2026 in Chrome on one weak laptop graphics chip (Intel UHD, Tiger Lake), Bengaluru auto with the lizard, quality "auto".
@@ -90,7 +119,7 @@ The street shows what the app asks for. It does not decide if the player said a 
 | `crowd.ts` | Three people who come and look when somebody shouts |
 | `auto.ts`, `taxi.ts`, `cart.ts` | What the person sits in or stands behind |
 | `props.ts`, `beasts.ts`, `things.ts` | 69 things that can be heard, and how they move and leave |
-| `corner.ts`, `ground.ts`, `mirror.ts`, `traffic.ts`, `weather.ts`, `landmark.ts` | The street |
+| `corner.ts`, `ground.ts`, `mirror.ts`, `traffic.ts`, `day.ts`, `weather.ts`, `landmark.ts` | The street |
 | `signs.ts`, `sound.ts`, `wipe.ts` | Sign letters, sounds, the bus that hides a city change |
 | `sculpt.ts`, `clay.ts`, `kit.ts`, `materials.ts` | The tools that make shapes and paint |
 | `demo.ts` | The page `/street.html` with a button for everything |
