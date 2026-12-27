@@ -114,13 +114,65 @@ A product is marked **used** only when a real call from our code did a real job.
 
 ## Practise your own talk
 
-- **Status: used.** [On this screen](https://survive.kelashik.in/play/#talk): Saaras hears the wish. 105B first says in English who the person is and what the player wants to tell them. Then it writes each line in the language of the street, in two ways. **Prism** compares each way with the English one, and only a line that means the same is taught. Bulbul speaks, and the strict ear checks each line. Rust decides if the plan is good, whose turn it is and when it ends.
+- **Planning the talk.** On [the talk screen](https://survive.kelashik.in/play/#talk) the player types a wish or Saaras writes down what they said. 105B translates the wish into English before naming the listener and planning the three lines. Prism compares the goal and plan with the original wish, checking the direction of the change and any added facts. Rust also rejects inconsistent size requests. 105B writes each line two ways in the street language. Prism compares each with the English line, then checks the chosen lines together against the original wish. The opening waits for those checks. A failed check can mean another try or no talk.
 - **He answers what you said.** 105B writes each answer after Saaras has written your sentence, also when the sentence is your own. Prism refuses an answer that only says your sentence back. Rust decides the step, and a late or refused answer gives way to the prepared one.
-- **The last instruction.** After the three lines he says one more thing, such as "Don't call. Come here this evening." The screen shows no words, only two opposite actions. People wrote these pairs and no model did: of 12 real talks 105B gave one pair, and it made no sense. We checked the ten languages by translating them back with Sarvam, not with native speakers. A talk with a doctor, the police or a lawyer has no such ending.
+- **The last instruction.** After three spoken lines, Prism scores six possible instructions in one call. It sees the person, place, goal and the last exchange, including the answer the player actually heard. Rust picks at random among instructions scoring at least 0.7 and shuffles the two actions. The player hears the instruction and sees only the actions. A low score for all six, an error or a wait of 200 ms ends the talk with the answer alone. Doctor, pharmacy, police and legal talks skip this step.
+- **The shop pair.** In a clothes shop, the choice is where to try the item on. On 27 Dec we sent all six texts per language (both instructions, actions and consequences) to Sarvam Translate. Isolated phrases could be ambiguous. For instance it read a Kannada action as trying hockey at home. We also asked Sarvam 105B for an English translation with the setting “clothing shop”, without giving it the English answers. We revised the Gujarati, Punjabi and Odia consequences and checked again. Below are the two spoken lines translated back in that setting. In all ten languages the two actions kept the same distinction. The consequences were leaving without checking the fit and looking for a changing room in vain. No native speaker check.
+
+| App language | Here | At home |
+| --- | --- | --- |
+| Kannada | Try this on right here. | Go home and try this on. |
+| Hindi | Try this on right here. | Try this on when you get home. |
+| Tamil | Try this on right here. | Go home and try this on. |
+| Telugu | Put this on right here and try it on. | Go home and try this on. |
+| Malayalam | Try this on right here. | Go home and try this on. |
+| Marathi | Try this on right here. | Try this on at home. |
+| Bengali | Try it on right here. | Go home and try it on. |
+| Gujarati | Try it on right here. | Go home and try this on. |
+| Punjabi | Try it on right here. | Try it on when you get home. |
+| Odia | Try this on here. | Go home and try this on. |
+
 - **Time of an answer.** 26 Dec 2026, 12 wishes in 7 languages with computer voices: in two runs, 32 answers, half came within 0.65 seconds and the slowest took 1.54. In a third run of 9 answers on a busy computer half took longer than 2.28. Some answers still sound like an echo.
 - **Why Prism.** On 26 Dec 2026 we asked it about 26 lines that 105B wrote, in ten languages: 17 right and 9 wrong, sorted by us with the help of the translations, not by native speakers. It kept all 17 right ones and dropped 8 of the 9 wrong ones, in about 0.1 seconds. The one that it missed said "can we help you" in the place of "can you help me".
 - **Time and cost, measured.** 11 wishes in ten languages: the whole plan in 0.9 to 1.8 seconds, for 0.02 to 0.05 rupees. In one talk with a computer voice each answer came in 0.4 to 0.8 seconds, and the three checks cost 0.25 rupees. The voices of the person come on top: 2 rupees for 1,000 characters.
 - **Proof.** `cargo test -p engine --test talk`, `cargo test -p edge --test talk`. The recorded talk in the app is three lines of our recorded ride, put together by us. No model planned it.
+
+### Checking the plans and endings on 27 Dec
+
+I read the three learner lines in each plan from real 105B and Prism text calls. Each built-in example used its own app language for the wish and card, with Hindi on the street. The ten other wishes used their street languages from `crates/edge/eval/wishes.json` and an English card. The baseline was `cfa70e9`. Times in milliseconds cover planning up to the opening, including the worker’s one retry for a busy plan. The median across 43 wishes was 603 before and 750 after. No audio, network trip to the worker or native-speaker review is included. The last Rust check for “small size” in addition to “smaller size” was added after recording the plans. None of the recorded after plans used that phrase.
+
+R means the request and its direction survived. W means a wrong or missing fact, including a made-up leak or location of pain. N means there was no plan. A learner can point while saying “here”. Each cell shows before → after. These are single samples and the models vary.
+
+| App language | Repair tap | Show where it hurts | Exchange small shirt |
+| --- | --- | --- | --- |
+| Tamil | W 594 → R 760 | R 648 → R 736 | W 768 → R 811 |
+| Telugu | W 608 → R 2189 | W 639 → R 728 | W 611 → R 828 |
+| Malayalam | W 521 → W 741 | R 553 → R 738 | W 591 → R 688 |
+| Bengali | W 576 → N 1446 | W 654 → R 752 | W 564 → R 851 |
+| Hindi | W 603 → R 799 | W 615 → R 733 | W 559 → R 728 |
+| Marathi | W 586 → R 876 | W 618 → R 688 | N 1226 → R 688 |
+| English | W 575 → R 737 | W 595 → R 749 | R 594 → R 711 |
+| Kannada | W 634 → R 801 | R 612 → R 774 | W 610 → R 716 |
+| Punjabi | W 580 → R 743 | W 572 → R 747 | W 620 → R 677 |
+| Gujarati | W 572 → R 773 | R 601 → R 712 | R 600 → R 687 |
+| Odia | W 581 → R 751 | W 590 → R 789 | W 582 → R 792 |
+
+Eight baseline shirt plans asked for a smaller size. The Tamil goal was “Get a smaller shirt” even though the first line said “This shirt is too small”. The Marathi card used a familiar form of “your” that the politeness check refused. All eleven after plans asked for a bigger size. The Bengali tap check refused a usable translation. Malayalam പൈപ്പ് became “pipe” instead of “tap”.
+
+| Other wish | Street | Before → after | Reading |
+| --- | --- | --- | --- |
+| boss-sick | Kannada | W 616 → R 892 | “Today” was missing before. |
+| insurance | Hindi | R 574 → R 750 | Both ask the agent to stop calling. |
+| scooter | Telugu | R 1486 → W 750 | The refusal survives but the learner says “it” without naming the scooter. |
+| teacher | Kannada | W 714 → W 836 | Both add that the daughter is doing better. |
+| cold | Hindi | R 590 → R 766 | Both ask the waiter to warm the food. |
+| school | Tamil | W 1242 → R 723 | The earlier lines added that the son would stay home. |
+| rent | Kannada | R 638 → R 1505 | Both retain ten days. |
+| blouse | Tamil | R 646 → R 741 | Both ask the tailor to loosen it. |
+| dog | Kannada | W 648 → W 750 | Both add that the barking keeps the learner awake. |
+| wedding | Hindi | R 1231 → R 1408 | Both ask the manager for leave tomorrow. |
+
+I separately replayed the final selector on 91 completed, eligible text exchanges from three development runs. The old rule always offered an instruction. The new rule offered 10, nine to try the garment on here and one to wait while food was heated. One shop answer already mentioned trying it on. The median check took 74 ms and the slowest 175 ms. “Take tomorrow off” and “I will repair it today” also got no instruction in separate English and Hindi controls. These are checks of the selector, not a measure of how often a player finishes a talk.
 
 ## Dictate
 

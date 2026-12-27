@@ -306,3 +306,30 @@ fn every_last_instruction_is_there_in_all_languages_in_their_own_letters() {
         }
     }
 }
+
+#[tokio::test]
+async fn a_late_listening_question_leaves_the_last_answer_and_ends_the_talk() {
+    let room = Room::new(|b| own_talk(b).unwrap());
+    let mut own = room.talk(Lang::Kn).await;
+    room.sarvam.net.slow("/v2/systemone", 300);
+    let end = to_the_end(&room, &mut own).await;
+    assert!(end.over && end.npc.is_some());
+    assert!(end.surprise.is_none() && !own.can_choose());
+}
+
+#[tokio::test]
+async fn a_fluent_plan_that_fails_the_wish_check_never_reaches_the_card() {
+    let first = Cell::new(true);
+    let room = Room::new(move |b| {
+        if asks(b, "d_goal") && first.replace(false) {
+            with(b, "d_goal", "Get the roof repaired tomorrow")
+        } else {
+            own_talk(b).unwrap()
+        }
+    });
+    room.sarvam.net.fault("/v2/systemone", sarvam::mock::Fault::Body(
+        r#"{"answers":{"q0":{"noul":0.95},"q1":{"noul":0.18},"q2":{"noul":0.95}}}"#,
+    ));
+    let own = room.talk(Lang::Kn).await;
+    assert_eq!(own.plan.goal, "Get the tap repaired tomorrow");
+}

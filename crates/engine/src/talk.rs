@@ -141,9 +141,24 @@ pub fn check_each(answers: &[String], lang: Lang, library: &Library) -> Result<(
 }
 
 /// What is wrong with the three things to say, still in English, in words for the model that wrote them. `person` hears them.
-/// `last`: there is no other try after this one, so only a line that nobody can say to this person is a fault.
+/// On the last try, still reject a reversed size change or a line addressed to the wrong person.
 pub fn fault_of(says: [&str; LINES], person: &str, last: bool) -> Option<String> {
     let lines = says.map(words);
+    // Even the last try must not turn a complaint into a request for more of the same problem.
+    for (problem, worse, need) in [
+        (["small", "tight"], ["smaller", "tighter"], "larger"),
+        (["big", "large"], ["bigger", "larger"], "smaller"),
+    ] {
+        for (i, line) in lines.iter().enumerate() {
+            let wrong_size = |next: &[String]| {
+                next.iter().any(|w| worse.contains(&w.as_str()))
+                    || next.windows(2).any(|w| problem.contains(&w[0].as_str()) && matches!(w[1].as_str(), "size" | "one"))
+            };
+            if line.windows(2).any(|w| w[0] == "too" && problem.contains(&w[1].as_str())) && lines[i + 1..].iter().any(|next| wrong_size(next)) {
+                return Some(format!("After \"{}\" ask for a {need} size", says[i]));
+            }
+        }
+    }
     let person = words(person);
     let past = (0..LINES).find(|i| about_the_listener(&lines[*i], &person) || nobody_yet(&lines[..=*i]) || !last && (passes_it_on(&lines[*i]) || nobody_like_that(&lines[..=*i])));
     let thanks = lines.iter().any(|l| l.iter().any(|w| w.starts_with("thank")));
@@ -267,8 +282,25 @@ fn yours(lang: Lang) -> &'static [&'static str] {
 
 /// "Can he stay with me?" came back as "can he stay with you?". `plain` is the line in English.
 pub fn swaps_the_sides(plain: &str, line: &str, lang: Lang) -> bool {
-    let to_them = words(plain).iter().any(|w| ["you", "your", "yours", "please"].contains(&w.as_str()));
-    !to_them && words(line).iter().any(|w| yours(lang).iter().any(|y| format!("{w} ").starts_with(y)))
+    let (plain, line) = (words(plain), words(line));
+    let has = |terms: &[&str]| plain.iter().any(|w| terms.contains(&w.as_str()));
+    // "You helped my daughter" allows "you", but it still needs "my" if the other choice is "your".
+    let possessives: &[&str] = match lang {
+        Lang::Kn => &["ನನ್ನ", "ನಮ್ಮ"],
+        Lang::Hi => &["मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे"],
+        Lang::Ta => &["என்", "எனது", "எங்க", "எங்கள்"],
+        Lang::Te => &["నా", "మా", "మన"],
+        Lang::Mr => &["माझा", "माझी", "माझे", "माझ्या", "आमचा", "आमची", "आमचे"],
+        Lang::Bn => &["আমার", "আমাদের"],
+        Lang::Ml => &["എന്റെ", "ഞങ്ങളുടെ", "നമ്മുടെ"],
+        Lang::Gu => &["મારો", "મારી", "મારું", "મારા", "અમારા", "અમારી"],
+        Lang::Pa => &["ਮੇਰਾ", "ਮੇਰੀ", "ਮੇਰੇ", "ਸਾਡਾ", "ਸਾਡੀ", "ਸਾਡੇ"],
+        Lang::Od => &["ମୋ", "ମୋର", "ଆମ", "ଆମର"],
+        _ => &[],
+    };
+    let lost_mine = has(&["my", "our"]) && !line.iter().any(|w| possessives.contains(&w.as_str()));
+    !has(&["your", "yours"]) && (lost_mine || !has(&["you", "please"]))
+        && line.iter().any(|w| yours(lang).iter().any(|y| format!("{w} ").starts_with(y)))
 }
 
 /// "I", "my" and "me". Whoever gives a sentence back turns them round, so they say nothing about it.

@@ -222,3 +222,32 @@ fn the_price_is_asked_once() {
         assert_eq!(engine::talk::fault_of(fine, "seller", false), None);
     }
 }
+
+#[test]
+fn an_exchange_must_not_make_the_fit_worse_even_on_the_last_try() {
+    for (problem, wrong, right) in [
+        ("This shirt is too small", "Do you have a small size?", "Do you have a larger size?"),
+        ("This shirt is too small", "Do you have a smaller size?", "Do you have a bigger size?"),
+        ("These shoes are too big", "Please give me a larger pair", "Please give me a smaller pair"),
+    ] {
+        let fault = |request| engine::talk::fault_of([problem, "It does not fit", request], "shopkeeper", true);
+        assert!(fault(wrong).is_some());
+        assert_eq!(fault(right), None);
+    }
+}
+
+#[test]
+fn thanking_you_for_helping_my_daughter_does_not_make_her_your_daughter() {
+    let wrong = "ನಿಮ್ಮ ಮಗಳಿಗೆ ಲೆಕ್ಕದಲ್ಲಿ ಸಹಾಯ ಮಾಡಿದ್ದೀರಿ.";
+    let right = "ನೀವು ನನ್ನ ಮಗಳಿಗೆ ಗಣಿತದಲ್ಲಿ ಸಹಾಯ ಮಾಡಿದ್ದೀರಿ.";
+    let swapped = |line| engine::talk::swaps_the_sides("You helped my daughter with maths", line, Lang::Kn);
+    assert!(swapped(wrong));
+    assert!(!swapped(right));
+}
+
+#[test]
+fn saying_i_does_not_make_your_scooter_mine() {
+    let swapped = |line| engine::talk::swaps_the_sides("I will not lend you my scooter", line, Lang::Te);
+    assert!(swapped("నేను మీ స్కూటర్ ఇవ్వను."));
+    assert!(!swapped("నేను నా స్కూటర్ ఇవ్వను."));
+}
