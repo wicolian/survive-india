@@ -66,6 +66,7 @@
   "street.youCanSay": "You can say",
   "street.yourTurn": "Your turn. Tap the yellow button and say:",
   "street.wholeLine": "Now say the whole line to {who}",
+  "street.priceOnly": "Say only the price to {who}",
   "street.lesson": "Now say {word} to {who}",
   "street.hearIt": "Hear it",
   "street.another": "Another",

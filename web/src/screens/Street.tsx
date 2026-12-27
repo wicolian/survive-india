@@ -84,7 +84,8 @@ export function Street() {
   // While the character answers, the cue says what the way of speaking did.
   const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
   // He did not answer the line yet, so the player says it again. And the first line of a ride says how to talk at all.
-  const puzzled = mode === "yours" && !!turn?.misheard;
+  const priceOnly = mode === "yours" && !!turn?.askPrice;
+  const puzzled = priceOnly || (mode === "yours" && !!turn?.misheard && !turn.misheard.answered);
   const first = mode === "yours" && turn?.turn === 0 && !state.byFile;
   const reviewing = mode === "review" && ear !== null;
   // Over the line stands only what the player has to know now. A plain turn has no cue: the button says what to do.
@@ -92,6 +93,7 @@ export function Street() {
     : sorry ? t("tone.saySorry", { who })
     : moved ? t(moved, { who })
     : lesson ? t("street.lesson", { who, word: lesson.roman })
+    : priceOnly ? t("street.priceOnly", { who })
     : puzzled ? t("street.wholeLine", { who })
     : first ? t("street.yourTurn")
     : null;

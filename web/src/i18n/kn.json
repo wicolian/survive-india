@@ -66,6 +66,7 @@
   "street.youCanSay": "ನೀವು ಹೀಗೆ ಹೇಳಬಹುದು",
   "street.yourTurn": "ಈಗ ನಿಮ್ಮ ಸರದಿ. ಹಳದಿ ಬಟನ್ ಒತ್ತಿ ಹೇಳಿ:",
   "street.wholeLine": "ಈಗ ಪೂರ್ತಿ ಸಾಲನ್ನು {who} ಅವರಿಗೆ ಹೇಳಿ",
+  "street.priceOnly": "{who} ಅವರಿಗೆ ಬೆಲೆ ಮಾತ್ರ ಹೇಳಿ",
   "street.lesson": "ಈಗ {who} ಗೆ {word} ಹೇಳಿ",
   "street.hearIt": "ಇದನ್ನು ಕೇಳಿ",
   "street.another": "ಇನ್ನೊಂದು",

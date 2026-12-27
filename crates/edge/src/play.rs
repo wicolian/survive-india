@@ -88,7 +88,9 @@ struct Heard {
 type Key = (Move, Mood, Feel, Tone, u32);
 
 fn key(turn: &Turn, game: &Game, tone: Tone) -> Key {
-    (turn.mv, turn.mood, Feel::of(game.local), tone, game.asked)
+    // He is puzzled about a word, and has a line for that, also when he answers the bid behind it.
+    let mv = if turn.trap.is_some() { Move::Misheard } else { turn.mv };
+    (mv, turn.mood, Feel::of(game.local), tone, game.asked)
 }
 
 /// The line that the player can say after a rude one.
@@ -556,7 +558,7 @@ impl<'a, T: Transport> Street<'a, T> {
         let scene = self.lived(session, now_ms)?;
         Ok(match session.game.settle(scene, None).and_then(|s| s.1) {
             Some(turn) => self.resumed(scene, session, &turn, None),
-            None => self.out(scene, session, &Turn { mv: Move::Nudge, price: None, mood: Mood::Idle, trap: None }, None),
+            None => self.out(scene, session, &Turn { mv: Move::Nudge, price: None, mood: Mood::Idle, trap: None, asks_price: false }, None),
         })
     }
 
@@ -596,14 +598,25 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     fn fixed_line(&self, scene: &Scene, turn: &Turn, asked: u32, ui: &str, salt: usize) -> Offered {
-        let spoken = match turn.trap {
-            Some(i) => &scene.traps[i].line,
-            None => {
-                // The checks of a scene file make sure that every move has lines.
-                let lines = &scene.lines[&spoken_as(turn.mv, asked)];
-                &lines[salt % lines.len()]
-            }
-        };
+        if let Some(i) = turn.trap {
+            // "Rice? I drive an auto!" And then what the price is now, or the question for it.
+            let joke = &scene.traps[i].line;
+            let rest = match turn.mv {
+                Move::Misheard => turn.asks_price.then(|| self.how_many(scene, ui)).flatten(),
+                _ => Some(self.fixed_line(scene, &Turn { trap: None, ..turn.clone() }, asked, ui, salt)),
+            };
+            let joke = Offered { id: "npc".into(), text: joke.text.clone(), meaning: pick(&joke.meaning, ui).into(), offer: None };
+            return match rest {
+                Some(r) => Offered { text: two(&joke.text, &r.text), meaning: two(&joke.meaning, &r.meaning), ..r },
+                None => joke,
+            };
+        }
+        if let Some(ask) = turn.asks_price.then(|| self.how_many(scene, ui)).flatten() {
+            return ask;
+        }
+        // The checks of a scene file make sure that every move has lines.
+        let lines = &scene.lines[&spoken_as(turn.mv, asked)];
+        let spoken = &lines[salt % lines.len()];
         let meaning = pick(&spoken.meaning, ui);
         let scold = self.desk.library.manners.get(&scene.lang).filter(|_| turn.mood == Mood::Angry).map_or(&[][..], |m| &m.scold);
         match scold.get(salt % scold.len().max(1)) {
@@ -611,6 +624,13 @@ impl<'a, T: Transport> Street<'a, T> {
             Some(w) => self.filled(scene, "npc", &format!("{}. {}", w.native, spoken.text), &format!("{}. {meaning}", self.desk.library.word_meaning(w, ui)), PRICE, turn.price),
             None => self.filled(scene, "npc", &spoken.text, meaning, PRICE, turn.price),
         }
+    }
+
+    /// "How many rupees?" in the language of the street, and what it means in the language of the app.
+    fn how_many(&self, scene: &Scene, ui: &str) -> Option<Offered> {
+        let ask = |lang: Lang| self.desk.library.numbers(lang)?.ask.clone();
+        let meaning = self.desk.library.scenes.iter().map(|s| s.lang).find(|l| code(*l) == ui).and_then(ask).unwrap_or_else(|| "How many rupees?".into());
+        Some(Offered { id: "npc".into(), text: ask(scene.lang)?, meaning, offer: None })
     }
 
     /// Puts a number in its place: words in the spoken line, digits in the meaning. The voice never gets digits: it read
@@ -636,6 +656,14 @@ impl<'a, T: Transport> Street<'a, T> {
                 None => line,
             }
         }).collect();
+        // Only the number is missing, so the line is only the number.
+        if let Some(bid) = session.game.asks_price() {
+            let short = scene.hints.iter().filter(|h| h.level == 1).find_map(|h| Some((h, h.text.strip_prefix(OFFER)?.split_whitespace().next()?)));
+            if let Some((h, rupees)) = short {
+                say.retain(|l| l.offer.is_none());
+                say.insert(0, self.filled(scene, &h.id, &format!("{OFFER} {rupees}"), &format!("₹{OFFER}"), OFFER, Some(bid)));
+            }
+        }
         // Who hurt the character can say sorry: it takes the place of the last line.
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
@@ -676,6 +704,7 @@ impl<'a, T: Transport> Street<'a, T> {
             word: t.heard.clone(),
             meaning: pick(&t.meaning, &session.ui).into(),
             prop: t.prop.clone(),
+            answered: turn.mv != Move::Misheard,
         });
         let money = scene.money;
         let phrase = |w: &Word| Phrase { text: w.native.clone(), roman: w.roman.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into() };
@@ -689,6 +718,7 @@ impl<'a, T: Transport> Street<'a, T> {
             local: game.local,
             ear,
             misheard,
+            ask_price: game.asks_price().is_some(),
             ask: game.asking().map(|w| Ask { word: w.into(), roman: roman(w, scene.lang) }),
             mood: turn.mood,
             turns_left: game.turns_left(),
@@ -824,6 +854,12 @@ fn rested(text: &str, scene: &Scene) -> String {
     let hard = words.iter().take(words.len() - 1).position(|w| scene.traps.iter().any(|t| t.meant == *w));
     let with = |(i, w): (usize, &&str)| if Some(i) == hard { format!("{w},") } else { w.to_string() };
     words.iter().enumerate().map(with).collect::<Vec<_>>().join(" ")
+}
+
+/// Two sentences, one after the other.
+fn two(a: &str, b: &str) -> String {
+    let end = if a.ends_with(|c: char| c.is_ascii_punctuation() || c == '।') { "" } else { "." };
+    format!("{a}{end} {b}")
 }
 
 /// How the driver says the answer of this turn. The early link and the last one must agree, or a line is paid twice.

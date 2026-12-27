@@ -66,6 +66,7 @@
   "street.youCanSay": "നിങ്ങൾക്ക് പറയാൻ കഴിയും",
   "street.yourTurn": "ഇനി നിങ്ങളുടെ ഊഴം. മഞ്ഞ ബട്ടൺ അമർത്തി പറയൂ:",
   "street.wholeLine": "ഇനി മുഴുവൻ വരിയും {who} നോട് പറയൂ",
+  "street.priceOnly": "{who} നോട് വില മാത്രം പറയൂ",
   "street.lesson": "ഇനി {who}യോട് {word} പറയൂ",
   "street.hearIt": "കേൾക്കുക",
   "street.another": "മറ്റൊന്ന്",

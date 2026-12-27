@@ -224,6 +224,9 @@ pub struct Misheard {
     pub word: String,
     pub meaning: String,
     pub prop: String,
+    /// He made his joke and answered the bid too: the line is not said again.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub answered: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -283,6 +286,9 @@ pub struct TurnOut {
     pub ear: Option<EarReport>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub misheard: Option<Misheard>,
+    /// Only the number did not come through: the player says the price, and nothing else.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ask_price: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ask: Option<Ask>,
     pub mood: Mood,

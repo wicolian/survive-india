@@ -66,6 +66,7 @@
   "street.youCanSay": "நீங்க சொல்லலாம்",
   "street.yourTurn": "இப்ப உங்க முறை. மஞ்சள் பட்டனை தட்டிட்டு சொல்லுங்க:",
   "street.wholeLine": "இப்ப முழு வரியையும் {who} கிட்ட சொல்லுங்க",
+  "street.priceOnly": "{who} கிட்ட விலையை மட்டும் சொல்லுங்க",
   "street.lesson": "இப்போ {who} கிட்ட {word} சொல்லுங்க",
   "street.hearIt": "இதைக் கேளுங்க",
   "street.another": "வேற",

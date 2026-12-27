@@ -66,6 +66,7 @@
   "street.youCanSay": "আপনি বলতে পারেন",
   "street.yourTurn": "এবার আপনার পালা। হলুদ বোতামে চাপ দিয়ে বলুন:",
   "street.wholeLine": "এবার {who}-কে পুরো কথাটা বলুন",
+  "street.priceOnly": "{who}-কে শুধু দামটা বলুন",
   "street.lesson": "এবার {who}কে বলুন {word}",
   "street.hearIt": "শুনুন",
   "street.another": "আরেকটি",

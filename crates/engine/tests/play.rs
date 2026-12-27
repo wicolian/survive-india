@@ -317,3 +317,38 @@ fn the_first_offer_is_a_short_line_and_a_longer_one_comes_after_a_better_price()
         assert_eq!(level(&g), Some(2), "{lost} turns before the price");
     }
 }
+
+/// "For the people of our lizard, 150 rupees." The village was not right, and the price was.
+#[test]
+fn a_bid_with_a_wrong_word_in_it_counts_when_the_price_was_clear() {
+    let lib = library();
+    let s = &lib.scenes[0];
+    let line = |village: Verdict, fifty: (&str, Verdict)| {
+        let heard = if village == Verdict::Slip { "ಹಲ್ಲಿ" } else { "ಹಳ್ಳಿ" };
+        let words = [("ನಮ್ಮ", "ನಮ್ಮ", Verdict::Ok), ("ಹಳ್ಳಿ", heard, village), ("ಜನಕ್ಕೆ", "ಜನಕ್ಕೆ", Verdict::Ok), ("ನೂರ", "ನೂರ", Verdict::Ok), ("ಐವತ್ತು", fifty.0, fifty.1), ("ರೂಪಾಯಿ", "ರೂಪಾಯಿ", Verdict::Ok), ("ಮಾಡಿ", "ಮಾಡಿ", Verdict::Ok)];
+        Report { meant: "ನಮ್ಮ ಹಳ್ಳಿ ಜನಕ್ಕೆ ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಮಾಡಿ".into(), ..ear(&words) }
+    };
+    let (fifty, lost) = (("ಐವತ್ತು", Verdict::Ok), ("", Verdict::Missing));
+    let start = to_the_price(s, &clean());
+    let (mut right, mut slipped) = (start.clone(), start.clone());
+    let (a, b) = (right.step(s, &bid(150), Some(&line(Verdict::Ok, fifty))), slipped.step(s, &bid(150), Some(&line(Verdict::Slip, fifty))));
+    assert_eq!(s.traps[b.trap.expect("he makes his joke")].meant, "ಹಳ್ಳಿ");
+    assert_eq!((b.mv, b.asks_price), (a.mv, false));
+    assert!(slipped.asked < start.asked && b.price == Some(slipped.asked), "{b:?}");
+    assert!(slipped.drilled("ಹಳ್ಳಿ", true), "the word is still there to practise");
+
+    // The number was lost: he asks for the number, and no price moves. Then the number alone is the bid.
+    for (village, joke) in [(Verdict::Slip, true), (Verdict::Ok, false)] {
+        let mut g = start.clone();
+        let turn = g.step(s, &said(Act::Other), Some(&line(village, lost)));
+        assert_eq!((turn.asks_price, turn.trap.is_some(), turn.price), (true, joke, None));
+        assert_eq!((g.asks_price(), g.asked), (Some(150), start.asked));
+        let number = Report { meant: "ನೂರ ಐವತ್ತು ರೂಪಾಯಿ".into(), ..ear(&[("ನೂರ", "ನೂರ", Verdict::Ok), ("ಐವತ್ತು", "ಐವತ್ತು", Verdict::Ok)]) };
+        let turn = g.step(s, &bid(150), Some(&number));
+        assert!(!turn.asks_price && g.asks_price().is_none() && g.asked < start.asked, "{turn:?}");
+    }
+
+    // A refusal that sounds like a part of our line is a refusal, and not a price.
+    let mut g = start.clone();
+    assert!(!g.step(s, &said(Act::No), Some(&line(Verdict::Slip, lost))).asks_price);
+}
