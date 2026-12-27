@@ -1,4 +1,4 @@
-# Bengali: 20 lines, 5 minutes
+# Bengali: 30 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,25 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | জিভের ডগা পেছনে মুড়ে মুখের তালুতে ছোঁয়ান, তারপর ছেড়ে দিন। | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | জোড়া আওয়াজে এক মুহূর্ত থামুন, তারপর ছাড়ুন। | Stop on the double sound for a moment before you let it go. | |
 | 20 | আপনার কথা শুনতে পাইনি। বোতাম চেপে ধরে বলুন, তারপর ছেড়ে দিন। | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | বৃষ্টি দেখুন! ভেতরে আসুন। | Look at that rain! Come in. | |
+| 22 | আজ আপনিই আমার প্রথম খদ্দের! | You're my first customer today! | |
+| 23 | কাল রাতে ভারত জিতেছে! দেখেছেন? | India won last night! Did you see? | |
+| 24 | পেট্রোল পাম্পে কী লম্বা লাইন! | What a queue at the petrol pump! | |
+| 25 | এটাই শেষ, তারপর বাড়ি। | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | বৃষ্টি শিগগিরই থেমে যাবে। | The rain will stop soon. | |
+| 27 | দিনটা ভালো ভাবে শুরু করি। | Let's start the day well. | |
+| 28 | কী ম্যাচ ছিল! | What a match! | |
+| 29 | দয়া করে দাম একটু কমান। | Please lower the price a little. | |
+| 30 | আপনি কোথায় থাকেন? | Where do you live? | |

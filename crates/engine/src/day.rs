@@ -62,3 +62,30 @@ impl Day {
         }
     }
 }
+
+/// Each scene uses its own speaker and the words of its language. The same row
+/// in the player's language gives the meaning, including for the two sellers.
+#[derive(Deserialize)]
+pub struct DayLines {
+    pub opening: crate::Words,
+    pub hint: crate::Words,
+    pub trains: std::collections::HashMap<strict_ear::Lang, Vec<strict_ear::SlipKind>>,
+    #[serde(default)]
+    pub listen: std::collections::HashMap<strict_ear::Lang, Vec<String>>,
+}
+
+impl Day {
+    pub fn lines(self) -> &'static DayLines {
+        use std::{collections::BTreeMap, sync::LazyLock};
+        static LINES: LazyLock<BTreeMap<Day, DayLines>> = LazyLock::new(|| {
+            serde_json::from_str(include_str!("../../../content/days.json")).expect("day lines")
+        });
+        &LINES[&self]
+    }
+
+    pub fn home_request(self, lang: strict_ear::Lang, heard: &str) -> bool {
+        self == Self::Home && self.lines().listen.get(&lang).is_some_and(|phrases| {
+            phrases.iter().any(|p| crate::Manners::says(heard, p))
+        })
+    }
+}

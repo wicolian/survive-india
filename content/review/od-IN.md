@@ -1,4 +1,4 @@
-# Odia: 20 lines, 5 minutes
+# Odia: 30 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,25 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | ଜିଭର ଅଗକୁ ପଛକୁ ମୋଡ଼ି ପାଟିର ଉପର ଭାଗକୁ ଛୁଅନ୍ତୁ, ତାପରେ ଛାଡ଼ନ୍ତୁ। | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | ଯୋଡ଼ା ଶବ୍ଦରେ ଟିକେ ଅଟକନ୍ତୁ, ତାପରେ ଛାଡ଼ନ୍ତୁ। | Stop on the double sound for a moment before you let it go. | |
 | 20 | ଆପଣଙ୍କ କଥା ଶୁଣାଗଲା ନାହିଁ। ବଟନ ଦବାଇ ରଖନ୍ତୁ, କୁହନ୍ତୁ, ତାପରେ ଛାଡ଼ନ୍ତୁ। | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | ବର୍ଷା ଦେଖନ୍ତୁ! ଭିତରକୁ ଆସନ୍ତୁ। | Look at that rain! Come in. | |
+| 22 | ଆଜି ଆପଣ ମୋର ପ୍ରଥମ ଗରାଖ! | You're my first customer today! | |
+| 23 | ଗତକାଲି ରାତିରେ ଭାରତ ଜିତିଲା! ଦେଖିଲେ? | India won last night! Did you see? | |
+| 24 | ପେଟ୍ରୋଲ ପମ୍ପରେ କେତେ ଲମ୍ବା ଧାଡ଼ି! | What a queue at the petrol pump! | |
+| 25 | ଏଇଟା ଶେଷ, ତାପରେ ଘରକୁ। | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | ବର୍ଷା ଶୀଘ୍ର ବନ୍ଦ ହେବ। | The rain will stop soon. | |
+| 27 | ଭଲରେ ଦିନ ଆରମ୍ଭ କରିବା। | Let's start the day well. | |
+| 28 | କି ମ୍ୟାଚ୍ ଥିଲା! | What a match! | |
+| 29 | ଦୟାକରି ଦାମ ଟିକେ କମାନ୍ତୁ। | Please lower the price a little. | |
+| 30 | ଆପଣ କେଉଁଠି ରୁହନ୍ତି? | Where do you live? | |

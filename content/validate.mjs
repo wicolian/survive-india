@@ -102,6 +102,7 @@ for (const [name, path] of files("tips/")) {
   }
 }
 
+const days = read("days.json");
 for (const [name, path] of files("scenes/")) {
   const s = read(path);
   if (!s) continue;
@@ -122,6 +123,17 @@ for (const [name, path] of files("scenes/")) {
     meaning(l.meaning, at, uis);
     for (const [ui, t] of Object.entries(l.meaning)) need(slot ? t.includes(slot) : !t.includes("{"), at, `the placeholder is wrong in ${ui}`);
   };
+  for (const day of ["rain", "first", "cricket", "queue", "home"]) {
+    const d = days[day], at = `days.json ${day} ${name}`;
+    for (const field of ["opening", "hint"]) {
+      line({ text: d?.[field]?.[s.lang] ?? "", meaning: d?.[field] ?? {} }, "", at);
+    }
+    const kinds = d?.trains?.[s.lang];
+    need(kinds?.length && kinds.every((k) => KINDS.includes(k)), at, "missing or unknown training sounds");
+    if (day === "home") need(d?.listen?.[s.lang]?.length >= 2, at, "missing home question or please");
+    const audio = here(`../web/public/days/${name}/${day}.mp3`);
+    need(existsSync(audio) && readFileSync(audio).length > 100, at, "missing spoken opening");
+  }
   meaning(s.npc.role, `${path} role`, uis);
   meaning(s.want?.meaning, `${path} want`, uis);
   for (const h of s.hints) {

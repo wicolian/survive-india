@@ -1,4 +1,4 @@
-# Kannada: 20 lines, 5 minutes
+# Kannada: 30 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,25 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | ನಾಲಿಗೆ ತುದಿಯನ್ನು ಹಿಂದಕ್ಕೆ ಮಡಚಿ, ಬಾಯಿಯ ಮೇಲ್ಭಾಗಕ್ಕೆ ತಾಗಿಸಿ, ಆಮೇಲೆ ಬಿಡಿ. | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | ಒತ್ತಕ್ಷರದ ಮೇಲೆ ಒಂದು ಕ್ಷಣ ನಿಂತು, ಆಮೇಲೆ ಬಿಡಿ. | Stop on the double sound for a moment before you let it go. | |
 | 20 | ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಬಟನ್ ಒತ್ತಿ ಹಿಡಿದು, ಮಾತಾಡಿ, ಆಮೇಲೆ ಬಿಡಿ. | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next ten lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | ಮಳೆ ನೋಡಿ! ಒಳಗೆ ಬನ್ನಿ. | Look at that rain! Come in. | |
+| 22 | ಇವತ್ತು ನೀವೇ ಮೊದಲ ಗಿರಾಕಿ! | You're my first customer today! | |
+| 23 | ನಿನ್ನೆ ರಾತ್ರಿ ಭಾರತ ಗೆದ್ದಿತು! ನೋಡಿದ್ರಾ? | India won last night! Did you see? | |
+| 24 | ಪೆಟ್ರೋಲ್ ಬಂಕಲ್ಲಿ ಎಷ್ಟು ದೊಡ್ಡ ಸಾಲು! | What a queue at the petrol pump! | |
+| 25 | ಇದೇ ಕೊನೆ, ಆಮೇಲೆ ಮನೆಗೆ. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | ಮಳೆ ಬೇಗ ನಿಲ್ಲುತ್ತೆ. | The rain will stop soon. | |
+| 27 | ದಿನ ಚೆನ್ನಾಗಿ ಶುರು ಮಾಡೋಣ. | Let's start the day well. | |
+| 28 | ಎಂಥ ಪಂದ್ಯ! | What a match! | |
+| 29 | ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಮಾಡಿ. | Please lower the price a little. | |
+| 30 | ನಿಮ್ಮ ಮನೆ ಎಲ್ಲಿ? | Where do you live? | |
