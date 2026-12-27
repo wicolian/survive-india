@@ -6,6 +6,7 @@ import { freshOffer, LONG_LINE, notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
+import { tongueOf } from "../phone/tongues";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
@@ -178,6 +179,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 {t("won.again")}
               </button>
             </div>
+            <CallLink lang={scene.lang} />
           </div>
         )}
       </section>
@@ -220,6 +222,14 @@ const SoundsLink = () => (
   </button>
 );
 
+/** Somewhere new to go: the live phone call, where Manju speaks the language of this ride. */
+const CallLink = ({ lang }: { lang: string }) => tongueOf(lang) && (
+  <button type="button" className="link" onClick={() => openPage("manju", lang)}>
+    <Icon name="phone" size={20} />
+    {t("won.manju")}
+  </button>
+);
+
 /** The word that slipped, in a sentence that was not in the ride. */
 function Offer() {
   const { game, state } = useGame();
@@ -252,6 +262,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <button type="button" className={freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
           {t("lost.again")}
         </button>
+        <CallLink lang={scene.lang} />
       </div>
     </section>
   );
