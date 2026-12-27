@@ -15,7 +15,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 |---|---|---|---|
 | 1 | నమస్తే అన్న | Hello, brother | |
 | 2 | చార్మినార్ వెళ్ళాలి | I need to go to Charminar | |
-| 3 | వన్ ఎయిటీ ఇస్తాను | I will give 180 rupees | |
+| 3 | నూట ఎనభై రూపాయలు ఇస్తాను | I will give 180 rupees | |
 | 4 | వేరే ఆటో చూస్తాను | I will look for another auto | |
 
 **The driver says this**

@@ -109,9 +109,10 @@ the hardest part of the line. So the first offer of a ride can have its price in
 "ಒನ್ ಫಿಫ್ಟಿ ಕೊಡ್ತೀನಿ", on the screen "one fifty koDtiini". It is the offer of level 1. When the price has come down once, the offers of
 level 2 and 3 come, with the number of the language, and the driver says every price in the language. So the player still learns it.
 
-`mixed` is there for Kannada, Tamil, Telugu and Malayalam. The person spoke of Kannada only. For the other three it is our own choice:
-the number words are long and new for a visitor there too. The other six languages do not have it: 150 is two short everyday words
-there ("डेढ़ सौ"), and these are worth learning first. In all ten languages the game understands a price in English.
+`mixed` is there for Kannada only, the language that the person spoke of. We tried it with computer voices on 27 December 2026. All 4
+Kannada prices came back right from speech to text. In Tamil "one forty tareen" came back as 143 and "ninety tareen" as 93, and in Malayalam
+"two thirty taraam" came back as "2:30 30". A wrong number costs the player money, so the other languages keep their own number in the
+offer. In all ten languages the game still understands a price in English.
 A model wrote these lines and the English number words, and no native speaker has checked them.
 
 ### lines

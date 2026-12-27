@@ -15,7 +15,7 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 |---|---|---|---|
 | 1 | வணக்கம் அண்ணா | Hello, brother | |
 | 2 | மெரினா போகணும் | I need to go to Marina | |
-| 3 | நைன்டி தரேன் | I will give 90 rupees | |
+| 3 | தொண்ணூறு ரூபாய் தரேன் | I will give 90 rupees | |
 | 4 | வேற ஆட்டோ பாக்கறேன் | I will look for another auto | |
 
 **The driver says this**
