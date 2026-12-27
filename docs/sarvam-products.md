@@ -19,7 +19,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Voice Agents | Manju phones you: a live call, and the player can cut in | **Used**: [on this screen](https://survive.kelashik.in/play/#manju) | 3.50 rupees a minute |
 | Content Studio | The short film in 6 languages | **Used once**: [the film](https://survive.kelashik.in/demo/?film=hi#film). A script, not the Worker | 113 rupees for all of it |
 | Live speech-to-text | A faster turn | **Not used**: not built | 0.49 rupees a minute |
-| Cowork | None found | **Not used**: app only, no API | |
+| Cowork | Three lines for a real talk, asked for in a chat, and a link to say them out loud | **Used**: our [connector](cowork.md), tried in the real app | Like one own talk, from the public budget |
 | Managed Agents | None | **Not used**: our key is refused | |
 | Mulyankan | None that is honest | **Not used** | |
 
@@ -246,8 +246,11 @@ The Rust selector called live Prism once per exchange. Median elapsed time was 1
 ## Cowork
 
 - **What it is.** An app where people work with AI on tasks, with connectors, skills and schedules.
-- **API.** The docs describe none. It can take your own connector by a server address.
-- **Verdict: not used.** A connector that lets a Cowork user call the strict ear is a possible job. The owner must add it in the app.
+- **API.** The docs describe none. It takes your own connector by a server address, so we made one: `https://survive.kelashik.in/mcp`, with no sign-in. Setup: [`docs/cowork.md`](cowork.md).
+- **What we saw (27 December, real app).** Two chats, one for Kannada and one for Tamil. Both called `practise_talk` and showed our three lines.
+  In the first chat Cowork changed a letter inside our 1,459 character link, and the talk was lost. Now the link ends in ten characters, and the Tamil talk opened as planned.
+- **What did not work.** In the Tamil chat Cowork wrote the English meanings in Tamil. The page behind the link shows them in English.
+- **Verdict: used.** It is the only product here that the player opens before the game.
 
 ## Managed Agents
 

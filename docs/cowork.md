@@ -10,7 +10,8 @@
    In a new chat, Cowork may ask you to choose **Use** for Survive India, then **Continue**.
 
 In our first chat, Cowork called `practise_talk`, showed the three lines and offered **Practise out loud**.
-It changed one character in the long link, so the game could not open it.
+It changed one character in the long link, so the game could not open it. With the short link, a Tamil talk
+about loud music opened with the same three lines.
 
 The new link has a ten-character code after `#`. It opens the same lines for 7 days.
 Anyone with the link can read them. Leave out personal details and keep the link private.

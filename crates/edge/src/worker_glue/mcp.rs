@@ -166,7 +166,7 @@ fn tools() -> Value {
     let mut ui = STREET.to_vec();
     ui.push(Lang::En);
     json!({"tools":[
-        {"name":"practise_talk","description":"Prepare for a real conversation. Give the person and goal without private details. Return the three lines and copy the practice link exactly. Words only, no advice.",
+        {"name":"practise_talk","description":"Prepare for a real conversation. Give the person and goal without private details. Show each line with its text, roman and meaning exactly as returned. Do not translate the meaning. Copy the practice link exactly. Words only, no advice.",
          "inputSchema":{"type":"object","additionalProperties":false,"properties":{
             "wish":{"type":"string","minLength":1,"maxLength":LONGEST_WISH},"language":language,
             "app_language":{"type":"string","enum":ui,"default":"en-IN","description":"Language for the meanings"}

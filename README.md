@@ -99,6 +99,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Mayura (translate) | The meaning of a sign and of a line | In the player's own language |
 | Content Studio (dubbing) | Our [30-second film](https://survive.kelashik.in/demo/?film=hi#film) in Hindi, Bengali, Telugu, Marathi, Tamil and Malayalam | The people who need this do not all read English |
 | Dictate | "How do I say this?" | Turns a spoken request into a line you can practise in [the app](web/src/screens/Say.tsx) |
+| Cowork | Ask in a chat: "help me tell my landlord to fix the tap". Our [connector](docs/cowork.md) gives three lines and a link that opens the same talk | You plan the talk where you already work, then say it out loud here |
 
 In "Practise your own talk" the model only writes words. [Rust](crates/engine/src/talk.rs) checks the plan, Sarvam Prism drops a line that does not mean what you want to say, and Rust decides each turn and the end. For a doctor, the police or the law it teaches words and gives no advice. No native speaker has checked such a talk.
 
