@@ -96,6 +96,7 @@ const en = {
   otherWord: (meant: string, heard: string) => `"${meant}" sounded like "${heard}". Say the line once more.`,
   cannotTell: (w: Word) => `I cannot tell if that was "${w.roman}". It does not count as a slip.`,
   notSure: "Not sure. Say it once more.",
+  split: (a: string, b: string) => `“${a}” or “${b}”? Try again slowly.`,
   notSureOf: (w: Word) => `I am not sure about "${w.roman}". Say it once more, a little slower.`,
   disagree: (meant: number, all: number, near: number, meantRoman: string, heardRoman: string) => `${meant} of ${all} listens wrote ${meantRoman}, ${near} wrote ${heardRoman}.`,
 
@@ -244,6 +245,7 @@ const hi: typeof en = {
   otherWord: (meant, heard) => `"${meant}" की जगह "${heard}" जैसा सुनाई दिया। लाइन एक बार और बोलिए।`,
   cannotTell: (w) => `पता नहीं चला कि वह "${w.roman}" था या नहीं। इसे गलती नहीं गिना जाएगा।`,
   notSure: "पक्का नहीं है। एक बार और बोलिए।",
+  split: (a, b) => `“${a}” या “${b}”? फिर धीरे बोलिए।`,
   notSureOf: (w) => `"${w.roman}" पक्का सुनाई नहीं दिया। एक बार और बोलिए, थोड़ा धीरे।`,
   disagree: (meant, all, near, meantRoman, heardRoman) => `${all} बार सुना: ${meant} बार ${meantRoman} लिखा, ${near} बार ${heardRoman}।`,
 

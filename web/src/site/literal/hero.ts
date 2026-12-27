@@ -465,7 +465,7 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
   }
   if (other) return again(inDoubt(other) ? copy.otherWordAsk(other.meantRoman, other.heardRoman) : copy.otherWord(other.meantRoman, other.heardRoman));
   const split = disagree(report, w);
-  again(question ? copy.cannotTell(line.meant) : split ? copy.notSure : copy.notSureOf(line.meant), split);
+  again(question ? copy.cannotTell(line.meant) : split ? copy.split(w.meantRoman, w.heardRoman) : copy.notSureOf(line.meant), split);
 }
 /** Why the ear is not sure, when its listens to the word wrote both words. The numbers come from this one answer. */
 function disagree(report: EarReport, w: EarWord): string {
