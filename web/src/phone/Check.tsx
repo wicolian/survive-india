@@ -20,7 +20,7 @@ interface Props {
   tongue: Tongue;
   roman: (text: string) => string;
   again: () => void;
-  summary: (reviewing: boolean) => ReactNode;
+  summary: (stage: "call" | "practice" | "clear") => ReactNode;
 }
 
 interface Answer {
@@ -85,12 +85,9 @@ export function Check({ take, tongue, roman, again, summary }: Props) {
   return (
     <>
       <div className="sheet-body centre">
-        {summary(practice || !!answer)}
+        {summary(right ? "clear" : practice || answer ? "practice" : "call")}
         {right ? (
-          <>
-            <p className="lead" role="status">{t("manju.clear")}</p>
-            <Sounds sounds={sounds} busy={busy} />
-          </>
+          <Sounds sounds={sounds} busy={busy} />
         ) : (practice || answer) && (
           <CorrectionCard
             lang={lang} roman={spelling} text={target} busy={busy} sounds={sounds}

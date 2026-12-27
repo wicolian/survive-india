@@ -50,6 +50,26 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
 }
 
 describe("a ride that a reload cut", () => {
+  it("offers the ride again only when the player returns to its scene", async () => {
+    const tab = { ride: "null" };
+    const before = await ride("ok", { tab });
+    before.game.talk();
+    await before.until((s) => s.turn?.turn === 1 && s.mode === "yours");
+
+    const { game } = await ride("ok", { tab, stay: true, kept: { scene: "chennai-auto" } });
+    const pick = (id: string) => game.pick(game.get().scenes!.find((s) => s.id === id)!);
+    expect(game.get().left).toBeNull();
+    pick("bengaluru-auto");
+    expect(game.get().left?.scene).toBe("bengaluru-auto");
+    pick("chennai-auto");
+    expect(game.get().left).toBeNull();
+    await game.takeUp();
+    expect(game.get().screen).toBe("start");
+    pick("bengaluru-auto");
+    await game.takeUp();
+    expect(game.get().turn?.turn).toBe(1);
+  });
+
   it("goes on at the same price, with the same ride on the server", async () => {
     const tab = { ride: "null" };
     const before = await ride("ok", { tab });

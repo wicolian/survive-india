@@ -18,6 +18,7 @@
   "textWrong": { "value": "14.4%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cleanLines": { "value": "11.3%", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "cutsOneWord": { "value": "16", "commit": "d50e362", "report": "lab/human/REPORT.md" },
+  "cutsPlain": { "value": "10", "commit": "d50e362", "report": "lab/human/report.json" },
   "cutsTold": { "value": "12", "commit": "d50e362", "report": "lab/human/REPORT.md" },
   "plantedCaught": { "value": "10", "commit": "d50e362", "report": "lab/proof/README-TABLE.md" },
   "plantedAsked": { "value": "4", "commit": "d50e362", "report": "lab/proof/README-TABLE.md" },

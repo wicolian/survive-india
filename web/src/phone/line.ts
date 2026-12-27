@@ -54,7 +54,32 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
         return send(pcm, frames);
       });
     }
+
+    // The SDK estimates LISTENING from network messages. The greeting can have
+    // no completion message at all. Its browser player (0.0.42) exposes no
+    // drain event, but removes each scheduled source on its own ended event.
+    private playing = false;
+    readonly followPlayback = () => {
+      if (ended || !greeted) return;
+      const sources: Set<AudioBufferSourceNode> | undefined = this["activeSources"];
+      const next = sources?.values().next().value;
+      if (next) {
+        // A reply can start even if the agent never left SPEAKING.
+        if (!this.playing) hears.turn("manju");
+        this.playing = true;
+        next.addEventListener("ended", this.followPlayback, { once: true });
+      } else {
+        this.playing = false;
+        hears.turn("you");
+      }
+    };
+
+    override async output(pcm: Uint8Array, rate?: number) {
+      await super.output(pcm, rate);
+      if (!this.playing && this["activeSources"]?.size) this.followPlayback();
+    }
   }
+  const audio = new CallAudio(16_000);
   const agent = new ConversationAgent({
     apiKey: "",
     baseUrl: `${location.origin}/api/phone/`,
@@ -68,7 +93,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       input_sample_rate: 16_000,
       output_sample_rate: 16_000,
     } as ConstructorParameters<typeof ConversationAgent>[0]["config"],
-    audioInterface: new CallAudio(16_000),
+    audioInterface: audio,
     transcriptCallback: async ({ role, content }) => hears.said({ who: String(role) === "user" ? "you" : "manju", text: content }),
     stateCallback: async (state) => {
       if (state === AgentState.SPEAKING) {
@@ -76,7 +101,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
         if (!greeted) hears.said({ who: "manju", text: tongue.greeting });
         greeted = true;
         hears.turn("manju");
-      } else if (state === AgentState.LISTENING && greeted) hears.turn("you");
+      } else if (state === AgentState.LISTENING) audio.followPlayback();
     },
     audioLevelCallback: ({ direction, rms }) => {
       const who = direction === "input" ? "you" : "manju";

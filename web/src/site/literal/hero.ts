@@ -8,7 +8,7 @@ import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
 import { languageList } from "./language";
 import { askFirst, meansFor } from "./first";
-import { lastScene } from "../../game/first";
+import { keep, lastScene } from "../../game/first";
 import { take } from "./floor";
 import { restLine, restReason, resting, setRest, whenResting } from "./rest";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
@@ -557,7 +557,14 @@ done.onclose = () => {
   choose(at);
   mic.focus({ preventScroll: true });
 };
-for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => { try { localStorage.setItem("street.scene", JSON.stringify(line.scene)); localStorage.setItem("street.lesson", JSON.stringify({ scene: line.scene, word: line.meant.own, roman: line.meant.roman })); } catch { /* the game starts in Bengaluru */ } });
+for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEventListener("click", () => {
+  keep("scene", line.scene);
+  // Only the link after saying the line gives the driver a word to practise.
+  if (!hero.contains(a)) return;
+  try {
+    localStorage.setItem("street.lesson", JSON.stringify({ scene: line.scene, word: line.meant.own, roman: line.meant.roman }));
+  } catch { /* The ride still works without a saved word. */ }
+});
 
 // Let the entire picture frame the driver. No panel overlaps the scene.
 function cover() { scene.cover({ bottom: 0 }); }

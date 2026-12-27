@@ -429,7 +429,7 @@ function OwnTalkPage() {
         {example && <p className="own-tag">{t("own.recorded")}</p>}
       </header>
       <div className="caption on-street">
-        {role && <span className="caller">{t("own.your", { role })}</span>}
+        {role && <span className="caller">{role}</span>}
         {!listening && <Reply key={npc.text} npc={npc} lang={own?.lang ?? lang} brief={example !== null} hear={() => void hear(npc.audio, "person")} />}
       </div>
     </>
@@ -687,10 +687,10 @@ function LastChoice({ surprise, result, busy, error, hear, choose, done }: LastC
     <section className="sheet street own-choice" aria-labelledby="own-question">
       <div className="sheet-body">
         <div className="hint own-line">
-          <h1 className="say" id="own-question" ref={heading} tabIndex={-1} aria-describedby={result ? "own-meaning" : undefined} data-tone={result?.right ? "right" : undefined}>
+          <h1 className="say" id="own-question" ref={heading} tabIndex={-1} aria-describedby={finished ? "own-meaning" : undefined} data-tone={result?.right ? "right" : undefined}>
             {result ? (result.right ? t("own.gotIt") : result.consequence) : t("own.do")}
           </h1>
-          {result && <p id="own-meaning" className="say-means"><q>{result.meaning}</q></p>}
+          {finished && <p id="own-meaning" className="say-means"><q>{result.meaning}</q></p>}
           <Sounds audio={surprise.audio} busy={busy} hear={hear} />
           {error && <p className="note" role="alert">{error}</p>}
         </div>

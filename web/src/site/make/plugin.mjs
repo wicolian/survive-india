@@ -81,6 +81,7 @@ export function gaps() {
     cuts: human.plantedSlips?.kn?.all?.splices,
     cutsCaught: human.plantedSlips?.kn?.all?.caught,
     cutsOneWord: human.plantedSlips?.kn?.oneWord?.splices,
+    cutsPlain: human.plantedSlips?.kn?.told?.plainShown,
     cutsTold: human.plantedSlips?.kn?.told?.splices,
     checkSeconds: line && (line.ms.median / 1000).toFixed(2),
     checkRupees: line?.rupees.toFixed(2),

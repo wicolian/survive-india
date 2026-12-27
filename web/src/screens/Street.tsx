@@ -134,8 +134,7 @@ export function Street() {
         <div className="hint" key={line.id}>
           {cue ? <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>{cue}</p> : <p className="sr">{t("street.youCanSay")}</p>}
           <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
-          {/* The first line has a cue already. One thing at a time. */}
-          {!!turn?.turn && <CapitalHint text={line.roman} />}
+          <CapitalHint text={line.roman} />
           {script && <p className="say-own" lang={lang}>{line.text}</p>}
           {!native && <p className="say-means">{line.meaning}</p>}
           <button
