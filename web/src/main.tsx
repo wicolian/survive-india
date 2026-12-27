@@ -19,6 +19,7 @@ import "./styles/page.css";
 import "./styles/gentle.css";
 import "./styles/line.css";
 import "./styles/talk.css";
+import "./screens/result.css";
 
 /** `?watch=1`: a ride that plays by itself, in English. `?watch=tomorrow`: the next day of a missed word, from saved sounds. */
 const query = new URLSearchParams(location.search);

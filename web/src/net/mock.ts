@@ -346,6 +346,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   const fresh = (query.get("fresh") ?? "ok").split(",") as Outcome[];
   /** What it hears at the end of an own talk, without looking: `?recall=ok,slip,unsure,ok`. */
   const recall = (query.get("recall") ?? "ok").split(",") as Outcome[];
+  /** The word that the player finds alone. */
+  let back: string | null = null;
   let turn = 0;
   let calls = 0;
   let phraseTries = 0;
@@ -369,7 +371,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       turn,
       scene: SCENES[0]!,
       npc: { id: `npc-${turn}`, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(10) },
-      say: [...(owes ? [SORRY] : []), ...at.say.map(hint)],
+      ...(back ? { day: "home" as const } : {}),
+      say: [...(owes ? [SORRY] : []), ...at.say.map(hint).map((l) => (back && l.text.split(" ").includes(back) ? { ...l, recall: back } : l))],
       money: { asked: at.asked && at.asked - off, fair: 180, outsider: 300 },
       local,
       ...(open.length ? { notSure: [...open] } : {}),
@@ -396,7 +399,8 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (query.get("scenes")) fail(query.get("scenes") as Outcome);
       return SCENES.slice(0, Number(query.get("cities") ?? 12));
     },
-    async start({ scene }) {
+    async start({ scene, practice }) {
+      back = practice?.[0] ?? (query.has("back") ? "ಹಳ್ಳಿ" : null);
       lang = SCENES.find((s) => s.id === scene)?.lang ?? "kn-IN";
       await wait();
       if (startFails && calls++ === 0) fail(startFails);

@@ -47,6 +47,7 @@
 // v26 27 Dec  OwnTurn.surprise: listen once more after speaking. POST /v1/talk/turn with choice returns OwnResult.
 
 // v27 28 Dec  StartRide can carry recent days and practice words. A replay returns TurnOut.day.
+// v28 28 Dec  Line.recall on a line of TurnOut.say: the player finds this word alone.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -189,6 +190,8 @@ export interface Line {
   audio?: string;
   /** URL of the same line, said slowly. Present on the lines in `say`. */
   slow?: string;
+  /** Only in `say`: a word of an earlier ride, exactly as it stands in `text`. Show a gap in its place until the player asks. */
+  recall?: string;
 }
 
 export interface Money {

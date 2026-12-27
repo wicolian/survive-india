@@ -13,6 +13,14 @@ import type { Kept } from "../takes/box";
 import type { Takes } from "../takes/takes";
 import { isAngry, owesSorry, wasRude, type Feel } from "./tone";
 
+/** What the ear made of the last line. It stays on the screen in the player's turn. */
+export interface Said {
+  report: EarReport;
+  fixed: number[];
+  /** The word that came back, said right with a gap in its place. */
+  remembered?: string | undefined;
+}
+
 /** Where a new player starts. */
 const FIRST_SCENE = "bengaluru-auto";
 
@@ -151,6 +159,14 @@ export interface State {
   /** The word that the player tried on the front page. The ride offers the line that has it, until he heard the word once. */
   lesson: Lesson | null;
   ear: Ear | null;
+  /** The last line, word for word, until the next one is heard. Null: he answered something else, so there is nothing to say about words. */
+  said: Said | null;
+  /** Words of this ride that the player has seen or heard. They are not asked from memory any more. */
+  seen: string[];
+  /** The longest line of this ride that he understood with every word right. */
+  best: Line | null;
+  /** The price in the words that he said last. A fixed word can make the meter lower than that. */
+  quoted: number;
   /** A thing on the street that was heard by mistake. */
   prop: string | null;
   /** What the last line did to the price. Below zero is good. */
@@ -204,6 +220,9 @@ export interface State {
 
 /** What a ride needs to go on. No sound of the player is in it: that stays in the memory of the page. */
 export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" | "computer" | "unsure" | "slipLost" | "ui"> {
+  best?: Line | null;
+  seen?: string[];
+  quoted?: number;
   scene: string;
   began: number;
 }
@@ -292,10 +311,17 @@ const readMs = ({ text, meaning }: Line) => 900 + Math.max(text.length * 45, (me
 export const LONG_LINE = 60;
 
 /** A word from the front page, and the street where it belongs. */
-export interface Lesson { scene: string; word: string; roman: string; returning?: boolean }
+export interface Lesson { scene: string; word: string; roman: string; returning?: boolean; meaning?: string | undefined }
 interface History { recentDays: RideDay[]; words: Lesson[] }
 const wordsOf = (text: string) => text.split(/[\s,.?!।]+/).filter(Boolean);
 const sameLine = (a: string, b: string) => wordsOf(a).join(" ") === wordsOf(b).join(" ");
+/** Where the word to remember stands in the line, when both scripts have the same words. -1: there is none, or nobody can hide it. */
+export function gapAt({ text, roman, recall }: Line): number {
+  const words = text.split(" ");
+  return recall && words.length === roman.split(" ").length ? words.findIndex((w) => wordsOf(w)[0] === recall) : -1;
+}
+/** The line still has its gap. */
+export const recalls = (line: Line, seen: string[]) => gapAt(line) >= 0 && !seen.includes(line.recall!);
 /** More words than this are a lot for the first line after the hello. */
 const SHORT_LINE = 5;
 export const holds = (text: string, lesson: Lesson | null) => !!lesson && wordsOf(text).includes(lesson.word);
@@ -314,6 +340,10 @@ export function createGame(d: Deps, ui: Lang) {
     hint: 0,
     lesson: null,
     ear: null,
+    said: null,
+    seen: [],
+    best: null,
+    quoted: 0,
     prop: null,
     saved: 0,
     firstQuote: 0,
@@ -348,8 +378,8 @@ export function createGame(d: Deps, ui: Lang) {
     return ride?.turn?.stage === "talk" && ride.scene === scene?.id && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
   };
   const keepRide = () => {
-    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost } = state;
-    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, slipLost: slipLost || slips.length + cleared.length > 0 });
+    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, seen, quoted } = state;
+    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, seen, quoted, slipLost: slipLost || slips.length + cleared.length > 0 });
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -463,10 +493,11 @@ export function createGame(d: Deps, ui: Lang) {
   const yourTurn = () => {
     keepRide();
     act("idle");
-    const next = state.turn?.day && previous(state.turn.scene.id)?.words.find((word) =>
-      state.turn?.say.some((line) => holds(line.text, word)));
+    const back = (state.turn?.day && previous(state.turn.scene.id)?.words) || [], say = state.turn?.say ?? [];
+    const next = back.find((word) => say.some((line) => line.recall === word.word)) ?? back.find((word) => say.some((line) => holds(line.text, word)));
     if (next) set({ lesson: next });
-    set({ mode: "yours", hint: hintAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
+    const { ear, said } = state;
+    set({ mode: "yours", hint: hintAt(state.turn), said: ear && { report: ear.report, fixed: ear.fixed, remembered: said?.remembered }, ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
@@ -505,6 +536,10 @@ export function createGame(d: Deps, ui: Lang) {
       turn: null,
       saying: null,
       ear: null,
+      said: null,
+      seen: [],
+      best: null,
+      quoted: 0,
       prop: null,
       saved: 0,
       firstQuote: 0,
@@ -532,7 +567,7 @@ export function createGame(d: Deps, ui: Lang) {
         const row = previous(scene.id);
         saveRide(scene.id, { recentDays: [...(row?.recentDays ?? []), turn.day].slice(-4), words: row?.words ?? [] });
       }
-      set({ turn, mode: "npc", firstQuote: turn.money.asked });
+      set({ turn, mode: "npc", firstQuote: turn.money.asked, quoted: turn.money.asked });
       await speak(id, turn.npc);
       if (id === flow) yourTurn();
     } catch (e) {
@@ -598,8 +633,13 @@ export function createGame(d: Deps, ui: Lang) {
     const report = turn.ear && { ...turn.ear, words: askOnly(turn.ear.words, turn.ask?.word) };
     const red = report ? firstRed(report.words) : -1;
     const asks = !!report && red >= 0 && inDoubt(report.words[red]!);
+    const asked = before.say.find((l) => l.recall && recalls(l, state.seen) && sameLine(l.text, report?.meant ?? ""));
+    const found = asked && !clip.computer && report?.words.find((w) => w.meant === asked.recall && w.verdict === "ok");
     set({
       turn,
+      // The next lines can be fewer, and the old place would show none.
+      hint: hintAt(turn),
+      said: found && report ? { report, fixed: [], remembered: found.meantRoman } : null,
       mic: "off",
       mode: "settling",
       saying: null,
@@ -608,7 +648,14 @@ export function createGame(d: Deps, ui: Lang) {
         ? { report, clip, open: red, takes: {}, spans: report.words.map((w) => [w.start, w.end]), fixed: [], tries: 0 }
         : null,
     });
-    if (report) remember(report, clip, before.say.find((l) => sameLine(l.text, report.meant)));
+    if (report) {
+      const line = before.say.find((l) => sameLine(l.text, report.meant));
+      remember(report, clip, line);
+      // He understood it. That is all we know, and it is enough for the receipt.
+      const right = line && !clip.computer && !turn.misheard && turn.mood !== "confused" && report.words.every((w) => w.verdict === "ok");
+      const long = (l: Line | null) => (l ? wordsOf(l.text).length : 0);
+      set({ seen: [...state.seen, ...report.words.map((w) => w.meant)], ...(right && long(line) >= long(state.best) ? { best: line } : {}) });
+    }
     // His voice comes from the server while the tiles are painted.
     if (turn.npc.audio) d.speaker.fetch?.(turn.npc.audio);
     const first = report?.words[0]?.verdict;
@@ -638,6 +685,7 @@ export function createGame(d: Deps, ui: Lang) {
   async function reply(id: number, before: TurnOut, turn: TurnOut, review: boolean): Promise<void> {
     set({
       turn, mode: "npc",
+      quoted: turn.money.asked,
       firstQuote: state.firstQuote || (turn.stage === "talk" ? turn.money.asked : 0),
       saved: before.money.asked && turn.money.asked ? turn.money.asked - before.money.asked : 0,
     });
@@ -661,7 +709,7 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
       const scene = turn.scene.id;
-      const missed = state.slips.filter((s) => !s.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman }));
+      const missed = state.slips.filter((s) => !s.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) }));
       const words = [...missed, ...notSure(state)].slice(0, 12).map((w) => ({ ...w, scene, returning: true }));
       saveRide(scene, { recentDays: turn.day ? previous(scene)?.recentDays ?? [turn.day] : [], words });
       set({ screen: "receipt", again: null, quiet: false });
@@ -712,6 +760,8 @@ export function createGame(d: Deps, ui: Lang) {
   const hintAt = (turn: TurnOut | null) => {
     // He asks for the price and for nothing else, and that line is the first one.
     if (turn?.askPrice && !owesSorry(turn)) return 0;
+    const back = owesSorry(turn) ? -1 : (turn?.say.findIndex((l) => recalls(l, state.seen)) ?? -1);
+    if (back >= 0) return back;
     const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
     return !state.lesson?.returning && turn?.turn === 1 && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
   };
@@ -791,6 +841,12 @@ export function createGame(d: Deps, ui: Lang) {
         mend(word.meant, clip);
       }
       if (state.prop) set({ prop: null });
+      // He hears the word now, so his line has it too.
+      const { heard: his } = state.turn!, old = his?.wrong;
+      if (his && old && (old.text === slip.heard || old.text === word.heard)) {
+        const { wrong: _, ...line } = his;
+        set({ turn: { ...state.turn!, heard: { ...line, text: line.text.replace(old.text, word.meant), roman: line.roman.replace(old.roman, word.meantRoman) } } });
+      }
       // The word lands, and the price moves with it.
       charge(money, local);
       const more = firstRed(words);
@@ -1238,7 +1294,7 @@ export function createGame(d: Deps, ui: Lang) {
     const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
-    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id) });
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, seen: ride.seen ?? [], quoted: ride.quoted ?? ride.turn.money.asked });
     began = ride.began;
     const id = flow;
     d.recorder.warm?.();
@@ -1262,6 +1318,7 @@ export function createGame(d: Deps, ui: Lang) {
       playing: null,
       saying: null,
       ear: null,
+      said: null,
       prop: null,
       turn: null,
       ...more,
@@ -1327,6 +1384,13 @@ export function createGame(d: Deps, ui: Lang) {
       else closeSlip(meant);
     },
     playSlip,
+    /** The best line of the ride, in the voice of the street. */
+    async playBest() {
+      const src = state.best?.audio ?? state.best?.slow;
+      if (!src || state.mic !== "off") return;
+      if (state.playing === "best") return d.speaker.stop();
+      await sound(flow, "best", src);
+    },
     /** `key` holds the meaning when the player was asked for the word by it. The list of words shows the word itself. */
     async practise(key: SlipKey & { meantMeaning?: string | undefined }) {
       if (state.screen !== "start" || state.mic !== "off") return;
@@ -1405,6 +1469,17 @@ export function createGame(d: Deps, ui: Lang) {
         const order = [...new Set([hintAt(state.turn), lessonAt(state.turn), ...state.turn!.say.keys()])];
         set({ hint: order[(order.indexOf(state.hint) + 1) % n]!, quiet: false });
       }
+    },
+    /** One of the lines on the screen, by its place in `turn.say`. */
+    pickHint(i: number) {
+      if (!state.turn?.say[i] || state.mic !== "off" || state.mode !== "yours") return;
+      d.speaker.stop();
+      set({ hint: i, quiet: false });
+    },
+    /** The player gives up the riddle: the word is there, and it is not asked from memory again in this ride. */
+    showRecall() {
+      const word = state.turn?.say[state.hint]?.recall;
+      if (word && state.mic === "off") set({ seen: [...state.seen, word] });
     },
     openWord(i: number) {
       if (!state.ear || state.mic !== "off" || state.mode !== "review") return;

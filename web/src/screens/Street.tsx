@@ -1,7 +1,7 @@
 import { use, useCallback, useEffect, useState } from "react";
 import type { EarReport, HeardLine } from "../contract";
 import { useGame } from "../game/live";
-import { firstRed, holds, LATER_TRIES, LONG_LINE, showsScript } from "../game/store";
+import { firstRed, gapAt, holds, LATER_TRIES, LONG_LINE, recalls, showsScript } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
 import { htmlLang, languageName, t } from "../i18n";
@@ -19,6 +19,8 @@ import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
 import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
 import { gotThrough, noDoubtLeft, notHeard } from "./EarSays";
+import { Choices, meansWithGap, withGap } from "./RideLine";
+import { Said } from "./Said";
 import { WordCard } from "./WordCard";
 
 /** The tiles of the whole line say what he heard. Of a line in the player's own words there are none, or only one word. */
@@ -69,6 +71,8 @@ export function Street() {
   const [picked, setPicked] = useState(false);
   const saying = named?.npc ?? state.saying;
   const [opened, setOpened] = useState<string | null>(null);
+  /** The turn in which the player looks at all the answers. */
+  const [choosing, setChoosing] = useState(-1);
   const onFile = useCallback((f: File) => void game.useFile(f), [game]);
   useDrop(state.byFile ? onFile : null);
   if (!scene) return null;
@@ -79,7 +83,11 @@ export function Street() {
   // In the language of the street a meaning would say the same thing twice.
   const native = state.ui === scene.lang;
   const line = turn?.say[state.hint];
-  const lesson = line && holds(line.text, state.lesson) ? state.lesson : null;
+  /** The word that the player finds alone stands as a gap, until they ask for it. */
+  const riddle = !!line && recalls(line, state.seen);
+  const known = riddle && state.lesson?.word === line.recall ? state.lesson?.meaning : undefined;
+  const lesson = line && !riddle && holds(line.text, state.lesson) ? state.lesson : null;
+  const choices = mode === "yours" && mic === "off" && choosing === turn?.turn;
   const sorry = owesSorry(turn);
   // While the character answers, the cue says what the way of speaking did.
   const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
@@ -93,6 +101,7 @@ export function Street() {
     : sorry ? t("tone.saySorry", { who })
     : moved ? t(moved, { who })
     : priceOnly ? t("street.priceOnly", { who })
+    : riddle ? (known ? t("fresh.recall", { meaning: known }) : t("back.missing"))
     : lesson && !priceOnly ? t("street.lesson", { word: lesson.roman })
     : puzzled ? t("street.wholeLine", { who })
     : first ? t("street.yourTurn")
@@ -109,6 +118,7 @@ export function Street() {
   const unsure = ear && firstRed(ear.report.words) < 0 ? notHeard(ear.report) : null;
   const calm = !!ear && !!turn && noDoubtLeft(ear.report, turn);
   const grey = unsure && turn && gotThrough(ear!.report, turn) ? t(calm ? "ear.gotYou" : "ear.understood", { who }) : unsure;
+  const back = state.said?.remembered;
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -129,17 +139,22 @@ export function Street() {
             <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} calm={calm} />
           )}
           {/* First the red words. When they are done, the word that nobody could tell. */}
-          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : grey}</p>}
+          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : back ? t("back.right", { word: back }) : grey}</p>}
         </>
+      );
+    if (line && choices)
+      return (
+        <Choices say={turn!.say} at={state.hint} lang={scene.lang} native={native} gapped={(l) => recalls(l, state.seen)}
+          onPick={(i) => { game.pickHint(i); setChoosing(-1); }} />
       );
     if (line && mode !== "over")
       return (
         <div className="hint" key={line.id}>
           {cue ? <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>{cue}</p> : <p className="sr">{t("street.youCanSay")}</p>}
-          <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
-          <CapitalHint text={line.roman} />
-          {script && <p className="say-own" lang={lang}>{line.text}</p>}
-          {!native && <p className="say-means">{line.meaning}</p>}
+          <p className="say">{riddle ? withGap(line, line.roman) : lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
+          <CapitalHint text={riddle ? line.roman.split(" ").toSpliced(gapAt(line), 1).join(" ") : line.roman} />
+          {script && <p className="say-own" lang={lang}>{riddle ? withGap(line, line.text) : line.text}</p>}
+          {!native && <p className="say-means">{riddle ? meansWithGap(line, known) : line.meaning}</p>}
           <button
             type="button"
             className="script"
@@ -158,7 +173,7 @@ export function Street() {
   const heard = !trouble && mode !== "boarding" && turn?.heard;
   // What he heard is about the last line. It stands there until he answers, the tiles show it too, and in the player's turn it is gone. A tap on his words brings it back.
   const again = !!saying && opened === saying.id;
-  const quiet = !!heard && !again && !puzzled && (mode === "yours" || (mode === "npc" && inTiles(heard, ear?.report)) || (reviewing && !heard.wrong));
+  const quiet = !!heard && !again && !puzzled && (mode === "yours" || (mode === "npc" && inTiles(heard, ear?.report)) || (reviewing && !heard.wrong && !ear.fixed.includes(ear.open)));
   const heHeard = heard && <HeHeard heard={heard} who={who} short={!again} quiet={quiet} />;
 
   // The last line of a ride wants no answer.
@@ -171,7 +186,7 @@ export function Street() {
           <Icon name="close" />
         </button>
         <RideMeter />
-        {pick ? <PickMeter pick={pick} who={who} /> : watching ? <RoadMeter /> : <Meter asked={turn?.money.asked ?? 0} who={who} saved={state.saved} />}
+        {pick ? <PickMeter pick={pick} who={who} /> : watching ? <RoadMeter /> : <Meter asked={turn?.money.asked ?? 0} was={state.quoted} who={who} saved={state.saved} />}
       </header>
 
       <div className="caption on-street" aria-live="polite">
@@ -197,6 +212,9 @@ export function Street() {
               </span>
             )}
           </button>
+        )}
+        {state.said && turn && mode === "yours" && !trouble && !watching && !(puzzled && heHeard) && !state.quiet && !state.early && !state.badFile && (
+          <Said said={state.said} turn={turn} who={who} gone={mic !== "off"} />
         )}
       </div>
 
@@ -236,7 +254,12 @@ export function Street() {
             ) : (
               <div className="controls">
                 <span>
-                  {state.byFile && (reviewing ? word?.audio : (line?.audio ?? line?.slow)) ? (
+                  {riddle && talking && !ear ? (
+                    <button type="button" className="side" disabled={mic !== "off" || mode !== "yours"} onClick={game.showRecall}>
+                      <Icon name="show" />
+                      {t("back.show")}
+                    </button>
+                  ) : state.byFile && (reviewing ? word?.audio : (line?.audio ?? line?.slow)) ? (
                     <button
                       type="button"
                       className="side"
@@ -295,7 +318,7 @@ export function Street() {
                       {t("street.carryOn")}
                     </button>
                   ) : talking && (turn?.say.length ?? 0) > 1 ? (
-                    <button type="button" className="side" disabled={mic !== "off"} onClick={game.nextHint}>
+                    <button type="button" className="side" disabled={mic !== "off" || mode !== "yours"} aria-expanded={choices} onClick={() => setChoosing(choices ? -1 : turn!.turn)}>
                       <Icon name="next" />
                       {t("street.another")}
                     </button>

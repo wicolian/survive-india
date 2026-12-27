@@ -100,30 +100,21 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
         <div className="sheet-body" inert={pick !== null}>
           <h1 ref={head} tabIndex={-1} className="small">{watching ? "Recorded ride to Majestic" : t(kept > 0 ? "won.better" : "won.there")}</h1>
           <div className="receipt">
-            {!watching && <p className="receipt-place">{scene.title}</p>}
             <dl>
-              {firstQuote > 0 && (
-                <div>
-                  <dt>{t("won.quote")}</dt>
-                  <dd>₹{firstQuote}</dd>
-                </div>
-              )}
               <div className="total">
                 <dt>{t("won.paid")}</dt>
-                <dd>₹{receipt.paid}</dd>
+                <dd>
+                  {kept > 0 && <s><span className="sr">{t("won.quote")} </span>₹{firstQuote}</s>}
+                  ₹{receipt.paid}
+                </dd>
               </div>
-              {kept > 0 && (
-                <div className="kept">
-                  <dt>{t("won.kept")}</dt>
-                  <dd>₹{kept}</dd>
-                </div>
-              )}
             </dl>
             {turn?.day && <p className="receipt-cue">{t(`day.${turn.day}Result`)} {kept > 0 && t("day.saved", { amount: kept })}</p>}
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
-            {!state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {(state.best || watching) && !state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
+          {state.best && !watching && <Best line={state.best} scene={scene} />}
           <SlipCard watching={watching} />
           <Unsure />
           <Manners />
@@ -131,6 +122,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           {watching && <CheckClip />}
           {watching ? <RideMade /> : (
             <More>
+              {(offer || listens) && share("link")}
               {state.sounds.length > 0 && <SoundsLink />}
               <button type="button" className="link" onClick={() => history.back()}>
                 {t("won.other")}
@@ -175,16 +167,36 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             {listens && <Village onOpen={game.speaker.stop} />}
             {!offer && !listens && share("btn main wide")}
             <div className="pair">
-              {(offer || listens) && share("link")}
               <button type="button" className="link" onClick={game.board}>
                 {t("won.again")}
               </button>
+              <CallLink lang={scene.lang} />
             </div>
-            <CallLink lang={scene.lang} />
           </div>
         )}
       </section>
     </>
+  );
+}
+
+/** The longest line that he understood with every word right. It says what happened, and not what the player learned. */
+function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
+  const { game, state } = useGame();
+  const src = line.audio ?? line.slow, on = state.playing === "best";
+  return (
+    <div className="best">
+      <h2>{t("won.best", { who: scene.npc.name })}</h2>
+      <p>
+        <b>{line.roman}</b>
+        <span lang={htmlLang(scene.lang)}>{line.text}</span>
+        {state.ui !== scene.lang && <span>{line.meaning}</span>}
+      </p>
+      {src && (
+        <button type="button" className="round" aria-label={`${t("street.hearIt")}: ${line.roman}`} aria-pressed={on} disabled={state.mic !== "off"} onClick={() => void game.playBest()}>
+          <Icon name={on ? "stop" : "sound"} />
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -14,6 +14,8 @@ export interface Cause { text: string; bad: boolean }
 
 interface Props {
   asked: number;
+  /** The price in his last words, when it is not the price any more. */
+  was?: number | undefined;
   who: string;
   saved: number;
   /** These words stand there while he names no price. Without them there is no meter then. */
@@ -23,7 +25,7 @@ interface Props {
 }
 
 /** The fare meter. The number rolls to the new price, and says how much it moved. */
-export function Meter({ asked, who, saved, none, cause }: Props) {
+export function Meter({ asked, was, who, saved, none, cause }: Props) {
   const [shown, setShown] = useState(asked);
   useEffect(() => {
     if (shown === asked) return;
@@ -48,7 +50,7 @@ export function Meter({ asked, who, saved, none, cause }: Props) {
       <span className="meter-who">{t("meter.asks", { who })}</span>
       {asked ? (
         <span className="meter-digits">
-          <span aria-hidden="true">₹{shown}</span>
+          <span aria-hidden="true">{!!was && was !== asked && <s>₹{was}</s>}₹{shown}</span>
           <span className="sr">{t("meter.rupees", { n: asked })}</span>
         </span>
       ) : (

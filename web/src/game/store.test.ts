@@ -5,7 +5,7 @@ import type { EarWord } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, freshOffer, hidden, notSure, type Deps, type State } from "./store";
+import { createGame, freshOffer, gapAt, hidden, notSure, recalls, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -697,4 +697,88 @@ it("brings back a slip and an uncertain word on the next ride in this scene", as
   game.board();
   await until((s) => s.mode === "yours");
   expect(start.mock.calls[2]![0].recentDays).toBeUndefined();
+});
+
+describe("what stays of a line", () => {
+  it("is there in the player's next turn, with the word that slipped, and goes when he answered something else", async () => {
+    const { game, until } = await ride("slip,polite", { query: "drill=slip" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    expect(game.get().said?.report.words.find((w) => w.verdict === "slip")?.heardRoman).toBe("halli");
+    game.talk();
+    await until((s) => s.turn?.tone === "polite" && s.mode === "yours");
+    expect(game.get().said).toBeNull();
+  });
+
+  it("has the new word in what he heard after the player fixed it, and the price that he named beside the new one", async () => {
+    const { game, until } = await ride("ok,ok,slip");
+    for (const n of [1, 2]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    game.talk();
+    const old = await until((s) => s.mode === "review");
+    const { wrong } = old.turn!.heard!;
+    game.talk();
+    const { turn, quoted } = await until((s) => s.ear?.fixed.length === 1 && s.mic === "off");
+    expect(turn!.heard!.wrong).toBeUndefined();
+    expect(turn!.heard!.roman).not.toContain(wrong!.roman);
+    expect(turn!.heard!.roman).toContain(old.ear!.report.words[old.ear!.open]!.meantRoman);
+    expect(quoted).toBe(old.turn!.money.asked);
+    expect(turn!.money.asked).toBeLessThan(quoted);
+  });
+});
+
+describe("a word that the player finds alone", () => {
+  it("counts as remembered when it is right with the gap still there, and is not asked again in this ride", async () => {
+    const { game, until } = await ride("ok", { query: "back" });
+    const { turn, hint, seen } = game.get();
+    expect(recalls(turn!.say[hint]!, seen)).toBe(true);
+    game.talk();
+    const after = await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(after.said?.remembered).toBe("haLLi");
+    expect(recalls(turn!.say[hint]!, after.seen)).toBe(false);
+  });
+
+  it("is not remembered when the player looked at it first", async () => {
+    const { game, until } = await ride("ok", { query: "back" });
+    game.showRecall();
+    game.talk();
+    const { said } = await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(said).not.toBeNull();
+    expect(said?.remembered).toBeUndefined();
+  });
+
+  it("has no gap when the two scripts do not have the same words, because it would stand at the wrong one", () => {
+    const line = { id: "x", text: "ನನ್ನ ಹಳ್ಳಿ ದೂರ", meaning: "", recall: "ಹಳ್ಳಿ" };
+    expect(gapAt({ ...line, roman: "nanna haLLi doora" })).toBe(1);
+    expect(gapAt({ ...line, roman: "nannahaLLi doora" })).toBe(-1);
+  });
+});
+
+describe("the best line of a ride", () => {
+  it("is the longest one with every word right", async () => {
+    const { game, until } = await ride("slip,ok,ok,win", { query: "drill=slip" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    expect(game.get().best).toBeNull();
+    for (const n of [2, 3]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    game.talk();
+    const { best } = await until((s) => s.screen === "receipt");
+    expect(best?.meaning).toBe("I will give 150 rupees");
+  });
+
+  it("is never one that a computer voice said, or one with a word that nobody could tell", async () => {
+    const { game, until } = await ride("ok,unsure", { play: async () => "played" });
+    void game.voiceLine();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    game.talk();
+    await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+    expect(game.get().best).toBeNull();
+  });
 });
