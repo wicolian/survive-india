@@ -1091,6 +1091,19 @@ async fn he_never_says_sir_or_madam() {
     }
 }
 
+/// Seen on the live site on 27 Dec 2026: the meaning under the driver was our order to the model. The calm screen shows only the
+/// meaning, so the player read a stage direction.
+#[tokio::test]
+async fn the_order_to_the_model_is_never_shown_as_what_he_says() {
+    let mut p = Player::new(Mock::default().chat(|b| match wants(b, "line") {
+        true => json!({"line": "ನಮಸ್ಕಾರ, ಎಲ್ಲಿಗೆ ಹೋಗ್ಬೇಕು ಅಂತ ಹೇಳ್ತೀರಾ?", "meaning": "Greet them back, and ask where they want to go or what they want."}).to_string(),
+        false => json!({"act": "greet", "place": "none", "offer": null, "off": null}).to_string(),
+    }));
+    let own: Vec<_> = p.library.scenes[0].lines[&engine::Move::AskWant].iter().map(|l| engine::pick(&l.meaning, engine::EN).to_string()).collect();
+    let shown = p.play(speech("ನಮಸ್ಕಾರ"), None).await.unwrap().npc.meaning.clone();
+    assert!(own.contains(&shown), "his line of the scene, and not: {shown}");
+}
+
 /// The player waits for the ear, the model's reading and the character's words. They run side by side.
 #[tokio::test]
 async fn an_answer_to_a_line_of_their_own_waits_for_one_chat_and_not_for_two() {

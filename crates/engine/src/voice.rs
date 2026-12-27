@@ -44,6 +44,8 @@ pub enum Refused {
     TooEarly,
     /// "Hello ma'am". Nobody told the character who is there.
     Guess,
+    /// Our order to the model, given back as if the character had said it.
+    Job,
 }
 
 /// "rupees", as it is said after a number.
@@ -126,6 +128,18 @@ pub fn echoes(line: &str, said: &str) -> bool {
     let same = said.iter().filter(|w| line.contains(w)).count();
     // Three words can be a greeting, and a greeting comes back.
     (same >= 4 && same * 5 >= said.len() * 3) || (same >= 3 && line.iter().all(|w| said.contains(w) || w.contains("price")))
+}
+
+/// Did the model give our order back, in place of what the character says? On the live site on 27 Dec 2026 the driver asked in
+/// Kannada where to go, and the meaning on the screen was "Greet them back, and ask where they want to go or what they want."
+///
+/// Five words in a row are no accident. A price in the order ends a row: "a deal at {price} rupees" is what people say.
+pub fn tells_the_job(text: &str, job: &str) -> bool {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !(c.is_alphanumeric() || c == '{' || c == '}' || c == '\'')).filter(|w| !w.is_empty()).map(str::to_lowercase).collect()
+    };
+    let (text, job) = (words(text), words(job));
+    job.windows(5).any(|row| !row.iter().any(|w| w == PRICE) && text.windows(5).any(|w| w == row))
 }
 
 /// Does the character start the ride before there is a deal? The order of the talk is place, price, go. He told a player "first

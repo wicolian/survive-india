@@ -1,7 +1,7 @@
 //! One request's way to Sarvam: it keeps the bill and the time, and it knows the prompts.
 
 use crate::contract::{Fail, Failure, PhraseHeard, SarvamReceipt};
-use engine::voice::{check, check_meaning, echoes, guesses_who, names_a_price, starts_too_early, with_price, Refused};
+use engine::voice::{check, check_meaning, echoes, guesses_who, names_a_price, starts_too_early, tells_the_job, with_price, Refused};
 use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Tone};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
@@ -790,7 +790,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         let user = json!({
             "customer_said": said, "about_the_customer": feel, "your_mood": mood, "your_job_now": job,
             "a_plain_example": example.text,
-            "answer": format!("line: your line in {}. meaning: your same line as you would say it yourself in simple, correct {}. Speak to the customer there too, never about them or about yourself as \"he\".", name(scene.lang), ui_name(ui)),
+            "answer": format!("line: your line in {}. meaning: your same line as you would say it yourself in simple, correct {}. Speak to the customer there too, never about them or about yourself as \"he\". It is what you say, never what your job is.", name(scene.lang), ui_name(ui)),
         });
         let text = json!({"type": "string"});
         let schema = json!({
@@ -813,7 +813,8 @@ impl<'a, T: Transport> Desk<'a, T> {
         let guess = |text: &str, lang: Lang| if guesses_who(text, lang) { Err(Refused::Guess) } else { Ok(()) };
         let line = || check(&text, mv, scene.lang, numbers).and_then(|_| guess(&text, scene.lang)).and_then(|_| own_price(&text, scene.lang)).and_then(|_| clean(&text, scene.lang)).and_then(|_| if echo { Err(Refused::Echo) } else { Ok(()) })
             .and_then(|_| if starts_too_early(&text, mv, scene.lang) { Err(Refused::TooEarly) } else { Ok(()) });
-        let shown = || check_meaning(&meaning, mv).and_then(|_| guess(&meaning, shown_in)).and_then(|_| own_price(&meaning, shown_in)).and_then(|_| clean(&meaning, shown_in));
+        let shown = || check_meaning(&meaning, mv).and_then(|_| guess(&meaning, shown_in)).and_then(|_| own_price(&meaning, shown_in)).and_then(|_| clean(&meaning, shown_in))
+            .and_then(|_| if tells_the_job(&meaning, job) { Err(Refused::Job) } else { Ok(()) });
         match line().map_err(|why| ("line", why)).and_then(|_| shown().map_err(|why| ("meaning", why))) {
             Ok(()) => Some(Worded { text, meaning }),
             Err((part, why)) => {
