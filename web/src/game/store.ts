@@ -69,7 +69,13 @@ export interface RideSlip {
   /** How many tries at the end of the ride did not pass. */
   misses?: number;
   fixed: boolean;
+  /** Nobody could tell this word. It is no slip, and no text may call it one. */
+  open?: true;
+  /** The line of the ride that it was in. */
+  line?: Line | undefined;
 }
+/** What to say an open word in: a sentence that was not in the ride, or else the line that it was in. */
+const lineOf = (slip: RideSlip) => slip.word.again ?? (slip.open && slip.line);
 /** The name of a sound at the end of the ride: two words can be on that card. */
 export const pieceName = (slip: RideSlip, what: "before" | "now" | "right" | "miss") => `${what} ${slip.word.meant}`;
 export type Piece = { clip: Clip; span?: [start: number, end: number] | undefined };
@@ -101,6 +107,8 @@ export interface Fresh {
 const meaningOf = ({ slip }: Fresh) => ("before" in slip ? slip.word.slip?.meantMeaning : slip.meaning);
 /** The meaning to ask with, when the word can wait: it stands in the sentence, and its meaning is not the word itself. */
 export function recallOf(f: Fresh): string | null {
+  // The player was not sure to have it wrong, so there is no riddle: the button named the word.
+  if ("before" in f.slip && f.slip.open) return null;
   const meaning = meaningOf(f), { meant } = f.slip.word;
   return meaning && meaning !== meant && f.line.text.split(" ").includes(meant) ? meaning : null;
 }
@@ -110,12 +118,15 @@ export const hidden = (f: Fresh) => !f.shown && !f.tries && !f.end && recallOf(f
 export const freshMost = ({ slip }: Fresh) => (canMishear(slip) ? OPEN_TRIES : LATER_TRIES);
 export const freshOver = (f: Fresh) => f.end === "right" || f.tries >= freshMost(f);
 
-/** The word to offer a new sentence for: one that is not fixed yet, then the last one. A word that only sounded wrong alone
- *  was never a slip, and it can be practised too. Null: no word, no sentence for it, or the offer was used. */
-export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh">): RideSlip | null {
+/** The word to offer a new sentence for: one that is not fixed yet, then the last one. With no slip, a word that nobody could
+ *  tell. A word that only sounded wrong alone was never a slip, and it can be practised too. Null: no word, no sentence for it,
+ *  or the offer was used. */
+export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh" | "doubts" | "unsure" | "turn">): RideSlip | null {
   if (s.fresh) return freshOver(s.fresh) || !("before" in s.fresh.slip) ? null : s.fresh.slip;
   const has = (w: RideSlip) => !!w.word.again;
-  return s.slips.find((w) => !w.fixed && has(w)) ?? s.slips.findLast(has) ?? s.cleared.findLast(has) ?? null;
+  const open = s.slips.length ? [] : notSure(s).map((w) => w.word);
+  const doubt = s.doubts.findLast((w) => open.includes(w.word.meant) && lineOf(w));
+  return s.slips.find((w) => !w.fixed && has(w)) ?? s.slips.findLast(has) ?? doubt ?? s.cleared.findLast(has) ?? null;
 }
 
 export interface FixedSound {
@@ -169,6 +180,8 @@ export interface State {
   slips: RideSlip[];
   /** Words of this ride that the ear could not tell. A word leaves the list when it is clear in a later line. */
   unsure: { word: string; roman: string }[];
+  /** What this tab still has of words that nobody could tell, to say one of them once more at the end. `notSure` says which count. */
+  doubts: RideSlip[];
   /** Words that only sounded wrong alone, and were right when they were said once more. Not slips: the end shows them on their own. */
   cleared: RideSlip[];
   /** The new sentence after the ride. Null until the player takes the offer. */
@@ -214,6 +227,8 @@ export interface Deps {
   load<T>(key: string): T | null;
   /** For this tab only: a ride that a reload would lose. */
   ride?: { save(ride: LeftRide | null): void; load(): LeftRide | null };
+  /** For this tab only: the microphone heard a voice, on the front page or in a ride. */
+  micWorks?: { save(): void; load(): boolean };
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
   /** Where the words that come back are kept: the account, or a demo that brings its own. */
@@ -266,7 +281,10 @@ export const LONG_LINE = 60;
 /** A word from the front page, and the street where it belongs. */
 export interface Lesson { scene: string; word: string; roman: string; returning?: boolean }
 interface History { recentDays: RideDay[]; words: Lesson[] }
-const wordsOf = (text: string) => text.split(/[\s,.?!।]+/);
+const wordsOf = (text: string) => text.split(/[\s,.?!।]+/).filter(Boolean);
+const sameLine = (a: string, b: string) => wordsOf(a).join(" ") === wordsOf(b).join(" ");
+/** More words than this are a lot for the first line after the hello. */
+const SHORT_LINE = 5;
 export const holds = (text: string, lesson: Lesson | null) => !!lesson && wordsOf(text).includes(lesson.word);
 
 export function createGame(d: Deps, ui: Lang) {
@@ -294,11 +312,12 @@ export function createGame(d: Deps, ui: Lang) {
     tapToHear: false,
     voice: "unasked",
     sample: null,
-    hello: "idle",
+    hello: d.micWorks?.load() ? "heard" : "idle",
     again: null,
     sounds: d.load<FixedSound[]>("sounds") ?? [],
     slips: [],
     unsure: [],
+    doubts: [],
     cleared: [],
     fresh: null,
     byFile: false,
@@ -378,6 +397,7 @@ export function createGame(d: Deps, ui: Lang) {
       ...o,
     });
     d.onLevel(0, 0);
+    if (clip.spoke) d.micWorks?.save();
     return id === flow ? clip : null;
   }
 
@@ -418,7 +438,7 @@ export function createGame(d: Deps, ui: Lang) {
     const next = state.turn?.day && previous(state.turn.scene.id)?.words.find((word) =>
       state.turn?.say.some((line) => holds(line.text, word)));
     if (next) set({ lesson: next });
-    set({ mode: "yours", hint: lessonAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
+    set({ mode: "yours", hint: hintAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
@@ -466,6 +486,7 @@ export function createGame(d: Deps, ui: Lang) {
       early: false,
       slips: [],
       unsure: [],
+      doubts: [],
       cleared: [],
       computer: false,
       fresh: null,
@@ -534,7 +555,7 @@ export function createGame(d: Deps, ui: Lang) {
         ? { report, clip, open: red, takes: {}, spans: report.words.map((w) => [w.start, w.end]), fixed: [], tries: 0 }
         : null,
     });
-    if (report) remember(report, clip);
+    if (report) remember(report, clip, before.say.find((l) => sameLine(l.text, report.meant)));
     // His voice comes from the server while the tiles are painted.
     if (turn.npc.audio) d.speaker.fetch?.(turn.npc.audio);
     const first = report?.words[0]?.verdict;
@@ -624,13 +645,18 @@ export function createGame(d: Deps, ui: Lang) {
 
   /** Where the line with the word of the front page is. A sorry that is owed comes first. */
   const lessonAt = (turn: TurnOut | null) => (owesSorry(turn) ? 0 : Math.max(0, turn?.say.findIndex((l) => holds(l.text, state.lesson)) ?? 0));
+  /** After the hello comes a short line. A long one with the word waits, and "Another" shows it first. */
+  const hintAt = (turn: TurnOut | null) => {
+    const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
+    return !state.lesson?.returning && turn?.turn === 1 && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
+  };
   const lessonFor = (scene: string) => {
     const lesson = d.load<Lesson>("lesson");
     return lesson?.scene === scene ? lesson : null;
   };
 
   /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
-  function remember(report: EarReport, clip: Clip) {
+  function remember(report: EarReport, clip: Clip, line: Line | undefined) {
     if (report.words.some((w) => w.meant === state.lesson?.word && w.verdict !== "missing")) {
       if (!state.lesson?.returning) d.save("lesson", null);
       set({ lesson: null });
@@ -642,16 +668,18 @@ export function createGame(d: Deps, ui: Lang) {
       });
     }
     const slips = [...state.slips];
-    let unsure = state.unsure;
+    let { unsure, doubts } = state;
     for (const word of report.words) {
       if (word.verdict !== "missing") unsure = unsure.filter((w) => w.word !== word.meant);
       if (word.verdict === "unsure") unsure = [...unsure, { word: word.meant, roman: word.meantRoman }];
       const piece: Piece = { clip, span: [word.start, word.end] };
+      if (word.verdict !== "missing") doubts = doubts.filter((s) => s.word.meant !== word.meant);
+      if (word.verdict === "unsure" || inDoubt(word)) doubts = [...doubts, { word, report, lang: report.lang, before: piece, fixed: false, open: true, line }];
       const i = slips.findIndex((s) => s.word.meant === word.meant);
-      if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false });
+      if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false, line });
       else if (word.verdict === "ok" && slips[i] && !slips[i].fixed) slips[i] = { ...slips[i], now: piece, fixed: true };
     }
-    set({ slips, unsure });
+    set({ slips, unsure, doubts });
   }
   const mend = (meant: string, clip: Clip) =>
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
@@ -713,7 +741,9 @@ export function createGame(d: Deps, ui: Lang) {
 
   /** The word is on the list of words that nobody could tell, and not on the list of slips. */
   function setAside(word: EarWord) {
+    const slip = state.slips.find((s) => s.word.meant === word.meant);
     set({
+      ...(slip && { doubts: [...state.doubts.filter((s) => s.word.meant !== word.meant), { ...slip, open: true }] }),
       slips: state.slips.filter((s) => s.word.meant !== word.meant),
       unsure: [...state.unsure.filter((w) => w.word !== word.meant), { word: word.meant, roman: word.meantRoman }],
     });
@@ -908,8 +938,14 @@ export function createGame(d: Deps, ui: Lang) {
       }
       d.buzz("good");
       const now: Piece = { clip, ...(word.end > word.start ? { span: [word.start, word.end] as [number, number] } : {}) };
-      keep("before" in slip ? slip.word : word, slip.lang);
-      if ("before" in slip) {
+      const doubt = "before" in slip && slip.open ? slip : null;
+      if (!doubt) keep("before" in slip ? slip.word : word, slip.lang);
+      if (doubt) {
+        // It is clear now, so the end does not say any more that nobody could tell.
+        const { meant } = doubt.word;
+        const others = <T extends { word: string }>(all: T[]) => all.filter((w) => w.word !== meant);
+        set({ mic: "off", unsure: others(state.unsure), ...(state.turn?.notSure && { turn: { ...state.turn, notSure: others(state.turn.notSure) } }) });
+      } else if ("before" in slip) {
         set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now, fixed: true } : s)) });
       } else set({ mic: "off" });
       patchFresh({ end, now, near: undefined });
@@ -1137,7 +1173,7 @@ export function createGame(d: Deps, ui: Lang) {
     const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
-    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id) });
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id) });
     began = ride.began;
     const id = flow;
     d.recorder.warm?.();
@@ -1200,6 +1236,13 @@ export function createGame(d: Deps, ui: Lang) {
       callEarly();
       void sayHello();
     },
+    /** From the ride link of the front page: no start page. A browser opens the microphone only in a tap, so a check waits for one. */
+    comeIn() {
+      if (state.screen !== "start" || !state.scene || state.trouble || state.left) return;
+      if (state.hello === "heard") return void board();
+      leave("mic", { hello: "idle" });
+      callEarly();
+    },
     /** No microphone, or no wish to talk here: the ride goes on with recordings. */
     withoutMic() {
       d.speaker.unlock();
@@ -1246,7 +1289,7 @@ export function createGame(d: Deps, ui: Lang) {
     /** The offer after the ride: say the word in a new sentence. */
     openFresh() {
       const slip = freshOffer(state);
-      const line = slip?.word.again;
+      const line = slip && lineOf(slip);
       if (!slip || !line || state.mic !== "off") return;
       begin();
       set({
@@ -1294,7 +1337,8 @@ export function createGame(d: Deps, ui: Lang) {
       const n = state.turn?.say.length ?? 0;
       if (n > 1 && state.mic === "off") {
         d.speaker.stop();
-        set({ hint: (state.hint + 1) % n, quiet: false });
+        const order = [...new Set([hintAt(state.turn), lessonAt(state.turn), ...state.turn!.say.keys()])];
+        set({ hint: order[(order.indexOf(state.hint) + 1) % n]!, quiet: false });
       }
     },
     openWord(i: number) {

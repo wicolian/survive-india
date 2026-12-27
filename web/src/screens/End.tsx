@@ -6,6 +6,7 @@ import { freshOffer, LONG_LINE, notSure } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
+import { tongueOf } from "../phone/tongues";
 import { Village } from "../parts/Village";
 import { Icon } from "../parts/Icon";
 import { RideMade } from "../parts/Made";
@@ -58,8 +59,9 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
   const listens = !offer && !state.fresh && scene.lang === "kn-IN";
 
-  // It stands on the receipt, under the word. It covers nothing, and it waits for as long as the player likes.
+  // The last thing on the receipt, as a quiet link. It covers nothing, and it waits for as long as the player likes.
   const [saving, setSaving] = useState(false);
+  const [keep, setKeep] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
   const chose = useRef(false);
   useEffect(() => {
@@ -123,11 +125,21 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             {!state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
+          <Unsure />
           <Manners />
           <OnceCard />
           {watching && <CheckClip />}
-          {saving && SaveOffer && (
+          {watching ? <RideMade /> : (
+            <More>
+              {state.sounds.length > 0 && <SoundsLink />}
+              <button type="button" className="link" onClick={() => history.back()}>
+                {t("won.other")}
+              </button>
+            </More>
+          )}
+          {saving && SaveOffer && (keep ? (
             <Suspense>
+              <InView />
               <SaveOffer
                 onSaved={saveAnswered}
                 onClose={() => {
@@ -137,16 +149,9 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 }}
               />
             </Suspense>
-          )}
-          <Unsure />
-          {watching ? <RideMade /> : (
-            <More>
-              {state.sounds.length > 0 && <SoundsLink />}
-              <button type="button" className="link" onClick={() => history.back()}>
-                {t("won.other")}
-              </button>
-            </More>
-          )}
+          ) : (
+            <button type="button" className="link keep-ride" onClick={() => setKeep(true)}>{t("save.title")}</button>
+          ))}
         </div>
         {watch ? (
           pick ? (
@@ -175,6 +180,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
                 {t("won.again")}
               </button>
             </div>
+            <CallLink lang={scene.lang} />
           </div>
         )}
       </section>
@@ -191,6 +197,13 @@ const Again = ({ line, lang }: { line: Line; lang: string }) => (
     </div>
   </div>
 );
+
+/** What comes after a tap at the end of the sheet is brought into view. */
+function InView() {
+  const here = useRef<HTMLSpanElement>(null);
+  useEffect(() => here.current?.nextElementSibling?.scrollIntoView({ block: "nearest" }), []);
+  return <span ref={here} hidden />;
+}
 
 /** What nobody needs to go on: one quiet line that opens. */
 const More = ({ children }: { children: ReactNode }) => (
@@ -210,6 +223,14 @@ const SoundsLink = () => (
   </button>
 );
 
+/** Somewhere new to go: the live phone call, where Manju speaks the language of this ride. */
+const CallLink = ({ lang }: { lang: string }) => tongueOf(lang) && (
+  <button type="button" className="link" onClick={() => openPage("manju", lang)}>
+    <Icon name="phone" size={20} />
+    {t("won.manju")}
+  </button>
+);
+
 /** The word that slipped, in a sentence that was not in the ride. */
 function Offer() {
   const { game, state } = useGame();
@@ -217,7 +238,7 @@ function Offer() {
   if (!slip) return null;
   return (
     <button type="button" className="btn main wide" disabled={state.mic !== "off"} onClick={game.openFresh}>
-      {t("fresh.offer", { word: slip.word.meantRoman })}
+      {t(slip.open ? "fresh.again" : "fresh.offer", { word: slip.word.meantRoman })}
     </button>
   );
 }
@@ -233,8 +254,8 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         {state.computer && <p className="note">{t("file.notCounted")}</p>}
         <Manners />
         <SlipCard />
-        <OnceCard />
         <Unsure />
+        <OnceCard />
         <More><SoundsLink /></More>
       </div>
       <div className="dock stack">
@@ -242,6 +263,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <button type="button" className={freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
           {t("lost.again")}
         </button>
+        <CallLink lang={scene.lang} />
       </div>
     </section>
   );

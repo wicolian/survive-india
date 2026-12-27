@@ -17,6 +17,22 @@ export function keep(key: "ui" | "scene" | "first", value: unknown): void {
   } catch { /* Private mode: it is asked again next time. */ }
 }
 
+/** The microphone heard a voice in this tab: on the front page, or in a ride. Then nobody has to test it once more. */
+export const micWorks = {
+  save() {
+    try {
+      sessionStorage.setItem("street.mic", "1");
+    } catch { /* Private mode: the ride tests it once more. */ }
+  },
+  load() {
+    try {
+      return sessionStorage.getItem("street.mic") === "1";
+    } catch {
+      return false;
+    }
+  },
+};
+
 /** The city of the last ride, for the next visit. */
 export function lastScene(): string | null {
   try {

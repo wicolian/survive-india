@@ -11,7 +11,7 @@ import type { Feel } from "./tone";
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true; mic?: { save(): void; load(): boolean } } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -35,6 +35,7 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
       load: <T,>(key: string) => (over.kept?.[key] ?? null) as T | null,
+      ...(over.mic && { micWorks: over.mic }),
       ...(over.tab && { ride: { save: (r: unknown) => void (over.tab!.ride = JSON.stringify(r)), load: () => JSON.parse(over.tab!.ride) } }),
       clipOf: over.clipOf ?? (async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true })),
     },
@@ -95,6 +96,41 @@ describe("a ride that a reload cut", () => {
     const after = await ride("ok", { tab, stay: true });
     void after.game.takeUp();
     expect((await after.until((s) => s.mode === "yours")).slipLost).toBe(true);
+  });
+});
+
+describe("the ride link of the front page", () => {
+  const tab = (heard: boolean) => ({ save: () => void (heard = true), load: () => heard });
+
+  it("goes straight to the driver when the microphone worked in this visit", async () => {
+    const { game, until, record } = await ride("ok", { stay: true, mic: tab(true) });
+    game.comeIn();
+    expect(game.get().screen).toBe("street");
+    await until((s) => s.mode === "yours");
+    expect(record).not.toHaveBeenCalled();
+  });
+
+  it("tests a new microphone first, in a tap, and never again in this visit", async () => {
+    const mic = tab(false);
+    const { game, until, record } = await ride("ok", { stay: true, mic });
+    game.comeIn();
+    expect(game.get().screen).toBe("mic");
+    expect(record).not.toHaveBeenCalled();
+    game.talk();
+    await until((s) => s.screen === "street" && s.mode === "yours");
+    const next = await ride("ok", { stay: true, mic });
+    next.game.go();
+    expect(next.game.get().screen).toBe("street");
+  });
+
+  it("offers a ride that was left in the middle before it starts another one", async () => {
+    const left = { ride: "null" };
+    const before = await ride("ok", { tab: left });
+    before.game.talk();
+    await before.until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    const { game } = await ride("ok", { tab: left, stay: true, mic: tab(true) });
+    game.comeIn();
+    expect(game.get()).toMatchObject({ screen: "start", left: { scene: "bengaluru-auto" } });
   });
 });
 
@@ -217,6 +253,24 @@ describe("the word that the player tried on the front page", () => {
     game.carryOn();
     expect(game.get()).toMatchObject({ mode: "yours", hint: 0, lesson: null });
     expect(saved.lesson).toBeNull();
+  });
+
+  it("waits under \"Another\" when its line is long and the player has only said hello", async () => {
+    const net = mockTransport(new URLSearchParams("ms=0&say=ok"));
+    const line = (id: string, text: string) => ({ id, text, roman: id, meaning: id });
+    const say = [line("short", "ಮೆಜೆಸ್ಟಿಕ್‌ಗೆ ಬರ್ತೀರಾ?"), line("other", "ನಾನು ಹೋಗ್ಬೇಕು"), line("long", "ನಮ್ಮ ಹಳ್ಳಿ ಬಸ್ ಮೆಜೆಸ್ಟಿಕ್‌ನಲ್ಲಿ ಇದೆ, ಬೇಗ ಹೋಗೋಣ")];
+    const scene = (await net.scenes("en-IN"))[0]!.id;
+    const { game, until } = await ride("ok", {
+      net: { turn: async (a) => ({ ...(await net.turn(a)), ear: undefined, say }) },
+      kept: { lesson: { scene, word: "ಹಳ್ಳಿ", roman: "haLLi" } },
+    });
+    game.talk();
+    await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    const shown = () => game.get().turn!.say[game.get().hint]!.id;
+    const seen = [shown()];
+    for (let i = 0; i < 3; i++) seen.push((game.nextHint(), shown()));
+    expect(seen).toEqual(["short", "long", "other", "short"]);
+    expect(game.get().lesson?.word).toBe("ಹಳ್ಳಿ");
   });
 
   it("changes nothing on another street, or when no line has it", async () => {
@@ -533,6 +587,26 @@ describe("the word that slipped, in a new sentence after the ride", () => {
     game.talk();
     const end = await until((s) => s.screen === "receipt");
     expect(end.slips).toHaveLength(1);
+    expect(freshOffer(end)).toBeNull();
+  });
+
+  it("offers a word that nobody could tell in the line of the ride, and a clear try takes it off the end card with no slip", async () => {
+    const { game, until, saved, buzzed } = await ride("unsure,win");
+    game.talk();
+    const after = await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+    expect(notSure(after).map((w) => w.roman)).toEqual(["haLLi"]);
+    game.talk();
+    await until((s) => s.screen === "receipt");
+    game.openFresh();
+    const { fresh } = game.get();
+    expect(fresh?.line.meaning).toBe("My village is very far");
+    expect(hidden(fresh!)).toBe(false);
+    void game.talkFresh();
+    const end = await until((s) => s.fresh?.end === "right" && s.mic === "off");
+    expect(notSure(end)).toEqual([]);
+    expect(end.slips).toEqual([]);
+    expect(buzzed).not.toContain("slip");
+    expect(saved.sounds).toBeUndefined();
     expect(freshOffer(end)).toBeNull();
   });
 

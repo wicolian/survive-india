@@ -7,6 +7,7 @@ import { clipFromFile, FILE_SECONDS } from "../audio/file";
 import { guessUi, loadUi, uiLangs } from "../i18n";
 import { httpTransport } from "../net/http";
 import { openWay } from "../net/near";
+import { micWorks } from "./first";
 import type { Transport } from "../net/transport";
 import { pushLevel } from "../stage/level";
 import { street } from "../stage/street";
@@ -89,7 +90,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       loadUi,
       ...storage,
       // A ride that plays by itself brings its own microphone, and it must not be offered as the ride of the player.
-      ...(other.recorder ? {} : { ride: rideInTab }),
+      ...(other.recorder ? {} : { ride: rideInTab, micWorks }),
       ...other,
     },
     ui,

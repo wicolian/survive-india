@@ -14,3 +14,13 @@ export const UI_LANGS: Record<Lang, string> = {
   "pa-IN": "ਪੰਜਾਬੀ",
   "od-IN": "ଓଡ଼ିଆ",
 };
+
+/** The language of this phone, when it is one of these. */
+export function langOfPhone(known: readonly Lang[]): Lang {
+  for (const l of navigator.languages ?? []) {
+    const two = l.slice(0, 2).toLowerCase();
+    const hit = known.find((u) => u.startsWith(two === "or" ? "od" : two));
+    if (hit) return hit;
+  }
+  return "en-IN";
+}

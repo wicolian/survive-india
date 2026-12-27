@@ -26,12 +26,12 @@ LINES = [
     ("ox", "delhi-auto", "बैल", "बेल", "rahul_hi_conversational", "There is an {ox} on the road", "vine", "bull"),
     ("person", "kochi-auto", "ആൾ", "ആൽ", "anagha_ml_companion", "One more {person} can get in", "tree", "crowd"),
     ("milk", "bengaluru-auto", "ಹಾಲು", "ಹಲ್ಲು", "chaitra_kn_conversation", "Give me a glass of {milk}", "tooth", "milk"),
-    ("promise", "amritsar-auto", "ਪੱਕਾ", "ਪੱਖਾ", "anand_pa_customer", "My promise is {firm}", "fan", None),
+    ("promise", "amritsar-auto", "ਪੱਕਾ", "ਪੱਖਾ", "anand_pa_customer", "My promise is {firm}", "fan", "smile"),
     ("taxi", "kolkata-taxi", "চাই", "ছাই", "arnab_bn_conversation", "I {want} a taxi", "ash", "car"),
     ("bridge", "mumbai-auto", "पूल", "फूल", "nilesh_mr_conversation", "Stop after the {bridge}", "flower", "bridge"),
     ("vehicle", "ahmedabad-auto", "ગાડી", "ગાદી", "bhavik_gu_conversation", "Stop the {vehicle} here", "bed", "car"),
     ("old", "hyderabad-auto", "పాత", "పాట", "charan_te_companion", "This is an {old} vehicle", "radio", "car"),
-    ("empty", "bhubaneswar-auto", "ଖାଲି", "କାଲି", "ipsita_or_customer", "The auto is {empty}", "calendar", None),
+    ("empty", "bhubaneswar-auto", "ଖାଲି", "କାଲି", "ipsita_or_customer", "The auto is {empty}", "calendar", "smile"),
 ]
 # The letters of the word that change it, and what the mouth does for them: one short line, for beside the word. Ours too.
 SOUNDS = {

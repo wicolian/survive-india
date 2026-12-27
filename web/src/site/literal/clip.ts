@@ -111,6 +111,8 @@ export function roll(hero: HTMLElement, scene: Scene, voice: string): Reel {
     if (scene.live()) cover(scene.canvas, scene.canvas.width, scene.canvas.height);
     else {
       cover(picture, picture.naturalWidth, picture.naturalHeight);
+      const glad = hero.querySelector<HTMLImageElement>("picture:not([hidden]) ~ picture:not([hidden]) img");
+      if (glad?.naturalWidth) cover(glad, glad.naturalWidth, glad.naturalHeight);
       if (!drawn.hidden && drawn.naturalWidth) { const h = 460, w = (h * drawn.naturalWidth) / drawn.naturalHeight; g.drawImage(drawn, (WIDE - w) / 2, 330, w, h); }
     }
     if (!find("[data-split]").hidden) { tile(find("[data-wrote]"), 28); tile(find("[data-heard]"), WIDE - 28 - 324); }
