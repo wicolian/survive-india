@@ -2,7 +2,7 @@
 //! talk went. Each failure has a `reason` for the app and one line of `advice` in the player's language.
 
 use super::net::{Net, Payer, Purse};
-use super::{broken, objects, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
+use super::{broken, objects, practice_links, shop, Answer, Fields, Shop, LARGEST_CLIP, RUPEES};
 use crate::contract::{Fail, Failure, OwnTalkOut, SarvamReceipt};
 use crate::desk::{clip, code, first_listens, speaks, street as street_lang, worst_case, Desk, LONGEST_CLIP, NO_VOICE};
 use crate::play::Street;
@@ -523,7 +523,8 @@ async fn own_talk(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     // A practice link carries the same seal as a pocket card. Opening it never buys another plan.
     if let Some(token) = fields.text("ready") {
         let shop = shop(env)?;
-        let own = talk_seal(&shop).open(&token, now_ms()).filter(|o| o.lang == who.street && o.talk.at == 0).ok_or(Fail::Gone)?;
+        let signed = practice_links::resolve(env, &shop, &token).await.ok_or(Fail::Gone)?;
+        let own = talk_seal(&shop).open(&signed, now_ms()).filter(|o| o.lang == who.street && o.talk.at == 0).ok_or(Fail::Gone)?;
         let sarvam = shop.sarvam(env, payer);
         let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
         let mut talk = street.own_out(&own)?;
@@ -586,7 +587,8 @@ async fn own_turn(mut req: Request, env: &Env, payer: &Payer, who: &mut Who) -> 
     let shop = shop(env)?;
     let gone = || Failure::with(Fail::Gone, "this talk was not made here, was changed, is over, or is too old");
     let seal = talk_seal(&shop);
-    let mut own = seal.open(&fields.need("talk")?, now_ms()).ok_or_else(gone)?;
+    let signed = practice_links::resolve(env, &shop, &fields.need("talk")?).await.ok_or_else(gone)?;
+    let mut own = seal.open(&signed, now_ms()).ok_or_else(gone)?;
     who.street = own.lang;
     let sealed = |own: &OwnTalk| seal.close(own, now_ms() + OWN_TALK_LIFE_MS);
     if let Some(choice) = fields.text("choice") {
