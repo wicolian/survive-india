@@ -24,7 +24,7 @@ start.onclick = () => {
   start.classList.remove("main");
   words.querySelector("[data-try]")!.classList.add("main");
   show(phone);
-  frame.focus();
+  frame.focus({ preventScroll: true });
 };
 
 // The short film: seven cuts of the same 30 seconds, so a change of language keeps the moment.

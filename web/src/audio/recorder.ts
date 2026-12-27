@@ -47,6 +47,7 @@ export interface Recorder {
 const problemOf = (e: unknown): MicProblem => {
   const name = e instanceof DOMException ? e.name : "";
   if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+  if (name === "NotSupportedError") return "unsupported";
   if (name === "NotFoundError" || name === "OverconstrainedError") return "nomic";
   return "micbusy";
 };

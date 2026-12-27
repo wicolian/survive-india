@@ -1,7 +1,8 @@
 import { use, useEffect, useRef, type ReactNode } from "react";
 import { useGame } from "./game/live";
 import type { Screen } from "./game/store";
-import { usePage } from "./pages";
+import { t, type Key } from "./i18n";
+import { usePage, type Page } from "./pages";
 import { KeySheet } from "./parts/OwnKey";
 import { Call } from "./screens/Call";
 import { End } from "./screens/End";
@@ -28,6 +29,11 @@ function Practice() {
 }
 
 const SCREENS: Record<Screen, () => ReactNode> = { start: Start, mic: Hello, lend: Lend, street: Street, receipt: End, practice: Practice };
+
+const TITLE = document.title;
+const TITLES = {
+  ear: "page.ear", sounds: "page.sounds", sign: "page.sign", say: "page.say", talk: "page.talk", gentle: "gentle.group", manju: "manju.title", call: "more.call",
+} as const satisfies Record<Exclude<Page, "play">, Key>;
 
 export function App() {
   const { game, state } = useGame();
@@ -58,6 +64,11 @@ export function App() {
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, [game]);
+
+  // The name of the page in the tab, in the history and in a shared link of the browser.
+  useEffect(() => {
+    document.title = page === "play" ? TITLE : `${t(TITLES[page])}: Survive India`;
+  }, [page, state.ui]);
 
   // A screen reader starts at the top of each new screen.
   const first = useRef(true);

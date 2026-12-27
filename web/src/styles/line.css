@@ -65,7 +65,7 @@
 .line .dock .link { justify-self: center; }
 .line-answer svg { animation: line-ring 1.6s ease-in-out infinite; }
 @keyframes line-ring { 0%, 44%, 100% { rotate: 0deg; } 8%, 24% { rotate: -14deg; } 16%, 32% { rotate: 14deg; } }
-.line-hang { color: var(--jasmine); background: var(--kumkum); }
+.line-hang, .btn.line-hang:hover { color: var(--jasmine); background: var(--kumkum); }
 .line-hang svg { rotate: 135deg; }
 
 /* The recorded call waits: left is on the left, as on the map */
@@ -130,4 +130,10 @@
   .line[data-stage="after"] .line-map { flex: 1; }
   .line .say.heard { font-size: 1.125rem; }
   .line .dock { position: sticky; bottom: 0; z-index: 1; }
+  /* The two ways are the thing to do now, so nothing stands on them. */
+  .line:has(.line-ways) .dock { position: static; }
+}
+/* Very large text: the buttons would fill the screen, so they scroll with the rest */
+@media (max-height: 26em) and (max-width: 26em) {
+  .line .dock { position: static; }
 }
