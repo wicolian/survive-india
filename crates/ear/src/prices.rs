@@ -373,8 +373,12 @@ fn tokens(text: &str, lang: Lang) -> Vec<String> {
 /// A rough spelling: length, doubling and curled sounds are gone, because a
 /// learner gets them wrong and speech-to-text spells them in more than one way.
 fn fold(word: &str, lang: Lang) -> String {
+    fold_sound(&roman(word, lang))
+}
+
+fn fold_sound(roman: &str) -> String {
     let mut out = String::new();
-    for c in roman(word, lang).to_lowercase().replace("ph", "f").chars() {
+    for c in roman.to_lowercase().replace("ph", "f").chars() {
         if c.is_alphanumeric() && !out.ends_with(c) {
             out.push(c);
         }
@@ -389,6 +393,8 @@ struct Book {
     entries: Vec<(String, Part)>,
     /// English number words in the letters of the language, folded. Longer words first.
     english: Vec<(String, Part)>,
+    /// The letters that a word of `english` can start with, as it is written.
+    first: Vec<char>,
     endings: &'static [&'static str],
 }
 
@@ -431,11 +437,12 @@ impl Book {
         entries.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
         // English words in the letters of the language. They are written once, in
         // Devanagari, and moved to the block of the language.
-        let mut english = vec![];
+        let (mut english, mut first): (Vec<(String, Part)>, Vec<char>) = (vec![], vec![]);
         if let Some(block) = crate::script::block_of(lang) {
             for (w, p) in ENGLISH_BY_SOUND {
                 for w in w.split(' ') {
                     let mut moved: String = w.chars().filter_map(|c| char::from_u32(c as u32 - 0x0900 + block)).collect();
+                    first.extend(moved.chars().next());
                     english.push((fold(&moved, lang), *p));
                     // The south marks a final consonant with a virama: "ಒನ್".
                     moved.extend(char::from_u32(block + 0x4D));
@@ -443,12 +450,15 @@ impl Book {
                 }
             }
             for (w, p) in english_of(lang) {
+                first.extend(w.split(' ').filter_map(|w| w.chars().next()));
                 english.extend(w.split(' ').map(|w| (fold(w, lang), *p)));
             }
             english.retain(|(k, _)| !k.is_empty());
             english.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
         }
-        Book { lang, exact, entries, english, endings: words.endings }
+        first.sort_unstable();
+        first.dedup();
+        Book { lang, exact, entries, english, first, endings: words.endings }
     }
 
     fn read(&self, token: &str, out: &mut Vec<Part>) {
@@ -535,7 +545,16 @@ impl Book {
             let tail = [false, true].into_iter().find_map(|open| self.pieces(&low, &list, &mut parts, open))?;
             return Some((parts, tail));
         }
-        let (sound, key) = (roman(word, self.lang), fold(word, self.lang));
+        if !word.starts_with(&self.first[..]) {
+            return None;
+        }
+        let sound = roman(word, self.lang);
+        let key = fold_sound(&sound);
+        // Most words are out here. The last sound of a number word can melt into what is joined to it.
+        let starts = |k: &str| key.as_bytes().starts_with(&k.as_bytes()[..k.len() - 1]);
+        if !self.english.iter().any(|(k, _)| starts(k)) {
+            return None;
+        }
         if self.exact.iter().any(|(k, _)| *k == sound) || self.entries.iter().any(|(k, _)| *k == key) {
             return None;
         }
@@ -546,7 +565,8 @@ impl Book {
             return Some((parts, tail));
         }
         // "ಒನ್‌ನೈಂಟಿ" in one word: at the seam the sounds run together, so the letters are cut and not the sounds.
-        for (at, _) in word.char_indices().skip(1) {
+        let one_first = list.iter().any(|(k, p)| matches!(p, Part::English(v) if *v < 10.0) && starts(k));
+        for (at, _) in word.char_indices().skip(1).filter(|_| one_first) {
             let first = fold(&word[..at], self.lang);
             let small = |(k, p): &&(&str, Part)| *k == first && matches!(p, Part::English(v) if *v < 10.0);
             let Some((_, one)) = list.iter().find(small) else { continue };

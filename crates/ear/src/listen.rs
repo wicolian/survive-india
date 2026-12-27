@@ -115,7 +115,7 @@ fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
     let Some(whole) = heard.iter().find(|r| r.id == 0) else {
         return vec![Probe { id: 0, span: None, mode: Mode::Transcribe, keyterms: vec![], times: true }];
     };
-    let found = locate(plan, whole).words;
+    let Located { words: found, english, .. } = locate(plan, whole);
     let probe = |id: u32, part: (f32, f32), mode: Mode| Probe {
         id,
         span: Some(cut(id, part)),
@@ -124,7 +124,6 @@ fn to_run(plan: &Plan, heard: &[ProbeResult], careful: bool) -> Vec<Probe> {
         times: false,
     };
     let asked = |round: u32| heard.iter().any(|r| (round..round + 100).contains(&r.id));
-    let english = english(plan);
     if !asked(TWO_WORDS) {
         let mut two = windows(plan, &found);
         // The whole line has the English number right: a closer listen to it has nothing to find.
@@ -277,12 +276,11 @@ pub fn report(plan: &Plan, heard: &[ProbeResult]) -> Report {
 pub fn report_with_lost(plan: &Plan, heard: &[ProbeResult], lost: &[u32]) -> Report {
     let empty = ProbeResult { id: 0, text: String::new(), words: vec![] };
     let whole = heard.iter().find(|r| r.id == 0).unwrap_or(&empty);
-    let Located { words: found, added } = locate(plan, whole);
+    let Located { words: found, added, english } = locate(plan, whole);
     let two = windows(plan, &found);
     // A listen of round 1 can hold one word only, when there is a pause around it.
     let beside = |id: u32| id < ALONE && id.checked_sub(TWO_WORDS).is_some_and(|w| two[w as usize] != found[w as usize].span);
     let mut reports = vec![];
-    let english = english(plan);
     for (i, (word, f)) in plan.words.iter().zip(&found).enumerate() {
         let number = english[i];
         let i = i as u32;
@@ -625,9 +623,9 @@ pub fn listens(plan: &Plan, heard: &[ProbeResult], failed: &[u32], seconds: f32)
     let Some(whole) = heard.iter().find(|r| r.id == 0) else {
         return vec![];
     };
-    let found = locate(plan, whole).words;
+    let Located { words: found, english, .. } = locate(plan, whole);
     let two = windows(plan, &found);
-    let cuts: Vec<_> = (0..).zip(plan.words.iter().zip(english(plan))).map(|(i, (word, number))| cuts_of(plan, i, word, heard, number)).collect();
+    let cuts: Vec<_> = (0..).zip(plan.words.iter().zip(english)).map(|(i, (word, number))| cuts_of(plan, i, word, heard, number)).collect();
     let round = |s: f32| (s.min(seconds).max(0.0) * 100.0).round() / 100.0;
     let one = |r: &ProbeResult| {
         let (words, (from, to)) = match r.id {
@@ -670,6 +668,8 @@ struct Located {
     words: Vec<Found>,
     /// What was said between them.
     added: Vec<AddedWord>,
+    /// See [`English`]. One for each meant word.
+    english: Vec<Option<English>>,
 }
 
 /// Lines up the meant words with the words of the whole-line answer. Writing
@@ -828,7 +828,7 @@ fn locate(plan: &Plan, whole: &ProbeResult) -> Located {
         }
     }
     added.reverse();
-    Located { words: found, added }
+    Located { words: found, added, english: numbers }
 }
 
 fn share(all: &Comparison, first: u32, size: u32) -> Comparison {

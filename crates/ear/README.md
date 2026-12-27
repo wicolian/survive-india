@@ -139,4 +139,6 @@ loop the way the product does.
   borrowed words. Native speakers and speech-to-text both vary there.
 - It can only find a slip that the speech-to-text can hear in a short cut. Some pairs are close even for people.
 - `rupees` reads numbers, not wishes: "I will not pay 220" gives 220.
+- A price in English ("one fifty", `ಒನ್ ಫಿಫ್ಟಿ`) is never a slip. When a listen has the same price, in digits or in any spelling, its words are right.
+  Another price is "not sure", and `rupees` reads the one that was said. The spellings were written by a model. No clip of real speech tested them.
 - No native speaker has checked the sound rules or the word pairs yet.
