@@ -749,8 +749,8 @@ impl<'a, T: Transport> Street<'a, T> {
         };
         npc.as_ref().and_then(|line| line.audio.as_deref()).map(&warm);
         let mut turn = self.own_step(own, scene, &step, npc, Some(out));
-        if let Some(answer) = &turn.npc {
-            turn.surprise = self.surprise(own, scene, &answer.meaning).await;
+        if turn.npc.is_some() {
+            turn.surprise = self.surprise(own, scene).await;
         }
         Ok(turn)
     }
