@@ -53,6 +53,7 @@
    "letters": "LL",
    "tip": "curl your tongue back"
   },
+  "dare": "keep your tongue flat",
   "wrong": "lizard",
   "right": "hut",
   "reply": {
@@ -130,6 +131,7 @@
    "letters": "zh",
    "tip": "curl your tongue back, touch nothing"
   },
+  "dare": "keep your tongue flat",
   "wrong": "mountain",
   "right": "rain",
   "reply": {
@@ -213,6 +215,7 @@
    "letters": "ai",
    "tip": "open your mouth wider"
   },
+  "dare": "open your mouth less",
   "wrong": "vine",
   "right": "bull",
   "reply": null,
@@ -289,6 +292,7 @@
    "letters": "L",
    "tip": "curl your tongue back"
   },
+  "dare": "keep your tongue flat",
   "wrong": "tree",
   "right": "crowd",
   "reply": null,
@@ -365,6 +369,7 @@
    "letters": "aa",
    "tip": "hold it for two beats"
   },
+  "dare": "make the first a short",
   "wrong": "tooth",
   "right": "milk",
   "reply": {
@@ -445,6 +450,7 @@
    "letters": "kk",
    "tip": "no puff of air"
   },
+  "dare": "add a puff of air",
   "wrong": "fan",
   "right": null,
   "reply": {
@@ -524,6 +530,7 @@
    "letters": "ch",
    "tip": "no puff of air"
   },
+  "dare": "add a puff of air",
   "wrong": "ash",
   "right": "car",
   "reply": {
@@ -599,6 +606,7 @@
    "letters": "p",
    "tip": "no puff of air"
   },
+  "dare": "add a puff of air",
   "wrong": "flower",
   "right": "bridge",
   "reply": {
@@ -678,6 +686,7 @@
    "letters": "D",
    "tip": "curl your tongue back"
   },
+  "dare": "touch your teeth with your tongue",
   "wrong": "bed",
   "right": "car",
   "reply": {
@@ -753,6 +762,7 @@
    "letters": "t",
    "tip": "touch your teeth with your tongue"
   },
+  "dare": "curl your tongue back",
   "wrong": "radio",
   "right": "car",
   "reply": {
@@ -828,6 +838,7 @@
    "letters": "kh",
    "tip": "with a puff of air"
   },
+  "dare": "no puff of air",
   "wrong": "calendar",
   "right": null,
   "reply": {

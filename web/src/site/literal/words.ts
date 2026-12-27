@@ -48,6 +48,13 @@ const en = {
   example: (driver: string, heard: string) => `Example, not your voice.\n${driver ? `${driver} heard` : "It sounded like"} “${heard}”.`,
   transcript: (word: string) => `Speech to text still wrote “${word}”.`,
   clear: (driver: string, word: string) => `That was right.\n${driver} heard “${word}”.`,
+  // The dare after a right line: the other word, on purpose.
+  dareAsk: "Say it wrong on purpose.",
+  dareHow: (tip: string, word: string) => `${tip.charAt(0).toUpperCase()}${tip.slice(1)}: ${word}`,
+  dared: (proof: string, heard: string) => `You did it.\n${proof} “${heard}”.`,
+  drove: (driver: string) => `${driver} heard`,
+  held: (driver: string, word: string) => `${driver} still heard “${word}”.`,
+  heldWhy: "You said it too well, or the ear missed it.",
   tapMic: "Tap and say it",
   tryAgain: "Try again",
   nowYou: "Now you",
@@ -190,6 +197,12 @@ const hi: typeof en = {
   example: (driver, heard) => `उदाहरण, आपकी आवाज़ नहीं।\n${driver ? `${driver} ने सुना “${heard}”` : `“${heard}” जैसा सुनाई दिया`}।`,
   transcript: (word) => `मशीन ने फिर भी “${word}” ही लिखा।`,
   clear: (driver, word) => `बिल्कुल सही।\n${driver} ने सुना “${word}”।`,
+  dareAsk: "जानबूझकर गलत बोलिए।",
+  dareHow: (tip, word) => `${tip}: ${word}`,
+  dared: (proof, heard) => `कर दिखाया!\n${proof} “${heard}”।`,
+  drove: (driver) => `${driver} ने सुना`,
+  held: (driver, word) => `${driver} ने फिर भी “${word}” ही सुना।`,
+  heldWhy: "या तो आपने बहुत सही बोला, या कान से छूट गया।",
   tapMic: "दबाइए और बोलिए",
   tryAgain: "फिर कोशिश कीजिए",
   nowYou: "अब आपकी बारी",
@@ -305,7 +318,7 @@ type HindiPair = (typeof hindi.pairs)["ox"];
 export const lines: readonly Line[] = PAGE === "en" ? (allLines as Line[]) : (allLines as Line[]).map((l) => {
   const h = (hindi.lines as Record<string, HindiLine>)[l.id]!;
   return {
-    ...l, ask: h.ask, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound },
+    ...l, ask: h.ask, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound }, dare: h.dare,
     meant: { ...l.meant, en: h.meant }, heard: { ...l.heard, en: h.heard },
     reply: l.reply && { ...l.reply, en: h.reply }, yes: { ...l.yes, en: h.yes },
   };
