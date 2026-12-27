@@ -23,7 +23,7 @@ A product is marked **used** only when a real call from our code did a real job.
 | Managed Agents | None | **Not used**: our key is refused | |
 | Mulyankan | None that is honest | **Not used** | |
 
-"Used" means that our Rust code made the call and did the job. The one exception is Content Studio: a Python script ([`agents/dub.py`](../agents/dub.py)) made the films once. How it runs inside the Worker, with what came back: [see below](#inside-the-real-worker).
+"Used" means that our Rust code made the call and did the job. There are two exceptions. Cowork calls our server, which then makes the usual calls. Content Studio: a Python script ([`agents/dub.py`](../agents/dub.py)) made the films once. How it runs inside the Worker, with what came back: [see below](#inside-the-real-worker).
 
 ## Document AI
 

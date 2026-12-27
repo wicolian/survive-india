@@ -85,7 +85,7 @@ Saaras wrote the intended word for [17 of 24 planted slips](lab/strict-ear/RESUL
 
 ## Sarvam at the heart
 
-The ear cannot exist without Saaras, and the street cannot talk without Bulbul. A product is listed as used only when a real call from our code does a real job. Details, costs and what did not work: [`docs/sarvam-products.md`](docs/sarvam-products.md).
+The ear cannot exist without Saaras, and the street cannot talk without Bulbul. A product is listed as used only when a real call does a real job. For Cowork the call comes from Cowork to our server. Details, costs and what did not work: [`docs/sarvam-products.md`](docs/sarvam-products.md).
 
 | Sarvam product | Its job here | Why it is needed |
 |---|---|---|
@@ -154,17 +154,17 @@ The live service has [daily limits](wrangler.jsonc). You can still watch the rec
 - Only Kannada and Bengali pass our [test with real speakers](lab/proof/README-TABLE.md), and the bar says nothing about missed slips: the ear caught 12 of 28 planted slips in Kannada and 10 of 20 in Bengali. Marathi and Punjabi are the weakest so far (4.5% of right words blamed at once; in Punjabi 11 of 40 right lines got a wrong blame). Seven of the ten tests have under 300 words, so their ranges are wide.
 - Outside Kannada the picture of a slip (the lizard on the street) comes up less often: the ear answers "not sure" to many near words there, and then nothing appears. In Gujarati the ear of 25 December caught none of 5 near-word clips; the ear of 26 December catches at least one of them.
 - Sarvam allows about 150 listens a minute for one account, so the whole site serves about 30 line checks a minute. When the site is full, or the daily money limit is reached, it says so. It never shows a sample as a real answer.
-- The [3D street](web/src/stage/street.ts) uses WebGL 2. If it cannot run, the [drawn street](web/src/stage/Stage.tsx) stays in place. One player who is not us has spoken a whole ride on their own phone (Chennai, 26 Dec). They did not always see what to do next, and sometimes had to say a line twice. We changed both the same day. Nobody has tried it again yet, and more phones still need a check.
+- The [3D street](web/src/stage/street.ts) uses WebGL 2. If it cannot run, the [drawn street](web/src/stage/Stage.tsx) stays in place. Few people have played so far. On 26 Dec one player in Chennai did not always see what to do next, and sometimes had to say a line twice. We changed both the same day. On 27 Dec [three friends of the maker played on camera](https://survive.kelashik.in/site/three-friends.mp4), on their own phones and a tablet. More phones and real strangers still need a check.
 
 ## How this maps to the judging criteria
 
 | Criterion | Where to look |
 |---|---|
-| Does it work | Play a ride from the link at the top. On staging at `975d24a`, 53 of 54 [checks](crates/edge/eval/check.py) ran and passed. The daily limit stopped the last one from running. [Results](docs/results.md) |
-| Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
-| Usefulness | The fare, the one-word retry, and [a missed word that comes back tomorrow](#a-missed-word-comes-back) in a new sentence |
-| Originality | Manju answers the word the ear heard. The learner sees a lizard and can repair the sound on the spot. |
-| Polish | The first screen, the recorded ride, [`docs/ear`](docs/ear/index.md), and the limits written down |
+| Does it work | Play a ride from the link at the top. On staging at `975d24a`, 53 of 54 [checks](crates/edge/eval/check.py) ran and passed. The daily limit stopped the last one from running. [Results](docs/results.md). [Three friends played it](https://survive.kelashik.in/site/three-friends.mp4) on their own phones and a tablet: a first-time player bargained in Kannada from 220 to 160 rupees with no help |
+| Sarvam depth | Saaras listens again to shorter pieces of the same recording, and Rust compares what it heard. All 11 products do a job in [the table above](#sarvam-at-the-heart), with costs and what did not work in [`docs/sarvam-products.md`](docs/sarvam-products.md) |
+| Usefulness | [The talk you need tomorrow](#practise-the-talk-you-need-tomorrow): your landlord, your boss, a shop. You say your lines out loud, he answers, and [a missed word comes back](#a-missed-word-comes-back) the next day. Start it from the game or from [a chat in Cowork](docs/cowork.md) |
+| Originality | Manju answers the word the ear heard. The learner sees a lizard and can repair the sound on the spot. We measured how often it blames a right word: 18 of 1,200, against 173 for plain letter matching. Other apps can use the ear too: [JavaScript, Python and MCP packages](packages) |
+| Polish | [The film](https://survive.kelashik.in/demo/), [a live phone call](https://survive.kelashik.in/play/#manju), a 3D street, 11 app languages, and the limits written down |
 
 ## For reviewers
 
