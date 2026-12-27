@@ -1287,3 +1287,24 @@ async fn a_bid_with_rice_in_it_gets_the_joke_and_the_new_price_in_one_answer() {
         assert!(!out.ask_price && out.money.asked < last.money.asked, "{:?}", out.money);
     }
 }
+
+/// The player reads what he said to them, in their own letters. The real model wrote the English in the place of the Kannada, and for
+/// a Hindi player it wrote the meaning in Kannada. A note about the player is never shown.
+#[tokio::test]
+async fn the_meaning_is_said_to_the_player_and_in_letters_that_they_can_read() {
+    const KANNADA: &str = "ಬನ್ನಿ, ನೀವು ಕನ್ನಡ ಚೆನ್ನಾಗಿ ಮಾತಾಡ್ತೀರಾ";
+    for (ui, line, meaning, shown) in [
+        ("en-IN", KANNADA, "Come, you speak Kannada nicely", Some("Come, you speak Kannada nicely")),
+        ("en-IN", "Come, you speak Kannada nicely", KANNADA, Some("Come, you speak Kannada nicely")),
+        ("en-IN", KANNADA, "Their effort in speaking Kannada is nice", None),
+        ("hi-IN", KANNADA, KANNADA, None),
+    ] {
+        let answer = json!({"line": line, "meaning": meaning}).to_string();
+        let mut p = Player::new(Mock::default().chat(move |b| if wants(b, "line") { answer.clone() } else { "not json".into() }));
+        (p.session, p.last) = p.street().start(&p.library.scenes[0], "0".repeat(32), ui, NOW);
+        let npc = p.read("greet", None).await.npc.clone();
+        let own = p.library.scenes[0].lines[&engine::Move::AskWant].iter().any(|l| l.text == npc.text);
+        assert_eq!((npc.text == KANNADA, own), (shown.is_some(), shown.is_none()), "{ui}: {npc:?}");
+        assert!(shown.is_none_or(|s| s == npc.meaning), "{ui}: {npc:?}");
+    }
+}

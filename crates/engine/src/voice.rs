@@ -46,6 +46,8 @@ pub enum Refused {
     Guess,
     /// Our order to the model, given back as if the character had said it.
     Job,
+    /// The meaning speaks about the customer, or calls itself a translation. The player reads it as said to them.
+    About,
 }
 
 /// "rupees", as it is said after a number.
@@ -228,6 +230,27 @@ pub fn check_meaning(text: &str, mv: Move) -> Result<(), Refused> {
     }
 }
 
+/// Can the player read this meaning? It is in the letters of their language. A name in Latin letters may stand in it. For a Hindi
+/// player two of 30 meanings came in Kannada and Telugu letters on 28 Dec 2026.
+pub fn can_be_read(text: &str, ui: Lang) -> bool {
+    let letters: Vec<char> = text.replace(PRICE, " ").chars().filter(|c| c.is_alphabetic()).collect();
+    let own = letters.iter().filter(|c| block(ui).contains(&(**c as u32))).count();
+    own * 2 > letters.len() && letters.iter().all(|c| (*c as u32) < 0x0900 || block(ui).contains(&(*c as u32)))
+}
+
+/// Does a meaning speak about the customer, and not to them? "Their effort in speaking Kannada is nice" is a note, and nobody
+/// says it at the roadside. "They dug up the road" is fine. A meaning that is refused by mistake costs nothing: the character has
+/// lines of the scene.
+pub fn speaks_about_them(text: &str, ui: Lang) -> bool {
+    let words = words_of(text);
+    let any = |list: &[&str]| words.iter().any(|w| list.contains(&w.as_str()));
+    match ui {
+        Lang::En => any(&["customer", "customer's", "translation"]) || (any(&["their", "they", "them"]) && any(&["effort", "efforts", "speak", "speaking", "language"])),
+        Lang::Hi => any(&["ग्राहक", "अनुवाद"]) || (any(&["उनका", "उनकी", "उनके", "वे"]) && any(&["कोशिश", "प्रयास", "भाषा", "बोलने"])),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -237,5 +260,18 @@ mod tests {
     fn he_does_not_guess_that_a_tamil_customer_is_a_little_brother() {
         assert!(guesses_who("வணக்கம் தம்பி, மழை பெய்யுமான்னு வானத்தைப் பாத்துக்கோங்க. எங்க போகணும்?", Lang::Ta));
         assert!(!guesses_who("வணக்கம், மழை பெய்யுமான்னு வானத்தைப் பாத்துக்கோங்க. எங்க போகணும்?", Lang::Ta));
+    }
+    /// Seen by a judge on 27 Dec 2026, and in a test of 30 lines on 28 Dec 2026.
+    #[test]
+    fn a_meaning_is_said_to_the_player_in_letters_that_they_can_read() {
+        for (text, ui) in [("Their effort in speaking Kannada is nice", Lang::En), ("हिंदी में अनुवाद: बंगाली सुनकर मन अच्छा हो गया", Lang::Hi), ("उनकी कोशिश अच्छी है", Lang::Hi)] {
+            assert!(speaks_about_them(text, ui), "{text}");
+        }
+        for (text, ui) in [("You speak Kannada nicely, good try", Lang::En), ("They dug up the road again, {price} rupees", Lang::En), ("आप अच्छी कन्नड़ बोलते हैं", Lang::Hi)] {
+            assert!(!speaks_about_them(text, ui) && can_be_read(text, ui), "{text}");
+        }
+        assert!(!can_be_read("ಹೀಗೆ ಕನ್ನಡ ಕೇಳಿ ತುಂಬಾ ಸಂತೋಷವಾಯಿತು. ₹{price}.", Lang::Hi));
+        assert!(!can_be_read("Charminar? అక్కడే బిర్యానీ దొరుకుతుంది", Lang::En));
+        assert!(can_be_read("T Nagar? {price} रुपये लगेंगे", Lang::Hi));
     }
 }
