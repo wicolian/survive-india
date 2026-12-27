@@ -326,6 +326,7 @@
   "ear.notHeard": "I did not hear {word} well.",
   "ear.notHeardSome": "I did not hear some words well.",
   "ear.understood": "{who} understood you. Grey words did not count.",
+  "ear.gotYou": "{who} understood you.",
   "page.say": "How do I say this?",
   "say.title": "Speak your language.\nHear it in {language}.",
   "say.to": "The language of the street",

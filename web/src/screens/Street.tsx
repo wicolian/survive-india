@@ -18,7 +18,7 @@ import { Playback, RoadMeter } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
 import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
-import { gotThrough, notHeard } from "./EarSays";
+import { gotThrough, noDoubtLeft, notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
 
 /** The tiles of the whole line say what he heard. Of a line in the player's own words there are none, or only one word. */
@@ -107,7 +107,8 @@ export function Street() {
 
   // A red word is enough to look at. The grey ones wait until it is done.
   const unsure = ear && firstRed(ear.report.words) < 0 ? notHeard(ear.report) : null;
-  const grey = unsure && turn && gotThrough(ear!.report, turn) ? t("ear.understood", { who }) : unsure;
+  const calm = !!ear && !!turn && noDoubtLeft(ear.report, turn);
+  const grey = unsure && turn && gotThrough(ear!.report, turn) ? t(calm ? "ear.gotYou" : "ear.understood", { who }) : unsure;
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -125,7 +126,7 @@ export function Street() {
           {reviewing ? (
             <WordCard key={ear.open} ear={ear} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />
           ) : (
-            <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} />
+            <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} calm={calm} />
           )}
           {/* First the red words. When they are done, the word that nobody could tell. */}
           {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : grey}</p>}

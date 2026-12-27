@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { EarReport, EarWord, HeardLine } from "../contract";
-import { gotThrough } from "../screens/EarSays";
+import type { EarReport, EarWord, HeardLine, Listen } from "../contract";
+import { gotThrough, noDoubtLeft } from "../screens/EarSays";
 import { showsScript } from "./store";
 
 it("shows a new player the letters of the street only when the app is in the same letters, until the player decides", () => {
@@ -19,4 +19,16 @@ it("says that he understood only when he answered the line, and never next to a 
   expect(gotThrough(report("ok", "unsure"), { heard, mood: "confused" })).toBe(false);
   expect(gotThrough(report("ok", "unsure"), { mood: "idle" })).toBe(false);
   expect(gotThrough(report("slip", "unsure"), { heard, mood: "idle" })).toBe(false);
+});
+
+it("shows a word that it is not sure of as no mistake, only when he understood and no listen wrote another word", () => {
+  const word = (meant: string, heard: string, verdict: EarWord["verdict"]) => ({ meant, meantRoman: meant, heard, verdict }) as EarWord;
+  const listen = (words: number[], ...wrote: (string | null)[]): Listen => ({ words, from: 0, to: 1, mode: "transcribe", text: "x", wrote });
+  const said = (...listens: Listen[]) => ({ words: [word("ನಮಸ್ಕಾರ", "ನಮಸ್ಕಾರ", "ok"), word("ಅಣ್ಣ", "ಅನ್ನ", "unsure")], listens }) as unknown as EarReport;
+  const whole = listen([0, 1], "ನಮಸ್ಕಾರ", "ಅಣ್ಣ");
+  const turn = { heard: { text: "ನಮಸ್ಕಾರ ಅಣ್ಣ", roman: "namaskaara aNNa" }, mood: "idle" } as const;
+  expect(noDoubtLeft(said(whole, listen([1], null)), turn)).toBe(true);
+  expect(noDoubtLeft(said(whole, listen([1], "ಅನ್ನ")), turn)).toBe(false);
+  expect(noDoubtLeft(said(whole, listen([1], "ಅಣ್ಣ")), { ...turn, mood: "confused" })).toBe(false);
+  expect(noDoubtLeft(said(), turn)).toBe(false);
 });

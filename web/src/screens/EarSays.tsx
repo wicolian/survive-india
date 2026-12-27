@@ -20,6 +20,11 @@ export function notHeard({ words }: EarReport): string | null {
 export const gotThrough = ({ words }: EarReport, { heard, mood, misheard }: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
   !!heard && !heard.wrong && !misheard && mood !== "confused" && firstOpen(words) < 0;
 
+/** He understood, and no listen wrote another word: "not sure" is about our ear, and nothing on the page looks like a mistake. */
+export const noDoubtLeft = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
+  gotThrough(report, turn) &&
+  report.words.every((w) => w.verdict !== "unsure" || !!evidence(report, w)?.shown.every((l) => l.says !== "near" && l.says !== "other"));
+
 /** Every word passed. It says what the ear did, and not how well the player spoke. */
 export const allHeard = ({ words }: EarReport) => (words.length === 1 ? t("lab.clearOne", { word: words[0]!.meantRoman }) : t("lab.clear", { n: words.length }));
 

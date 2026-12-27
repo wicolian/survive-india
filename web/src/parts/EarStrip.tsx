@@ -30,11 +30,13 @@ interface Props {
   onOpen?: (i: number) => void;
   /** The words can be opened now. Before that they are buttons at rest, so the tiles never start again. */
   ready?: boolean;
+  /** He understood the line, and no listen wrote another word: a word that we are not sure of does not look like a mistake. */
+  calm?: boolean;
 }
 
 /** The ear strip: the line you said, as painted tiles. A clear word is painted green. A red word turns over and shows
  *  what it sounded like. A word in doubt stays unpainted: no colour, no mark. When it sounded like another word alone, it has a yellow edge. */
-export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false }: Props) {
+export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false, calm = false }: Props) {
   let n = 0;
   const tiles = tilesOf(report), step = tileMs(tiles);
   const oneUnsure = report.words.filter((w) => w.verdict === "unsure").length === 1;
@@ -42,6 +44,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
   return (
     <ol
       className="strip"
+      data-calm={calm || undefined}
       data-many={report.words.filter((w) => w.verdict === "slip" || w.verdict === "missing").length > 1 || undefined}
       style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
       {report.words.map((w, i) => {
@@ -81,7 +84,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false 
               {w.verdict === "missing" && t("strip.gone")}
               {w.verdict === "unsure" && oneUnsure && t("strip.notSure")}
             </span>
-            <span className="sr">{says(w)}</span>
+            <span className="sr">{calm && w.verdict === "unsure" ? w.meantRoman : says(w)}</span>
           </>
         );
         return (
