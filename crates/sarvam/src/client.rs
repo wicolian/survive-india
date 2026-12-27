@@ -306,16 +306,23 @@ impl<T: Transport> Sarvam<T> {
 
     /// Do the two texts of each pair mean the same? From 0, no, to 1, yes. Sarvam Prism answers all of them at once.
     pub async fn alike(&self, pairs: &[(&str, &str)], limit: Limit) -> Result<Reply<Vec<f64>>, Error> {
-        let (mut state, mut questions) = (serde_json::Map::new(), serde_json::Map::new());
+        let (mut state, mut questions) = (serde_json::Map::new(), vec![]);
         for (i, (said, line)) in pairs.iter().enumerate() {
             state.insert(format!("said{i}"), json!(said));
             state.insert(format!("line{i}"), json!(line));
-            questions.insert(format!("q{i}"), json!({"type": "noul", "instructions": format!("Do `said{i}` and `line{i}` mean the same?")}));
+            questions.push(format!("Do `said{i}` and `line{i}` mean the same?"));
         }
+        self.prism(Value::Object(state), &questions, limit).await
+    }
+
+    /// One probability per question, in the caller's order. A partial answer is a failure.
+    pub async fn prism(&self, state: Value, prompts: &[String], limit: Limit) -> Result<Reply<Vec<f64>>, Error> {
+        let questions: serde_json::Map<_, _> = prompts.iter().enumerate()
+            .map(|(i, q)| (format!("q{i}"), json!({"type": "noul", "instructions": q}))).collect();
         let body = json!({"model": "sarvam-prism", "state": state, "questions": questions}).to_string();
         let (bytes, ms) = self.whole("/v2/systemone", JSON.into(), body.clone().into_bytes(), limit).await?;
         let raw: Value = parse(&bytes)?;
-        let value = (0..pairs.len()).map(|i| raw["answers"][format!("q{i}")]["noul"].as_f64()).collect::<Option<Vec<_>>>();
+        let value = (0..prompts.len()).map(|i| raw["answers"][format!("q{i}")]["noul"].as_f64()).collect::<Option<Vec<_>>>();
         let value = value.ok_or_else(|| Error::Shape("Prism left a question without an answer".into()))?;
         Ok(Reply { value, cost: Cost::asked(raw["usage"]["input_tokens"].as_u64().unwrap_or(body.len() as u64)), ms })
     }

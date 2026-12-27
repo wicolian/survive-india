@@ -6,8 +6,9 @@ use crate::desk::{code, speaks};
 use crate::play::Street;
 use crate::sound::Sound;
 use engine::{Moment, Scene};
-use sarvam::Transport;
+use sarvam::{Limit, Transport};
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 use strict_ear::Lang;
@@ -28,24 +29,50 @@ static ENDINGS: LazyLock<Vec<[Ending; 2]>> = LazyLock::new(|| serde_json::from_s
 pub(super) struct Last {
     pair: usize,
     side: usize,
+    #[serde(default)]
+    correct: Option<usize>,
     tried: bool,
     open: bool,
 }
 
 impl<T: Transport> Street<'_, T> {
     /// After all three lines, also on a card that was kept. A doctor, the police or a lawyer gives no made-up instruction.
-    pub(super) fn surprise(&self, own: &mut OwnTalk, scene: &Scene) -> Option<OwnSurprise> {
+    pub(super) async fn surprise(&self, own: &mut OwnTalk, scene: &Scene, meaning: &str) -> Option<OwnSurprise> {
         if !own.talk.over() || !own.talk.missed().is_empty() || own.topic.shown() != Topic::Other {
+            return None;
+        }
+        let (visitor, answer) = own.told.last()?;
+        let mut state = json!({
+            "person": own.plan.role, "place": own.topic.place(), "goal": own.plan.goal,
+            "visitor": visitor, "answer": answer, "meaning": meaning,
+        });
+        // Judge each side separately. A shopkeeper fetching another size can ask you to wait, but not to go.
+        let mut questions = vec![];
+        for (i, end) in ENDINGS.iter().flatten().enumerate() {
+            state[format!("next{i}")] = json!(end.line.get(&Lang::En)?);
+            questions.push(format!(
+                "At `place`, would `person` naturally say `next{i}` to this visitor immediately after their `answer`? \
+                 Require a practical reason in this exchange. Reject a contradiction, a new errand or a change of time."
+            ));
+        }
+        let scores = self.desk.prism(state, &questions, Limit::new(200, 1)).await?;
+        let fit: Vec<_> = scores.iter().enumerate().filter(|(_, score)| **score >= 0.7).map(|(i, _)| i).collect();
+        if fit.is_empty() {
             return None;
         }
         let mut coins = [0; 2];
         getrandom::fill(&mut coins).ok()?;
-        let (pair, side) = (usize::from(coins[0]) % ENDINGS.len(), usize::from(coins[1] & 1));
+        let i = fit[usize::from(coins[0]) % fit.len()];
+        let (pair, side) = (i / 2, i % 2);
         let (both, ui) = (&ENDINGS[pair], speaks(&own.ui).unwrap_or(Lang::En));
         let sound = Sound::acted(both[side].line.get(&scene.lang)?, code(scene.lang), &scene.npc.voice, Moment::Talk, false);
         let [a, b] = both.each_ref().map(|e| e.action.get(&ui).cloned());
-        let out = OwnSurprise { audio: self.signer.listening(&sound)?, actions: [a?, b?] };
-        own.ending = Some(Last { pair, side, tried: false, open: true });
+        // Even when only one instruction fits, its button must not always be on the same side.
+        let reversed = coins[1] & 1 == 1;
+        let actions = if reversed { [b?, a?] } else { [a?, b?] };
+        let correct = Some(if reversed { 1 - side } else { side });
+        let out = OwnSurprise { audio: self.signer.listening(&sound)?, actions };
+        own.ending = Some(Last { pair, side, correct, tried: false, open: true });
         Some(out)
     }
 }
@@ -59,7 +86,11 @@ impl OwnTalk {
         let ui = speaks(&self.ui).unwrap_or(Lang::En);
         let last = self.ending.as_mut().filter(|l| l.open).ok_or(Fail::Gone)?;
         let end = ENDINGS.get(last.pair).ok_or(Fail::Gone)?.get(last.side).ok_or(Fail::Gone)?;
-        let right = last.side == action;
+        // Old cards had fixed button order. Their third pair was retired, so never grade it as the new one.
+        if last.correct.is_none() && last.pair == 2 {
+            return Err(Fail::Gone.into());
+        }
+        let right = last.correct.unwrap_or(last.side) == action;
         last.open = !right && !last.tried;
         last.tried = true;
         let say = |words: &Words| words.get(&ui).cloned().unwrap_or_default();
