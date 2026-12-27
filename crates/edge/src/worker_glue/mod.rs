@@ -1,6 +1,7 @@
 //! Everything that knows about Cloudflare: routes, Durable Objects, and the way out to Sarvam.
 
 mod ear;
+mod mcp;
 mod net;
 mod objects;
 mod phone;
@@ -101,6 +102,12 @@ impl Shop {
 async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let came = Date::now().as_millis();
     let path = near::meant(&req.path(), req.headers().get(near::FOR)?.as_deref()).to_string();
+    if path == "/mcp" {
+        return mcp::answer(req, &env, &ctx).await;
+    }
+    if path.starts_with("/.well-known/oauth-") || path.starts_with("/.well-known/openid-configuration") {
+        return Ok(Response::empty()?.with_status(404));
+    }
     if path == "/api/telegram" {
         return telegram::hook(req, env, &ctx).await;
     }

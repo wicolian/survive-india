@@ -10,6 +10,7 @@ import { askForKey } from "./own-key";
 import { street } from "./stage/street";
 import { Broken } from "./parts/Broken";
 import { stayOnPage } from "./parts/FilePick";
+import { talkLink } from "./talk/link";
 import { takes } from "./takes";
 import "./styles/base.css";
 import "./styles/play.css";
@@ -26,7 +27,8 @@ const demoOf = (search: string) => { const w = new URLSearchParams(search).get("
 let showing = demoOf(location.search);
 const nextDay = showing === "tomorrow";
 const watching = showing !== null;
-const ui = watching ? "en-IN" : firstUi();
+const linked = location.hash.startsWith("#talk/") && !watching ? talkLink(location.hash.slice("#talk/".length)) : null;
+const ui = watching ? "en-IN" : linked?.ui ?? firstUi();
 const [net] = await Promise.all([openTransport(), loadUi(ui)]);
 // A recorded ride is not the voice of the player, so it never gets to the recordings.
 const { game, watch, word } = nextDay

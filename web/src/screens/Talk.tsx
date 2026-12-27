@@ -19,6 +19,7 @@ import { Remind } from "../parts/Remind";
 import { Rest } from "../parts/Rest";
 import { FileTalk, TalkButton } from "../parts/TalkButton";
 import { comeTomorrow, keepLines, keepTalk, lines, toSay } from "../talk/lines";
+import { talkLink } from "../talk/link";
 import { Place } from "../talk/Place";
 import { isMarket, sceneOf } from "../talk/scene";
 import { Show } from "../talk/Show";
@@ -33,7 +34,7 @@ const SLOW = 0.72;
 /** The page asks for these three without a microphone. */
 const WISHES = ["own.ex1", "own.ex2", "own.ex3"] as const satisfies readonly Key[];
 
-type Wish = { audio: Blob } | { wish: string };
+type Wish = { audio: Blob } | { wish: string } | { ready: string };
 /** What is known of the talk while it is being made. */
 interface Making {
   role?: string;
@@ -53,6 +54,7 @@ function OwnTalkPage() {
   const { game, state } = useGame();
   const part = usePart();
   const [stage, setStage] = useState<"wish" | "talk" | "listen" | "card" | "recall" | "word">("wish");
+  const [suggested, setSuggested] = useState<string>();
   const [picked, setLang] = useState<Lang | null>(null);
   const lang = picked ?? state.scene?.lang ?? "kn-IN";
   const [no, setNo] = useState<OwnNo | null>(null);
@@ -92,7 +94,7 @@ function OwnTalkPage() {
     if (by === "last" && (how === "blocked" || how === "failed")) talk.setWrong(t("listen.failed"));
   };
 
-  const make = async (wish: Wish, live: () => boolean) => {
+  const make = async (wish: Wish, live: () => boolean, language = lang) => {
     setNo(null);
     setFailed(null);
     setExample(null);
@@ -109,7 +111,7 @@ function OwnTalkPage() {
       if ("opening" in p) void hear(p.opening.audio, "person");
     };
     try {
-      const made = await game.net.plan({ ...wish, lang, ui: state.ui }, undefined, got);
+      const made = await game.net.plan({ ...wish, lang: language, ui: state.ui }, undefined, got);
       if (!live()) return;
       if ("no" in made) {
         setNo(made.no);
@@ -120,7 +122,7 @@ function OwnTalkPage() {
       if (!live()) return;
       game.speaker.stop();
       setStage("wish");
-      if (e instanceof NetError && e.failure !== "audio" && e.failure !== "budget") setFailed(wish);
+      if (e instanceof NetError && e.failure !== "audio" && e.failure !== "budget" && e.failure !== "gone") setFailed(wish);
       throw e;
     }
   };
@@ -321,6 +323,25 @@ function OwnTalkPage() {
     scrollTo(0, 0);
   }, [stage]);
 
+  // Clear the fragment before opening the signed plan. A changed or expired seal
+  // returns to the usual question without submitting a new wish.
+  useEffect(() => {
+    if (!part.startsWith("lang=")) return;
+    const link = talkLink(part);
+    swapPage("talk");
+    fresh();
+    setSuggested(link?.wish);
+    if (!link) return talk.setWrong(t("trouble.gone.title"));
+    setLang(link.lang);
+    const { ready } = link;
+    if (ready) {
+      const mine = talk.turn.current;
+      void make({ ready }, () => mine === talk.turn.current, link.lang).catch((e) => {
+        if (mine === talk.turn.current) talk.fail(e);
+      });
+    }
+  }, [part]);
+
   // "#talk/example" opens the recorded talk, so another page can link to it.
   useEffect(() => {
     if (part !== "example") return;
@@ -377,6 +398,7 @@ function OwnTalkPage() {
     return (
       <>
         <Wishes
+          suggested={suggested}
           lang={lang}
           onLang={(l) => (talk.clear(), setNo(null), setLang(l))}
           talk={talk}
@@ -753,6 +775,7 @@ function NextLine({ own, turn, at, busy, hear }: { own: OwnTalk; turn: OwnTurn |
 }
 
 interface WishesProps {
+  suggested?: string;
   lang: Lang;
   onLang: (l: Lang) => void;
   talk: ReturnType<typeof useTalk>;
@@ -768,7 +791,7 @@ interface WishesProps {
 }
 
 /** One question. The language of the street has a good first answer, so a spoken wish is all that it takes. */
-function Wishes({ lang, onLang, talk, no, failed, retry, ask, example, open, show, onTap, onFile }: WishesProps) {
+function Wishes({ suggested, lang, onLang, talk, no, failed, retry, ask, example, open, show, onTap, onFile }: WishesProps) {
   const { state } = useGame();
   const { mic, wrong, noMic, rest } = talk;
   const [kept] = useState(cards);
@@ -793,6 +816,12 @@ function Wishes({ lang, onLang, talk, no, failed, retry, ask, example, open, sho
       <p className="lead">{t("own.lead", { language: languageName(lang, state.ui) })}</p>
       <div className="lab">
         {!rest && <Letters lang={lang} label={t("say.to")} onPick={onLang} />}
+        {suggested && !rest && (
+          <button type="button" className="own-row" disabled={busy} onClick={() => ask(suggested)}>
+            <Icon name="on" size={20} />
+            <bdi style={{ overflowWrap: "anywhere" }}>{suggested}</bdi>
+          </button>
+        )}
         {no && (
           <p className="note" role="alert">
             {t(no === "harmful" ? "own.harm" : "own.no")}
