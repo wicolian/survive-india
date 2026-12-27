@@ -6,8 +6,7 @@ import { isThisLine } from "../../ear/other-line";
 import { openWay } from "../../net/near";
 import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
-import { languageList } from "./language";
-import { askFirst, meansFor } from "./first";
+import { meansFor, topMenus } from "./first";
 import { keep, lastScene, micWorks } from "../../game/first";
 import { take } from "./floor";
 import { restLine, restReason, resting, setRest, whenResting } from "./rest";
@@ -20,7 +19,7 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
 const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]");
-const mic = $<HTMLButtonElement>("[data-mic]"), language = $<HTMLButtonElement>("[data-language]");
+const mic = $<HTMLButtonElement>("[data-mic]");
 const scene = makeScene($(".hero-street"));
 const doubt = $<HTMLDetailsElement>("[data-doubt]");
 const micLabel = mic.getAttribute("aria-label")!;
@@ -53,9 +52,11 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clip = (l: Line, mood: Mood) => `/literal/${l.id}-${mood}.mp3`;
 const el = (tag: string, text: string, lang?: string) => Object.assign(document.createElement(tag), { textContent: text, ...(lang ? { lang } : {}) });
 
+const showMenus = topMenus(hero, { now: () => line, changed: () => write(), go: (l) => { take(leave); choose(lines.indexOf(l)); } });
+
 // ---- what the sheet shows
 
-function face(name: "first" | "say" | "out" | "miss" | "clip") {
+function face(name: "say" | "out" | "miss" | "clip") {
   const held = document.activeElement?.closest<HTMLElement>("[data-face-of]");
   hero.dataset.face = name;
   if (name !== "out") $<HTMLDetailsElement>("[data-face-of=out] details").open = false;
@@ -166,7 +167,8 @@ function choose(n: number) {
   scene.drop(null);
   scene.npc("idle");
   scene.city(line.scene, [line.wrong, line.right]);
-  $("[data-tongue]").textContent = language.textContent = copy.languages[line.lang];
+  $("[data-tongue]").textContent = copy.languages[line.lang];
+  showMenus();
   mic.setAttribute("aria-label", micLabel);
   note.textContent = startNote();
   write();
@@ -563,8 +565,6 @@ for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.oncl
 note.onclick = () => { if (hero.dataset.state === "idle" && !resting()) mic.click(); };
 $("[data-retry]").onclick = () => { if (!kept) return; touch(); face("say"); scene.npc("listening"); void send(++turn); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-word]")) b.onclick = () => { touch(); void oneWord(b.dataset.word as "meant" | "heard", b); };
-const first = lines.flatMap((l, i) => (lines.findIndex((o) => o.lang === l.lang) === i ? [i] : []));
-languageList(language, first.map((i) => copy.languages[lines[i]!.lang]), () => first.findIndex((i) => lines[i]!.lang === line.lang), (i) => { take(leave); choose(first[i]!); });
 $("[data-clip]").onclick = () => { if (!shot) return; touch(); if (shot?.own) { turn++; hush(); $("[data-clip-source]").textContent = ""; clipStep("ask"); } else void makeClip(false); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-voice]")) b.onclick = () => { touch(); void makeClip(b.dataset.voice === "own"); };
 $("[data-share]").onclick = () => { if (film) void navigator.share({ files: [film], text: `${shareText()} https://${ADDRESS}` }).catch(() => { /* the visitor closed the share sheet */ }); };
@@ -589,7 +589,6 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.a
 // Let the entire picture frame the driver. No panel overlaps the scene.
 function cover() { scene.cover({ bottom: 0 }); }
 choose(at);
-askFirst(hero, { show: () => face("first"), done: (scene) => { touch(); choose(Math.max(0, lines.findIndex((l) => l.scene === scene))); } });
 void openNow().then((r) => { if (!r.open) setRest(r); });
 openWay();
 if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {

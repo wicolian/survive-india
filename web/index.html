@@ -13,12 +13,10 @@
     <a class="skip" href="#main">Go to the text</a>
     <main id="main">
       <section class="hero" data-state="idle" data-face="say">
-        <!-- A first visit starts with two questions (game/first.ts). Set here, so that the line does not flash before them. -->
-        <script>try { if (!location.hash && !/[?&](line|watch|ride|key)\b/.test(location.search) && !["ui", "scene", "first"].some((k) => localStorage.getItem("street." + k))) document.currentScript.parentElement.dataset.face = "first" } catch {}</script>
         <div class="intro">
           <div class="mast">
             <h1>Survive India</h1>
-            <button class="language" data-language type="button" aria-haspopup="dialog">Kannada</button>
+            <div><button class="language" data-speaks type="button" aria-haspopup="dialog">English</button><button class="language" data-city type="button" aria-haspopup="dialog">Bengaluru</button></div>
           </div>
           <p class="lead">Speak <span data-tongue>Kannada</span> and be understood.</p>
           <p>For your first weeks in a new city.</p>
@@ -42,11 +40,6 @@
           <p data-bubble hidden></p>
         </div>
         <div class="hero-sheet">
-          <div data-face-of="first" inert>
-            <h2 data-first-title tabindex="-1">What do you speak?</h2>
-            <div class="picks" data-picks></div>
-            <button type="button" class="link" data-skip>Skip</button>
-          </div>
           <div data-face-of="say">
             <a class="due" data-due href="/play/#talk/lines" hidden><b></b><span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" /></svg></a>
             <p class="ask" data-ask>Tell Manju how far your village is.</p>
