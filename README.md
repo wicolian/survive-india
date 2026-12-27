@@ -14,9 +14,9 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 
 ## Try it in 30 seconds
 
-1. Open [the street](https://survive.kelashik.in) on a phone or a laptop. Tap the mic and read the Kannada line aloud. English letters are under it.
-2. See three things for each word: what you meant, what speech to text wrote, and what the street heard.
-3. Tap **Play a ride** and bargain. Say *halli* on purpose and see what lands on the auto.
+1. Open [the street](https://survive.kelashik.in) on a phone or a laptop. Tap the mic and read the Kannada line aloud. English letters are under it. Say it right and the village lands on the road.
+2. Take the dare: **Now say it wrong**. Keep your tongue flat, say *halli*, and a lizard lands instead. You see what you meant, what speech to text wrote, and what the street heard.
+3. Tap **Now bargain for the fare** and get into the auto.
 
 Cannot talk now? Tap **Hear it**, then **Hear an example mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
@@ -27,7 +27,9 @@ Cannot talk now? Tap **Hear it**, then **Hear an example mistake**, or [watch a 
 | ![An auto driver at Majestic in the evening. His meter shows 300 rupees](web/public/site/ride-ask.webp) | ![A low red stool stands next to the auto, because the word for house was said like the word for low stool](web/public/site/ride-stool.webp) | ![The driver smiles. His meter shows 170 rupees](web/public/site/ride-fair.webp) |
 | You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again | The receipt compares his first price with what you paid |
 
-Be rude and he gets angry. Say sorry and he calms down. The word you missed comes back right after the ride, in a new sentence with a gap where the word goes. It comes back the next day too, until you get it right three times in a row.
+He answers about 1.4 seconds after you stop talking ([how we measured](crates/edge/README.md)). Be rude and he gets angry. Say sorry and he calms down.
+
+**Ride again and it is another day.** It rains, or India won the match, or there is a long petrol queue. His mood and his first price change with it, and the word you missed is waiting in his first lines. It comes back the next day too, until you get it right three times in a row.
 
 There are 12 scenes in 10 languages: Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia.
 
