@@ -611,3 +611,8 @@ export function say(id: string) {
   hero.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   mic.focus({ preventScroll: true });
 }
+// A tap before this script was there (a slow phone): index.html kept it. The browser opens the mic only while the tap still counts.
+if ("early" in mic.dataset) {
+  delete mic.dataset.early;
+  if (navigator.userActivation?.isActive) mic.click();
+}

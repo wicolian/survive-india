@@ -80,7 +80,7 @@
 [data-state="listening"] .mic::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: 0.3; scale: calc(1.1 + var(--level, 0) * 0.4); }
 [data-state="listening"] .mic::after { content: ""; width: 31%; aspect-ratio: 1; background: var(--meter-black); border-radius: 18%; }
 [data-state="listening"] .mic svg { display: none; }
-:is([data-state="checking"], [data-state="opening"]) .mic { opacity: 0.6; }
+:is([data-state="checking"], [data-state="opening"]) .mic, .mic[data-early] { opacity: 0.6; }
 .listen, [data-face-of="out"] summary { font-size: 0.9375rem; color: var(--ink-2); }
 .listen svg { width: 1.25rem; }
 [data-note] { display: grid; align-items: center; min-height: 2.75rem; text-wrap: balance; }

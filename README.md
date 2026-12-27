@@ -31,6 +31,8 @@ He answers about 1.4 seconds after you stop talking ([how we measured](crates/ed
 
 **Ride again and it is another day.** It rains, or India won the match, or there is a long petrol queue. His mood and his first price change with it, and the word you missed is waiting in his first lines. It comes back the next day too, until you get it right three times in a row.
 
+![The same auto on five days: rain, sunrise with the first customer, cricket flags after India won, a petrol queue, and late at night on the way home](docs/media/days.webp)
+
 There are 12 scenes in 10 languages: Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia.
 
 ## Who it is for
