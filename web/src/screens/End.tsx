@@ -119,7 +119,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             </dl>
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
-            {!state.computer && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {!state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           <SlipCard watching={watching} />
           <Manners />

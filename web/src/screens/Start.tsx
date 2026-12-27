@@ -71,8 +71,13 @@ export function Start() {
               <div className="destination" inert={demo}>
                 <h1>{scene?.goal ?? t("start.loading")}</h1>
                 {scenes && <Cities scenes={scenes} now={scene} onPick={game.pick} />}
-                <button type="button" className="btn main wide" disabled={!scene || state.mic !== "off"} onClick={game.go}>
-                  {t("start.go")}
+                {state.left && (
+                  <button type="button" className="btn main wide" onClick={() => void game.takeUp()}>
+                    {t("street.carryOn")}
+                  </button>
+                )}
+                <button type="button" className={state.left ? "btn wide" : "btn main wide"} disabled={!scene || state.mic !== "off"} onClick={game.go}>
+                  {t(state.left ? "trouble.newRide" : "start.go")}
                 </button>
               </div>
               {scene && (demo || import.meta.env.VITE_TRANSPORT !== "mock") && <PracticeCard />}

@@ -10,7 +10,7 @@ import { openWay } from "../net/near";
 import type { Transport } from "../net/transport";
 import { pushLevel } from "../stage/level";
 import { street } from "../stage/street";
-import { createGame, type Deps, type Game, type State } from "./store";
+import { createGame, type Deps, type Game, type LeftRide, type State } from "./store";
 
 /** `VITE_TRANSPORT=mock` builds the canned street. Without it the mock is not in the bundle at all. */
 export async function openTransport(): Promise<Transport> {
@@ -37,6 +37,24 @@ const storage = {
   load<T>(key: string): T | null {
     try {
       return JSON.parse(localStorage.getItem(`street.${key}`) ?? "null") as T | null;
+    } catch {
+      return null;
+    }
+  },
+};
+
+const rideInTab: NonNullable<Deps["ride"]> = {
+  save(ride) {
+    try {
+      if (ride) sessionStorage.setItem("street.ride", JSON.stringify(ride));
+      else sessionStorage.removeItem("street.ride");
+    } catch {
+      // Private mode: a reload begins a new ride.
+    }
+  },
+  load() {
+    try {
+      return JSON.parse(sessionStorage.getItem("street.ride") ?? "null") as LeftRide | null;
     } catch {
       return null;
     }
@@ -70,6 +88,8 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       },
       loadUi,
       ...storage,
+      // A ride that plays by itself brings its own microphone, and it must not be offered as the ride of the player.
+      ...(other.recorder ? {} : { ride: rideInTab }),
       ...other,
     },
     ui,

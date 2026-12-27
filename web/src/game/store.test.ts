@@ -11,7 +11,7 @@ import type { Feel } from "./tone";
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
 
 /** The real store on the canned street. Only the hardware is fake. */
-async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown> } = {}) {
+async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[]; query?: string; record?: Recorder["record"]; clipOf?: Deps["clipOf"]; mishears?: true; kept?: Record<string, unknown>; tab?: { ride: string }; stay?: true } = {}) {
   const net = { ...mockTransport(new URLSearchParams(`ms=0&say=${say}&${over.query ?? ""}`)), ...over.net };
   const turn = vi.spyOn(net, "turn");
   const clips = over.clips ?? [];
@@ -35,17 +35,48 @@ async function ride(say: string, over: { net?: Partial<Transport>; clips?: Clip[
       loadUi: async () => {},
       save: (k, v) => void (saved[k] = v),
       load: <T,>(key: string) => (over.kept?.[key] ?? null) as T | null,
+      ...(over.tab && { ride: { save: (r: unknown) => void (over.tab!.ride = JSON.stringify(r)), load: () => JSON.parse(over.tab!.ride) } }),
       clipOf: over.clipOf ?? (async () => ({ wav: new Blob(["file"]), seconds: 2, spoke: true })),
     },
     "en-IN",
   );
   const until = (ok: (s: State) => boolean) => vi.waitFor(() => (expect(ok(game.get())).toBe(true), game.get()));
   await game.loadScenes();
+  if (over.stay) return { game, until, turn, record, saved, did, buzzed };
   if (over.mishears) game.pick(game.get().scenes!.find(canMishear)!);
   game.board();
   await until((s) => s.mode === "yours");
   return { game, until, turn, record, saved, did, buzzed };
 }
+
+describe("a ride that a reload cut", () => {
+  it("goes on at the same price, with the same ride on the server", async () => {
+    const tab = { ride: "null" };
+    const before = await ride("ok", { tab });
+    before.game.talk();
+    const { turn } = await before.until((s) => s.turn?.turn === 1 && s.mode === "yours");
+
+    const after = await ride("ok", { tab, stay: true });
+    expect(after.game.get().left).not.toBeNull();
+    void after.game.takeUp();
+    const back = await after.until((s) => s.mode === "yours");
+    expect(back).toMatchObject({ screen: "street", turn: { turn: 1, money: turn!.money } });
+    after.game.talk();
+    await vi.waitFor(() => expect(after.turn.mock.calls[0]?.[0].session).toBe(turn!.session));
+  });
+
+  it("does not say that no word slipped, when one did before the reload", async () => {
+    const tab = { ride: "null" };
+    const before = await ride("slip,ok", { tab });
+    before.game.talk();
+    await before.until((s) => s.mode === "review");
+    before.game.carryOn();
+
+    const after = await ride("ok", { tab, stay: true });
+    void after.game.takeUp();
+    expect((await after.until((s) => s.mode === "yours")).slipLost).toBe(true);
+  });
+});
 
 describe("a turn", () => {
   it("opens the red word, and a good second try turns it green and is kept", async () => {

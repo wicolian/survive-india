@@ -183,7 +183,19 @@ export interface State {
   rode: boolean;
   /** The last file was not a sound. */
   badFile: boolean;
+  /** A ride that was left in the middle, by a reload or by "back". The start offers to go on with it. */
+  left: LeftRide | null;
+  /** This ride was left and taken up again, and a word had slipped before. Its sound is gone, so the end does not say "no slips". */
+  slipLost: boolean;
 }
+
+/** What a ride needs to go on. No sound of the player is in it: that stays in the memory of the page. */
+export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" | "computer" | "unsure" | "slipLost" | "ui"> {
+  scene: string;
+  began: number;
+}
+/** The server lets go of a ride after 15 minutes. The offer ends earlier, so that there is time for a few lines. */
+const LEFT_MS = 12 * 60_000;
 
 export interface Deps {
   net: Transport;
@@ -200,6 +212,8 @@ export interface Deps {
   loadUi(lang: Lang): Promise<void>;
   save(key: string, value: unknown): void;
   load<T>(key: string): T | null;
+  /** For this tab only: a ride that a reload would lose. */
+  ride?: { save(ride: LeftRide | null): void; load(): LeftRide | null };
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
   /** Where the words that come back are kept: the account, or a demo that brings its own. */
@@ -291,6 +305,18 @@ export function createGame(d: Deps, ui: Lang) {
     script: d.load<boolean>("script"),
     rode: false,
     badFile: false,
+    left: null,
+    slipLost: false,
+  };
+  let began = 0;
+  /** Null when nothing was said in it yet, when it is too old, or in another language than the page now. */
+  const leftRide = () => {
+    const ride = d.ride?.load() ?? null;
+    return ride?.turn?.stage === "talk" && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
+  };
+  const keepRide = () => {
+    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost } = state;
+    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, slipLost: slipLost || slips.length + cleared.length > 0 });
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -310,6 +336,7 @@ export function createGame(d: Deps, ui: Lang) {
   };
 
   const trouble = (e: unknown, again: () => void) => {
+    if (e instanceof NetError && e.failure === "gone") d.ride?.save(null);
     if (e instanceof MicError) set({ mic: "off", slow: false, trouble: { code: e.problem, again } });
     else if (e instanceof NetError)
       set({ mic: "off", slow: false, trouble: { code: e.failure, said: e.said, retryAfter: e.retryAfter, full: e.full, again } });
@@ -385,6 +412,7 @@ export function createGame(d: Deps, ui: Lang) {
   }
 
   const yourTurn = () => {
+    keepRide();
     act("idle");
     set({ mode: "yours", hint: lessonAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
@@ -426,8 +454,11 @@ export function createGame(d: Deps, ui: Lang) {
       computer: false,
       fresh: null,
       lesson: lessonFor(scene.id),
+      slipLost: false,
     });
     voice = 0;
+    began = Date.now();
+    d.ride?.save(null);
     try {
       if (replay) return await answer(id, replay.turn, replay.turn, replay.clip);
       const turn = await patient(id, arrive(scene), SLOW_MS);
@@ -532,6 +563,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (id !== flow) return;
 
     if (turn.stage !== "talk") {
+      d.ride?.save(null);
       act(turn.stage === "won" ? "happy" : "leaving");
       set({ mode: "over" });
       await d.wait(turn.stage === "won" ? 900 : 1600);
@@ -942,8 +974,9 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       set({ computer: true });
       await send({ ...c, computer: true });
-    } catch {
-      if (id === flow) trouble(new NetError("server"), () => void computerSays(src, send));
+    } catch (e) {
+      // A fetch that never got out is a TypeError: that is the network of the player and not our server.
+      if (id === flow) trouble(new NetError(e instanceof TypeError ? "offline" : "server"), () => void computerSays(src, send));
     }
   }
 
@@ -1059,12 +1092,26 @@ export function createGame(d: Deps, ui: Lang) {
       // Asked with the scenes, so that nobody gives the microphone to a street that is closed.
       const [scenes, room] = await Promise.all([d.net.scenes(state.ui), d.net.open().catch(() => null)]);
       const id = state.scene?.id ?? d.load<string>("scene");
-      set({ scenes, scene: scenes.find((s) => s.id === id) ?? scenes.find((s) => s.id === FIRST_SCENE) ?? scenes[0] ?? null });
+      set({ scenes, left: leftRide(), scene: scenes.find((s) => s.id === id) ?? scenes.find((s) => s.id === FIRST_SCENE) ?? scenes[0] ?? null });
       if (room?.open === false && state.screen === "start")
         trouble(new NetError("budget", undefined, room.retryAfter, undefined, room.full), () => void loadScenes());
     } catch (e) {
       trouble(e, () => void loadScenes());
     }
+  }
+
+  /** Goes on where the ride was left: he says his last line once more, and the player answers. */
+  async function takeUp(): Promise<void> {
+    const ride = leftRide();
+    const scene = state.scenes?.find((s) => s.id === ride?.scene);
+    if (!ride?.turn || !scene) return set({ left: null });
+    d.speaker.unlock();
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id) });
+    began = ride.began;
+    const id = flow;
+    d.recorder.warm?.();
+    await speak(id, ride.turn.npc, isAngry(ride.turn) ? "angry" : "talking");
+    if (id === flow) yourTurn();
   }
 
   const leave = (screen: Screen, more: Partial<State> = {}) => {
@@ -1101,6 +1148,7 @@ export function createGame(d: Deps, ui: Lang) {
     speaker: d.speaker,
     level: d.onLevel,
     loadScenes,
+    takeUp,
     talk,
     listenTo,
     async setUi(lang: Lang) {
@@ -1248,7 +1296,7 @@ export function createGame(d: Deps, ui: Lang) {
       set({ trouble: null });
     },
     /** A new start tries the microphone again: it may be there now. */
-    home: () => leave("start", { byFile: false, rode: state.rode || state.turn !== null }),
+    home: () => leave("start", { byFile: false, rode: state.rode || state.turn !== null, left: leftRide() }),
   };
 }
 
