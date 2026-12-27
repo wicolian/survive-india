@@ -30,8 +30,14 @@ export type HangUp = () => void;
 const ASK = { org_id: "survive-india", workspace_id: "phone" };
 const PATIENCE_S = 12;
 /** The gap between two sentences of his. Shorter than this is not the player's turn. */
-const PAUSE_MS = 500;
+const PAUSE_MS = 600;
 const SOUND_LATE_MS = 3000;
+/** One percent of full sound, in 16-bit little-endian PCM. */
+const voiced = (pcm: Uint8Array) => {
+  const view = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+  for (let i = 0; i + 1 < pcm.length; i += 2) if (Math.abs(view.getInt16(i, true)) > 327) return true;
+  return false;
+};
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
 export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void): Promise<HangUp> {
@@ -45,7 +51,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
   const loud = { manju: 0.2, you: 0.12 };
   let greeted = false;
   let ended = false;
-  let playing = false;
+  let until = 0;
   let due: ReturnType<typeof setTimeout> | undefined;
   const his = () => {
     clearTimeout(due);
@@ -57,7 +63,7 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
   };
   /** His words are known, but their sound can come seconds later, or never. */
   const speaks = () => {
-    if (playing) return;
+    if (performance.now() < until) return;
     his();
     yoursIn(SOUND_LATE_MS);
   };
@@ -77,24 +83,22 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       });
     }
 
-    // The SDK estimates LISTENING from network messages, seconds before or after the
-    // sound. Its browser player (0.0.42) exposes no drain event, but removes each
-    // scheduled source on its own ended event.
-    private readonly follow = () => {
-      const next = (this["activeSources"] as Set<AudioBufferSourceNode> | undefined)?.values().next().value;
-      if (next) {
-        playing = true;
-        his();
-        next.addEventListener("ended", this.follow, { once: true });
-      } else {
-        playing = false;
-        yoursIn(PAUSE_MS);
-      }
-    };
-
+    // The SDK estimates LISTENING from network messages, seconds before or after the sound.
+    // Sarvam also streams silence between his sentences, so only a chunk with a voice in it counts.
     override async output(pcm: Uint8Array, rate?: number) {
       await super.output(pcm, rate);
-      if (!playing && this["activeSources"]?.size) this.follow();
+      if (!voiced(pcm)) return;
+      // The SDK (0.0.42) plays chunks one after another and keeps the end of the last one.
+      const left = (this["nextPlayTime"] - (this["playbackContext"]?.currentTime ?? 0)) * 1000;
+      until = performance.now() + left;
+      his();
+      yoursIn(left + PAUSE_MS);
+    }
+
+    override interrupt() {
+      super.interrupt();
+      until = 0;
+      yoursIn(PAUSE_MS);
     }
   }
   const agent = new ConversationAgent({
