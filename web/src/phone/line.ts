@@ -112,7 +112,8 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
       user_identifier_type: "custom",
       interaction_type: InteractionType.CALL,
       input_sample_rate: 16_000,
-      output_sample_rate: 16_000,
+      // The most a call can give (27 Dec): Sarvam answers 24,000 with an error 500.
+      output_sample_rate: 22_050,
     } as ConstructorParameters<typeof ConversationAgent>[0]["config"],
     audioInterface: new CallAudio(16_000),
     transcriptCallback: async ({ role, content }) => {

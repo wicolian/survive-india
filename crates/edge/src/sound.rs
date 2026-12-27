@@ -27,13 +27,17 @@ pub struct Sound {
     /// Pitch, loudness and temperature, in hundredths too. Not in the link of a plain voice.
     #[serde(rename = "f", default, skip_serializing_if = "Option::is_none")]
     pub acting: Option<[i16; 3]>,
+    /// Made with the clear codec. It is in the link, so a line that was kept before the clear voice came is never taken for
+    /// a clear one, here or in a browser. A link from before does not have it, and still gives its old sound.
+    #[serde(rename = "c", default, skip_serializing_if = "std::ops::Not::not")]
+    pub clear: bool,
 }
 
 impl Sound {
     pub fn new(text: &str, lang: &str, voice: &Voice, slow: bool) -> Sound {
         let pace = if slow { voice.pace * 0.7 } else { voice.pace };
         let pace = (pace.clamp(0.5, 2.0) * 100.0).round() as u16;
-        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None }
+        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None, clear: true }
     }
 
     /// The line as this person acts it in that moment.

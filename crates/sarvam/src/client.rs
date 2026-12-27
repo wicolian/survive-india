@@ -136,14 +136,17 @@ pub struct TimedWord {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Codec {
     Wav,
+    /// 22,050 Hz at 64 kbit/s: small, and nothing above 10 kHz.
     Mp3,
+    /// 24,000 Hz, the most that Bulbul streams, at 128 kbit/s.
+    ClearMp3,
 }
 
 impl Codec {
     fn name(self) -> &'static str {
         match self {
             Codec::Wav => "wav",
-            Codec::Mp3 => "mp3",
+            Codec::Mp3 | Codec::ClearMp3 => "mp3",
         }
     }
 }
@@ -468,8 +471,13 @@ fn speech(ask: &Speak<'_>, acting: Option<Acting>) -> Result<Vec<u8>, Error> {
         body["loudness"] = json!(hundredths(a.loudness));
         body["temperature"] = json!(hundredths(a.temperature));
     }
-    if ask.codec == Codec::Mp3 {
-        body["output_audio_bitrate"] = json!("64k");
+    match ask.codec {
+        Codec::Wav => {}
+        Codec::Mp3 => body["output_audio_bitrate"] = json!("64k"),
+        Codec::ClearMp3 => {
+            body["output_audio_bitrate"] = json!("128k");
+            body["speech_sample_rate"] = json!(24_000);
+        }
     }
     Ok(body.to_string().into_bytes())
 }

@@ -166,3 +166,16 @@ async fn a_voice_with_feeling_says_how() {
     let sent: Value = serde_json::from_slice(&s.net.calls("/text-to-speech/stream")[0].body).unwrap();
     assert_eq!((&sent["pace"], &sent["pitch"], &sent["loudness"], &sent["temperature"]), (&json!(1.08), &json!(-0.05), &json!(1.8), &json!(0.9)));
 }
+
+#[tokio::test]
+async fn the_clear_voice_asks_for_the_highest_sound_that_bulbul_streams() {
+    let s = client(Mock::default());
+    let ask = Speak { text: "ಬನ್ನಿ", lang: "kn-IN", model: VOICE, speaker: "a_kn_b", pace: 1.0, codec: Codec::ClearMp3 };
+    s.speak(ask, LIMIT).await.unwrap();
+    let sent: Value = serde_json::from_slice(&s.net.calls("/text-to-speech/stream")[0].body).unwrap();
+    // Without the rate, Sarvam sends 22,050 Hz.
+    assert_eq!(
+        [&sent["output_audio_codec"], &sent["output_audio_bitrate"], &sent["speech_sample_rate"]],
+        [&json!("mp3"), &json!("128k"), &json!(24_000)]
+    );
+}
