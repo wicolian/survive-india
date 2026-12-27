@@ -982,7 +982,9 @@ export function createGame(d: Deps, ui: Lang) {
       act(good ? "happy" : "idle");
       if (!good) {
         const misses = (slip.misses ?? 0) + 1;
-        const miss = { clip, word: { ...(report.words[0] ?? slip.word), meant } };
+        // An empty answer gives us a recording but no word. Never label it with the previous try.
+        const attempt = report.words.find((w) => w.meant === meant);
+        const miss = { clip, word: attempt ?? leftOpen({ ...slip.word, heard: "", heardRoman: "" }) };
         if (!soft) d.buzz("slip");
         set({
           mic: "off",

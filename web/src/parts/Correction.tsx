@@ -48,7 +48,21 @@ export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => 
 );
 
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, script = true, capital = true, meaning, sounds, busy, tip, proof, fold: name, onOpen }: CardProps) {
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, meaning, sounds, busy, ...rest }: CardProps) {
+  return (
+    <CorrectionFrame text={text} {...rest}>
+      <div className="hint">
+        <p className="say">{roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
+        {meaning && <p className="say-means">{meaning}</p>}
+        {capital && <CapitalHint text={roman} />}
+      </div>
+      <Sounds sounds={sounds} busy={busy} />
+    </CorrectionFrame>
+  );
+}
+
+/** On the receipt the two tries take the place of the prompt and its recordings. */
+export function CorrectionFrame({ text, tip, proof, fold: name, onOpen, children }: Pick<CardProps, "text" | "tip" | "proof" | "fold" | "onOpen"> & { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLDetailsElement>(null);
@@ -67,12 +81,7 @@ export function CorrectionCard({ lang, roman, text, script = true, capital = tru
   }, [text]);
   return (
     <div ref={card} className="fix-card">
-      <div className="hint">
-        <p className="say">{roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
-        {meaning && <p className="say-means">{meaning}</p>}
-        {capital && <CapitalHint text={roman} />}
-      </div>
-      <Sounds sounds={sounds} busy={busy} />
+      {children}
       <p className="tip">{tip}</p>
       {proof && (
         <details ref={fold} className="why how" onToggle={(event) => {

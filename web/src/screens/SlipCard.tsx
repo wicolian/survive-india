@@ -1,14 +1,16 @@
 import { use, useState, useSyncExternalStore } from "react";
 import { WatchContext } from "../watch/context";
-import { canMishear } from "../ear/doubt";
+import { canMishear, inDoubt } from "../ear/doubt";
 import { saves } from "../game/saves";
 import { pieceName, type RideSlip } from "../game/store";
 import { useGame } from "../game/live";
-import { languageName, t } from "../i18n";
-import { CorrectionCard, type Sound } from "../parts/Correction";
+import { htmlLang, languageName, t } from "../i18n";
+import { CorrectionCard, CorrectionFrame, type Sound } from "../parts/Correction";
+import { Icon } from "../parts/Icon";
 import { SayAgain } from "../parts/SayAgain";
 import { Compared, Proof } from "../parts/WordLines";
 import { KeepTry } from "../takes/KeepTry";
+import { TwoTakes } from "../takes/TwoTakes";
 
 /** The end of the ride: one slip in the look of every correction, and one more try. A word that is not fixed yet comes first. */
 export function SlipCard({ watching = false }: { watching?: boolean }) {
@@ -19,14 +21,20 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
   if (!first) return null;
   const { meant } = first.word;
   const slip = state.slips.find((s) => s.word.meant === meant);
-  if (!slip)
-    // It went to the list of words that nobody could tell.
+  if (!slip) {
+    // A retry can leave the word open. Its clips are still on this tab.
+    const open = state.doubts.find((s) => s.word.meant === meant);
+    const tip = <span role="status">{t("try.open", { language: languageName(first.lang, state.ui) })}</span>;
     return (
       <div className="end-card">
-        <CorrectionCard lang={first.lang} roman={first.word.meantRoman} text={meant} sounds={[]} busy={false}
-          tip={<span role="status">{t("try.open", { language: languageName(first.lang, state.ui) })}</span>} />
+        {open?.miss ? (
+          <CorrectionFrame text={meant} tip={tip}><Attempts slip={open} /></CorrectionFrame>
+        ) : (
+          <CorrectionCard lang={first.lang} roman={first.word.meantRoman} text={meant} sounds={[]} busy={false} tip={tip} />
+        )}
       </div>
     );
+  }
   const { word, fixed, miss } = slip;
   const soft = canMishear(slip.report);
   const who = state.scene?.npc.name;
@@ -37,25 +45,43 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
     : state.badFile ? t("file.bad")
     : state.quiet ? t("street.quiet")
     : fixed ? t("ear.fixed", { meant: word.meantRoman })
-    : state.again === "not yet" ? t(compare ? "try.compare" : "slip.notYet")
-    : state.again === "later" ? t("ear.takesTime")
     : compare ? t("try.compare")
+    : miss && !certainMiss(slip) ? t("ear.unsure")
+    : state.again === "not yet" ? t("slip.notYet")
+    : state.again === "later" ? t("ear.takesTime")
     : (word.slip?.tip ?? t("ask.line", { meant: word.meantRoman }));
   const good = slip.now ? play(slip, "now", t("ear.playNow"), "right") : word.audio ? play(slip, "right", t("sound.need"), "right") : null;
-  const bad = compare
-    ? play(slip, "miss", t("try.yours"), "unsure")
-    : play(slip, "before", t(slip.now ? "ear.playBefore" : soft ? "try.yours" : "ear.playYours"), soft ? "unsure" : "wrong");
-  // To compare: first how it is right, then the own try.
-  const sounds = (compare ? [good, bad] : [bad, good]).filter((s) => s !== null);
+  const before = play(slip, "before", t(slip.now ? "ear.playBefore" : soft ? "try.yours" : "ear.playYours"), soft ? "unsure" : "wrong");
+  const busy = state.mic !== "off";
+  const tip = <span role="status">{says}</span>;
+  const proof = compare
+    ? !!miss.word.heard && miss.word.heard !== meant && (() => <Compared word={miss.word} report={slip.report} />)
+    : () => <Proof word={word} report={slip.report} />;
+  const attempts = !watching && !!(slip.now || miss);
+  const target = <><b>{word.meantRoman}</b> <span lang={htmlLang(slip.lang)}>{meant}</span> {word.slip?.meantMeaning}</>;
 
   return (
     <div className="end-card">
-      <h2 className="cue">{watching && fixed ? "The slip, and the fix" : heading}</h2>
-      <CorrectionCard
-        lang={slip.lang} roman={word.meantRoman} text={word.meant} meaning={word.slip?.meantMeaning}
-        sounds={sounds} busy={state.mic !== "off"} tip={<span role="status">{says}</span>}
-        proof={compare ? !!miss.word.heard && miss.word.heard !== meant && (() => <Compared word={miss.word} report={slip.report} />) : () => <Proof word={word} report={slip.report} />}
-      />
+      {attempts && !fixed ? (
+        <h2 className="cue">
+          {good ? (
+            <button type="button" className="retry-target" aria-pressed={good.on} disabled={busy} onClick={good.onTap}>
+              <Icon name={good.on ? "stop" : "sound"} size={18} />
+              {target}
+            </button>
+          ) : target}
+        </h2>
+      ) : <h2 className="cue">{watching && fixed ? "The slip, and the fix" : heading}</h2>}
+      {attempts ? (
+        <CorrectionFrame text={meant} tip={tip} proof={proof}>
+          <Attempts slip={slip} />
+        </CorrectionFrame>
+      ) : (
+        <CorrectionCard
+          lang={slip.lang} roman={word.meantRoman} text={meant} meaning={word.slip?.meantMeaning}
+          sounds={good ? [before, good] : [before]} busy={busy} tip={tip} proof={proof}
+        />
+      )}
       {!fixed && !watching && (
         <SayAgain quiet word={word.meantRoman} byFile={state.byFile} mic={state.mic} onTap={() => void game.talkAgain(meant)} onFile={(f) => void game.useFile(f, meant)} />
       )}
@@ -67,6 +93,41 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
       {!watching && <Tomorrow slip={slip} />}
       {!watching && <KeepTry />}
     </div>
+  );
+}
+
+function certainMiss(slip: RideSlip) {
+  const w = slip.miss?.word;
+  return w?.verdict === "slip" && !!w.heard && w.heard !== slip.word.meant && !inDoubt(w) && !canMishear(slip.report) && !slip.open;
+}
+
+/** Play only the player's clips here. The example is a separate action above them. */
+function Attempts({ slip }: { slip: RideSlip }) {
+  const { game, state } = useGame();
+  const { word, now, miss } = slip;
+  const last = now ? "now" : "miss";
+  const uncertain = !now && !certainMiss(slip);
+  const heard = miss?.word;
+  const known = heard?.heard && heard.heard !== word.meant && heard.verdict !== "missing";
+  const meaning = heard?.slip?.heardMeaning ?? (heard?.heard === word.heard ? word.slip?.heardMeaning : undefined);
+  return (
+    <TwoTakes
+      lang={slip.lang}
+      busy={state.mic !== "off"}
+      first={{
+        label: t("ear.playBefore"), roman: word.heardRoman, text: word.heard, meaning: word.slip?.heardMeaning,
+        tone: slip.open || inDoubt(word) || canMishear(slip.report) ? "unsure" : "wrong",
+      }}
+      last={{
+        label: t("ear.playNow"),
+        roman: now ? word.meantRoman : known ? heard.heardRoman : t("listen.unsure"),
+        text: now ? word.meant : known ? heard.heard : "",
+        meaning: now ? word.slip?.meantMeaning : known ? meaning : undefined,
+        tone: now ? "right" : uncertain ? "unsure" : "wrong",
+      }}
+      playing={state.playing === pieceName(slip, "before") ? "first" : state.playing === pieceName(slip, last) ? "last" : null}
+      onPlay={(which) => void game.playSlip(slip, which === "first" ? "before" : last)}
+    />
   );
 }
 

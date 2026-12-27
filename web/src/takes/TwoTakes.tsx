@@ -15,15 +15,15 @@ type Which = "first" | "last";
 interface Rows {
   lang: Lang;
   first: Row & { tone: "wrong" | "unsure" };
-  last: Row;
+  last: Row & { tone?: "wrong" | "unsure" | "right" };
 }
 
-/** One word, said two times, one above the other. Each line plays its own sound: the proof is what the player hears. */
-export function TwoTakes({ lang, first, last, title, playing, onPlay }: Rows & { title?: string; playing: Which | null; onPlay: (which: Which) => void }) {
+/** One word, said two times, in the order of the tries. Each button plays its own sound: the proof is what the player hears. */
+export function TwoTakes({ lang, first, last, title, playing, onPlay, busy = false }: Rows & { title?: string; busy?: boolean; playing: Which | null; onPlay: (which: Which) => void }) {
   const row = (which: Which, { label, roman, text, meaning }: Row, tone: string) => {
     const on = playing === which;
     return (
-      <button type="button" data-tone={tone} aria-pressed={on} onClick={() => onPlay(which)}>
+      <button type="button" data-tone={tone} disabled={busy} aria-pressed={on} onClick={() => onPlay(which)}>
         <Icon name={on ? "stop" : "play"} size={20} />
         <span>
           <small>{label}</small>
@@ -35,7 +35,7 @@ export function TwoTakes({ lang, first, last, title, playing, onPlay }: Rows & {
   return (
     <div className="moment" {...(title && { role: "group", "aria-label": title })}>
       {row("first", first, first.tone)}
-      {row("last", last, "right")}
+      {row("last", last, last.tone ?? "right")}
     </div>
   );
 }
