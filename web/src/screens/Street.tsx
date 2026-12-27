@@ -1,10 +1,10 @@
 import { use, useCallback, useEffect, useState } from "react";
-import type { HeardLine } from "../contract";
+import type { EarReport, HeardLine } from "../contract";
 import { useGame } from "../game/live";
-import { firstRed, holds, LATER_TRIES, LONG_LINE } from "../game/store";
+import { firstRed, holds, LATER_TRIES, LONG_LINE, showsScript } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
-import { htmlLang, t } from "../i18n";
+import { htmlLang, languageName, t } from "../i18n";
 import { CapitalHint } from "../parts/CapitalHint";
 import { EarStrip } from "../parts/EarStrip";
 import { Icon } from "../parts/Icon";
@@ -18,19 +18,26 @@ import { Playback, RoadMeter } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
 import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
-import { notHeard } from "./EarSays";
+import { gotThrough, notHeard } from "./EarSays";
 import { WordCard } from "./WordCard";
 
-/** For this many turns the meaning is there without a tap. */
-const HELPED_TURNS = 2;
+/** The tiles of the whole line say what he heard. Of a line in the player's own words there are none, or only one word. */
+const inTiles = (heard: HeardLine, report: EarReport | undefined) => !!report && report.words.length >= heard.text.trim().split(/\s+/).length;
 
 /** One quiet line: the words that he acted on, so nobody has to guess who was wrong. */
-function HeHeard({ heard, who }: { heard: HeardLine; who: string }) {
+function HeHeard({ heard, who, short, quiet }: { heard: HeardLine; who: string; short: boolean; quiet: boolean }) {
   const { roman, wrong, meaning } = heard;
+  if (short && wrong && !quiet)
+    return (
+      <span className="caption-heard">
+        {t("call.heard", { who })}: <mark>{wrong.roman}</mark>
+        {wrong.meaning && ` (${wrong.meaning})`}
+      </span>
+    );
   // The meaning of the wrong word stands right after it, so nobody reads it as the meaning of the whole line.
   const [before, ...after] = wrong ? roman.split(wrong.roman) : [roman];
   return (
-    <span className="caption-heard">
+    <span className={quiet ? "sr" : "caption-heard"}>
       {t("call.heard", { who })}: {before}
       {wrong && after.length > 0 && (
         <>
@@ -68,9 +75,9 @@ export function Street() {
 
   const lang = htmlLang(scene.lang);
   const who = scene.npc.name;
-  // The joke is for everybody: nobody should have to tap to learn why a lizard is on the auto.
-  const joke = mode === "npc" && !!ear?.report.words.some((w) => w.verdict !== "ok");
-  const helped = joke || watching || (turn?.turn ?? 0) < HELPED_TURNS || opened === saying?.id;
+  const script = showsScript(state, scene.lang);
+  // In the language of the street a meaning would say the same thing twice.
+  const native = state.ui === scene.lang;
   const line = turn?.say[state.hint];
   const lesson = line && holds(line.text, state.lesson) ? state.lesson : null;
   const sorry = owesSorry(turn);
@@ -80,6 +87,14 @@ export function Street() {
   const puzzled = mode === "yours" && !!turn?.misheard;
   const first = mode === "yours" && turn?.turn === 0 && !state.byFile;
   const reviewing = mode === "review" && ear !== null;
+  // Over the line stands only what the player has to know now. A plain turn has no cue: the button says what to do.
+  const cue = watching ? "The learner says"
+    : sorry ? t("tone.saySorry", { who })
+    : moved ? t(moved, { who })
+    : lesson ? t("street.lesson", { who, word: lesson.roman })
+    : puzzled ? t("street.wholeLine", { who })
+    : first ? t("street.yourTurn")
+    : null;
   const word = ear?.report.words[ear.open];
   // Nothing is left to say again. A word that the ear could not tell can be tried again, but a question comes only once.
   const allDone = reviewing && (!!ear.dropped || (firstRed(ear.report.words) < 0 && word?.verdict !== "unsure"));
@@ -87,6 +102,10 @@ export function Street() {
   const later = reviewing && ear.tries >= LATER_TRIES && (word?.verdict === "slip" || word?.verdict === "missing");
 
   const canPick = watching && !watch.passed() && !trouble && (mode === "npc" || reviewing) && mic === "off" && word?.meant === LINE_WORD && word.verdict === "slip";
+
+  // A red word is enough to look at. The grey ones wait until it is done.
+  const unsure = ear && firstRed(ear.report.words) < 0 ? notHeard(ear.report) : null;
+  const grey = unsure && turn && gotThrough(ear!.report, turn) ? t("ear.understood", { who }) : unsure;
 
   const sheet = () => {
     if (trouble) return <TroubleCard key={trouble.code} trouble={trouble} />;
@@ -107,21 +126,27 @@ export function Street() {
             <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} />
           )}
           {/* First the red words. When they are done, the word that nobody could tell. */}
-          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : notHeard(ear.report)}</p>}
+          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : grey}</p>}
         </>
       );
     if (line && mode !== "over")
       return (
         <div className="hint" key={line.id}>
-          <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>
-            {watching ? "The learner says" : lesson && !sorry && !moved ? t("street.lesson", { who, word: lesson.roman }) : t(sorry ? "tone.saySorry" : moved ? moved : puzzled ? "street.wholeLine" : first ? "street.yourTurn" : "street.youCanSay", { who })}
-          </p>
+          {cue ? <p className="cue" data-tone={sorry ? "sorry" : puzzled || first ? "do" : undefined}>{cue}</p> : <p className="sr">{t("street.youCanSay")}</p>}
           <p className="say">{lesson ? line.roman.split(lesson.roman).flatMap((part, i) => (i ? [<mark key={i}>{lesson.roman}</mark>, part] : [part])) : line.roman}</p>
-          <CapitalHint text={line.roman} />
-          <p className="say-own" lang={lang}>
-            {line.text}
-          </p>
-          <p className="say-means">{line.meaning}</p>
+          {/* The first line has a cue already. One thing at a time. */}
+          {!!turn?.turn && <CapitalHint text={line.roman} />}
+          {script && <p className="say-own" lang={lang}>{line.text}</p>}
+          {!native && <p className="say-means">{line.meaning}</p>}
+          <button
+            type="button"
+            className="script"
+            aria-pressed={script}
+            aria-label={t("street.script", { language: languageName(scene.lang, state.ui) })}
+            onClick={() => game.setScript(!script)}
+          >
+            <span>{languageName(scene.lang, state.ui)}</span>
+          </button>
         </div>
       );
     return null;
@@ -129,7 +154,10 @@ export function Street() {
 
   const caption = !!saying && !trouble && !puzzled && (pick ? pick !== "right" || !!named : !reviewing);
   const heard = !trouble && mode !== "boarding" && turn?.heard;
-  const heHeard = heard && <HeHeard heard={heard} who={who} />;
+  // What he heard is about the last line. It stands there until he answers, the tiles show it too, and in the player's turn it is gone. A tap on his words brings it back.
+  const again = !!saying && opened === saying.id;
+  const quiet = !!heard && !again && !puzzled && (mode === "yours" || (mode === "npc" && inTiles(heard, ear?.report)) || (reviewing && !heard.wrong));
+  const heHeard = heard && <HeHeard heard={heard} who={who} short={!again} quiet={quiet} />;
 
   // The last line of a ride wants no answer.
   const talking = mode === "yours" || (mode === "npc" && !ear && turn?.stage === "talk");
@@ -158,14 +186,8 @@ export function Street() {
             }}
           >
             {heHeard}
-            <span className="caption-line" lang={lang}>
-              {saying.text}
-            </span>
-            {helped ? (
-              <span className="caption-means">{saying.meaning}</span>
-            ) : (
-              <span className="caption-more">{t("street.tapMeaning")}</span>
-            )}
+            {(script || native) && <span className="caption-line" lang={lang}>{saying.text}</span>}
+            {!native && <span className="caption-means">{saying.meaning}</span>}
             {state.tapToHear && (
               <span className="caption-more">
                 <Icon name="sound" size={18} /> {t("street.tapToHear")}
@@ -175,7 +197,7 @@ export function Street() {
         )}
       </div>
 
-      <section className="sheet street" data-mode={mode} data-review={reviewing || undefined}>
+      <section className="sheet street" data-mode={mode} data-review={reviewing || undefined} data-letters={script || undefined}>
         {/* It stays there under the choice, so the tiles do not turn again when the ride goes on. */}
         <div className="sheet-body" inert={pick !== null}>{sheet()}</div>
         {pick && <YourPick who={who} word={word} pick={pick} onPick={setPick} onClose={() => { setPick(null); setPicked(true); pause(false); }} />}
@@ -253,7 +275,7 @@ export function Street() {
                     reviewing && word
                       ? t("street.sayAgain", { word: word.meantRoman })
                       : talking
-                        ? t("talk.tap")
+                        ? t("lab.tap")
                         : t(mode === "over" ? "lost.title" : "street.listen", { who })
                   }
                 />
