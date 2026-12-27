@@ -15,7 +15,7 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 ## Try it in 30 seconds
 
 1. Open [the street](https://survive.kelashik.in) on a phone or a laptop. Tap the mic and read the Kannada line aloud. English letters are under it. Say it right and the village lands on the road.
-2. Take the dare: **Now say it wrong**. Keep your tongue flat, say *halli*, and a lizard lands instead. You see what you meant, what speech to text wrote, and what the street heard.
+2. Take the dare: **Now say it wrong**. Keep your tongue flat, say *halli*, and a lizard lands instead. If speech to text wrote “village” and Manju clearly heard “lizard”, you see both answers together.
 3. Tap **Now bargain for the fare** and get into the auto.
 
 Cannot talk now? Tap **Hear it** or **Hear a mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.

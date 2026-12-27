@@ -52,6 +52,7 @@ const en = {
   // The dare after a right line: the other word, on purpose.
   dareAsk: "Say it wrong on purpose.",
   dareHow: (tip: string, word: string) => `${tip.charAt(0).toUpperCase()}${tip.slice(1)}: ${word}`,
+  dareEvidence: (word: string, driver: string, heard: string) => `Speech to text wrote “${word}”.\n${driver} heard “${heard}”.`,
   dared: (proof: string, heard: string) => `You did it.\n${proof} “${heard}”.`,
   drove: (driver: string) => `${driver} heard`,
   held: (driver: string, word: string) => `${driver} still heard “${word}”.`,
@@ -201,6 +202,7 @@ const hi: typeof en = {
   clear: (driver, word) => `बिल्कुल सही।\n${driver} ने सुना “${word}”।`,
   dareAsk: "जानबूझकर गलत बोलिए।",
   dareHow: (tip, word) => `${tip}: ${word}`,
+  dareEvidence: (word, driver, heard) => `मशीन ने लिखा “${word}”।\n${driver} ने सुना “${heard}”।`,
   dared: (proof, heard) => `कर दिखाया!\n${proof} “${heard}”।`,
   drove: (driver) => `${driver} ने सुना`,
   held: (driver, word) => `${driver} ने फिर भी “${word}” ही सुना।`,

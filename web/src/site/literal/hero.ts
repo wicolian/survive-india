@@ -252,8 +252,12 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   shot = answer;
   const { heard, plain } = answer;
   hero.dataset.state = answer.mood;
+  // Only the word aligned to this clip counts. A whole transcript or a tentative hearing is not evidence.
+  const keptWord = heard === line.heard && plain === line.meant && proof === "fact";
+  const showEvidence = liveCheck && dare && keptWord;
   $("[data-title]").textContent = !heard ? (dare ? copy.held : copy.clear)(line.driver, line.meant.en)
     : !liveCheck ? copy.example(proof === "fact" ? line.driver : "", heard.en)
+    : showEvidence ? copy.dareEvidence(line.meant.en, line.driver, heard.en)
     : dare ? copy.dared(proof === "fact" ? copy.drove(line.driver) : HEARD.sounded, heard.en)
     : proof !== "fact" ? copy.tentative(heard.en)
     : copy.contrast(line.meant.en, line.driver, heard.en);
@@ -263,13 +267,13 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   other.closest<HTMLElement>("div")!.hidden = heard !== line.heard;
   if (heard === line.heard) tile(other, heard);
   $("[data-sound]").hidden = !heard;
-  // One thing to do. Why it is a question, and what the plain transcript said, stand under "More".
+  // Keep the qualification and cost under More without repeating the headline.
   $("[data-cue]").replaceChildren(...sound());
   $("[data-stock]").hidden = !liveCheck; // the line above says it for a recording
   const reply = heard ? (heard === line.heard ? line.reply : null) : line.yes;
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
   // The transcript is named only when it really did keep the intended word.
-  const missed = heard && plain.own === line.meant.own ? copy.transcript(line.meant.en) : "";
+  const missed = !showEvidence && keptWord ? copy.transcript(line.meant.en) : "";
   $("[data-from]").textContent = !liveCheck ? copy.resultOfRecording : dare && !heard ? copy.heldWhy : "";
   $("[data-how]").textContent = [asked && copy.toBeSure(proof === "alone", heard!, line.meant), missed, liveCheck && liveCheck + driver].filter(Boolean).join(" ");
   // A right line leads to the ride, and to the dare. So does the dare. A slip leads to another try. After a recording it is the first one.
