@@ -452,12 +452,14 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
     return result(mine, { mood: "right", heard: null, thing: line.right, plain, proof, own }, checked(report));
   }
   // The second listen decides, as in the ride: a slip after all, or a word that nobody can tell. There is no third question.
-  // It was on purpose, so there is no second question. And what nobody can tell is no slip and no miss.
-  if (dare && !other && w.verdict !== "slip") return again(copy.notSure);
-  if (w.verdict === "slip" && (!only || decide(w).end === "slip")) {
+  // It was on purpose, so there is no second question. The visitor tried to say the near word: when that is what the listens wrote
+  // most, it "sounded like" it, also when they are too few to blame somebody for a slip. Else nobody can tell.
+  const meantIt = dare && !other && w.verdict === "unsure" && w.heard === line.heard.own;
+  if (dare && !other && w.verdict !== "slip" && !meantIt) return again(copy.notSure);
+  if (meantIt || (w.verdict === "slip" && (!only || decide(w).end === "slip"))) {
     const known = w.heard === line.heard.own;
     const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? copy.somethingElse };
-    proof = !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
+    proof = meantIt ? "sounded" : !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
     asked = dare || proof === "fact" ? null : w.heard;
     return result(mine, { mood: "slip", heard, thing: known ? line.wrong : "?", plain, proof, own }, checked(report, question === w.heard));
   }
