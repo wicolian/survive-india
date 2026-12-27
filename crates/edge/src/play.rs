@@ -1,7 +1,7 @@
 //! The game API without the web server: what happens for a start, a turn, a drill and a voice copy.
 
 use crate::contract::*;
-use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Past, Spoke, Worded};
+use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Past, Worded};
 use crate::sound::{Signer, Sound};
 use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Tongue, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
@@ -200,6 +200,7 @@ impl<'a, T: Transport> Street<'a, T> {
 
         let mut game = session.game.clone();
         let turn = game.step_in_tongue(scene, &said, report.as_ref(), manner.tone, on_way(scene, &game, &transcript), tongue);
+        game.heard(&said, &transcript, scene.lang);
         if let Some(report) = &report {
             game.only_a_doubt(&doubts.borrow(), report);
         }
@@ -441,7 +442,7 @@ impl<'a, T: Transport> Street<'a, T> {
         whole.words.iter_mut().for_each(|w| w.text = called(&w.text));
         let transcript = whole.text.clone();
         let numbers = self.numbers(scene)?;
-        let sure = self.desk.library.tongue(scene, &transcript);
+        let tongue = self.desk.library.tongue(scene, &transcript);
         let step = |said: &Said, report: Option<&Report>, tone: Tone, tongue: Tongue| {
             let mut game = session.game.clone();
             let turn = game.step_in_tongue(scene, said, report, tone, on_way(scene, &game, &transcript), tongue);
@@ -462,7 +463,7 @@ impl<'a, T: Transport> Street<'a, T> {
         // Most lines mean what their words say, so the answer starts from that, and the model's reading comes on the way.
         let empty = !transcript.chars().any(char::is_alphanumeric);
         let listed = self.desk.library.manners.get(&scene.lang).is_some_and(|m| m.find(&transcript).is_some());
-        let guess = (!empty && !listed).then(|| step(&understand(None, &transcript, scene, numbers, session.game.asked), None, Tone::Plain, sure.unwrap_or_default()).0);
+        let guess = (!empty && !listed).then(|| step(&session.game.yes_or_breath(understand(None, &transcript, scene, numbers, session.game.asked), &transcript, scene.lang), None, Tone::Plain, tongue).0);
         let early = async {
             match guess {
                 Some(guess) => self.words(scene, session, guess, &transcript).await,
@@ -475,12 +476,6 @@ impl<'a, T: Transport> Street<'a, T> {
             let ((said, label), checked) = join(self.understood(scene, &session.game, &transcript, numbers), self.manner(scene, clip, &transcript, None)).await;
             let manner = if listed { checked } else { self.manner(scene, clip, &transcript, label.as_ref()).await };
             self.desk.mark("read", from);
-            // The model is asked only when the words alone cannot tell.
-            let tongue = sure.unwrap_or(match label.as_ref().map(|l| l.spoken).unwrap_or_default() {
-                Spoke::Street => Tongue::Street,
-                Spoke::Other => Tongue::Other,
-                Spoke::Unsure => Tongue::Plain,
-            });
             let (now, turn) = step(&said, None, manner.tone, tongue);
             // He is puzzled about a word, and has a line for that.
             if puzzled.get() {
@@ -503,15 +498,15 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         };
         let (report, (said, manner, now, words)) = join(near, answer).await;
-        let holds = step(&said, report.as_ref(), manner.tone, now.6).0 == now;
-        Ok(Heard { transcript: transcript.clone(), said, report, draft: words.filter(|_| holds), manner, read: false, tongue: now.6 })
+        let holds = step(&said, report.as_ref(), manner.tone, tongue).0 == now;
+        Ok(Heard { transcript: transcript.clone(), said, report, draft: words.filter(|_| holds), manner, read: false, tongue })
     }
 
     async fn understood(&self, scene: &Scene, game: &Game, transcript: &str, numbers: &engine::Numbers) -> (Said, Option<Label>) {
         let empty = !transcript.chars().any(char::is_alphanumeric);
         let label = if empty { None } else { self.desk.read(scene, transcript, game.asked).await };
         let said = understand(label.as_ref().map(|l| &l.reading), if empty { "" } else { transcript }, scene, numbers, game.asked);
-        (said, label)
+        (game.yes_or_breath(said, transcript, scene.lang), label)
     }
 
     fn numbers(&self, scene: &Scene) -> Result<&'a engine::Numbers, Failure> {

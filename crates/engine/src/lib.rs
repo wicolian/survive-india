@@ -24,5 +24,5 @@ pub use library::*;
 pub use numbers::Numbers;
 pub use scene::*;
 pub use tone::*;
-pub use tongue::Tongue;
+pub use tongue::{only_a_breath, Tongue};
 pub use understand::*;

@@ -1,10 +1,12 @@
 //! In which language did the player bargain? The character praises the language of the street, so he must know when he heard it.
 //! Speech-to-text writes English in the letters of the street ("200 ಇಸ್ ಟೂ ಮಚ್"), so the script says nothing: the words do.
 
+use std::collections::HashSet;
+
 use serde::{Deserialize, Serialize};
 use strict_ear::{roman, rupees, Lang};
 
-use crate::{spoken_words, Library, Scene};
+use crate::{one_form, spoken_words, Library, Scene};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -12,7 +14,8 @@ pub enum Tongue {
     /// The language of the street, also with some English in it, as the city speaks.
     #[default]
     Street,
-    /// Only a number, a name or a word that every language uses: "OK, 150". Nothing to praise and nothing to tease about.
+    /// Only a number, a name or a word that every language uses ("OK, 150"), or words that our lists do not know. Nothing to praise
+    /// and nothing to tease about.
     Plain,
     /// English, or another language. He understands it, and it is not the language of the street.
     Other,
@@ -32,14 +35,14 @@ const MAYBE_ENGLISH: &[&str] = &[
 ];
 /// English words that every street uses.
 const EVERYWHERE: &[&str] = &[
-    "ato", "oto", "auto", "bas", "bus", "mitar", "meter", "takshi", "taksi", "taxi", "oke", "ok", "okey", "okay", "oki", "halo", "helo", "hai", "bai", "plis", "palis", "pilis",
+    "ato", "oto", "auto", "bas", "bus", "mitar", "meter", "takshi", "taksi", "taxi", "oke", "ok", "okey", "okay", "oki", "halo", "helo", "plis", "palis", "pilis",
     "tenks", "tainks", "tyanks", "sar", "sir", "bro", "bradar", "piradar", "brother", "student", "studant", "studend", "satudaint", "rupis", "rubis", "rupes", "rs",
     "metro", "stand", "traphik", "trafik",
 ];
 
-/// One rough way to write a word: no length, no doubling, no curl and no puff, and z as s.
+/// One rough way to write a word: no length, no doubling, no curl and no puff, z as s, and the flapped r of Hindi as d.
 fn fold(word: &str, lang: Lang) -> String {
-    let sound = if word.is_ascii() { word.to_lowercase() } else { roman(word, lang).to_lowercase() };
+    let sound = if word.is_ascii() { word.to_lowercase() } else { roman(word, lang).replace('R', "d").to_lowercase() };
     let mut out = String::new();
     for c in sound.replace("ph", "f").replace("bh", "v").replace("ch", "c").replace('w', "v").replace(['z', 'j'], "s").chars() {
         // "sh", "th", "dh", "jh": the puff is gone.
@@ -60,18 +63,32 @@ fn fold(word: &str, lang: Lang) -> String {
     }
 }
 
+/// Is this no more than a breath: "haa", "hmm", "uum"? On 28 Dec 2026 Saaras wrote a sigh as the Hindi word for yes.
+pub fn only_a_breath(text: &str, lang: Lang) -> bool {
+    let mut sounds = spoken_words(text).map(|w| fold(w, lang)).peekable();
+    let breath = |s: String| {
+        let vowels = s.split(|c| !"aeiou".contains(c)).filter(|v| !v.is_empty()).count();
+        vowels <= 1 && s.chars().all(|c| "aeiouhmn".contains(c))
+    };
+    sounds.peek().is_some() && sounds.all(breath)
+}
+
 impl Library {
-    /// `None`: the words alone cannot tell. `text` is what speech-to-text wrote for words of the player's own.
-    pub fn tongue(&self, scene: &Scene, text: &str) -> Option<Tongue> {
+    /// `text` is what speech-to-text wrote for words of the player's own. Only words of our lists decide. The model was asked too, on
+    /// 28 Dec 2026: it called 10 of 11 lines in Kannada, Tamil, Hindi, Telugu, Malayalam, Bengali and Marathi another language.
+    pub fn tongue(&self, scene: &Scene, text: &str) -> Tongue {
         let lang = scene.lang;
         let names: Vec<&str> = scene.keyterms.iter().filter(|t| t.is_ascii()).chain(&scene.want.words).flat_map(|w| spoken_words(w)).collect();
-        let ours = |word: &str| {
-            let scenes = || self.scenes.iter().filter(|s| s.lang == lang);
-            let hints = scenes().flat_map(|s| &s.hints).any(|h| spoken_words(&h.text).any(|w| w == word));
-            hints || scenes().flat_map(|s| s.lines.values().flatten()).any(|l| spoken_words(&l.text).any(|w| w == word)) || crate::understand::plain_word(word, lang)
+        // The words of our lines in one language, hers and his.
+        let lines = |lang: Lang| {
+            let scenes = self.scenes.iter().filter(move |s| s.lang == lang);
+            scenes.flat_map(|s| s.hints.iter().map(|h| &h.text).chain(s.lines.values().flatten().map(|l| &l.text))).flat_map(|l| spoken_words(l))
         };
-        let (mut street, mut english, mut maybe, mut latin, mut unknown) = (0, 0, 0, 0, 0);
-        for word in spoken_words(text) {
+        let folded = |lang: Lang| lines(lang).map(|w| fold(w, lang)).collect::<HashSet<String>>();
+        let ours = folded(lang);
+        let (mut street, mut english, mut maybe, mut new) = (0, 0, vec![], vec![]);
+        let text = one_form(text);
+        for word in spoken_words(&text) {
             // The name of the place is the same in every language, and so is a price.
             if !word.chars().any(char::is_alphabetic) || rupees(word, lang).is_some() || crate::understand::is_rupees(word, lang) || names.contains(&word) {
                 continue;
@@ -80,20 +97,30 @@ impl Library {
             let is = |list: &[&str]| list.contains(&sound.as_str()) || (word.is_ascii() && list.contains(&word.to_lowercase().as_str()));
             match () {
                 _ if is(EVERYWHERE) => {}
-                _ if is(ENGLISH) => english += 1,
-                _ if is(MAYBE_ENGLISH) => maybe += 1,
-                _ if word.is_ascii() => latin += 1,
-                _ if ours(word) => street += 1,
-                _ => unknown += 1,
+                // Nobody writes a street language in Latin letters here: speech-to-text does that for English only.
+                _ if is(ENGLISH) || (word.is_ascii() && !is(MAYBE_ENGLISH)) => english += 1,
+                _ if is(MAYBE_ENGLISH) => maybe.push(sound),
+                _ if ours.contains(&sound) || crate::understand::plain_word(word, lang) => street += 1,
+                _ => new.push(sound),
             }
         }
         // Words of the street with some English in between are how the city speaks.
-        match () {
-            _ if street > 0 => Some(Tongue::Street),
-            _ if english + maybe + latin + unknown == 0 => Some(Tongue::Plain),
-            _ if english + latin > 0 && english + maybe + latin >= 2 && english + maybe + latin > unknown => Some(Tongue::Other),
-            _ => None,
+        if street > 0 {
+            return Tongue::Street;
         }
+        if english > 0 && english + maybe.len() >= 2 && english + maybe.len() > new.len() {
+            return Tongue::Other;
+        }
+        // Hindi in Bengaluru, in Kannada letters: three words, and most of them, are words of our lines in one other language.
+        let all: Vec<&String> = new.iter().chain(&maybe).collect();
+        let mut langs: Vec<Lang> = self.scenes.iter().map(|s| s.lang).filter(|l| *l != lang).collect();
+        langs.dedup();
+        let other = all.len() >= 3 && langs.into_iter().any(|l| {
+            let theirs = folded(l);
+            let there = all.iter().filter(|w| w.len() >= 3 && theirs.contains(**w)).count();
+            there >= 3 && there * 2 > all.len() + english
+        });
+        if other { Tongue::Other } else { Tongue::Plain }
     }
 
     /// Does this line speak of the language of the street: "You speak Kannada, so give 180 rupees"?

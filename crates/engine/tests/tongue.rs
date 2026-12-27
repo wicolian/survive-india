@@ -22,8 +22,10 @@ fn english_in_the_letters_of_the_street_is_not_the_language_of_the_street() {
         (Lang::Od, "ଆଇ କ୍ୟାନ୍ ଗିଭ୍ ଓନଲି 150 ରୁପିଜ୍"),
     ] {
         let scene = library.scenes.iter().find(|s| s.lang == lang).unwrap();
-        assert_eq!(library.tongue(scene, said), Some(Other), "{said}");
+        assert_eq!(library.tongue(scene, said), Other, "{said}");
     }
+    let hindi = "ಭಯ್ಯಾ, ಥೋಡಾ ಕಮ್ ಕರೋ";
+    assert_eq!(library.tongue(library.scene("bengaluru-auto").unwrap(), hindi), Other);
 }
 
 /// Nobody who tries is told to speak the language, also not with English words in between.
@@ -35,24 +37,41 @@ fn a_line_of_the_street_is_never_taken_for_english() {
         for hint in &scene.hints {
             for text in [Some(&hint.text), hint.mixed.as_ref()].into_iter().flatten() {
                 let said = text.replace(engine::OFFER, numbers.say(150).unwrap());
-                assert_eq!(library.tongue(scene, &said), Some(Street), "{} {said}", scene.id);
+                assert_eq!(library.tongue(scene, &said), Street, "{} {said}", scene.id);
             }
         }
     }
     let scene = library.scene("bengaluru-auto").unwrap();
     for (said, is) in [
-        ("ಅಣ್ಣ, ವಿಲ್ ಯು ಕಮ್ ಫಾರ್ 150", Some(Street)),
-        ("150 ರೂಪಾಯಿ ಲಾಸ್ಟ್ ಪ್ರೈಸ್ ಅಣ್ಣ", Some(Street)),
-        // The words are new to our lists: the model has to say it.
-        ("ದುಡ್ಡಿಲ್ಲ ಸ್ವಾಮಿ", None),
-        ("150", Some(Plain)),
-        ("ಓಕೆ, ನೂರ ಐವತ್ತು ರೂಪಾಯಿ", Some(Plain)),
-        ("Majestic", Some(Plain)),
+        ("ಅಣ್ಣ, ವಿಲ್ ಯು ಕಮ್ ಫಾರ್ 150", Street),
+        ("150 ರೂಪಾಯಿ ಲಾಸ್ಟ್ ಪ್ರೈಸ್ ಅಣ್ಣ", Street),
+        // The words are new to our lists: no praise, and no joke either.
+        ("ನೂರೈವತ್ತಕ್ಕೆ ಬಂದ್ಬಿಡಿ", Plain),
+        ("150", Plain),
+        ("ಓಕೆ, ನೂರ ಐವತ್ತು ರೂಪಾಯಿ", Plain),
+        ("Majestic", Plain),
     ] {
         assert_eq!(library.tongue(scene, said), is, "{said}");
     }
     let delhi = library.scene("delhi-auto").unwrap();
     for said in ["भाई, कम करो", "इस में दो लोग हैं", "माँ आई है", "तू दे दे"] {
-        assert_ne!(library.tongue(delhi, said), Some(Other), "{said}");
+        assert_ne!(library.tongue(delhi, said), Other, "{said}");
     }
+}
+
+/// The sentences of our word pairs, in all ten languages. The lists above were not made from them.
+#[test]
+fn ordinary_sentences_are_not_called_another_language() {
+    let library = Library::built_in();
+    let (mut all, mut wrong) = (0, vec![]);
+    for scene in library.scenes.iter().filter(|s| !["bengaluru-flowers", "bengaluru-fruit"].contains(&s.id.as_str())) {
+        let lang = serde_json::to_value(scene.lang).unwrap();
+        let path = format!("{}/../../content/pairs/{}.json", env!("CARGO_MANIFEST_DIR"), lang.as_str().unwrap());
+        let file: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for said in file["pairs"].as_array().unwrap().iter().flat_map(|p| [&p["aCarrier"], &p["bCarrier"]]) {
+            all += 1;
+            wrong.extend(Some(said.to_string()).filter(|s| library.tongue(scene, s) == Other));
+        }
+    }
+    assert!(all > 1000 && wrong.len() <= 1, "{} of {all}: {wrong:?}", wrong.len());
 }

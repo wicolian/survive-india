@@ -1,6 +1,6 @@
 //! The bargain. The engine owns every number: the price on the table, the lowest price that is taken, and the meter.
 
-use crate::{one_form, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Tongue, Trap, OFFER};
+use crate::{one_form, only_a_breath, Day, Act, Hint, Move, Place, Prices, Said, Says, Scene, Stage, Tone, Tongue, Trap, OFFER};
 use serde::{Deserialize, Serialize};
 use strict_ear::{compare, Proof, Report, Slip, SlipKind, Verdict, WordReport};
 
@@ -114,6 +114,9 @@ pub struct Game {
     /// He joked about the language of the player already.
     #[serde(default)]
     teased: bool,
+    /// The last thing that he heard was only a breath, and he asked what it was.
+    #[serde(default)]
+    breath: bool,
 }
 
 /// What the character remembers of how the player spoke.
@@ -204,7 +207,7 @@ impl Game {
             day, home_discount: false,
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience, called_back: false, last_offer: None, named: None, sprung: vec![],
-            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None, teased: false,
+            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None, teased: false, breath: false,
         };
         (game, act(Move::Greet, None, Mood::Idle))
     }
@@ -304,6 +307,18 @@ impl Game {
             turn.mood = Mood::Happy;
         }
         turn
+    }
+
+    /// A sigh can sound like "yes", and a yes ends the ride at his price. So a yes that is only a breath is not understood: he
+    /// asks. The same sound as the answer to that is a yes.
+    pub fn yes_or_breath(&self, said: Said, heard: &str, lang: strict_ear::Lang) -> Said {
+        let doubt = said.act == Act::Yes && !self.breath && only_a_breath(heard, lang);
+        if doubt { Said { act: Act::Unclear, ..said } } else { said }
+    }
+
+    /// Call it after the step, with what was heard in it.
+    pub fn heard(&mut self, said: &Said, heard: &str, lang: strict_ear::Lang) {
+        self.breath = said.act == Act::Unclear && only_a_breath(heard, lang);
     }
 
     /// The same, when it is known in which language the player spoke. He understands a bid in English, and may take it. But his

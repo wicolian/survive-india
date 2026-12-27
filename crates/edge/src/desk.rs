@@ -131,19 +131,8 @@ pub struct Label {
     pub tone: Tone,
     #[serde(default)]
     pub tone_word: Option<String>,
-    #[serde(default)]
-    pub spoken: Spoke,
 }
 
-/// The model's word on the language of a line. It only counts when the words alone cannot tell: see [`Library::tongue`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Spoke {
-    #[default]
-    Street,
-    Other,
-    Unsure,
-}
 
 /// A line of the character, checked and with its number in place.
 #[derive(Clone, Debug, PartialEq)]
@@ -757,10 +746,7 @@ impl<'a, T: Transport> Desk<'a, T> {
             tone: how they speak to the driver or seller. polite: a kind word such as brother, sir or please. rude: a \
             \"you\" without respect, or an order without respect. angry: an insult. sorry: they say sorry for how they \
             spoke. plain: everything else. To refuse a price, or to call it too much, is plain.\n\
-            tone_word: the one word of the line that shows the tone, copied exactly. null when the tone is plain.\n\
-            spoken: the language that they spoke, by its words and not by its letters: English is often written in the \
-            letters of the street language. street: the words are of \"language\", also with some English in between. \
-            other: the sentence is English or another language. unsure: only a number, a name, or one word.";
+            tone_word: the one word of the line that shows the tone, copied exactly. null when the tone is plain.";
         let price = if asked > 0 { format!("{asked} rupees") } else { "no price yet".into() };
         let user = json!({
             "language": code(scene.lang), "wanted": engine::pick(&scene.want.meaning, engine::EN),
@@ -768,17 +754,16 @@ impl<'a, T: Transport> Desk<'a, T> {
         });
         let number = json!({"type": ["integer", "null"]});
         let schema = json!({
-            "type": "object", "additionalProperties": false, "required": ["act", "place", "offer", "off", "tone", "tone_word", "spoken"],
+            "type": "object", "additionalProperties": false, "required": ["act", "place", "offer", "off", "tone", "tone_word"],
             "properties": {
                 "act": {"type": "string", "enum": ["greet", "want", "offer", "yes", "no", "less", "leave", "other", "unclear"]},
                 "place": {"type": "string", "enum": ["right", "other", "none"]},
                 "offer": number, "off": number,
                 "tone": {"type": "string", "enum": ["polite", "plain", "rude", "angry", "sorry"]},
                 "tone_word": {"type": ["string", "null"]},
-                "spoken": {"type": "string", "enum": ["street", "other", "unsure"]},
             },
         });
-        self.ask(system, user.to_string(), schema, 100, 0.0, READING).await
+        self.ask(system, user.to_string(), schema, 90, 0.0, READING).await
     }
 
     /// The model says the move in the character's own way. `None` when it fails or when the engine refuses the wording.

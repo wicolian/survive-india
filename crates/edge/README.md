@@ -262,6 +262,25 @@ The player says that one word once more. If the slip is there again, and not onl
 case (right, not sure, silent, the same doubt again, or the player carries on) it is forgotten, and the character answers the
 line that waited. A word is asked for once in a ride. `together` is not certain either: the ear can be wrong there too.
 
+### Another line than the one on the screen
+
+People say an earlier line, or something of their own. Then no word of the screen's line is marked. One rule decides it for a ride, for
+an own talk and for `/v1/ear`: `other_line` in `crates/ear/src/line.rs`. It needs words that are not in the line, so half a line, a cough
+or a badly said line is never another line. `/v1/ear` then answers with `"other": true`, and words that were not there are `missing`.
+In 47 cases on the mock (`tests/fair.rs`), 11 had a false mark before this rule and none after it. All 11 real slips are heard as before.
+
+### A word that comes back
+
+On a second ride a word that was missed before stands in a line of the moment that needs it: the place after "Where to?", the word of an
+offer after his price. That line has `recall`, the word as it stands in `text`. A word in a line that takes the deal or walks away stays in its place
+in the list, because as the first line it would end the ride. Only a word in no line of the scene comes back as a question.
+
+### The language of the street
+
+`Library::tongue` reads from the words if a line was in the language of the street, also when English came in its letters. He understands a bid in
+English and may take it. But his price does not come down for it, he says why once (`tease` in a scene), and nobody hears that their Kannada is good.
+When our lists do not know the words, he neither praises nor jokes. A lone "haa" can be a sigh: before it closes a deal, he asks once.
+
 ### Strict and gentle
 
 `lab/human/languages.json` says for which languages tests with real people proved the ear. There the ear is `strict` and works

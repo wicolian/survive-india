@@ -92,16 +92,13 @@ async fn he_does_not_say_one_sentence_twice_while_he_has_another() {
     }
 }
 
-/// The model hears what was said and in which language, and its praise passes for a line of the street only, and once.
+/// The praise of the model passes for a line of the street only, and once.
 #[tokio::test]
 async fn the_model_praises_only_a_line_of_the_street_and_only_once() {
     let town = Town::new(|b| {
         let fields = &b["response_format"]["json_schema"]["schema"]["properties"];
         if fields.get("act").is_some() {
-            // The words alone cannot tell the language of "ಭಯ್ಯಾ ಥೋಡಾ ಕಮ್ ಕರೋ": the model can.
-            let user = b["messages"].to_string();
-            let hindi = user.contains("ಥೋಡಾ");
-            return json!({"act": "less", "place": "none", "offer": null, "off": null, "tone": "plain", "tone_word": null, "spoken": if hindi { "other" } else { "street" }}).to_string();
+            return "not json".into();
         }
         json!({"line": "ನಿಮ್ಮ ಕನ್ನಡ ಚೆನ್ನಾಗಿದೆ, {price} ರೂಪಾಯಿ", "meaning": "Your Kannada is good, {price} rupees"}).to_string()
     });

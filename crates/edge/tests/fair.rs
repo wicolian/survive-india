@@ -169,3 +169,26 @@ async fn one_clip_of_another_sentence_marks_no_word_of_the_line() {
     let slip = Desk::new(&ride.sarvam, &ride.library).hear(&speech("ಅಣ್ಣ, ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ"), line, strict_ear::Lang::Kn).await.unwrap();
     assert!(!slip.other && slip.report.words[2].verdict == Verdict::Slip);
 }
+
+/// On 28 Dec 2026 live Saaras wrote a sigh as "हाँ।", a cough as "ಎಮ್." and a hum as "ஹ்ம்ம்". None of them is a word about the fare.
+#[tokio::test]
+async fn a_cough_a_sigh_and_silence_do_not_move_the_fare() {
+    let ride = Ride::new();
+    for (scene, sound) in [("bengaluru-auto", "ಎಮ್."), ("bengaluru-auto", "ಹೂಂ"), ("chennai-auto", "ம்ம். ம்ம்."), ("delhi-auto", "अहं।"), ("delhi-auto", "हाँ।"), ("ahmedabad-auto", "હા."), ("mumbai-auto", "हो."), ("delhi-auto", "")] {
+        let scene = ride.library.scene(scene).unwrap();
+        for line in [Some("offer-1"), None] {
+            let (mut session, _) = ride.at_the_line(scene, "offer-1").await;
+            let asked = session.game.asked;
+            let out = ride.street().turn(&mut session, &speech(sound), line, NOW + 9).await.unwrap();
+            assert_eq!((out.money.asked, out.receipt.is_some()), (asked, false), "{} {sound}", scene.id);
+            assert!(marked(&out).is_empty());
+        }
+    }
+    // Asked again, the same small sound is an answer, and a real word was one from the start.
+    let delhi = ride.library.scene("delhi-auto").unwrap();
+    let (mut session, _) = ride.at_the_line(delhi, "offer-1").await;
+    ride.street().turn(&mut session, &speech("हाँ"), None, NOW + 9).await.unwrap();
+    assert!(ride.street().turn(&mut session, &speech("हाँ"), None, NOW + 10).await.unwrap().receipt.is_some());
+    let (mut session, _) = ride.at_the_line(delhi, "offer-1").await;
+    assert!(ride.street().turn(&mut session, &speech("हाँ, ठीक है"), None, NOW + 9).await.unwrap().receipt.is_some());
+}
