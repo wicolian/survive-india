@@ -22,7 +22,7 @@ It is careful about blame. 126 people read 1,200 Kannada words right ([the test]
 
 The ear also said "not sure" about 68 words, and blames nobody for those. The 18 sit in 17 of 150 lines.
 
-Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
+Of 28 slips spliced into real voices it caught 12. Those are all 12 where a sound it judges is wrong. A plain transcript also showed 10 of those 12. In the other 16 only the length of the last vowel differs, and it forgives that by rule, because native speakers vary it too. We have no evidence yet that a beginner keeps the sound the next day.
 
 ## Practise the talk you need tomorrow
 
@@ -159,7 +159,7 @@ The live service has [daily limits](wrangler.jsonc). You can still watch the rec
 
 | Criterion | Where to look |
 |---|---|
-| Does it work | Play a ride from the link at the top. [`crates/edge/eval/check.py`](crates/edge/eval/check.py) runs 54 checks against a deployed site |
+| Does it work | Play a ride from the link at the top. On staging at `975d24a`, 53 of 54 [checks](crates/edge/eval/check.py) ran and passed. The daily limit stopped the last one from running. [Results](docs/results.md) |
 | Sarvam depth | The table above, and [`docs/sarvam-products.md`](docs/sarvam-products.md) |
 | Usefulness | The fare, the one-word retry, and [a missed word that comes back tomorrow](#a-missed-word-comes-back) in a new sentence |
 | Originality | Manju answers the word the ear heard. The learner sees a lizard and can repair the sound on the spot. |

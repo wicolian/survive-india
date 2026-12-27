@@ -67,7 +67,7 @@
   "How accurate is it?": "जाँच कितनी सही है?",
   "Save this line": "यह लाइन सेव कीजिए",
   "<1/> people said <2/> Kannada words correctly. We marked <3/> as wrong (<4/>).": "<1/> लोगों ने कन्नड़ के <2/> शब्द सही बोले। हमने उनमें से <3/> को गलत बताया (<4/>)।",
-  "We also miss mistakes. Of <1/> wrong words joined into real voices, we caught all <2/> with a wrong sound, and none of the <3/> where only the length of the last vowel differs.": "गलतियाँ हमसे छूटती भी हैं। हमने असली आवाज़ों में <1/> गलत शब्द जोड़े। जिन <2/> में आवाज़ गलत थी, वे सब पकड़े गए। जिन <3/> में सिर्फ़ आख़िरी स्वर की लंबाई अलग थी, उनमें से एक भी नहीं।",
+  "We put <1/> wrong words into recordings of real voices. We caught all <2/> with a wrong sound. A plain transcript also showed <3/> of those <4/>. We missed all <5/> where only the length of the last vowel changed.": "हमने असली आवाज़ों की रिकॉर्डिंग में <1/> गलत शब्द जोड़े। जिन <2/> में आवाज़ गलत थी, हमने वे सभी पकड़ लिए। इन <4/> में से <3/> गलतियाँ सिर्फ़ लिखे हुए शब्दों में भी दिखीं। जिन <5/> में सिर्फ़ आख़िरी स्वर की लंबाई बदली, वे सभी हमसे छूट गए।",
   "Native speakers have yet to check our lines.": "इन भाषाओं को बचपन से बोलने वालों ने अभी हमारे वाक्य नहीं जाँचे हैं।",
   "See all results": "सभी नतीजे देखिए",
   "Speak an Indian language out loud. The driver hears what you really said, and shows you the sound that slipped.": "भारतीय भाषा बोलकर सीखिए। ड्राइवर वही सुनता है जो आपने सच में बोला, और बताता है कि कौन सी आवाज़ फिसली।",
@@ -80,11 +80,11 @@
   "Tell Manju how far your village is.": "मंजू को बताइए कि आपका गाँव कितना दूर है।",
   "Translate to": "अनुवाद की भाषा",
   "Practise my own talk": "अपनी बातचीत का अभ्यास कीजिए",
-  "Bargain with an auto driver": "ऑटो ड्राइवर से मोलभाव कीजिए",
+  "Bargain with the driver": "ड्राइवर से मोलभाव कीजिए",
   "One of two recordings has a wrong word. Speech to text misses it.": "दो में से एक रिकॉर्डिंग में एक शब्द गलत है। मशीन उसे नहीं पकड़ती।",
   "Hear an example mistake": "गलती का उदाहरण सुनिए",
   "Why not sure?": "पक्का क्यों नहीं?",
   "<1>LL</1>: curl your tongue back": "<1>LL</1>: जीभ पीछे मोड़िए",
   "Recorded call with computer voices.": "कंप्यूटर की आवाज़ों वाली रिकॉर्ड की हुई कॉल।",
-  "He asks ₹300. Try to pay ₹170.": "वह ₹300 माँगता है। ₹170 में जाने की कोशिश कीजिए।"
+  "Try to get a lower fare.": "किराया कम करवाने की कोशिश कीजिए।"
 }

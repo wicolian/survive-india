@@ -6,6 +6,7 @@ import type { MicProblem, Recorder } from "../../audio/recorder";
 import { askOnly, decide, inDoubt } from "../../ear/doubt";
 import { isThisLine } from "../../ear/other-line";
 import { ask, askLine, EarError } from "../ear";
+import { languageNow, onLanguage } from "./hero";
 import { languageList } from "./language";
 import { holds, take } from "./floor";
 import { resting, restLine, restReason, setRest, whenResting } from "./rest";
@@ -34,9 +35,15 @@ let answer: { report: EarReport; words: EarWord[]; asks: EarWord | null } | null
 let kept: { wav: Blob; job: Job } | null = null;
 let recorder: Recorder | null = null, turn = 0;
 
-// The app hears and speaks these ten languages. Kannada comes first, as in the hero.
+// Start on the same street. Never change the target under a recording or a translated line.
 const choices = Object.entries(copy.languages);
-street.value = "kn-IN";
+function followStreet() {
+  if (street.disabled || line || kept) return;
+  street.value = languageNow();
+  street.textContent = copy.languages[languageNow()];
+}
+followStreet();
+onLanguage(followStreet);
 languageList(street, choices.map(([, name]) => name), () => choices.findIndex(([key]) => key === street.value), (i) => {
   const [key, name] = choices[i]!;
   street.value = key;
