@@ -156,6 +156,7 @@
   "ear.playNow": "अब",
   "once.title": "वह शब्द जो आपने एक बार और बोला",
   "once.right": "आपकी दूसरी कोशिश सही थी।",
+  "slip.heard": "{who} ने “{meaning}” सुना।",
   "slip.takeHome": "एक शब्द जिसे फिर से कहना है",
   "slip.fixed": "आपके द्वारा ठीक की गई गलती",
   "slip.right": "सही बोला गया",

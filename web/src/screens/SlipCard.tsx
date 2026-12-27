@@ -29,6 +29,9 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
     );
   const { word, fixed, miss } = slip;
   const soft = canMishear(slip.report);
+  const who = state.scene?.npc.name;
+  const heard = word.verdict === "slip" && word.proof === "together" && !slip.open && word.slip?.meantMeaning && word.slip.heardMeaning;
+  const heading = fixed ? t("slip.fixed") : who && heard ? t("slip.heard", { who, meaning: heard }) : t("slip.takeHome");
   const compare = soft && !fixed && miss;
   const says = state.trouble ? t(`trouble.${state.trouble.code}.title`)
     : state.badFile ? t("file.bad")
@@ -47,7 +50,7 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
 
   return (
     <div className="end-card">
-      <h2 className="cue">{watching && fixed ? "The slip, and the fix" : t(fixed ? "slip.fixed" : "slip.takeHome")}</h2>
+      <h2 className="cue">{watching && fixed ? "The slip, and the fix" : heading}</h2>
       <CorrectionCard
         lang={slip.lang} roman={word.meantRoman} text={word.meant} meaning={word.slip?.meantMeaning}
         sounds={sounds} busy={state.mic !== "off"} tip={<span role="status">{says}</span>}
