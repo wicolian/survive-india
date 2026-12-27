@@ -117,7 +117,7 @@ impl Ride {
         let words = self.library.numbers(scene.lang).unwrap().say(bid).unwrap();
         let hint = scene.hints.iter().find(|h| h.id == id).unwrap_or_else(|| panic!("no {id} in {}", scene.id));
         let offer = hint.text.contains(OFFER).then_some(bid);
-        session.say = vec![Offered { id: id.into(), text: hint.text.replace(OFFER, words), meaning: String::new(), offer }];
+        session.say = vec![Offered { id: id.into(), text: hint.text.replace(OFFER, words), meaning: String::new(), offer, recall: None }];
         (session, bid)
     }
 }

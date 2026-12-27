@@ -634,7 +634,7 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     fn says(&self, scene: &Scene, id: &str, text: &str, meaning: &str, moment: Moment) -> Line {
-        let line = self.line(scene, &Offered { id: id.into(), text: text.into(), meaning: meaning.into(), offer: None }, moment);
+        let line = self.line(scene, &Offered { id: id.into(), text: text.into(), meaning: meaning.into(), offer: None, recall: None }, moment);
         // "Slowly" is the same sound at a slower speed on the phone, so nobody pays for it.
         Line { slow: None, ..line }
     }

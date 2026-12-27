@@ -16,7 +16,7 @@ mod tone;
 mod understand;
 pub mod voice;
 
-pub use day::{replay_question, Day};
+pub use day::{replay_question, spoken_words, Day};
 pub use game::*;
 pub use heard::{compare as compare_plain, compare_in, one_form, HeardLanguage, HeardPhrase, HeardWord, Measured, NotCompared, State};
 pub use library::*;

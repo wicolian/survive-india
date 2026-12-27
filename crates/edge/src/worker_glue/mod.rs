@@ -241,7 +241,7 @@ fn practice_line(s: &serde_json::Value, ui: &str, env: &Env) -> Option<crate::co
     let sound = crate::sound::Sound::acted(&a.text, crate::desk::code(lang), &scene.npc.voice, engine::Moment::Line, false);
     Some(crate::contract::Line {
         id: "practice".into(), text: a.text.clone(), roman: strict_ear::roman(&a.text, lang),
-        meaning: engine::pick(&a.meaning, ui).into(), audio: Some(shop.signer.url(&sound)), slow: None,
+        meaning: engine::pick(&a.meaning, ui).into(), audio: Some(shop.signer.url(&sound)), slow: None, recall: None,
     })
 }
 

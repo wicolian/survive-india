@@ -212,6 +212,10 @@ pub struct Line {
     pub audio: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slow: Option<String>,
+    /// Only on a line to say, on a second ride: a word that they missed before, exactly as it stands in `text`. The page can
+    /// leave a gap there.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recall: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]

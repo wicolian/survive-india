@@ -3,7 +3,7 @@
 use crate::contract::*;
 use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Worded};
 use crate::sound::{Signer, Sound};
-use engine::{from_hint, pick, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Said, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
+use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -24,6 +24,9 @@ pub struct Offered {
     pub text: String,
     pub meaning: String,
     pub offer: Option<u32>,
+    /// A word of an earlier ride that comes back in this line, as it stands in `text`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recall: Option<String>,
 }
 
 /// All that is kept of a play. No sound and no transcript.
@@ -132,7 +135,7 @@ impl<'a, T: Transport> Street<'a, T> {
             None => self.fixed_line(scene, &turn, 0, ui, salt),
             Some(d) => Offered {
                 id: format!("day-{}", d.name()), text: d.lines().opening[lang].clone(),
-                meaning: pick(&d.lines().opening, ui).into(), offer: None,
+                meaning: pick(&d.lines().opening, ui).into(), offer: None, recall: None,
             },
         };
         let practice = if day.is_some() {
@@ -637,7 +640,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 Move::Misheard => turn.asks_price.then(|| self.how_many(scene, ui)).flatten(),
                 _ => Some(self.fixed_line(scene, &Turn { trap: None, ..turn.clone() }, asked, ui, salt)),
             };
-            let joke = Offered { id: "npc".into(), text: joke.text.clone(), meaning: pick(&joke.meaning, ui).into(), offer: None };
+            let joke = Offered { id: "npc".into(), text: joke.text.clone(), meaning: pick(&joke.meaning, ui).into(), offer: None, recall: None };
             return match rest {
                 Some(r) => Offered { text: two(&joke.text, &r.text), meaning: two(&joke.meaning, &r.meaning), ..r },
                 None => joke,
@@ -662,7 +665,7 @@ impl<'a, T: Transport> Street<'a, T> {
     fn how_many(&self, scene: &Scene, ui: &str) -> Option<Offered> {
         let ask = |lang: Lang| self.desk.library.numbers(lang)?.ask.clone();
         let meaning = self.desk.library.scenes.iter().map(|s| s.lang).find(|l| code(*l) == ui).and_then(ask).unwrap_or_else(|| "How many rupees?".into());
-        Some(Offered { id: "npc".into(), text: ask(scene.lang)?, meaning, offer: None })
+        Some(Offered { id: "npc".into(), text: ask(scene.lang)?, meaning, offer: None, recall: None })
     }
 
     /// Puts a number in its place: words in the spoken line, digits in the meaning. The voice never gets digits: it read
@@ -673,7 +676,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let numbers = self.desk.library.numbers(scene.lang);
             numbers.and_then(|n| n.say(a)).unwrap_or_else(|| panic!("{} has no words for {a}", scene.id))
         });
-        Offered { id: id.into(), text: text.replace(slot, words), meaning: meaning.replace(slot, &digits), offer: amount }
+        Offered { id: id.into(), text: text.replace(slot, words), meaning: meaning.replace(slot, &digits), offer: amount, recall: None }
     }
 
     fn offers(&self, scene: &Scene, session: &Session) -> Vec<Offered> {
@@ -699,34 +702,82 @@ impl<'a, T: Transport> Street<'a, T> {
         if let Some(day) = session.game.day.filter(|_| matches!(session.game.stage, Stage::Greet | Stage::Want)) {
             let hint = &day.lines().hint;
             let today = Offered {
-                id: TODAY.into(), text: hint[code(scene.lang)].clone(), meaning: pick(hint, &session.ui).into(), offer: None,
+                id: TODAY.into(), text: hint[code(scene.lang)].clone(), meaning: pick(hint, &session.ui).into(), offer: None, recall: None,
             };
             let greet = session.game.stage == Stage::Greet;
             say.insert(if greet { 0 } else { 1.min(say.len()) }, today);
-            if let Some(first) = session.practice.first() {
-                // A real greeting or request first. A word from a late offer or
-                // goodbye comes back as a question, never as an early bid or exit.
-                let holds = |text: &str| Manners::says(text, first);
-                if let Some(i) = say.iter().position(|l| holds(&l.text)) {
-                    let line = say.remove(i);
-                    say.insert(0, line);
-                } else if let Some(h) = scene.hints.iter().find(|h| h.stage == session.game.stage && holds(&h.text)) {
-                    say.insert(0, Offered { id: h.id.clone(), text: h.text.clone(), meaning: pick(&h.meaning, &session.ui).into(), offer: None });
-                } else {
-                    let words = session.practice.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
-                    let (text, meaning) = engine::replay_question(code(scene.lang), &session.ui, &words, &roman(&words, scene.lang));
-                    say.insert(0, Offered { id: REPLAY.into(), text, meaning, offer: None });
-                }
-            }
-            say.truncate(3);
         }
+        if session.game.asks_price().is_none() {
+            self.bring_back(scene, session, &mut say);
+        }
+        say.truncate(3);
         // Who hurt the character can say sorry: it takes the place of the last line.
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
             say.truncate(2);
-            say.insert(0, Offered { id: SORRY.into(), text: w.native.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into(), offer: None });
+            say.insert(0, Offered { id: SORRY.into(), text: w.native.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into(), offer: None, recall: None });
         }
         say
+    }
+
+    /// A word that they missed in an earlier ride comes back where it does its job: in the first line of the moment that has such a
+    /// line, marked with [`Offered::recall`]. The character calls for it: "Where to?", and then his price. Another sentence than
+    /// the usual one of this moment comes first. A line that takes the deal or walks away only changes its words, never its
+    /// place, or the word would end the ride.
+    fn bring_back(&self, scene: &Scene, session: &Session, say: &mut Vec<Offered>) {
+        let game = &session.game;
+        let early = matches!(game.stage, Stage::Greet | Stage::Want);
+        let bid = say.iter().find_map(|l| l.offer);
+        let says = |line: &Offered| scene.hints.iter().find(|h| h.id == line.id).map(|h| h.says);
+        let now = match game.stage {
+            Stage::Greet => vec![Says::Greet],
+            Stage::Want => vec![Says::Want],
+            _ => vec![Says::Offer, Says::No],
+        };
+        let hint = |h: &Hint, text: &str| self.filled(scene, &h.id, text, pick(&h.meaning, &session.ui), OFFER, bid.filter(|_| h.says == Says::Offer));
+        let marked = |line: Offered, word: &str| {
+            let holds = spoken_words(&line.text).any(|w| w == word);
+            holds.then(|| Offered { recall: Some(word.into()), ..line })
+        };
+        // The lines of our scene for this move that hold the word, a short one first.
+        let lines = |word: &str, says: Says| {
+            let mut fit: Vec<&Hint> = scene.hints.iter().filter(|h| h.says == says && (says != Says::Offer || bid.is_some())).collect();
+            fit.sort_by_key(|h| h.level);
+            fit.into_iter().filter_map(|h| marked(hint(h, &h.text), word)).collect::<Vec<_>>()
+        };
+        for word in &session.practice {
+            let usual = |line: &Offered| say.iter().any(|l| l.id == line.id);
+            let shown = || say.iter().find_map(|l| marked(l.clone(), word));
+            let first = now.iter().find_map(|m| {
+                let fit = lines(word, *m);
+                fit.iter().find(|l| !usual(l)).or(fit.first()).cloned()
+            });
+            let day = shown().filter(|l| l.id == TODAY);
+            let bid = shown().filter(|l| l.offer.is_some());
+            if let Some(line) = day.or(first).or(bid) {
+                // One line for each move: this one takes the place of the usual offer.
+                say.retain(|l| l.id != line.id && (line.offer.is_none() || l.offer.is_none()));
+                say.insert(0, line);
+                return;
+            }
+        }
+        for (word, line) in session.practice.iter().flat_map(|w| (0..say.len()).map(move |i| (w, i))) {
+            let end = says(&say[line]).filter(|s| matches!(s, Says::Yes | Says::Leave));
+            if let Some(other) = end.and_then(|s| lines(word, s).into_iter().next()) {
+                say[line] = other;
+                return;
+            }
+        }
+        // A word that stands in no line of ours has no other place. The number of a price comes back with the words around it.
+        let homeless = |w: &String| early && !scene.hints.iter().any(|h| spoken_words(&h.text).any(|x| x == w));
+        let price = session.practice.iter().any(|w| homeless(w) && strict_ear::rupees(w, scene.lang).is_some());
+        let in_price = |w: &String| price && scene.hints.iter().any(|h| h.says == Says::Offer && spoken_words(&h.text).any(|x| x == w));
+        let words: Vec<String> = session.practice.iter().filter(|w| homeless(w) || in_price(w)).take(2).cloned().collect();
+        if words.iter().any(homeless) {
+            let words = words.join(", ");
+            let (text, meaning) = engine::replay_question(code(scene.lang), &session.ui, &words, &roman(&words, scene.lang));
+            say.insert(0, Offered { id: REPLAY.into(), text, meaning, offer: None, recall: None });
+        }
     }
 
     fn link(&self, scene: &Scene, line: &Offered, moment: Moment, slow: bool) -> String {
@@ -744,13 +795,14 @@ impl<'a, T: Transport> Street<'a, T> {
             meaning: line.meaning.clone(),
             audio: Some(self.link(scene, line, moment, false)),
             slow: (moment == Moment::Line).then(|| self.link(scene, line, moment, true)),
+            recall: line.recall.clone(),
         }
     }
 
     /// The word in a sentence that was not in the ride. Its sound costs nothing until the player asks to hear it.
     fn again(&self, scene: &Scene, word: &str, ui: &str) -> Option<Line> {
         let a = self.desk.library.again(scene.lang, word)?;
-        let line = Offered { id: "again".into(), text: a.text.clone(), meaning: pick(&a.meaning, ui).into(), offer: None };
+        let line = Offered { id: "again".into(), text: a.text.clone(), meaning: pick(&a.meaning, ui).into(), offer: None, recall: None };
         Some(self.line(scene, &line, Moment::Line))
     }
 
