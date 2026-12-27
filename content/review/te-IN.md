@@ -1,4 +1,4 @@
-# Telugu: 20 lines, 5 minutes
+# Telugu: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,31 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | నాలుక కొనను వెనక్కి మడిచి, నోటి పైభాగాన్ని తాకి, తర్వాత వదలండి. | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | ఒత్తు శబ్దం మీద ఒక్క క్షణం ఆగి, తర్వాత వదలండి. | Stop on the double sound for a moment before you let it go. | |
 | 20 | మీ మాట వినపడలేదు. బటన్ నొక్కి పట్టుకుని, మాట్లాడి, తర్వాత వదలండి. | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | వాన చూడండి! లోపలికి రండి. | Look at that rain! Come in. | |
+| 22 | ఇవాళ మీరే మొదటి కస్టమర్! | You're my first customer today! | |
+| 23 | నిన్న రాత్రి భారత్ గెలిచింది! చూశారా? | India won last night! Did you see? | |
+| 24 | పెట్రోల్ బంకులో ఎంత పెద్ద క్యూ! | What a queue at the petrol pump! | |
+| 25 | ఇదే చివరిది, తర్వాత ఇంటికి. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | వాన త్వరగా ఆగుతుంది. | The rain will stop soon. | |
+| 27 | రోజు బాగా మొదలుపెడదాం. | Let's start the day well. | |
+| 28 | ఏం మ్యాచ్! | What a match! | |
+| 29 | దయచేసి కాస్త ధర తగ్గించండి. | Please lower the price a little. | |
+| 30 | మీ ఇల్లు ఎక్కడ? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} అని ఇలాగే అంటారా? | Is this how you say {words}? | |

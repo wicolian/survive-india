@@ -325,7 +325,8 @@ impl Play {
 
         if path == "/start" {
             let scene = shop.library.scene(&f.scene).ok_or(Fail::Input)?;
-            let (session, out) = street.start(scene, f.id, &f.ui, now);
+            let (recent, words): (Option<Vec<engine::Day>>, Vec<String>) = req.json().await.unwrap_or_default();
+            let (session, out) = street.start_again(scene, f.id, &f.ui, now, recent.as_deref(), words);
             storage.put(SESSION, &session).await.map_err(broken)?;
             // A little after its end, so that the last word can still be drilled.
             storage.set_alarm(Duration::from_millis(LIFE_MS + 60_000)).await.map_err(broken)?;

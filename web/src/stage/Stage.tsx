@@ -85,6 +85,7 @@ export function Stage() {
     >
       <Still city={scene?.city} scene={scene?.id} thing={shown ? null : state.prop} />
       <canvas ref={canvas} />
+      {state.screen === "street" && state.turn?.day === "rain" && <div className="rain" />}
     </div>
   );
 }

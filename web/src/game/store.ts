@@ -1,6 +1,6 @@
 import { account, AccountError, type SlipKey } from "../account/api";
 import { asSlip } from "./diary";
-import type { DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKind, TurnOut } from "../contract";
+import type { RideDay, DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKind, TurnOut } from "../contract";
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
 import { WORD } from "../audio/endpoint";
@@ -264,7 +264,8 @@ const readMs = ({ text, meaning }: Line) => 900 + Math.max(text.length * 45, (me
 export const LONG_LINE = 60;
 
 /** A word from the front page, and the street where it belongs. */
-export interface Lesson { scene: string; word: string; roman: string }
+export interface Lesson { scene: string; word: string; roman: string; returning?: boolean }
+interface History { recentDays: RideDay[]; words: Lesson[] }
 const wordsOf = (text: string) => text.split(/[\s,.?!।]+/);
 export const holds = (text: string, lesson: Lesson | null) => !!lesson && wordsOf(text).includes(lesson.word);
 
@@ -414,12 +415,27 @@ export function createGame(d: Deps, ui: Lang) {
   const yourTurn = () => {
     keepRide();
     act("idle");
+    const next = state.turn?.day && previous(state.turn.scene.id)?.words.find((word) =>
+      state.turn?.say.some((line) => holds(line.text, word)));
+    if (next) set({ lesson: next });
     set({ mode: "yours", hint: lessonAt(state.turn), ear: null, prop: null, saved: 0, quiet: false, badFile: false });
   };
 
   /** The driver comes while the player still says hello, so nobody waits for him. */
   let early: { scene: string; ui: Lang; turn: Promise<TurnOut | null> } | null = null;
-  const call = (scene: SceneInfo) => d.net.start({ city: scene.city, scene: scene.id, ui: state.ui });
+  // Keep replays working within the tab even when private storage is unavailable.
+  const rides = new Map<string, History>();
+  const previous = (scene: string) => rides.get(scene) ?? d.load<History>(`days.${scene}`);
+  const saveRide = (scene: string, row: History) => {
+    rides.set(scene, row);
+    d.save(`days.${scene}`, row);
+  };
+  const call = (scene: SceneInfo) => {
+    const row = previous(scene.id);
+    const replay = row && Array.isArray(row.recentDays) && Array.isArray(row.words)
+      ? { recentDays: row.recentDays, practice: row.words.map((w) => w.word) } : {};
+    return d.net.start({ city: scene.city, scene: scene.id, ui: state.ui, ...replay });
+  };
   const callEarly = () => {
     const { scene, ui } = state;
     if (scene) early = { scene: scene.id, ui, turn: call(scene).catch(() => null) };
@@ -463,6 +479,10 @@ export function createGame(d: Deps, ui: Lang) {
       if (replay) return await answer(id, replay.turn, replay.turn, replay.clip);
       const turn = await patient(id, arrive(scene), SLOW_MS);
       if (id !== flow) return;
+      if (turn.day) {
+        const row = previous(scene.id);
+        saveRide(scene.id, { recentDays: [...(row?.recentDays ?? []), turn.day].slice(-4), words: row?.words ?? [] });
+      }
       set({ turn, mode: "npc", firstQuote: turn.money.asked });
       await speak(id, turn.npc);
       if (id === flow) yourTurn();
@@ -569,6 +589,10 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(turn.stage === "won" ? 900 : 1600);
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
+      const scene = turn.scene.id;
+      const missed = state.slips.filter((s) => !s.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman }));
+      const words = [...missed, ...notSure(state)].slice(0, 12).map((w) => ({ ...w, scene, returning: true }));
+      saveRide(scene, { recentDays: turn.day ? previous(scene)?.recentDays ?? [turn.day] : [], words });
       set({ screen: "receipt", again: null, quiet: false });
     } else if (review) {
       act(turn.mood === "confused" ? "confused" : "idle");
@@ -608,8 +632,14 @@ export function createGame(d: Deps, ui: Lang) {
   /** Slips are kept for the end of the ride. A word that is right in a later line is fixed. */
   function remember(report: EarReport, clip: Clip) {
     if (report.words.some((w) => w.meant === state.lesson?.word && w.verdict !== "missing")) {
-      d.save("lesson", null);
+      if (!state.lesson?.returning) d.save("lesson", null);
       set({ lesson: null });
+    }
+    if (state.turn?.day) {
+      const row = previous(state.turn.scene.id);
+      if (row) saveRide(state.turn.scene.id, {
+        ...row, words: row.words.filter((w) => !report.words.some((r) => r.meant === w.word && r.verdict !== "missing")),
+      });
     }
     const slips = [...state.slips];
     let unsure = state.unsure;

@@ -1,4 +1,4 @@
-# Malayalam: 20 lines, 5 minutes
+# Malayalam: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,31 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | നാവിന്റെ അറ്റം പിന്നിലേക്ക് മടക്കി വായുടെ മേൽത്തട്ടിൽ തൊട്ട്, പിന്നെ വിടുക. | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | ഇരട്ട ശബ്ദത്തിൽ ഒരു നിമിഷം നിന്ന്, പിന്നെ വിടുക. | Stop on the double sound for a moment before you let it go. | |
 | 20 | നിങ്ങൾ പറഞ്ഞത് കേട്ടില്ല. ബട്ടൺ അമർത്തിപ്പിടിച്ച് സംസാരിക്കൂ, പിന്നെ വിടൂ. | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | മഴ നോക്കൂ! അകത്തേക്ക് വരൂ. | Look at that rain! Come in. | |
+| 22 | ഇന്ന് നിങ്ങളാണ് ആദ്യത്തെ കസ്റ്റമർ! | You're my first customer today! | |
+| 23 | ഇന്നലെ രാത്രി ഇന്ത്യ ജയിച്ചു! കണ്ടോ? | India won last night! Did you see? | |
+| 24 | പെട്രോൾ പമ്പിൽ എന്തൊരു ക്യൂ! | What a queue at the petrol pump! | |
+| 25 | ഇതാണ് അവസാനത്തേത്, പിന്നെ വീട്ടിലേക്ക്. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | മഴ ഉടനെ നിൽക്കും. | The rain will stop soon. | |
+| 27 | ദിവസം നന്നായി തുടങ്ങാം. | Let's start the day well. | |
+| 28 | എന്തൊരു കളി! | What a match! | |
+| 29 | ദയവായി വില കുറച്ചു തരൂ. | Please lower the price a little. | |
+| 30 | നിങ്ങളുടെ വീട് എവിടെയാണ്? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} എന്ന് ഇങ്ങനെയാണോ പറയുന്നത്? | Is this how you say {words}? | |

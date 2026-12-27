@@ -1,4 +1,4 @@
-# Marathi: 20 lines, 5 minutes
+# Marathi: 31 lines
 
 Hi! Survive India is a small game: you talk to people on the street in their language. A computer wrote these lines. You know better.
 
@@ -48,3 +48,31 @@ In a hurry? Send only the numbers that sound wrong. Thank you!
 | 18 | जिभेचं टोक मागे वळवा, टाळूला लावा, मग सोडा. | Curl the tip of your tongue back, touch the roof of your mouth, then let it drop. | |
 | 19 | जोड आवाजावर क्षणभर थांबा, मग सोडा. | Stop on the double sound for a moment before you let it go. | |
 | 20 | तुमचा आवाज ऐकू आला नाही. बटण दाबून धरा, बोला, मग सोडा. | We could not hear you. Hold the button, speak, then let go. | |
+
+No native speaker has checked the next eleven lines. Sarvam Prism compared the meanings.
+
+**Another day on the street**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 21 | पाऊस बघा! आत या. | Look at that rain! Come in. | |
+| 22 | आज तुम्ही माझे पहिले ग्राहक! | You're my first customer today! | |
+| 23 | काल रात्री भारत जिंकला! पाहिलं का? | India won last night! Did you see? | |
+| 24 | पेट्रोल पंपावर किती लांब रांग होती! | What a queue at the petrol pump! | |
+| 25 | हे शेवटचं, मग घरी. | Last one, then I'm going home. | |
+
+**Your reply**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 26 | पाऊस लवकरच थांबेल. | The rain will stop soon. | |
+| 27 | दिवसाची सुरुवात छान करूया. | Let's start the day well. | |
+| 28 | काय सामना होता! | What a match! | |
+| 29 | कृपया भाव थोडा कमी करा. | Please lower the price a little. | |
+| 30 | तुम्ही कुठे राहता? | Where do you live? | |
+
+**A word from the last ride**
+
+| | Line | It must mean | ok / fix |
+|---|---|---|---|
+| 31 | {words} असं म्हणतात का? | Is this how you say {words}? | |
