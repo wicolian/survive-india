@@ -2,7 +2,7 @@
 
 Practise a spoken Indian language by bargaining with an auto driver who acts on the word he really heard.
 
-**[Play](https://survive.kelashik.in)**, no sign-up. **[Watch the film](https://survive.kelashik.in/demo/)**, 91 seconds, with captions, or [one live turn](https://survive.kelashik.in/site/live-turn.mp4), 15 seconds, no cuts. **[Let the driver phone you](https://survive.kelashik.in/play/#manju)**, or [watch a recorded call](https://survive.kelashik.in/site/manju-call.mp4), 37 seconds. **[Check the claim yourself](packages/strict-ear/examples/clips/README.md)** with two clips.
+**[Play](https://survive.kelashik.in)**, no sign-up. **[Watch the film](https://survive.kelashik.in/demo/)**, 100 seconds, with captions, or [one live turn](https://survive.kelashik.in/site/live-turn.mp4), 15 seconds, no cuts. **[Let the driver phone you](https://survive.kelashik.in/play/#manju)**, or [watch a recorded call](https://survive.kelashik.in/site/manju-call.mp4), 37 seconds. **[Check the claim yourself](packages/strict-ear/examples/clips/README.md)** with two clips.
 
 **Speech to text forgives you. The street does not.**
 
