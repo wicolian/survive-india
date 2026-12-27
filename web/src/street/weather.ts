@@ -9,7 +9,7 @@ export function makeRain(count: number): THREE.Mesh {
   const rnd = dice(42);
   const seed = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) seed.set([(rnd() - 0.62) * 11, rnd(), 4.4 - rnd() * 17, 0.8 + rnd() * 0.5], i * 4);
-  const quad = new THREE.PlaneGeometry(0.011, 0.5);
+  const quad = new THREE.PlaneGeometry(0.016, 0.42);
   const geo = new THREE.InstancedBufferGeometry();
   geo.setIndex(quad.index);
   geo.setAttribute("position", quad.getAttribute("position"));
@@ -22,7 +22,7 @@ export function makeRain(count: number): THREE.Mesh {
   const eye: N = cameraViewMatrix.mul(vec4(vec3(s.x, fall, s.z), 1));
   m.vertexNode = cameraProjectionMatrix.mul(vec4(eye.x.add(positionGeometry.x).add(positionGeometry.y.mul(0.05)), eye.y.add(positionGeometry.y), eye.z, 1));
   const v: N = uv().y;
-  m.colorNode = color(0xbfd0ff).mul(v.mul(float(1).sub(v)).mul(4)).mul(0.24);
+  m.colorNode = color(0xbfd0ff).mul(v.mul(float(1).sub(v)).mul(4)).mul(0.46);
   const mesh = new THREE.Mesh(geo, m);
   mesh.frustumCulled = false;
   mesh.visible = false;

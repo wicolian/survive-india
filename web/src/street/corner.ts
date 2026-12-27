@@ -6,6 +6,8 @@ import {
 } from "three/tsl";
 import { CITIES, type City } from "./cities";
 import { Kit, dice, type BakedLamp, type Look, type V3 } from "./kit";
+import { scenery } from "./day";
+import type { StreetLook } from "./api";
 import { FAR_FRONT, FAR_KERB, KERB, PAVE } from "./layout";
 import { shared, type Materials, type N } from "./materials";
 import { makeLandmark } from "./landmark";
@@ -56,7 +58,31 @@ const BAKERY: { board: Board; awning: number }[] = [
 
 const FLOOR_H = 3.05;
 
+function customers(k: Kit) {
+  const shirts = [0x3d6f82, 0xe2a43a, 0xc4b3a6, 0x6b8c44, 0x995043, 0xddcbb1, 0x427499];
+  shirts.forEach((shirt, i) => {
+    const sari = i % 3 === 1;
+    const p: V3 = [-2.08 + 0.13 * Math.cos(i * 2), 0, -0.6 - i * 0.96];
+    const yaw = i === 0 ? 1.58 : 0.18 + 0.12 * Math.cos(i);
+    figure(k, p, yaw, shirt, sari ? 0x9d3555 : 0x243245, 0.97 + 0.07 * Math.sin(i * 4), 0x955938, sari, true);
+    k.ball(0.32, p, { c: 0x121116 }, [1, 0.025, 0.66], 10);
+  });
+}
+
+function shutters(k: Kit, closed: boolean) {
+  for (const row of [FAR, NEAR]) {
+    const x = row === FAR ? FAR_FRONT + 0.06 : NEAR_FRONT - 0.06;
+    for (const { z, w } of row) {
+      const h = closed ? 2.5 : 1.1, mid = z - w / 2;
+      k.box([0.07, h, w * 0.8], [x, PAVE + 2.5 - h / 2, mid], { c: 0x495b64, m: 0.28 });
+      for (let i = 0; i < h; i += 0.13)
+        k.box([0.095, 0.026, w * 0.8], [x, PAVE + 2.5 - h + i, mid], { c: 0x273443 });
+    }
+  }
+}
+
 export interface Corner {
+  look(name: StreetLook, market: boolean): void;
   group: THREE.Group;
   /** Soft light halos. The first `still` belong to lamps, the rest are free for headlights. */
   halos: Halos;
@@ -89,9 +115,20 @@ export function makeCorner(mats: Materials): Corner {
   mark.frustumCulled = false;
   const painted = makeSigns(2048, 1024, (s) => (s.w > 2.7 ? 128 : s.h > 0.9 ? 380 : 170));
   const halos = makeHalos(40);
-  group.add(street, leaves, mark, painted.mesh, halos.mesh);
+  const day = new THREE.Mesh(new THREE.BufferGeometry(), mats.kit);
+  group.add(street, leaves, mark, painted.mesh, halos.mesh, day);
   return {
     group, halos,
+    look(name, market) {
+      day.visible = name === "home" || name === "first" || name === "queue" || name === "cricket";
+      if (!day.visible) return;
+      const k = new Kit();
+      if (name === "queue" && market) customers(k);
+      else scenery(k, name);
+      if (name === "home" || name === "first") shutters(k, name === "home");
+      day.geometry.dispose();
+      day.geometry = k.build();
+    },
     async dress(city, breath) {
       const b = await build(city, breath);
       await breath();
@@ -459,7 +496,7 @@ function tea(k: Kit, city: City, signs: Sign[], lamps: BakedLamp[], halo: Glow[]
 }
 
 /** A simple person. Good from 8 metres and more. Holds a glass of tea. */
-export function figure(k: Kit, p: V3, turn: number, shirt: number, trousers: number, s = 1, skin = 0x8f5636, sari = false): void {
+export function figure(k: Kit, p: V3, turn: number, shirt: number, trousers: number, s = 1, skin = 0x8f5636, sari = false, close = false): void {
   const c = Math.cos(turn), n = Math.sin(turn);
   const at = (x: number, y: number, z: number): V3 => [p[0] + (x * c + z * n) * s, p[1] + y * s, p[2] + (-x * n + z * c) * s];
   const S: Look = { c: skin, r: 0.7 }, T: Look = { c: trousers, r: 0.9 }, C: Look = { c: shirt, r: 0.9 };
@@ -478,7 +515,17 @@ export function figure(k: Kit, p: V3, turn: number, shirt: number, trousers: num
   k.cyl(0.022 * s, 0.018 * s, 0.07 * s, at(0.11, 1.21, 0.29), { c: 0xb8743a, r: 0.2 }, undefined, 8);
   k.bar(at(0, 1.4, 0), at(0, 1.5, 0.01), 0.055 * s, S, 8);
   k.ball(0.125 * s, at(0, 1.62, 0.01), S, [0.92, 1.08, 1], 12);
-  k.ball(0.132 * s, at(0, 1.655, -0.022), { c: 0x14100d, r: 0.6 }, [0.98, 1, 1], 12);
+  const hair = { c: 0x14100d, r: 0.6 };
+  k.ball(0.132 * s, at(0, 1.655, -0.022), hair, [0.98, 1, 1], 12);
+  if (close) {
+    k.ball(0.023 * s, at(0, 1.61, 0.137), S, 1, 8);
+    for (const e of [-1, 1]) {
+      k.ball(0.023 * s, at(e * 0.048, 1.636, 0.12), { c: 0xfff4d9 }, 1, 8);
+      k.ball(0.014 * s, at(e * 0.048, 1.636, 0.137), hair, 1, 8);
+    }
+    k.ball(0.035 * s, at(0, 1.58, 0.13), hair, [1, 0.28, 0.32], 8);
+    if (sari) k.ball(0.072 * s, at(0, 1.63, -0.15), hair, 1, 8);
+  }
 }
 
 function dog(k: Kit, p: V3): void {

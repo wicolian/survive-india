@@ -198,7 +198,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   props.onGone = () => driver.attend(null);
   scene.add(props.group);
 
-  const rain = makeRain(320);
+  const rain = makeRain(450);
   const big = makeLiteral(mats, calm, {
     beat(n, kind, mood, at) {
       if (n === 0) {
@@ -237,16 +237,20 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   box.add(new THREE.Mesh(sky.geometry, mats.sky), floor, lamp);
   const setLook = (name: StreetLook) => {
     lookNow = name;
-    const v = (mood = applyMood(name, city.dusk));
-    rain.visible = name === "night";
-    sound.look(name);
+    const light = name === "queue" ? "day" : name === "cricket" ? "dusk" : name;
+    const v = (mood = applyMood(light, city.dusk));
+    rain.visible = light === "night" || light === "rain";
+    sound.look(light);
+    const market = !!ride.walks;
+    corner.look(name, market);
+    traffic.look(name, market);
     renderer.toneMappingExposure = v.exposure;
     key.color.set(v.key);
     key.intensity = v.keyPower * 9;
     hemi.color.set(v.hemiSky);
     hemi.groundColor.set(v.hemiGround);
     hemi.intensity = v.hemiPower;
-    ground.rain.value = name === "night" ? 1 : 0;
+    ground.rain.value = rain.visible ? 1 : 0;
     floorMat.color.set(v.hemiGround);
     lampMat.color.set(v.key).multiplyScalar(9 * Math.min(1, v.lamps + 0.3));
     env = pmrem.fromScene(box, 0.02, 0.1, 200, env ? { renderTarget: env as THREE.CubeRenderTarget } : {});
@@ -269,13 +273,15 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     const face = close * close * (3 - 2 * close);
     const mixed = (a: number, b: number) => a + (b - a) * face;
     const wide = mixed(2.5 - zoom * 0.66 + guest * 0.1 + big.room * 0.75, 1.14), high = mixed((tall ? 2.9 : 3.4) - zoom * 0.62 + big.room * 1.25, tall ? 1.4 : 1.6);
-    const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14);
+    // See over the bonnet to the petrol line. Return to eye level for a close-up.
+    const line = lookNow === "queue" && !ride.walks ? 1 - face : 0;
+    const dist = Math.max(wide / (2 * tan * freeW), high / (2 * tan * freeH)) * (1 - swing * 0.14) * (1 + line * 0.13);
     const mid = (tall ? 1.42 : 1.3) - zoom * 0.02;
     const drift = calm ? 0 : 1;
     const az = mixed(AZ, CLOSE_AZ) + Math.sin(t * 0.13) * 0.028 * drift + swing * 0.16;
     const lat = 0.13 + zoom * 0.12 + guest * (tall ? 0.19 : 0.1);
     aim.set(mixed(Math.cos(AZ) * lat, CLOSE.x + 0.09), mixed(mid + big.room * 0.62, tall ? 1.36 : 1.3), mixed(-Math.sin(AZ) * lat, CLOSE.z));
-    const up = mixed(1.55, 1.42) - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift; // he is close, and a little taller than you
+    const up = mixed(1.55, 1.42) + line * 1.02 - swing * 0.28 + Math.sin(t * 0.17 + 1) * 0.035 * drift; // he is close, and a little taller than you
     if (near > 0) { // a seller walks round his cart, past the edge of a phone: the camera goes along with him
       const at = driver.root.position, cos = Math.cos(az), sin = Math.sin(az), side = (at.x - aim.x) * cos - (at.z - aim.z) * sin;
       const depth = (at.x - aim.x) * sin + (at.z - aim.z) * cos; // the nearer he comes, the less of him fits
@@ -541,7 +547,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       const l = ride.lamps[i];
       corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), ride.walks ? 0.36 : 0.55, l && ride.root.visible ? 0.7 : 0);
     }
-    ride.charm.rotation.z = Math.sin(time * 1.7) * 0.06;
+    corner.halos.flush();
+    ride.charm.rotation.z = calm ? 0 : Math.sin(time * 1.7) * 0.06;
     ride.charm.rotation.x = nod * 4;
     if (ride.garland) {
       springs(dt, (h) => { tossSpeed += (-toss * 300 - tossSpeed * 7) * h; toss += tossSpeed * h; });

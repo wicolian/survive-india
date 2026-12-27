@@ -73,6 +73,8 @@ export function Stage() {
   }, [state.screen, step, state.mode, state.saying]);
 
   const { scene } = state;
+  const day = state.screen === "street" || state.screen === "receipt" ? state.turn?.day : undefined;
+  useEffect(() => street.look(day ?? "dusk"), [day]);
   const shown = live && street.has(scene?.city);
   useEffect(() => (shown ? street.resume() : street.pause()), [shown]);
 
@@ -85,7 +87,7 @@ export function Stage() {
     >
       <Still city={scene?.city} scene={scene?.id} thing={shown ? null : state.prop} />
       <canvas ref={canvas} />
-      {state.screen === "street" && state.turn?.day === "rain" && <div className="rain" />}
+      {!shown && day === "rain" && <div className="rain" />}
     </div>
   );
 }

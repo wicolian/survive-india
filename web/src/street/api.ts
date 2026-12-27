@@ -15,7 +15,7 @@
  *  "happy" send him back to his seat. "leaving" sends him back too, and then he drives away: that is every "no deal". */
 export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | "confused" | "angry" | "leaving";
 
-export type StreetLook = "dusk" | "day" | "night";
+export type StreetLook = "dusk" | "day" | "night" | import("../contract").RideDay;
 
 export interface StreetOptions {
   quality?: "auto" | "high" | "low";
