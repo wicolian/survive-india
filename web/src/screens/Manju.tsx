@@ -358,12 +358,15 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
   const lang = tongue.lang.slice(0, 2);
   const understood = won && !recorded;
   const tries = recall && !recall.right;
-  const summary = (reviewing: boolean) => (
+  const title = recall?.right != null
+    ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word })
+    : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) });
+  const summary = (stage: "call" | "practice" | "clear") => (
     <>
-      <h1 className="small">{recall?.right != null ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word }) : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) })}</h1>
-      {!understood && !reviewing && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
+      <h1 className="small" aria-live="polite">{stage === "clear" ? t("manju.clear") : title}</h1>
+      {!understood && stage === "call" && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
       {lines.length > 0 && (
-        <details className="why" key={String(reviewing)}>
+        <details className="why" key={stage}>
           <summary>{t("manju.transcript")}</summary>
           {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
           <ol className="line-said-all">
@@ -385,7 +388,7 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
   );
   return (
     <section className="sheet won">
-      <div className="sheet-body centre">{summary(false)}</div>
+      <div className="sheet-body centre">{summary("call")}</div>
       <div className="dock stack">
         {tries && (
           <button type="button" className="btn main wide" onClick={recall.go}>

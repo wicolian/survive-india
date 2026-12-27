@@ -111,7 +111,6 @@
   .line-heard { margin-top: 0.375rem; }
   .line-crib[data-next] { margin-top: 0.5rem; padding: 0.5rem 0.75rem; }
   .line-crib[data-next] li:first-child b { font-size: 1.125rem; }
-  .line-crib[data-next] li + li { display: none; }
 }
 /* A small phone, or large text: the page scrolls, and the button to hang up stays under the thumb */
 @media (max-height: 36em) and (max-width: 40em) {
@@ -120,6 +119,10 @@
   .line > .top { position: absolute; inset: 0 0 auto; }
   .line-map { flex: none; height: 9.5rem; padding: 0.5rem 0.5rem 0.25rem; overflow: hidden; }
   .line-map > svg { width: 62%; margin-inline: auto; }
+  /* Long translations need room for the first line. The terms and buttons follow the list. */
+  .line[data-stage="rings"] .line-map { height: 7rem; }
+  .line-tongues { margin-block: 0.5rem; }
+  .line-help { margin-top: 0.5rem; }
   .line[data-stage="talk"] .line-map { height: 11.5rem; padding-top: 3.5rem; }
   .line .caption-line { font-size: 1.125rem; }
   .line-roman { font-size: 0.9375rem; }
@@ -130,8 +133,8 @@
   .line[data-stage="after"] .line-map { flex: 1; }
   .line .say.heard { font-size: 1.125rem; }
   .line .dock { position: sticky; bottom: 0; z-index: 1; }
-  /* The two ways are the thing to do now, so nothing stands on them. */
-  .line:has(.line-ways) .dock { position: static; }
+  /* Neither the lines before answering nor the two ways should sit under a button. */
+  .line[data-stage="rings"] .dock, .line:has(.line-ways) .dock { position: static; }
 }
 /* Very large text: the buttons would fill the screen, so they scroll with the rest */
 @media (max-height: 26em) and (max-width: 26em) {
