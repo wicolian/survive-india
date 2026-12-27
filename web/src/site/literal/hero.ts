@@ -18,7 +18,7 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
-const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]");
+const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]"), caption = $("[data-caption]");
 const mic = $<HTMLButtonElement>("[data-mic]");
 const scene = makeScene($(".hero-street"));
 const doubt = $<HTMLDetailsElement>("[data-doubt]");
@@ -180,8 +180,10 @@ function choose(n: number) {
 export const languageNow = () => line.lang;
 export const onLanguage = (then: () => void) => hero.addEventListener("street", then);
 
+/** What the driver says, in the language of the page: a film subtitle on the picture. It stays until the next try. The bubble is for the clip. */
 function speak(reply: { own: string; en: string } | null) {
-  bubble.hidden = reply === null;
+  bubble.hidden = caption.hidden = reply === null;
+  if (reply) caption.textContent = tongue(line) === PAGE ? reply.own : reply.en;
   // A Hindi driver on the Hindi page: his own words need no second line.
   if (reply) bubble.replaceChildren(...(tongue(line) === PAGE ? [el("span", reply.own)] : [el("b", reply.own, tongue(line)), el("span", reply.en)]));
 }
@@ -210,7 +212,7 @@ async function happen(mine: number, shot: Shot) {
   // Right: he asks you in. A slip that he has no line for: he asks the word back.
   const known = !heard ? line.yes : heard === line.heard ? line.reply : null;
   const reply = known ?? { own: `${heard!.own}?`, en: `${heard!.en.charAt(0).toUpperCase()}${heard!.en.slice(1)}?` };
-  if (reel) speak(reply);
+  speak(reply);
   scene.npc("talking");
   if ("audio" in reply && reply.audio) await play(reply.audio, { each: (_, l) => scene.mouth(l) }).catch(() => false);
   else {
@@ -229,6 +231,7 @@ async function recorded(mood: Mood) {
   scene.mouth(0);
   proof = ofRecording(line);
   asked = null;
+  speak(null);
   scene.drop(null);
   write();
   face("say");
@@ -282,8 +285,12 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   $("[data-face-of=out] [data-again]").textContent = sister < 0 ? copy.back : copy.another;
   $("[data-try]").textContent = asked ? copy.say(line.meant) : liveCheck ? copy.tryAgain : copy.nowYou;
   $("[data-try]").hidden = on;
-  $("[data-face-of=out] > [data-ride]").hidden = !on;
-  $("[data-dare]").hidden = dare || !!heard;
+  // The other word is the best moment of the page, so the yellow button leads there first. After it, the ride has the yellow.
+  const ride = $("[data-face-of=out] > [data-ride]"), wrong = $("[data-dare]");
+  ride.hidden = !on;
+  wrong.hidden = dare || !!heard;
+  ride.classList.toggle("main", dare);
+  wrong.classList.toggle("main", !dare);
   $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
   $("[data-wrong]").hidden = !dare || !!heard;
   // The example is ready before somebody asks for it.

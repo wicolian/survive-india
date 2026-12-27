@@ -6,7 +6,7 @@
 **Next.** Repeat the line or practise a sentence of their own.
 
 **World.** A Bengaluru street at dusk, with hand-painted boards, a fare meter and a yellow auto.
-**Signature.** The street answers. No words cover the picture. A thing appears only after a request.
+**Signature.** The street answers. Only what the driver says stands on the picture, as a film subtitle. A thing appears only after a request.
 **Type.** Anek for native scripts and headings, system type for running text.
 **Colour.** Yellow marks the main action. The page follows the phone's colour scheme.
 
