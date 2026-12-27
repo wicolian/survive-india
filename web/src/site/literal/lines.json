@@ -452,7 +452,7 @@
   },
   "dare": "add a puff of air",
   "wrong": "fan",
-  "right": null,
+  "right": "smile",
   "reply": {
    "own": "ਪੱਖਾ? ਆਟੋ ਵਿੱਚ ਪੱਖਾ ਨਹੀਂ, ਹਵਾ ਮੁਫ਼ਤ ਹੈ!",
    "en": "A fan? There is no fan in the auto, the breeze is free!"
@@ -840,7 +840,7 @@
   },
   "dare": "no puff of air",
   "wrong": "calendar",
-  "right": null,
+  "right": "smile",
   "reply": {
    "own": "କାଲି? କାଲି କାହିଁକି, ଆଜି ଯିବା!",
    "en": "Tomorrow? Why tomorrow, let us go today!"
