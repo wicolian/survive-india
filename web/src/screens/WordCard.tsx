@@ -1,7 +1,7 @@
 import { useGame } from "../game/live";
 import { inDoubt, canMishear } from "../ear/doubt";
 import { evidence } from "../ear/listens";
-import type { Ear, Heard as Sound } from "../game/store";
+import { showsScript, type Ear, type Heard as Sound } from "../game/store";
 import { htmlLang, languageName, t } from "../i18n";
 import { CorrectionCard } from "../parts/Correction";
 import { EarStrip } from "../parts/EarStrip";
@@ -45,14 +45,20 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
     : t("ear.clear", { meant });
   const listens = (slip || word.verdict === "unsure") && !!(onHow || evidence(report, word));
   const several = report.words.length > 1;
+  const lends = state.voice === "unasked" && !state.byFile && !fixed && slip && !asks;
 
   return (
     <div className="word-card" role="status">
       <CorrectionCard
-        lang={report.lang} roman={meant} text={word.meant} meaning={word.slip?.meantMeaning}
-        sounds={sounds} busy={state.mic !== "off"} tip={tip} onOpen={onHow}
+        lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!word.slip?.tip} meaning={word.slip?.meantMeaning}
+        sounds={sounds} busy={state.mic !== "off"} tip={tip} fold={t("start.more")} onOpen={onHow}
         proof={(slip || listens || several) && (() => (
           <>
+            {lends && (
+              <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
+                {t("ear.lend")}
+              </button>
+            )}
             {asks && <p>{t("ask.because")}</p>}
             {slip && <Proof word={word} report={report} />}
             {tried && word.heard && word.heard !== word.meant && (
@@ -63,11 +69,6 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
           </>
         ))}
       />
-      {state.voice === "unasked" && !state.byFile && !fixed && slip && !asks && (
-        <button type="button" className="link" disabled={state.mic !== "off"} onClick={game.askVoice}>
-          {t("ear.lend")}
-        </button>
-      )}
     </div>
   );
 }

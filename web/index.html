@@ -13,6 +13,8 @@
     <a class="skip" href="#main">Go to the text</a>
     <main id="main">
       <section class="hero" data-state="idle" data-face="say">
+        <!-- A first visit starts with two questions (game/first.ts). Set here, so that the line does not flash before them. -->
+        <script>try { if (!location.hash && !/[?&](line|watch|ride|key)\b/.test(location.search) && !["ui", "scene", "first"].some((k) => localStorage.getItem("street." + k))) document.currentScript.parentElement.dataset.face = "first" } catch {}</script>
         <div class="intro">
           <div class="mast">
             <h1>Survive India</h1>
@@ -40,6 +42,11 @@
           <p data-bubble hidden></p>
         </div>
         <div class="hero-sheet">
+          <div data-face-of="first" inert>
+            <h2 data-first-title tabindex="-1">What do you speak?</h2>
+            <div class="picks" data-picks></div>
+            <button type="button" class="link" data-skip>Skip</button>
+          </div>
           <div data-face-of="say">
             <a class="due" data-due href="/play/#talk/lines" hidden><b></b><span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m0 0-5.5-5.5M18 12l-5.5 5.5" /></svg></a>
             <p class="ask" data-ask>Tell Manju how far your village is.</p>
@@ -51,8 +58,9 @@
               <p data-note role="status" aria-live="polite"></p>
               <div class="listens">
                 <button type="button" class="listen" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
-                <button type="button" class="listen" data-play="slip" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear the mistake</button>
+                <button type="button" class="listen" data-play="slip" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear an example mistake</button>
               </div>
+              <details class="doubt" data-doubt hidden><summary>Why not sure?</summary><p class="small-print"></p></details>
               <a class="link" href="/play/?key" data-key>Use your own key</a>
             </div>
           </div>
@@ -160,9 +168,12 @@
         <div>
           <h2>Bargain with an auto driver</h2>
           <p>He asks ₹300. Try to pay ₹170.</p>
-          <a class="btn main" href="/play/">Play a ride</a>
+          <div class="call-go"><a class="btn main" href="/play/">Play a ride</a><a class="btn" href="/site/three-friends.mp4" data-watch>Watch 3 friends try</a></div>
         </div>
-        <img src="/site/ride-fair.webp" alt="The driver smiles. The meter shows 170 rupees." width="960" height="720" loading="lazy" />
+        <figure>
+          <video controls playsinline preload="none" poster="/site/three-friends.webp" width="720" height="1280" aria-label="Three friends of the maker play a ride on their own phone or tablet, 32 seconds. The driver hears rice when one says brother, and the microphone misses a hello four times. Two of them get a lower price: 220 to 160 rupees and 140 to 100 rupees." src="/site/three-friends.mp4"></video>
+          <figcaption>Three friends, on their own phone or tablet.</figcaption>
+        </figure>
       </section>
 
       <section class="part fool" id="fool" data-game>

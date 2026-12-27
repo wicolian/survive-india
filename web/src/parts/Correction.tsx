@@ -21,17 +21,23 @@ interface CardProps {
   lang: Lang;
   roman: string;
   text: string;
+  /** The word in its own letters stands next to it. Without it, it is in the fold only. */
+  script?: boolean;
+  /** The hint about capital letters. A tip about the same sound says it better. */
+  capital?: boolean;
   meaning?: string | undefined;
   sounds: Sound[];
   busy: boolean;
   tip: ReactNode;
   /** Everything else, folded under "How we know". It is made when it opens. */
   proof?: (() => ReactNode) | false | undefined;
+  /** The name of the fold, when it holds more than the proof. */
+  fold?: string;
   onOpen?: (() => void) | undefined;
 }
 
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, meaning, sounds, busy, tip, proof, onOpen }: CardProps) {
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, meaning, sounds, busy, tip, proof, fold: name, onOpen }: CardProps) {
   const [open, setOpen] = useState(false);
   const card = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLDetailsElement>(null);
@@ -51,9 +57,9 @@ export function CorrectionCard({ lang, roman, text, meaning, sounds, busy, tip, 
   return (
     <div ref={card} className="fix-card">
       <div className="hint">
-        <p className="say">{roman} <span className="say-own" lang={htmlLang(lang)}>{text}</span></p>
+        <p className="say">{roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
         {meaning && <p className="say-means">{meaning}</p>}
-        <CapitalHint text={roman} />
+        {capital && <CapitalHint text={roman} />}
       </div>
       <div className="ab">
         {sounds.map(({ label, tone, on, onTap }) => (
@@ -69,7 +75,7 @@ export function CorrectionCard({ lang, roman, text, meaning, sounds, busy, tip, 
           setOpen(event.currentTarget.open);
           if (event.currentTarget.open) onOpen?.();
         }}>
-          <summary>{t("sound.proof")}</summary>
+          <summary>{name ?? t("sound.proof")}</summary>
           {open && <div className="how-body">{proof()}</div>}
         </details>
       )}

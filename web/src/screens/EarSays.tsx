@@ -1,4 +1,5 @@
-import type { EarReport } from "../contract";
+import type { EarReport, TurnOut } from "../contract";
+import { firstOpen } from "../ear/doubt";
 import type { useEar } from "../ear/useEar";
 import { evidence } from "../ear/listens";
 import { useGame } from "../game/live";
@@ -14,6 +15,10 @@ export function notHeard({ words }: EarReport): string | null {
   if (unsure.length === words.length) return t("lab.unsure");
   return unsure.length === 1 ? t("ear.notHeard", { word: unsure[0]!.meantRoman }) : t("ear.notHeardSome");
 }
+
+/** He answered, so the line got through. Then the grey words are said once, as what they are: they did not count. */
+export const gotThrough = ({ words }: EarReport, { heard, mood, misheard }: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
+  !!heard && !heard.wrong && !misheard && mood !== "confused" && firstOpen(words) < 0;
 
 /** Every word passed. It says what the ear did, and not how well the player spoke. */
 export const allHeard = ({ words }: EarReport) => (words.length === 1 ? t("lab.clearOne", { word: words[0]!.meantRoman }) : t("lab.clear", { n: words.length }));

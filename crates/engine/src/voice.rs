@@ -143,19 +143,19 @@ pub fn starts_too_early(text: &str, mv: Move, lang: Lang) -> bool {
     open && text.split_inclusive(['?', '!', '.', '।']).any(|part| !part.ends_with('?') && has(part, go(lang)))
 }
 
-/// Does the character call the customer sir or madam? It hears words only, and it does not know who said them. A person who played
-/// for the first time was greeted with "amma" (ma'am), and nobody had said who they are. A line that is refused by mistake costs nothing: the scene has its own.
+/// Does the character call the customer sir, madam, or a little brother? It hears words only, and it does not know who said them. A person who played
+/// for the first time was greeted with "amma" (ma'am), and another one with "thambi" (little brother). Nobody had said who they are. A line that is refused by mistake costs nothing: the scene has its own.
 pub fn guesses_who(text: &str, lang: Lang) -> bool {
     let list: &[&str] = match lang {
         Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್"],
-        Lang::Hi | Lang::Mr => &["मैडम", "मॅडम", "सर", "साहब", "साहेब"],
-        Lang::Ta => &["அம்மா", "மேடம்", "சார்"],
-        Lang::Te => &["అమ్మా", "అమ్మ", "మేడమ్", "మేడం", "సార్"],
-        Lang::Ml => &["മാഡം", "സാർ", "സാറേ"],
-        Lang::Bn => &["ম্যাডাম", "স্যার"],
-        Lang::Gu => &["મેડમ", "સાહેબ", "સર"],
-        Lang::Pa => &["ਮੈਡਮ", "ਸਰ"],
-        Lang::Od => &["ମ୍ୟାଡାମ୍", "ସାର୍"],
+        Lang::Hi | Lang::Mr => &["मैडम", "मॅडम", "सर", "साहब", "साहेब", "भैया", "बेटा", "भाऊ"],
+        Lang::Ta => &["அம்மா", "மேடம்", "சார்", "தம்பி", "அண்ணா", "அண்ணே", "அக்கா"],
+        Lang::Te => &["అమ్మా", "అమ్మ", "మేడమ్", "మేడం", "సార్", "తమ్ముడు", "బాబు"],
+        Lang::Ml => &["മാഡം", "സാർ", "സാറേ", "ചേട്ടാ", "മോനേ", "മോളേ"],
+        Lang::Bn => &["ম্যাডাম", "স্যার", "দাদা", "দিদি"],
+        Lang::Gu => &["મેડમ", "સાહેબ", "સર", "ભાઈ", "બેન"],
+        Lang::Pa => &["ਮੈਡਮ", "ਸਰ", "ਵੀਰ", "ਵੀਰੇ", "ਭੈਣ"],
+        Lang::Od => &["ମ୍ୟାଡାମ୍", "ସାର୍", "ଭାଇ", "ଭଉଣୀ"],
         Lang::En => &["ma'am", "maam", "madam", "miss", "lady", "sir"],
         _ => &[],
     };
@@ -211,5 +211,17 @@ pub fn check_meaning(text: &str, mv: Move) -> Result<(), Refused> {
         _ if rest.chars().any(char::is_numeric) => Err(Refused::Number),
         _ if rest.chars().any(|c| "{}[]<>*_#`\\@|=\n\r".contains(c)) => Err(Refused::Marks),
         _ => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Seen on the Chennai ride on 27 Dec 2026: "Hello little brother", to a person who had said nothing about who they are.
+    #[test]
+    fn he_does_not_guess_that_a_tamil_customer_is_a_little_brother() {
+        assert!(guesses_who("வணக்கம் தம்பி, மழை பெய்யுமான்னு வானத்தைப் பாத்துக்கோங்க. எங்க போகணும்?", Lang::Ta));
+        assert!(!guesses_who("வணக்கம், மழை பெய்யுமான்னு வானத்தைப் பாத்துக்கோங்க. எங்க போகணும்?", Lang::Ta));
     }
 }
