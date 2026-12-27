@@ -7,6 +7,8 @@ import { openWay } from "../../net/near";
 import { ask, EarError, openNow } from "../ear";
 import { calm, makeScene, type Mood } from "./scene";
 import { languageList } from "./language";
+import { askFirst, meansFor } from "./first";
+import { lastScene } from "../../game/first";
 import { take } from "./floor";
 import { restLine, restReason, resting, setRest, whenResting } from "./rest";
 import { ADDRESS, roll, spoken, type Reel } from "./clip";
@@ -24,7 +26,9 @@ const micLabel = mic.getAttribute("aria-label")!;
 
 const startNote = () => (resting() ? restLine() : copy.tapMic);
 
-let at = Math.max(0, lines.findIndex((l) => l.id === new URLSearchParams(location.search).get("line")));
+const linked = new URLSearchParams(location.search).get("line"), last = lastScene()?.split("-")[0];
+// A link to one line wins. After that comes the city that the visitor picked before.
+let at = Math.max(0, linked ? lines.findIndex((l) => l.id === linked) : lines.findIndex((l) => l.scene.split("-")[0] === last));
 let line = lines[at]!;
 let next = at; // where "Back to the line" goes after a result
 let turn = 0; // a newer tap ends everything that an older one started
@@ -47,7 +51,7 @@ const el = (tag: string, text: string, lang?: string) => Object.assign(document.
 
 // ---- what the sheet shows
 
-function face(name: "say" | "out" | "miss" | "clip") {
+function face(name: "first" | "say" | "out" | "miss" | "clip") {
   const held = document.activeElement?.closest<HTMLElement>("[data-face-of]");
   hero.dataset.face = name;
   if (name !== "out") $<HTMLDetailsElement>("[data-face-of=out] details").open = false;
@@ -73,7 +77,9 @@ function write() {
     return li;
   }));
   $("[data-hint]").replaceChildren(...sound());
-  means.textContent = line.en.join("");
+  const own = meansFor(line);
+  means.textContent = own?.text ?? line.en.join("");
+  means.lang = own?.lang ?? "";
 }
 
 const sound = () => [el("u", line.sound.letters, "en"), `: ${line.sound.tip}`];
@@ -547,6 +553,7 @@ for (const a of hero.querySelectorAll<HTMLAnchorElement>("[data-ride]")) a.addEv
 // Let the entire picture frame the driver. No panel overlaps the scene.
 function cover() { scene.cover({ bottom: 0 }); }
 choose(at);
+askFirst(hero, { show: () => face("first"), done: (scene) => { touch(); choose(Math.max(0, lines.findIndex((l) => l.scene === scene))); } });
 void openNow().then((r) => { if (!r.open) setRest(r); });
 openWay();
 if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {

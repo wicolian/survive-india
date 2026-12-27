@@ -2,24 +2,12 @@ import { Fragment, createElement, type ReactNode } from "react";
 import type { HeardLang, Lang } from "../contract";
 import en from "./en.json";
 import NAMES from "./languages/names.json";
+import { UI_LANGS } from "./own-names";
+
+export { UI_LANGS };
 
 export type Key = Exclude<keyof typeof en, "_note">;
 type Strings = Partial<Record<Key, string>>;
-
-/** Each language in its own script, for the picker. */
-export const UI_LANGS: Record<Lang, string> = {
-  "en-IN": "English",
-  "hi-IN": "हिन्दी",
-  "kn-IN": "ಕನ್ನಡ",
-  "ta-IN": "தமிழ்",
-  "te-IN": "తెలుగు",
-  "ml-IN": "മലയാളം",
-  "mr-IN": "मराठी",
-  "bn-IN": "বাংলা",
-  "gu-IN": "ગુજરાતી",
-  "pa-IN": "ਪੰਜਾਬੀ",
-  "od-IN": "ଓଡ଼ିଆ",
-};
 
 const files = import.meta.glob<{ default: Strings }>(["./*.json", "!./en.json"]);
 const fileOf = (l: Lang) => files[`./${l.slice(0, 2)}.json`];

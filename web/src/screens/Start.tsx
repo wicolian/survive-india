@@ -1,5 +1,6 @@
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, SceneInfo } from "../contract";
+import { asksFirst } from "../game/first";
 import { useGame } from "../game/live";
 import { EAR_ONLY, EAR_ONLY_LANGS, isEarOnly } from "../gentle/languages";
 import { languageName, t, UI_LANGS, uiLangs } from "../i18n";
@@ -13,6 +14,7 @@ import { LinesRow } from "../talk/LinesRow";
 import { tongueOf } from "../phone/tongues";
 import { TomorrowContext } from "../watch/context";
 import { WatchButton } from "../watch/WatchParts";
+import { First } from "./First";
 import { PracticeCard } from "./PracticeCard";
 import { TroubleCard } from "../parts/TroubleCard";
 
@@ -22,6 +24,8 @@ export function Start() {
   const own = useOwnKey();
   // In the demo of the next day only the word that waits can be used.
   const demo = use(TomorrowContext) !== null;
+  const [asking, setAsking] = useState(() => !demo && asksFirst());
+  const first = asking && scenes !== null && !trouble;
 
   // Load the full font of the chosen city while the person reads.
   const lang = scene?.lang;
@@ -60,6 +64,8 @@ export function Start() {
         <div className="sheet-body">
           {trouble ? (
             <TroubleCard trouble={trouble} />
+          ) : first ? (
+            <First scenes={scenes} onDone={() => setAsking(false)} />
           ) : (
             <>
               <div className="destination" inert={demo}>
@@ -75,7 +81,7 @@ export function Start() {
             </>
           )}
         </div>
-        {!trouble && (
+        {!trouble && !first && (
           <div className="dock start-actions" inert={demo}>
             <WatchButton className="link" label={t("start.watch")} />
             <More own={own} sounds={sounds.length} lang={scene?.lang} />

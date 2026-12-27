@@ -13,6 +13,9 @@ const en = {
   clockOf: "en-IN",
   languages: { "kn-IN": "Kannada", "ta-IN": "Tamil", "ml-IN": "Malayalam", "pa-IN": "Punjabi", "hi-IN": "Hindi", "bn-IN": "Bengali", "mr-IN": "Marathi", "gu-IN": "Gujarati", "te-IN": "Telugu", "od-IN": "Odia" } as Record<Lang, string>,
 
+  // "Speak ... and be understood", before the visitor has picked a city.
+  local: "the local language",
+
   // The lines of an own talk that wait today, as "lines.one" and "lines.due" of the app.
   due: (n: number) => (n === 1 ? "1 line to say again" : `${n} lines to say again`),
 
@@ -156,6 +159,8 @@ const hi: typeof en = {
   clock: { hour: "numeric", minute: "2-digit", dayPeriod: "short" },
   clockOf: "hi-IN",
   languages: { "kn-IN": "कन्नड़", "ta-IN": "तमिल", "ml-IN": "मलयालम", "pa-IN": "पंजाबी", "hi-IN": "हिन्दी", "bn-IN": "बंगाली", "mr-IN": "मराठी", "gu-IN": "गुजराती", "te-IN": "तेलुगू", "od-IN": "ओड़िया" },
+
+  local: "वहाँ की भाषा",
 
   due: (n) => (n === 1 ? "1 लाइन फिर से बोलनी है" : `${n} लाइनें फिर से बोलनी हैं`),
 

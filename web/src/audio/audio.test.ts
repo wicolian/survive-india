@@ -64,6 +64,17 @@ describe("when the microphone stops by itself", () => {
     expect(early([[0.03, 1500], [0.2, 800], [0.03, 2000]])).toEqual(["done", false]);
   });
 
+  it("hears a normal voice on a tablet that stands on a table, where every level is low", () => {
+    // Seen on an iPad on 27 Dec 2026: a clear voice, and the page said "Nothing heard" five times.
+    expect(run([[0.0008, 700], [0.007, 900], [0.0008, 1500]]).state).toBe("done");
+    // Somebody who talks the moment the microphone opens.
+    expect(run([[0.007, 900], [0.0008, 6000]]).state).toBe("done");
+    // The room alone, a fan that starts, and a knock are still nobody.
+    expect(run([[0.0008, 7000]]).state).toBe("nothing");
+    expect(run([[0.003, 7000]]).state).toBe("nothing");
+    expect(run([[0.0008, 700], [0.007, 60], [0.0008, 6000]]).state).toBe("nothing");
+  });
+
   it("never records past the limit of the server", () => {
     const { state, clock } = run([[0.004, 200], [0.1, 60_000]]);
     expect(state).toBe("done");

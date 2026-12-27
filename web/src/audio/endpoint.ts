@@ -16,6 +16,13 @@ export const LINE: EndpointOptions = { silenceMs: 1300, patienceMs: 6000, maxMs:
 export const WORD: EndpointOptions = { silenceMs: 800, patienceMs: 5000, maxMs: 5000 };
 
 const MIN_LEVEL = 0.012; // a whisper close to the phone
+/** A tablet on a table, without the gain of a phone call, gives a normal voice below MIN_LEVEL. In a room that is quieter still,
+ *  a level this many times above the room is a voice too. It never makes the gate higher than MIN_LEVEL. */
+const FAR_LEVEL = 0.003;
+const ABOVE_ROOM = 5;
+const ROOM_MS = 200;
+/** This much of a far voice, looked for once more at the end of the wait: somebody who talked at once left no quiet moment before it. */
+const FAR_MS = 250;
 const OPEN_MS = 90; // a click or a knock is shorter than this
 /** A voice in the first moment of the microphone began before it. */
 const HEAD_MS = 200;
@@ -31,6 +38,10 @@ export function createEndpoint(o: EndpointOptions = LINE) {
   let headMs = 0;
   /** The level of the quiet part at the end. */
   let tail = 0;
+  /** The level of the room while nobody talks. It falls in a moment and rises slowly, so a fan is the room and not a voice. */
+  let room = 0.006;
+  const heard: [rms: number, ms: number][] = [];
+  const farGate = () => Math.min(MIN_LEVEL, Math.max(FAR_LEVEL, room * ABOVE_ROOM));
 
   return {
     get state() {
@@ -55,7 +66,11 @@ export function createEndpoint(o: EndpointOptions = LINE) {
       tail += (rms - tail) * Math.min(1, ms / TAIL_MS);
       // Follow the noise of the room fast when it drops and slowly when it rises. A traffic jam is not speech.
       floor += (rms - floor) * (rms < floor ? 0.25 : state === "waiting" ? 0.02 : 0.002);
-      const gate = Math.max(MIN_LEVEL, floor * 2.6);
+      if (state === "waiting" && rms > 0) {
+        room += (rms - room) * Math.min(1, ms / (rms < room ? ROOM_MS : ROOM_MS * 30));
+        heard.push([rms, ms]);
+      }
+      const gate = Math.max(farGate(), floor * 2.6);
       const speech = rms > (state === "talking" ? gate * 0.7 : gate);
 
       if (speech) {
@@ -68,7 +83,10 @@ export function createEndpoint(o: EndpointOptions = LINE) {
 
       if (state === "waiting") {
         if (loud >= OPEN_MS) state = "talking";
-        else if (clock >= o.patienceMs) state = "nothing";
+        else if (clock >= o.patienceMs) {
+          const gate = farGate();
+          state = heard.reduce((sum, [level, long]) => (level > gate ? sum + long : sum), 0) >= FAR_MS ? "done" : "nothing";
+        }
       } else if (quiet >= o.silenceMs) {
         state = "done";
       }
