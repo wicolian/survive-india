@@ -27,7 +27,7 @@ Cannot talk now? Tap **Hear it**, then **Hear an example mistake**, or [watch a 
 | ![An auto driver at Majestic in the evening. His meter shows 300 rupees](web/public/site/ride-ask.webp) | ![A low red stool stands next to the auto, because the word for house was said like the word for low stool](web/public/site/ride-stool.webp) | ![The driver smiles. His meter shows 170 rupees](web/public/site/ride-fair.webp) |
 | You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again | The receipt compares his first price with what you paid |
 
-Be rude and he gets angry. Say sorry and he calms down. The word you missed comes back the next day, in a new sentence, until you get it right three times in a row.
+Be rude and he gets angry. Say sorry and he calms down. The word you missed comes back right after the ride, in a new sentence with a gap where the word goes. It comes back the next day too, until you get it right three times in a row.
 
 There are 12 scenes in 10 languages: Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia.
 
