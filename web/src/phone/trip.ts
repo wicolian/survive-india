@@ -5,22 +5,25 @@ import type { Tongue } from "./tongues";
 import { match } from "./turns";
 import { helpWord } from "./verdict";
 
-export interface Example {
+interface Example {
   kind: "place" | "left" | "right";
   text: string;
   sound: string;
-  part?: { from: number; to: number } | undefined;
+  part: { from: number; to: number } | undefined;
 }
 
 /** The words on the receipt are the passenger's. The sound is always an example. */
 function example(text: string, tongue: Tongue, to: Spot, reply: string): Example | null {
-  const { words, boards, lang } = tongue;
-  const said = text.normalize().trim();
-  if (to === "pump" && words.right.test(said) && !words.left.test(said)) {
+  if (text.includes("?")) return null;
+  const { boards, lang, ways } = tongue;
+  if (to === "pump") {
     // None of the three help buttons says right. The recorded passenger does.
     const call = CALLS[lang];
     const from = call.starts[1]!;
     const end = call.lines.find(([ms, who]) => ms > from && who === "you")!;
+    const clean = (s: string) => s.normalize().replace(/[.!।]+$/u, "").trim();
+    const full = tongue.lines[1]!.own.replace(ways.left, ways.right);
+    if (![ways.right, end[2], full].some((right) => clean(text) === clean(right))) return null;
     return { kind: "right", text, sound: call.sound, part: { from: from / 1000, to: end[0] / 1000 } };
   }
   const phrase = match(text, tongue);
@@ -52,11 +55,12 @@ export function trip(lines: Said[], tongue: Tongue, start: Spot = "gate") {
     const about = gist(text, tongue);
     const turn: boolean = to !== "turned" && to !== "bakery" &&
       (answerTo(text, to, tongue) === 1 || (asking && about === "manju.saysAgain"));
-    if (passenger && about !== "manju.saysAgain" && about !== "manju.saysLanguage" && (to !== from || about === "manju.saysWhich" || text.includes(tongue.boards.bakery))) {
+    const replied = about !== "manju.saysAgain" && about !== "manju.saysLanguage";
+    if (passenger && replied && (to !== from || about === "manju.saysWhich" || text.includes(tongue.boards.bakery))) {
       const heard = example(passenger, tongue, to, text);
       if (heard && !understood.some((x) => x.kind === heard.kind)) understood.push(heard);
     }
-    if (asking && turn && passenger &&
+    if (asking && turn && passenger && !passenger.includes("?") &&
         (about === "manju.saysWhich" || about === "manju.saysAgain") &&
         !tongue.words.right.test(passenger) && !passenger.includes(tongue.boards.bakery) &&
         !passenger.includes(tongue.lines[2]!.own)) attempts.push(passenger);

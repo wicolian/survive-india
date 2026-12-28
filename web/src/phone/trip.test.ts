@@ -23,3 +23,12 @@ it("keeps the two replies before he finally took the turn, without counting a re
   expect(receipt.path).toEqual(["gate", "bakery"]);
   expect(receipt.asking).toBe(false);
 });
+
+it("never labels an unanswered question as a direction the driver understood", () => {
+  const turn = trip([
+    { who: "you", text: "ಬಲಕ್ಕೆ ಹೋಗಬೇಡಿ, ಸರಿ?" },
+    { who: "manju", text: "ಇಲ್ಲಿ ಬರೀ ಪೆಟ್ರೋಲ್ ಬಂಕ್ ಇದೆ." },
+  ], KANNADA);
+  expect(turn.path).toContain("pump");
+  expect(turn.understood).toEqual([]);
+});

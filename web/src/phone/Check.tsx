@@ -6,7 +6,7 @@ import { PAD } from "../audio/wav";
 import type { EarReport } from "../contract";
 import { useTalk, type Got } from "../ear/useTalk";
 import { useGame } from "../game/live";
-import { t } from "../i18n";
+import { rich, t } from "../i18n";
 import { CorrectionCard, Sounds, type Sound } from "../parts/Correction";
 import { Icon } from "../parts/Icon";
 import { SayAgain } from "../parts/SayAgain";
@@ -51,7 +51,7 @@ export function Check({ take, route, tongue, roman, again, summary }: Props) {
   const result = answer && resultOf(answer.report, answer.text);
   const word = result?.word;
   const target = word?.meant ?? answer?.text ?? repeat ?? "";
-  const line = answer?.line ?? (turn ? tongue.lines[1]! : take?.line ?? tongue.lines[0]!);
+  const line = answer?.line ?? (turn ? tongue.lines[1]! : place ? tongue.lines[0]! : take?.line ?? tongue.lines[0]!);
   const spelling = word?.meantRoman ?? spell(target);
   const checkFor = (text: string, model: Take["line"]): Got => async (clip, live) => {
     const controller = new AbortController();
@@ -81,8 +81,7 @@ export function Check({ take, route, tongue, roman, again, summary }: Props) {
     sounds.push(sound(t(part || result?.verdict === "ok" || !answer.text.includes(" ") ? "manju.yours" : "how.whole"), firm ? "wrong" : "unsure", answer.clip.wav, part ?? undefined));
   }
   const help = helpWord(lang, line, target);
-  if (help && !target.includes(" ")) sounds.push(sound(t("manju.model"), "right", line.sound, help));
-  else sounds.push(sound(t("manju.hearLine"), "right", line.sound));
+  sounds.push(sound(t(help && !target.includes(" ") ? "manju.model" : "manju.hearLine"), "right", line.sound, help ?? undefined));
 
   const meaning = firm && result.word.heardRoman
     ? `${t("proof.street")} ${result.word.heardRoman}`
@@ -94,7 +93,7 @@ export function Check({ take, route, tongue, roman, again, summary }: Props) {
       <div className="sheet-body centre">
         {summary(right ? "clear" : answer ? "practice" : "call", !answer && route.understood.length > 0 && (
           <>
-            <p className="line-sub">{t("manju.understood")}. {t("manju.example")}</p>
+            <p className="line-sub line-columns"><strong>{t("manju.understood")}</strong> <span>{t("manju.example")}</span></p>
             <ul className="line-help">
               {route.understood.map(({ kind, text, sound: src, part }) => {
                 const example = sound(kind, "right", src, part);
@@ -102,12 +101,12 @@ export function Check({ take, route, tongue, roman, again, summary }: Props) {
                   <li key={kind}>
                     <button type="button" disabled={busy} aria-pressed={example.on} onClick={example.onTap}>
                       <Icon name={example.on ? "stop" : "sound"} />
-                      <span>
-                        <b>{spell(text)}</b>
-                        {kind === "left" && route.attempts.length > 0 && <small>{t("manju.attempts", {
-                          tries: route.attempts.map(spell).join(", "), word: spell(text),
-                        })}</small>}
-                      </span>
+                      {kind === "left" && route.attempts.length > 0 ? (
+                        <span className="line-attempts">{rich("manju.attempts", {
+                          tries: route.attempts.map((s) => spell(s).replace(/[.!।]+$/u, "")).join(", "),
+                          word: <strong>{spell(text).replace(/[.!।]+$/u, "")}</strong>,
+                        })}</span>
+                      ) : <b>{spell(text)}</b>}
                     </button>
                   </li>
                 );
