@@ -49,23 +49,28 @@ export interface Show {
 /** The song of this ride, or the film of it that is still in the making. */
 let run: { reel: ReturnType<Show["film"]>; end(): void } | null = null;
 /** Milliseconds. A sound that has not begun by then never will, and one that stands still for so long was paused from outside: a
- *  phone call, headphones out, the lock screen. */
-const BEGINS = 2000, STILL = 700, LOOK = 100;
+ *  phone call, headphones out, the lock screen. A slow phone gets MORE seconds on top of the song before it is ended. */
+const BEGINS = 2000, STILL = 700, LOOK = 100, MORE = 3;
 
 /** Plays the song once. It ends by itself, by a tap (`speaker.stop`), when the page goes away, when the sound stops for any other
- *  reason, and in every case one second after its own length. The bill waits for this. */
+ *  reason, and in every case three seconds after it should be over. The bill waits for this. */
 export async function sing(speaker: Speaker, ready: Ready, show: Show): Promise<void> {
   // The clock of a sound element moves in steps. This one moves evenly and follows it.
   let from = 0, base = -1;
   const at = () => (base < 0 ? 0 : Math.min(ready.sheet.long, base + (performance.now() - from) / 1000));
   const song: Song = { ...ready, at };
-  let end = () => {}, over = false, heard = -1, still = 0;
+  let end = () => {}, over = false, heard = -1, still = 0, last: ReturnType<typeof setTimeout> | undefined;
   const ended = new Promise<"stopped">((r) => { end = () => r("stopped"); });
   const mine: NonNullable<typeof run> = (run = { reel: null, end });
   const hidden = () => document.hidden && end();
   document.addEventListener("visibilitychange", hidden);
-  const last = setTimeout(end, (ready.sheet.long + 1) * 1000);
-  const pulse = setInterval(() => { if ((still += LOOK) >= (base < 0 ? BEGINS : STILL)) end(); }, LOOK);
+  const moved = (seconds: number) => { if (seconds !== heard) still = 0; heard = seconds; };
+  // The sound itself is asked, not the pictures: a phone that paints nothing for a second still plays.
+  const pulse = setInterval(() => {
+    still += LOOK;
+    if (base >= 0 && speaker.at) moved(speaker.at());
+    if (still >= (base < 0 ? BEGINS : STILL)) end();
+  }, LOOK);
   set({ song, film: null });
   const { bpm, first, hit } = ready.sheet;
   show.dance({ bpm, first, hit, at });
@@ -73,14 +78,14 @@ export async function sing(speaker: Speaker, ready: Ready, show: Show): Promise<
     onStart() {
       if (over) return;
       base = still = 0;
+      last = setTimeout(end, (ready.sheet.long + MORE) * 1000);
       from = performance.now();
       mine.reel = show.film(song);
       if (mine.reel) set({ film: "wait" });
     },
     onTime(seconds) {
       if (over) return;
-      if (seconds !== heard) still = 0;
-      heard = seconds;
+      moved(seconds);
       if (Math.abs(at() - seconds) > 0.06) { base = seconds; from = performance.now(); }
       show.mouth(voiceAt(ready.sheet.level, at()));
     },

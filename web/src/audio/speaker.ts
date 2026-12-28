@@ -31,6 +31,8 @@ export interface Speaker {
   /** Ends a hum, and nothing else. */
   hush?(): void;
   stop(): void;
+  /** Where the sound element is, in seconds. It moves also while the page is too busy to paint. */
+  at?(): number;
 }
 
 const STEP = 0.02;
@@ -112,6 +114,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
       );
     },
     hush: quiet,
+    at: () => el.currentTime,
     stop() {
       quiet();
       stop?.();

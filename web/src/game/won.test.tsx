@@ -7,7 +7,7 @@ import { openGame } from "./live";
 import type { Game } from "./store";
 
 // A phone with a 3D street, a microphone and a camera. The game, the song and the bill are the real ones.
-const phone = vi.hoisted(() => ({ calm: false, filming: false, film: Promise.resolve<File | null>(null) }));
+const phone = vi.hoisted(() => ({ calm: false, filming: false, film: Promise.resolve<File | null>(null), long: 10 }));
 let game: Game;
 vi.mock("./live", async (real) => ({ ...(await real<typeof import("./live")>()), useGame: () => ({ game, state: game.get() }) }));
 vi.mock("../stage/street", () => ({ street: new Proxy({}, { get: (_, part) => () => (part === "dances" ? !phone.calm : part === "camera" ? {} : undefined) }) }));
@@ -22,12 +22,12 @@ const SHEET = { long: 10, bpm: 125, first: 1, hit: 16, level: "", lines: [] };
 afterEach(() => vi.unstubAllGlobals());
 
 /** Wins one ride after another. `song`: what the sound element does with the song. */
-function rides(song: Speaker["play"]) {
-  Object.assign(phone, { calm: false, filming: false });
+function rides(song: Speaker["play"], at?: Speaker["at"]) {
+  Object.assign(phone, { calm: false, filming: false, long: 10 });
   vi.stubGlobal("document", Object.assign(new EventTarget(), { hidden: false }));
   vi.stubGlobal("Audio", class { setAttribute() {} });
-  vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => SHEET, blob: async () => new Blob(["song"]) }));
-  const speaker: Speaker = { unlock() {}, stop() {}, play: async (src, o) => (src instanceof Blob ? song(src, o) : "played") };
+  vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => ({ ...SHEET, long: phone.long }), blob: async () => new Blob(["song"]) }));
+  const speaker: Speaker = { unlock() {}, stop() {}, ...(at && { at }), play: async (src, o) => (src instanceof Blob ? song(src, o) : "played") };
   game = openGame(mockTransport(new URLSearchParams("ms=0&say=win")), "en-IN", { speaker, wait: () => new Promise((r) => setTimeout(r, 5)), load: () => null, save() {} });
   const screen = () => renderToStaticMarkup(<End />);
   const win = async () => {
@@ -65,3 +65,22 @@ it("a film that is ready late is not offered on the bill of the next ride", asyn
   expect(screen()).toContain('class="receipt"');
   expect(screen()).not.toContain("Share the video");
 });
+
+it("a slow phone hears the whole song and gets its film: the sound begins late, and no picture is painted for a second", async () => {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let began = 0;
+  const { screen, win } = rides(async (_, o) => {
+    await wait(1500);
+    began = performance.now();
+    o?.onStart?.();
+    await wait(1300);
+    return "played";
+  }, () => (performance.now() - began) / 1000);
+  phone.long = 1.3;
+  phone.film = Promise.resolve(new File(["this ride"], "survive-india.mp4", { type: "video/mp4" }));
+  await game.loadScenes();
+  await win();
+  await vi.waitFor(() => expect(screen()).toContain('class="receipt"'), { timeout: 5000 });
+  await wait(450);
+  expect(screen()).toContain("Share the video");
+}, 9000);
