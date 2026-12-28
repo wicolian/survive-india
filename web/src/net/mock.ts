@@ -9,7 +9,7 @@ import REACH from "./reach.json";
 /** The last instruction of a made-up talk. */
 const COME = "Don’t call. Come here this evening.";
 
-type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
+type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "split" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
 
 interface Trap {
   word: number;
@@ -229,6 +229,8 @@ function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN")
   });
   // A normal ear writes the line that was meant.
   for (const w of words) Object.assign(w, { plain: w.meant, plainRoman: w.meantRoman });
+  // "split": the close listens hear the word, and the whole line has another one.
+  if (outcome === "split") Object.assign(words[trap.word]!, { disputed: true, plain: script(syllables(trap.heard)), plainRoman: roman(syllables(trap.heard)) });
   const good = words.filter((w) => w.verdict === "ok").length;
   return {
     lang,
@@ -464,6 +466,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const { npc } = STORY[Math.min(turn, STORY.length - 1)]!;
       if (outcome === "polite") return out(npc, { mood: "happy", tone: "polite" });
       const { text, roman, meaning } = hint(id);
+      if (outcome === "split") return out(npc, { ear, heard: { text: ear.words.map((w) => w.plain).join(" "), roman: ear.words.map((w) => w.plainRoman).join(" ") }, mood: "idle" });
       return out(npc, { ear, heard: { text, roman, meaning }, mood: owes ? "annoyed" : turn > 2 ? "happy" : "idle" });
     },
     async drill({ word }, signal) {

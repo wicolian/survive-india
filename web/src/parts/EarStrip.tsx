@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { EarReport, EarWord } from "../contract";
 import { choice } from "../ear/choice";
-import { inDoubt } from "../ear/doubt";
+import { doubtful, inDoubt } from "../ear/doubt";
 import { SETTLE, tileMs, tilesOf } from "../game/store";
 import { htmlLang, t } from "../i18n";
 import { Icon, type IconName } from "./Icon";
@@ -19,7 +19,7 @@ const says = (w: EarWord) => {
       ? t("strip.slipMeaning", { meant, heard: w.heardRoman, meaning })
       : t("strip.slip", { meant, heard: w.heardRoman });
   }
-  if (w.verdict === "unsure") return t("ear.notHeard", { word: meant });
+  if (doubtful(w)) return t("ear.notHeard", { word: meant });
   return t(`strip.${w.verdict}`, { meant });
 };
 
@@ -31,7 +31,7 @@ interface Props {
   onOpen?: (i: number) => void;
   /** The words can be opened now. Before that they are buttons at rest, so the tiles never start again. */
   ready?: boolean;
-  /** He understood the line, and no listen wrote another word: a word that we are not sure of does not look like a mistake. */
+  /** He understood the line, and that stands over it: a word that we are not sure of looks like the others, and no word has a tick. */
   calm?: boolean;
 }
 
@@ -52,7 +52,7 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false,
         const other = choice(report, w, { more: t("choice.more"), less: t("choice.less") });
         const asks = !!other || inDoubt(w);
         const turned = w.verdict === "slip" && !asks;
-        const mark = asks ? undefined : MARK[w.verdict];
+        const mark = asks || calm || doubtful(w) ? undefined : MARK[w.verdict];
         const from = n;
         n += Math.max(1, w.aksharas.length);
         const face = (
@@ -84,13 +84,13 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false,
               {mark && <Icon name={mark} size={14} />}
               {turned && w.slip?.heardMeaning}
               {other ? other.said : w.verdict === "missing" && t("strip.gone")}
-              {!other && w.verdict === "unsure" && oneUnsure && t("strip.notSure")}
+              {!other && w.verdict === "unsure" && oneUnsure && !calm && t("strip.notSure")}
             </span>
-            <span className="sr">{other ? t("choice.words", other) : calm && w.verdict === "unsure" ? w.meantRoman : says(w)}</span>
+            <span className="sr">{other ? t("choice.words", other) : calm ? w.meantRoman : says(w)}</span>
           </>
         );
         return (
-          <li key={i} className="word" data-verdict={asks ? "ask" : w.verdict} data-fixed={fixed.includes(i) || undefined}>
+          <li key={i} className="word" data-verdict={asks ? "ask" : calm ? "ok" : doubtful(w) ? "unsure" : w.verdict} data-fixed={fixed.includes(i) || undefined}>
             {onOpen ? (
               <button type="button" className="word-button" disabled={!ready || w.verdict === "unsure"} aria-pressed={open === i} onClick={() => onOpen(i)}>
                 {face}

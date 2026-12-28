@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { EarReport, EarWord, HeardLine, Listen } from "../contract";
-import { gotThrough, noDoubtLeft } from "../screens/EarSays";
+import { gotThrough, gotUnsure, noDoubtLeft } from "../screens/EarSays";
 import { showsScript } from "./store";
 
 it("shows a new player the letters of the street only when the app is in the same letters, until the player decides", () => {
@@ -31,4 +31,14 @@ it("shows a word that it is not sure of as no mistake, only when he understood a
   expect(noDoubtLeft(said(whole, listen([1], "ಅನ್ನ")), turn)).toBe(false);
   expect(noDoubtLeft(said(whole, listen([1], "ಅಣ್ಣ")), { ...turn, mood: "confused" })).toBe(false);
   expect(noDoubtLeft(said(), turn)).toBe(false);
+});
+
+it("puts \"he understood you\" over a word that it is not sure of, and not over \"more\" said for \"less\"", () => {
+  const word = (meant: string, verdict: EarWord["verdict"], more: Partial<EarWord> = {}) => ({ meant, meantRoman: meant, heard: meant, verdict, ...more }) as EarWord;
+  const said = (...words: EarWord[]) => ({ lang: "kn-IN", words }) as unknown as EarReport;
+  const turn = { heard: { text: "ಅಣ್ಣ ಕಡಿಮೆ", roman: "aNNa kaDime" }, mood: "idle" } as const;
+  expect(gotUnsure(said(word("ಅಣ್ಣ", "ok"), word("ಕಡಿಮೆ", "unsure")), turn)).toBe(true);
+  expect(gotUnsure(said(word("ಅಣ್ಣ", "ok"), word("ಕೊಡ್ತೀನಿ", "ok", { disputed: true, plain: "ಮಾಡ್ತೀನಿ" })), turn)).toBe(true);
+  expect(gotUnsure(said(word("ಅಣ್ಣ", "ok"), word("ಕಡಿಮೆ", "unsure", { plain: "ಜಾಸ್ತಿ" })), turn)).toBe(false);
+  expect(gotUnsure(said(word("ಅಣ್ಣ", "ok"), word("ಕಡಿಮೆ", "ok")), turn)).toBe(false);
 });

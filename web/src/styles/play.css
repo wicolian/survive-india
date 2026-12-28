@@ -469,8 +469,6 @@ button.talk { border-radius: var(--r-card); }
 .sheet[data-review] .word:is([data-verdict="ok"]:not([data-fixed]), [data-verdict="ask"]) .word-mark { display: none; }
 .word[data-verdict="slip"] .word-turn { transform: rotateX(180deg); animation: turn-over 620ms var(--flip-at) var(--turn) backwards; }
 .word[data-verdict="unsure"] .tile { background: var(--well); color: var(--ink-2); animation: settle 420ms var(--d) var(--settle) backwards; }
-/* He understood it. No paint, because we do not know the sound, and nothing that looks like a mistake. */
-.strip[data-calm] .word[data-verdict="unsure"] .tile { background: var(--well-pressed); color: var(--ink); }
 /* A question, not a verdict: no paint, only the yellow edge. */
 .word[data-verdict="ask"] .tile { background: var(--well); color: var(--ink); box-shadow: inset 0 0 0 2px var(--auto-yellow); animation: settle 420ms var(--d) var(--settle) backwards; }
 .word[data-verdict="missing"] .tile { background: none; animation: settle 420ms var(--d) var(--settle) backwards; outline: 2px dashed var(--ink-3); outline-offset: -2px; color: var(--ink-3); }
@@ -799,6 +797,8 @@ button.talk { border-radius: var(--r-card); }
 .say.heard { font-size: 1.375rem; font-weight: 600; }
 .advice { margin-top: 0.5rem; padding: 0.625rem 0.875rem; border-radius: 0.875rem; font-weight: 600; text-wrap: balance; background: var(--well); }
 .unheard { margin-top: 0.5rem; }
+.understood { margin-bottom: 0.75rem; color: var(--right); font-weight: 600; animation: fade-in 260ms backwards; }
+.understood svg { vertical-align: -0.1875rem; }
 .unheard:empty { display: none; }
 .review { display: grid; gap: 0.75rem; margin-top: 1rem; }
 .review ul { display: grid; gap: 0.25rem; }

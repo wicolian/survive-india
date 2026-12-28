@@ -320,6 +320,22 @@ describe("the word that the player tried on the front page", () => {
     expect(game.get().lesson?.word).toBe("ಹಳ್ಳಿ");
   });
 
+  it("never puts the long bid at the end of the list first", async () => {
+    const net = mockTransport(new URLSearchParams("ms=0&say=ok"));
+    const line = (id: string, text: string) => ({ id, text, roman: id, meaning: id });
+    const say = [line("offer", "ನೂರು ಕೊಡ್ತೀನಿ"), line("yes", "ಸರಿ"), line("no", "ಬೇಡ"), line("long", "ನೂರು ರೂಪಾಯಿ, ಹಾಲು ತರಕಾರಿಗೂ ದುಡ್ಡು ಬೇಕು ಅಣ್ಣ")];
+    const scene = (await net.scenes("en-IN"))[0]!.id;
+    const { game, until } = await ride("ok", {
+      net: { turn: async (a) => ({ ...(await net.turn(a)), ear: undefined, say, turn: a.at! + 1 }) },
+      kept: { lesson: { scene, word: "ತರಕಾರಿಗೂ", roman: "tarakaariguu" } },
+    });
+    for (const n of [1, 2, 3]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+      expect(game.get().hint).toBe(0);
+    }
+  });
+
   it("changes nothing on another street, or when no line has it", async () => {
     expect((await start("ಅಣ್ಣ", "another-street")).game.get()).toMatchObject({ hint: 0, lesson: null });
     expect((await start("ಎತ್ತು")).game.get().hint).toBe(0);

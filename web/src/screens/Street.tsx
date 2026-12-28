@@ -18,7 +18,7 @@ import { Playback, RoadMeter } from "../watch/WatchParts";
 import { WatchContext } from "../watch/context";
 import { LINE_WORD } from "../watch/lines";
 import { PickMeter, useNamed, YourPick, type Pick } from "../watch/YourPick";
-import { gotThrough, noDoubtLeft, notHeard } from "./EarSays";
+import { gotUnsure, notHeard } from "./EarSays";
 import { Choices, cueOf, meansWithGap, withGap } from "./RideLine";
 import { Said } from "./Said";
 import { WordCard } from "./WordCard";
@@ -116,8 +116,8 @@ export function Street() {
 
   // A red word is enough to look at. The grey ones wait until it is done.
   const unsure = ear && firstRed(ear.report.words) < 0 ? notHeard(ear.report) : null;
-  const calm = !!ear && !!turn && noDoubtLeft(ear.report, turn);
-  const grey = unsure && turn && gotThrough(ear!.report, turn) ? t(calm ? "ear.gotYou" : "ear.understood", { who }) : unsure;
+  // He understood the line with a word that we are not sure of: that is what counts, and it stands over the words.
+  const calm = !!ear && !!turn && gotUnsure(ear.report, turn);
   const back = state.said?.remembered;
 
   const sheet = () => {
@@ -136,10 +136,13 @@ export function Street() {
           {reviewing ? (
             <WordCard key={ear.open} ear={ear} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />
           ) : (
-            <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} calm={calm} />
+            <>
+              {calm && <p className="note understood"><Icon name="check" size={18} /> {t("ear.gotYou", { who })}</p>}
+              <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} calm={calm} />
+            </>
           )}
           {/* First the red words. When they are done, the word that nobody could tell. */}
-          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : back ? t("back.right", { word: back }) : grey}</p>}
+          {reviewing ? allDone && word?.verdict !== "unsure" && <p className="note unheard">{notHeard(ear.report)}</p> : (mode === "npc" || ear.dropped) && <p className="note unheard">{ear.dropped ? t("ask.dropped") : back ? t("back.right", { word: back }) : calm ? null : unsure}</p>}
         </>
       );
     if (line && choices)
@@ -320,7 +323,7 @@ export function Street() {
                   ) : talking && (turn?.say.length ?? 0) > 1 ? (
                     <button type="button" className="side" disabled={mic !== "off" || mode !== "yours"} aria-expanded={choices} onClick={() => setChoosing(choices ? -1 : turn!.turn)}>
                       <Icon name="next" />
-                      {t("street.another")}
+                      {t("street.choose")}
                     </button>
                   ) : null}
                 </span>

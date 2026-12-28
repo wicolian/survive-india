@@ -1,5 +1,5 @@
 import type { EarReport, TurnOut } from "../contract";
-import { firstOpen } from "../ear/doubt";
+import { doubtful, firstOpen } from "../ear/doubt";
 import type { useEar } from "../ear/useEar";
 import { evidence } from "../ear/listens";
 import { useGame } from "../game/live";
@@ -16,9 +16,14 @@ export function notHeard({ words }: EarReport): string | null {
   return unsure.length === 1 ? t("ear.notHeard", { word: unsure[0]!.meantRoman }) : t("ear.notHeardSome");
 }
 
-/** He answered, so the line got through. Then the grey words are said once, as what they are: they did not count. */
+/** He answered, so the line got through. Then a word that we are not sure of looks like the others: the doubt is about our ear. */
 export const gotThrough = ({ words }: EarReport, { heard, mood, misheard }: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
   !!heard && !heard.wrong && !misheard && mood !== "confused" && firstOpen(words) < 0;
+
+/** He understood the line, and it has a word that we are not sure of. Not when that word was another one with a clear meaning, as "more" for
+ *  "less": the page says so. */
+export const gotUnsure = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
+  gotThrough(report, turn) && report.words.some(doubtful) && !report.words.some((w) => wordChoice(report, w));
 
 /** He understood, and no listen wrote another word: "not sure" is about our ear, and nothing on the page looks like a mistake. */
 export const noDoubtLeft = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>

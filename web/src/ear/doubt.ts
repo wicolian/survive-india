@@ -4,6 +4,9 @@ import type { EarReport, EarWord } from "../contract";
  *  too, so nobody is blamed: the player says this one word once more, and that try decides. */
 export const inDoubt = (w: EarWord): boolean => w.verdict === "slip" && w.proof === "alone";
 
+/** A word that we are not sure of: the ear could not tell, or the whole line has another word than the one it passed. */
+export const doubtful = (w: EarWord) => w.verdict === "unsure" || (w.verdict === "ok" && !!w.disputed);
+
 /** Is one word alone not proven with real people in this language? Then a right word can come back as its neighbour, again
  *  and again, so a try that does not pass is never the player's fault. A whole line has a proof of its own: `EarState`. */
 export const canMishear = ({ lang }: Pick<EarReport, "lang">): boolean => !__ONE_WORD_PROVEN__.includes(lang);
