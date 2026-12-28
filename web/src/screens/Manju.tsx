@@ -8,8 +8,10 @@ import { NetError } from "../net/transport";
 import { closePage, swapPage, usePart } from "../pages";
 import { Icon } from "../parts/Icon";
 import { dial, replay, type HangUp, type Hears, type Said } from "../phone/line";
+import { OneTurn, Prompts, remember } from "../phone/Prompts";
+import { helpWord } from "../phone/verdict";
 import { Map } from "../phone/Map";
-import { answerTo, clock, found, gist } from "../phone/read";
+import { clock, found, gist } from "../phone/read";
 import { trip, type Trip } from "../phone/trip";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
@@ -60,6 +62,34 @@ export function Phone({ tongue, pickUp, close = closePage }: {
   const ears = useRef<Hears | null>(null);
   /** A call that is over, or that we left, must not touch the next one. */
   const calls = useRef(0);
+  const mutedUntil = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (stage === "after" && !recorded) remember(tongue, route);
+  }, [stage, recorded, tongue, route]);
+
+  // Silence the stream before playing, including the last buffered mic chunk and room echo.
+  const slow = async () => {
+    if (playing) return game.speaker.stop();
+    const mine = calls.current;
+    const line = help[1]!;
+    const part = helpWord(lang, line, tongue.ways.left);
+    if (!part) return;
+    mutedUntil.current = Infinity;
+    setPlaying(true);
+    setFailed(false);
+    const timeout = setTimeout(() => {
+      if (mine === calls.current) game.speaker.stop();
+    }, 5000);
+    const result = await game.speaker.play(line.sound, { ...part, rate: 0.7 });
+    clearTimeout(timeout);
+    if (mine !== calls.current) return;
+    mutedUntil.current = performance.now() + 350;
+    setFailed(result === "failed" || result === "blocked");
+    setPlaying(false);
+  };
 
   useEffect(() => {
     const release = () => {
@@ -98,6 +128,9 @@ export function Phone({ tongue, pickUp, close = closePage }: {
     hangUp.current = null;
     game.speaker.stop();
     game.speaker.unlock();
+    mutedUntil.current = 0;
+    setPlaying(false);
+    setFailed(false);
     turns.clear();
     setTake(null);
     setWrong(reason);
@@ -137,6 +170,7 @@ export function Phone({ tongue, pickUp, close = closePage }: {
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
       turn: (who) => here() && setTurn(who),
+      muted: () => performance.now() < mutedUntil.current,
       hearing: (who) => here() && turns.turn(who),
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
       asks: () => {
@@ -235,7 +269,7 @@ export function Phone({ tongue, pickUp, close = closePage }: {
       <section className="sheet">
         <div className="sheet-body centre">
           <h1 className="small" role="status">{t("manju.opening")}</h1>
-          <p className="lead">{t("manju.job")}</p>
+          <p className="lead">{t("manju.title")}</p>
         </div>
         <div className="dock stack"><button type="button" className="link" onClick={leave}>{t("street.cancel")}</button></div>
       </section>
@@ -289,6 +323,14 @@ export function Phone({ tongue, pickUp, close = closePage }: {
   const yours = lines.findLast((l) => l.who === "you");
   const about = his && gist(his.text, tongue);
   const over = about === "manju.saysFound";
+  const isolate = !recorded && route.asking && route.attempts.length >= 2;
+  const status = () => {
+    if (asks) return t(blind ? "manju.sendLeft" : "manju.which");
+    if (playing) return t("say.slow");
+    if (turn !== "you") return t("manju.hisTurn");
+    if (isolate) return t("manju.just", { word: roman(tongue.ways.left) || tongue.ways.left });
+    return t(recorded ? "manju.theirTurn" : "manju.yourTurn");
+  };
   return (
     <main className="play line" data-stage="talk">
       <Map at={map} spot={spot} talks={turn} tongue={tongue} />
@@ -307,8 +349,8 @@ export function Phone({ tongue, pickUp, close = closePage }: {
       <section className="sheet street">
         <div className="sheet-body">
           {wrong && !asks && lines.length <= 1 && <p className="note" role="status">{wrong}</p>}
-          <p className="line-turn" data-who={asks ? "you" : (turn ?? undefined)} role="status">
-            {t(asks ? (blind ? "manju.sendLeft" : "manju.which") : turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
+          <p className="line-turn" data-who={playing ? undefined : asks ? "you" : (turn ?? undefined)} role="status">
+            {status()}
           </p>
           {asks ? (
             <div className="ab line-ways">
@@ -319,37 +361,28 @@ export function Phone({ tongue, pickUp, close = closePage }: {
                 </button>
               ))}
             </div>
-          ) : yours && !recorded ? (
-            <>
-              <p className="line-heard" key={lines.indexOf(yours)}>
-                {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
-              </p>
-              {!over && (
-                <ul className="line-crib" data-next aria-label={t("street.youCanSay")}>
-                  {[help[answerTo(his?.text ?? "", spot, tongue)]!, help[2]!].map(({ own, means }) => (
-                    <li key={own}>
-                      <b>{roman(own) || own}</b> <span>{t(means)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : yours ? (
+          ) : yours && recorded ? (
             <div className="hint" key={lines.indexOf(yours)}>
               <p className="cue">{t("manju.heard")}</p>
               <p className="say heard">{roman(yours.text) || yours.text}</p>
-              <p className="say-own" lang={own}>
-                {yours.text}
-              </p>
+              <p className="say-own" lang={own}>{yours.text}</p>
             </div>
           ) : (
-            <ul className="line-crib">
-              {help.map(({ own, means }) => (
-                <li key={own}>
-                  <b>{roman(own) || own}</b> <span>{t(means)}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              {yours && (
+                <p className="line-heard" key={lines.indexOf(yours)}>
+                  {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
+                </p>
+              )}
+              {isolate ? (
+                <>
+                  <OneTurn tongue={tongue} roman={roman} playing={playing} play={() => void slow()} />
+                  {failed && <p className="note" role="alert">{t("listen.failed")}</p>}
+                </>
+              ) : !over && (
+                <Prompts tongue={tongue} recorded={recorded} roman={roman} next={!yours ? null : route.asking ? 1 : 0} />
+              )}
+            </>
           )}
         </div>
         <div className="dock">

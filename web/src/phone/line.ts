@@ -17,6 +17,8 @@ export interface Hears {
   turn(who: Said["who"]): void;
   /** Live only: whose words Sarvam is taking down. People answer while his voice still plays, so this is not `turn`. */
   hearing?(who: Said["who"]): void;
+  /** Hold both the local clip and the outgoing microphone during a spoken hint. */
+  muted?(): boolean;
   /** 0..1, many times a second: do not put it in React state. */
   level(who: Said["who"], level: number): void;
   /** Only in a recorded call: it waits, and the page says which way. */
@@ -88,7 +90,9 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
 
     override start(send: (pcm: Uint8Array, frames: number) => Promise<void>) {
       return super.start((pcm, frames) => {
-        if (!ended) input(pcm);
+        if (ended || signal.aborted) return Promise.resolve();
+        if (hears.muted?.()) return send(new Uint8Array(pcm.byteLength), frames);
+        input(pcm);
         return send(pcm, frames);
       });
     }
