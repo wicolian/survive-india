@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { MicError, type Clip, type Recorder } from "../audio/recorder";
 import { encodeWav } from "../audio/wav";
-import type { EarReport, EarWord } from "../contract";
+import type { EarReport, EarWord, TurnOut } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, cuesOf, freshOffer, gapAt, hidden, heUnderstood, notSure, recalls, understoodLines, wordsBack, type Deps, type State } from "./store";
+import { createGame, cuesOf, freshOffer, gapAt, hidden, heUnderstood, nextBack, notSure, openWords, recalls, spokenLines, understoodLines, wordsBack, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -1024,5 +1024,122 @@ describe("what the receipt says of the lines and of the word that changed", () =
     game.pickHint(1);
     void game.voiceLine();
     expect((await until((s) => s.turn?.turn === 3 && s.mode === "yours")).slips[0]).toMatchObject({ fixed: false });
+  });
+});
+
+describe("the list of all lines on the receipt", () => {
+  const live = () => ({ ...clip(), live: true as const });
+  /** What the player reads of each line: its meaning, and why he did not understand it. */
+  const list = (s: State) => spokenLines(s).map(({ line, understood, heard, unclear }) => [line.meaning, understood || (heard ?? unclear)]);
+
+  it("has every line of the ride in the order of the ride, with what he heard in place of the ones he did not understand", async () => {
+    const tab = { ride: "null" };
+    const { game, until } = await ride("slip,unsure,odd", { clips: [live(), live(), live()], tab });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    for (const n of [2, 3]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    const three = [
+      ["My village is very far", "nanna halli tumbaa doora"],
+      ["I need to go to Majestic from here", true],
+      ["I will give 150 rupees", "nanage 3 aane beeku, haaDu heeLu"],
+    ];
+    expect(list(game.get())).toEqual(three);
+
+    // A reload keeps the lines, and the ride goes on with them.
+    const later = await ride("win", { tab, stay: true, clips: [live()] });
+    void later.game.takeUp();
+    expect(list(await later.until((s) => s.mode === "yours"))).toEqual(three);
+    later.game.talk();
+    const end = await later.until((s) => s.screen === "receipt");
+    expect(list(end).slice(0, 3)).toEqual(three);
+    expect(list(end)).toHaveLength(4);
+    expect(understoodLines(end)).toHaveLength(2);
+  });
+
+  it("names the word that was not clear when he asks about it, and has nothing that a file or a computer said", async () => {
+    const { game, until } = await ride("ask,ok,ok", { clips: [live(), clip()] });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    await until((s) => s.mode === "yours");
+    game.talk();
+    await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+    void game.voiceLine();
+    expect(list(await until((s) => s.turn?.turn === 3 && s.mode === "yours"))).toEqual([["My village is very far", ["haLLi"]]]);
+  });
+
+  it("shows the clear lines of earlier rides only when he understood all of this one", async () => {
+    const first = await ride("win", { clips: [live()] });
+    first.game.talk();
+    await first.until((s) => s.screen === "receipt");
+    const kept = first.saved;
+    const clear = await ride("win", { clips: [live()], kept });
+    clear.game.pickHint(1);
+    clear.game.talk();
+    expect(list(await clear.until((s) => s.screen === "receipt"))).toEqual([["Hello, brother", true], ["My village is very far", true]]);
+    const missed = await ride("slip,win", { clips: [live(), live()], kept });
+    missed.game.pickHint(1);
+    missed.game.talk();
+    await missed.until((s) => s.mode === "review");
+    missed.game.carryOn();
+    missed.game.talk();
+    expect(list(await missed.until((s) => s.screen === "receipt")).map(([meaning]) => meaning)).toEqual(["Hello, brother", "I need to go to Majestic from here"]);
+  });
+});
+
+describe("which word is still open at the end", () => {
+  /** "Hello, brother" for each of `tries`, and a last line without that word. In the line at `gap` the player finds "brother" alone. */
+  const hello = async (tries: string, gap = -1) => {
+    const net = mockTransport(new URLSearchParams(`ms=0&say=${tries},win`)), n = tries.split(",").length;
+    const at = { city: "bengaluru", ui: "en-IN" } as const;
+    const greet = (await net.start(at)).say.find((l) => l.id === "greet-1")!, deal = { ...greet, id: "yes-1", text: "ಸರಿ ಹೋಗೋಣ", roman: "sari hoogooNa" };
+    const only = (out: TurnOut) => ({ ...out, say: [out.turn === n ? deal : { ...greet, ...(gap === out.turn && { recall: "ಅಣ್ಣ" }) }] });
+    const street = await ride("", {
+      net: { ...net, start: async (a) => only(await net.start(a)), turn: async (...a) => only(await net.turn(...a)) },
+      record: async (o) => (o?.onOpen?.(), { ...clip(), live: true }),
+    });
+    const greeted: (string | undefined)[] = [];
+    for (let turn = 1; turn <= n; turn++) {
+      street.game.talk();
+      const s = await street.until((s) => s.turn?.turn === turn && s.mic === "off" && (s.mode === "yours" || s.mode === "review"));
+      greeted.push(s.said?.remembered);
+      if (s.mode === "review") street.game.carryOn();
+    }
+    street.game.talk();
+    return { ...street, greeted, end: await street.until((s) => s.screen === "receipt") };
+  };
+  const says = (s: State) => ({ next: openWords(s).map((w) => w.roman), link: nextBack(s), back: wordsBack(s).map((w) => [w.roman, w.right]) });
+  const none = { next: [], link: null, back: [["aNNa", true]] };
+  const open = { next: ["aNNa"], link: "aNNa", back: [["aNNa", false]] };
+
+  it("is not the word that was greeted as remembered, when a later line only has it unclear again", async () => {
+    const { end, greeted, saved } = await hello("unsure,ok,unsure", 1);
+    expect(greeted[1]).toBe("aNNa");
+    expect(says(end)).toEqual(none);
+    expect(notSure(end)).toEqual([]);
+    expect(freshOffer(end)).toBeNull();
+    expect(saved["days.bengaluru-auto"]).toMatchObject({ words: [] });
+  });
+
+  it.each([
+    ["unclear, and right later", "unsure,ok", none],
+    ["unclear, and never right", "unsure,unsure", open],
+    ["a slip, and right later", "slip,ok", none],
+    ["right later, and then a slip again", "slip,ok,slip", open],
+    ["right after it was unclear, and then a slip", "unsure,ok,slip", open],
+  ])("goes by the last try that was heard: %s", async (_, tries, expected) => {
+    expect(says((await hello(tries)).end)).toEqual(expected);
+  });
+
+  it("is not a word that was unclear after a slip, once it is right on the receipt", async () => {
+    const { game, end, saved } = await hello("slip,unsure");
+    expect(says(end)).toEqual(open);
+    await game.talkAgain("ಅಣ್ಣ");
+    expect(says(game.get())).toEqual(none);
+    expect(saved["days.bengaluru-auto"]).toMatchObject({ words: [] });
   });
 });

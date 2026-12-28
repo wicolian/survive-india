@@ -425,6 +425,10 @@ button.talk { border-radius: var(--r-card); }
 .sheet.street .cue { margin-bottom: 0.25rem; }
 .cue[data-tone="do"] { font-weight: 650; color: var(--ink); }
 .cue[data-tone="sorry"] { font-weight: 650; color: var(--wrong); }
+/* The part to fix plays the word. Its field is wider than its letters, and Safari needs the cursor to send the tap. */
+.mark-tap { position: relative; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.mark-tap::after { content: ""; position: absolute; inset: -0.625rem -0.5rem; }
+.mark-tap:active { opacity: 0.6; }
 .say mark { background: none; color: inherit; box-shadow: inset 0 -0.1875rem var(--auto-yellow); }
 .say { font-size: 1.625rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 .say-own { font-size: 1.125rem; color: var(--ink-2); }
