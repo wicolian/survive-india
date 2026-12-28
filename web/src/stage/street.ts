@@ -5,7 +5,8 @@ import type { Feel } from "../game/tone";
 const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
 
 let handle: StreetHandle | null = null;
-let broken = false;
+let broken = false, painted = false;
+let picture: HTMLCanvasElement | null = null;
 let unguard = () => {};
 /** The cities that the 3D street has. A city that is not here keeps its still picture. */
 const cities: readonly string[] = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
@@ -55,6 +56,12 @@ export const street = {
     now.sound = on;
   },
   win: () => void handle?.win(),
+  /** Can he dance here? Only on a 3D street that shows this city, and not for a person who asked for less motion. */
+  dances: (city: string | undefined) => painted && !street.off() && street.has(city) && !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  dance: (song: Parameters<StreetHandle["dance"]>[0]) => void handle?.dance(song),
+  /** The canvas for a film, when the phone keeps up with the street. `paint` is called after each picture. */
+  camera: () => (painted && handle?.quality === "high" ? picture : null),
+  after: (paint: (() => void) | null) => void handle?.after(paint),
   /** The part of the picture that the sheet covers, as fractions. */
   frame(cover: { bottom?: number; right?: number }) {
     now.cover = cover;
@@ -119,6 +126,8 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     handle = made;
     unguard = guard(canvas);
     await made.ready;
+    picture = canvas;
+    painted = handle === made;
     return !street.off();
   } catch (e) {
     console.warn("The 3D street did not start. The still picture stays.", e);
@@ -131,4 +140,6 @@ export function closeStreet() {
   unguard();
   handle?.dispose();
   handle = null;
+  painted = false;
+  picture = null;
 }

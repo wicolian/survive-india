@@ -12,6 +12,8 @@ export interface PlayOptions {
   onStart?: () => void;
   /** 0..1, about 60 times a second. For the mouth of the character. */
   onLevel?: (level: number) => void;
+  /** Where the sound is, in seconds, as often. */
+  onTime?: (seconds: number) => void;
 }
 
 /** "played": to the end. "stopped": something else started. "blocked": the browser wants a tap first. "failed": no sound. */
@@ -193,6 +195,7 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
           if (dead || el.paused) return;
           if (o.to !== undefined && el.currentTime >= o.to) return finish("played");
           o.onLevel?.(levels?.[Math.floor(el.currentTime / STEP)] ?? 0);
+          o.onTime?.(el.currentTime);
           frame = requestAnimationFrame(tick);
         };
         let frame = 0;

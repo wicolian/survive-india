@@ -1,0 +1,80 @@
+import { useSyncExternalStore } from "react";
+import { fetchSound, type Speaker } from "../audio/speaker";
+import type { Lang } from "../contract";
+
+/** One line of the hook: words that the character already has in content/. `at`: when each word starts, `end`: when the last one ends. */
+export interface SongLine { text: string; roman: string; at: number[]; end: number; meaning: Partial<Record<Lang, string>> }
+/** What is sung in one scene, made once by web/scripts/songs. `level`: how loud the voice is, 0 to 9, 25 times a second. */
+export interface SongSheet { long: number; level: string; lines: SongLine[] }
+/** The beat is the same in every city: the last word ends on the last hit. */
+export const BPM = 125, INTRO = 2, HIT_AT = ((INTRO + 16) * 60) / BPM;
+
+export interface Song { sheet: SongSheet; sound: Blob; /** Seconds that have been heard. */ at(): number }
+/** The film of the song: null when there is none, and "wait" while it is recorded. */
+export type Film = File | "wait" | null;
+
+interface Now { song: Song | null; film: Film }
+let now: Now = { song: null, film: null };
+const watchers = new Set<() => void>();
+const set = (next: Partial<Now>) => { now = { ...now, ...next }; for (const w of watchers) w(); };
+const watch = (f: () => void) => { watchers.add(f); return () => void watchers.delete(f); };
+export const useSong = (): Now => useSyncExternalStore(watch, () => now);
+
+const base = (scene: string) => `${import.meta.env.BASE_URL}songs/${scene}`;
+type Ready = Pick<Song, "sheet" | "sound">;
+let kept: { scene: string; got: Ready | null } | null = null;
+
+/** Gets the song while he says his last line. */
+export function loadSong(scene: string): void {
+  if (kept?.scene === scene) return;
+  const mine: typeof kept = (kept = { scene, got: null });
+  void Promise.all([fetch(`${base(scene)}.json`).then((r) => (r.ok ? (r.json() as Promise<SongSheet>) : Promise.reject(new Error(`song ${r.status}`)))), fetchSound(`${base(scene)}.mp3`)])
+    .then(([sheet, sound]) => { mine.got = { sheet, sound }; }, () => { if (kept === mine) kept = null; });
+}
+/** The song of this scene when it is here. A player never waits for it. */
+export const songOf = (scene: string): Ready | null => (kept?.scene === scene ? kept.got : null);
+
+/** How loud the voice is at this moment, 0 to 1. The drums must not move his mouth. */
+export const voiceAt = (level: string, at: number): number => Number(level[Math.floor(at * 25)] ?? 0) / 9;
+
+/** What a phone does around the song: the dance and the film. */
+export interface Show {
+  mouth(level: number): void;
+  dance(song: { bpm: number; intro: number; at(): number } | null): void;
+  /** Starts to record. Null: this phone cannot. */
+  film(song: Song): { stop(): Promise<File | null>; drop(): void } | null;
+}
+
+/** Plays the song once. It ends by itself, by a tap (`speaker.stop`), or when the page goes away. */
+export async function sing(speaker: Speaker, ready: Ready, show: Show): Promise<void> {
+  // The clock of a sound element moves in steps. This one moves evenly and follows it.
+  let from = 0, base = -1;
+  const at = () => (base < 0 ? 0 : Math.min(ready.sheet.long, base + (performance.now() - from) / 1000));
+  const song: Song = { ...ready, at };
+  const hidden = () => document.hidden && speaker.stop();
+  document.addEventListener("visibilitychange", hidden);
+  const reel: { on: ReturnType<Show["film"]> } = { on: null };
+  set({ song, film: null });
+  show.dance({ bpm: BPM, intro: INTRO, at });
+  const how = await speaker.play(ready.sound, {
+    onStart() { base = 0; from = performance.now(); reel.on = show.film(song); if (reel.on) set({ film: "wait" }); },
+    onTime(seconds) {
+      if (Math.abs(at() - seconds) > 0.06) { base = seconds; from = performance.now(); }
+      show.mouth(voiceAt(ready.sheet.level, at()));
+    },
+  });
+  document.removeEventListener("visibilitychange", hidden);
+  show.mouth(0);
+  set({ song: null });
+  if (how !== "played") {
+    show.dance(null);
+    reel.on?.drop();
+    return set({ film: null });
+  }
+  // He holds his last pose while the bill comes up.
+  setTimeout(() => { if (now.song === null) show.dance(null); }, 600);
+  if (reel.on) set({ film: await reel.on.stop().catch(() => null) });
+}
+
+/** The next ride has no film yet. */
+export const forgetFilm = () => { if (now.film) set({ film: null }); };

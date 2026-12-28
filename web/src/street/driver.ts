@@ -13,6 +13,7 @@ import type { Person } from "./cities";
 import { Kit, dice, recolour, type V3 } from "./kit";
 import type { Materials, N } from "./materials";
 import type { NpcState } from "./api";
+import { moveAt, pulse, type Move, type Style } from "./dance";
 import { makeSari, type Sari } from "./sari";
 import { ball, block, carve, egg, limb, meet, melt, now as atOnce, sculpt, sculpting, slowly } from "./sculpt";
 
@@ -258,6 +259,8 @@ export interface Driver {
   warm(): void;
   /** He heard you: two small nods, or the head to one side. */
   nod(kind: "nod" | "tilt"): void;
+  /** On his feet: where he is in the song, in beats from his first word. `null`: he stops. `sells`: a seller, not a driver. */
+  dance(beat: number | null, style: Style, sells: boolean): void;
 }
 
 export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean): Driver {
@@ -433,6 +436,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   }
   let skirt = false, facing = false;
   let standing: THREE.Mesh[] | null = null; // left leg, right leg
+  let knees: ReturnType<typeof bendable>[] = [];
   const leg = (s: number) => sculpting(standShape(s), [s > 0 ? -0.06 : -0.23, -0.64, -0.14], [s > 0 ? 0.23 : 0.06, 0.13, 0.17], 0.021);
   const makeStanding = (legs = [atOnce(leg(1)), atOnce(leg(-1))]) => {
     standing = [1, -1].map((s, i) => {
@@ -447,6 +451,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       return part(k, root);
     });
     for (const leg of standing) leg.scale.set(skirt ? 0.72 : 1, 1, skirt ? 0.55 : 1); // inside the skirt
+    knees = standing.map((leg, i) => bendable(leg.geometry, i ? -1 : 1));
     if (last) for (const leg of standing) recolour(leg.geometry, last);
   };
 
@@ -513,6 +518,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   let cross = false, free = 0, way: number | null = null, gait = 0, pace = 0;
   let tell = 0, tellAt = 0, waits = false, sighAge = 99, warmAge = 99, heat = 0, nodAge = 99, tilts = false;
 
+  let beat: number | null = null, style: Style = "kuthu", sells = false, move: Move | null = null, bent = false;
+
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), pole = new THREE.Vector3();
   const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), browSize = new THREE.Vector3(1, 1, 1);
   const headM = new THREE.Matrix4(), chestM = new THREE.Matrix4(), inv = new THREE.Matrix4();
@@ -528,7 +535,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   const shoulder = new THREE.Vector3(), elbow = new THREE.Vector3(), wrist = new THREE.Vector3(), fingers = new THREE.Vector3(), palm = new THREE.Vector3();
   const arm = (i: 0 | 1, target: THREE.Vector3, f: THREE.Vector3, p: THREE.Vector3, mesh: THREE.Object3D) => {
     const s = i === 0 ? 1 : -1;
-    shoulder.set(s * (SHOULDER_X + 0.004), SHOULDER_Y, 0).applyMatrix4(chestM);
+    shoulder.set(s * (SHOULDER_X + 0.004), SHOULDER_Y + (move?.shrug[i] ?? 0), 0).applyMatrix4(chestM);
     v1.subVectors(target, shoulder);
     const reach = Math.min(v1.length(), (UPPER + FORE) * 0.995);
     v1.normalize();
@@ -578,7 +585,13 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
 
     // ---- habits of each state
     let flick = 0, addYaw = 0, addPitch = 0, addRoll = 0, twistHand = 0, sway = 0;
-    if (state === "idle" && calm) { /* he sits still */ }
+    move = beat === null ? null : moveAt(beat + 0.12, style, sells); // his body is a little late, so he starts a little early
+    if (move) {
+      const { l, r, hip, lean, side, twist, headYaw, headPitch, headRoll, browL, browR, smile, squint } = move;
+      put({ ...hand("l", ...l), ...hand("r", ...r), lean, side, twist, headYaw, headPitch, headRoll, browL, browR, smile, squint, look: 1, browTilt: 0.3, lid: 0.95, round: 0, lEar: 0, rGrip: 0, lGrip: 0 });
+      hipTo.set(...hip).multiplyScalar(uHer.value ? 0.6 : 1);
+      if (uHer.value) hipTo.x *= 1.5; // a sari hides the knees, so her hips say it
+    } else if (state === "idle" && calm) { /* he sits still */ }
     else if (state === "idle") {
       if ((boredAt -= dt) < 0) {
         bored = bored ? 0 : 1;
@@ -650,7 +663,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const h = Math.min(dt, 0.05) / 2;
     for (let s = 0; s < 2; s++)
       for (let i = 0; i < n; i++) {
-        vel[i]! += ((goal[i]! - now[i]!) * stiff[i]! - vel[i]! * damp[i]!) * h;
+        const k = move && i > at.yaw ? DANCE : stiff[i]!, d = move && i > at.yaw ? DANCE_DAMP : damp[i]!;
+        vel[i]! += ((goal[i]! - now[i]!) * k - vel[i]! * d) * h;
         now[i]! += vel[i]! * h;
       }
 
@@ -671,11 +685,21 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     chest.position.y = now[at.rise]! + sway * life + breath * (cross ? 0.009 : 0.004) + jump + bob * 0.035 + fill * 0.03 - sink * 0.025;
     const air = uHer.value ? 0.2 : 1; // a sari does not stretch
     torso.scale.set(1 + (breath * 0.012 + fill * 0.05) * air, 1 + breath * 0.004, 1 + (breath * 0.028 + fill * 0.1) * air);
-    root.rotation.set(0, now[at.yaw]!, stride * 0.05, "YXZ");
+    const quickly = 1 - Math.exp(-dt * 22);
+    hips.lerp(move ? hipTo : ZERO, quickly);
+    turned += ((move?.yaw ?? 0) - turned) * (1 - Math.exp(-dt * 12));
+    chest.position.set(hips.x, chest.position.y + hips.y, hips.z);
+    root.rotation.set(0, now[at.yaw]! + turned + (move?.spin ?? 0) * Math.PI * 2, stride * 0.05, "YXZ");
     if (standing) {
       const wide = uHer.value ? 0.16 : 0.55; // a sari allows small steps
       standing[0]!.rotation.x = -stride * wide; standing[1]!.rotation.x = stride * wide; for (const leg of standing) leg.position.y = bob * 0.03;
+      const small = uHer.value ? 0.45 : 1;
+      standing.forEach((_, i) => { const f = move?.feet[i]; feet[i]!.lerp(f ? v1.set(f[0] * small, f[1] * small, f[2] * small) : ZERO, quickly); });
+      const moves = move !== null || hips.lengthSq() + feet[0]!.lengthSq() + feet[1]!.lengthSq() > 1e-6;
+      if (moves || bent) knees.forEach((k, i) => k(moves ? hips : ZERO, moves ? feet[i]! : ZERO));
+      bent = moves;
     }
+    if (sari) { sari[2]!.position.copy(hips); sari[2]!.rotation.z = -hips.x * 1.1; }
     chest.rotation.set(now[at.lean]! - shock * 0.2 + Math.sin(t * 0.6) * 0.01 * life - fill * 0.12 + sink * 0.12 + bow * 0.1 + pace * 0.1, now[at.twist]! - stride * 0.16, now[at.side]! + Math.sin(t * 0.43) * 0.012 * life - stride * 0.05, "YXZ");
     chest.updateMatrix();
     chestM.copy(chest.matrix);
@@ -713,17 +737,18 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     if (!calm && (blinkAt -= dt) < 0) { blink = 1; blinkAt = rnd() < 0.15 ? 0.22 : 1.8 + rnd() * 3.4; }
     blink = Math.max(0, blink - dt / 0.17);
     const shut = blink > 0 ? Math.sin(Math.min(1, blink) * Math.PI) : 0;
-    const open = (now[at.lid]! + shock * 0.22) * (1 - shut) * (1 - Math.max(fill, sink) * 0.75) * (1 - kind * 0.2);
+    if (move) tache.position.y = LIP + Math.max(0, voice - 0.15) * 0.006 + pulse(beat! * 2, 5) * 0.007;
+    const seenOpen = (now[at.lid]! + shock * 0.22) * (1 - shut) * (1 - Math.max(fill, sink) * 0.75) * (1 - kind * 0.2);
     const tilted = now[at.browTilt]! * (1 - kind) + kind * 0.2;
     for (let i = 0; i < 2; i++) {
-      const s = i === 0 ? 1 : -1;
+      const s = i === 0 ? 1 : -1, winks = i === 0 ? (move?.wink ?? 0) : 0, open = seenOpen * (1 - winks);
       v3.set(s * 0.066, 0.01, 0.1285);
       q1.setFromEuler(e1.set(eyeY, eyeX, 0));
       eyes.setMatrixAt(i, m1.compose(v3, q1, one));
       const tilt = -tilted * 0.14 * s;
       q1.setFromEuler(e1.set(0.42 - open * 1.12 + eyeY * 0.5, s * 0.1, tilt));
       lids.setMatrixAt(i, m1.compose(v3, q1, one));
-      q1.setFromEuler(e1.set(Math.PI + 0.62 - now[at.squint]! * 0.5 - shut * 0.18, s * 0.1, 0));
+      q1.setFromEuler(e1.set(Math.PI + 0.62 - now[at.squint]! * 0.5 - shut * 0.18 - winks * 0.42, s * 0.1, 0));
       lids.setMatrixAt(i + 2, m1.compose(v3, q1, one));
       const up = now[i === 0 ? at.browL : at.browR]! * (1 - shock) * (1 - kind) + shock * 1.5 + kind * 0.6;
       v3.set(s * (0.067 - Math.max(0, -tilted) * 0.008), 0.077 + up * 0.017 - Math.max(0, now[at.squint]!) * 0.003 + voice * 0.004, 0.156 - Math.max(0, up) * 0.006);
@@ -734,7 +759,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
 
     // ---- mouth. A few shapes per second, not only up and down.
     const shape = 0.5 + 0.5 * Math.sin(t * 11.3 + Math.sin(t * 4.1) * 2);
-    const grin = state === "happy" ? 0.4 : 0;
+    const grin = move ? 0.25 : state === "happy" ? 0.4 : 0;
     uOpen.value = Math.min(1, Math.max(voice * (0.82 + shape * 0.3), shock * 0.62, sink * 0.3, grin * Math.min(1, since * 4) * (1 - voice)));
     uRound.value = Math.max(shock * 1.15, sink * 1.2, Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55);
     const smile = now[at.smile]! + (1 - now[at.smile]!) * kind;
@@ -770,7 +795,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       else if (tell === 1) v4.z += (Math.max(0, Math.sin(t * 12)) * 0.055 - 0.02) * beat; // you!
       else v4.y += Math.abs(Math.sin(t * 8)) * 0.04 * beat;
       showFinger(g.point);
-    } else showFinger(false);
+    } else showFinger(move?.point ?? false);
     // when he goes, he waves the deal away first
     if (state === "leaving" && !facing) flick = life * smooth(0.02, 0.16, since) * (1 - smooth(0.5, 0.75, since)) * (0.6 + 0.4 * Math.sin(since * 16));
     if (flick > 0.001) {
@@ -802,14 +827,14 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     // right
     v4.set(now[at.rx]!, now[at.ry]!, now[at.rz]!).applyMatrix4(chestM);
     const gr = now[at.rGrip]! * (1 - free);
-    if (free > 0 && state !== "angry") v4.lerp(v3.set(-0.235, 0.05, 0.03).applyMatrix4(chestM), free); // no bar to hold: the hand goes to his hip
+    if (free > 0 && state !== "angry" && !move) v4.lerp(v3.set(-0.235, 0.05, 0.03).applyMatrix4(chestM), free); // no bar to hold: the hand goes to his hip
     // sideways on the seat, his right hand rests on the near end of the bar; when he drives, it takes the far end
     const drive = Math.max(0, Math.min(1, 1 - now[at.yaw]!));
     v3.copy(gripL).lerp(gripR, drive).applyMatrix4(inv);
     v4.lerp(v3, gr);
     fingers.set(now[at.rfx]!, now[at.rfy]!, now[at.rfz]!);
     palm.set(now[at.rpx]!, now[at.rpy]!, now[at.rpz]!);
-    if (free > 0 && state !== "angry") { fingers.lerp(v3.set(0.55, -0.62, 0.45), free); palm.lerp(v3.set(0.75, 0.2, 0.55), free); }
+    if (free > 0 && state !== "angry" && !move) { fingers.lerp(v3.set(0.55, -0.62, 0.45), free); palm.lerp(v3.set(0.75, 0.2, 0.55), free); }
     if (state === "angry" && !waits && tell === 2 && !calm) v4.y += Math.abs(Math.sin(t * 8)) * 0.04;
     fingers.lerp(v3.set(-0.55 * (1 - drive), -0.3, 0.8), gr);
     palm.lerp(v3.set(0, -1, -0.3), gr);
@@ -834,7 +859,8 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     }
   };
   const showFinger = (v: boolean) => { if (finger) { finger.visible = v; openHand.visible = !v; } };
-  let neckYaw = 0, neckPitch = 0, eyeX = 0, eyeY = 0;
+  let neckYaw = 0, neckPitch = 0, eyeX = 0, eyeY = 0, turned = 0;
+  const hips = new THREE.Vector3(), hipTo = new THREE.Vector3(), feet = [new THREE.Vector3(), new THREE.Vector3()];
 
   return {
     root,
@@ -865,6 +891,12 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     sigh() { sighAge = 0; },
     warm() { warmAge = 0; },
     nod(kind) { nodAge = 0; tilts = kind === "tilt"; },
+    dance(b, how, seller) {
+      style = how;
+      sells = seller;
+      if (b === null && beat !== null) { beat = null; tache.position.y = LIP; setState(state, true); }
+      beat = b;
+    },
     dress(p) {
       const shade = (c: number, by: number) => new THREE.Color(c).multiplyScalar(by).getHex();
       uSkin.value.set(p.skin);
@@ -892,6 +924,53 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
       last = pairs;
       for (const g of painted) recolour(g, pairs);
     },
+  };
+}
+
+/** Fast springs that still swing over a little: a dancer hits the beat, and a puppet would stop dead on it. */
+const DANCE = 620, DANCE_DAMP = 2 * 0.68 * Math.sqrt(DANCE);
+const ZERO = new THREE.Vector3();
+
+/** Knees for a leg that was made in one piece. Give it the place of the hips and of the foot, both from where he stands at rest, and
+ *  the trousers bend. The foot stays flat, and the knee goes out to the side. */
+function bendable(g: THREE.BufferGeometry, s: number): (hips: THREE.Vector3, foot: THREE.Vector3) => void {
+  const pos = g.getAttribute("position") as THREE.BufferAttribute, nor = g.getAttribute("normal") as THREE.BufferAttribute;
+  const p0 = Float32Array.from(pos.array), n0 = Float32Array.from(nor.array), count = pos.count;
+  const fwd = s > 0 ? 0.05 : 0;
+  const hip = new THREE.Vector3(s * 0.07, 0, 0), knee = new THREE.Vector3(s * 0.096, -0.32, 0.02 + fwd), ankle = new THREE.Vector3(s * 0.11, -0.62, -0.02 + fwd);
+  const L1 = hip.distanceTo(knee), L2 = knee.distanceTo(ankle);
+  const thigh0 = knee.clone().sub(hip).normalize(), shin0 = ankle.clone().sub(knee).normalize();
+  const weight = new Float32Array(count * 3); // how much of each point goes with the thigh, the shin and the foot. The rest goes with the hips.
+  for (let i = 0; i < count; i++) {
+    const y = p0[i * 3 + 1]!, low = smooth(-0.24, -0.4, y), foot = smooth(-0.585, -0.635, y), top = smooth(0, -0.13, y);
+    weight.set([top * (1 - low), low * (1 - foot), foot], i * 3);
+  }
+  pos.setUsage(THREE.DynamicDrawUsage);
+  nor.setUsage(THREE.DynamicDrawUsage);
+  const A = new THREE.Vector3(), N = new THREE.Vector3(), K = new THREE.Vector3(), dir = new THREE.Vector3(), out = new THREE.Vector3();
+  const q = new THREE.Quaternion(), a = new THREE.Matrix4(), b = new THREE.Matrix4(), m = new THREE.Matrix4();
+  return (hips, foot) => {
+    A.copy(hip).add(hips);
+    N.copy(ankle).add(foot);
+    dir.subVectors(N, A);
+    const long = Math.max(0.12, Math.min(dir.length(), (L1 + L2) * 0.9995));
+    dir.normalize();
+    N.copy(A).addScaledVector(dir, long);
+    const x = (L1 * L1 - L2 * L2 + long * long) / (2 * long);
+    out.set(s * 0.8, 0.1, 1).addScaledVector(dir, -(s * 0.8 * dir.x + 0.1 * dir.y + dir.z)).normalize();
+    K.copy(A).addScaledVector(dir, x).addScaledVector(out, Math.sqrt(Math.max(0, L1 * L1 - x * x)));
+    a.makeRotationFromQuaternion(q.setFromUnitVectors(thigh0, dir.subVectors(K, A).normalize())).setPosition(A).multiply(m.makeTranslation(-hip.x, -hip.y, -hip.z));
+    b.makeRotationFromQuaternion(q.setFromUnitVectors(shin0, dir.subVectors(N, K).normalize())).setPosition(K).multiply(m.makeTranslation(-knee.x, -knee.y, -knee.z));
+    const E = a.elements, F = b.elements, P = pos.array, Q = nor.array, fx = N.x - ankle.x, fy = N.y - ankle.y, fz = N.z - ankle.z;
+    for (let i = 0; i < count; i++) {
+      const j = i * 3, X = p0[j]!, Y = p0[j + 1]!, Z = p0[j + 2]!, U = n0[j]!, V = n0[j + 1]!, W = n0[j + 2]!, wa = weight[j]!, wb = weight[j + 1]!, wf = weight[j + 2]!, wh = 1 - wa - wb - wf, still = wh + wf;
+      for (let c = 0; c < 3; c++) {
+        P[j + c] = wa * (E[c]! * X + E[4 + c]! * Y + E[8 + c]! * Z + E[12 + c]!) + wb * (F[c]! * X + F[4 + c]! * Y + F[8 + c]! * Z + F[12 + c]!)
+          + wh * ((c === 0 ? X : c === 1 ? Y : Z) + (c === 0 ? hips.x : c === 1 ? hips.y : hips.z)) + wf * ((c === 0 ? X : c === 1 ? Y : Z) + (c === 0 ? fx : c === 1 ? fy : fz));
+        Q[j + c] = wa * (E[c]! * U + E[4 + c]! * V + E[8 + c]! * W) + wb * (F[c]! * U + F[4 + c]! * V + F[8 + c]! * W) + still * (c === 0 ? U : c === 1 ? V : W);
+      }
+    }
+    pos.needsUpdate = nor.needsUpdate = true;
   };
 }
 

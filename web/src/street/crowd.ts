@@ -77,7 +77,8 @@ export interface Crowd {
   call(v: boolean): void;
   /** Put them away at once, for example behind the bus. */
   clear(): void;
-  update(t: number, dt: number, him: THREE.Vector3): void;
+  /** `beat`: a song plays, and they hop to it. */
+  update(t: number, dt: number, him: THREE.Vector3, beat?: number | null): void;
 }
 
 export function makeCrowd(mats: Materials, calm: boolean): Crowd {
@@ -101,7 +102,7 @@ export function makeCrowd(mats: Materials, calm: boolean): Crowd {
     async prepare(breath) { while (folk.length < FOLK.length) { add(folk.length); await breath(); } },
     call(v) { if (v) all(); want = v; },
     clear() { want = false; for (const f of folk) f.at = 0; group.visible = false; },
-    update(t, dt, him) {
+    update(t, dt, him, beat = null) {
       let any = false;
       folk.forEach((f, i) => {
         const a = FROM[i]!, b = SPOTS[i]!, long = Math.hypot(b[0] - a[0], b[2] - a[2]);
@@ -113,12 +114,13 @@ export function makeCrowd(mats: Materials, calm: boolean): Crowd {
         f.root.visible = f.at > 0;
         any ||= f.at > 0;
         const x = a[0] + (b[0] - a[0]) * f.at, z = a[2] + (b[2] - a[2]) * f.at;
-        const hop = goes ? Math.abs(Math.sin(f.step)) * 0.05 : 0;
+        const joins = beat !== null && beat > 0 && !goes && !calm, at = joins ? beat + i * 0.08 : 0;
+        const hop = goes ? Math.abs(Math.sin(f.step)) * 0.05 : joins ? Math.abs(Math.sin(at * Math.PI)) * 0.09 : 0;
         f.root.position.set(x, (x > 0.98 ? PAVE : PAVE * Math.max(0, (x - 0.8) / 0.18)) + hop, z);
         const to = Math.atan2(him.x - x, him.z - z), way = goes ? Math.atan2((b[0] - a[0]) * (want ? 1 : -1), (b[2] - a[2]) * (want ? 1 : -1)) : to;
         const turn = Math.atan2(Math.sin(way - f.root.rotation.y), Math.cos(way - f.root.rotation.y));
         f.root.rotation.y += turn * (calm ? 1 : 1 - Math.exp(-dt * 8));
-        f.root.rotation.z = goes ? Math.sin(f.step) * 0.07 : calm ? 0 : Math.sin(t * 1.3 + i * 2) * 0.02;
+        f.root.rotation.z = joins ? Math.sin(at * Math.PI) * 0.1 : goes ? Math.sin(f.step) * 0.07 : calm ? 0 : Math.sin(t * 1.3 + i * 2) * 0.02;
         // one shakes the head, one tilts it, one follows with the phone
         const s = calm || goes ? 0 : 1;
         f.neck.rotation.set(s * Math.sin(t * 1.7 + i) * 0.04, s * (i === 1 ? Math.sin(t * 5.2) * 0.24 * (Math.sin(t * 0.9) > -0.2 ? 1 : 0) : Math.sin(t * 1.1 + i) * 0.12), s * (i === 2 ? Math.sin(t * 2.3) * 0.13 : 0), "YXZ");

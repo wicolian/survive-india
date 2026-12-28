@@ -3,6 +3,7 @@ import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { hasAnsweredCall } from "../game/first";
 import { useGame } from "../game/live";
+import { useSong } from "../game/song";
 import { freshOffer, LONG_LINE, nextBack, notSure, spokenLines, understoodLines, type Spoken, type State } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
@@ -19,6 +20,7 @@ import { Manners, Unsure } from "./Manners";
 import { NewSentence } from "./NewSentence";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
+import { SongWords } from "./SongWords";
 import { anyBack, WonBack } from "./WonBack";
 
 /** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
@@ -96,14 +98,26 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
     void paintCard(state.computer ? { ...receipt, fixed: [] } : receipt, scene, firstQuote).then(setCard, () => setCard(null));
   }, [receipt, scene, firstQuote, watching, state.computer]);
 
+  // The film of his song, when this phone made one. Without it the picture is shared.
+  const { song, film } = useSong();
+  const gift = film === "wait" ? null : film ?? card;
+  const sung = useRef(false);
+  useEffect(() => {
+    if (sung.current && !song) head.current?.focus({ preventScroll: true });
+    sung.current = song !== null;
+  }, [song]);
   const share = (look: string) => (
-    <button type="button" className={look} disabled={!card} onClick={() => card && void shareCard(card).then((how) => setSaved(how === "saved"))}>
+    <button type="button" className={look} disabled={!gift} onClick={() => gift && void shareCard(gift).then((how) => setSaved(how === "saved"))}>
       <Icon name="share" size={20} />
-      {t(saved ? "won.saved" : "won.share")}
+      {t(film ? (saved ? "won.savedFilm" : "won.shareFilm") : saved ? "won.saved" : "won.share")}
     </button>
   );
+  if (song) return <SongWords song={song} scene={scene} paid={receipt.paid} was={firstQuote} />;
 
-  const next = (secondary = false) => offer ? <Offer secondary={secondary} />
+  // A film of this ride is there only now, so sharing it takes the first place, and what stood there moves to the list below.
+  const filmed = film instanceof File;
+  const next = (secondary = false) => filmed ? share(secondary ? "btn" : "btn main wide")
+    : offer ? <Offer secondary={secondary} />
     : listens ? <Village main={!secondary} onOpen={game.speaker.stop} />
     : share(secondary ? "link" : "btn main wide");
 
@@ -140,7 +154,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           {watching ? <RideMade /> : (
             <More>
               <Unsure />
-              {(offer || listens) && share("link")}
+              {filmed ? offer ? <Offer secondary /> : listens && <Village main={false} onOpen={game.speaker.stop} />
+                : (offer || listens) && share("link")}
               {state.sounds.length > 0 && <SoundsLink />}
               <button type="button" className="link" onClick={() => history.back()}>
                 {t("won.other")}

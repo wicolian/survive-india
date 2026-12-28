@@ -54,6 +54,7 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     stream() { return stage?.stream() ?? null; },
     look(name) { look = name; stage?.look(name); },
     win() { return stage ? stage.win() : Promise.resolve(); },
+    dance(song) { stage?.dance(song); },
     frame(c) { cover = c; stage?.frame(c); },
     dispose() { gone = true; stage?.dispose(); stage = null; },
     get quality() { return off ? "off" : (stage?.quality ?? (opts.quality === "low" ? "low" : "high")); },

@@ -6,6 +6,7 @@ import { makeCart } from "./cart";
 import { cityOf, heardIn, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeCrowd } from "./crowd";
+import { BAR, HIT, pulse, shotAt, styleOf, type Song } from "./dance";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
 import { makeLiteral, type BigMood } from "./literal";
@@ -38,6 +39,7 @@ export interface Stage {
   stream(): MediaStream | null;
   look(l: StreetLook): void;
   win(): Promise<void>;
+  dance(song: Song | null): void;
   frame(c: { bottom?: number; right?: number; top?: number } | null): void;
   pause(): void;
   resume(): void;
@@ -140,6 +142,8 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   let trip: "here" | "going" | "away" | "coming" = "here", aboard = 1, aboardTo = 1;
   // `near` runs from 0 to 1 while he walks from there to the player. Only an angry driver does that.
   let cross = false, near = 0, sigh = 0, steps = 0, close = 0;
+  // The song of a good deal: he comes out and dances. `beat` counts from his first word, `film` is how much of the camera it has.
+  let song: Song | null = null, beat = -9, film = 0;
   const walks = Object.fromEntries(Object.entries(WALK).map(([k, p]) => [k, new THREE.CatmullRomCurve3([...p.map(([x, z]) => new THREE.Vector3(x, 0, z)), new THREE.Vector3(CLOSE.x, 0, CLOSE.z)])])) as Record<City["vehicle"]["kind"], THREE.CatmullRomCurve3>;
   const ground2 = (x: number) => 0.69 + PAVE * Math.max(0, Math.min(1, (x - 0.86) / 0.16)); // the hip of a person who stands on the road, or on the pavement
   const foot = new THREE.Vector3(), ahead = new THREE.Vector3();
@@ -183,7 +187,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     bulb.intensity = power;
     ride.dress(c);
     shared.shade.value.set(...ride.shade);
-    near = close = sigh = 0;
+    near = close = sigh = film = 0;
+    song = null;
+    driver.dance(null, "kuthu", false);
     crowd.clear();
     traffic.carryOn();
     if (state !== "angry") { cross = false; driver.cross(false); }
@@ -263,7 +269,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   // ---- camera
   let cover: { bottom?: number; right?: number; top?: number } | null = null;
   let zoom = 0, zoomTo = 0, guest = 0; // guest: 1 while a thing stands on the crates
-  const eye = new THREE.Vector3(), aim = new THREE.Vector3();
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), v = new THREE.Vector3();
   const place = (t: number, swing: number) => {
     const w = canvas.width / canvas.height;
     const tall = w < 0.9;
@@ -292,6 +298,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       aim.z -= sin * go;
     }
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
+    if (film > 0) { // the music video: the camera belongs to the song
+      const shot = shotAt(beat), k = film * film * (3 - 2 * film), at = driver.root.position, far = Math.max(shot.high / (2 * tan * freeH), 0.96 / (2 * tan * freeW));
+      v.set(at.x + Math.cos(shot.az) * 0.02, shot.aim + PAVE, at.z - Math.sin(shot.az) * 0.02);
+      aim.lerp(v, k);
+      eye.lerp(v.set(v.x + Math.sin(shot.az) * far, shot.up + PAVE, v.z + Math.cos(shot.az) * far), k);
+    }
     if (big.shake) { eye.y += big.shake; aim.y += big.shake * 0.8; }
     camera.position.copy(eye);
     camera.up.set(0, 1, 0);
@@ -344,13 +356,14 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   let nod = 0, nodSpeed = 0; // the body on its springs
   let toss = 0, tossSpeed = 0; // the marigolds
   const START = -24, COME = 2.6, WALK_IN = -10;
+  let struck = -9; // the last beat that shook the auto
   const drive = (dt: number, t: number) => {
     tripAge += dt;
     const r = ride.root;
     // ---- on his feet: out, close to you, and back again
     const home = ride.stand ? 0 : 1;
     if (sigh > 0 && (sigh -= dt) <= 0) { cross = false; driver.cross(false); }
-    const out = cross && trip === "here";
+    const out = (cross || song !== null) && trip === "here";
     const waves = Boolean(ride.stand) && !angryExit && !calm && tripAge < 0.8; // a person who stands says goodbye first
     aboardTo = trip === "here" ? (out || near > 0 ? 0 : home) : trip === "going" ? (near > 0 || waves ? 0 : 1) : 1;
     const flees = trip === "going" && !calm; // he has had enough: everything is faster
@@ -359,7 +372,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     // The door of the taxi does not open. A cloud hides how he gets through it.
     if (ride.stand && !ride.walks && !calm && aboard !== was && (was === 0 || was === 1)) for (const [px, py, pz] of DOOR) smoke.puff(px, py, pz, 1.75);
     if (out ? aboard === 0 : near > 0) {
-      const long = walks[city.vehicle.kind].getLength(), v = out ? 2.5 + long * 0.35 : flees ? long * 2 : 1.9;
+      const long = walks[city.vehicle.kind].getLength(), v = song ? Math.max(2.8, long * 1.7) : out ? 2.5 + long * 0.35 : flees ? long * 2 : 1.9;
       near = calm ? (out ? 1 : 0) : out ? Math.min(1, near + (v * dt) / long * (1.1 - near * near * 0.55)) : Math.max(0, near - (v * dt) / long);
       steps += Math.abs(near - wasNear) * long * 4.6;
     }
@@ -372,9 +385,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     driver.walk(ride.stand ? Math.min(1, near * 5) : 1 - aboard, to, steps, gaitNow);
     close += ((out && (!ride.walks || near > 0.45) ? 1 : 0) - close) * (calm ? 1 : 1 - Math.exp(-dt * (out ? 3.4 : 2.6)));
     // everybody on the street wants to see this
-    if (out && close > 0.7 && hiss !== (hiss = true)) sound.play("steam", 0, 0.1); else if (!out) hiss = false;
+    if (cross && out && close > 0.7 && hiss !== (hiss = true)) sound.play("steam", 0, 0.1); else if (!out) hiss = false;
     if (out && near > 0) { crowd.call(true); traffic.stare(CLOSE.x, CLOSE.z); } else if (big.slip) { crowd.call(true); traffic.stare(big.spot.x, big.spot.z); } else if (!out) { crowd.call(false); traffic.carryOn(); }
-    crowd.update(t, dt, driver.root.position);
+    crowd.update(t, dt, driver.root.position, song ? beat : null);
     if (trip === "going" && (near > 0 || (!ride.stand && aboard < 1))) tripAge = 0; // first he gets in
     else if (trip === "going" && !revved) { revved = true; sound.play(ride.walks ? "cart" : ride.stand ? "carrev" : "rev", ride.stand ? (angryExit ? 0.45 : 0.9) : 0); }
     const wait = angryExit ? (ride.stand ? 0.55 : 0.3) : ride.stand ? 1.65 : 0.75; // time to start the engine
@@ -403,6 +416,16 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     if (!calm) roll += (((state === "listening" ? 0.012 : 0) + Math.sin(t * 0.8) * 0.0012) - roll) * (1 - Math.exp(-dt * 5));
     ride.body.rotation.set(-nod, 0, -roll);
     ride.body.position.y = ride.walks ? Math.abs(speed) * 0.002 * Math.sin(z * 21) : Math.sin(t * 47) * hum;
+    if (song && trip === "here" && beat > -2) { // and his auto dances behind him
+      const most = ride.walks ? 0.4 : ride.stand ? 0.6 : 1, side = Math.floor(beat) % 2 ? 1 : -1, b = beat - Math.floor(beat), hop = beat < 0 || beat >= HIT + 1 ? 0 : Math.sin(Math.min(1, b / 0.7) * Math.PI);
+      ride.body.position.y += hop * 0.085 * most;
+      ride.body.rotation.z += side * hop * 0.055 * most;
+      if (Math.floor(beat) !== struck) {
+        struck = Math.floor(beat);
+        if (beat >= 0) { nodSpeed += (struck % BAR === 0 ? 0.6 : 0.28) * most * (struck % 2 ? -1 : 1); tossSpeed = 0.55; if (struck % BAR === 0) jumpSpeed = 1.3; }
+        if (struck === HIT) { petals.throwAt(driver.root.position.x + 0.1, 1.55, driver.root.position.z + 0.25); traffic.startle(); }
+      }
+    }
     if (ride.walks && aboard === 1) driver.root.position.y = ride.seat.y + Math.abs(Math.sin(z * 2.6)) * 0.035 * Math.min(1, Math.abs(speed));
     sound.engine(trip === "away" || ride.walks ? 0 : trip === "going" ? 1.9 : 1, 1 + Math.min(0.7, Math.abs(speed) * 0.09) + (trip === "going" && tripAge < wait ? 0.25 : 0));
   };
@@ -490,6 +513,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     petals.throwAt(aim2.x + 0.25, 1.35, aim2.z + 0.35);
     sound.play("win");
   });
+  const dance = (next: Song | null) => {
+    if (calm && next) return;
+    song = next;
+    struck = -9;
+    if (next) { winAge = -1; won?.(); won = null; crowd.call(true); }
+    else driver.dance(null, "kuthu", false);
+  };
   const aim2 = new THREE.Vector3(), gripL = new THREE.Vector3(), gripR = new THREE.Vector3();
 
   // WebGPU: colours are finished inside each material, so there is no second full-screen pass
@@ -524,6 +554,12 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       shared.glow.value = mood.glow * (1 + 0.5 * Math.sin(Math.PI * u) * (calm ? 0.4 : 1));
       if (u === 1) { winAge = -1; won?.(); won = null; }
     }
+    if (song) {
+      beat = (song.at() * song.bpm) / 60 - song.intro;
+      driver.dance(beat, styleOf(city.id), !!ride.walks);
+      shared.glow.value = mood.glow * (1 + (beat < 0 ? 0 : 0.75 * pulse(beat, 4)));
+    } else if (film > 0 && winAge < 0) shared.glow.value = mood.glow;
+    film = song ? Math.min(1, film + dt / 0.75) : Math.max(0, film - dt / 0.9);
     wipe.update(dt, canvas.width / canvas.height);
     place(time, swing);
     drive(dt, time);
@@ -546,7 +582,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     traffic.update(calm ? 0 : time, calm ? 0 : dt);
     for (let i = 0; i < 2; i++) {
       const l = ride.lamps[i];
-      corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), ride.walks ? 0.36 : 0.55, l && ride.root.visible ? 0.7 : 0);
+      corner.halos.place(i ? 39 : 0, ride.root.position.x + (l?.[0] ?? 0), l?.[1] ?? 0, ride.root.position.z + (l?.[2] ?? 0), ride.walks ? 0.36 : 0.55, l && ride.root.visible ? (song && beat > 0 ? ((Math.floor(beat * 2) + i) % 2 ? 0.15 : 0.7 + 1.1 * pulse(beat * 2, 3)) : 0.7) : 0);
     }
     corner.halos.flush();
     ride.charm.rotation.z = calm ? 0 : Math.sin(time * 1.7) * 0.06;
@@ -641,6 +677,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     stream: sound.stream,
     look: setLook,
     win,
+    dance,
     frame(c) { cover = c; },
     pause() { paused = true; run(); },
     resume() { paused = false; run(); },

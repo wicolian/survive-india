@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../game/live";
+import { useSong } from "../game/song";
 import { closeStreet, openStreet, street } from "./street";
 import { Still } from "./Still";
 
@@ -35,9 +36,18 @@ export function Stage() {
 
   // The new sentence after the ride has a sheet of its own.
   const step = !!state.fresh?.open;
+  const singing = useSong().song !== null;
+  // The street keeps the whole screen until the bill has come up over it.
+  const [tall, setTall] = useState(false);
+  useEffect(() => {
+    if (singing) return setTall(true);
+    const timer = setTimeout(() => setTall(false), 520);
+    return () => clearTimeout(timer);
+  }, [singing]);
 
   // The camera keeps the driver in the part that the sheet leaves free.
   useEffect(() => {
+    if (singing) street.frame({ bottom: 0.2, right: 0 }); // no sheet: the words of the song stand at the bottom
     const sheet = document.querySelector(".sheet");
     if (!sheet) return;
     let last = "";
@@ -56,7 +66,7 @@ export function Stage() {
     const watch = new ResizeObserver(look);
     watch.observe(sheet);
     return () => watch.disconnect();
-  }, [state.screen, step]);
+  }, [state.screen, step, singing]);
 
   // The still picture ends its road where the words begin, on every phone and in every language.
   const picture = useRef<HTMLDivElement>(null);
@@ -71,7 +81,7 @@ export function Stage() {
     const watch = new ResizeObserver(look);
     watch.observe(sheet);
     return () => watch.disconnect();
-  }, [state.screen, step, state.mode, state.saying]);
+  }, [state.screen, step, state.mode, state.saying, singing]);
 
   const { scene } = state;
   const day = state.screen === "street" || state.screen === "receipt" ? state.turn?.day : undefined;
@@ -83,6 +93,7 @@ export function Stage() {
     <div ref={picture} className="stage" data-live={shown}
       data-near={state.screen !== "start" || undefined}
       data-prop={(!shown && state.prop) || undefined}
+      data-song={singing || tall || undefined}
       data-win={(state.screen === "receipt" && state.turn?.stage === "won") || undefined}
       aria-hidden="true"
     >
