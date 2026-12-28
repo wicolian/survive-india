@@ -168,6 +168,8 @@ export interface State {
   bestDrop: number;
   /** In memory for this ride only. Never put a recording in LeftRide or the diary. */
   bestVoice: Blob | null;
+  /** Offered lines that the player said clearly, in this scene and UI language. No recordings. */
+  understood: Line[];
   /** The price in the words that he said last. A fixed word can make the meter lower than that. */
   quoted: number;
   /** A thing on the street that was heard by mistake. */
@@ -225,6 +227,7 @@ export interface State {
 export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" | "computer" | "unsure" | "slipLost" | "ui"> {
   best?: Line | null;
   bestDrop?: number;
+  understood?: Line[];
   seen?: string[];
   quoted?: number;
   scene: string;
@@ -316,7 +319,7 @@ export const LONG_LINE = 60;
 
 /** A word from the front page, and the street where it belongs. */
 export interface Lesson { scene: string; word: string; roman: string; returning?: boolean; meaning?: string | undefined }
-interface History { recentDays: RideDay[]; words: Lesson[] }
+interface History { recentDays: RideDay[]; words: Lesson[]; lines?: Partial<Record<Lang, Line[]>> }
 const wordsOf = (text: string) => text.split(/[\s,.?!।]+/).filter(Boolean);
 const sameLine = (a: string, b: string) => wordsOf(a).join(" ") === wordsOf(b).join(" ");
 /** Where the word to remember stands in the line, when both scripts have the same words. -1: there is none, or nobody can hide it. */
@@ -346,7 +349,7 @@ export function createGame(d: Deps, ui: Lang) {
     ear: null,
     said: null,
     seen: [],
-    best: null, bestDrop: 0, bestVoice: null,
+    best: null, bestDrop: 0, bestVoice: null, understood: [],
     quoted: 0,
     prop: null,
     saved: 0,
@@ -382,8 +385,8 @@ export function createGame(d: Deps, ui: Lang) {
     return ride?.turn?.stage === "talk" && ride.scene === scene?.id && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
   };
   const keepRide = () => {
-    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, seen, quoted } = state;
-    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, seen, quoted, slipLost: slipLost || slips.length + cleared.length > 0 });
+    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, understood, seen, quoted } = state;
+    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, understood, seen, quoted, slipLost: slipLost || slips.length + cleared.length > 0 });
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -509,6 +512,11 @@ export function createGame(d: Deps, ui: Lang) {
   // Keep replays working within the tab even when private storage is unavailable.
   const rides = new Map<string, History>();
   const previous = (scene: string) => rides.get(scene) ?? d.load<History>(`days.${scene}`);
+  const understoodIn = (scene: string) => {
+    const saved = previous(scene)?.lines?.[state.ui];
+    return Array.isArray(saved) ? saved.filter((l) => l && typeof l.text === "string" && typeof l.roman === "string"
+      && typeof l.meaning === "string" && /^\/api\/audio\/[\w.-]+$|^blob:/.test(l.audio ?? l.slow ?? "")) : [];
+  };
   const saveRide = (scene: string, row: History) => {
     rides.set(scene, row);
     d.save(`days.${scene}`, row);
@@ -542,7 +550,7 @@ export function createGame(d: Deps, ui: Lang) {
       ear: null,
       said: null,
       seen: [],
-      best: null, bestDrop: 0, bestVoice: null,
+      best: null, bestDrop: 0, bestVoice: null, understood: [],
       quoted: 0,
       prop: null,
       saved: 0,
@@ -569,9 +577,9 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       if (turn.day) {
         const row = previous(scene.id);
-        saveRide(scene.id, { recentDays: [...(row?.recentDays ?? []), turn.day].slice(-4), words: row?.words ?? [] });
+        saveRide(scene.id, { ...row, recentDays: [...(row?.recentDays ?? []), turn.day].slice(-4), words: row?.words ?? [] });
       }
-      set({ turn, mode: "npc", firstQuote: turn.money.asked, quoted: turn.money.asked });
+      set({ turn, mode: "npc", understood: understoodIn(scene.id), firstQuote: turn.money.asked, quoted: turn.money.asked });
       await speak(id, turn.npc);
       if (id === flow) yourTurn();
     } catch (e) {
@@ -656,13 +664,17 @@ export function createGame(d: Deps, ui: Lang) {
       const line = before.say.find((l) => sameLine(l.text, report.meant));
       remember(report, clip, line);
       // He understood it. That is all we know, and it is enough for the receipt.
-      const right = line && !clip.computer && !turn.misheard && turn.mood !== "confused" && report.words.every((w) => w.verdict === "ok");
+      const right = line && !clip.computer && !turn.misheard && !turn.heard?.wrong && !turn.askPrice && turn.mood !== "confused" && report.words.length > 0 && report.words.every((w) => w.verdict === "ok");
       const long = (l: Line | null | undefined) => (l ? wordsOf(l.text).length : 0);
       const price = turn.money.paid ?? turn.money.asked;
       const drop = price > 0 ? Math.max(0, before.money.asked - price) : 0;
+      // Only a microphone can add a line. Keep the offered wording and model audio link, never the transcript.
+      const understood = right && clip.live && line.meaning && (line.audio || line.slow)
+        ? [line, ...state.understood.filter((l) => !sameLine(l.text, line.text))]
+        : state.understood;
       const leads = drop > state.bestDrop || (drop === state.bestDrop && long(line) >= long(state.best));
       set({
-        seen: [...state.seen, ...report.words.map((w) => w.meant)],
+        understood, seen: [...state.seen, ...report.words.map((w) => w.meant)],
         ...(right && leads ? { best: line, bestDrop: drop, bestVoice: drop && clip.live ? clip.wav : null } : {}),
       });
     }
@@ -721,7 +733,9 @@ export function createGame(d: Deps, ui: Lang) {
       const scene = turn.scene.id;
       const missed = state.slips.filter((s) => !s.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) }));
       const words = [...missed, ...notSure(state)].slice(0, 12).map((w) => ({ ...w, scene, returning: true }));
-      saveRide(scene, { recentDays: turn.day ? previous(scene)?.recentDays ?? [turn.day] : [], words });
+      const prior = previous(scene);
+      const lines = { ...prior?.lines, [state.ui]: state.understood };
+      saveRide(scene, { recentDays: turn.day ? prior?.recentDays ?? [turn.day] : [], words, lines });
       set({ screen: "receipt", again: null, quiet: false });
     } else if (review) {
       act(turn.mood === "confused" ? "confused" : "idle");
@@ -1306,7 +1320,7 @@ export function createGame(d: Deps, ui: Lang) {
     const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
-    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, seen: ride.seen ?? [], quoted: ride.quoted ?? ride.turn.money.asked });
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, understood: ride.understood ?? understoodIn(scene.id), seen: ride.seen ?? [], quoted: ride.quoted ?? ride.turn.money.asked });
     began = ride.began;
     const id = flow;
     d.recorder.warm?.();
@@ -1397,6 +1411,15 @@ export function createGame(d: Deps, ui: Lang) {
       else closeSlip(meant);
     },
     playSlip,
+    async playUnderstood(index: number) {
+      const line = state.understood[index];
+      const src = line?.audio ?? line?.slow;
+      if (!src || state.mic !== "off") return;
+      const name = `understood ${index}`;
+      if (state.playing === name) return d.speaker.stop();
+      d.speaker.unlock();
+      return sound(flow, name, src);
+    },
     /** After a reload the recording is gone, so the street can say the line instead. */
     async playBest() {
       const src = state.bestVoice ?? state.best?.audio ?? state.best?.slow;

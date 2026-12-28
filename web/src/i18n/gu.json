@@ -236,6 +236,8 @@
   "said.right": "દરેક શબ્દ સ્પષ્ટ હતો.",
   "said.unsure": "{meant}: ખાતરી નથી. {heard} જેવું સંભળાયું.",
   "won.saving": "₹{amount} બચ્યા",
+  "won.line": "{who}એ 1 વાક્ય સમજ્યું",
+  "won.lines": "{who}એ {n} વાક્યો સમજ્યાં",
   "won.best": "{who} આ સમજી ગયા",
   "won.quote": "પહેલો ભાવ",
   "won.paid": "તમે ચૂકવ્યા",

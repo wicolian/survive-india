@@ -236,6 +236,8 @@
   "said.right": "Every word was clear.",
   "said.unsure": "{meant}: not sure. It sounded like {heard}.",
   "won.saving": "₹{amount} saved",
+  "won.line": "{who} understood 1 line",
+  "won.lines": "{who} understood {n} lines",
   "won.best": "{who} understood this",
   "won.quote": "First quote",
   "won.paid": "Paid",

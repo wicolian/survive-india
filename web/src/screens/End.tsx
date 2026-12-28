@@ -120,7 +120,9 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
             {(state.best || watching) && !state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
-          {state.best && !watching && <Best line={state.best} scene={scene} />}
+          {!watching && !state.computer && (state.best
+            ? <Best line={state.best} scene={scene} />
+            : state.understood.length > 0 && <Understood scene={scene} />)}
           <SlipCard watching={watching} />
           <Unsure />
           <Manners />
@@ -190,7 +192,7 @@ function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
   const src = state.bestVoice ?? line.audio ?? line.slow, on = state.playing === "best";
   return (
     <div className="best">
-      <h2>{t("won.best", { who: scene.npc.name })}</h2>
+      {state.understood.length ? <Understood scene={scene} /> : <h2>{t("won.best", { who: scene.npc.name })}</h2>}
       <p>
         <b>{line.roman}</b>
         <span lang={htmlLang(scene.lang)}>{line.text}</span>
@@ -202,6 +204,49 @@ function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** The list uses the street's examples. The player's best take stays on the receipt. */
+function Understood({ scene }: { scene: SceneInfo }) {
+  const { game, state } = useGame();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [failed, setFailed] = useState(false);
+  const n = state.understood.length;
+  const title = t(n === 1 ? "won.line" : "won.lines", { n, who: scene.npc.name });
+  return (
+    <>
+      <button type="button" className="understood" aria-haspopup="dialog" onClick={() => {
+        game.speaker.stop();
+        setFailed(false);
+        dialog.current?.showModal();
+      }}>
+        {title}<Icon name="down" size={16} />
+      </button>
+      <dialog ref={dialog} className="village heard-lines" aria-label={title} onClose={game.speaker.stop}>
+        <div className="listen-top">
+          {title}
+          <button type="button" className="link" aria-label={t("tell.close")} onClick={() => dialog.current?.close()}>
+            <Icon name="close" />
+          </button>
+        </div>
+        {failed && <p role="alert">{t("listen.failed")}</p>}
+        {state.understood.map((line, index) => {
+          const on = state.playing === `understood ${index}`;
+          return (
+            <button type="button" key={line.text} className="heard-line" aria-pressed={on} onClick={async () => {
+              setFailed(false);
+              const result = await game.playUnderstood(index);
+              if (result === "failed" || result === "blocked") setFailed(true);
+            }}>
+              <span><b>{line.roman}</b><span lang={htmlLang(scene.lang)}>{line.text}</span>{state.ui !== scene.lang && line.meaning}</span>
+              <Icon name={on ? "stop" : "sound"} />
+            </button>
+          );
+        })}
+        <p className="note">{t("lines.device")}</p>
+      </dialog>
+    </>
   );
 }
 

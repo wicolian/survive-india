@@ -60,3 +60,9 @@
 .won .pair .listen-open.btn { padding: 0.25rem; font-size: 0.9375rem; }
 .won .pair .listen-open svg { display: none; }
 .receipt .kept { color: var(--right); font-size: 1rem; }
+.understood { grid-column: 1 / -1; justify-self: start; font-size: 0.9375rem; display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-block: -0.625rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 0.2em; }
+.heard-lines .listen-top { position: sticky; top: -0.75rem; background: var(--sheet-solid); }
+.heard-line { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 0.75rem; text-align: start; line-height: 1.4; overflow-wrap: anywhere; }
+.heard-line b, .heard-line span[lang] { display: block; }
+.heard-line span[lang] { color: var(--ink-2); }
+.heard-line svg { color: var(--right); }

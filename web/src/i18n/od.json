@@ -236,6 +236,8 @@
   "said.right": "ପ୍ରତ୍ୟେକ ଶବ୍ଦ ସ୍ପଷ୍ଟ ଥିଲା।",
   "said.unsure": "{meant}: ନିଶ୍ଚିତ ନୁହେଁ। {heard} ଭଳି ଶୁଣାଗଲା।",
   "won.saving": "₹{amount} ବଞ୍ଚିଲା",
+  "won.line": "{who} 1ଟି ବାକ୍ୟ ବୁଝିଲେ",
+  "won.lines": "{who} {n}ଟି ବାକ୍ୟ ବୁଝିଲେ",
   "won.best": "{who} ଏହା ବୁଝିଲେ",
   "won.quote": "ପ୍ରଥମ ଦାମ",
   "won.paid": "ଆପଣ ଦେଲେ",

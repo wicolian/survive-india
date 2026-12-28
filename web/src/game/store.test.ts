@@ -809,3 +809,21 @@ describe("what the player can replay on the receipt", () => {
     expect(heard.mock.calls.at(-1)?.[0]).toBe(winning.wav);
   });
 });
+
+it("keeps one copy of each clear microphone line over rides, excluding uncertain and supplied voices", async () => {
+  const spoken = { ...clip(), live: true as const };
+  const first = await ride("ok,unsure,ok,win", { clips: [spoken, spoken, spoken, clip()] });
+  for (const n of [1, 2, 3]) {
+    if (n === 3) first.game.pickHint(1); // The village line again.
+    first.game.talk();
+    await first.until((s) => s.turn?.turn === n && s.mode === "yours");
+  }
+  first.game.talk();
+  const receipt = await first.until((s) => s.screen === "receipt");
+  expect(receipt.understood.map((l) => l.meaning)).toEqual(["My village is very far"]);
+  const next = await ride("win", { clips: [spoken], kept: first.saved });
+  next.game.pickHint(1);
+  next.game.talk();
+  const end = await next.until((s) => s.screen === "receipt");
+  expect(end.understood.map((l) => l.meaning)).toEqual(["Hello, brother", "My village is very far"]);
+});
