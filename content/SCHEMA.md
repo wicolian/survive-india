@@ -100,7 +100,7 @@ meaning  words map  may hold {offer}
 trains   string[]  slip kinds in the line: retroflex, length, double, aspiration, voicing, vowel, nasal, sibilant
 ```
 
-Give for each scene at least: 3 for `greet` (one of each level), 3 for `want` (one of each level), and for `bargain` 3 with `offer`, 2 with `yes`, 1 with `no`, 1 with `leave`. The game shows up to three at a time. At least half of the lines hold the `meant` word of a trap.
+Give for each scene at least: 3 for `greet` (one of each level), 3 for `want` (one of each level), and for `bargain` 3 with `offer`, 2 with `yes`, 1 with `no`, 1 with `leave`. The game shows up to three at a time. When the `offer` of the moment is longer than five words, the `offer` of level 1 stands in its place, and the long one comes fourth. At least half of the lines hold the `meant` word of a trap.
 
 #### A price in English
 

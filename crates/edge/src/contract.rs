@@ -49,6 +49,10 @@ pub struct EarWord {
     pub plain: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plain_roman: Option<String>,
+    /// Only in the game, for a word that is `Ok`: the close listens wrote it, and the whole line has another word there, see `plain`.
+    /// It counts as before. The app gives it no tick, because the transcript next to it says something else.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub disputed: bool,
     /// Only for a slip in the game: this word in a sentence that is not in the ride, for after it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub again: Option<Line>,

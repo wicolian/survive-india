@@ -192,3 +192,60 @@ async fn a_cough_a_sigh_and_silence_do_not_move_the_fare() {
     let (mut session, _) = ride.at_the_line(delhi, "offer-1").await;
     assert!(ride.street().turn(&mut session, &speech("हाँ, ठीक है"), None, NOW + 9).await.unwrap().receipt.is_some());
 }
+
+/// A judge read "Manju heard: 150 maaDtiini" over a green tick for koDtiini: the whole line had another word than the close listens.
+#[tokio::test]
+async fn a_word_that_the_transcript_does_not_have_is_marked_and_is_no_slip() {
+    let line = |written: Option<&'static str>| async move {
+        let mut ride = Ride::new();
+        if let Some(written) = written {
+            ride.sarvam = Sarvam::new(Mock::default().forgive("ಕೊಡ್ತೀನಿ", written).chat(|_| "not json".into()), "k");
+        }
+        let scene = ride.library.scene("bengaluru-auto").unwrap();
+        let (mut session, bid) = ride.at_the_line(scene, "offer-1").await;
+        let words = ride.library.numbers(scene.lang).unwrap().say(bid).unwrap();
+        ride.say(&mut session, "offer-1", &format!("{words} ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ")).await
+    };
+    let (split, clear) = (line(Some("ಮಾಡ್ತೀನಿ")).await, line(None).await);
+    let heard = split.heard.as_ref().unwrap();
+    assert!(heard.text.contains("ಮಾಡ್ತೀನಿ") && heard.meaning.is_none() && heard.wrong.is_none(), "{heard:?}");
+    let marked = |out: &TurnOut| out.ear.as_ref().unwrap().words.iter().map(|w| (w.verdict, w.disputed)).collect::<Vec<_>>();
+    let (last, others) = marked(&split).split_last().map(|(l, o)| (*l, o.to_vec())).unwrap();
+    assert_eq!(last, (Verdict::Ok, true));
+    assert!(others.iter().all(|w| *w == (Verdict::Ok, false)), "{others:?}");
+    // It counts as before: the same price, and nothing that is not sure.
+    assert!(marked(&clear).iter().all(|w| *w == (Verdict::Ok, false)));
+    assert_eq!((split.money.asked, split.local, split.not_sure.len()), (clear.money.asked, clear.local, 0));
+}
+
+/// "I need money for milk and vegetables too, brother" was the first line that a judge saw, and they did not find how to say yes.
+#[tokio::test]
+async fn the_replies_to_a_price_start_with_a_short_bid_and_a_long_one_comes_last() {
+    let ride = Ride::new();
+    let mut long = vec![];
+    // Who only bids, and who says no until the price is low.
+    for ways in [["offer", "offer", "offer", "offer"], ["no", "leave", "no", "no"], ["offer", "no", "leave", "no"], ["leave", "no", "no", "no"]] {
+        for scene in &ride.library.scenes {
+            let (mut session, out) = ride.street().start(scene, "0".repeat(32), "en-IN", NOW);
+            let mut say = out.say;
+            for says in ["greet", "want"].into_iter().chain(ways) {
+                let Some(line) = say.iter().find(|l| l.id.starts_with(says)).cloned() else { break };
+                say = ride.say(&mut session, &line.id, &line.text).await.say;
+                if !say.first().is_some_and(|l| l.id.starts_with("offer")) {
+                    continue;
+                }
+                let ids: Vec<_> = say.iter().map(|l| l.id.as_str()).collect();
+                let words = |i: usize| say[i].text.split_whitespace().count();
+                assert!(words(0) <= 7, "{}: {}", scene.id, say[0].text);
+                assert!(ids[1].starts_with("yes") && (ids[2].starts_with("no") || ids[2].starts_with("leave")), "{}: {ids:?}", scene.id);
+                if ids.len() > 3 {
+                    long.push(scene.id.clone());
+                    assert!(ids[3].starts_with("offer") && words(3) > words(0), "{}: {ids:?}", scene.id);
+                    assert_eq!(session.say[3].offer, session.say[0].offer, "{}", scene.id);
+                }
+            }
+        }
+    }
+    println!("{long:?}");
+    assert!(!long.is_empty());
+}

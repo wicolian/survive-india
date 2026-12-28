@@ -16,6 +16,8 @@ use strict_ear::{english_number_word, roman_as_people_write as roman, Lang, Repo
 pub const LIFE_MS: u64 = 15 * 60 * 1000;
 /// The meanings of this many slips are looked up for one line.
 const MEANINGS: usize = 2;
+/// A bid with more words than this is a long line. The price counts as one of them.
+const LONG_BID: usize = 5;
 
 /// One line the player was offered.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -284,7 +286,7 @@ impl<'a, T: Transport> Street<'a, T> {
             None => transcript.into(),
         };
         // The meaning of our own line is true for these words only when each of them was there, and nothing more.
-        let whole = named.is_none() && ear.is_some_and(|e| e.reading.added.is_empty() && e.words.iter().all(|w| matches!(w.verdict, Verdict::Ok | Verdict::Unsure)));
+        let whole = named.is_none() && ear.is_some_and(|e| e.reading.added.is_empty() && e.words.iter().all(|w| matches!(w.verdict, Verdict::Ok | Verdict::Unsure) && !w.disputed));
         Some(HeardLine {
             roman: roman(&text, scene.lang),
             text,
@@ -712,7 +714,9 @@ impl<'a, T: Transport> Street<'a, T> {
     }
 
     fn offers(&self, scene: &Scene, session: &Session) -> Vec<Offered> {
-        let lines = session.game.hints(scene).into_iter();
+        let hints = session.game.hints(scene);
+        let long = hints.iter().position(|(h, _)| h.says == Says::Offer && h.text.split_whitespace().count() > LONG_BID);
+        let lines = hints.into_iter();
         let english = |offer: Option<u32>| self.desk.library.numbers(scene.lang)?.english(offer?);
         let mut say: Vec<Offered> = lines.map(|(h, offer)| {
             let line = self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, offer);
@@ -723,6 +727,14 @@ impl<'a, T: Transport> Street<'a, T> {
                 None => line,
             }
         }).collect();
+        // A long bid is a lot to say for a beginner. Then the short one comes first, and the long one waits at the end of the list. Its
+        // price is in the words of the language: the English one is for the first bid only.
+        let short = scene.hints.iter().find(|h| h.says == Says::Offer && h.level == 1);
+        let mut last = None;
+        if let Some((at, h)) = long.zip(short) {
+            let line = self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, say[at].offer);
+            last = Some(std::mem::replace(&mut say[at], line));
+        }
         // Only the number is missing, so the line is only the number.
         if let Some(bid) = session.game.asks_price() {
             let short = scene.hints.iter().filter(|h| h.level == 1).find_map(|h| Some((h, h.text.strip_prefix(OFFER)?.split_whitespace().next()?)));
@@ -743,6 +755,10 @@ impl<'a, T: Transport> Street<'a, T> {
             self.bring_back(scene, session, &mut say);
         }
         say.truncate(3);
+        // Not when only the price is asked for, and not next to a line that has a word to remember: one bid is enough there.
+        if session.game.asks_price().is_none() && !say.iter().any(|l| l.offer.is_some() && l.recall.is_some()) {
+            say.extend(last);
+        }
         // Who hurt the character can say sorry: it takes the place of the last line.
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
@@ -904,10 +920,12 @@ impl<'a, T: Transport> Street<'a, T> {
         let first = strict_ear::ProbeResult { id: 0, text: report.heard.clone(), words: vec![] };
         let plan = strict_ear::plan(&report.meant, lang);
         // The report of free speech has some words of its line only.
-        let mut plain = plan.words.iter().zip(strict_ear::plain_words(&plan, &[first]).into_iter().zip(strict_ear::number_words(&plan)));
+        let first = [first];
+        let wrote = strict_ear::plain_words(&plan, &first).into_iter().zip(strict_ear::written_as_another(&plan, &first));
+        let mut plain = plan.words.iter().zip(wrote.zip(strict_ear::number_words(&plan)));
         let words = report.words.iter().map(|w| {
             // `number`: the word is part of a price in English, as a person writes it: "fifty".
-            let (plain, number) = plain.by_ref().find(|(p, _)| p.meant == w.meant).map(|(_, found)| found).unwrap_or_default();
+            let ((plain, another), number) = plain.by_ref().find(|(p, _)| p.meant == w.meant).map(|(_, found)| found).unwrap_or_default();
             let roman = |t: &str, lang| number.as_ref().and_then(|_| english_number_word(t, lang)).unwrap_or_else(|| roman(t, lang));
             let meaning = found.iter().find(|f| f.0 == w.meant && f.1 == w.heard);
             let slip = w.slip.as_ref().filter(|_| w.verdict == Verdict::Slip);
@@ -936,6 +954,7 @@ impl<'a, T: Transport> Street<'a, T> {
                 audio: scene.filter(|_| drill).map(|s| self.signer.url(&Sound::new(&w.meant, code(lang), &s.npc.voice, true))),
                 plain_roman: plain.as_ref().map(|p| roman(p, lang)),
                 plain,
+                disputed: another && scene.is_some() && w.verdict == Verdict::Ok,
                 again: scene.filter(|_| w.verdict == Verdict::Slip).and_then(|s| self.again(s, &w.meant, ui)),
                 money: None,
                 local: None,

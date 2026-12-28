@@ -63,6 +63,6 @@ pub use compare::{compare, Comparison, Difference};
 pub use known::known;
 pub use line::{not_this_line, other_line, without_far_guesses};
 pub use prices::{english_number_word, english_numbers, rupees, EnglishNumber};
-pub use listen::{hear_word, listens, next, next_careful, number_words, plain_words, plan, report, report_with_lost, WordHeard};
+pub use listen::{hear_word, listens, next, next_careful, number_words, plain_words, plan, report, report_with_lost, written_as_another, WordHeard};
 pub use rivals::rivals;
 pub use roman::{aksharas, roman, roman_as_people_write};

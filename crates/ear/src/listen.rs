@@ -619,6 +619,15 @@ pub fn plain_words(plan: &Plan, heard: &[ProbeResult]) -> Vec<Option<String>> {
     locate(plan, whole).words.into_iter().map(|f| f.listen.map(|l| l.text)).collect()
 }
 
+/// For each word of the plan: did the whole line alone, listen 0, write another word in its place? The close listens can still say
+/// that the meant word was there. Then the transcript and the verdict tell two stories, and nobody may show both as true.
+pub fn written_as_another(plan: &Plan, heard: &[ProbeResult]) -> Vec<bool> {
+    let Some(whole) = heard.iter().find(|r| r.id == 0) else {
+        return vec![false; plan.words.len()];
+    };
+    locate(plan, whole).words.iter().map(|f| f.listen.as_ref().is_some_and(|l| !l.with.same())).collect()
+}
+
 /// Every listen that was made, in the order of `heard`: which words it held, where, and what it wrote for them. This is the
 /// evidence behind [`report`], so a listen that disagrees or failed is in it too.
 ///
