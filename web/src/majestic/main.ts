@@ -6,7 +6,7 @@ import { askMic, createRecorder, MicError, type Clip } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
-import { createFilm, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
+import { createFilm, dearData, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
 import { better, finish, maybeOther, pronunciation, understood, type How } from "./lesson";
 import { progress, save } from "./passport";
 import { tour, type Said, type Shot, type Stop } from "./tour";
@@ -190,7 +190,7 @@ async function record(id: number, task: Task): Promise<{ clip: Clip; report?: Ea
   const send = (clip: Blob, off = new AbortController()) => {
     const timer = setTimeout(() => off.abort(new DOMException("late", "TimeoutError")), EAR_MS);
     off.signal.addEventListener("abort", () => clearTimeout(timer));
-    return ask({ lang: stop.lang, text: task.text }, clip, off.signal).finally(() => clearTimeout(timer));
+    return ask({ lang: stop.lang, text: task.text, lesson: true }, clip, off.signal).finally(() => clearTimeout(timer));
   };
   mike("opening", "Your turn");
   const clip = await mic.record({
@@ -522,7 +522,8 @@ async function lesson(voice: boolean) {
   step(0);
   $("where").textContent = `${s.city}, ${s.language}: ${s.kind.toLowerCase()}`;
   history[history.state?.lesson === s.id ? "replaceState" : "pushState"]({ lesson: s.id }, "", `?scene=${s.scene}`);
-  void drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, s.calm?.file, files.win, ...Object.values(s.rage?.openings ?? {}).map((o) => o.file)], () => id === flow));
+  const alive = () => id === flow;
+  const films = drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, s.calm?.file], alive));
   for (const src of [files.good, files.other, files.line, files.clips.say1, files.clips.say2, files.clips.sorry]) if (src) speaker.fetch?.(src);
   void songs[`../../public/songs/${s.scene}.json`]?.();
   try {
@@ -563,6 +564,9 @@ async function lesson(voice: boolean) {
     const [word, first, second, memory] = tasks(s);
     const how: How[] = [];
     step(1);
+    // From here on the player can insult him, and he throws the same word back. Where data is dear, the beep has to do.
+    const insults = dearData() ? null : fetchFilms(Object.values(s.rage?.openings ?? {}).map((o) => o.file), alive);
+    void Promise.all([films, insults]).then(() => fetchFilms([files.win], alive));
     how.push(await turn(id, word));
     step(2);
     await he(id, "ask", `${s.driver} wants`, () => fare(s.asked));

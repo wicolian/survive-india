@@ -37,11 +37,11 @@ fn lessons() -> Vec<(Lesson, Bargain)> {
     all.filter_map(|l| bargains.remove(&l.id).map(|b| (l, b))).collect()
 }
 
-async fn answer(said: &str, line: &str, lang: Lang) -> Value {
+async fn answer(said: &str, line: &str, lang: Lang, lesson: Option<&str>) -> Value {
     let (sarvam, library, signer) = (Sarvam::new(Mock::default(), "k"), Library::built_in(), Signer::new("k"));
     let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
     let ear = street.desk.hear(&speech(said), line, lang).await.unwrap();
-    serde_json::to_value(street.lesson_out(&ear.report, "en-IN", ear.ms).await).unwrap()
+    serde_json::to_value(street.line_out(&ear.report, "en-IN", ear.ms, lesson).await).unwrap()
 }
 
 /// The page lets him rage at "angry" alone. So a word without respect, the wrong word of the lesson and a wrong price are not it.
@@ -61,12 +61,27 @@ async fn an_insult_in_a_lesson_is_angry_and_a_wrong_word_never_is() {
         // The step wins: here the insult is the word that the player has to say.
         ("ಕಳ್ಳ", "ಕಳ್ಳ", Value::Null, Value::Null),
     ] {
-        let out = answer(said, line, Lang::Kn).await;
+        let out = answer(said, line, Lang::Kn, Some("1")).await;
         assert_eq!((&out["tone"], &out["insult"]), (&tone, &insult), "{said:?} for {line:?}");
         let word = ["ಕಳ್ಳ", "ಕತ್ತೆ", "ಮೂರ್ಖ", "ಲೋಫರ್"].into_iter().find(|w| said.contains(w)).filter(|_| tone == "angry");
         if let Some(word) = word {
             let text = out.to_string();
             assert!(!text.contains(word) && !text.contains(&strict_ear::roman_as_people_write(word, Lang::Kn)), "the answer says {word}: {text}");
+        }
+    }
+}
+
+/// POST /v1/ear is for everybody. Who does not ask for a lesson gets every word that was heard, and every listen.
+#[tokio::test]
+async fn without_the_field_the_ear_hides_nothing_and_judges_nobody() {
+    let line = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    for (said, word) in [("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ ಮೂರ್ಖ", "ಮೂರ್ಖ"), ("ಲೋಫರ್ ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ", "ಲೋಫರ್"), ("ಕ್ಷಮಿಸಿ ಅಣ್ಣ", "ಕ್ಷಮಿಸಿ")] {
+        for field in [None, Some("0"), Some("yes")] {
+            let out = answer(said, line, Lang::Kn, field).await;
+            assert!(out.get("tone").is_none() && out.get("insult").is_none(), "{field:?}: {out}");
+            assert_eq!((&out["heard"], &out["plain"]), (&json!(said), &json!(said)), "{field:?}");
+            assert!(out["listens"].as_array().is_some_and(|l| l.iter().any(|l| l.to_string().contains(word))), "{field:?}: {out}");
+            assert!(!out.to_string().contains("****"), "{field:?}: {out}");
         }
     }
 }

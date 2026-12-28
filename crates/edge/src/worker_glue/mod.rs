@@ -584,9 +584,10 @@ async fn ear(mut req: Request, env: &Env, payer: &Payer, ui: String) -> (String,
         let worst = worst_case(seconds, words);
         // Only our own pages know that a clip is a sample file. Without the word, nothing of a clip is kept.
         let sample = fields.text("fixed").is_some_and(|f| f == "yes");
+        let lesson = fields.text("lesson");
         let payer = &payer.for_request(fields.text("request"));
         with_key(&req, env, payer, worst, seconds, async |who| {
-            ear::hear(env, ear::Ask { text: &text, lang: &code, ui: &ui }, &audio, sample, &who).await
+            ear::hear(env, ear::Ask { text: &text, lang: &code, ui: &ui }, &audio, sample, lesson.as_deref(), &who).await
         })
         .await
     };

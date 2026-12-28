@@ -115,7 +115,7 @@ async fn listen(env: &Env, from: &str, most: i64) {
         let rematch = Rematch::new(d1(env)?);
         let payer = Payer::site(from.to_string());
         for clip in rematch.waiting(most, now()).await? {
-            let answer = ear::hear(env, ear::Ask { text: clip.text, lang: "kn-IN", ui: "en-IN" }, &clip.wav, false, &payer).await;
+            let answer = ear::hear(env, ear::Ask { text: clip.text, lang: "kn-IN", ui: "en-IN" }, &clip.wav, false, None, &payer).await;
             let Ok(mut answer) = answer else { continue };
             let rupees = answer.headers().get(RUPEES).ok().flatten().and_then(|v| v.parse().ok()).unwrap_or(0.0);
             let Ok(report) = answer.json::<Value>().await else { continue };

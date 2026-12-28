@@ -54,6 +54,12 @@ paths:
                   description: |
                     This clip is a sample file, and not a person who speaks now. The answer is kept for a week with a hash of
                     the clip, and never the clip itself. The same clip and line again cost nothing.
+                lesson:
+                  type: string
+                  enum: ["1"]
+                  description: |
+                    The speaker talks to a character in a lesson. The answer can then have `tone` and `insult`, and hides an
+                    insult. It is never kept. Without this field the answer holds all that was heard.
             encoding:
               audio:
                 contentType: audio/wav
@@ -298,6 +304,15 @@ components:
           description: |
             Only there when it is `false`, as for English: nobody scored the ear on real people in this language. Treat every
             slip as a question, also when its `proof` is `together`.
+        tone:
+          type: string
+          enum: [rude, angry, sorry]
+          description: Only for a clip that was sent with `lesson=1`, and only when it holds such a word.
+        insult:
+          type: string
+          description: |
+            With the tone `angry`: the English meaning of a mild word, or `beep` for a strong one. The word itself is `****` in
+            the answer, and `listens` is left out.
         sarvam:
           $ref: "#/components/schemas/SarvamReceipt"
     Listen:

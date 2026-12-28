@@ -71,7 +71,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .him .big:has(b) { font-size: 44px; }
 .own { display: block; font-size: 20px; line-height: 1.35; color: var(--soft); }
 .mean { font-size: 18px; margin-top: 1px; }
-.picture { position: absolute; right: 12px; top: -34px; width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 8px #0005); }
+.picture { position: absolute; right: 12px; bottom: calc(100% - 10px); width: 96px; height: 96px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 8px #0005); }
 .gap { display: flex; flex-wrap: wrap; gap: 8px; padding: 11px 0 9px; }
 .gap i { width: 62px; height: 18px; border-radius: 9px; background: #e9d5b0; }
 .comes .big { animation: rise 0.3s var(--out); }
@@ -212,6 +212,9 @@ button:active { transform: scale(0.97); }
   #scene { width: 46%; }
   #panel, #sub { left: 46%; }
   #panel { max-height: 100%; overflow: auto; padding-top: 46px; }
+  /* Small, so that it stays under the price on the meter. */
+  .picture { width: 60px; height: 60px; }
+  #panel:has(.picture) { padding-top: 56px; }
   [data-view="path"] #panel { left: 0; }
   .map { right: 14px; }
 }

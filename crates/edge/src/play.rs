@@ -1089,9 +1089,13 @@ impl<'a, T: Transport> Street<'a, T> {
         }
     }
 
-    /// The answer of the ear for a line outside a ride. It also says how the player spoke, and never repeats an insult.
-    pub async fn lesson_out(&self, report: &Report, ui: &str, ms: u32) -> EarReport {
+    /// The answer of POST /v1/ear. `lesson` is that field of the request. With "1" the answer also says how the player spoke, and
+    /// never repeats an insult. Without it the ear only writes what it heard.
+    pub async fn line_out(&self, report: &Report, ui: &str, ms: u32, lesson: Option<&str>) -> EarReport {
         let out = self.ear_out(report, ui, ms, None).await;
+        if lesson != Some("1") {
+            return out;
+        }
         let Some(found) = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang) else { return out };
         let mut out = EarReport { tone: Some(found.tone), insult: found.insult.as_ref().map(|i| i.key().into()), ..out };
         if found.insult.is_some() {

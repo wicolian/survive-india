@@ -138,8 +138,8 @@ pub struct EarReport {
     /// other words are "missing". Only then the JSON has it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub other: bool,
-    /// The player was rude, insulted the listener or said sorry, by the word lists of the street. Only for a line outside the
-    /// game, and only then the JSON has it. It never says which word it was.
+    /// The player was rude, insulted the listener or said sorry, by the word lists of the street. Only for a line
+    /// that was sent with `lesson=1`, and only then the JSON has it. It never says which word it was.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tone: Option<Tone>,
     /// Only with the tone "angry": the English meaning of a mild word, for example "donkey", or "beep" for a strong one. The word

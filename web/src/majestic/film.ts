@@ -30,6 +30,11 @@ export function fetchFilm(src: string): Promise<string> {
 export async function fetchFilms(list: readonly (string | undefined)[], still: () => boolean) {
   for (const src of list) if (src && still()) await fetchFilm(src).catch(() => {});
 }
+/** The visitor saves data, or the net is slow. A browser that does not tell counts as fast. */
+export function dearData() {
+  const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!net?.saveData || /^(slow-2g|2g|3g)$/.test(net?.effectiveType ?? "");
+}
 /** The films of the last stop make room for the next ones. */
 export function dropFilms(but: readonly (string | undefined)[]) {
   for (const [src, url] of kept) {

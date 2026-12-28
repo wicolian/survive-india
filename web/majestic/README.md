@@ -29,6 +29,8 @@ The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts
 
 An insult makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A second insult before a sorry ends the ride, and the street starts again.
 
+The page sends `lesson=1` to [`/v1/ear`](../../docs/ear/api.md). Without that field the ear hides nothing and says nothing about respect, so other users of the API see no change.
+
 The word lists stay on the server. It answers with the meaning of a mild word, such as "donkey", or with "beep" for a strong one, and never with the word. One listen decides, with no second one, so a word that sounds like a word of the lesson never counts. No line that the lessons or the rides give the player is on the lists, and a test checks it. Native speakers have not checked the lists.
 
 The stamps stay in this browser, under `majestic.v1.` and the name of the lesson. They hold no sound.
@@ -36,6 +38,6 @@ The stamps stay in this browser, under `majestic.v1.` and the name of the lesson
 ## Files
 
 - [`main.ts`](../src/majestic/main.ts) is the whole flow. [`film.ts`](../src/majestic/film.ts) plays the films over a still picture, so a late or broken film never shows black and never stops the lesson.
-- Only the films of the present street are loaded, and the first one of the next street.
+- Only the films of the present street are loaded, and the first one of the next street. The three films with "thief", "donkey" and "fool" load when the player starts to speak. With data saving on, or on a 2G or 3G net, they do not load, and the film with the beep plays.
 - New films: `python3 web/scripts/street-clips.py <folder>` checks the prices and lines against [`bargain.json`](../src/majestic/bargain.json), copies the files and writes the checksums. To check them: `cd web/public/majestic && sha256sum -c ../../majestic/media.sha256`.
 - `VITE_RECORDED_ONLY=1` builds a version that never asks for the microphone. It is for previews.
