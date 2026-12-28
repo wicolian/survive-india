@@ -93,6 +93,11 @@ to the first sound, 28 Dec 2026, a browser on a computer, the Worker on the same
 each: **2.43 s before, 1.42 s now** (median), worst 2.60 s and 1.66 s. A learner who rests in the middle of a line costs about 0.06 to
 0.1 rupees more. Not measured: a phone, and the live site.
 
+What is left of the wait is his voice: Bulbul makes the whole reply before the page can play it. For that time the page has a short
+"hmm" (`web/public/hums`, made by `web/scripts/hums.py`). It starts when the microphone is shut, about 0.1 s later when the answer is
+there and 0.25 s later when it is not, and his voice takes over when it is loaded. Seconds from the end of the speech, 28 Dec 2026,
+real Sarvam, a synthetic voice, the Worker on the same computer, two turns: hum 1.46 and 1.42, his voice 1.66 and 2.29.
+
 The header `server-timing` of `/v1/ear`, of each turn of a ride and of an own talk tells where the time went: `ride` or `guard`
 (`ride-city` and `guard-city` are where these objects run), `listen`, `ear` or `near` (the second listens), `words` or `reply`, `save` and `total`. `total`
 starts when the request reaches the Worker, so the last part of the way of the clip is in it.

@@ -663,7 +663,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     nodAge += dt;
     const half = (from: number, long: number) => (nodAge > from && nodAge < from + long ? Math.sin(((nodAge - from) / long) * Math.PI) : 0) * life;
     if (tilts) addRoll += half(0, 1.1) * 0.17;
-    else addPitch += half(0, 0.4) * 0.17 + half(0.4, 0.36) * 0.1;
+    else addPitch += half(0, 0.4) * 0.24 + half(0.4, 0.36) * 0.14;
     const fill = calm ? 0 : smooth(0, 0.3, sighAge) * (1 - smooth(0.32, 0.85, sighAge)), sink = calm ? 0 : smooth(0.35, 0.85, sighAge) * (1 - smooth(1.1, 1.7, sighAge));
     const kind = smooth(0, 0.2, warmAge) * (1 - smooth(1.25, 1.65, warmAge));
     const bow = calm ? kind * 0.5 : (Math.sin(Math.min(1, warmAge / 0.62) * Math.PI) * 0.75 + (warmAge > 0.62 ? Math.sin(Math.min(1, (warmAge - 0.62) / 0.5) * Math.PI) * 0.4 : 0)) * (warmAge < 1.2 ? 1 : 0);
