@@ -25,6 +25,12 @@ The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts
 - For an offer the words of the price must be heard. The driver checks that he understood you, not how well you pronounce it.
 - Tapping works without a microphone, in a quiet room, and when the voice budget of the day is used up. A tapped step says "You tapped it" and is never counted as spoken.
 
+## Respect
+
+An insult makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A second insult before a sorry ends the ride, and the street starts again.
+
+The word lists stay on the server. It answers with the meaning of a mild word, such as "donkey", or with "beep" for a strong one, and never with the word. One listen decides, with no second one, so a word that sounds like a word of the lesson never counts. No line that the lessons or the rides give the player is on the lists, and a test checks it. Native speakers have not checked the lists.
+
 The stamps stay in this browser, under `majestic.v1.` and the name of the lesson. They hold no sound.
 
 ## Files

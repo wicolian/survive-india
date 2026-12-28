@@ -8,13 +8,18 @@ const LOAD_MS = 4000, SLOW_MS = 1200;
 const STUCK_MS = 4500;
 
 const kept = new Map<string, Promise<string>>();
+const there = new Set<string>();
+/** Can this film start now? */
+export const isHere = (src: string) => there.has(src);
 /** Loads a film before its turn. The whole file, so that it plays without a stop. */
 export function fetchFilm(src: string): Promise<string> {
   let hit = kept.get(src);
   if (!hit) {
     hit = fetch(src).then(async (res) => {
       if (!res.ok || !res.headers.get("content-type")?.startsWith("video/")) throw new Error(`film ${res.status}`);
-      return URL.createObjectURL(await res.blob());
+      const url = URL.createObjectURL(await res.blob());
+      there.add(src);
+      return url;
     });
     hit.catch(() => kept.delete(src));
     kept.set(src, hit);
@@ -30,6 +35,7 @@ export function dropFilms(but: readonly (string | undefined)[]) {
   for (const [src, url] of kept) {
     if (but.includes(src)) continue;
     kept.delete(src);
+    there.delete(src);
     void url.then((u) => URL.revokeObjectURL(u), () => {});
   }
 }

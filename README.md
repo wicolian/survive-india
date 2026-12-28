@@ -32,6 +32,7 @@ Each of the 12 streets has one word that is easy to say wrong, and one bargain. 
 
 - The page says "Yes" only when the ear heard the word. In Kannada and Bengali it can also say which other word it heard. In the other languages it only asks again.
 - Cannot talk now, or no microphone? The same five steps work by tapping, and the stamp says so.
+- Insult the driver and he snaps back, and the ride costs 10 rupees more until you say sorry in his language. A second insult, and he sends you away.
 - Then "Now without help" opens the full ride with the same person.
 
 How it is made: [web/majestic/README.md](web/majestic/README.md).

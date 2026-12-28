@@ -11,6 +11,22 @@ import hashlib, json, pathlib, shutil, sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 MEDIA, LIST = REPO / "web/public/majestic", REPO / "web/src/majestic/clips.json"
 SPOKEN, SILENT = ["ask", "less", "deal", "hint"], ["listen", "nod"]
+SORRY = REPO / "web/src/majestic/sorry.json"
+
+
+def sorries():
+    """What the player says to an angry driver, and what the driver says while his film is missing. From the lists of the street."""
+    named = {lesson["id"]: lesson for name in ("site/literal/lines", "majestic/stalls") for lesson in json.loads((REPO / f"web/src/{name}.json").read_text())}
+    out = {}
+    for name in json.loads((REPO / "web/src/majestic/bargain.json").read_text()):
+        tone = json.loads((REPO / f"content/tone/{named[name]['lang']}.json").read_text())
+        kin, sorry = "sister" if named[name]["driver"] == "Savitha" else "brother", tone["sorry"][0]
+        you = next(w for w in tone["polite"] if kin in w["en"])
+        out[name] = {
+            "sorry": {"own": f"{sorry['native']} {you['native']}", "roman": f"{sorry['roman']} {you['roman']}", "en": f"Sorry, {kin}", "number": len(sorry["native"].split())},
+            "scold": {"own": tone["scold"][0]["native"], "roman": tone["scold"][0]["roman"], "en": tone["scold"][0]["en"]},
+        }
+    SORRY.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 
 
 def checksums():
@@ -33,14 +49,24 @@ def main():
         if wrong:
             sys.exit(f"{folder.name}: {'; '.join(wrong)}")
         here = [name for name in SPOKEN + SILENT + ["say1", "say2"] if name in made and (folder / made[name]["file"]).exists()]
-        for name in here:
-            shutil.copyfile(folder / made[name]["file"], MEDIA / folder.name / made[name]["file"])
+        said = lambda line: {key: line[key] for key in ("file", "own", "roman", "en")}
+        anger = {}
+        if "rage" in made:
+            anger["rage"] = {"openings": {key: said(line) for key, line in made["rage"]["openings"].items()}, "ending": said(made["rage"]["ending"])}
+        if "calm" in made:
+            anger["calm"] = said(made["calm"])
+        films = [*anger.get("rage", {}).get("openings", {}).values(), *(line for line in (anger.get("rage", {}).get("ending"), anger.get("calm")) if line)]
+        extra = ["sorry.mp3"] if (folder / "sorry.mp3").exists() else []
+        for file in [made[name]["file"] for name in here] + [line["file"] for line in films] + extra:
+            shutil.copyfile(folder / file, MEDIA / folder.name / file)
         out[folder.name] = {
-            "files": [made[name]["file"] for name in here],
+            "files": [made[name]["file"] for name in here] + extra,
             "says": {name: {key: made[name][key] for key in ("own", "roman", "en")} for name in SPOKEN if name in here},
+            **anger,
         }
         print(folder.name, *here)
     LIST.write_text(json.dumps(dict(sorted(out.items())), ensure_ascii=False, indent=1) + "\n")
+    sorries()
     checksums()
 
 

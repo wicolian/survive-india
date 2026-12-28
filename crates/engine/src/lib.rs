@@ -8,6 +8,7 @@
 mod day;
 mod game;
 mod heard;
+mod lesson;
 mod library;
 mod numbers;
 mod scene;
@@ -20,6 +21,7 @@ pub mod voice;
 pub use day::{replay_question, spoken_words, Day};
 pub use game::*;
 pub use heard::{compare as compare_plain, compare_in, one_form, HeardLanguage, HeardPhrase, HeardWord, Measured, NotCompared, State};
+pub use lesson::{Insult, LessonTone};
 pub use library::*;
 pub use numbers::Numbers;
 pub use scene::*;

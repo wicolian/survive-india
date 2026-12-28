@@ -1,0 +1,94 @@
+[
+ {
+  "id": "flowers",
+  "scene": "bengaluru-flowers",
+  "lang": "kn-IN",
+  "driver": "Darshan",
+  "ride": {
+   "to": "City Market"
+  },
+  "gentle": false,
+  "words": [
+   {
+    "own": "ಒಂದು",
+    "roman": "ondu"
+   },
+   {
+    "own": "ಮೊಳ",
+    "roman": "moLa"
+   },
+   {
+    "own": "ಹೂವು",
+    "roman": "huuvu"
+   },
+   {
+    "own": "ಕೊಡಿ",
+    "roman": "koDi"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "Give me a length of ",
+   "flowers",
+   ""
+  ],
+  "meant": {
+   "own": "ಹೂವು",
+   "roman": "huuvu",
+   "en": "flower"
+  },
+  "heard": {
+   "own": "ಹಾವು",
+   "roman": "haavu",
+   "en": "snake"
+  },
+  "sound": {
+   "letters": "uu",
+   "tip": "round your lips and hold the oo"
+  }
+ },
+ {
+  "id": "fruit",
+  "scene": "bengaluru-fruit",
+  "lang": "kn-IN",
+  "driver": "Savitha",
+  "ride": {
+   "to": "Gandhi Bazaar"
+  },
+  "gentle": false,
+  "words": [
+   {
+    "own": "ನನಗೆ",
+    "roman": "nanage"
+   },
+   {
+    "own": "ಚಿಲ್ಲರೆ",
+    "roman": "chillare"
+   },
+   {
+    "own": "ಬೇಕು",
+    "roman": "beeku"
+   }
+  ],
+  "at": 2,
+  "en": [
+   "I ",
+   "need",
+   " change"
+  ],
+  "meant": {
+   "own": "ಬೇಕು",
+   "roman": "beeku",
+   "en": "need"
+  },
+  "heard": {
+   "own": "ಬೆಕ್ಕು",
+   "roman": "bekku",
+   "en": "cat"
+  },
+  "sound": {
+   "letters": "ee",
+   "tip": "hold the ee, and keep the k short"
+  }
+ }
+]

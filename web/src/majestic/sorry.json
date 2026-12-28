@@ -1,0 +1,158 @@
+{
+ "village": {
+  "sorry": {
+   "own": "ಕ್ಷಮಿಸಿ ಅಣ್ಣ",
+   "roman": "kShamisi aNNa",
+   "en": "Sorry, brother",
+   "number": 1
+  },
+  "scold": {
+   "own": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ",
+   "roman": "maryaade koTTu maataaDi",
+   "en": "Speak with respect"
+  }
+ },
+ "rain": {
+  "sorry": {
+   "own": "மன்னிக்கவும் அண்ணா",
+   "roman": "mannikkavum aNNaa",
+   "en": "Sorry, brother",
+   "number": 1
+  },
+  "scold": {
+   "own": "மரியாதையா பேசுங்க",
+   "roman": "mariyaadaiyaa peesunga",
+   "en": "Speak with respect"
+  }
+ },
+ "ox": {
+  "sorry": {
+   "own": "माफ़ कीजिए भैया",
+   "roman": "maaf kiijie bhaiyaa",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "तमीज़ से बात कीजिए",
+   "roman": "tamiij se baat kiijie",
+   "en": "Speak with manners"
+  }
+ },
+ "person": {
+  "sorry": {
+   "own": "ക്ഷമിക്കണം ചേട്ടാ",
+   "roman": "kShamikkaNam cheeTTaa",
+   "en": "Sorry, brother",
+   "number": 1
+  },
+  "scold": {
+   "own": "മര്യാദയ്ക്ക് സംസാരിക്കൂ",
+   "roman": "maryaadaykku samsaarikkuu",
+   "en": "Speak with manners"
+  }
+ },
+ "promise": {
+  "sorry": {
+   "own": "ਮਾਫ਼ ਕਰਨਾ ਭਾਈ ਸਾਹਿਬ",
+   "roman": "maaf karnaa bhaaii saahib",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "ਤਮੀਜ਼ ਨਾਲ ਗੱਲ ਕਰੋ",
+   "roman": "tamiij naal gall karo",
+   "en": "Speak with manners"
+  }
+ },
+ "taxi": {
+  "sorry": {
+   "own": "মাফ করবেন দাদা",
+   "roman": "maph korben dada",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "ভদ্রভাবে কথা বলুন",
+   "roman": "bhodrobhabe kotha bolun",
+   "en": "Speak politely"
+  }
+ },
+ "bridge": {
+  "sorry": {
+   "own": "माफ करा दादा",
+   "roman": "maaph karaa daadaa",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "नीट बोला",
+   "roman": "niT bolaa",
+   "en": "Speak properly"
+  }
+ },
+ "vehicle": {
+  "sorry": {
+   "own": "માફ કરશો ભાઈ",
+   "roman": "maaph karsho bhaai",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "સરખી રીતે વાત કરો",
+   "roman": "sarkhi rite vaat karo",
+   "en": "Speak properly"
+  }
+ },
+ "old": {
+  "sorry": {
+   "own": "క్షమించండి అన్నా",
+   "roman": "kShaminchaNDi annaa",
+   "en": "Sorry, brother",
+   "number": 1
+  },
+  "scold": {
+   "own": "మర్యాదగా మాట్లాడండి",
+   "roman": "maryaadagaa maaTlaaDaNDi",
+   "en": "Speak with respect"
+  }
+ },
+ "empty": {
+  "sorry": {
+   "own": "କ୍ଷମା କରିବେ ଭାଇ",
+   "roman": "ksamaa karibe bhaai",
+   "en": "Sorry, brother",
+   "number": 2
+  },
+  "scold": {
+   "own": "ଭଦ୍ର ଭାବରେ କଥା ହୁଅନ୍ତୁ",
+   "roman": "bhadra bhaabare kathaa huantu",
+   "en": "Speak politely"
+  }
+ },
+ "flowers": {
+  "sorry": {
+   "own": "ಕ್ಷಮಿಸಿ ಅಣ್ಣ",
+   "roman": "kShamisi aNNa",
+   "en": "Sorry, brother",
+   "number": 1
+  },
+  "scold": {
+   "own": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ",
+   "roman": "maryaade koTTu maataaDi",
+   "en": "Speak with respect"
+  }
+ },
+ "fruit": {
+  "sorry": {
+   "own": "ಕ್ಷಮಿಸಿ ಅಕ್ಕ",
+   "roman": "kShamisi akka",
+   "en": "Sorry, sister",
+   "number": 1
+  },
+  "scold": {
+   "own": "ಮರ್ಯಾದೆ ಕೊಟ್ಟು ಮಾತಾಡಿ",
+   "roman": "maryaade koTTu maataaDi",
+   "en": "Speak with respect"
+  }
+ }
+}

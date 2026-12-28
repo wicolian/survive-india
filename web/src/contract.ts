@@ -49,6 +49,7 @@
 // v27 28 Dec  StartRide can carry recent days and practice words. A replay returns TurnOut.day.
 // v28 28 Dec  Line.recall on a line of TurnOut.say: the player finds this word alone.
 // v29 28 Dec  A first ride has Line.recall too, for a word that was said in it. Nothing new in the shape.
+// v30 29 Dec  EarReport.tone and .insult, from POST /v1/ear only: the player was rude, insulted the listener or said sorry.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -168,6 +169,13 @@ export interface EarReport {
   listens?: Listen[];
   /** Only there when it is false: nobody scored the ear on real people in this language. Treat every slip as a question. */
   measured?: false;
+  /** Only from POST /v1/ear, by the word lists of the street: no respect, an insult, or sorry. One listen stands behind it. */
+  tone?: "rude" | "angry" | "sorry";
+  /**
+   * With "angry": the English meaning of a mild word ("donkey"), or "beep" for a strong one. The word itself is "****" in every
+   * text of this answer, and `listens` is empty.
+   */
+  insult?: string;
 }
 
 /** The numbers in the lists are indexes of `words`. */

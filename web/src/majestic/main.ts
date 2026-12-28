@@ -6,10 +6,10 @@ import { askMic, createRecorder, MicError, type Clip } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
-import { createFilm, dropFilms, fetchFilm, fetchFilms } from "./film";
+import { createFilm, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
 import { better, finish, maybeOther, pronunciation, understood, type How } from "./lesson";
 import { progress, save } from "./passport";
-import { tour, type Said, type Stop } from "./tour";
+import { tour, type Said, type Shot, type Stop } from "./tour";
 
 const songs = import.meta.glob<{ lines: { at: number[]; end: number; roman: string; meaning: Record<string, string> }[] }>("../../public/songs/*.json", { import: "default" });
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,6 +40,8 @@ let replay = false;
 let answer: ((what: string) => void) | null = null;
 
 class Gone extends Error {}
+/** A second insult before a sorry. */
+class Enough extends Error {}
 const here = (id: number) => {
   if (id !== flow) throw new Gone();
 };
@@ -145,7 +147,7 @@ async function he(id: number, what: "ask" | "less" | "deal" | "hint", label: str
 let onSkip: (() => void) | null = null;
 const tapOnPicture = () => new Promise<void>((yes) => (onSkip = yes));
 function nudge(kind = "talks") {
-  still.classList.remove("talks", "glad");
+  still.classList.remove("talks", "glad", "rages");
   void still.offsetWidth;
   still.classList.add(kind);
 }
@@ -175,6 +177,8 @@ interface Task {
   good: string;
   options: { said: Said; right: boolean; sound: string | undefined; no?: string }[];
   question: string;
+  /** The line that calms an angry driver. He waits for it as long as it takes, and holds the price. */
+  sorry?: true;
 }
 
 const LINKS = (shown: boolean) => link("again", shown ? "Hear it again" : "Show me") + link("tap", "I can't talk now");
@@ -199,7 +203,7 @@ async function record(id: number, task: Task): Promise<{ clip: Clip; report?: Ea
       const off = new AbortController();
       const mine = { off, report: said.then((c) => (c.spoke && !c.early ? send(c.wav, off) : Promise.reject(new Error("nothing")))) };
       early = mine;
-      mine.report.then((r) => { if (early === mine && id === flow && task.judge(r) === "yes") mic.finish(); }, () => {});
+      mine.report.then((r) => { if (early === mine && id === flow && (r.tone === "angry" || task.judge(r) === "yes")) mic.finish(); }, () => {});
     },
     onMore() {
       early?.off.abort();
@@ -233,7 +237,7 @@ async function turn(id: number, task: Task): Promise<How> {
   let peeked = false;
   while (!tapping) {
     card({ ...task.card(shown), ...(note ? { label: note } : {}) }, LINKS(shown));
-    if (sample) {
+    if (sample && task.sample) {
       mike("him", slow ? "Listen, a bit slower" : "Listen first");
       do {
         replay = false;
@@ -273,12 +277,28 @@ async function turn(id: number, task: Task): Promise<How> {
         note = "A bit too early. Say it once more";
         continue;
       }
+      if (report.tone === "angry") {
+        if (task.sorry) throw new Enough();
+        await temper(id, report.insult ?? "beep");
+        if (tapping) break;
+        // Back to the same step, and nothing is lost.
+        note = "";
+        sample = shown;
+        continue;
+      }
       const verdict = task.judge(report);
       if (verdict === "yes") {
+        if (task.sorry) return "voice";
         await glad(id, task.good);
         return peeked ? "helped" : "voice";
       }
       misses++;
+      if (task.sorry) {
+        note = task.tip(report);
+        sample = slow = true;
+        if (misses % TRIES === 0) await pause(id, task, "The microphone is off");
+        continue;
+      }
       if (verdict === "other") {
         chime("slip");
         card({ label: `${stop.driver} heard`, big: `<b>${stop.heard.roman}</b>`, own: stop.heard.own, mean: stop.heard.en, tone: "him" });
@@ -287,7 +307,7 @@ async function turn(id: number, task: Task): Promise<How> {
         note = `Tip: ${stop.sound.tip}`;
       } else if (misses < TRIES) {
         await he(id, "hint", "Not clear yet");
-        note = task.tip(report);
+        note = report.tone === "rude" ? "Say it with respect" : task.tip(report);
       }
       if (misses >= TRIES) break;
       // From memory, the first miss gives the word back. Then the step is one with help.
@@ -295,6 +315,7 @@ async function turn(id: number, task: Task): Promise<How> {
       shown = sample = slow = true;
     } catch (e) {
       if (id !== flow || e instanceof Gone) throw new Gone();
+      if (e instanceof Enough) throw e;
       if (e instanceof DOMException && e.name === "AbortError" && why) {
         if (why === "again") {
           if (task.help === "asked") peeked = true;
@@ -362,6 +383,7 @@ async function tapTurn(id: number, task: Task): Promise<How> {
     await sound(id, picked.sound);
     if (picked.right) {
       chime("good");
+      if (task.sorry) return "tap";
       nudge("glad");
       if ((await scene(id, stop.files.clips.nod, { patience: 600 })) === "failed") await wait(500);
       here(id);
@@ -376,6 +398,66 @@ async function tapTurn(id: number, task: Task): Promise<How> {
       note = `Tip: ${stop.sound.tip}`;
     }
   }
+}
+
+// ---- respect
+
+/** One film of an angry driver. Without the film he says it on the card. */
+async function shot(id: number, label: string, line: Shot | null, words: Said) {
+  const { en, own: letters } = line ?? words;
+  card({ label, big: priced(en), own: letters, tone: "him" });
+  panel.querySelector(".card")!.classList.add("rage");
+  talks();
+  nudge("rages");
+  if ((await scene(id, line?.file, { patience: 2500 })) === "failed") await wait(900 + en.length * 45);
+  here(id);
+}
+/** The word comes back first, then what he always says. The films of a few words come late: then the one with the beep plays. */
+async function rage(id: number, key: string) {
+  const { driver, rage: films, scold } = stop, label = `${driver} is angry`;
+  chime("slip");
+  navigator.vibrate?.([60, 40, 60]);
+  const word = films?.openings[key], opening = word && isHere(word.file) ? word : films?.openings.beep;
+  if (opening) await shot(id, label, opening, opening);
+  await shot(id, label, films?.ending ?? null, scold);
+}
+/** An insult: ten rupees more, until the player says sorry. A second one ends the ride. */
+async function temper(id: number, key: string) {
+  const s = stop, before = Number(meter.querySelector("b")!.dataset.now) || null, more = (before ?? s.asked) + 10;
+  if (s.calm) void fetchFilm(s.calm.file).catch(() => {});
+  if (before === null) fare(s.asked);
+  fare(more);
+  await rage(id, key);
+  const task: Task = {
+    card: () => ({ label: `Say sorry. It is ${rupees(more)} now`, big: s.sorry.roman, own: s.sorry.own, mean: s.sorry.en }),
+    text: s.sorry.own, endpoint: LINE, sample: s.files.clips.sorry, help: "now", sorry: true,
+    judge: (r) => (r.tone === "sorry" || understood(s.lang, s.sorry, r) ? "yes" : "no"),
+    tip: () => `${s.driver} waits for a sorry. It stays ${rupees(more)}`,
+    good: "", question: `${s.driver} waits for a sorry.`, options: [{ said: s.sorry, right: true, sound: s.files.clips.sorry }],
+  };
+  try {
+    await turn(id, task);
+  } catch (e) {
+    if (e instanceof Enough) await rage(id, "beep");
+    throw e;
+  }
+  fare(before);
+  chime("good");
+  card({ label: `${s.driver} is calm again`, big: s.calm ? priced(s.calm.en) : `${rupees(10)} comes off`, own: s.calm?.own, tone: "him" });
+  mike("good", `${rupees(10)} off again`);
+  nudge("glad");
+  if ((await scene(id, s.calm?.file, { patience: 2000 })) === "failed") await wait(1600);
+  here(id);
+}
+/** Out of the auto. The street starts again by itself. */
+async function sent(id: number) {
+  const s = stop, next = tour[(tour.indexOf(s) + 1) % tour.length]!;
+  $("top").hidden = true;
+  fare(null);
+  show("sent", `<section class="bill"><h1>${s.driver} sent you away.</h1><p>Speak with respect, and try the street again. It starts by itself.</p>
+    <button class="main" data-act="restart">Start again</button><button class="second" data-act="open${tour.indexOf(next)}">Next: ${next.city}, ${next.language}</button></section>`);
+  await wait(9000);
+  if (id === flow && !document.hidden) void lesson(!tapping);
 }
 
 // ---- the five steps
@@ -436,9 +518,10 @@ async function lesson(voice: boolean) {
   meter.querySelector("b")!.dataset.now = "";
   $("top").hidden = false;
   step(0);
-  history.pushState({ lesson: s.id }, "", `?scene=${s.scene}`);
-  void drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, files.win], () => id === flow));
-  for (const src of [files.good, files.other, files.line, files.clips.say1, files.clips.say2]) if (src) speaker.fetch?.(src);
+  $("where").textContent = `${s.city}, ${s.language}: ${s.kind.toLowerCase()}`;
+  history[history.state?.lesson === s.id ? "replaceState" : "pushState"]({ lesson: s.id }, "", `?scene=${s.scene}`);
+  void drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, files.win, ...Object.values(s.rage?.openings ?? {}).map((o) => o.file)], () => id === flow));
+  for (const src of [files.good, files.other, files.line, files.clips.say1, files.clips.say2, files.clips.sorry]) if (src) speaker.fetch?.(src);
   void songs[`../../public/songs/${s.scene}.json`]?.();
   try {
     if (voice) {
@@ -491,6 +574,7 @@ async function lesson(voice: boolean) {
     step(5);
     await won(id, how);
   } catch (e) {
+    if (e instanceof Enough) return sent(id);
     if (!(e instanceof Gone)) throw e;
   }
 }
@@ -525,7 +609,7 @@ function end(how: readonly How[]) {
     <div class="stamp" aria-hidden="true"><b>${s.city}</b>${voice ? `<span>${voice} of 4</span><small>by voice</small>` : "<span>Done</span><small>by tapping</small>"}</div>
     <h1>You paid ${rupees(s.deal)}.</h1><p>${s.driver} asked for ${rupees(s.asked)}.</p>
     <ul>${rows.map(([line, h, i]) => `<li><button data-act="say${i}" aria-label="Hear ${line.roman}"><b>${line.roman}</b><span>${line.en}</span></button><small class="${h}">${DONE[h]}</small></li>`).join("")}</ul>
-    ${next ? `<button class="main" data-act="next">Next street: ${next.city === s.city ? next.place : next.city}</button>` : `<button class="main" data-act="path">See all 12 streets</button>`}
+    ${next ? `<button class="main" data-act="next">Next: ${next.city === s.city ? next.place : next.city}, ${next.language}</button>` : `<button class="main" data-act="path">See all 12 streets</button>`}
     ${HAS_EAR ? `<a class="second" href="/play/?ride&amp;story=${s.scene}">Now without help</a>` : ""}
   </section>`);
   // Only the beginning of the next stop comes early: a phone pays for its data.
@@ -559,12 +643,12 @@ function leave() {
   speaker.stop();
   film.stop();
   skip.hidden = sub.hidden = $("top").hidden = true;
-  still.classList.remove("talks", "glad");
+  still.classList.remove("talks", "glad", "rages");
 }
 function start() {
   leave();
   const { files } = stop;
-  dropFilms([files.twist, files.win, ...Object.values(files.clips)]);
+  dropFilms([files.twist, files.win, ...Object.values(files.clips), ...(stop.rage ? [stop.rage.ending, ...Object.values(stop.rage.openings)].map((f) => f.file) : [])]);
   void film.idle(files.clips.listen);
   const closed = shut && HAS_EAR ? "The live voice is used up for today. You play by tapping." : "";
   show("start", `<button class="map" data-act="path"><b>${stamps.size}</b> of ${tour.length} streets</button>
@@ -581,11 +665,11 @@ function path() {
     const stamp = stamps.get(s.id), voice = stamp?.steps?.filter((h) => h === "voice").length ?? 0;
     return `<li class="${stamp ? "done" : s === next ? "next" : ""}${i % 4 === 1 ? " west" : ""}" style="--x:${[0, 1, 0, -1][i % 4]}"><button data-act="open${i}">
       <span class="face"><img alt="" loading="lazy" src="${s.files.small}">${stamp ? `<i>${voice ? `${voice} of 4` : "Tapped"}</i>` : ""}</span>
-      <span class="name"><b>${s.city}</b><small>${upper(s.thing.replace(/^an? /, ""))} in ${s.language}</small></span></button></li>`;
+      <span class="name"><b>${s.city}, ${s.language}</b><small>${s.kind}</small></span></button></li>`;
   }).join("");
   const y = (i: number) => 74 + i * 132, x = (i: number) => 50 + [0, 1, 0, -1][i % 4]! * 22;
   const road = tour.slice(1).reduce((d, _, i) => `${d} C ${x(i)} ${y(i) + 66}, ${x(i + 1)} ${y(i + 1) - 66}, ${x(i + 1)} ${y(i + 1)}`, `M ${x(0)} ${y(0)}`);
-  show("path", `<header class="route"><div><h1>12 streets</h1><p>${stamps.size ? `${stamps.size} done. ${next ? `${next.city} is next.` : "You know them all."}` : "A new language on most of them."}</p></div><button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  show("path", `<header class="route"><div><h1>12 streets</h1><p>${stamps.size ? `${stamps.size} done. ${next ? `${next.city} is next.` : "You know them all."}` : "10 languages, one street at a time."}</p></div><button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <ol class="road" style="height:${tour.length * 132 + 40}px"><svg viewBox="0 0 100 ${tour.length * 132 + 40}" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/><path class="line" d="${road}"/></svg>${rows}</ol>`);
   panel.scrollTop = 0;
   panel.querySelector<HTMLElement>(".next")?.scrollIntoView({ block: "center" });
@@ -596,6 +680,7 @@ function path() {
 const acts: Record<string, () => void> = {
   start: () => void lesson(HAS_EAR && !shut),
   quiet: () => void lesson(false),
+  restart: () => void lesson(!tapping),
   path: () => { if (stage.dataset.view !== "path") history.pushState({ path: true }, "", "?streets"); path(); },
   close: () => { history.pushState(null, "", `?scene=${stop.scene}`); start(); },
   next: () => { const next = nextStop() ?? tour[0]!; history.pushState(null, "", `?scene=${next.scene}`); open(next); },

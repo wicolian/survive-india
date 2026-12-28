@@ -1083,8 +1083,37 @@ impl<'a, T: Transport> Street<'a, T> {
             ms,
             measured: report.measured,
             other: false,
+            tone: None,
+            insult: None,
             sarvam: None,
         }
+    }
+
+    /// The answer of the ear for a line outside a ride. It also says how the player spoke, and never repeats an insult.
+    pub async fn lesson_out(&self, report: &Report, ui: &str, ms: u32) -> EarReport {
+        let out = self.ear_out(report, ui, ms, None).await;
+        let Some(found) = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang) else { return out };
+        let mut out = EarReport { tone: Some(found.tone), insult: found.insult.as_ref().map(|i| i.key().into()), ..out };
+        if found.insult.is_some() {
+            let clean = |text: &mut String, letters: &mut String| {
+                *text = found.hide(text);
+                *letters = roman(text, report.lang);
+            };
+            out.heard = found.hide(&out.heard);
+            if let (Some(text), Some(letters)) = (&mut out.plain, &mut out.plain_roman) {
+                clean(text, letters);
+            }
+            for w in &mut out.words {
+                if found.hide(&w.heard) != w.heard {
+                    clean(&mut w.heard, &mut w.heard_roman);
+                }
+                w.plain = w.plain.take().filter(|p| found.hide(p) == *p);
+                w.plain_roman = w.plain_roman.take().filter(|_| w.plain.is_some());
+            }
+            out.reading.added.clear();
+            out.listens.clear();
+        }
+        out
     }
 }
 

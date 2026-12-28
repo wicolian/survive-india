@@ -405,6 +405,46 @@
     "roman": "innondsala nidhaanavaagi heeLi.",
     "en": "Say it again, slowly."
    }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ಕಳ್ಳ?! ಯಾರನ್ನ ಕಳ್ಳ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "kaLLa?! yaaranna kaLLa anta kariitiddiiraa?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ಕತ್ತೆ?! ಯಾರನ್ನ ಕತ್ತೆ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "katte?! yaaranna katte anta kariitiddiiraa?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ಮೂರ್ಖ?! ಯಾರನ್ನ ಮೂರ್ಖ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "muurkha?! yaaranna muurkha anta kariitiddiiraa?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****?! ಯಾರನ್ನ **** ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "****?! yaaranna **** anta kariitiddiiraa?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ಆಟೋ ಬೇಕಿದ್ರೆ ಹತ್ತಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೋಗಿ!",
+    "roman": "aaToo beekidre hatti, illaandre hoogi!",
+    "en": "If you want an auto, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ಸರಿ ಬಿಡಿ, ಈಗ ಹೇಳಿ.",
+   "roman": "sari biDi, iiga heeLi.",
+   "en": "All right, forget it. Now tell me."
   }
  }
 }

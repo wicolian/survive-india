@@ -48,6 +48,7 @@ Write a number in `text` the way it is said, in words.
 | `lost` | How many close listens got no answer, also after a second try. Their words are `unsure`, never `ok`. More than 0 means: a busy moment, so ask again |
 | `listens` | Every listen behind the answer, one [`Listen`](#listen) for each. Show it when somebody asks how the ear came to a verdict. An older endpoint does not send it |
 | `sarvam` | What this answer used at Sarvam: `used` (each product with its calls, and seconds, characters or tokens), `rupees` (our estimate by the price list) and `ms`. `cached: true` with `first`, the time of the first answer: a kept answer for a `fixed` clip, with no call and no cost |
+| `tone`, `insult` | Only when the clip holds such a word: `rude` (no respect), `angry` (an insult) or `sorry`. With `angry`, `insult` is the English meaning of a mild word, for example `donkey`, or `beep` for a strong one. The word itself is `****` in the answer, and `listens` is left out |
 | `ms` | Milliseconds that the check took on the server. For a kept answer: what the first check took |
 
 ### EarWord

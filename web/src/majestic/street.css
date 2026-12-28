@@ -47,7 +47,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 /* The top: close, five steps, the meter. */
 #top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: max(12px, env(safe-area-inset-top)) 16px 0 10px; }
 #close, .x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
-#bar { flex: 1; display: flex; gap: 5px; }
+#way { flex: 1; min-width: 0; }
+#where { display: block; margin-top: 5px; font-size: 14px; line-height: 1; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px #000a; }
+#bar { display: flex; gap: 5px; margin-top: 9px; }
 #bar i { flex: 1; height: 7px; border-radius: 4px; background: #fff4; overflow: hidden; }
 #bar i::after { content: ""; display: block; height: 100%; border-radius: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s var(--out); }
 #bar .done::after { transform: none; }
@@ -96,6 +98,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .mic[data-mic="good"] .bars { background: var(--leaf); border-radius: 50%; width: 26px; height: 26px; }
 .mic[data-mic="good"] .bars i { display: none; }
 .mic[data-mic="good"] .bars::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.card.rage { box-shadow: 0 0 0 4px var(--red), 0 14px 40px #0007; }
+.rage > small { color: var(--red); }
 .yes { box-shadow: 0 0 0 4px #57c48b, 0 14px 40px #0007; }
 
 .links { display: flex; justify-content: center; gap: 4px 22px; flex-wrap: wrap; min-height: 44px; }
@@ -140,7 +144,8 @@ button:active { transform: scale(0.97); }
 .bill li span { font-size: 15px; color: var(--soft); }
 .bill li small { flex: none; color: var(--soft); }
 .bill li .voice { color: var(--leaf); font-weight: 680; }
-.second { display: grid; place-items: center; min-height: 48px; font-weight: 620; font-size: 18px; }
+.bill > p + .main { margin-top: 16px; }
+.second { display: grid; place-items: center; width: 100%; text-decoration: underline; text-underline-offset: 4px; min-height: 48px; font-weight: 620; font-size: 18px; }
 .stamp { position: absolute; top: -40px; right: 14px; display: grid; place-content: center; width: 104px; height: 104px; border: 3px double var(--red); border-radius: 50%; color: var(--red); background: var(--paper); text-align: center; line-height: 1.05; transform: rotate(9deg); animation: stamp 0.5s 0.35s both; }
 .stamp b { font-size: 14px; }
 .stamp span { font-size: 22px; font-weight: 780; }
@@ -168,6 +173,7 @@ button:active { transform: scale(0.97); }
 
 .talks { animation: talks 0.5s ease-in-out 3; }
 .glad { animation: glad 0.7s var(--out); }
+.rages { animation: rages 0.55s ease-in-out 2; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.6); } }
@@ -178,6 +184,7 @@ button:active { transform: scale(0.97); }
 @keyframes dot { 50% { transform: translateY(-6px); } }
 @keyframes talks { 50% { transform: scale(1.018) translateY(-4px); } }
 @keyframes glad { 40% { transform: scale(1.045) translateY(-12px); } }
+@keyframes rages { 0%, 100% { transform: scale(1.06); } 20% { transform: scale(1.12) translateX(-9px); } 45% { transform: scale(1.14) translateX(9px); } 70% { transform: scale(1.1) translateX(-6px); } }
 
 @media (max-width: 350px), (max-height: 640px) {
   .card { padding: 13px 16px 9px; border-radius: 22px; }
@@ -191,6 +198,7 @@ button:active { transform: scale(0.97); }
   .hello h1 { font-size: 31px; }
   .main { min-height: 54px; }
   .options b { font-size: 20px; }
+  .name b { font-size: 17px; }
   .bill { padding: 15px 15px 5px; }
   .bill h1 { font-size: 28px; }
   .bill ul { margin: 7px 0 10px; }
