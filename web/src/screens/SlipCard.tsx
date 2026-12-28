@@ -11,6 +11,7 @@ import { SayAgain } from "../parts/SayAgain";
 import { Compared, Proof } from "../parts/WordLines";
 import { KeepTry } from "../takes/KeepTry";
 import { TwoTakes } from "../takes/TwoTakes";
+import { anyBack, WonBack } from "./WonBack";
 
 /** The end of the ride: one slip in the look of every correction, and one more try. A word that is not fixed yet comes first. */
 export function SlipCard({ watching = false }: { watching?: boolean }) {
@@ -71,7 +72,8 @@ export function SlipCard({ watching = false }: { watching?: boolean }) {
             </button>
           ) : target}
         </h2>
-      ) : <h2 className="cue">{watching && fixed ? "The slip, and the fix" : heading}</h2>}
+      ) : fixed && !watching && state.slips.every((s) => s.fixed) && anyBack(state) ? <WonBack />
+        : <h2 className="cue">{watching && fixed ? "The slip, and the fix" : heading}</h2>}
       {attempts ? (
         <CorrectionFrame text={meant} tip={tip} proof={proof}>
           <Attempts slip={slip} />
@@ -159,7 +161,7 @@ export function OnceCard() {
   if (!once || state.slips.length) return null;
   return (
     <div className="end-card">
-      <h2 className="cue">{watching ? "haLLi was clear on the second try" : t("once.title")}</h2>
+      {!watching && anyBack(state) ? <WonBack /> : <h2 className="cue">{watching ? "haLLi was clear on the second try" : t("once.title")}</h2>}
       <CorrectionCard
         lang={once.lang} roman={once.word.meantRoman} text={once.word.meant} meaning={once.word.slip?.meantMeaning}
         sounds={[play(once, "before", t("ear.playBefore"), "unsure"), play(once, "now", t("ear.playNow"), "right")]}

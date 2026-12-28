@@ -351,6 +351,14 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
   const recall = (query.get("recall") ?? "ok").split(",") as Outcome[];
   /** The word that the player finds alone. */
   let back: string | null = null;
+  /** `?remember`: a first ride where the last word of the first line, or a word of it that slipped, comes back when it was said before. */
+  const said = { missed: new Set<string>(), right: new Set<string>(), asked: new Set<string>() };
+  const fromMemory = (all: Line[]): Line[] => {
+    if (!query.has("remember") || turn < 2 || said.asked.size > 1) return all;
+    const line = all[0]!, words = line.text.split(" ").filter((w) => !said.asked.has(w));
+    const recall = words.find((w) => said.missed.has(w)) ?? words.findLast((w) => said.right.has(w));
+    return recall && line.id !== "yes-1" ? [{ ...line, recall }, ...all.slice(1)] : all;
+  };
   let turn = 0;
   let calls = 0;
   let phraseTries = 0;
@@ -375,7 +383,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       scene: SCENES[0]!,
       npc: { id: `npc-${turn}`, text: npc[0], roman: npc[1], meaning: npc[2], audio: hum(10) },
       ...(back ? { day: "home" as const } : {}),
-      say: [...(owes ? [SORRY] : []), ...at.say.map(hint).map((l) => (back && l.text.split(" ").includes(back) ? { ...l, recall: back } : l))],
+      say: [...(owes ? [SORRY] : []), ...fromMemory(at.say.map(hint)).map((l) => (back && l.text.split(" ").includes(back) ? { ...l, recall: back } : l))],
       money: { asked: at.asked && at.asked - off, fair: 180, outsider: 300 },
       local,
       ...(open.length ? { notSure: [...open] } : {}),
@@ -414,6 +422,7 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       owes = false;
       manners.length = 0;
       open.length = 0;
+      for (const words of Object.values(said)) words.clear();
       return out(STORY[0]!.npc, { mood: "idle" });
     },
     async turn({ line }, signal) {
@@ -437,6 +446,9 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       const id = line && SAY[line] ? line : STORY[Math.min(turn, STORY.length - 1)]!.say[0]!;
       const ear = listen(id, outcome, lang);
       last = ear;
+      const gap = fromMemory([hint(id)])[0]!.recall;
+      if (gap) said.asked.add(gap);
+      for (const w of ear.words) if (w.verdict !== "missing") said[w.verdict === "ok" && !w.disputed ? "right" : "missed"].add(w.meant);
       turn++;
       local = Math.min(100, Math.max(0, local + (outcome === "slip" || outcome === "both" ? -10 : outcome === "ask" ? 0 : 15)));
       if (outcome === "win")

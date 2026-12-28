@@ -13,6 +13,10 @@
 
 /* A word to remember: the same gap as in the new sentence after a ride. */
 .street mark.gap { color: inherit; background: none; padding: 0.08em 0.5em 0.12em; border-radius: 0.3em; box-shadow: inset 0 0 0 0.125rem var(--auto-yellow); font-weight: 600; }
+/* A tap gives one more sound. The gap is small in the line, and the place for the finger is not. */
+.street mark.gap button { position: relative; touch-action: manipulation; }
+.street mark.gap button::after { content: ""; position: absolute; inset: -0.5rem -0.75rem; }
+.street mark.gap:has(button:active) { background: var(--well-pressed); }
 .street .say-means mark, .street .choices mark { color: inherit; background: none; }
 .street .say-means mark:not(.gap) { box-shadow: inset 0 -0.125rem var(--auto-yellow); }
 
@@ -37,6 +41,14 @@
 /* Long languages need more of the phone: less street, so the sounds and the tip are not cut. */
 @media (max-width: 40em) and (min-height: 36.01em) { .game .sheet.won { max-height: min(86dvh, 100%); } }
 .won .receipt-cue { margin-top: 0.25rem; }
+/* The count opens to its words. It stands where "no sound to fix" does, or as the title of the word that was fixed. */
+.won-back { font-size: 0.9375rem; text-align: center; }
+.won-back summary { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.2em; }
+.won-back summary::-webkit-details-marker { display: none; }
+.won-back ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; padding-bottom: 0.25rem; }
+.won-back li[data-right] { font-weight: 650; color: #17693f; }
+.won-back svg { vertical-align: -0.1875rem; }
+.receipt .won-back { margin-bottom: -0.75rem; color: #57483a; }
 .best { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; max-width: 24rem; margin: 0.875rem auto 0; }
 .play .best h2 { grid-column: 1 / -1; font-size: 0.9375rem; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--ink-3); }
 .best b { display: block; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }

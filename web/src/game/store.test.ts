@@ -5,7 +5,7 @@ import type { EarWord } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, freshOffer, gapAt, hidden, notSure, recalls, type Deps, type State } from "./store";
+import { createGame, cuesOf, freshOffer, gapAt, hidden, notSure, recalls, wordsBack, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -773,6 +773,82 @@ describe("a word that the player finds alone", () => {
   });
 });
 
+describe("a first ride that asks for its own words", () => {
+  /** Talks until the line with a gap is on the screen. */
+  const toGap = async (say: string, over: Parameters<typeof ride>[1] = {}) => {
+    const street = await ride(say, { query: "remember", ...over });
+    for (const n of [1, 2, 3]) {
+      street.game.talk();
+      await street.until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    const { turn, hint, seen } = street.game.get();
+    expect(recalls(turn!.say[hint]!, seen)).toBe(true);
+    return street;
+  };
+  const back = (s: State) => wordsBack(s).map((w) => [w.roman, w.right]);
+
+  it("hides a word that was seen in this ride, and counts it when the player finds it", async () => {
+    const { game, until } = await toGap("ok,ok,ok,win");
+    game.nextSound();
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    expect(back(end)).toEqual([["koDteeni", true]]);
+  });
+
+  it.each([
+    ["heard the line", (game: ReturnType<typeof createGame>) => game.listenTo("hint")],
+    ["got all sounds but one", (game: ReturnType<typeof createGame>) => (game.nextSound(), game.nextSound())],
+    ["got the word", (game: ReturnType<typeof createGame>) => (game.nextSound(), game.nextSound(), game.nextSound())],
+  ])("counts nothing when the player %s first", async (_, help) => {
+    const { game, until } = await toGap("ok,ok,ok,win");
+    await help(game);
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    expect(back(end)).toEqual([]);
+  });
+
+  it("counts a hidden word that was not right as one still to win, and a word that slipped and was right later as won", async () => {
+    const { game, until } = await ride("slip,ok,ok,missing,win", { query: "remember" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    game.pickHint(1);
+    for (const n of [2, 3]) {
+      if (n === 3) game.pickHint(1); // The village line again, and right this time.
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    expect(back(game.get())).toEqual([["haLLi", true]]);
+    game.talk();
+    await until((s) => s.mode === "review" || (s.turn?.turn === 4 && s.mode === "yours"));
+    if (game.get().mode === "review") game.carryOn();
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    expect(back(end)).toContainEqual(["haLLi", true]);
+  });
+
+  it("keeps the count over a reload", async () => {
+    const tab = { ride: "null" };
+    const { game, until } = await ride("slip,ok", { tab, query: "remember" });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.talk();
+    await until((s) => s.ear?.fixed.length === 1 && s.mic === "off");
+    game.carryOn();
+    const later = await ride("ok", { tab, stay: true });
+    await later.game.takeUp();
+    expect(back(later.game.get())).toEqual([["haLLi", true]]);
+  });
+
+  it("gives one more sound for each tap, and never the whole word", () => {
+    const cues = (roman: string) => cuesOf({ id: "x", text: "ಪದ", roman, meaning: "", recall: "ಪದ" });
+    expect(cues("koDtiini")).toEqual(["k", "ko", "koDtii"]);
+    expect(cues("bartiiraa?")).toEqual(["b", "ba", "bartii"]);
+    expect(cues("aNNa")).toEqual(["a"]);
+    expect(cues("aapish")).toEqual(["aa"]);
+  });
+});
+
 describe("the best line of a ride", () => {
   it("is the longest one with every word right", async () => {
     const { game, until } = await ride("slip,ok,ok,win", { query: "drill=slip" });
@@ -787,6 +863,26 @@ describe("the best line of a ride", () => {
     game.talk();
     const { best } = await until((s) => s.screen === "receipt");
     expect(best?.meaning).toBe("I will give 150 rupees");
+  });
+
+  it.each([
+    ["one that came before it", "one fifty koDteeni", ""],
+    ["one that comes after it", "", "one fifty koDteeni"],
+  ])("has the price in the words of the street and not in English, over %s", async (_, first, second) => {
+    const net = mockTransport(new URLSearchParams("ms=0&say=ok"));
+    const { game, until } = await ride("", { net: { async turn(...args) {
+      const out = await net.turn(...args);
+      const roman = out.turn === 2 ? first : out.turn === 3 ? second : "";
+      // The English one takes more off the price, so without the rule it would win.
+      if (out.turn === (first ? 3 : 4)) out.money.asked = 100;
+      return roman ? { ...out, say: out.say.map((l, i) => (i ? l : { ...l, roman })) } : out;
+    } } });
+    for (const n of [1, 2, 3, 4]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    expect(game.get().best?.meaning).toBe("I will give 150 rupees");
+    expect(game.get().best?.roman).toMatch(/^noora/);
   });
 
   it("is never one that a computer voice said, or one with a word that nobody could tell", async () => {

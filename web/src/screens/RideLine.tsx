@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
 import type { Lang, Line } from "../contract";
-import { gapAt } from "../game/store";
+import { cuesOf, gapAt } from "../game/store";
 import { htmlLang, t } from "../i18n";
 
-const gap = (inGap: string) => <mark key="gap" className="gap">{inGap}</mark>;
+const gap = (inGap: string, onTap?: () => void) => (
+  <mark key="gap" className="gap">
+    {onTap ? <button type="button" onClick={onTap} aria-label={`${inGap} ${t("back.more")}`}>{inGap}</button> : inGap}
+  </mark>
+);
 
 /** Words of a line, with a gap where the player finds the word alone. */
-export function withGap(line: Line, text: string, inGap = "?"): ReactNode[] {
+export function withGap(line: Line, text: string, inGap = "?", onTap?: () => void): ReactNode[] {
   const at = gapAt(line);
-  return text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? gap(inGap) : w]);
+  return text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? gap(inGap, onTap) : w]);
 }
 
-/** The first sound of the word in the gap: a cue for who has no meaning to go by. */
-export const cueOf = (line: Line) => `${/^(?:aa|ii|uu|ee|oo|ai|au|[a-z])/i.exec(line.roman.split(" ")[gapAt(line)] ?? "")?.[0] ?? ""}…`;
+/** The first sound of the word in the gap, and one more for each tap: a cue for who has no meaning to go by. */
+export const cueOf = (line: Line, taps = 0) => `${cuesOf(line)[taps] ?? ""}…`;
 
 /** What the line means. The meaning of the word in the gap is marked, and the word itself is never given away here. */
 export function meansWithGap(line: Line, word: string | undefined): ReactNode {

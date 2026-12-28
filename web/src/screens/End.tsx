@@ -19,6 +19,7 @@ import { Manners, Unsure } from "./Manners";
 import { NewSentence } from "./NewSentence";
 import { OnceCard, SlipCard } from "./SlipCard";
 import { paintCard, shareCard } from "./share";
+import { anyBack, WonBack } from "./WonBack";
 
 /** The end of the ride: a receipt when the price is agreed, a kind word when it is not. */
 export function End() {
@@ -58,6 +59,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const kept = firstQuote - receipt.paid;
   const offer = freshOffer(state) !== null;
   const callFirst = !!tongueOf(scene.lang) && !hasAnsweredCall();
+  // The card of a word that is right now has the count as its title.
+  const won = !watching && anyBack(state) && !(slips.length ? slips.every((w) => w.fixed) : cleared.length);
   // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
   const listens = !offer && !state.fresh && scene.lang === "kn-IN";
 
@@ -118,18 +121,19 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             {turn?.day && <p className="receipt-cue">{t(`day.${turn.day}Result`)}</p>}
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
-            {(state.best || watching) && !state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
+            {won ? <WonBack /> : (state.best || watching) && !state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
           </div>
           {!watching && !state.computer && (state.best
             ? <Best line={state.best} scene={scene} />
             : state.understood.length > 0 && <Understood scene={scene} />)}
           <SlipCard watching={watching} />
-          <Unsure />
+          {watching && <Unsure />}
           <Manners />
           <OnceCard />
           {watching && <CheckClip />}
           {watching ? <RideMade /> : (
             <More>
+              <Unsure />
               {(offer || listens) && share("link")}
               {state.sounds.length > 0 && <SoundsLink />}
               <button type="button" className="link" onClick={() => history.back()}>
@@ -317,9 +321,8 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         {state.computer && <p className="note">{t("file.notCounted")}</p>}
         <Manners />
         <SlipCard />
-        <Unsure />
         <OnceCard />
-        <More><SoundsLink /></More>
+        <More><Unsure /><SoundsLink /></More>
       </div>
       <div className="dock stack">
         {callFirst && <CallLink lang={scene.lang} main />}
