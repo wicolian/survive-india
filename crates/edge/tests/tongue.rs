@@ -149,3 +149,63 @@ async fn english_in_the_letters_of_the_street_is_marked_and_kannada_is_not() {
     assert_eq!(heard("ಕ್ಯಾನ್ ಯು ಗಿವ್ ಮಿ ದಿಸ್").await, Some((true, None)));
     assert_eq!(heard("ಇವತ್ತು ತುಂಬಾ ಮಳೆ").await, Some((false, None)));
 }
+
+/// A question can be read as a discount request or as small talk. Either way he answers it first, and invites only once.
+#[tokio::test]
+async fn an_odd_offer_gets_an_answer_before_the_invitation() {
+    for act in ["other", "less"] {
+        let town = Town::new(move |b| {
+            let said = b["messages"][1]["content"].as_str().unwrap();
+            if !said.contains("song") {
+                return "not json".into();
+            }
+            if b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+                return json!({"act": act, "place": "none", "offer": null, "off": null}).to_string();
+            }
+            json!({"line": "ಹಾಡಿಗೆ ಹಾರ್ನ್ ಉಚಿತ!", "meaning": "Free horn accompaniment!"}).to_string()
+        });
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let (mut session, quote) = town.at_a_price(scene).await;
+        let out = town.say(&mut session, "Can I sing you a song for a discount?").await;
+        assert_eq!(out.money.asked, quote.money.asked);
+        assert_eq!(out.npc.text, "ಹಾಡಿಗೆ ಹಾರ್ನ್ ಉಚಿತ! ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!");
+        assert_eq!(out.npc.meaning, "Free horn accompaniment! Ask me in Kannada and it costs less!");
+        let next = town.say(&mut session, "Will you come for 120 rupees?").await;
+        assert_eq!(next.money.asked, quote.money.asked);
+        assert!(!next.npc.meaning.contains("Kannada"));
+    }
+}
+
+/// The voice says the number in full. A model line that only fits with a placeholder would keep the player waiting.
+#[tokio::test]
+async fn a_long_quote_gives_way_to_a_short_one_with_the_same_fare() {
+    let town = Town::new(|b| {
+        if b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+            return "not json".into();
+        }
+        json!({"line": "ಮೆಜೆಸ್ಟಿಕ್ ಕಡೆ ಟ್ರಾಫಿಕ್ ತುಂಬಾ ಇದೆ {price} ರೂಪಾಯಿ", "meaning": "So much traffic to Majestic, {price} rupees"}).to_string()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (_, quote) = town.at_a_price(scene).await;
+    let fare = town.library.numbers(scene.lang).unwrap().say(quote.money.asked).unwrap();
+    assert!(quote.npc.text.contains(fare) && quote.npc.meaning.contains(&quote.money.asked.to_string()));
+    assert!(quote.npc.text.split_whitespace().count() <= 7, "{}", quote.npc.text);
+}
+
+/// When a whole answer leaves no room to repeat the fare, the player should still hear the answer.
+#[tokio::test]
+async fn a_question_keeps_its_answer_when_the_fare_would_make_it_too_long() {
+    let town = Town::new(|b| {
+        if !b["messages"][1]["content"].as_str().unwrap().contains("ಟ್ರಾಫಿಕ್") ||
+            b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+            return "not json".into();
+        }
+        json!({"line": "ಇಲ್ಲಿ ಯಾವಾಗಲೂ ರಸ್ತೆಯಲ್ಲಿ ತುಂಬಾ ವಾಹನಗಳಿರುತ್ತವೆ!", "meaning": "The road is always busy here!"}).to_string()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, quote) = town.at_a_price(scene).await;
+    let out = town.say(&mut session, "ದಾರಿಯಲ್ಲಿ ಟ್ರಾಫಿಕ್ ಇದೆಯಾ?").await;
+    assert_eq!(out.money.asked, quote.money.asked);
+    assert_eq!(out.npc.meaning, "The road is always busy here!");
+    assert_eq!(out.npc.text, "ಇಲ್ಲಿ ಯಾವಾಗಲೂ ರಸ್ತೆಯಲ್ಲಿ ತುಂಬಾ ವಾಹನಗಳಿರುತ್ತವೆ!");
+}

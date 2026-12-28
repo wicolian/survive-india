@@ -335,14 +335,18 @@ impl Game {
     pub fn step_in_tongue(&mut self, scene: &Scene, said: &Said, ear: Option<&Report>, tone: Tone, on_way: bool, tongue: Tongue) -> Turn {
         let before = self.clone();
         let turn = self.step_spoken(scene, said, ear, tone, on_way);
-        let bargains = matches!(turn.mv, Move::Counter | Move::Hold | Move::TooLow) && turn.trap.is_none();
+        // A question or an offer in kind gets the same one invitation as a bid in another language.
+        let invite = matches!(turn.mv, Move::Counter | Move::Hold | Move::TooLow | Move::Nudge) && turn.trap.is_none();
         // A number that he says back is a deal to agree to, and to be on his way home has its own price.
         let settled = said.doubt && said.act == Act::Offer || self.home_discount != before.home_discount;
-        if tongue != Tongue::Other || !bargains || settled || before.stage != Stage::Bargain || !matches!(tone, Tone::Plain | Tone::Polite) {
+        if tongue != Tongue::Other || !invite || settled || before.stage != Stage::Bargain || !matches!(tone, Tone::Plain | Tone::Polite) {
+            return turn;
+        }
+        let first = !std::mem::replace(&mut self.teased, true) && scene.lines.contains_key(&Move::Tease);
+        if turn.mv == Move::Nudge && !first {
             return turn;
         }
         (self.asked, self.counters, self.last_offer) = (before.asked, before.counters, before.last_offer);
-        let first = !std::mem::replace(&mut self.teased, true) && scene.lines.contains_key(&Move::Tease);
         let (mv, mood) = match turn.mv {
             _ if first => (Move::Tease, Mood::Happy),
             Move::Counter => (Move::Hold, turn.mood),
