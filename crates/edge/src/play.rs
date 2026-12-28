@@ -2,7 +2,7 @@
 
 use crate::contract::*;
 use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Past, Worded};
-use crate::sound::{Signer, Sound};
+use crate::sound::{Feeling, Signer, Sound};
 use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Tongue, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
 use sarvam::wav::Wav;
@@ -221,7 +221,7 @@ impl<'a, T: Transport> Street<'a, T> {
         session.game.by_heart(line.as_ref().and_then(|l| l.recall.clone()));
         let told = RefCell::new(String::new());
         let voice = |turn: &Turn, npc: &Offered| {
-            let link = self.link(scene, npc, moment(turn), false);
+            let link = self.link(scene, npc, way(turn), false);
             if *told.borrow() != link {
                 voice(&link);
                 told.replace(link);
@@ -928,21 +928,25 @@ impl<'a, T: Transport> Street<'a, T> {
         }
     }
 
-    fn link(&self, scene: &Scene, line: &Offered, moment: Moment, slow: bool) -> String {
+    fn link(&self, scene: &Scene, line: &Offered, Way { moment, feeling }: Way, slow: bool) -> String {
         let voice = &scene.npc.voice;
         let rest = moment == Moment::Line && voice.acting.get(&moment).is_some_and(|a| a.rest);
         let text = if rest { rested(&line.text, scene) } else { line.text.clone() };
-        self.signer.url(&Sound::acted(&text, code(scene.lang), voice, moment, slow))
+        let sound = Sound::acted(&text, code(scene.lang), voice, moment, slow);
+        // A line to repeat stays with the clear voice that teaches.
+        let sound = if moment == Moment::Line || slow { sound } else { self.signer.latest(sound, feeling) };
+        self.signer.url(&sound)
     }
 
-    pub(crate) fn line(&self, scene: &Scene, line: &Offered, moment: Moment) -> Line {
+    pub(crate) fn line(&self, scene: &Scene, line: &Offered, way: impl Into<Way>) -> Line {
+        let way = way.into();
         Line {
             id: line.id.clone(),
             text: line.text.clone(),
             roman: roman(&line.text, scene.lang),
             meaning: line.meaning.clone(),
-            audio: Some(self.link(scene, line, moment, false)),
-            slow: (moment == Moment::Line).then(|| self.link(scene, line, moment, true)),
+            audio: Some(self.link(scene, line, way, false)),
+            slow: (way.moment == Moment::Line).then(|| self.link(scene, line, way, true)),
             recall: line.recall.clone(),
         }
     }
@@ -964,7 +968,7 @@ impl<'a, T: Transport> Street<'a, T> {
         });
         let money = scene.money;
         let phrase = |w: &Word| Phrase { text: w.native.clone(), roman: w.roman.clone(), meaning: self.desk.library.word_meaning(w, &session.ui).into() };
-        let mut npc = self.line(scene, &session.npc, moment(turn));
+        let mut npc = self.line(scene, &session.npc, way(turn));
         if let Some(day) = game.day.filter(|_| game.turn == 0) {
             npc.audio = Some(format!("/days/{}/{}.mp3", scene.id, day.name()));
         }
@@ -1128,10 +1132,27 @@ fn two(a: &str, b: &str) -> String {
 }
 
 /// How the driver says the answer of this turn. The early link and the last one must agree, or a line is paid twice.
-fn moment(turn: &Turn) -> Moment {
+fn way(turn: &Turn) -> Way {
     match turn {
-        Turn { mood: Mood::Angry, .. } => Moment::Angry,
-        Turn { trap: Some(_), .. } => Moment::Shock,
-        _ => Moment::Talk,
+        Turn { mood: Mood::Angry, .. } => Moment::Angry.into(),
+        Turn { trap: Some(_), .. } => Moment::Shock.into(),
+        // He jokes about what so little money buys.
+        Turn { mv: Move::TooLow, .. } => Way { moment: Moment::Talk, feeling: Feeling::Laugh },
+        // The player walks away, and he gives in.
+        Turn { mv: Move::CallBack, .. } => Way { moment: Moment::Talk, feeling: Feeling::Sigh },
+        _ => Moment::Talk.into(),
+    }
+}
+
+/// How a line is said: the settings of the voice, and what the person does before they speak.
+#[derive(Clone, Copy)]
+pub(crate) struct Way {
+    moment: Moment,
+    feeling: Feeling,
+}
+
+impl From<Moment> for Way {
+    fn from(moment: Moment) -> Way {
+        Way { moment, feeling: if moment == Moment::Shock { Feeling::Laugh } else { Feeling::Plain } }
     }
 }
