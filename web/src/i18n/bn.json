@@ -163,6 +163,7 @@
   "slip.heard": "{who} শুনলেন “{meaning}”।",
   "slip.takeHome": "আবার বলার জন্য একটি শব্দ",
   "slip.fixed": "আপনার ঠিক করা ভুলটি",
+  "slip.nowIn": "এবার {meant} ঠিক ছিল: “{line}”",
   "slip.right": "ঠিকভাবে বলা হয়েছে",
   "slip.again": "আবার বলুন",
   "slip.notYet": "এখনো নয়। আরেকবার শুনুন, তারপর বলুন।",

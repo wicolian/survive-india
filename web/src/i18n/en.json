@@ -163,6 +163,7 @@
   "slip.heard": "{who} heard “{meaning}”.",
   "slip.takeHome": "One word to say again",
   "slip.fixed": "The slip you fixed",
+  "slip.nowIn": "{meant} was right this time: “{line}”",
   "slip.right": "Said right",
   "slip.again": "Say it again",
   "slip.notYet": "Not yet. Listen once more, then say it.",
