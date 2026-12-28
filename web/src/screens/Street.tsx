@@ -137,7 +137,7 @@ export function Street() {
             <WordCard key={ear.open} ear={ear} onCompare={watch ? (right) => { pause(true); watch.compare(right); } : undefined} onHow={watch ? () => pause(true) : undefined} />
           ) : (
             <>
-              {calm && <p className="note understood"><Icon name="check" size={18} /> {t("ear.gotYou", { who })}</p>}
+              {calm && <p className="note got-it"><Icon name="check" size={18} /> {t("ear.gotYou", { who })}</p>}
               <EarStrip key={turn?.turn} report={ear.report} fixed={ear.fixed} calm={calm} />
             </>
           )}
