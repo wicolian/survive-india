@@ -1,7 +1,7 @@
 //! What does the driver answer to a line that is about something else? 12 lines go through a whole turn of a ride at his price, with the
 //! real model. The mock stands in for the ear only: it writes exactly these words.
 //!
-//! `cargo run -p edge --example odd_lines [-- <rounds>] [--first] ["<scene>|<line>" ...]`. It needs SARVAM_API_KEY and costs about 0.3 rupees a round.
+//! `cargo run -p edge --example odd_lines [-- <rounds>] [--first] ["<scene>|<line>" ...]`. It needs SARVAM_API_KEY and costs about 0.5 rupees a round.
 //! `--first`: the lines come before anybody named a place. The time is from the end of the listen to the words of his answer.
 
 use edge::desk::Desk;
