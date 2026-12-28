@@ -221,6 +221,10 @@ export interface State {
   got: Line[];
   /** The price in the words that he said last. A fixed word can make the meter lower than that. */
   quoted: number;
+  /** The number of the dare of this city: "below ₹200". Null: it has none. See `goalOf`. */
+  goal: number | null;
+  /** The turn in which the player heard that the goal is reached. Null: not yet. */
+  reached: number | null;
   /** A thing on the street that was heard by mistake. */
   prop: string | null;
   /** What the last line did to the price. Below zero is good. */
@@ -283,6 +287,7 @@ export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" |
   got?: Line[];
   seen?: string[];
   quoted?: number;
+  reached?: number | null;
   scene: string;
   began: number;
 }
@@ -316,6 +321,8 @@ export interface Deps {
   micWorks?: { save(): void; load(): boolean };
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
+  /** The dare of each scene that has one. Not in a ride that plays by itself. */
+  goals?: Record<string, number>;
   /** What he does while his answer is on its way. Not in a ride that plays by itself: that one is a recording. */
   react?: {
     nod(kind: "nod" | "tilt"): void;
@@ -374,6 +381,31 @@ export const notSure = (s: Pick<State, "unsure" | "turn">) => {
   return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
 };
 
+/** The dare is for the first ride in a city. A later one is about its day and the words that come back. */
+export const goalOf = ({ goal, turn }: Pick<State, "goal" | "turn">) => (turn && !turn.day ? goal : null);
+/** His price is below the goal. Rust made the price, and this only compares it. */
+export const goalDone = (s: Pick<State, "goal" | "turn">) => {
+  const goal = goalOf(s), asked = s.turn?.money.asked ?? 0;
+  return goal !== null && asked > 0 && asked < goal;
+};
+/** The goal is reached and it is the player's turn: take his price, or bid once more? */
+export const justReached = ({ reached, turn }: Pick<State, "reached" | "turn">) => reached !== null && reached === turn?.turn;
+/** The places of these two in `say`: the line that takes the price, and the next bid. Without one of them, every line is a choice. */
+export function takeOrBid(say: Line[]): number[] {
+  const two = ["yes-", "offer-"].map((id) => say.findIndex((l) => l.id.startsWith(id)));
+  return two.includes(-1) ? [...say.keys()] : two;
+}
+
+/** The words of this ride that are not right yet, in the order in which they come back in the next one. */
+export const openWords = (s: Pick<State, "slips" | "unsure" | "turn">) =>
+  [...s.slips.filter((w) => !w.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) })), ...notSure(s)].slice(0, 12);
+/** The word that the next ride brings back first. Only a word of an offered line comes back, and nothing that a computer voice said
+ *  is the player's. */
+export function nextBack(s: Pick<State, "slips" | "doubts" | "unsure" | "turn" | "computer">): string | null {
+  const [first] = openWords(s);
+  return !s.computer && first && [...s.slips, ...s.doubts].some((w) => w.word.meant === first.word && w.line) ? first.roman : null;
+}
+
 /** Time to read a line, or what it means when that takes longer. */
 const readMs = ({ text, meaning }: Line) => 900 + Math.max(text.length * 45, (meaning?.length ?? 0) * 65);
 /** With more letters than this a line needs smaller type on a phone. */
@@ -428,6 +460,7 @@ export function createGame(d: Deps, ui: Lang) {
     seen: [], cue: NO_CUE, back: [],
     best: null, bestDrop: 0, bestVoice: null, understood: [], got: [],
     quoted: 0,
+    goal: null, reached: null,
     prop: null,
     saved: 0,
     firstQuote: 0,
@@ -463,8 +496,8 @@ export function createGame(d: Deps, ui: Lang) {
     return ride?.turn?.stage === "talk" && ride.scene === scene?.id && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
   };
   const keepRide = () => {
-    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, understood, got, seen, quoted } = state;
-    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, understood, got: got.filter((l) => l.audio || l.slow), seen, back: wordsBack(state), quoted, slipLost: slipLost || slips.length + cleared.length > 0 });
+    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, understood, got, seen, quoted, reached } = state;
+    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, understood, got: got.filter((l) => l.audio || l.slow), seen, back: wordsBack(state), quoted, reached, slipLost: slipLost || slips.length + cleared.length > 0 });
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -608,8 +641,18 @@ export function createGame(d: Deps, ui: Lang) {
     if (state.ear && state.turn && heUnderstood(state.ear.report, state.turn) === "unsure") credit();
   };
 
-  const yourTurn = () => {
+  /** He is below the goal for the first time, and he waits for an answer to his price and to nothing else. */
+  const reach = () => {
+    const { turn, reached } = state;
+    if (reached !== null || !turn || !goalDone(state) || owesSorry(turn) || turn.askPrice || (turn.misheard && !turn.misheard.answered)) return;
+    set({ reached: turn.turn });
+    d.buzz("good");
+  };
+
+  /** `cut`: the player talks already, so there is no time for news and no sound. The next turn has it. */
+  const yourTurn = (cut = false) => {
     creditTick();
+    if (!cut) reach();
     keepRide();
     act("idle");
     const back = (state.turn?.day && previous(state.turn.scene.id)?.words) || [], say = state.turn?.say ?? [];
@@ -632,6 +675,12 @@ export function createGame(d: Deps, ui: Lang) {
   const saveRide = (scene: string, row: History) => {
     rides.set(scene, row);
     d.save(`days.${scene}`, row);
+  };
+  const comingBack = (scene: string): Lesson[] => openWords(state).map((w) => ({ ...w, scene, returning: true }));
+  /** On the receipt a word can still get right, and then the next ride does not ask for it. */
+  const keepOpen = () => {
+    const scene = state.turn?.scene.id, row = scene && state.screen === "receipt" && previous(scene);
+    if (row) saveRide(scene, { ...row, words: comingBack(scene) });
   };
   const call = (scene: SceneInfo) => {
     const row = previous(scene.id);
@@ -664,6 +713,7 @@ export function createGame(d: Deps, ui: Lang) {
       seen: [], cue: NO_CUE, back: [],
       best: null, bestDrop: 0, bestVoice: null, understood: [], got: [],
       quoted: 0,
+      goal: d.goals?.[scene.id] ?? null, reached: null,
       prop: null,
       saved: 0,
       firstQuote: 0,
@@ -869,11 +919,9 @@ export function createGame(d: Deps, ui: Lang) {
       if (id !== flow) return;
       if (turn.stage === "won") d.buzz("good");
       const scene = turn.scene.id;
-      const missed = state.slips.filter((s) => !s.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) }));
-      const words = [...missed, ...notSure(state)].slice(0, 12).map((w) => ({ ...w, scene, returning: true }));
       const prior = previous(scene);
       const lines = { ...prior?.lines, [state.ui]: state.understood };
-      saveRide(scene, { recentDays: turn.day ? prior?.recentDays ?? [turn.day] : [], words, lines });
+      saveRide(scene, { recentDays: turn.day ? prior?.recentDays ?? [turn.day] : [], words: comingBack(scene), lines });
       set({ screen: "receipt", again: null, quiet: false });
     } else if (review) {
       act(turn.mood === "confused" ? "confused" : "idle");
@@ -922,6 +970,7 @@ export function createGame(d: Deps, ui: Lang) {
   const hintAt = (turn: TurnOut | null) => {
     // He asks for the price and for nothing else, and that line is the first one.
     if (turn?.askPrice && !owesSorry(turn)) return 0;
+    if (turn && justReached(state)) return takeOrBid(turn.say)[0] ?? 0;
     const back = owesSorry(turn) ? -1 : (turn?.say.findIndex((l) => recalls(l, state.seen)) ?? -1);
     if (back >= 0) return back;
     const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
@@ -972,6 +1021,7 @@ export function createGame(d: Deps, ui: Lang) {
   const mend = (meant: string, clip: Clip) => {
     wonBack(meant);
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
+    keepOpen();
   };
 
   /** The first slip gives the aim, and each try after it can move it. */
@@ -1223,6 +1273,7 @@ export function createGame(d: Deps, ui: Lang) {
     const slip = state.slips.find((s) => s.word.meant === meant);
     if (!slip) return;
     setAside(slip.word);
+    keepOpen();
     set({ again: "open" });
   }
 
@@ -1286,6 +1337,7 @@ export function createGame(d: Deps, ui: Lang) {
       } else if ("before" in slip) {
         set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now: { ...now, ...lineIn(report) }, fixed: true } : s)) });
       } else set({ mic: "off" });
+      keepOpen();
       patchFresh({ end, now, near: undefined });
       if (!("before" in slip)) void d.takes?.right({ lang: slip.lang, meant: slip.word.meant }, now);
     } catch (e) {
@@ -1433,7 +1485,7 @@ export function createGame(d: Deps, ui: Lang) {
       if (state.mode === "review") void talkWord();
       // The player may answer before the character is done. Real people do.
       else if (state.mode === "yours" || (state.mode === "npc" && canInterrupt())) {
-        if (state.mode === "npc") yourTurn();
+        if (state.mode === "npc") yourTurn(true);
         void talkLine();
       }
     }
@@ -1518,7 +1570,7 @@ export function createGame(d: Deps, ui: Lang) {
     const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
-    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, understood: ride.understood ?? understoodIn(scene.id), got: ride.got ?? [], seen: ride.seen ?? [], back: ride.back ?? [], quoted: ride.quoted ?? ride.turn.money.asked });
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, understood: ride.understood ?? understoodIn(scene.id), got: ride.got ?? [], seen: ride.seen ?? [], back: ride.back ?? [], quoted: ride.quoted ?? ride.turn.money.asked, goal: d.goals?.[scene.id] ?? null, reached: ride.reached ?? null });
     began = ride.began;
     const id = flow;
     d.recorder.warm?.();

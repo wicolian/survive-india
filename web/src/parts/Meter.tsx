@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { t } from "../i18n";
+import { Icon } from "./Icon";
 
 /** The meter, and under it how much the price moved. Both take room at the top, so the words of the driver start below them. */
 export const MeterBox = ({ children, less }: { children: ReactNode; less?: ReactNode }) => (
@@ -22,10 +23,12 @@ interface Props {
   none?: string | undefined;
   /** Takes the place of how much the price moved. */
   cause?: Cause | undefined;
+  /** The dare: get him below this. */
+  goal?: { below: number; done: boolean } | undefined;
 }
 
 /** The fare meter. The number rolls to the new price, and says how much it moved. */
-export function Meter({ asked, was, who, saved, none, cause }: Props) {
+export function Meter({ asked, was, who, saved, none, cause, goal }: Props) {
   const [shown, setShown] = useState(asked);
   useEffect(() => {
     if (shown === asked) return;
@@ -55,6 +58,12 @@ export function Meter({ asked, was, who, saved, none, cause }: Props) {
         </span>
       ) : (
         <span className="meter-none">{none}</span>
+      )}
+      {goal && !!asked && (
+        <span className="meter-goal" data-done={goal.done || undefined}>
+          {goal.done && <Icon name="check" size={14} />}
+          {t(goal.done ? "meter.done" : "meter.goal", { n: goal.below })}
+        </span>
       )}
     </MeterBox>
   );

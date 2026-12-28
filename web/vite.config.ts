@@ -1,6 +1,7 @@
 import { globSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { dares } from "./scripts/dares.mjs";
 import { oneWord } from "./scripts/one-word.mjs";
 import { site, unfinished } from "./src/site/make/plugin.mjs";
 
@@ -9,7 +10,7 @@ const pages = globSync(["index.html", "street.html", "!(node_modules|dist|public
 
 export default defineConfig({
   plugins: [react(), site()],
-  define: oneWord,
+  define: { ...oneWord, ...dares },
   appType: "mpa",
   build: { target: "es2022", sourcemap: false, rolldownOptions: { input: pages.map((p) => `${import.meta.dirname}/${p}`) } },
   server: { host: "127.0.0.1" },

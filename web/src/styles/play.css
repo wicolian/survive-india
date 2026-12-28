@@ -108,6 +108,10 @@
 .meter-who { font-size: 0.8125rem; text-align: right; color: var(--jasmine-dim); }
 .meter-digits { white-space: nowrap; font: 700 1.75rem/1.05 var(--mono); font-variant-numeric: tabular-nums; color: var(--meter-digit); }
 .meter-none { font-size: 1rem; font-weight: 650; line-height: 1.4; color: var(--meter-digit); }
+/* The dare stays small under the price. It is no second number to read. */
+.meter-goal { max-width: 9.5rem; margin-top: 0.125rem; font-size: 0.8125rem; line-height: 1.3; text-align: right; text-wrap: balance; color: var(--jasmine-dim); }
+.meter-goal[data-done] { font-weight: 650; color: var(--jasmine); }
+.meter-goal svg { margin-right: 0.1875rem; vertical-align: -0.125rem; }
 .meter-less {
   white-space: nowrap;
   padding: 0.25rem 0.625rem;

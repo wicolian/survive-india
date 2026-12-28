@@ -1,7 +1,7 @@
 import { use, useCallback, useEffect, useState } from "react";
 import type { EarReport, HeardLine } from "../contract";
 import { useGame } from "../game/live";
-import { firstRed, gapAt, holds, LATER_TRIES, LONG_LINE, recalls, showsScript } from "../game/store";
+import { firstRed, gapAt, goalDone, goalOf, holds, justReached, LATER_TRIES, LONG_LINE, recalls, showsScript, takeOrBid } from "../game/store";
 import { owesSorry } from "../game/tone";
 import { whenHeld } from "../one-player";
 import { htmlLang, languageName, t } from "../i18n";
@@ -75,6 +75,8 @@ export function Street() {
   const [opened, setOpened] = useState<string | null>(null);
   /** The turn in which the player looks at all the answers. */
   const [choosing, setChoosing] = useState(-1);
+  /** The turn in which the player picked one of the two answers to a price below the goal. */
+  const [chose, setChose] = useState(-1);
   const onFile = useCallback((f: File) => void game.useFile(f), [game]);
   useDrop(state.byFile ? onFile : null);
   if (!scene) return null;
@@ -91,6 +93,9 @@ export function Street() {
   const lesson = line && !riddle && holds(line.text, state.lesson) ? state.lesson : null;
   const choices = mode === "yours" && mic === "off" && choosing === turn?.turn;
   const sorry = owesSorry(turn);
+  const below = goalOf(state), done = goalDone(state);
+  /** He is below the goal: take the price, or bid once more? */
+  const deal = mode === "yours" && mic === "off" && !choices && justReached(state) && chose !== turn?.turn ? takeOrBid(turn!.say) : null;
   // While the character answers, the cue says what the way of speaking did.
   const moved = mode === "npc" && turn?.tone === "polite" ? "tone.liked" : mode === "npc" && turn?.tone === "sorry" ? "tone.calm" : null;
   // He did not answer the line yet, so the player says it again. And the first line of a ride says how to talk at all.
@@ -152,6 +157,14 @@ export function Street() {
         <Choices say={turn!.say} at={state.hint} lang={scene.lang} native={native} gapped={(l) => recalls(l, state.seen)}
           onPick={(i) => { game.pickHint(i); setChoosing(-1); }} />
       );
+    if (line && deal)
+      return (
+        <>
+          <p className="cue" data-tone="do" role="status">{t("goal.reached", { n: turn!.money.asked })}</p>
+          <Choices say={deal.map((i) => turn!.say[i]!)} at={deal.indexOf(state.hint)} lang={scene.lang} native={native} gapped={(l) => recalls(l, state.seen)}
+            onPick={(i) => { game.pickHint(deal[i]!); setChose(turn!.turn); }} />
+        </>
+      );
     if (line && mode !== "over")
       return (
         <div className="hint" key={line.id}>
@@ -192,7 +205,8 @@ export function Street() {
           <Icon name="close" />
         </button>
         <RideMeter />
-        {pick ? <PickMeter pick={pick} who={who} /> : watching ? <RoadMeter /> : <Meter asked={turn?.money.asked ?? 0} was={state.quoted} who={who} saved={state.saved} />}
+        {pick ? <PickMeter pick={pick} who={who} /> : watching ? <RoadMeter /> : <Meter asked={turn?.money.asked ?? 0} was={state.quoted} who={who} saved={state.saved}
+          goal={below !== null && (done || turn?.stage === "talk") ? { below, done } : undefined} />}
       </header>
 
       <div className="caption on-street" aria-live="polite">
@@ -318,7 +332,7 @@ export function Street() {
                       <Icon name="on" />
                       {t("street.carryOn")}
                     </button>
-                  ) : talking && (turn?.say.length ?? 0) > 1 ? (
+                  ) : talking && !deal && (turn?.say.length ?? 0) > 1 ? (
                     <button type="button" className="side" disabled={mic !== "off" || mode !== "yours"} aria-expanded={choices} onClick={() => setChoosing(choices ? -1 : turn!.turn)}>
                       <Icon name="next" />
                       {t("street.choose")}

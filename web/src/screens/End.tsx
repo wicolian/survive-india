@@ -3,7 +3,7 @@ import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { hasAnsweredCall } from "../game/first";
 import { useGame } from "../game/live";
-import { freshOffer, LONG_LINE, notSure, understoodLines } from "../game/store";
+import { freshOffer, LONG_LINE, nextBack, notSure, understoodLines, type State } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -36,6 +36,12 @@ export function End() {
     </>
   );
 }
+
+/** A word that is still open comes back in the next ride, so the link says which one. */
+const rideAgain = (state: State, plain: "won.again" | "lost.again") => {
+  const word = nextBack(state);
+  return word ? t("won.winBack", { word }) : t(plain);
+};
 
 const Top = ({ children }: { children?: ReactNode }) => (
   <header className="top on-street">
@@ -179,7 +185,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
             <div className="pair">
               {callFirst && next(true)}
               <button type="button" className="link" onClick={game.board}>
-                {t("won.again")}
+                {rideAgain(state, "won.again")}
               </button>
               {!callFirst && <CallLink lang={scene.lang} />}
             </div>
@@ -331,7 +337,7 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         {callFirst && <CallLink lang={scene.lang} main />}
         <Offer secondary={callFirst} />
         <button type="button" className={callFirst || freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
-          {t("lost.again")}
+          {rideAgain(state, "lost.again")}
         </button>
         {!callFirst && <CallLink lang={scene.lang} />}
       </div>
