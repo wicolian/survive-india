@@ -39,14 +39,10 @@ const en = {
   somethingElse: "something else",
 
   // A recording.
-  exampleSlip: "Computer voice with one wrong word",
   computerSays: "Recorded computer voice",
-  resultOfRecording: "Computer voice and recorded result.",
 
   // The result.
   contrast: (meant: string, driver: string, heard: string) => `You wanted “${meant}”.\n${driver} heard “${heard}”.`,
-  /** The title of a recording. Its first words say whose voice it was: nobody may take it for their own result. */
-  example: (driver: string, heard: string) => `Example, not your voice.\n${driver ? `${driver} heard` : "It sounded like"} “${heard}”.`,
   transcript: (word: string) => `Speech to text still wrote “${word}”.`,
   clear: (driver: string, word: string) => `That was right.\n${driver} heard “${word}”.`,
   // The dare after a right line: the other word, on purpose.
@@ -65,7 +61,6 @@ const en = {
   recordedSlip: "Here is the slip, recorded.",
   tapMic: "Tap and say it",
   tryAgain: "Try again",
-  nowYou: "Now you",
   another: "Another line",
   back: "Back to the line",
   tentative: (word: string) => `It sounded like “${word}”.`,
@@ -74,10 +69,10 @@ const en = {
   say: (w: Word) => `Say "${w.roman}"`,
 
   // The mic.
-  denied: "Allow the mic in your browser settings, or tap Hear it.",
-  nomic: "No mic found. You can still tap Hear it.",
+  denied: "Allow the mic in your browser settings, or tap a word below.",
+  nomic: "No mic found. You can still tap the words below.",
   micbusy: "Close other apps that use the mic and try again.",
-  unsupported: "This browser cannot record. You can still tap Hear it.",
+  unsupported: "This browser cannot record. You can still tap the words below.",
   cannotNow: "I cannot check your voice now.",
   openMic: "Opening the mic…",
   sayWord: (w: Word) => `Now say "${w.roman}".`,
@@ -202,12 +197,9 @@ const hi: typeof en = {
   aloneShort: "अलग से",
   somethingElse: "कुछ और",
 
-  exampleSlip: "कंप्यूटर की आवाज़ में एक शब्द गलत है",
   computerSays: "कंप्यूटर की रिकॉर्ड की हुई आवाज़",
-  resultOfRecording: "कंप्यूटर की आवाज़ और पहले से दर्ज नतीजा।",
 
   contrast: (meant, driver, heard) => `आप कहना चाहते थे “${meant}”।\n${driver} ने सुना “${heard}”।`,
-  example: (driver, heard) => `उदाहरण, आपकी आवाज़ नहीं।\n${driver ? `${driver} ने सुना “${heard}”` : `“${heard}” जैसा सुनाई दिया`}।`,
   transcript: (word) => `मशीन ने फिर भी “${word}” ही लिखा।`,
   clear: (driver, word) => `बिल्कुल सही।\n${driver} ने सुना “${word}”।`,
   dareAsk: "जानबूझकर गलत बोलिए।",
@@ -223,7 +215,6 @@ const hi: typeof en = {
   recordedSlip: "अब रिकॉर्ड की हुई गलती सुनिए।",
   tapMic: "दबाइए और बोलिए",
   tryAgain: "फिर कोशिश कीजिए",
-  nowYou: "अब आपकी बारी",
   another: "दूसरी लाइन",
   back: "लाइन पर वापस",
   tentative: (word) => `“${word}” जैसा सुनाई दिया।`,
@@ -231,10 +222,10 @@ const hi: typeof en = {
   toBeSure: (alone, heard, meant) => `${alone ? "सिर्फ़ यह शब्द सुनने पर" : "यह"} ${heard.roman} जैसा लगा, यानी ${heard.en}। पक्का करने के लिए ${meant.roman} एक बार और बोलिए।`,
   say: (w) => `"${w.roman}" बोलिए`,
 
-  denied: 'ब्राउज़र की सेटिंग में माइक की अनुमति दीजिए, या "सुनिए" दबाइए।',
-  nomic: 'माइक नहीं मिला। "सुनिए" दबा सकते हैं।',
+  denied: 'ब्राउज़र की सेटिंग में माइक की अनुमति दीजिए, या नीचे के शब्द दबाइए।',
+  nomic: 'माइक नहीं मिला। नीचे के शब्द दबा सकते हैं।',
   micbusy: "माइक इस्तेमाल करने वाले दूसरे ऐप बंद करके फिर कोशिश कीजिए।",
-  unsupported: 'इस ब्राउज़र में रिकॉर्ड नहीं कर सकते। "सुनिए" दबा सकते हैं।',
+  unsupported: 'इस ब्राउज़र में रिकॉर्ड नहीं कर सकते। नीचे के शब्द दबा सकते हैं।',
   cannotNow: "मैं अभी आपकी आवाज़ नहीं जाँच सकता।",
   openMic: "माइक खुल रहा है…",
   sayWord: (w) => `अब "${w.roman}" बोलिए।`,
