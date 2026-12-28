@@ -93,7 +93,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       loadUi,
       ...storage,
       // A ride that plays by itself brings its own microphone, and it must not be offered as the ride of the player.
-      ...(other.recorder ? {} : { ride: rideInTab, micWorks, react: { nod: street.nod, hums: humsOf } }),
+      ...(other.recorder ? {} : { ride: rideInTab, micWorks, goals: __DARES__, react: { nod: street.nod, hums: humsOf } }),
       ...other,
     },
     ui,
