@@ -241,6 +241,7 @@
   "choice.more": "ज़्यादा",
   "choice.less": "कम",
   "choice.words": "आपने {said} कहा, यानी {heardMeaning}। यहाँ {need} चाहिए, यानी {meantMeaning}।",
+  "ear.whole": "पूरी लाइन बोलिए",
   "won.best": "{who} यह समझ गए",
   "won.quote": "पहला दाम",
   "won.paid": "आपने भुगतान किया",

@@ -241,6 +241,7 @@
   "choice.more": "বেশি",
   "choice.less": "কম",
   "choice.words": "আপনি বলেছেন {said}, মানে {heardMeaning}। এখানে চাই {need}, মানে {meantMeaning}।",
+  "ear.whole": "পুরো লাইন বলুন",
   "won.best": "{who} এটা বুঝেছেন",
   "won.quote": "প্রথম দাম",
   "won.paid": "আপনি ভাড়া দিয়েছেন",

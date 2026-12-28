@@ -66,3 +66,5 @@
 .heard-line b, .heard-line span[lang] { display: block; }
 .heard-line span[lang] { color: var(--ink-2); }
 .heard-line svg { color: var(--right); }
+.phrase-line { font-size: 1.25rem; line-height: 1.35; text-align: center; text-wrap: balance; }
+.phrase-line mark { background: none; color: inherit; font-weight: 700; box-shadow: inset 0 -0.125rem var(--auto-yellow); }

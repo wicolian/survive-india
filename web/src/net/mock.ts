@@ -159,7 +159,8 @@ function hum(beats: number): string {
 async function busLine(text: string): Promise<EarReport | null> {
   const { steps } = (await import("../watch/ride.json")).default as unknown as { steps: { out: { ear?: EarReport } }[] };
   const ear = steps.find((s) => s.out.ear?.meant === text)?.out.ear;
-  if (!ear) return null;
+  // Only the bus line has those positions. A two word greeting can also be in the recording.
+  if (!ear || ear.words[2]?.meant !== "ಬಸ್") return null;
   const [namma, , bas] = ear.words;
   const three = { words: [0, 1, 2], from: 0, to: 1.18 };
   const alone = { words: [1], from: 0.28, to: 0.84 };
@@ -609,6 +610,12 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
       if (bus) {
         fail(query.get("bus") as Outcome);
         return query.get("bus") === "kept" ? { ...bus, sarvam: { used: [], rupees: 0, ms: 0, cached: true } } : bus;
+      }
+      const phrase = STORY.flatMap((step) => step.say).find((id) => hint(id).text === text);
+      if (phrase) {
+        const result = tries[0] as Outcome;
+        fail(result);
+        return listen(phrase, result, lang);
       }
       const line = Object.keys(AGAIN).find((id) => hint(`again ${id}`).text === text);
       if (line) {

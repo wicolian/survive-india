@@ -3,7 +3,7 @@ import { asSlip } from "./diary";
 import type { RideDay, DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInfo, SlipKind, TurnOut } from "../contract";
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
-import { WORD } from "../audio/endpoint";
+import { LINE, WORD } from "../audio/endpoint";
 import { askOnly, decide, firstOpen, inDoubt, canMishear, leftOpen } from "../ear/doubt";
 import { judgeFresh, type FreshEnd } from "../ear/fresh";
 import { NetError, type Failure, type Transport } from "../net/transport";
@@ -59,7 +59,12 @@ export interface Ear {
   tries: number;
   /** The player said a word in doubt once more, and the ear still cannot tell. It does not count. */
   dropped?: boolean;
+  /** A practice check, separate from the ride and its fare. */
+  phrase?: { at: number; end?: FreshEnd } | undefined;
 }
+
+export const canRetryPhrase = (ear: Ear) =>
+  ear.report.words.length > 1 && !!ear.takes[ear.open] && ear.report.words[ear.open]?.verdict === "unsure";
 
 /** Sounds that the player can ask for. "before" is the word in the first take of the line. */
 export type Heard = "npc" | "hint" | "before" | "yours" | "right" | "own";
@@ -852,6 +857,7 @@ export function createGame(d: Deps, ui: Lang) {
         takes: { ...ear.takes, [at]: clip },
         fixed,
         tries: ear.tries + 1,
+        phrase: undefined,
       });
       act(good ? "happy" : "idle");
       // Where the ear itself can be wrong, a try that does not pass has no buzz and no red. The second one closes the word.
@@ -989,6 +995,40 @@ export function createGame(d: Deps, ui: Lang) {
       await sendWord(clip, at);
     } catch (e) {
       if (id === flow) trouble(e, () => void talkWord());
+    }
+  }
+
+  /** A whole phrase can give the ear context. It never repeats a bid or changes the verdict on the ride. */
+  async function retryPhrase(file?: Blob) {
+    const { ear, mic } = state;
+    if (state.mode !== "review" || !ear || !canRetryPhrase(ear)) return;
+    if (mic === "listening" && ear.phrase) return d.recorder.finish();
+    if (mic !== "off" || (ear.phrase?.at === ear.open && ear.phrase.end)) return;
+    const id = begin(), at = ear.open;
+    const { meant: text, lang, words } = ear.report;
+    d.speaker.unlock();
+    patchEar({ phrase: { at } });
+    try {
+      if (file) set({ mic: "sending", badFile: false, quiet: false, trouble: null });
+      const clip = file ? await d.clipOf(file).catch(() => null) : await listen(id, { endpoint: LINE });
+      if (id !== flow) return;
+      act("idle");
+      if (!clip?.spoke) {
+        patchEar({ phrase: undefined });
+        return set({ mic: "off", quiet: !!clip, badFile: !clip });
+      }
+      set({ mic: "sending" });
+      const report = await patient(id, d.net.ear({ audio: clip.wav, text, lang, ui: state.ui }, abort!.signal));
+      if (id !== flow) return;
+      const target = words[at]!.meant;
+      const end = report.words[at]?.meant === target && report.words.every((w) => w.verdict === "ok")
+        && report.words.length === words.length ? "right" : "unsure";
+      patchEar({ phrase: { at, end } });
+      set({ mic: "off" });
+    } catch (e) {
+      if (id !== flow) return;
+      patchEar({ phrase: undefined });
+      trouble(e, () => void retryPhrase(file));
     }
   }
 
@@ -1403,6 +1443,7 @@ export function createGame(d: Deps, ui: Lang) {
     voiceLine,
     voiceWord,
     talkAgain,
+    retryPhrase,
     /** "It sounds the same to me": the player's own ear decides, and the word stays open. */
     sameToMe(meant?: string) {
       if (state.mic !== "off") return;
@@ -1523,7 +1564,7 @@ export function createGame(d: Deps, ui: Lang) {
       const vain = triedInVain();
       if (vain) setAside(vain);
       set({ quiet: false });
-      patchEar({ open: i, tries: 0, dropped: false });
+      patchEar({ open: i, tries: 0, dropped: false, phrase: undefined });
     },
     carryOn() {
       // The character waits for the word that was asked for. It hears that there will be no second try.
@@ -1541,6 +1582,7 @@ export function createGame(d: Deps, ui: Lang) {
       begin();
       d.onLevel(0, 0);
       act("idle");
+      if (state.ear?.phrase && !state.ear.phrase.end) patchEar({ phrase: undefined });
       set({ mic: "off", slow: false, quiet: false });
     },
     dropTrouble() {

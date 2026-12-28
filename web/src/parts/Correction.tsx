@@ -23,6 +23,7 @@ interface CardProps {
   text: string;
   /** The word in its own letters stands next to it. Without it, it is in the fold only. */
   script?: boolean;
+  prompt?: ReactNode;
   /** The hint about capital letters. A tip about the same sound says it better. */
   capital?: boolean;
   meaning?: string | undefined;
@@ -48,14 +49,14 @@ export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => 
 );
 
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, script = true, capital = true, meaning, sounds, busy, ...rest }: CardProps) {
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, meaning, sounds, busy, ...rest }: CardProps) {
   return (
     <CorrectionFrame text={text} {...rest}>
-      <div className="hint">
+      {prompt ?? <div className="hint">
         <p className="say">{roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
         {meaning && <p className="say-means">{meaning}</p>}
         {capital && <CapitalHint text={roman} />}
-      </div>
+      </div>}
       <Sounds sounds={sounds} busy={busy} />
     </CorrectionFrame>
   );

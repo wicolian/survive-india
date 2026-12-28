@@ -241,6 +241,7 @@
   "choice.more": "കൂടുതൽ",
   "choice.less": "കുറവ്",
   "choice.words": "നിങ്ങൾ പറഞ്ഞത് {said}, അഥവാ {heardMeaning}. ഇവിടെ വേണ്ടത് {need}, അഥവാ {meantMeaning}.",
+  "ear.whole": "വാചകം മുഴുവൻ പറയൂ",
   "won.best": "{who} ഇത് മനസ്സിലാക്കി",
   "won.quote": "ആദ്യം പറഞ്ഞ വില",
   "won.paid": "നിങ്ങൾ പണം നൽകി",

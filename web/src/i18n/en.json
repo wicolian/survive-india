@@ -241,6 +241,7 @@
   "choice.more": "more",
   "choice.less": "less",
   "choice.words": "You said {said}, {heardMeaning}. The line needs {need}, {meantMeaning}.",
+  "ear.whole": "Say the whole line",
   "won.best": "{who} understood this",
   "won.quote": "First quote",
   "won.paid": "Paid",

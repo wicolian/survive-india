@@ -1,9 +1,11 @@
 import { useGame } from "../game/live";
 import { inDoubt, canMishear } from "../ear/doubt";
 import { evidence } from "../ear/listens";
-import { showsScript, type Ear, type Heard as Sound } from "../game/store";
+import { canRetryPhrase, showsScript, type Ear, type Heard as Sound } from "../game/store";
 import { htmlLang, languageName, t } from "../i18n";
 import { CorrectionCard } from "../parts/Correction";
+import { FilePick } from "../parts/FilePick";
+import { Icon } from "../parts/Icon";
 import { EarStrip } from "../parts/EarStrip";
 import { Heard } from "../parts/HowHeard";
 import { Proof, wordChoice } from "../parts/WordLines";
@@ -37,7 +39,24 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   if (tried) sounds.reverse();
 
   const meant = word.meantRoman;
+  const whole = !onCompare && canRetryPhrase(ear);
+  const attempt = ear.phrase?.at === ear.open ? ear.phrase : null;
+  const label = state.mic === "off" ? t("ear.whole")
+    : t(state.mic === "opening" ? "talk.opening" : state.mic === "listening" ? "talk.listening" : "talk.sending");
+  const phrase = whole ? (
+    <p className="phrase-line">
+      {report.words.map((w, i) => <span key={i}>{i ? " " : ""}{i === ear.open ? <mark>{w.meantRoman}</mark> : w.meantRoman}</span>)}
+    </p>
+  ) : null;
   const tip = fixed ? t("ear.fixed", { meant })
+    : whole && attempt?.end ? t(attempt.end === "right" ? "ear.clear" : "fresh.open", { meant })
+    : whole && state.byFile ? <FilePick className="link" disabled={state.mic !== "off"} onFile={(file) => void game.retryPhrase(file)}>{t("how.whole")}</FilePick>
+    : whole ? (
+      <button type="button" className="link" disabled={state.mic !== "off" && !(attempt && state.mic === "listening")} onClick={() => void game.retryPhrase()}>
+        <Icon name={attempt && state.mic === "listening" ? "stop" : "mic"} size={18} />
+        {state.mic === "off" ? t("listen.unsure") + ". " : ""}{label}
+      </button>
+    )
     : other ? other
     : tried ? (ear.dropped ? t("try.open", { language: languageName(report.lang, state.ui) }) : t("try.compare"))
     : ear.dropped ? t("ask.dropped")
@@ -52,7 +71,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   return (
     <div className="word-card" role="status">
       <CorrectionCard
-        lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!word.slip?.tip} meaning={word.slip?.meantMeaning}
+        prompt={phrase} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!word.slip?.tip} meaning={word.slip?.meantMeaning}
         sounds={sounds} busy={state.mic !== "off"} tip={tip} fold={t("start.more")} onOpen={onHow}
         proof={(slip || listens || several) && (() => (
           <>

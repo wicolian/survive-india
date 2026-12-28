@@ -827,3 +827,20 @@ it("keeps one copy of each clear microphone line over rides, excluding uncertain
   const end = await next.until((s) => s.screen === "receipt");
   expect(end.understood.map((l) => l.meaning)).toEqual(["Hello, brother", "My village is very far"]);
 });
+
+it("offers the whole line after an unsure retry without bargaining again, then lets the player carry on", async () => {
+  const net = mockTransport(new URLSearchParams("ms=0&say=ok"));
+  const check = vi.fn<Transport["ear"]>(net.ear);
+  const { game, until, turn } = await ride("slip", { query: "drill=unsure", net: { ear: check } });
+  game.talk();
+  const first = await until((s) => s.mode === "review");
+  game.talk();
+  await until((s) => s.ear?.tries === 1);
+  await game.retryPhrase();
+  expect(check.mock.calls[0]?.[0].text).toBe(first.ear?.report.meant);
+  expect(game.get().ear?.phrase?.end).toBe("right");
+  expect(game.get().turn?.money).toEqual(first.turn?.money);
+  expect(turn).toHaveBeenCalledTimes(1);
+  game.carryOn();
+  expect(game.get().mode).toBe("yours");
+});
