@@ -1,0 +1,213 @@
+@import "@fontsource-variable/anek-kannada/wght.css";
+@import "@fontsource-variable/anek-tamil/wght.css";
+@import "@fontsource-variable/anek-devanagari/wght.css";
+@import "@fontsource-variable/anek-malayalam/wght.css";
+@import "@fontsource-variable/anek-gurmukhi/wght.css";
+@import "@fontsource-variable/anek-bangla/wght.css";
+@import "@fontsource-variable/anek-gujarati/wght.css";
+@import "@fontsource-variable/anek-telugu/wght.css";
+@import "@fontsource-variable/anek-odia/wght.css";
+
+:root {
+  --night: #1a1210;
+  --paper: #fff4dc;
+  --ink: #2a170b;
+  --soft: #6d5136;
+  --gold: #ffbe3c;
+  --red: #c23a14;
+  --leaf: #1f7a4d;
+  --out: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--night); }
+body {
+  color: #fff6e4;
+  font: 500 17px/1.3 "Anek Kannada Variable", "Anek Tamil Variable", "Anek Devanagari Variable", "Anek Malayalam Variable", "Anek Gurmukhi Variable", "Anek Bangla Variable", "Anek Gujarati Variable", "Anek Telugu Variable", "Anek Odia Variable", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #8be8cb; outline-offset: 3px; }
+h1, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+small { font-size: 15px; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+/* The street fills a phone. On a wide screen the same street, out of focus, is the room around it. */
+#back { position: fixed; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(0.42) saturate(1.15); }
+#stage { position: relative; isolation: isolate; width: min(100%, 60dvh); height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--night); }
+#scene, #scene > *, #skip { position: absolute; inset: 0; width: 100%; height: 100%; }
+#scene > * { object-fit: cover; object-position: 50% 20%; background: 50% 20% / cover no-repeat; }
+#scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#120b08b8, transparent 17%, transparent 44%, #120b08b3 74%, #120b08f2); }
+#loop, #film { opacity: 0; transition: opacity 0.22s linear; }
+#loop.on, #film.on { opacity: 1; }
+#skip { z-index: 1; cursor: pointer; }
+
+/* The top: close, five steps, the meter. */
+#top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: max(12px, env(safe-area-inset-top)) 16px 0 10px; }
+#close, .x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+#bar { flex: 1; display: flex; gap: 5px; }
+#bar i { flex: 1; height: 7px; border-radius: 4px; background: #fff4; overflow: hidden; }
+#bar i::after { content: ""; display: block; height: 100%; border-radius: 4px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s var(--out); }
+#bar .done::after { transform: none; }
+#bar .now::after { transform: scaleX(0.16); }
+#meter { flex: none; min-width: 84px; padding: 5px 10px 1px; border-radius: 9px; background: linear-gradient(#2b2421, #100c0a); box-shadow: inset 0 0 0 1.5px #55463c, 0 4px 14px #0008; text-align: right; animation: drop 0.4s var(--out); }
+#meter small { display: block; font-size: 11px; line-height: 1; color: #cdb99d; }
+#meter b { display: block; font-size: 25px; line-height: 1.12; font-weight: 700; font-variant-numeric: tabular-nums; color: #ff6a3d; text-shadow: 0 0 12px #ff4b1fa8; }
+#meter.runs b { color: #ffd257; text-shadow: 0 0 14px #ffb81f; }
+
+/* The one card. */
+#panel { position: absolute; z-index: 2; inset: auto 0 0; padding: 0 14px max(8px, env(safe-area-inset-bottom)); }
+.card { position: relative; padding: 17px 20px 13px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px #0007; animation: rise 0.34s var(--out); }
+.card > small { display: block; color: var(--soft); font-weight: 620; padding-right: 60px; }
+.big { margin: 3px 0 1px; font-size: 34px; line-height: 1.08; font-weight: 640; letter-spacing: -0.4px; text-wrap: balance; }
+.long .big { font-size: 27px; }
+.big b { font-weight: 780; }
+.big em, .mean em { font-style: normal; color: var(--red); }
+.him .big { font-size: 25px; }
+.him .big:has(b) { font-size: 44px; }
+.own { display: block; font-size: 20px; line-height: 1.35; color: var(--soft); }
+.mean { font-size: 18px; margin-top: 1px; }
+.picture { position: absolute; right: 12px; top: -34px; width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 6px 8px #0005); }
+.gap { display: flex; flex-wrap: wrap; gap: 8px; padding: 11px 0 9px; }
+.gap i { width: 62px; height: 18px; border-radius: 9px; background: #e9d5b0; }
+.comes .big { animation: rise 0.3s var(--out); }
+
+/* Who has the word: he, you, or the ear. */
+.mic { --level: 0; display: flex; align-items: center; gap: 10px; min-height: 34px; margin-top: 9px; padding-top: 9px; border-top: 1.5px solid #ecdab6; font-weight: 620; font-size: 16px; }
+.bars { flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; width: 34px; height: 24px; }
+.bars i { width: 4px; height: 5px; border-radius: 3px; background: currentColor; transition: height 0.08s linear; }
+.mic[data-mic="him"] { color: var(--soft); }
+.mic[data-mic="him"] i { animation: talk 0.9s ease-in-out infinite; }
+.mic[data-mic="him"] i:nth-child(2n) { animation-delay: -0.35s; }
+.mic[data-mic="him"] i:nth-child(3n) { animation-delay: -0.6s; }
+.mic[data-mic="listening"] { color: var(--red); }
+.mic[data-mic="listening"] i { height: calc(5px + 19px * var(--level)); }
+.mic[data-mic="listening"] i:nth-child(odd) { height: calc(5px + 11px * var(--level)); }
+.you:has([data-mic="listening"]) { box-shadow: 0 0 0 4px var(--gold), 0 14px 40px #0007; }
+.mic[data-mic="opening"], .mic[data-mic="wait"] { color: var(--soft); }
+.mic[data-mic="checking"] i { animation: dot 0.9s ease-in-out infinite; }
+.mic[data-mic="checking"] i:nth-child(2) { animation-delay: 0.1s; }
+.mic[data-mic="checking"] i:nth-child(3) { animation-delay: 0.2s; }
+.mic[data-mic="checking"] i:nth-child(4) { animation-delay: 0.3s; }
+.mic[data-mic="checking"] i:nth-child(5) { animation-delay: 0.4s; }
+.mic[data-mic="good"] { color: var(--leaf); font-size: 19px; }
+.mic[data-mic="good"] .bars { background: var(--leaf); border-radius: 50%; width: 26px; height: 26px; }
+.mic[data-mic="good"] .bars i { display: none; }
+.mic[data-mic="good"] .bars::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(42deg); }
+.yes { box-shadow: 0 0 0 4px #57c48b, 0 14px 40px #0007; }
+
+.links { display: flex; justify-content: center; gap: 4px 22px; flex-wrap: wrap; min-height: 44px; }
+.links > * { min-height: 44px; display: inline-flex; align-items: center; padding: 3px 4px 0; font-size: 16px; text-decoration: underline; text-decoration-color: #fff6; text-underline-offset: 4px; }
+.links.asks { padding-top: 10px; }
+.links.asks > :first-child, .main { min-height: 60px; padding: 5px 22px 0; border-radius: 20px; background: var(--gold); color: var(--ink); font-size: 21px; font-weight: 700; text-decoration: none; }
+.links.asks > :first-child { flex: 1 0 100%; justify-content: center; }
+button:active { transform: scale(0.97); }
+
+/* Without a voice: the same card, and the words to tap. */
+.card.taps { padding-bottom: 14px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+.options button { padding: 13px 10px 9px; border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 24px #0005; transition: opacity 0.2s, transform 0.2s; }
+.options b { display: block; font-size: 23px; line-height: 1.1; }
+.options .own { font-size: 17px; line-height: 1.25; }
+.options .right { background: #cdf0db; }
+.options .wrong { background: #ffd6c2; }
+.options .off { opacity: 0.45; }
+
+/* The first screen. */
+.hello { text-align: center; padding: 0 8px 2px; }
+.hello small { color: var(--gold); font-weight: 640; font-size: 17px; }
+.hello h1 { margin: 4px 0 8px; font-size: clamp(33px, 5.4dvh, 46px); line-height: 1.02; font-weight: 720; letter-spacing: -1px; text-wrap: balance; }
+.hello p { font-size: 18px; margin-bottom: 15px; text-wrap: balance; }
+.main { display: block; width: 100%; }
+.map { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, calc(50% - 30dvh + 14px)); min-height: 44px; padding: 3px 16px 0; border-radius: 22px; background: #1a1210c7; font-size: 16px; }
+.map b { color: var(--gold); }
+
+/* The end: the song, the price, and what the player can say now. */
+.paid { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 74px; font-weight: 780; line-height: 0.95; letter-spacing: -2px; color: var(--gold); text-shadow: 0 4px 24px #000a; animation: pop 0.6s var(--out), away 0.4s 2.6s forwards; }
+.paid small { display: block; font-size: 22px; letter-spacing: 0; color: #fff6e4; }
+#sub { position: absolute; z-index: 2; inset: auto 20px max(28px, env(safe-area-inset-bottom)); text-align: center; text-shadow: 0 2px 12px #000; }
+#sub b { display: block; font-size: 25px; line-height: 1.12; }
+#sub span { font-size: 18px; color: #ffe2a6; }
+.bill { position: relative; margin-bottom: 8px; padding: 20px 18px 10px; border-radius: 28px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px #0008; animation: rise 0.45s var(--out); }
+.bill h1 { font-size: 34px; line-height: 1.05; font-weight: 740; letter-spacing: -0.8px; }
+.bill > p { color: var(--soft); }
+.bill ul { margin: 12px 0 14px; border-top: 1.5px solid #ecdab6; }
+.bill li { display: flex; align-items: center; gap: 10px; border-bottom: 1.5px solid #ecdab6; }
+.bill li button { flex: 1; min-height: 52px; padding: 7px 0 3px; text-align: left; line-height: 1.16; }
+.bill li b { display: block; font-size: 18px; }
+.bill li span { font-size: 15px; color: var(--soft); }
+.bill li small { flex: none; color: var(--soft); }
+.bill li .voice { color: var(--leaf); font-weight: 680; }
+.second { display: grid; place-items: center; min-height: 48px; font-weight: 620; font-size: 18px; }
+.stamp { position: absolute; top: -40px; right: 14px; display: grid; place-content: center; width: 104px; height: 104px; border: 3px double var(--red); border-radius: 50%; color: var(--red); background: var(--paper); text-align: center; line-height: 1.05; transform: rotate(9deg); animation: stamp 0.5s 0.35s both; }
+.stamp b { font-size: 14px; }
+.stamp span { font-size: 22px; font-weight: 780; }
+.stamp small { font-size: 13px; }
+
+/* The path: one road, twelve streets. */
+[data-view="path"] #panel { inset: 0; padding: 0; overflow: auto; background: linear-gradient(#241a38, #51304a 42%, #8c4a3d 78%, #a85a35); }
+.route { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; align-items: start; padding: max(14px, env(safe-area-inset-top)) 12px 22px 20px; background: linear-gradient(#241a38 72%, transparent); }
+.route h1 { font-size: 32px; line-height: 1.1; font-weight: 740; letter-spacing: -0.7px; }
+.road { position: relative; margin: 0 0 max(20px, env(safe-area-inset-bottom)); }
+.road svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.road path { vector-effect: non-scaling-stroke; stroke: #1d1620; stroke-width: 40; }
+.road path.line { stroke: #ffcf6b; stroke-width: 3; stroke-dasharray: 11 15; }
+.road li { position: relative; height: 132px; }
+.road button { position: absolute; left: calc(50% + var(--x) * 22%); top: 24px; width: 100px; margin-left: -50px; display: block; }
+.face { position: relative; display: block; width: 100px; height: 100px; }
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; border-radius: 50%; border: 5px solid #b9a48f; background: #3a2a30; }
+.next .face img { border-color: var(--gold); box-shadow: 0 0 0 8px #ffbe3c40; animation: beat 2.2s ease-in-out infinite; }
+.done .face img { border-color: var(--paper); }
+.face i { position: absolute; right: -14px; bottom: -4px; padding: 4px 9px 0; border-radius: 12px; font-style: normal; font-size: 14px; font-weight: 700; background: var(--paper); color: var(--red); box-shadow: 0 2px 8px #0006; transform: rotate(-6deg); }
+.name { position: absolute; top: 26px; left: 116px; width: 132px; text-align: left; line-height: 1.14; text-shadow: 0 1px 8px #0009; }
+.name b { display: block; font-size: 20px; }
+.name small { color: #ffe6bd; }
+.road .west .name { left: auto; right: 116px; text-align: right; }
+
+.talks { animation: talks 0.5s ease-in-out 3; }
+.glad { animation: glad 0.7s var(--out); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes away { to { opacity: 0; } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.9); } }
+@keyframes beat { 50% { box-shadow: 0 0 0 14px #ffbe3c1c; } }
+@keyframes talk { 50% { height: 19px; } }
+@keyframes dot { 50% { transform: translateY(-6px); } }
+@keyframes talks { 50% { transform: scale(1.018) translateY(-4px); } }
+@keyframes glad { 40% { transform: scale(1.045) translateY(-12px); } }
+
+@media (max-width: 350px), (max-height: 640px) {
+  .card { padding: 13px 16px 9px; border-radius: 22px; }
+  .big { font-size: 27px; }
+  .long .big { font-size: 23px; }
+  .him .big { font-size: 21px; }
+  .him .big:has(b) { font-size: 36px; }
+  .own { font-size: 17px; }
+  .mean { font-size: 16px; }
+  .picture { width: 78px; height: 78px; }
+  .hello h1 { font-size: 31px; }
+  .main { min-height: 54px; }
+  .options b { font-size: 20px; }
+  .bill { padding: 15px 15px 5px; }
+  .bill h1 { font-size: 28px; }
+  .bill ul { margin: 7px 0 10px; }
+  .bill li button { min-height: 46px; padding: 5px 0 2px; }
+  .bill li b { font-size: 16px; }
+  .stamp { width: 88px; height: 88px; top: -44px; }
+}
+/* A phone on its side: the street left, the card right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #stage { width: 100%; }
+  #scene { width: 46%; }
+  #panel, #sub { left: 46%; }
+  #panel { max-height: 100%; overflow: auto; padding-top: 46px; }
+  [data-view="path"] #panel { left: 0; }
+  .map { right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .paid { animation: none; }
+}

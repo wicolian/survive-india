@@ -1,0 +1,506 @@
+{
+ "village": {
+  "asked": 300,
+  "low": 150,
+  "less": 240,
+  "deal": 170,
+  "says": {
+   "ask": {
+    "own": "ಮೆಜೆಸ್ಟಿಕ್ಕಾ? ಟ್ರಾಫಿಕ್ ನೋಡಿ. ಮುನ್ನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "en": "Majestic? Look at the traffic. It will be 300 rupees",
+    "roman": "mejesTikkaa? Traaphik nooDi. munnuuru ruupaayi aagutte"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಇನ್ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ",
+    "en": "Fine, for you, 240 rupees",
+    "roman": "sari, nimagooskara innuura nalavattu ruupaayi"
+   },
+   "deal": {
+    "own": "ಸರಿ, ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ, ಹೋಗೋಣ",
+    "en": "Okay, 170 rupees. Sit down, let us go",
+    "roman": "sari, nuura eppattu ruupaayi. kuutkoLLi, hoogooNa"
+   },
+   "hint": {
+    "own": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+    "en": "What did you say? Say it once more",
+    "roman": "eenandri? innondsala heeLi"
+   }
+  },
+  "offers": [
+   {
+    "own": "ನೂರ ಐವತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 150 rupees",
+    "roman": "nuura aivattu ruupaayi koDtiini",
+    "number": 2
+   },
+   {
+    "own": "ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 170 rupees",
+    "roman": "nuura eppattu ruupaayi koDtiini",
+    "number": 2
+   }
+  ]
+ },
+ "rain": {
+  "asked": 200,
+  "low": 90,
+  "less": 150,
+  "deal": 100,
+  "says": {
+   "ask": {
+    "own": "மெரினாவா? பீச் ட்ராஃபிக் பாருங்க. இருநூறு ரூபாய் ஆகும்",
+    "en": "Marina? Look at the beach traffic. It will be 200 rupees",
+    "roman": "merinaavaa? piis Traabik paarunga. irunuuru ruubaay aagum"
+   },
+   "less": {
+    "own": "சரி, உங்களுக்காக நூத்தி ஐம்பது ரூபாய்",
+    "en": "Fine, for you, 150 rupees",
+    "roman": "sari, ungaLukkaaga nuutti aimbadu ruubaay"
+   },
+   "deal": {
+    "own": "சரி, நூறு ரூபாய். உக்காருங்க, போலாம்",
+    "en": "Okay, 100 rupees. Sit down, let us go",
+    "roman": "sari, nuuru ruubaay. ukkaarunga, poolaam"
+   },
+   "hint": {
+    "own": "என்ன சொன்னீங்க? இன்னொரு தடவை சொல்லுங்க",
+    "en": "What did you say? Say it once more",
+    "roman": "enna sonniinga? innoru taDavai sollunga"
+   }
+  },
+  "offers": [
+   {
+    "own": "தொண்ணூறு ரூபாய் தரேன்",
+    "en": "I will give 90 rupees",
+    "roman": "toNNuuru ruubaay tareen",
+    "number": 1
+   },
+   {
+    "own": "நூறு ரூபாய் தரேன்",
+    "en": "I will give 100 rupees",
+    "roman": "nuuru ruubaay tareen",
+    "number": 1
+   }
+  ]
+ },
+ "ox": {
+  "asked": 200,
+  "low": 70,
+  "less": 140,
+  "deal": 80,
+  "says": {
+   "ask": {
+    "own": "करोल बाग? जाम देखो जी। दो सौ रुपये लगेंगे",
+    "en": "Karol Bagh? Look at the jam ji. It will be 200 rupees",
+    "roman": "karol baag? jaam dekho jii. do sau rupye lagenge"
+   },
+   "less": {
+    "own": "चलो ठीक है, आपके लिए एक सौ चालीस रुपये",
+    "en": "All right, for you, 140 rupees",
+    "roman": "chalo Thiik hai, aapke lie ek sau chaaliis rupye"
+   },
+   "deal": {
+    "own": "ठीक है, अस्सी रुपये। बैठो, चलते हैं",
+    "en": "Okay, 80 rupees. Sit down, let us go",
+    "roman": "Thiik hai, assii rupye. baiTho, chalte hain"
+   },
+   "hint": {
+    "own": "क्या बोले? एक बार फिर बोलिए",
+    "en": "What did you say? Say it once more",
+    "roman": "kyaa bole? ek baar phir bolie"
+   }
+  },
+  "offers": [
+   {
+    "own": "सत्तर रुपये ले लो",
+    "en": "Take 70 rupees",
+    "roman": "sattar rupye le lo",
+    "number": 1
+   },
+   {
+    "own": "अस्सी रुपये ले लो",
+    "en": "Take 80 rupees",
+    "roman": "assii rupye le lo",
+    "number": 1
+   }
+  ]
+ },
+ "person": {
+  "asked": 400,
+  "low": 230,
+  "less": 320,
+  "deal": 250,
+  "says": {
+   "ask": {
+    "own": "ഫോർട്ട് കൊച്ചിയോ? പാലത്തിൽ ബ്ലോക്കാ. നാനൂറ് രൂപയാകും",
+    "en": "Fort Kochi? The bridge is jammed. It will be 400 rupees",
+    "roman": "phoorTTu kocchiyoo? paalattil blookkaa. naanuurru ruupayaakum"
+   },
+   "less": {
+    "own": "ശരി, നിങ്ങൾക്കായി മുന്നൂറ്റി ഇരുപത് രൂപ",
+    "en": "Fine, for you, 320 rupees",
+    "roman": "shari, ninngaLkkaayi munnuutti irupatu ruupa"
+   },
+   "deal": {
+    "own": "ശരി, ഇരുനൂറ്റി അമ്പത് രൂപ. കയറൂ, പോകാം",
+    "en": "Okay, 250 rupees. Get in, let us go",
+    "roman": "shari, irunuutti ampatu ruupa. kayarruu, pookaam"
+   },
+   "hint": {
+    "own": "എന്താ പറഞ്ഞത്? ഒന്നുകൂടി പറയൂ",
+    "en": "What did you say? Say it once more",
+    "roman": "entaa parrannyatu? onnukuuTi parrayuu"
+   }
+  },
+  "offers": [
+   {
+    "own": "ഇരുനൂറ്റി മുപ്പത് രൂപ തരാം",
+    "en": "I will give 230 rupees",
+    "roman": "irunuutti muppatu ruupa taraam",
+    "number": 2
+   },
+   {
+    "own": "ഇരുനൂറ്റി അമ്പത് രൂപ തരാം",
+    "en": "I will give 250 rupees",
+    "roman": "irunuutti ampatu ruupa taraam",
+    "number": 2
+   }
+  ]
+ },
+ "promise": {
+  "asked": 150,
+  "low": 50,
+  "less": 100,
+  "deal": 60,
+  "says": {
+   "ask": {
+    "own": "ਹਾਲ ਬਾਜ਼ਾਰ? ਭੀੜ ਦੇਖੋ ਜੀ। ਡੇਢ ਸੌ ਰੁਪਏ ਲੱਗਣਗੇ",
+    "en": "Hall Bazaar? Look at the crowd ji. It will be 150 rupees",
+    "roman": "haal baajaar? bhiiR dekho jii. DeDh sau rupae laggaNge"
+   },
+   "less": {
+    "own": "ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ ਸੌ ਰੁਪਏ",
+    "en": "All right ji, for you, 100 rupees",
+    "roman": "chalo jii, tuhaaDe laii sau rupae"
+   },
+   "deal": {
+    "own": "ਠੀਕ ਹੈ ਜੀ, ਸੱਠ ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ",
+    "en": "Okay ji, 60 rupees. Sit down, let us go",
+    "roman": "Thiik hai jii, saTTh rupae. baiTho, challade haan"
+   },
+   "hint": {
+    "own": "ਕੀ ਕਿਹਾ ਜੀ? ਇੱਕ ਵਾਰ ਫਿਰ ਦੱਸੋ",
+    "en": "What did you say ji? Say it once more",
+    "roman": "kii kihaa jii? ikk vaar phir dasso"
+   }
+  },
+  "offers": [
+   {
+    "own": "ਪੰਜਾਹ ਰੁਪਏ ਲੈ ਲਓ",
+    "en": "Take 50 rupees",
+    "roman": "panjaah rupae lai lao",
+    "number": 1
+   },
+   {
+    "own": "ਸੱਠ ਰੁਪਏ ਲੈ ਲਓ",
+    "en": "Take 60 rupees",
+    "roman": "saTTh rupae lai lao",
+    "number": 1
+   }
+  ]
+ },
+ "taxi": {
+  "asked": 400,
+  "low": 200,
+  "less": 310,
+  "deal": 220,
+  "says": {
+   "ask": {
+    "own": "গড়িয়াহাট? ব্রিজে জ্যাম দেখুন। চারশো টাকা লাগবে",
+    "en": "Gariahat? Look at the jam on the bridge. It will be 400 rupees",
+    "roman": "goRiyahaT? brije jjam dekhun. charsho Taka lagbe"
+   },
+   "less": {
+    "own": "আচ্ছা, আপনার জন্য তিনশো দশ টাকা",
+    "en": "Fine, for you, 310 rupees",
+    "roman": "acchha, apnar jonj tinsho dosh Taka"
+   },
+   "deal": {
+    "own": "ঠিক আছে, দুশো কুড়ি টাকা। বসুন, যাওয়া যাক",
+    "en": "Okay, 220 rupees. Sit down, let us go",
+    "roman": "Thik achhe, dusho kuRi Taka. boshun, jaoya jak"
+   },
+   "hint": {
+    "own": "কী বললেন? আর একবার বলুন",
+    "en": "What did you say? Say it once more",
+    "roman": "ki bollen? ar ekbar bolun"
+   }
+  },
+  "offers": [
+   {
+    "own": "দুশো টাকা দেব",
+    "en": "I will give 200 rupees",
+    "roman": "dusho Taka deb",
+    "number": 1
+   },
+   {
+    "own": "দুশো কুড়ি টাকা দেব",
+    "en": "I will give 220 rupees",
+    "roman": "dusho kuRi Taka deb",
+    "number": 2
+   }
+  ]
+ },
+ "bridge": {
+  "asked": 200,
+  "low": 80,
+  "less": 140,
+  "deal": 90,
+  "says": {
+   "ask": {
+    "own": "जुहू का? ट्रॅफिक बघा. दोनशे रुपये होतील",
+    "en": "Juhu? Look at the traffic. It will be 200 rupees",
+    "roman": "juhu kaa? Trephik baghaa. donshe rupye hotil"
+   },
+   "less": {
+    "own": "बरं, तुमच्यासाठी एकशे चाळीस रुपये",
+    "en": "Fine, for you, 140 rupees",
+    "roman": "baran, tumachyaasaaThi ekshe chaaLis rupye"
+   },
+   "deal": {
+    "own": "ठीक आहे, नव्वद रुपये. बसा, निघूया",
+    "en": "Okay, 90 rupees. Sit down, let us go",
+    "roman": "Thik aahe, navvad rupye. basaa, nighuyaa"
+   },
+   "hint": {
+    "own": "काय म्हणालात? पुन्हा एकदा सांगा",
+    "en": "What did you say? Say it once more",
+    "roman": "kaay mhaNaalaat? punhaa ekdaa saangaa"
+   }
+  },
+  "offers": [
+   {
+    "own": "ऐंशी रुपये घ्या",
+    "en": "Take 80 rupees",
+    "roman": "ainshi rupye ghyaa",
+    "number": 1
+   },
+   {
+    "own": "नव्वद रुपये घ्या",
+    "en": "Take 90 rupees",
+    "roman": "navvad rupye ghyaa",
+    "number": 1
+   }
+  ]
+ },
+ "vehicle": {
+  "asked": 200,
+  "low": 80,
+  "less": 140,
+  "deal": 90,
+  "says": {
+   "ask": {
+    "own": "લો ગાર્ડન? ટ્રાફિક જુઓ. બસો રૂપિયા થશે",
+    "en": "Law Garden? Look at the traffic. It will be 200 rupees",
+    "roman": "lo gaarDan? Traaphik juo. baso rupiyaa thashe"
+   },
+   "less": {
+    "own": "ચાલો, તમારા માટે એકસો ચાલીસ રૂપિયા",
+    "en": "Fine, for you, 140 rupees",
+    "roman": "chaalo, tamaaraa maaTe ekso chaalis rupiyaa"
+   },
+   "deal": {
+    "own": "ઠીક છે, નેવું રૂપિયા. બેસો, જઈએ",
+    "en": "Okay, 90 rupees. Sit down, let us go",
+    "roman": "Thik chhe, nevun rupiyaa. beso, jaie"
+   },
+   "hint": {
+    "own": "શું કહ્યું? ફરી એક વાર બોલો",
+    "en": "What did you say? Say it once more",
+    "roman": "shun kahyun? phari ek vaar bolo"
+   }
+  },
+  "offers": [
+   {
+    "own": "એંસી રૂપિયા આપીશ",
+    "en": "I will give 80 rupees",
+    "roman": "ensi rupiyaa aapish",
+    "number": 1
+   },
+   {
+    "own": "નેવું રૂપિયા આપીશ",
+    "en": "I will give 90 rupees",
+    "roman": "nevun rupiyaa aapish",
+    "number": 1
+   }
+  ]
+ },
+ "old": {
+  "asked": 350,
+  "low": 180,
+  "less": 280,
+  "deal": 200,
+  "says": {
+   "ask": {
+    "own": "చార్మినారా? ట్రాఫిక్ చూడండి. మూడు వందల యాభై రూపాయలు అవుతుంది",
+    "en": "Charminar? Look at the traffic. It will be 350 rupees",
+    "roman": "chaarminaaraa? Traaphik chuuDaNDi. muuDu vandala yaabhai ruupaayalu avutundi"
+   },
+   "less": {
+    "own": "సరే, మీ కోసం రెండు వందల ఎనభై రూపాయలు",
+    "en": "Fine, for you, 280 rupees",
+    "roman": "saree, mii koosam reNDu vandala enabhai ruupaayalu"
+   },
+   "deal": {
+    "own": "సరే, రెండు వందల రూపాయలు. కూర్చోండి, వెళ్దాం",
+    "en": "Okay, 200 rupees. Sit down, let us go",
+    "roman": "saree, reNDu vandala ruupaayalu. kuurchooNDi, veLdaam"
+   },
+   "hint": {
+    "own": "ఏమన్నారు? ఇంకోసారి చెప్పండి",
+    "en": "What did you say? Say it once more",
+    "roman": "eemannaaru? inkoosaari cheppaNDi"
+   }
+  },
+  "offers": [
+   {
+    "own": "నూట ఎనభై రూపాయలు ఇస్తాను",
+    "en": "I will give 180 rupees",
+    "roman": "nuuTa enabhai ruupaayalu istaanu",
+    "number": 2
+   },
+   {
+    "own": "రెండు వందల రూపాయలు ఇస్తాను",
+    "en": "I will give 200 rupees",
+    "roman": "reNDu vandala ruupaayalu istaanu",
+    "number": 2
+   }
+  ]
+ },
+ "empty": {
+  "asked": 500,
+  "low": 280,
+  "less": 400,
+  "deal": 300,
+  "says": {
+   "ask": {
+    "own": "ନନ୍ଦନକାନନ? ବହୁତ ଦୂର ବାଟ। ପାଞ୍ଚଶହ ଟଙ୍କା ହେବ",
+    "en": "Nandankanan? It is a long way. It will be 500 rupees",
+    "roman": "nandanakaanana? bahuta dura baaTa. paanchasaha Tankaa heba"
+   },
+   "less": {
+    "own": "ହଉ, ଆପଣଙ୍କ ପାଇଁ ଚାରିଶହ ଟଙ୍କା",
+    "en": "Fine, for you, 400 rupees",
+    "roman": "hau, aapaNanka paain chaarisaha Tankaa"
+   },
+   "deal": {
+    "own": "ଠିକ ଅଛି, ତିନିଶହ ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା",
+    "en": "Okay, 300 rupees. Sit down, let us go",
+    "roman": "Thika achhi, tinisaha Tankaa. basantu, jibaa"
+   },
+   "hint": {
+    "own": "କଣ କହିଲେ? ଆଉ ଥରେ କୁହନ୍ତୁ",
+    "en": "What did you say? Say it once more",
+    "roman": "kaNa kahile? aau thare kuhantu"
+   }
+  },
+  "offers": [
+   {
+    "own": "ଦୁଇଶହ ଅଶୀ ଟଙ୍କା ଦେବି",
+    "en": "I will give 280 rupees",
+    "roman": "duisaha asi Tankaa debi",
+    "number": 2
+   },
+   {
+    "own": "ତିନିଶହ ଟଙ୍କା ଦେବି",
+    "en": "I will give 300 rupees",
+    "roman": "tinisaha Tankaa debi",
+    "number": 1
+   }
+  ]
+ },
+ "flowers": {
+  "asked": 400,
+  "low": 200,
+  "less": 310,
+  "deal": 220,
+  "says": {
+   "ask": {
+    "own": "ಮಲ್ಲಿಗೆ ಹಾರನಾ? ಮದುವೆ ಸೀಸನ್, ನಾನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "en": "A jasmine garland? It is wedding season, it will be 400 rupees",
+    "roman": "mallige haaranaa? maduve siisan, naanuuru ruupaayi aagutte"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಮುನ್ನೂರ ಹತ್ತು ರೂಪಾಯಿ",
+    "en": "Fine, for you, 310 rupees",
+    "roman": "sari, nimagooskara munnuura hattu ruupaayi"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ. ಒಂದು ಗುಲಾಬಿ ಉಚಿತ",
+    "en": "Okay, 220 rupees. One rose is free",
+    "roman": "sari, innuura ippattu ruupaayi. ondu gulaabi uchita"
+   },
+   "hint": {
+    "own": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+    "en": "What did you say? Say it once more",
+    "roman": "eenandri? innondsala heeLi"
+   }
+  },
+  "offers": [
+   {
+    "own": "ಇನ್ನೂರು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 200 rupees",
+    "roman": "innuuru ruupaayi koDtiini",
+    "number": 1
+   },
+   {
+    "own": "ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 220 rupees",
+    "roman": "innuura ippattu ruupaayi koDtiini",
+    "number": 2
+   }
+  ]
+ },
+ "fruit": {
+  "asked": 120,
+  "low": 70,
+  "less": 100,
+  "deal": 80,
+  "says": {
+   "ask": {
+    "own": "ಬಾಳೆಹಣ್ಣಾ? ಒಂದು ಕೆಜಿ ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ",
+    "en": "Bananas? One kilo is 120 rupees",
+    "roman": "baaLehaNNaa? ondu keji nuura ippattu ruupaayi"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ನೂರು ರೂಪಾಯಿ",
+    "en": "Fine, for you, 100 rupees",
+    "roman": "sari, nimagooskara nuuru ruupaayi"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಎಂಬತ್ತು ರೂಪಾಯಿ. ಒಂದು ಹಣ್ಣು ಜಾಸ್ತಿ ಹಾಕಿದ್ದೀನಿ",
+    "en": "Okay, 80 rupees. I put in one extra",
+    "roman": "sari, embattu ruupaayi. ondu haNNu jaasti haakiddiini"
+   },
+   "hint": {
+    "own": "ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+    "en": "What did you say? Say it once more",
+    "roman": "eenandri? innondsala heeLi"
+   }
+  },
+  "offers": [
+   {
+    "own": "ಎಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 70 rupees",
+    "roman": "eppattu ruupaayi koDtiini",
+    "number": 1
+   },
+   {
+    "own": "ಎಂಬತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ",
+    "en": "I will give 80 rupees",
+    "roman": "embattu ruupaayi koDtiini",
+    "number": 1
+   }
+  ]
+ }
+}

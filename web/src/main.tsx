@@ -45,6 +45,7 @@ const comes = !watching && query.has("ride") && import.meta.env.VITE_TRANSPORT !
 const story = !watching && query.has("ride") ? query.get("story") : null;
 if (comes) {
   query.delete("ride");
+  query.delete("story");
   history.replaceState({ ride: true }, "", location.pathname + (query.size ? `?${query}` : ""));
 }
 const scenes = game.loadScenes().then(() => {

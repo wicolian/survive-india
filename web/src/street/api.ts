@@ -20,8 +20,6 @@ export type NpcState = "idle" | "listening" | "talking" | "happy" | "annoyed" | 
 export type StreetLook = "dusk" | "day" | "night" | import("../contract").RideDay;
 
 export interface StreetOptions {
-  /** Optional eye position on the playable pavement. No effect in the regular ride. */
-  pavement?: { distance: number; turn: number; step: number };
   quality?: "auto" | "high" | "low";
   reducedMotion?: boolean;
   /** "webgl" skips WebGPU, for tests. Safari, and so every browser on an iPhone, always gets WebGL 2. */

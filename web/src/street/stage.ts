@@ -272,19 +272,6 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), v = new THREE.Vector3();
   const place = (t: number, swing: number) => {
     const w = canvas.width / canvas.height;
-    if (opts.pavement) {
-      const { distance, turn, step } = opts.pavement;
-      const x = 2.12 + 0.24 * Math.sin(distance * 0.65);
-      const y = 1.61 + (calm ? 0 : Math.sin(step) * 0.024);
-      const z = distance + 1.72;
-      camera.fov = w < 0.85 ? 64 : 51;
-      camera.position.set(x, y, z);
-      const bearing = Math.atan2(x - 0.23, z - 0.24) + turn;
-      camera.lookAt(x - Math.sin(bearing), y - 0.11 / (1 + distance * 0.28), z - Math.cos(bearing));
-      camera.aspect = w;
-      camera.updateProjectionMatrix();
-      return;
-    }
     const tall = w < 0.9;
     const bottom = cover?.bottom ?? (tall ? 0.4 : 0), right = cover?.right ?? 0, top = (cover?.top ?? 0) * Math.min(1, big.room * 10);
     const freeW = w * (1 - right), freeH = 1 - bottom - top;

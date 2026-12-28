@@ -1,22 +1,35 @@
 # Street Stories
 
-Open `/majestic/` to start with Manju or choose a stop in Passport. A link such as `/majestic/?scene=chennai-auto` starts directly in Chennai. There are 12 stops in 10 spoken languages. Instructions are in English. All recordings are synthetic. The words and voices still need native speaker review.
+`/majestic/` opens on the next street that you have not finished. `/majestic/?scene=chennai-auto` opens one street, and `/majestic/?streets` shows the path of all 12. There are 10 spoken languages. The instructions are in English. All voices are computer voices, and native speakers have not checked the words yet.
 
-## Play with a voice
+![The path of 12 streets, with the stamps](../../docs/media/streets-path.webp)
 
-1. Walk up to the character. Select Speak the line and listen to the example. Tap Start microphone, then wait for Listening. The actor holds still while you speak.
-2. The existing recorder sends one completed line to the game's ear. A confirmed match unlocks live conversation with that character. A confirmed near word in a strict language triggers the visual joke. Partial, disputed and uncertain results stay open. The page offers another try or the two recorded choices.
-3. Talk live opens the regular game for that stop, using its existing speech recognition, spoken replies, fare rules, budget and microphone checks. A saved ride or closed budget still takes precedence. The film and tap choices do not determine the fare in a live game.
-4. Complete the short challenge to save a stamp. Reconstruct the phrase and recall the sound. In the Majestic story you bargain, then answer on the way to the bus. Song clips use each existing city's recording and timing. An incorrect recall offers a hint, and a first-try recall on a later run upgrades the stamp.
+## One street
 
-## Play without a microphone
+One tap on "Talk to Selvam" asks for the microphone and starts everything. No other tap is needed.
 
-A browser agent or a person can use the same buttons. Hold Forward or Back, swipe in the street, or press W or S. Skip the walk and Skip clip advance past footage. Listen buttons preview the sounds. Pick a word, put the phrase in order and answer the recall question. A stamp records assisted completion, unaided recall and speech confirmation separately. Only an actual confirmed microphone attempt can earn the spoken mark. Progress stays in local storage under `majestic.v1.` per lesson. No audio goes into the passport.
+1. **Two words.** You hear the word and the one that sounds almost like it. You do not speak yet.
+2. **The line.** You say the word in its line. After three misses the lesson goes on and marks this step "With help".
+3. **The first offer.** The driver names a price that is too high. You say a low offer.
+4. **The second offer.** Only the meaning is on the card. The line comes after four seconds or one miss. Then he agrees.
+5. **From memory.** You say the word again, and only its meaning is there.
 
-## Build and check
+The driver never talks while the microphone is open. After two silent turns he waits for you, and the microphone is closed. A tap on a film skips it.
 
-Run the normal web build. The recorded preview uses `VITE_RECORDED_ONLY=1` with the standalone Vite config, the media in `public/majestic`, and the existing literal recordings and street assets. That preview allows local microphone playback only. The voice grading and live handoff controls are omitted. Keep the review build separate from production.
+## What counts as right
 
-From `web/public/majestic`, run `sha256sum -c ../../majestic/media.sha256` to verify the media. Each stop loads its own imagery. The filmed walk draws decoded frames on a canvas above a street photograph, including during loading. Explore in 3D uses the game's existing real-time street and a pavement camera. The filmed performances are pre-rendered and may contain small shifts in pose and scenery between shots.
+The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts), tests in [`lesson.test.ts`](../src/majestic/lesson.test.ts)).
 
-The lesson data reuses the game's literal pairs plus two Kannada market pairs. The voice verdict checks are in `src/majestic/lesson.test.ts`. A recorded choice, a simulated response or a screenshot does not demonstrate live pronunciation accuracy.
+- "Yes" needs the ear to hear the word of the lesson. An unclear answer is never "Yes" and never "wrong". The page asks again.
+- The joke film plays after your turn only when the ear confirmed the other word. This can happen in Kannada and Bengali. In the other eight languages the ear is less sure, so the card says at most "That may have been mountain".
+- For an offer the words of the price must be heard. The driver checks that he understood you, not how well you pronounce it.
+- Tapping works without a microphone, in a quiet room, and when the voice budget of the day is used up. A tapped step says "You tapped it" and is never counted as spoken.
+
+The stamps stay in this browser, under `majestic.v1.` and the name of the lesson. They hold no sound.
+
+## Files
+
+- [`main.ts`](../src/majestic/main.ts) is the whole flow. [`film.ts`](../src/majestic/film.ts) plays the films over a still picture, so a late or broken film never shows black and never stops the lesson.
+- Only the films of the present street are loaded, and the first one of the next street.
+- New films: `python3 web/scripts/street-clips.py <folder>` checks the prices and lines against [`bargain.json`](../src/majestic/bargain.json), copies the files and writes the checksums. To check them: `cd web/public/majestic && sha256sum -c ../../majestic/media.sha256`.
+- `VITE_RECORDED_ONLY=1` builds a version that never asks for the microphone. It is for previews.

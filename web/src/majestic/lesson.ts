@@ -9,48 +9,44 @@ type Target = {
   gentle: boolean;
 };
 
-/** An incomplete line, a disputed sound or a different slip merits another try.
- * Only the selected pair can trigger the joke. A tap is never a voice verdict. */
-export function pronunciation(
-  line: Target,
-  report: EarReport,
-): "match" | "other" | "retry" {
-  if (
-    report.lang !== line.lang ||
-    report.words.length !== line.words.length ||
-    report.lost ||
-    !isThisLine(report)
-  )
-    return "retry";
-  for (const [i, word] of report.words.entries()) {
-    if (
-      word.meant !== line.words[i]?.own ||
-      word.disputed ||
-      (i !== line.at && word.verdict !== "ok")
-    )
-      return "retry";
-  }
-  const focus = report.words[line.at];
-  if (focus?.verdict === "ok" && focus.heard === focus.meant) return "match";
-  if (
-    focus?.verdict === "slip" &&
-    focus.heard === line.heard.own &&
-    focus.proof === "together" &&
-    report.state === "strict" &&
-    !line.gentle
-  )
-    return "other";
+const sameWords = (own: readonly string[], report: EarReport) =>
+  report.words.length === own.length && report.words.every((w, i) => w.meant === own[i]);
+
+/** Did the player say the word of the lesson?
+ *  "match": the ear heard that word, and the line around it was there. "other": the ear is sure of the other word, and only that
+ *  starts the joke. "retry": all the rest, and then nobody says that the player was wrong. */
+export function pronunciation(line: Target, report: EarReport): "match" | "other" | "retry" {
+  if (report.lang !== line.lang || report.lost || !sameWords(line.words.map((w) => w.own), report) || !isThisLine(report)) return "retry";
+  if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing"))) return "retry";
+  const focus = report.words[line.at]!;
+  if (focus.verdict === "ok" && focus.heard === focus.meant) return "match";
+  const restIsRight = report.words.every((w, i) => i === line.at || w.verdict === "ok");
+  if (focus.verdict === "slip" && focus.heard === line.heard.own && focus.proof === "together" && restIsRight && report.state === "strict" && !line.gentle) return "other";
   return "retry";
 }
 
-export type Stamp = { recalled: boolean; spoken: boolean };
-export function finish(
-  previous: Stamp | undefined,
-  unaided: boolean,
-  spoken: boolean,
-): Stamp {
+/** The ear is not sure, but it may have been the other word. It is good for a tip, and never for a verdict. */
+export const maybeOther = (line: Target, report: EarReport): boolean =>
+  report.lang === line.lang && report.words[line.at]?.verdict === "slip" && report.words[line.at]?.heard === line.heard.own;
+
+/** Did the driver understand the price? Its words are the first `number` words of the line. The sounds of the other words do not matter. */
+export function understood(lang: string, offer: { own: string; number: number }, report: EarReport): boolean {
+  return report.lang === lang && sameWords(offer.own.split(" "), report) && isThisLine(report)
+    && report.words.slice(0, offer.number).every((w) => w.verdict === "ok" && !w.disputed);
+}
+
+export type Stamp = { recalled: boolean; spoken: boolean; steps?: How[] };
+/** How a step was done. "voice": the ear confirmed it. "tap": a card. "helped": the lesson went on without it. */
+export type How = "voice" | "tap" | "helped";
+const RANK: Record<How, number> = { helped: 0, tap: 1, voice: 2 };
+
+export function finish(previous: Stamp | undefined, unaided: boolean, spoken: boolean): Stamp {
   return {
     recalled: unaided || previous?.recalled === true,
     spoken: spoken || previous?.spoken === true,
   };
 }
+
+/** A later run never takes a better one away. */
+export const better = (before: readonly How[] | undefined, now: readonly How[]): How[] =>
+  now.map((how, i) => (before?.[i] && RANK[before[i]] > RANK[how] ? before[i] : how));

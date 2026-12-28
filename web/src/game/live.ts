@@ -82,10 +82,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       speaker: createSpeaker(() => game.get().turn?.session),
       wait: (ms) => new Promise((r) => setTimeout(r, ms)),
       onLevel: pushLevel,
-      onMouth(level) {
-        const mic = game.get().mic;
-        street.mouth(mic === "opening" || mic === "listening" ? 0 : level);
-      },
+      onMouth: street.mouth,
       onStreet: street.npc,
       buzz(kind) {
         navigator.vibrate?.(BUZZ[kind]);
@@ -108,7 +105,6 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
   game.watch(() => {
     const s = game.get();
     if (s.scene) street.setScene(s.scene.id);
-    if (s.mic === "opening" || s.mic === "listening") street.mouth(0);
     street.prop(s.prop);
     street.fare(s.turn?.money.asked || null);
     street.sound((s.screen === "street" || s.screen === "receipt") && s.mic === "off" && !document.hidden);

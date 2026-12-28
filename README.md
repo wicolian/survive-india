@@ -22,9 +22,19 @@ Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [
 
 ## Street Stories
 
-Play a short lesson in [Street Stories](web/majestic/README.md). Choose one of 12 stops in the passport. Hear two sounds, say the line, see what the character understood and try the word again from memory. In Chennai, confusing rain with a mountain brings snow to Marina Beach. In Bengaluru, a lizard can outbid you for an auto.
+[Street Stories](https://survive.kelashik.in/majestic/) is the first lesson before a ride. One tap opens the microphone. After that you only talk, for about a minute, and the page moves on by itself.
 
-Use **Talk live** after a confirmed line or a completed stop to carry the same character into the full voice game. A player without a microphone or a browser agent can finish with the recorded choices. The passport distinguishes recall and speaking.
+| He asks, you offer | He heard the other word | You know it now |
+|---|---|---|
+| ![Selvam in Chennai listens. The card shows the offer of 90 rupees in Tamil](docs/media/streets-offer.webp) | ![Manju in Bengaluru heard halli, lizard, and a lizard sits in his auto](docs/media/streets-heard.webp) | ![The bill at the end: paid 100, asked 200, and three lines that were said](docs/media/streets-bill.webp) |
+
+Each of the 12 streets has one word that is easy to say wrong, and one bargain. You hear both words, say the line, offer a low price, offer again with less help, and say the word from memory. The last street you finish leads to the next one.
+
+- The page says "Yes" only when the ear heard the word. In Kannada and Bengali it can also say which other word it heard. In the other languages it only asks again.
+- Cannot talk now, or no microphone? The same five steps work by tapping, and the stamp says so.
+- Then "Now without help" opens the full ride with the same person.
+
+How it is made: [web/majestic/README.md](web/majestic/README.md).
 
 ## One ride
 

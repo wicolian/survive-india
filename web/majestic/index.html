@@ -1,41 +1,31 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1,viewport-fit=cover"
-  />
-  <title>Street Stories · Survive India</title>
-  <meta name="theme-color" content="#17130f" />
-  <link rel="stylesheet" href="./street.css" />
-  <main>
-    <img id="streetPhoto" alt="" src="./street.jpg" fetchpriority="high" />
-    <canvas
-      id="road"
-      width="432"
-      height="768"
-      aria-label="Manju waiting with his auto"
-    ></canvas>
-    <img id="portrait" alt="" hidden />
-    <canvas id="world" hidden></canvas>
-    <video
-      id="scene"
-      poster="./poster.jpg"
-      preload="auto"
-      playsinline
-      hidden
-    ></video>
-    <header>
-      <button id="home" aria-label="Return to the start" hidden>←</button>
-      <div id="city">Bengaluru <span>ಕನ್ನಡ</span></div>
-      <button id="menu" hidden>Passport</button>
-      <button id="audio" aria-label="Mute" hidden></button>
-    </header>
-    <output id="notice" aria-live="polite"></output
-    ><span id="subtitle" hidden></span
-    ><button id="skipClip" hidden>Skip clip</button>
-    <aside id="panel" aria-live="polite"></aside>
-    <button id="pause" aria-label="Pause scene" hidden>Ⅱ</button>
-    <div id="resume" hidden><button>Continue</button></div>
-  </main>
-  <script type="module" src="./ride.js"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Street Stories, Survive India</title>
+    <meta name="description" content="Bargain with 12 street characters in 10 Indian languages. One tap, then you only talk." />
+    <meta name="theme-color" content="#1a1210" />
+    <link rel="icon" href="../icon.svg" />
+    <link rel="stylesheet" href="../src/majestic/street.css" />
+  </head>
+  <body>
+    <img id="back" alt="" />
+    <main id="stage" data-view="start">
+      <div id="scene">
+        <img id="still" alt="" fetchpriority="high" />
+        <video id="loop" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <video id="film" playsinline preload="none"></video>
+      </div>
+      <button id="skip" aria-label="Skip the film" hidden></button>
+      <header id="top" hidden>
+        <button id="close" aria-label="Close this lesson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+        <div id="bar" role="progressbar" aria-label="Steps of this lesson" aria-valuemin="0" aria-valuemax="5"><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="meter" hidden><small>Fare</small><b></b></div>
+      </header>
+      <p id="sub" hidden></p>
+      <div id="panel"></div>
+    </main>
+    <script type="module" src="../src/majestic/main.ts"></script>
+  </body>
 </html>

@@ -1,0 +1,410 @@
+{
+ "bridge": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "दोनशे रुपये होतील. चला!",
+    "roman": "donshe rupye hotil. chalaa!",
+    "en": "It’ll be 200 rupees. Let’s go!"
+   },
+   "less": {
+    "own": "बरं, तुमच्यासाठी एकशे चाळीस रुपये",
+    "roman": "baran, tumachyaasaaThi ekshe chaaLis rupye",
+    "en": "Fine, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ठीक आहे, नव्वद रुपये. बसा, निघूया",
+    "roman": "Thik aahe, navvad rupye. basaa, nighuyaa",
+    "en": "Okay, 90 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "पुन्हा एकदा हळू सांगा.",
+    "roman": "punhaa ekdaa haLu saangaa.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "empty": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ନନ୍ଦନକାନନ? ପାଞ୍ଚଶହ ଟଙ୍କା ହେବ",
+    "roman": "nandanakaanana? paanchasaha Tankaa heba",
+    "en": "Nandankanan? 500 rupees."
+   },
+   "less": {
+    "own": "ହଉ, ଆପଣଙ୍କ ପାଇଁ ଚାରିଶହ ଟଙ୍କା",
+    "roman": "hau, aapaNanka paain chaarisaha Tankaa",
+    "en": "Fine, for you, 400 rupees"
+   },
+   "deal": {
+    "own": "ଠିକ ଅଛି, ତିନିଶହ ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା",
+    "roman": "Thika achhi, tinisaha Tankaa. basantu, jibaa",
+    "en": "Okay, 300 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ଆଉ ଥରେ ଧୀରେ କୁହନ୍ତୁ।",
+    "roman": "aau thare dhire kuhantu.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "flowers": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಮಲ್ಲಿಗೆ ಹಾರನಾ? ಮದುವೆ ಸೀಸನ್, ನಾನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "roman": "mallige haaranaa? maduve siisan, naanuuru ruupaayi aagutte",
+    "en": "A jasmine garland? It is wedding season, it will be 400 rupees"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಮುನ್ನೂರ ಹತ್ತು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara munnuura hattu ruupaayi",
+    "en": "Fine, for you, 310 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ.",
+    "roman": "sari, innuura ippattu ruupaayi.",
+    "en": "Okay, 220 rupees."
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "fruit": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಬಾಳೆಹಣ್ಣಾ? ಒಂದು ಕೆಜಿ ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ",
+    "roman": "baaLehaNNaa? ondu keji nuura ippattu ruupaayi",
+    "en": "Bananas? One kilo is 120 rupees"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ನೂರು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara nuuru ruupaayi",
+    "en": "Fine, for you, 100 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಎಂಬತ್ತು ರೂಪಾಯಿ.",
+    "roman": "sari, embattu ruupaayi.",
+    "en": "Okay, 80 rupees."
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "old": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "చార్మినారా? మూడు వందల యాభై రూపాయలు అవుతుంది",
+    "roman": "chaarminaaraa? muuDu vandala yaabhai ruupaayalu avutundi",
+    "en": "Charminar? 350 rupees."
+   },
+   "less": {
+    "own": "సరే, మీ కోసం రెండు వందల ఎనభై రూపాయలు",
+    "roman": "saree, mii koosam reNDu vandala enabhai ruupaayalu",
+    "en": "Fine, for you, 280 rupees"
+   },
+   "deal": {
+    "own": "సరే, రెండు వందల రూపాయలు. కూర్చోండి, వెళ్దాం",
+    "roman": "saree, reNDu vandala ruupaayalu. kuurchooNDi, veLdaam",
+    "en": "Okay, 200 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ఇంకోసారి నెమ్మదిగా చెప్పండి.",
+    "roman": "inkoosaari nemmadigaa cheppaNDi.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "ox": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "करोल बाग? दो सौ रुपये लगेंगे",
+    "roman": "karol baag? do sau rupye lagenge",
+    "en": "Karol Bagh? 200 rupees."
+   },
+   "less": {
+    "own": "चलो ठीक है, आपके लिए एक सौ चालीस रुपये",
+    "roman": "chalo Thiik hai, aapke lie ek sau chaaliis rupye",
+    "en": "All right, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ठीक है, अस्सी रुपये। बैठो, चलते हैं",
+    "roman": "Thiik hai, assii rupye. baiTho, chalte hain",
+    "en": "Okay, 80 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "एक बार फिर धीरे से बोलिए।",
+    "roman": "ek baar phir dhiire se bolie.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "person": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ഫോർട്ട് കൊച്ചിയോ? നാനൂറ് രൂപയാകും",
+    "roman": "phoorTTu kocchiyoo? naanuurru ruupayaakum",
+    "en": "Fort Kochi? 400 rupees."
+   },
+   "less": {
+    "own": "ശരി, നിങ്ങൾക്കായി മുന്നൂറ്റി ഇരുപത് രൂപ",
+    "roman": "shari, ninngaLkkaayi munnuutti irupatu ruupa",
+    "en": "Fine, for you, 320 rupees"
+   },
+   "deal": {
+    "own": "ശരി, ഇരുനൂറ്റി അമ്പത് രൂപ. കയറൂ, പോകാം",
+    "roman": "shari, irunuutti ampatu ruupa. kayarruu, pookaam",
+    "en": "Okay, 250 rupees. Get in, let us go"
+   },
+   "hint": {
+    "own": "ഒന്നുകൂടി പതുക്കെ പറയൂ.",
+    "roman": "onnukuuTi patukke parrayuu.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "promise": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ਹਾਲ ਬਾਜ਼ਾਰ? ਡੇਢ ਸੌ ਰੁਪਏ ਲੱਗਣਗੇ",
+    "roman": "haal baajaar? DeDh sau rupae laggaNge",
+    "en": "Hall Bazaar? 150 rupees."
+   },
+   "less": {
+    "own": "ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ ਸੌ ਰੁਪਏ",
+    "roman": "chalo jii, tuhaaDe laii sau rupae",
+    "en": "All right ji, for you, 100 rupees"
+   },
+   "deal": {
+    "own": "ਠੀਕ ਹੈ ਜੀ, ਸੱਠ ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ",
+    "roman": "Thiik hai jii, saTTh rupae. baiTho, challade haan",
+    "en": "Okay ji, 60 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ਇੱਕ ਵਾਰ ਫਿਰ ਹੌਲੀ ਦੱਸੋ ਜੀ।",
+    "roman": "ikk vaar phir haulii dasso jii.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "rain": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "மெரினாவா? இருநூறு ரூபாய் ஆகும்",
+    "roman": "merinaavaa? irunuuru ruubaay aagum",
+    "en": "Marina beach? 200 rupees."
+   },
+   "less": {
+    "own": "சரி, உங்களுக்காக நூத்தி ஐம்பது ரூபாய்",
+    "roman": "sari, ungaLukkaaga nuutti aimbadu ruubaay",
+    "en": "Fine, for you, 150 rupees"
+   },
+   "deal": {
+    "own": "சரி, நூறு ரூபாய். உக்காருங்க, போலாம்",
+    "roman": "sari, nuuru ruubaay. ukkaarunga, poolaam",
+    "en": "Okay, 100 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "இன்னொரு தடவை மெதுவா சொல்லுங்க.",
+    "roman": "innoru taDavai meduvaa sollunga.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "taxi": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "চারশো টাকা লাগবে। চলুন!",
+    "roman": "charsho Taka lagbe. cholun!",
+    "en": "It’ll be 400 rupees. Let’s go!"
+   },
+   "less": {
+    "own": "আচ্ছা, আপনার জন্য তিনশো দশ টাকা",
+    "roman": "acchha, apnar jonj tinsho dosh Taka",
+    "en": "Fine, for you, 310 rupees"
+   },
+   "deal": {
+    "own": "ঠিক আছে, দুশো কুড়ি টাকা। বসুন, যাওয়া যাক",
+    "roman": "Thik achhe, dusho kuRi Taka. boshun, jaoya jak",
+    "en": "Okay, 220 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "কী বললেন? আর একবার ধীরে বলুন।",
+    "roman": "ki bollen? ar ekbar dhire bolun.",
+    "en": "What did you say? Say it again slowly."
+   }
+  }
+ },
+ "vehicle": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "બસો રૂપિયા થશે. ચાલો?",
+    "roman": "baso rupiyaa thashe. chaalo?",
+    "en": "That’s 200 rupees. Shall we go?"
+   },
+   "less": {
+    "own": "ચાલો, તમારા માટે એકસો ચાલીસ રૂપિયા",
+    "roman": "chaalo, tamaaraa maaTe ekso chaalis rupiyaa",
+    "en": "Fine, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ઠીક છે, નેવું રૂપિયા. બેસો, જઈએ",
+    "roman": "Thik chhe, nevun rupiyaa. beso, jaie",
+    "en": "Okay, 90 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ફરી એક વાર ધીમે બોલો.",
+    "roman": "phari ek vaar dhime bolo.",
+    "en": "Say it again, slowly."
+   }
+  }
+ },
+ "village": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಮೆಜೆಸ್ಟಿಕ್ಕಾ? ಮುನ್ನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "roman": "mejesTikkaa? munnuuru ruupaayi aagutte",
+    "en": "Majestic? 300 rupees."
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಇನ್ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara innuura nalavattu ruupaayi",
+    "en": "Fine, for you, 240 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ, ಹೋಗೋಣ",
+    "roman": "sari, nuura eppattu ruupaayi. kuutkoLLi, hoogooNa",
+    "en": "Okay, 170 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  }
+ }
+}
