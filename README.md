@@ -45,6 +45,15 @@ You moved to a new city in India. You can read a phrase list, but the auto drive
 
 **Real people played it.** [Three friends of the maker](https://survive.kelashik.in/site/three-friends.mp4) played on camera, on their own phones and a tablet. A first-time player bargained in Kannada from 220 to 160 rupees with no help.
 
+What they ran into, and what we changed the same day:
+
+| What happened | What it does now |
+|---|---|
+| "Too many words." One player stopped halfway | The ride shows one thing to read at a time |
+| Two Tamil speakers landed in a Kannada street | The first visit asks what you speak and which city you are in |
+| One said hello five times before the mic heard it | The mic adjusts to how quiet the room is |
+| The driver heard "rice" for "brother", and part of that was our mistake: the word ran into the next one | A word that runs into the next one is no longer blamed |
+
 ## Why you can trust the ear
 
 A teacher who blames you for a right word is worse than no teacher. So we tested it on 1,200 Kannada words that 126 real people said right:
@@ -56,7 +65,7 @@ A teacher who blames you for a right word is worse than no teacher. So we tested
 
 It works like this. Sarvam Saaras listens again to many shorter pieces of the same recording, where it has less context to repair your mistake with. Rust compares the answers. A word is a slip only when three listens agree. If they do not agree, the ear says "not sure" and blames nobody.
 
-The price of being careful: it misses slips. Of 28 slips put into real voices it caught 12. [All numbers, the method and the limits](docs/how-it-works.md) | [Check the claim yourself](packages/strict-ear/examples/clips/README.md) with two clips
+The price of being careful: it lets some slips pass. We put 28 slips into real voices. It caught all 12 with a wrong sound, and none of the 16 where only the length of the last vowel is wrong: it forgives those by rule. No native speaker has checked our lines yet. [All numbers, the method and the limits](docs/how-it-works.md) | [Check the claim yourself](packages/strict-ear/examples/clips/README.md) with two clips
 
 ## Sarvam at the heart
 
