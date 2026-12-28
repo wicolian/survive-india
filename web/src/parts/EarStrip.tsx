@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { EarReport, EarWord } from "../contract";
+import { choice } from "../ear/choice";
 import { inDoubt } from "../ear/doubt";
 import { SETTLE, tileMs, tilesOf } from "../game/store";
 import { htmlLang, t } from "../i18n";
@@ -48,7 +49,8 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false,
       data-many={report.words.filter((w) => w.verdict === "slip" || w.verdict === "missing").length > 1 || undefined}
       style={{ "--flip-at": `${flipAt}ms` } as CSSProperties}>
       {report.words.map((w, i) => {
-        const asks = inDoubt(w);
+        const other = choice(report, w, { more: t("choice.more"), less: t("choice.less") });
+        const asks = !!other || inDoubt(w);
         const turned = w.verdict === "slip" && !asks;
         const mark = asks ? undefined : MARK[w.verdict];
         const from = n;
@@ -81,10 +83,10 @@ export function EarStrip({ report, open = -1, fixed = [], onOpen, ready = false,
             <span className="word-mark" aria-hidden="true">
               {mark && <Icon name={mark} size={14} />}
               {turned && w.slip?.heardMeaning}
-              {w.verdict === "missing" && t("strip.gone")}
-              {w.verdict === "unsure" && oneUnsure && t("strip.notSure")}
+              {other ? other.said : w.verdict === "missing" && t("strip.gone")}
+              {!other && w.verdict === "unsure" && oneUnsure && t("strip.notSure")}
             </span>
-            <span className="sr">{calm && w.verdict === "unsure" ? w.meantRoman : says(w)}</span>
+            <span className="sr">{other ? t("choice.words", other) : calm && w.verdict === "unsure" ? w.meantRoman : says(w)}</span>
           </>
         );
         return (

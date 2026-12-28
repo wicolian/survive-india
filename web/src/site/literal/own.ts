@@ -4,6 +4,7 @@ import type { EarReport, EarWord, Lang, SayOut } from "../../contract";
 import { LINE, WORD } from "../../audio/endpoint";
 import type { MicProblem, Recorder } from "../../audio/recorder";
 import { askOnly, decide, inDoubt } from "../../ear/doubt";
+import { choice } from "../../ear/choice";
 import { isThisLine } from "../../ear/other-line";
 import { ask, askLine, EarError } from "../ear";
 import { languageNow, onLanguage } from "./hero";
@@ -129,15 +130,18 @@ function tile(own: string, roman: string) {
 function showAnswer({ report, words, asks }: NonNullable<typeof answer>) {
   tiles.replaceChildren(...words.map((w) => {
     const li = tile(w.meant, w.meantRoman), tone = toneOf(w, report);
-    li.dataset.tone = tone;
-    const what = el("small", text.tile[tone](w.heardRoman), PAGE);
+    const other = choice(report, w, text);
+    li.dataset.tone = other ? "ask" : tone;
+    const what = el("small", other?.said ?? text.tile[tone](w.heardRoman), PAGE);
     if (tone === "ok") what.className = "sr"; // the eye gets a check mark
     li.append(what);
     return li;
   }));
   const w = words[firstToTell(words, report)], tone = w && toneOf(w, report);
+  const other = w && choice(report, w, text);
   const meaning = w?.slip?.heardMeaning ?? "", tip = w?.slip?.tip ?? "";
   const [title, cue] = !w ? [text.allClear(words.length), ""]
+    : other ? [text.saidWord(other.said, other.heardMeaning), text.needWord(other.need, other.meantMeaning)]
     : tone === "slip" ? [text.heard(w.heardRoman, meaning), text.heardCue(w.meantRoman, tip)]
     : tone === "ask" ? [text.sounded(w.meantRoman, w.heardRoman, meaning), asks ? text.askCue(w.meantRoman) : text.soundedCue(tip)]
     : [tone === "missing" ? text.missing(w.meantRoman) : text.unsure(w.meantRoman), text.againCue];

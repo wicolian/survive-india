@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { EarReport, EarWord } from "../contract";
+import { choice } from "../ear/choice";
 import { inDoubt } from "../ear/doubt";
 import { plainFor } from "../ear/plain";
 import { htmlLang, rich, t } from "../i18n";
@@ -53,6 +54,11 @@ export const Why = () => (
   </details>
 );
 
+export function wordChoice(report: EarReport, word: EarWord) {
+  const words = choice(report, word, { more: t("choice.more"), less: t("choice.less") });
+  return words && t("choice.words", words);
+}
+
 /** One word and what to do about it. A word in doubt gets no blame. */
 export function WordLines({ word, report, dropped = false }: Props) {
   const { lang } = report;
@@ -61,6 +67,8 @@ export function WordLines({ word, report, dropped = false }: Props) {
       {roman} <span lang={htmlLang(lang)}>{text}</span>
     </strong>
   );
+  const other = wordChoice(report, word);
+  if (other) return <p>{other}</p>;
   const meant = say(word.meantRoman, word.meant, word.verdict === "unsure" ? "unsure" : "right");
   if (inDoubt(word)) {
     return (

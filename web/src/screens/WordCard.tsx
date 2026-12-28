@@ -6,7 +6,7 @@ import { htmlLang, languageName, t } from "../i18n";
 import { CorrectionCard } from "../parts/Correction";
 import { EarStrip } from "../parts/EarStrip";
 import { Heard } from "../parts/HowHeard";
-import { Proof } from "../parts/WordLines";
+import { Proof, wordChoice } from "../parts/WordLines";
 
 /** One word of the ride, in the look of every correction. `onCompare` and `onHow`: only in a recorded ride, which waits when
  *  the viewer looks closer. */
@@ -17,7 +17,8 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   if (!word) return null;
   const fixed = ear.fixed.includes(ear.open);
   const asks = inDoubt(word);
-  const slip = word.verdict === "slip";
+  const other = wordChoice(report, word);
+  const slip = !other && word.verdict === "slip";
   // One try did not pass, and the ear may be the reason. Then the player compares.
   const tried = canMishear(report) && word.verdict === "unsure" && ear.tries > 0;
   const own = !!state.sample;
@@ -25,7 +26,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
     label, tone, on: state.playing === what,
     onTap: () => (onCompare ? onCompare(what === "right") : void game.listenTo(what)),
   });
-  const yours = word.verdict === "ok" ? "right" : asks || word.verdict === "unsure" ? "unsure" : "wrong";
+  const yours = word.verdict === "ok" ? "right" : other || asks || word.verdict === "unsure" ? "unsure" : "wrong";
   const sounds = fixed
     ? [sound("before", t("ear.playBefore"), "wrong"), sound("yours", t("ear.playNow"), "right")]
     : [
@@ -37,6 +38,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
 
   const meant = word.meantRoman;
   const tip = fixed ? t("ear.fixed", { meant })
+    : other ? other
     : tried ? (ear.dropped ? t("try.open", { language: languageName(report.lang, state.ui) }) : t("try.compare"))
     : ear.dropped ? t("ask.dropped")
     : slip ? (!asks && ear.tries > 0 ? t(ear.tries > 1 ? "ear.takesTime" : "slip.notYet") : (word.slip?.tip ?? t("ask.line", { meant })))

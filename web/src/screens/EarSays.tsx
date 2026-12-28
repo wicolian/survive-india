@@ -6,7 +6,7 @@ import { useGame } from "../game/live";
 import { t } from "../i18n";
 import { Icon } from "../parts/Icon";
 import { HowHeard } from "../parts/HowHeard";
-import { Why, WordLines } from "../parts/WordLines";
+import { Why, wordChoice, WordLines } from "../parts/WordLines";
 
 /** A word that was not heard well is never called right, and never a slip. */
 export function notHeard({ words }: EarReport): string | null {
@@ -44,7 +44,7 @@ export function EarSays({ ear, busy = ear.mic !== "off", read = false }: { ear: 
           <WordLines word={word} report={answer.report} dropped={answer.dropped?.includes(ear.open) ?? false} />
         </div>
       ) : (
-        !read && <p className="word-lines">{notHeard(answer.report) ?? allHeard(answer.report)}</p>
+        !read && <p className="word-lines">{(about && wordChoice(answer.report, about)) ?? notHeard(answer.report) ?? allHeard(answer.report)}</p>
       )}
       {answer.clip && (word || !read) && (
         <button type="button" className="ab-button" data-tone={word?.verdict === "slip" && !ear.asks ? "wrong" : "unsure"} disabled={busy} onClick={playWord}>
