@@ -10,7 +10,7 @@ export interface FilmText {
   saved: string;
   name: string;
 }
-export interface Film { tape: Tape; paint(): void }
+export interface Film { tape: Tape; paint(): void; /** The last picture once more: a film takes only what is painted. */ hold(): void }
 
 /** Null: this browser records nothing. `ctx` must run already. */
 export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ctx: AudioContext): Film | null {
@@ -129,5 +129,5 @@ export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ct
     }).catch(() => {});
     return () => { over = true; try { src.stop(); } catch { /* it never started */ } src.disconnect(); };
   }, 1);
-  return made && { tape: made, paint };
+  return made && { tape: made, paint, hold: () => g.drawImage(canvas, 0, 0) };
 }

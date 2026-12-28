@@ -7,13 +7,13 @@ import { openGame } from "./live";
 import type { Game } from "./store";
 
 // A phone with a 3D street, a microphone and a camera. The game, the song and the bill are the real ones.
-const phone = vi.hoisted(() => ({ calm: false, filming: false, film: Promise.resolve<File | null>(null), long: 10 }));
+const phone = vi.hoisted(() => ({ calm: false, filming: false, film: Promise.resolve<File | null>(null), long: 10, taken: [] as string[], street: null as (() => void) | null }));
 let game: Game;
 vi.mock("./live", async (real) => ({ ...(await real<typeof import("./live")>()), useGame: () => ({ game, state: game.get() }) }));
-vi.mock("../stage/street", () => ({ street: new Proxy({}, { get: (_, part) => () => (part === "dances" ? !phone.calm : part === "camera" ? {} : undefined) }) }));
+vi.mock("../stage/street", () => ({ street: new Proxy({}, { get: (_, part) => (paint: () => void) => (part === "after" ? void (phone.street = paint) : part === "dances" ? !phone.calm : part === "camera" ? {} : undefined) }) }));
 vi.mock("../stage/film", () => ({ filmOf: () => {
   phone.filming = true;
-  return { paint() {}, tape: { stop: () => phone.film.finally(() => { phone.filming = false; }), drop() { phone.filming = false; } } };
+  return { paint: () => phone.taken.push("street"), hold: () => phone.taken.push("last picture"), tape: { stop: () => phone.film.finally(() => { phone.filming = false; }), drop() { phone.filming = false; } } };
 } }));
 vi.mock("../audio/chime", () => ({ chime() {}, openContext: () => ({}) }));
 vi.mock("../audio/recorder", () => ({ MicError: class extends Error {}, createRecorder: () => ({ record: async () => ({ wav: new Blob(["line"]), seconds: 1, spoke: true }), finish() {}, cancel() {} }) }));
@@ -84,3 +84,17 @@ it("a slow phone hears the whole song and gets its film: the sound begins late, 
   await wait(450);
   expect(screen()).toContain("Share the video");
 }, 9000);
+
+it("the film ends on his last picture, and not on the street that makes room for the bill", async () => {
+  const { screen, win } = rides(async (_, o) => { o?.onStart?.(); await new Promise((r) => setTimeout(r, 100)); return "played"; });
+  phone.film = Promise.resolve(new File(["this ride"], "survive-india.mp4", { type: "video/mp4" }));
+  const frames = setInterval(() => phone.street?.(), 16);
+  await game.loadScenes();
+  await win();
+  await vi.waitFor(() => expect(screen()).toContain('class="receipt"'));
+  expect(phone.taken).toContain("street");
+  phone.taken.length = 0;
+  await vi.waitFor(() => expect(phone.filming).toBe(false));
+  clearInterval(frames);
+  expect(new Set(phone.taken)).toEqual(new Set(["last picture"]));
+});

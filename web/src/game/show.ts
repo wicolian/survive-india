@@ -37,8 +37,13 @@ export function startShow(game: Game, song: Parameters<typeof sing>[1]): void {
       street.after(() => { const ms = performance.now(); if (ms - last < 30) return; last = ms; film.paint(); });
       return {
         async stop() {
-          await new Promise((r) => setTimeout(r, 350));
-          try { return await film.tape.stop(); } finally { street.after(null); }
+          // The street makes room for the bill now. The film ends on his last pose, while the sound of it runs out.
+          street.after(null);
+          const pose = setInterval(film.hold, 33);
+          try {
+            await new Promise((r) => setTimeout(r, 350));
+            return await film.tape.stop();
+          } finally { clearInterval(pose); }
         },
         drop() { street.after(null); film.tape.drop(); },
       };
