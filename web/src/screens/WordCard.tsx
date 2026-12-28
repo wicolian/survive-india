@@ -1,9 +1,10 @@
 import { useGame } from "../game/live";
+import { change, markHeard, markMeant, nextAim } from "../ear/aim";
 import { inDoubt, canMishear } from "../ear/doubt";
 import { evidence } from "../ear/listens";
-import { canRetryPhrase, showsScript, type Ear, type Heard as Sound } from "../game/store";
-import { htmlLang, languageName, t } from "../i18n";
-import { CorrectionCard } from "../parts/Correction";
+import { canRetryPhrase, LATER_TRIES, showsScript, type Ear, type Heard as Sound } from "../game/store";
+import { htmlLang, languageName, rich, t } from "../i18n";
+import { CorrectionCard, MarkedWord } from "../parts/Correction";
 import { FilePick } from "../parts/FilePick";
 import { Icon } from "../parts/Icon";
 import { EarStrip } from "../parts/EarStrip";
@@ -41,26 +42,47 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   const meant = word.meantRoman;
   const whole = !onCompare && canRetryPhrase(ear);
   const attempt = ear.phrase?.at === ear.open ? ear.phrase : null;
+  // The part to change, the same one over all tries until it is right.
+  const aim = fixed || other || word.verdict === "ok" ? undefined : ear.aims?.[ear.open] ?? nextAim(undefined, word);
+  const mark = aim && markMeant(word, aim);
   const label = state.mic === "off" ? t("ear.whole")
     : t(state.mic === "opening" ? "talk.opening" : state.mic === "listening" ? "talk.listening" : "talk.sending");
-  const phrase = whole ? (
-    <p className="phrase-line">
-      {report.words.map((w, i) => <span key={i}>{i ? " " : ""}{i === ear.open ? <mark>{w.meantRoman}</mark> : w.meantRoman}</span>)}
-    </p>
-  ) : null;
-  const tip = fixed ? t("ear.fixed", { meant })
-    : whole && attempt?.end ? t(attempt.end === "right" ? "ear.clear" : "fresh.open", { meant })
-    : whole && state.byFile ? <FilePick className="link" disabled={state.mic !== "off"} onFile={(file) => void game.retryPhrase(file)}>{t("how.whole")}</FilePick>
-    : whole ? (
+  const sayWhole = !whole ? null
+    : state.byFile ? <FilePick className="link" disabled={state.mic !== "off"} onFile={(file) => void game.retryPhrase(file)}>{t("how.whole")}</FilePick>
+    : (
       <button type="button" className="link" disabled={state.mic !== "off" && !(attempt && state.mic === "listening")} onClick={() => void game.retryPhrase()}>
         <Icon name={attempt && state.mic === "listening" ? "stop" : "mic"} size={18} />
         {state.mic === "off" ? t("listen.unsure") + ". " : ""}{label}
       </button>
-    )
+    );
+  // With no part to work on the line itself is the next step. With one, the line comes when the player says it.
+  const line = whole && (attempt || !aim);
+  const phrase = line ? (
+    <p className="phrase-line">
+      {report.words.map((w, i) => <span key={i}>{i ? " " : ""}{i !== ear.open ? w.meantRoman : mark ? <b><MarkedWord parts={mark} /></b> : <mark>{w.meantRoman}</mark>}</span>)}
+    </p>
+  ) : null;
+
+  // What the last try was. Only what the ear reported: a part that is right now, or the letters that came out.
+  const missed = !!ear.takes[ear.open] && !asks;
+  const now = missed && slip && aim ? { off: change(word, aim), heard: markHeard(word, aim) } : null;
+  const thisTry = !aim || !missed ? null
+    : sayWhole ? sayWhole
+    : now ? (aim.done && now.off ? rich("ear.oneMore", { done: <b>{aim.done}</b>, right: <b>{now.off.right}</b>, wrong: now.off.wrong })
+      : rich("ear.thisTime", { heard: <b>{now.heard ? <MarkedWord parts={now.heard} /> : word.heardRoman}</b> }))
+    : word.verdict === "missing" ? t("ear.missing", { meant })
+    : t("ear.unsure");
+  const wayOut = ear.tries > 1 && ear.tries < LATER_TRIES && !ear.dropped && <> <span className="or-later">{t("ear.orLater")}</span></>;
+
+  const tip = fixed ? t("ear.fixed", { meant })
+    : whole && attempt?.end ? t(attempt.end === "right" ? "ear.clear" : "fresh.open", { meant })
+    : line ? sayWhole
     : other ? other
-    : tried ? (ear.dropped ? t("try.open", { language: languageName(report.lang, state.ui) }) : t("try.compare"))
+    : tried && ear.dropped && !whole ? t("try.open", { language: languageName(report.lang, state.ui) })
+    : aim?.tip && (slip || missed) ? <>{aim.tip}{wayOut}</>
+    : tried ? t("try.compare")
     : ear.dropped ? t("ask.dropped")
-    : slip ? (!asks && ear.tries > 0 ? t(ear.tries > 1 ? "ear.takesTime" : "slip.notYet") : (word.slip?.tip ?? t("ask.line", { meant })))
+    : slip ? t("ask.line", { meant })
     : word.verdict === "missing" ? `${t("ear.missing", { meant })} ${t("ear.missingTip")}`
     : word.verdict === "unsure" ? `${t("ear.unsure")} ${t("ear.unsureTip", { meant })}`
     : t("ear.clear", { meant });
@@ -71,7 +93,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   return (
     <div className="word-card" role="status">
       <CorrectionCard
-        prompt={phrase} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!word.slip?.tip} meaning={word.slip?.meantMeaning}
+        prompt={phrase} mark={mark} tried={thisTry} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!aim?.tip} meaning={word.slip?.meantMeaning}
         sounds={sounds} busy={state.mic !== "off"} tip={tip} fold={t("start.more")} onOpen={onHow}
         proof={(slip || listens || several) && (() => (
           <>
