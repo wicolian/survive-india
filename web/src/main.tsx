@@ -39,7 +39,7 @@ const { game, watch, word } = nextDay
     : { game: openGame(net, ui, { takes }), watch: null, word: null };
 if (!watching) void takes.tidy();
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
-// "Now bargain for the fare" on the front page: straight to the street of that city. The link counts once, and "back" is the front page.
+// The dare on the front page ("below ₹200?"): straight to the street of that city. The link counts once, and "back" is the front page.
 const comes = !watching && query.has("ride") && import.meta.env.VITE_TRANSPORT !== "mock";
 if (comes) {
   query.delete("ride");
