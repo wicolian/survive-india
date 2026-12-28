@@ -1,5 +1,5 @@
 /** A canned street, so that every screen and every state can be seen without a server.
- *  `?say=slip,ok,win` sets what happens on each turn. `?ms=300` sets how slow the network is. */
+ *  `?say=slip,ok,win` sets what happens on each turn, and `?drill=slip,two,other,ok` on each try of one word. `?ms=300` sets how slow the network is. */
 import type { CallOut, EarAkshara, EarReport, EarWord, Line, Manner, Misheard, Mood, OwnNo, OwnPlace, OwnTalk, OwnTurn, OwnWord, ReviewOut, SayOut, SceneInfo, SlipKind, StreetReading, TurnOut } from "../contract";
 import { EAR_RATE, encodeWav } from "../audio/wav";
 import { NetError, type Failure, type Transport } from "./transport";
@@ -9,7 +9,7 @@ import REACH from "./reach.json";
 /** The last instruction of a made-up talk. */
 const COME = "Don’t call. Come here this evening.";
 
-type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "split" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | "odd" | Failure;
+type Outcome = "ok" | "slip" | "two" | "other" | "both" | "ask" | "unsure" | "split" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | "odd" | Failure;
 
 interface Trap {
   word: number;
@@ -22,6 +22,8 @@ interface Trap {
   prop?: string;
   tip: string;
   answer: [text: string, roman: string, meaning: string];
+  /** Another part of the word is off too. `two`: both of them. `other`: only that one, and the first is right. */
+  more?: Record<"two" | "other", Pick<Trap, "heard" | "kind" | "at" | "tip">>;
 }
 
 /** Words are split by `|`, aksharas by spaces, script and Roman by `:`. */
@@ -82,6 +84,10 @@ const SAY: Record<string, { says: string; meaning: string; trap: Trap }> = {
       meant: "I will give",
       meaning: "",
       tip: "Make the ee long: count two beats.",
+      more: {
+        two: { heard: "ಗೊ:go ಡ್ತಿ:Dti ನಿ:ni", kind: "voicing", at: [0, 1], tip: "No hum in the throat for k." },
+        other: { heard: "ಗೊ:go ಡ್ತೀ:Dtee ನಿ:ni", kind: "voicing", at: [0], tip: "No hum in the throat for k." },
+      },
       answer: ["ಏನಂದ್ರಿ? ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ", "eenandri? innondsala heeLi", "What did you say? Say it once more"],
     },
   },
@@ -204,8 +210,9 @@ function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN")
     const same = { ...base, heard: base.meant, heardRoman: base.meantRoman, aksharas };
     // "both": a slip, and another word that the ear could not tell.
     if (i !== trap.word) return { ...same, verdict: outcome === "both" && i === (trap.word ? 0 : 1) ? "unsure" : "ok" };
-    if (outcome === "slip" || outcome === "both" || outcome === "ask") {
-      const heard = syllables(trap.heard);
+    if (outcome === "slip" || outcome === "two" || outcome === "other" || outcome === "both" || outcome === "ask") {
+      const off = ((outcome === "two" || outcome === "other") && trap.more?.[outcome]) || trap;
+      const heard = syllables(off.heard);
       const line = AGAIN[id] && hint(`again ${id}`);
       return {
         ...base,
@@ -214,11 +221,11 @@ function listen(id: string, outcome: Outcome, lang: SceneInfo["lang"] = "kn-IN")
         heardRoman: roman(heard),
         verdict: "slip",
         proof: outcome === "ask" ? "alone" : "together",
-        aksharas: aksharas.map((a, n) => ({ ...a, ok: !trap.at.includes(n) })),
+        aksharas: aksharas.map((a, n) => ({ ...a, ok: !off.at.includes(n) })),
         slip: {
-          kind: trap.kind,
-          at: trap.at,
-          tip: trap.tip,
+          kind: off.kind,
+          at: off.at,
+          tip: off.tip,
           ...(trap.meaning ? { meantMeaning: trap.meant, heardMeaning: trap.meaning } : {}),
         },
       };
