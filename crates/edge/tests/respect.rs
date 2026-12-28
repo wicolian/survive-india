@@ -1,4 +1,4 @@
-//! Street Stories: a driver who is insulted in a lesson, through the ear and its answer. The mock writes what was said.
+//! Street Stories: what the ear answers in a lesson, for a driver who is insulted and for a price. The mock writes what was said.
 
 use edge::desk::Desk;
 use edge::play::Street;
@@ -9,6 +9,7 @@ use sarvam::Sarvam;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use std::sync::LazyLock;
 use strict_ear::Lang;
 
 #[derive(Deserialize)]
@@ -25,6 +26,8 @@ struct Lesson {
 }
 #[derive(Deserialize)]
 struct Bargain {
+    low: u32,
+    deal: u32,
     says: HashMap<String, Own>,
     offers: Vec<Own>,
 }
@@ -37,9 +40,11 @@ fn lessons() -> Vec<(Lesson, Bargain)> {
     all.filter_map(|l| bargains.remove(&l.id).map(|b| (l, b))).collect()
 }
 
+static LIBRARY: LazyLock<Library> = LazyLock::new(Library::built_in);
+
 async fn answer(said: &str, line: &str, lang: Lang, lesson: Option<&str>) -> Value {
-    let (sarvam, library, signer) = (Sarvam::new(Mock::default(), "k"), Library::built_in(), Signer::new("k"));
-    let street = Street { desk: Desk::new(&sarvam, &library), signer: &signer };
+    let (sarvam, signer) = (Sarvam::new(Mock::default(), "k"), Signer::new("k"));
+    let street = Street { desk: Desk::new(&sarvam, &LIBRARY), signer: &signer };
     let ear = street.desk.hear(&speech(said), line, lang).await.unwrap();
     serde_json::to_value(street.line_out(&ear.report, "en-IN", ear.ms, lesson).await).unwrap()
 }
@@ -58,6 +63,9 @@ async fn an_insult_in_a_lesson_is_angry_and_a_wrong_word_never_is() {
         ("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ", line, Value::Null, Value::Null),
         ("ನೂರು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ", offer, Value::Null, Value::Null),
         (line, line, Value::Null, Value::Null),
+        // An insult inside a sorry is one more insult, on the step that waits for the sorry too.
+        ("ಕ್ಷಮಿಸಿ ಅಣ್ಣ ಕತ್ತೆ", "ಕ್ಷಮಿಸಿ ಅಣ್ಣ", json!("angry"), json!("donkey")),
+        ("ಕ್ಷಮಿಸಿ ಲೋಫರ್", "ಕ್ಷಮಿಸಿ ಅಣ್ಣ", json!("angry"), json!("beep")),
         // The step wins: here the insult is the word that the player has to say.
         ("ಕಳ್ಳ", "ಕಳ್ಳ", Value::Null, Value::Null),
     ] {
@@ -84,6 +92,32 @@ async fn without_the_field_the_ear_hides_nothing_and_judges_nobody() {
             assert!(!out.to_string().contains("****"), "{field:?}: {out}");
         }
     }
+}
+
+/// "I will give 220" holds all the words of "I will give 200". So the page gets the whole price that was said, and compares that.
+#[tokio::test]
+async fn the_answer_has_the_whole_price_that_was_said() {
+    let mut tried = 0;
+    for (lesson, bargain) in lessons() {
+        for (offer, price) in bargain.offers.iter().zip([bargain.low, bargain.deal]) {
+            let numbers = LIBRARY.numbers(lesson.lang).unwrap();
+            let way = numbers.say(price).unwrap();
+            assert!(offer.own.contains(way), "{}: {way:?} is not in {:?}", lesson.id, offer.own);
+            for said in [price, price + 10, price + 20, price - 10, price * 10] {
+                for way_now in [Some(format!("{said}")), numbers.say(said).map(String::from)].into_iter().flatten() {
+                    let line = offer.own.replace(way, &way_now);
+                    let out = answer(&line, &offer.own, lesson.lang, Some("1")).await;
+                    assert_eq!(out["prices"], json!([said]), "{}: {line:?} for {:?}", lesson.id, offer.own);
+                    tried += 1;
+                }
+            }
+            // More words, and no more numbers.
+            let kind = &LIBRARY.manners[&lesson.lang].polite[0].native;
+            let out = answer(&format!("{} {kind}", offer.own), &offer.own, lesson.lang, Some("1")).await;
+            assert_eq!(out["prices"], json!([price]), "{}: {kind}", lesson.id);
+        }
+    }
+    assert!(tried > 24 * 8, "{tried}");
 }
 
 /// All that a lesson or a ride gives the player to say, and the word that each one is mistaken for: nobody is thrown out for

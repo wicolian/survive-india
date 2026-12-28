@@ -24,7 +24,7 @@ Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [
 
 [Street Stories](https://survive.kelashik.in/majestic/) is the first lesson before a ride. One tap opens the microphone. After that you only talk, for about a minute, and the page moves on by itself.
 
-| He asks, you offer | He heard the other word | You know it now |
+| He asks, you offer | He heard the other word | The bill at the end |
 |---|---|---|
 | ![Selvam in Chennai listens. The card shows the offer of 90 rupees in Tamil](docs/media/streets-offer.webp) | ![Manju in Bengaluru heard halli, lizard, and a lizard sits in his auto](docs/media/streets-heard.webp) | ![The bill at the end: paid 100, asked 200, and three lines that were said](docs/media/streets-bill.webp) |
 

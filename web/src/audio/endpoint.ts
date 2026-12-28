@@ -43,6 +43,8 @@ export function createEndpoint(o: EndpointOptions = LINE) {
   let tail = 0;
   /** The level of the room while nobody talks. It falls in a moment and rises slowly, so a fan is the room and not a voice. */
   let room = 0.006;
+  /** So long the voice was there, without the pauses. */
+  let voiced = 0;
   const heard: [rms: number, ms: number][] = [];
   const farGate = () => Math.min(MIN_LEVEL, Math.max(FAR_LEVEL, room * ABOVE_ROOM));
 
@@ -61,6 +63,13 @@ export function createEndpoint(o: EndpointOptions = LINE) {
      *  loud at the end too. */
     get early() {
       return state === "done" && quiet >= o.silenceMs && headMs >= HEAD_MS && head > Math.max(MIN_LEVEL, tail * 3);
+    },
+    /** It was loud from the first moment. Only the end shows if that is a line that began too early, or a loud street. */
+    get headstrong() {
+      return headMs >= HEAD_MS && head > MIN_LEVEL;
+    },
+    get voiced() {
+      return voiced;
     },
     push(rms: number, ms: number): EndpointState {
       if (state === "done" || state === "nothing") return state;
@@ -82,6 +91,7 @@ export function createEndpoint(o: EndpointOptions = LINE) {
 
       if (speech) {
         loud += ms;
+        voiced += ms;
         quiet = 0;
       } else {
         quiet += ms;
@@ -92,7 +102,9 @@ export function createEndpoint(o: EndpointOptions = LINE) {
         if (loud >= OPEN_MS) state = "talking";
         else if (clock >= o.patienceMs) {
           const gate = farGate();
-          state = heard.reduce((sum, [level, long]) => (level > gate ? sum + long : sum), 0) >= FAR_MS ? "done" : "nothing";
+          const far = heard.reduce((sum, [level, long]) => (level > gate ? sum + long : sum), 0);
+          voiced = Math.max(voiced, far);
+          state = far >= FAR_MS ? "done" : "nothing";
         }
       } else if (quiet >= o.silenceMs) {
         state = "done";

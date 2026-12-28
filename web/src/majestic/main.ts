@@ -2,12 +2,13 @@
 import type { EarReport, StreetOpen } from "../contract";
 import { chime } from "../audio/chime";
 import { LINE, WORD, type EndpointOptions } from "../audio/endpoint";
-import { askMic, createRecorder, MicError, type Clip } from "../audio/recorder";
+import { askMic, createRecorder, MicError } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
 import { createFilm, dearData, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
-import { better, finish, maybeOther, pronunciation, understood, type How } from "./lesson";
+import { better, finish, maybeOther, offered, pronunciation, stampOf, understood, type How, type Stamp } from "./lesson";
+import { createListener, type Used } from "./listen";
 import { progress, save } from "./passport";
 import { tour, type Said, type Shot, type Stop } from "./tour";
 
@@ -17,13 +18,14 @@ const stage = $("stage"), still = $<HTMLImageElement>("still"), back = $<HTMLIma
 /** The preview without a server has no ear, so it is played by tapping. */
 const HAS_EAR = import.meta.env.VITE_RECORDED_ONLY !== "1";
 const TRIES = 3;
-/** The ear answers in one or two seconds. After this the line counts as lost. */
-const EAR_MS = 15_000;
+/** A sound that does not start, and one that does not end. The lesson then goes on without it. */
+const SOUND_MS = 4000, LONGEST_SOUND_MS = 12_000;
 /** The line of the second offer comes after this, so the wait for a voice is longer there. */
 const SHOW_MS = 4000;
 
 const mic = createRecorder();
 const speaker = createSpeaker();
+const ear = createListener(mic, (line, wav, signal) => ask({ lang: line.lang, text: line.text, lesson: true }, wav, signal), (e) => broke(e));
 const film = createFilm($<HTMLVideoElement>("film"), $<HTMLVideoElement>("loop"));
 const stamps = progress(tour.map((s) => s.id));
 
@@ -32,12 +34,30 @@ let stop: Stop = tour[0]!;
 let flow = 0;
 let tapping = !HAS_EAR;
 let shut: StreetOpen | null = null;
-/** Why a recording was cancelled: the player tapped a link, or left the page for a moment. */
-let why: "tap" | "again" | "away" | null = null;
+/** Why a recording was stopped: the player tapped a link. */
+let why: "tap" | "again" | null = null;
+/** The lesson that is open. It is kept when the player leaves for a moment, and "Go on" takes it up at the same step. */
+let run: Run | null = null;
+/** An angry driver starts his street again by himself once. After that he waits for a tap: nobody may be there. */
+let alone = false;
 /** "Hear it again" while the line still plays: from its start. */
 let replay = false;
 /** Ends a wait for a tap. */
 let answer: ((what: string) => void) | null = null;
+
+/** What the player did for one line. */
+interface Line extends Used { misses: number; quiet: number; lost: number; shown: boolean; peeked: boolean }
+const fresh = (): Line => ({ sent: 0, misses: 0, quiet: 0, lost: 0, shown: false, peeked: false });
+interface Run {
+  stop: Stop;
+  asked: boolean;
+  at: number;
+  how: How[];
+  lines: Line[];
+  fare: number | null;
+  /** He waits for a sorry. `out`: that was the second insult. */
+  anger: { before: number | null; more: number; line: Line; out?: boolean } | null;
+}
 
 class Gone extends Error {}
 /** A second insult before a sorry. */
@@ -46,6 +66,8 @@ const here = (id: number) => {
   if (id !== flow) throw new Gone();
 };
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+/** The answer, or null when it takes too long. */
+const within = <T>(ms: number, work: Promise<T>): Promise<T | null> => Promise.race([work, wait(ms).then(() => null)]);
 const rupees = (n: number) => `₹${n}`;
 /** The price stands out in what he says. */
 const priced = (en: string) => en.replace(/(\d+) rupees/, "<em>₹$1</em>");
@@ -92,6 +114,7 @@ let fareTimer = 0;
 /** The meter runs from the old fare to the new one. */
 function fare(to: number | null) {
   clearInterval(fareTimer);
+  if (run) run.fare = to;
   meter.hidden = to === null;
   const digits = meter.querySelector("b")!;
   if (to === null) return void (digits.textContent = "");
@@ -127,7 +150,18 @@ async function scene(id: number, src: string | undefined, o: Parameters<typeof f
 }
 async function sound(id: number, src: string | undefined, rate = 1) {
   if (!src) return;
-  await speaker.play(src, { rate });
+  let clock = 0;
+  const limit = (ms: number) => {
+    clearTimeout(clock);
+    clock = window.setTimeout(() => id === flow && speaker.stop(), ms);
+  };
+  limit(SOUND_MS);
+  let heard = false;
+  const how = await speaker.play(src, { rate, onStart() { heard = true; limit(LONGEST_SOUND_MS); } });
+  clearTimeout(clock);
+  here(id);
+  // Without the sound there is time to read the words. A tap on "Hear it again" or "I can't talk now" stops it too.
+  if (!heard && how !== "played" && !replay && !tapping) await wait(1200);
   here(id);
 }
 /** He says a line of the lesson: his film, or his picture and time to read the words. */
@@ -183,46 +217,23 @@ interface Task {
 
 const LINKS = (shown: boolean) => link("again", shown ? "Hear it again" : "Show me") + link("tap", "I can't talk now");
 
-async function record(id: number, task: Task): Promise<{ clip: Clip; report?: EarReport }> {
-  /** What the player said up to a short pause goes to the ear at once. Mostly that was all of it. */
-  let early: { report: Promise<EarReport>; off: AbortController } | null = null;
-  let sent = 0;
-  const send = (clip: Blob, off = new AbortController()) => {
-    const timer = setTimeout(() => off.abort(new DOMException("late", "TimeoutError")), EAR_MS);
-    off.signal.addEventListener("abort", () => clearTimeout(timer));
-    return ask({ lang: stop.lang, text: task.text, lesson: true }, clip, off.signal).finally(() => clearTimeout(timer));
-  };
+/** The player speaks, and the ear answers. */
+const listen = (id: number, task: Task, line: Line) => {
   mike("opening", "Your turn");
-  const clip = await mic.record({
-    endpoint: task.endpoint,
-    onLevel: (value) => id === flow && level(value),
-    onOpen: () => id === flow && mike("listening", "Listening. Just talk"),
-    onPause(said) {
-      if (id !== flow || sent >= 2) return;
-      sent++;
-      const off = new AbortController();
-      const mine = { off, report: said.then((c) => (c.spoke && !c.early ? send(c.wav, off) : Promise.reject(new Error("nothing")))) };
-      early = mine;
-      mine.report.then((r) => { if (early === mine && id === flow && (r.tone === "angry" || task.judge(r) === "yes")) mic.finish(); }, () => {});
+  return ear.listen({ lang: stop.lang, text: task.text, endpoint: task.endpoint }, line, {
+    onOpen: () => mike("listening", "Listening. Just talk"),
+    onLevel: level,
+    onChecking() {
+      level(0);
+      mike("checking", "Checking");
     },
-    onMore() {
-      early?.off.abort();
-      early = null;
-    },
+    enough: (r) => id === flow && (r.tone === "angry" || task.judge(r) === "yes"),
   });
-  level(0);
-  here(id);
-  if (!clip.spoke || clip.early) return { clip };
-  mike("checking", "Checking");
-  const first = early as { report: Promise<EarReport> } | null;
-  const report = await (first ? first.report.catch((e) => (broke(e) ? Promise.reject(e) : send(clip.wav))) : send(clip.wav));
-  here(id);
-  return { clip, report };
-}
+};
 
 /** Waits until the player wants to go on. The microphone is off. */
-async function pause(id: number, task: Task, text: string) {
-  card({ ...task.card(true), label: `${stop.driver} waits for you` }, link("go", "I'm ready") + link("tap", "I can't talk now"));
+async function pause(id: number, task: Task, shown: boolean, text: string) {
+  card({ ...task.card(shown), label: `${stop.driver} waits for you` }, link("go", "I'm ready") + link("tap", "I can't talk now"));
   panel.querySelector(".links")!.classList.add("asks");
   mike("wait", text);
   const what = await new Promise<string>((yes) => (answer = yes));
@@ -232,11 +243,12 @@ async function pause(id: number, task: Task, text: string) {
 }
 
 /** One line of the player, until it is said, tapped, or left for later. Nobody is ever stuck here. */
-async function turn(id: number, task: Task): Promise<How> {
-  let misses = 0, quiet = 0, lost = 0, shown = task.help === "now", sample = task.help === "now", note = "", slow = false;
-  let peeked = false;
-  while (!tapping) {
-    card({ ...task.card(shown), ...(note ? { label: note } : {}) }, LINKS(shown));
+async function turn(id: number, task: Task, line: Line): Promise<How> {
+  if (task.help === "now") line.shown = true;
+  // Who comes back to a line hears it once more.
+  let sample = line.shown, note = "", slow = false;
+  while (!tapping && line.misses < TRIES && ear.may(line)) {
+    card({ ...task.card(line.shown), ...(note ? { label: note } : {}) }, LINKS(line.shown));
     if (sample && task.sample) {
       mike("him", slow ? "Listen, a bit slower" : "Listen first");
       do {
@@ -247,56 +259,50 @@ async function turn(id: number, task: Task): Promise<How> {
     }
     sample = false;
     let late = 0;
-    if (!shown && task.help === "late") late = window.setTimeout(() => {
+    if (!line.shown && task.help === "late") late = window.setTimeout(() => {
       if (id !== flow || tapping) return;
-      shown = true;
+      line.shown = true;
       const { big, own: letters } = task.card(true);
-      const line = panel.querySelector(".big");
-      if (line) line.innerHTML = big;
+      const words = panel.querySelector(".big");
+      if (words) words.innerHTML = big;
       panel.querySelector(".own")!.textContent = letters ?? "";
       panel.querySelector(".card")!.classList.add("comes");
     }, SHOW_MS);
     try {
       why = null;
       void film.idle(stop.files.clips.listen);
-      const { clip, report } = await record(id, task);
+      const report = await listen(id, task, line);
       clearTimeout(late);
-      if (!clip.spoke) {
-        if (++quiet >= 2) {
-          await pause(id, task, "The microphone is off");
-          quiet = 0;
-          sample = shown = true;
-        } else {
-          note = "Nothing heard. Say it out loud";
-          sample = shown;
-        }
+      here(id);
+      if (report === "silent" || report === "early") {
+        if (++line.quiet >= 2) {
+          await pause(id, task, line.shown, "The microphone is off");
+          line.quiet = 0;
+          note = "";
+        } else note = report === "early" ? "A bit too early. Say it once more" : "Nothing heard. Say it out loud";
+        sample = line.shown;
         continue;
       }
-      quiet = 0;
-      if (clip.early || !report) {
-        note = "A bit too early. Say it once more";
-        continue;
-      }
+      line.quiet = 0;
       if (report.tone === "angry") {
         if (task.sorry) throw new Enough();
         await temper(id, report.insult ?? "beep");
         if (tapping) break;
         // Back to the same step, and nothing is lost.
         note = "";
-        sample = shown;
+        sample = line.shown;
         continue;
       }
       const verdict = task.judge(report);
       if (verdict === "yes") {
         if (task.sorry) return "voice";
         await glad(id, task.good);
-        return peeked ? "helped" : "voice";
+        return line.peeked ? "helped" : "voice";
       }
-      misses++;
+      line.misses++;
       if (task.sorry) {
         note = task.tip(report);
         sample = slow = true;
-        if (misses % TRIES === 0) await pause(id, task, "The microphone is off");
         continue;
       }
       if (verdict === "other") {
@@ -305,27 +311,21 @@ async function turn(id: number, task: Task): Promise<How> {
         talks();
         await scene(id, stop.files.twist);
         note = `Tip: ${stop.sound.tip}`;
-      } else if (misses < TRIES) {
+      } else if (line.misses < TRIES && ear.may(line)) {
         await he(id, "hint", "Not clear yet");
         note = report.tone === "rude" ? "Say it with respect" : task.tip(report);
       }
-      if (misses >= TRIES) break;
-      if (task.help === "asked") {
-        // An unclear word alone can be a right one, so he asks once more. The second miss gives the word back, and then the step is one with help.
-        if (misses < 2) continue;
-        peeked = true;
-      }
-      shown = sample = slow = true;
+      // An unclear word alone can be a right one, so he asks once more. The second miss gives the word back, and then the step is one with help.
+      if (task.help === "asked" && line.misses < 2) continue;
+      reveal(task, line);
+      sample = slow = true;
     } catch (e) {
       if (id !== flow || e instanceof Gone) throw new Gone();
       if (e instanceof Enough) throw e;
       if (e instanceof DOMException && e.name === "AbortError" && why) {
         if (why === "again") {
-          if (task.help === "asked") peeked = true;
-          shown = sample = true;
-        } else if (why === "away") {
-          await pause(id, task, "Back again?");
-          sample = shown;
+          reveal(task, line);
+          sample = true;
         }
         continue;
       }
@@ -333,9 +333,10 @@ async function turn(id: number, task: Task): Promise<How> {
         tapping = true;
         said = "The microphone is off, so you play by tapping.";
       } else if (broke(e)) {
+        shut = (e as EarError).rest;
         tapping = true;
-        said = "The live voice is used up for today, so you play by tapping.";
-      } else if (++lost >= 2) {
+        said = `${overText()} So you play by tapping.`;
+      } else if (++line.lost >= 2) {
         tapping = true;
         said = "The ear does not answer now, so you play by tapping.";
       } else note = "That got lost on the way. Say it once more";
@@ -344,7 +345,12 @@ async function turn(id: number, task: Task): Promise<How> {
       level(0);
     }
   }
-  if (tapping) return tapTurn(id, task);
+  if (!tapping && !ear.left) {
+    tapping = true;
+    said = "That was a lot of listening for one street. Now you play by tapping.";
+  }
+  // Without a sorry he goes nowhere, so that line always has a way.
+  if (tapping || task.sorry) return tapTurn(id, task, line);
   card({ ...task.card(true), label: "We come back to this one" });
   mike("him", "Listen once more");
   await sound(id, task.sample);
@@ -352,17 +358,24 @@ async function turn(id: number, task: Task): Promise<How> {
   here(id);
   return "helped";
 }
+/** Now the player sees the line. In the step from memory that is help. */
+function reveal(task: Task, line: Line) {
+  if (task.help === "asked") line.peeked = true;
+  line.shown = true;
+}
+/** Is the budget of today used up, or the one of all days? */
+const overText = () => (shut?.reason === "used_up" || shut?.full === "ever" ? "The money for the live voice is used up." : "The live voice is used up for today.");
 /** One sentence about why the player taps now. It is said once. */
 let said = "";
 
 /** The same step without a voice: two cards, and a tap says the line. */
-async function tapTurn(id: number, task: Task): Promise<How> {
+async function tapTurn(id: number, task: Task, line: Line): Promise<How> {
   let note = "", missed = false;
   const options = [...task.options].sort(() => Math.random() - 0.5);
   for (;;) {
     show("lesson", `<section class="card you taps" aria-live="polite"><small>${note || said || "Tap what you would say"}</small><p class="big ask">${task.question}</p></section>
       <div class="options">${options.map((o, i) => `<button data-act="${i}"><b>${o.said.roman}</b>${own(o.said.own)}</button>`).join("")}</div>
-      <nav class="links">${HAS_EAR && !shut ? link("voice", "Use my voice") : ""}</nav>`);
+      <nav class="links">${HAS_EAR && !shut && ear.may(line) && line.misses < TRIES ? link("voice", "Use my voice") : ""}</nav>`);
     said = "";
     const what = await new Promise<string>((yes) => (answer = yes));
     answer = null;
@@ -373,7 +386,9 @@ async function tapTurn(id: number, task: Task): Promise<How> {
         here(id);
         audioRole("playback");
         tapping = false;
-        return turn(id, task);
+        // The word was on one of the cards.
+        reveal(task, line);
+        return turn(id, task, line);
       } catch (e) {
         if (id !== flow || !(e instanceof MicError)) throw new Gone();
         note = "The microphone is off. Tap a card.";
@@ -424,12 +439,17 @@ async function rage(id: number, key: string) {
   if (opening) await shot(id, label, opening, opening);
   await shot(id, label, films?.ending ?? null, scold);
 }
-/** An insult: ten rupees more, until the player says sorry. A second one ends the ride. */
-async function temper(id: number, key: string) {
-  const s = stop, before = Number(meter.querySelector("b")!.dataset.now) || null, more = (before ?? s.asked) + 10;
-  if (before === null) fare(s.asked);
-  fare(more);
-  await rage(id, key);
+/** An insult: ten rupees more, until the player says sorry. A second one ends the ride. Without a `key` he is angry already. */
+async function temper(id: number, key: string | null) {
+  const s = stop, r = run!;
+  if (key) {
+    const before = Number(meter.querySelector("b")!.dataset.now) || null;
+    r.anger = { before, more: (before ?? s.asked) + 10, line: fresh() };
+    if (before === null) fare(s.asked);
+    fare(r.anger.more);
+    await rage(id, key);
+  }
+  const anger = r.anger!, { before, more } = anger;
   const task: Task = {
     card: () => ({ label: `Say sorry. It is ${rupees(more)} now`, big: s.sorry.roman, own: s.sorry.own, mean: s.sorry.en }),
     text: s.sorry.own, endpoint: LINE, sample: s.files.clips.sorry, help: "now", sorry: true,
@@ -438,11 +458,15 @@ async function temper(id: number, key: string) {
     good: "", question: `${s.driver} waits for a sorry.`, options: [{ said: s.sorry, right: true, sound: s.files.clips.sorry }],
   };
   try {
-    await turn(id, task);
+    await turn(id, task, anger.line);
   } catch (e) {
-    if (e instanceof Enough) await rage(id, "beep");
+    if (e instanceof Enough) {
+      anger.out = true;
+      await rage(id, "beep");
+    }
     throw e;
   }
+  r.anger = null;
   fare(before);
   chime("good");
   card({ label: `${s.driver} is calm again`, big: s.calm ? priced(s.calm.en) : `${rupees(10)} comes off`, own: s.calm?.own, tone: "him" });
@@ -451,16 +475,23 @@ async function temper(id: number, key: string) {
   if ((await scene(id, s.calm?.file, { patience: 2000 })) === "failed") await wait(1600);
   here(id);
 }
-/** Out of the auto. The street starts again by itself. */
+/** Out of the auto. The street starts again by itself, once. */
 async function sent(id: number) {
-  const s = stop, next = tour[(tour.indexOf(s) + 1) % tour.length]!;
+  const s = stop, next = tour[(tour.indexOf(s) + 1) % tour.length]!, again = !alone && !document.hidden;
   $("top").hidden = true;
   fare(null);
-  show("sent", `<section class="bill"><h1>${s.driver} sent you away.</h1><p>Speak with respect, and try the street again. It starts by itself.</p>
+  run = null;
+  show("sent", `<section class="bill"><h1 tabindex="-1">${s.driver} sent you away.</h1><p>Speak with respect, and try the street again.${again ? " It starts by itself." : ""}</p>
     <button class="main" data-act="restart">Start again</button><button class="second" data-act="open${tour.indexOf(next)}">Next: ${next.city}, ${next.language}</button></section>`);
+  toTitle();
+  if (!again) return;
   await wait(9000);
-  if (id === flow && !document.hidden) void lesson(!tapping);
+  if (id !== flow || document.hidden) return;
+  alone = true;
+  void lesson(!tapping);
 }
+/** A new screen: the keyboard and a screen reader start at its title. */
+const toTitle = () => panel.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
 
 // ---- the five steps
 
@@ -479,7 +510,7 @@ function tasks(s: Stop): [word: Task, first: Task, second: Task, memory: Task] {
       card: (shown) => ({ label: i ? `Now offer ${rupees(price)}` : `Offer ${rupees(price)}`, big: shown ? line.roman : dots(line.own.split(" ").length), own: shown ? line.own : " ", mean: priced(line.en) }),
       text: line.own, endpoint: i ? { ...LINE, patienceMs: SHOW_MS + 7000, maxMs: 16_000 } : LINE,
       sample: files.clips[i ? "say2" : "say1"], help: i ? "late" : "now",
-      judge: (r) => (understood(s.lang, line, r) ? "yes" : "no"),
+      judge: (r) => (offered(s.lang, line, price, r) ? "yes" : "no"),
       tip: () => `Say the number slowly: ${line.roman.split(" ").slice(0, line.number).join(" ")}`,
       good: `${s.driver} understood ${rupees(price)}`,
       question: i ? `${s.driver} wants ${rupees(s.less)}. Offer ${rupees(price)}.` : `${s.driver} wants ${rupees(s.asked)}. Offer ${rupees(price)}.`,
@@ -509,25 +540,33 @@ function tasks(s: Stop): [word: Task, first: Task, second: Task, memory: Task] {
 const upper = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 
 async function lesson(voice: boolean) {
-  const id = ++flow;
-  const s = stop, { files } = s;
   tapping = !voice;
+  ear.fresh();
+  run = { stop, asked: false, at: 0, how: [], lines: [fresh(), fresh(), fresh(), fresh()], fare: null, anger: null };
+  history[history.state?.lesson === stop.id ? "replaceState" : "pushState"]({ lesson: stop.id }, "", `?scene=${stop.scene}`);
+  await go(run);
+}
+/** Plays the lesson from the step where it is. */
+async function go(r: Run) {
+  halt();
+  const id = flow, s = r.stop, { files } = s;
   // All this is inside the tap: a phone gives the sound only here.
   speaker.unlock();
   film.unlock();
   chime("stop");
-  fare(null);
   meter.querySelector("b")!.dataset.now = "";
+  fare(r.fare);
   $("top").hidden = false;
-  step(0);
+  const at = (n: number) => step((r.at = n));
+  at(r.at);
   $("where").textContent = `${s.city}, ${s.language}: ${s.kind.toLowerCase()}`;
-  history[history.state?.lesson === s.id ? "replaceState" : "pushState"]({ lesson: s.id }, "", `?scene=${s.scene}`);
   const alive = () => id === flow;
   const films = drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, s.calm?.file], alive));
   for (const src of [files.good, files.other, files.line, files.clips.say1, files.clips.say2, files.clips.sorry]) if (src) speaker.fetch?.(src);
-  void songs[`../../public/songs/${s.scene}.json`]?.();
+  void songs[`../../public/songs/${s.scene}.json`]?.().catch(() => {});
   try {
-    if (voice) {
+    if (r.anger?.out) throw new Enough();
+    if (!tapping && !r.asked) {
       card({ label: "First", big: "Let the page use your microphone", mean: `Then ${s.driver} can hear you.` });
       mike("wait", "Waiting for your OK");
       try {
@@ -535,54 +574,75 @@ async function lesson(voice: boolean) {
         mic.warm?.();
       } catch (e) {
         if (!(e instanceof MicError)) throw e;
+        here(id);
         tapping = true;
         said = "The microphone is off, so you play by tapping.";
       }
       here(id);
       audioRole("playback");
     }
+    r.asked = true;
     void film.idle(files.clips.listen);
 
     // 1. Both words, and nobody has to speak.
-    card({ label: "One word", big: `<b>${s.heard.roman}</b>`, own: s.heard.own, mean: s.heard.en, tone: "him" });
-    talks();
-    await Promise.all([sound(id, files.other), wait(1000)]);
-    here(id);
-    if ((await scene(id, files.twist)) === "failed") await wait(600);
-    here(id);
-    card({ label: "One small change", big: `<b>${marked(s.meant.roman)}</b>`, own: s.meant.own, mean: s.meant.en, tone: "him", picture: s.picture });
-    talks();
-    await Promise.all([sound(id, files.good), wait(1000)]);
-    here(id);
-    mike("him", upper(s.sound.tip));
-    await wait(500);
-    here(id);
-    await sound(id, files.good, 0.8);
-    await wait(700);
-    here(id);
+    if (r.at === 0) {
+      card({ label: "One word", big: `<b>${s.heard.roman}</b>`, own: s.heard.own, mean: s.heard.en, tone: "him" });
+      talks();
+      await Promise.all([sound(id, files.other), wait(1000)]);
+      here(id);
+      if ((await scene(id, files.twist)) === "failed") await wait(600);
+      here(id);
+      card({ label: "One small change", big: `<b>${marked(s.meant.roman)}</b>`, own: s.meant.own, mean: s.meant.en, tone: "him", picture: s.picture });
+      talks();
+      await Promise.all([sound(id, files.good), wait(1000)]);
+      here(id);
+      mike("him", upper(s.sound.tip));
+      await wait(500);
+      here(id);
+      await sound(id, files.good, 0.8);
+      await wait(700);
+      here(id);
+      at(1);
+    }
 
-    const [word, first, second, memory] = tasks(s);
-    const how: How[] = [];
-    step(1);
     // From here on the player can insult him, and he throws the same word back. Where data is dear, the beep has to do.
     const insults = dearData() ? null : fetchFilms(Object.values(s.rage?.openings ?? {}).map((o) => o.file), alive);
     void Promise.all([films, insults]).then(() => fetchFilms([files.win], alive));
-    how.push(await turn(id, word));
-    step(2);
-    await he(id, "ask", `${s.driver} wants`, () => fare(s.asked));
-    how.push(await turn(id, first));
-    await he(id, "less", `${s.driver} comes down`, () => fare(s.less));
-    step(3);
-    how.push(await turn(id, second));
-    await he(id, "deal", "Deal", () => fare(s.deal));
-    step(4);
-    how.push(await turn(id, memory));
-    step(5);
-    await won(id, how);
+    if (r.anger) await temper(id, null);
+    const before: (() => Promise<void>)[] = [
+      async () => {},
+      () => he(id, "ask", `${s.driver} wants`, () => fare(s.asked)),
+      () => he(id, "less", `${s.driver} comes down`, () => fare(s.less)),
+      () => he(id, "deal", "Deal", () => fare(s.deal)),
+    ];
+    const todo = tasks(s);
+    while (r.at <= todo.length) {
+      const i = r.at - 1;
+      await before[i]!();
+      const how = await turn(id, todo[i]!, r.lines[i]!);
+      here(id);
+      r.how[i] = how;
+      at(r.at + 1);
+    }
+    await won(id, r.how);
   } catch (e) {
     if (e instanceof Enough) return sent(id);
     if (!(e instanceof Gone)) throw e;
   }
+}
+/** The player is away: a locked phone, another tab or a closed page. Everything ends here, and only a tap goes on. */
+function hold() {
+  const view = stage.dataset.view, r = run;
+  if (view === "sent") {
+    halt();
+    panel.querySelector(".bill p")!.textContent = "Speak with respect, and try the street again.";
+    return;
+  }
+  if (!r || (view !== "lesson" && view !== "win")) return speaker.stop();
+  halt();
+  card({ label: `${r.stop.driver} waits for you`, big: "Go on with the lesson?", mean: r.at > 0 && r.at < 5 ? `You are at step ${r.at + 1} of 5.` : undefined }, link("goon", "Go on"));
+  panel.querySelector(".links")!.classList.add("asks");
+  mike("wait", "The microphone is off");
 }
 
 async function won(id: number, how: How[]) {
@@ -590,7 +650,7 @@ async function won(id: number, how: How[]) {
   const stamp = { ...finish(before, how[3] === "voice" || how[3] === "tap", how[0] === "voice"), steps: better(before?.steps, how) };
   save(stamps, s.id, stamp);
   show("win", `<p class="paid"><small>Deal</small>${rupees(s.deal)}</p>`);
-  const song = await songs[`../../public/songs/${s.scene}.json`]?.().catch(() => null);
+  const song = await within(1500, songs[`../../public/songs/${s.scene}.json`]?.().catch(() => null) ?? Promise.resolve(null));
   here(id);
   await scene(id, s.files.win, {
     onTime(at) {
@@ -598,6 +658,8 @@ async function won(id: number, how: How[]) {
       sub.hidden = !line;
       if (line && sub.dataset.now !== line.roman) {
         sub.dataset.now = line.roman;
+        // The song has the place of the price now. The meter still shows it.
+        panel.querySelector(".paid")?.remove();
         sub.innerHTML = `<b>${line.roman}</b><span>${line.meaning["en-IN"]}</span>`;
       }
     },
@@ -608,16 +670,19 @@ async function won(id: number, how: How[]) {
 
 const DONE: Record<How, string> = { voice: "You said it", tap: "You tapped it", helped: "With help" };
 function end(how: readonly How[]) {
-  const s = stop, next = nextStop(), voice = how.filter((h) => h === "voice").length;
+  const s = stop, next = nextStop(), stamp = stampOf(how);
   $("top").hidden = true;
+  run = null;
+  alone = false;
   const rows: [Said, How, number][] = [[s.line, how[0]!, 0], [s.offers[1], how[2]!, 1], [s.meant, how[3]!, 2]];
   show("end", `<section class="bill">
-    <div class="stamp" aria-hidden="true"><b>${s.city}</b>${voice ? `<span>${voice} of 4</span><small>by voice</small>` : "<span>Done</span><small>by tapping</small>"}</div>
-    <h1>You paid ${rupees(s.deal)}.</h1><p>${s.driver} asked for ${rupees(s.asked)}.</p>
+    <div class="stamp" role="img" aria-label="Your stamp: ${s.city}, ${stamp.big.toLowerCase()} ${stamp.small}"><b>${s.city}</b><span>${stamp.big}</span><small>${stamp.small}</small></div>
+    <h1 tabindex="-1">You paid ${rupees(s.deal)}.</h1><p>${s.driver} asked for ${rupees(s.asked)}.</p>
     <ul>${rows.map(([line, h, i]) => `<li><button data-act="say${i}" aria-label="Hear ${line.roman}"><b>${line.roman}</b><span>${line.en}</span></button><small class="${h}">${DONE[h]}</small></li>`).join("")}</ul>
     ${next ? `<button class="main" data-act="next">Next: ${next.city === s.city ? next.place : next.city}, ${next.language}</button>` : `<button class="main" data-act="path">See all 12 streets</button>`}
     ${HAS_EAR ? `<a class="second" href="/play/?ride&amp;story=${s.scene}">Now without help</a>` : ""}
   </section>`);
+  toTitle();
   // Only the beginning of the next stop comes early: a phone pays for its data.
   if (!next) return;
   new Image().src = next.files.still;
@@ -641,41 +706,54 @@ function open(s: Stop) {
   still.alt = `${s.driver} in ${s.city}`;
   start();
 }
-function leave() {
+/** The one place that ends all that runs: the recording and what it sent, the sounds, the films, and every wait of the lesson. */
+function halt() {
   flow++;
   why = null;
-  answer = null;
-  mic.cancel();
+  replay = false;
+  answer = onSkip = null;
+  ear.stop();
   speaker.stop();
   film.stop();
-  skip.hidden = sub.hidden = $("top").hidden = true;
+  skip.hidden = sub.hidden = true;
+  delete sub.dataset.now;
   still.classList.remove("talks", "glad", "rages");
+}
+function leave() {
+  run = null;
+  halt();
+  $("top").hidden = true;
 }
 function start() {
   leave();
   const { files } = stop;
   dropFilms([files.twist, files.win, ...Object.values(files.clips), ...(stop.rage ? [stop.rage.ending, ...Object.values(stop.rage.openings)].map((f) => f.file) : [])]);
   void film.idle(files.clips.listen);
-  const closed = shut && HAS_EAR ? "The live voice is used up for today. You play by tapping." : "";
+  const closed = shut && HAS_EAR ? `${overText()} You play by tapping.` : "";
   show("start", `<button class="map" data-act="path"><b>${stamps.size}</b> of ${tour.length} streets</button>
     <section class="hello"><small>${stop.city}, ${stop.language}</small>
     <h1>Bargain for ${stop.thing} in ${stop.language}</h1>
     <p>${closed || (HAS_EAR ? "One minute. You only talk." : "Play it by tapping.")}</p>
-    <button class="main" data-act="start">Talk to ${stop.driver}</button>
+    <button class="main" data-act="start">${closed ? "Play by tapping" : `Talk to ${stop.driver}`}</button>
     ${HAS_EAR && !shut ? `<nav class="links">${link("quiet", "I can't talk now")}<a href="/privacy/">Sarvam checks your voice</a></nav>` : ""}</section>`);
+}
+/** The stamp on the path. A very old one has no steps. */
+function label({ steps }: Stamp) {
+  const { big, small } = stampOf(steps ?? ["tap"]);
+  return big === "Done" ? (small === "with help" ? "With help" : "Tapped") : big;
 }
 function path() {
   leave();
   const next = nextStop();
   const rows = tour.map((s, i) => {
-    const stamp = stamps.get(s.id), voice = stamp?.steps?.filter((h) => h === "voice").length ?? 0;
+    const stamp = stamps.get(s.id);
     return `<li class="${stamp ? "done" : s === next ? "next" : ""}${i % 4 === 1 ? " west" : ""}" style="--x:${[0, 1, 0, -1][i % 4]}"><button data-act="open${i}">
-      <span class="face"><img alt="" loading="lazy" src="${s.files.small}">${stamp ? `<i>${voice ? `${voice} of 4` : "Tapped"}</i>` : ""}</span>
+      <span class="face"><img alt="" loading="lazy" src="${s.files.small}">${stamp ? `<i>${label(stamp)}</i>` : ""}</span>
       <span class="name"><b>${s.city}, ${s.language}</b><small>${s.kind}</small></span></button></li>`;
   }).join("");
   const y = (i: number) => 74 + i * 132, x = (i: number) => 50 + [0, 1, 0, -1][i % 4]! * 22;
   const road = tour.slice(1).reduce((d, _, i) => `${d} C ${x(i)} ${y(i) + 66}, ${x(i + 1)} ${y(i + 1) - 66}, ${x(i + 1)} ${y(i + 1)}`, `M ${x(0)} ${y(0)}`);
-  show("path", `<header class="route"><div><h1>12 streets</h1><p>${stamps.size ? `${stamps.size} done. ${next ? `${next.city} is next.` : "You know them all."}` : "10 languages, one street at a time."}</p></div><button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  show("path", `<header class="route"><div><h1>12 streets</h1><p>${stamps.size ? (next ? `${stamps.size} done. ${next.city} is next.` : "12 streets finished.") : "10 languages, one street at a time."}</p></div><button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
     <ol class="road" style="height:${tour.length * 132 + 40}px"><svg viewBox="0 0 100 ${tour.length * 132 + 40}" preserveAspectRatio="none" aria-hidden="true"><path d="${road}"/><path class="line" d="${road}"/></svg>${rows}</ol>`);
   panel.scrollTop = 0;
   panel.querySelector<HTMLElement>(".next")?.scrollIntoView({ block: "center" });
@@ -686,12 +764,13 @@ function path() {
 const acts: Record<string, () => void> = {
   start: () => void lesson(HAS_EAR && !shut),
   quiet: () => void lesson(false),
-  restart: () => void lesson(!tapping),
+  restart: () => { alone = false; void lesson(!tapping); },
+  goon: () => run && void go(run),
   path: () => { if (stage.dataset.view !== "path") history.pushState({ path: true }, "", "?streets"); path(); },
   close: () => { history.pushState(null, "", `?scene=${stop.scene}`); start(); },
   next: () => { const next = nextStop() ?? tour[0]!; history.pushState(null, "", `?scene=${next.scene}`); open(next); },
-  again() { why = "again"; replay = true; speaker.stop(); mic.cancel(); },
-  tap() { if (answer) return answer("tap"); why = "tap"; tapping = true; speaker.stop(); mic.cancel(); },
+  again() { why = "again"; replay = true; speaker.stop(); ear.stop(); },
+  tap() { if (answer) return answer("tap"); why = "tap"; tapping = true; speaker.stop(); ear.stop(); },
   say0: () => void speaker.play(stop.files.line),
   say1: () => void (stop.files.clips.say2 && speaker.play(stop.files.clips.say2)),
   say2: () => void speaker.play(stop.files.good),
@@ -723,13 +802,8 @@ $("close").onclick = () => acts.path!();
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("top").hidden) acts.path!();
 });
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) return;
-  // A locked phone or another tab: let go of the microphone.
-  why = "away";
-  speaker.stop();
-  mic.cancel();
-});
+document.addEventListener("visibilitychange", () => document.hidden && hold());
+addEventListener("pagehide", hold);
 /** The address says what is open. A lesson that was left starts again from its first screen. */
 function route() {
   const q = new URLSearchParams(location.search);

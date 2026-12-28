@@ -146,6 +146,10 @@ pub struct EarReport {
     /// itself is "****" in every text of this answer, and `listens` is empty.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub insult: Option<String>,
+    /// Only for a line that was sent with `lesson=1`: every number of 10 or more that was said, as a whole. "Two hundred twenty"
+    /// is 220, also when the line was "two hundred".
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub prices: Vec<u32>,
     /// What this answer used at Sarvam.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sarvam: Option<SarvamReceipt>,

@@ -6,6 +6,8 @@ export type Shown = "ended" | "skipped" | "failed";
 const LOAD_MS = 4000, SLOW_MS = 1200;
 /** A film that stands still for so long will not go on. */
 const STUCK_MS = 4500;
+/** A film that takes longer to load does not hold up the ones behind it. */
+const QUEUE_MS = 25_000;
 
 const kept = new Map<string, Promise<string>>();
 const there = new Set<string>();
@@ -28,7 +30,7 @@ export function fetchFilm(src: string): Promise<string> {
 }
 /** One after the other, in the order of the lesson. */
 export async function fetchFilms(list: readonly (string | undefined)[], still: () => boolean) {
-  for (const src of list) if (src && still()) await fetchFilm(src).catch(() => {});
+  for (const src of list) if (src && still()) await Promise.race([fetchFilm(src).catch(() => {}), new Promise((r) => setTimeout(r, QUEUE_MS))]);
 }
 /** The visitor saves data, or the net is slow. A browser that does not tell counts as fast. */
 export function dearData() {
@@ -97,11 +99,7 @@ export function createFilm(el: HTMLVideoElement, loop: HTMLVideoElement) {
           o.onStart?.();
           el.onplaying = null;
         };
-        // Without leave for sound the film still moves, and its words are on the card.
-        await el.play().catch(() => {
-          el.muted = true;
-          return el.play();
-        });
+        // The watch comes first: also a start can hang.
         let last = -1, moved = performance.now();
         watch = window.setInterval(() => {
           if (el.currentTime !== last || document.hidden) [last, moved] = [el.currentTime, performance.now()];
@@ -109,6 +107,12 @@ export function createFilm(el: HTMLVideoElement, loop: HTMLVideoElement) {
           else if (el.paused && !el.ended) el.play().catch(() => {});
           o.onTime?.(el.currentTime);
         }, 80);
+        // Without leave for sound the film still moves, and its words are on the card.
+        await el.play().catch(() => {
+          if (end !== mine) return;
+          el.muted = true;
+          return el.play();
+        });
       };
       run().catch(() => mine("failed"));
       const how = await over;

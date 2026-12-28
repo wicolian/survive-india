@@ -63,6 +63,18 @@ impl Numbers {
         out.sort_by_key(|a| a.start);
         out
     }
+
+    /// Every amount in what a player said: `find`, and the ear. It knows more spellings and the prices between the tens. It gives
+    /// one price for a line, so it helps when the numbers file found nothing, or only the end of a longer number.
+    pub fn said(&self, text: &str) -> Vec<Amount> {
+        let mut amounts = self.find(text);
+        match (amounts.as_mut_slice(), strict_ear::rupees(text, self.lang)) {
+            ([], Some(value)) => amounts.push(Amount { value, start: 0, end: 0 }),
+            ([only], Some(value)) if value > only.value => only.value = value,
+            _ => {}
+        }
+        amounts
+    }
 }
 
 /// The same, or with one letter changed, added or left out.

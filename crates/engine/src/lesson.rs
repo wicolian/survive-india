@@ -35,7 +35,8 @@ pub struct LessonTone {
 impl LessonTone {
     /// The text without the insult: "ನೀನು ****".
     pub fn hide(&self, text: &str) -> String {
-        let bad = |t: &str| words(t).iter().any(|w| self.hidden.contains(w));
+        // The ear can write two words as one.
+        let bad = |t: &str| words(t).iter().any(|w| self.hidden.iter().any(|h| w.contains(h.as_str())));
         text.split_whitespace().map(|t| if bad(t) { "****" } else { t }).collect::<Vec<_>>().join(" ")
     }
 }
@@ -53,19 +54,20 @@ impl Library {
             hidden.extend(self.mild(&spoken, lang));
             return Some(LessonTone { tone: Tone::Angry, insult: Some(Insult::Strong), hidden });
         }
-        // Who says sorry is sorry, also when sorry is the line of this step.
         let plain = |tone| Some(LessonTone { tone, insult: None, hidden: vec![] });
-        if manners.sorry.iter().any(|w| crate::Manners::says(said, &w.native)) {
-            return plain(Tone::Sorry);
-        }
         let clear = self.numbers.get(&lang).map_or_else(|| said.into(), |n| manners.without_numbers(said, n));
         let found = rest(&clear).join(" ");
-        let rude = manners.find_rude(&found)?;
-        if rude.tone != Tone::Angry {
-            return plain(rude.tone);
+        let sorry = || manners.sorry.iter().any(|w| crate::Manners::says(said, &w.native));
+        match manners.find_rude(&found) {
+            // "Sorry, you donkey" is no sorry.
+            Some(rude) if rude.tone == Tone::Angry => {
+                let key = rude.word.en.split(',').next().unwrap_or_default().trim().to_lowercase().replace(' ', "-");
+                Some(LessonTone { tone: Tone::Angry, insult: Some(Insult::Mild(key)), hidden: self.mild(&words(&found), lang) })
+            }
+            // Who only forgot the respect, and says sorry, is sorry. Also when sorry is the line of this step.
+            _ if sorry() => plain(Tone::Sorry),
+            rude => plain(rude?.tone),
         }
-        let key = rude.word.en.split(',').next().unwrap_or_default().trim().to_lowercase().replace(' ', "-");
-        Some(LessonTone { tone: Tone::Angry, insult: Some(Insult::Mild(key)), hidden: self.mild(&words(&found), lang) })
     }
 
     fn mild(&self, spoken: &[String], lang: Lang) -> Vec<String> {

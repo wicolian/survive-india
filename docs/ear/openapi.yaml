@@ -58,8 +58,8 @@ paths:
                   type: string
                   enum: ["1"]
                   description: |
-                    The speaker talks to a character in a lesson. The answer can then have `tone` and `insult`, and hides an
-                    insult. It is never kept. Without this field the answer holds all that was heard.
+                    The speaker talks to a character in a lesson. The answer can then have `tone`, `insult` and `prices`,
+                    and hides an insult. It is never kept. Without this field the answer holds all that was heard.
             encoding:
               audio:
                 contentType: audio/wav
@@ -313,6 +313,11 @@ components:
           description: |
             With the tone `angry`: the English meaning of a mild word, or `beep` for a strong one. The word itself is `****` in
             the answer, and `listens` is left out.
+        prices:
+          type: array
+          description: Only for a clip that was sent with `lesson=1`. Every number of 10 or more that was said, each as a whole.
+          items:
+            type: integer
         sarvam:
           $ref: "#/components/schemas/SarvamReceipt"
     Listen:

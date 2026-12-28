@@ -25,7 +25,7 @@ The source of this page is [`web/src/contract.ts`](../../web/src/contract.ts).
 | `lang` | Yes | `kn-IN`, `hi-IN`, `ta-IN`, `te-IN`, `ml-IN`, `mr-IN`, `bn-IN`, `gu-IN`, `pa-IN` or `od-IN` |
 | `ui` | No | The language of the tips, the meanings and the error messages, for example `en-IN` |
 | `fixed` | No | `yes` says: this clip is a sample file, and not a person who speaks now. The endpoint then keeps the answer for a week, or until its next version, with a hash of the clip and never the clip itself. The same clip and line again cost nothing. Without this field nothing is kept |
-| `lesson` | No | `1` says: the speaker talks to a character in a lesson. The answer can then have `tone` and `insult`, and hides an insult. It is never kept, also not with `fixed`. Without this field the answer holds all that was heard |
+| `lesson` | No | `1` says: the speaker talks to a character in a lesson. The answer can then have `tone`, `insult` and `prices`, and hides an insult. It is never kept, also not with `fixed`. Without this field the answer holds all that was heard |
 
 Another kind of audio? Convert it first: `ffmpeg -i in.m4a -ac 1 -ar 16000 clip.wav`. The JavaScript and Python packages do this for WAV files of any rate. In a browser, the JavaScript package also takes a `MediaRecorder` recording.
 
@@ -50,6 +50,7 @@ Write a number in `text` the way it is said, in words.
 | `listens` | Every listen behind the answer, one [`Listen`](#listen) for each. Show it when somebody asks how the ear came to a verdict. An older endpoint does not send it |
 | `sarvam` | What this answer used at Sarvam: `used` (each product with its calls, and seconds, characters or tokens), `rupees` (our estimate by the price list) and `ms`. `cached: true` with `first`, the time of the first answer: a kept answer for a `fixed` clip, with no call and no cost |
 | `tone`, `insult` | Only for a clip that you sent with `lesson=1`, and only when it holds such a word: `rude` (no respect), `angry` (an insult) or `sorry`. With `angry`, `insult` is the English meaning of a mild word, for example `donkey`, or `beep` for a strong one. The word itself is `****` in the answer, and `listens` is left out |
+| `prices` | Only for a clip that you sent with `lesson=1`: every number of 10 or more that was said, each as a whole. For "two hundred twenty rupees" it is `[220]`, also when `text` was "two hundred rupees" |
 | `ms` | Milliseconds that the check took on the server. For a kept answer: what the first check took |
 
 ### EarWord

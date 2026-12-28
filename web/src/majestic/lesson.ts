@@ -29,11 +29,14 @@ export function pronunciation(line: Target, report: EarReport): "match" | "other
 export const maybeOther = (line: Target, report: EarReport): boolean =>
   report.lang === line.lang && report.words[line.at]?.verdict === "slip" && report.words[line.at]?.heard === line.heard.own;
 
-/** Did the driver understand the price? Its words are the first `number` words of the line. The sounds of the other words do not matter. */
-export function understood(lang: string, offer: { own: string; number: number }, report: EarReport): boolean {
-  return report.lang === lang && sameWords(offer.own.split(" "), report) && isThisLine(report)
-    && report.words.slice(0, offer.number).every((w) => w.verdict === "ok" && !w.disputed);
+/** Did the driver understand the line? Its first `number` words count: of an offer they are the price. The sounds of the other words do not matter. */
+export function understood(lang: string, line: { own: string; number: number }, report: EarReport): boolean {
+  return report.lang === lang && sameWords(line.own.split(" "), report) && isThisLine(report)
+    && report.words.slice(0, line.number).every((w) => w.verdict === "ok" && !w.disputed);
 }
+/** Did he understand this price? "220" has all the words of "200" in it, so the whole amount counts, and it is the only one. */
+export const offered = (lang: string, offer: { own: string; number: number }, rupees: number, report: EarReport): boolean =>
+  understood(lang, offer, report) && !!report.prices?.length && report.prices.every((n) => n === rupees);
 
 export type Stamp = { recalled: boolean; spoken: boolean; steps?: How[] };
 /** How a step was done. "voice": the ear confirmed it. "tap": a card. "helped": the lesson went on without it. */
@@ -45,6 +48,13 @@ export function finish(previous: Stamp | undefined, unaided: boolean, spoken: bo
     recalled: unaided || previous?.recalled === true,
     spoken: spoken || previous?.spoken === true,
   };
+}
+
+/** What a stamp says. A step with help is not a tap, and a street with one is not "by tapping". */
+export function stampOf(how: readonly How[]): { big: string; small: string } {
+  const voice = how.filter((h) => h === "voice").length;
+  if (voice) return { big: `${voice} of ${how.length}`, small: "by voice" };
+  return { big: "Done", small: how.every((h) => h === "tap") ? "by tapping" : "with help" };
 }
 
 /** A later run never takes a better one away. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EarReport } from "../contract";
-import { finish, pronunciation } from "./lesson";
+import { finish, offered, pronunciation } from "./lesson";
 
 const line = {
   lang: "kn-IN",
@@ -74,5 +74,15 @@ describe("What earns a spoken stamp on the street", () => {
       recalled: true,
       spoken: true,
     });
+  });
+  // The mock's answer in Kolkata, 29 Dec: "dusho kuRi Taka deb" (220) for the line "dusho Taka deb" (200). Every word of the line is there.
+  it("does not take 220 for an offer of 200, and other words change nothing", () => {
+    const offer = { own: "দুশো টাকা দেব", number: 1 };
+    const report = (heard: string, prices?: number[]): EarReport => ({ ...heard_, meant: offer.own, heard, prices });
+    const heard_: EarReport = { ...heard, lang: "bn-IN", words: offer.own.split(" ").map((own) => ({ ...heard.words[0]!, meant: own, heard: own })) };
+    expect(offered("bn-IN", offer, 200, report("দুশো টাকা দেব", [200]))).toBe(true);
+    expect(offered("bn-IN", offer, 200, report("দাদা দুশো টাকা দেব", [200]))).toBe(true);
+    for (const prices of [[220], [200, 220], [2000], []]) expect(offered("bn-IN", offer, 200, report("দুশো কুড়ি টাকা দেব", prices))).toBe(false);
+    expect(offered("bn-IN", offer, 200, report("দুশো কুড়ি টাকা দেব"))).toBe(false);
   });
 });

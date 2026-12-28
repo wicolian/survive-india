@@ -1085,17 +1085,22 @@ impl<'a, T: Transport> Street<'a, T> {
             other: false,
             tone: None,
             insult: None,
+            prices: vec![],
             sarvam: None,
         }
     }
 
-    /// The answer of POST /v1/ear. `lesson` is that field of the request. With "1" the answer also says how the player spoke, and
-    /// never repeats an insult. Without it the ear only writes what it heard.
+    /// The answer of POST /v1/ear. `lesson` is that field of the request. With "1" the answer also says how the player spoke and
+    /// which prices they said, and never repeats an insult. Without it the ear only writes what it heard.
     pub async fn line_out(&self, report: &Report, ui: &str, ms: u32, lesson: Option<&str>) -> EarReport {
         let out = self.ear_out(report, ui, ms, None).await;
         if lesson != Some("1") {
             return out;
         }
+        // A number under ten is a word like "one minute", and never a price here.
+        let numbers = self.desk.library.numbers(report.lang);
+        let prices = numbers.map(|n| n.said(&report.heard.to_lowercase())).unwrap_or_default().into_iter().map(|a| a.value).filter(|n| *n >= 10).collect();
+        let out = EarReport { prices, ..out };
         let Some(found) = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang) else { return out };
         let mut out = EarReport { tone: Some(found.tone), insult: found.insult.as_ref().map(|i| i.key().into()), ..out };
         if found.insult.is_some() {
