@@ -61,7 +61,7 @@ export function Meter({ asked, was, who, saved, none, cause, goal }: Props) {
       )}
       {goal && !!asked && (
         <span className="meter-goal" data-done={goal.done || undefined}>
-          {goal.done && <Icon name="check" size={14} />}
+          {goal.done && <><Icon name="check" size={14} />{"\u2060"}</>}
           {t(goal.done ? "meter.done" : "meter.goal", { n: goal.below })}
         </span>
       )}
