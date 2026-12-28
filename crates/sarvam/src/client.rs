@@ -292,12 +292,19 @@ impl<T: Transport> Sarvam<T> {
     }
 
     pub async fn translate(&self, text: &str, from: &str, to: &str, limit: Limit) -> Result<Reply<String>, Error> {
+        self.translated(text, from, to, json!({"model": "sarvam-translate:v1"}), limit).await
+    }
+
+    /// The same in everyday words. Mayura also knows Hindi or English that is written in the letters of another language.
+    pub async fn say_plainly(&self, text: &str, from: &str, to: &str, limit: Limit) -> Result<Reply<String>, Error> {
+        self.translated(text, from, to, json!({"model": "mayura:v1", "mode": "modern-colloquial"}), limit).await
+    }
+
+    async fn translated(&self, text: &str, from: &str, to: &str, mut body: Value, limit: Limit) -> Result<Reply<String>, Error> {
         if text.trim().is_empty() || text.chars().count() > 2000 {
             return Err(Error::Input("translation takes 1 to 2,000 characters"));
         }
-        let body = json!({
-            "input": text, "source_language_code": from, "target_language_code": to, "model": "sarvam-translate:v1",
-        });
+        (body["input"], body["source_language_code"], body["target_language_code"]) = (json!(text), json!(from), json!(to));
         let (bytes, ms) = self.whole("/translate", JSON.into(), body.to_string().into_bytes(), limit).await?;
         #[derive(Deserialize)]
         struct Raw {

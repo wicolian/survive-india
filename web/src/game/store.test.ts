@@ -282,6 +282,22 @@ it("shows his words when his voice starts, and not before", async () => {
   expect(game.get().saying?.id).toBe("npc-1");
 });
 
+it("says what he heard in the language of the app when it is there, and never waits for it", async () => {
+  let tell = (_: { meaning?: string }) => {};
+  const means = vi.fn<Transport["means"]>(() => new Promise((r) => (tell = r)));
+  const { game, until } = await ride("odd,ok", { net: { means } });
+  game.talk();
+  const { turn } = await until((s) => s.turn?.turn === 1 && s.mode === "yours");
+  expect(means.mock.calls).toEqual([[{ session: turn!.session, text: turn!.heard!.text }]]);
+  expect(game.get().means).toBeNull();
+  tell({ meaning: "I want 3 elephants" });
+  expect((await until((s) => !!s.means)).means).toEqual({ text: turn!.heard!.text, meaning: "I want 3 elephants" });
+  // A line of ours came with its meaning.
+  game.talk();
+  await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+  expect(means).toHaveBeenCalledTimes(1);
+});
+
 // Alone, a right word said fast can sound like its neighbour. So one more try decides, and a guess blames nobody.
 describe("the word that the player tried on the front page", () => {
   const start = async (word: string, at?: string) => {

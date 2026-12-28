@@ -1326,3 +1326,50 @@ async fn a_missed_price_returns_as_a_question_and_never_as_a_bid() {
     assert!(next.say[0].id.starts_with("want"));
     assert!(next.day.is_some() && next.day == out.day);
 }
+
+/// A stranger said "give me 3 elephants, sing a song", and he only repeated the fare. Now he answers that, and then Rust says the
+/// price that stands. The model may call the 3 a bid: it is none.
+#[tokio::test]
+async fn a_line_about_something_else_gets_its_answer_and_then_the_price_that_stands() {
+    for (answers, he_says) in [("ಆನೆಗಳು ನಡ್ಕೊಂಡು ಬರ್ಲಿ", true), ("ನನಗೆ 3 ಆನೆ ಬೇಕು", false), ("ಆನೆ ಬೇಕು?", false)] {
+        let seen = std::rc::Rc::new(std::cell::RefCell::new(String::new()));
+        let asked_for = seen.clone();
+        let mut p = at_the_price(Mock::default().chat(move |b| {
+            if !wants(b, "line") {
+                return json!({"act": "offer", "place": "none", "offer": 3, "off": null}).to_string();
+            }
+            let ask = b["messages"][1]["content"].as_str().unwrap();
+            if !ask.contains("ಆನೆ") {
+                return "not json".into();
+            }
+            *asked_for.borrow_mut() = ask.into();
+            json!({"line": answers, "meaning": "Let the elephants walk"}).to_string()
+        })).await;
+        let asked = p.last.money.asked;
+        let words = p.library.numbers(strict_ear::Lang::Kn).unwrap().say(asked).unwrap().to_string();
+        let out = p.play(speech("ನನಗೆ 3 ಆನೆ ಬೇಕು"), None).await.unwrap().clone();
+        assert_eq!((out.money.asked, out.stage, out.mood), (asked, StageName::Talk, engine::Mood::Idle), "it is no bid");
+        assert!(seen.borrow().contains("ಆನೆ ಬೇಕು") && !seen.borrow().contains("(a price)"), "{}", seen.borrow());
+        if he_says {
+            assert_eq!(out.npc.text, format!("{answers}. {words} ರೂಪಾಯಿ."));
+            assert_eq!(out.npc.meaning, format!("Let the elephants walk. ₹{asked}."));
+        } else {
+            // His own number, or their words back, is no answer.
+            assert!(p.library.scenes[0].lines[&engine::Move::Nudge].iter().any(|l| l.text == out.npc.text), "{}", out.npc.text);
+        }
+    }
+}
+
+/// Under "Manju heard" stands what the line says, in letters that the player can read, or nothing.
+#[tokio::test]
+async fn what_he_heard_is_told_in_the_language_of_the_app_or_not_at_all() {
+    let mock = Mock::default().translation("ನನಗೆ ಆನೆ ಬೇಕು", "I want an elephant").translation("ಕ್ಯಾನ್ ಯು ಡ್ಯಾನ್ಸ್", "Can You Dance? I Can");
+    let p = Player::new(mock);
+    let street = p.street();
+    for (heard, says) in [("ನನಗೆ ಆನೆ ಬೇಕು", Some("I want an elephant")), ("ಕ್ಯಾನ್ ಯು ಡ್ಯಾನ್ಸ್", Some("Can you dance? I can")), ("ಮಳೆ ಬಂತು", None)] {
+        assert_eq!(street.means(&p.session, heard, NOW).await.unwrap().as_deref(), says, "{heard}");
+    }
+    let receipt = json!(street.desk.receipt(street.desk.now()));
+    assert!(receipt["used"].as_array().unwrap().iter().any(|u| u["product"] == "Mayura" && u["calls"] == 3), "{receipt}");
+    assert!(street.means(&p.session, "ಮಳೆ ಬಂತು", NOW + edge::play::LIFE_MS + 1).await.is_err(), "the ride is over");
+}

@@ -77,6 +77,15 @@ impl Library {
     /// `text` is what speech-to-text wrote for words of the player's own. Only words of our lists decide. The model was asked too, on
     /// 28 Dec 2026: it called all 9 lines in Kannada, Tamil, Hindi, Telugu, Malayalam, Bengali and Marathi another language.
     pub fn tongue(&self, scene: &Scene, text: &str) -> Tongue {
+        self.tongue_and_english(scene, text).0
+    }
+
+    /// Is it English, in whatever letters?
+    pub fn in_english(&self, scene: &Scene, text: &str) -> bool {
+        self.tongue_and_english(scene, text).1
+    }
+
+    fn tongue_and_english(&self, scene: &Scene, text: &str) -> (Tongue, bool) {
         let lang = scene.lang;
         let names: Vec<&str> = scene.keyterms.iter().filter(|t| t.is_ascii()).chain(&scene.want.words).flat_map(|w| spoken_words(w)).collect();
         // The words of our lines in one language, hers and his.
@@ -106,10 +115,10 @@ impl Library {
         }
         // Words of the street with some English in between are how the city speaks.
         if street > 0 {
-            return Tongue::Street;
+            return (Tongue::Street, false);
         }
         if english > 0 && english + maybe.len() >= 2 && english + maybe.len() > new.len() {
-            return Tongue::Other;
+            return (Tongue::Other, true);
         }
         // Hindi in Bengaluru, in Kannada letters: three words, and most of them, are words of our lines in one other language.
         let all: Vec<&String> = new.iter().chain(&maybe).collect();
@@ -120,7 +129,7 @@ impl Library {
             let there = all.iter().filter(|w| w.len() >= 3 && theirs.contains(**w)).count();
             there >= 3 && there * 2 > all.len() + english
         });
-        if other { Tongue::Other } else { Tongue::Plain }
+        (if other { Tongue::Other } else { Tongue::Plain }, false)
     }
 
     /// Does this line speak of the language of the street: "You speak Kannada, so give 180 rupees"?

@@ -332,9 +332,13 @@ pub struct TurnOut {
 pub struct HeardLine {
     pub text: String,
     pub roman: String,
-    /// Only when the player said a line of ours, and all of it.
+    /// What the line says, in the player's language, when it was a line of ours and all of it. For another line the app asks
+    /// `POST /api/means`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meaning: Option<String>,
+    /// English, which speech-to-text writes in the letters of the street: "vil yu". It reads like a mistake, so only its meaning is shown.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub english: bool,
     /// The other word in it, when one word sounded like another one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wrong: Option<HeardWrong>,

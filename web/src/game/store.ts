@@ -227,6 +227,8 @@ export interface State {
   cleared: RideSlip[];
   /** The new sentence after the ride. Null until the player takes the offer. */
   fresh: Fresh | null;
+  /** What a line of the player's own says, and the text that it belongs to. It comes a moment after the turn. */
+  means: { text: string; meaning: string } | null;
   /** No microphone: the player brings recordings, or lets a computer voice say the line. */
   byFile: boolean;
   /** A computer voice said something in this ride. Then the ride does not count as the player's own: see diary.ts. */
@@ -415,6 +417,7 @@ export function createGame(d: Deps, ui: Lang) {
     doubts: [],
     cleared: [],
     fresh: null,
+    means: null,
     byFile: false,
     computer: false,
     script: d.load<boolean>("script"),
@@ -629,6 +632,7 @@ export function createGame(d: Deps, ui: Lang) {
       cleared: [],
       computer: false,
       fresh: null,
+      means: null,
       lesson: lessonFor(scene.id),
       slipLost: false,
     });
@@ -710,7 +714,16 @@ export function createGame(d: Deps, ui: Lang) {
     }
   }
 
+  /** He heard something else than our line. What it says is for the eyes, so nothing waits for it and a failure is no trouble. */
+  async function tellMeaning({ session, heard, scene }: TurnOut): Promise<void> {
+    if (!heard || heard.meaning || heard.wrong || state.ui === scene.lang) return;
+    const { text } = heard;
+    const { meaning } = await d.net.means({ session, text }).catch(() => ({ meaning: null }));
+    if (meaning && state.turn?.heard?.text === text) set({ means: { text, meaning } });
+  }
+
   async function answer(id: number, before: TurnOut, turn: TurnOut, clip: Clip): Promise<void> {
+    void tellMeaning(turn);
     const report = turn.ear && { ...turn.ear, words: askOnly(turn.ear.words, turn.ask?.word) };
     const red = report ? firstRed(report.words) : -1;
     const asks = !!report && red >= 0 && inDoubt(report.words[red]!);
@@ -1471,6 +1484,7 @@ export function createGame(d: Deps, ui: Lang) {
       badFile: false,
       again: null,
       fresh: null,
+      means: null,
       slow: false,
       playing: null,
       saying: null,

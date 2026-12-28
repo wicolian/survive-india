@@ -1,8 +1,8 @@
 //! One request's way to Sarvam: it keeps the bill and the time, and it knows the prompts.
 
 use crate::contract::{Fail, Failure, PhraseHeard, SarvamReceipt};
-use engine::voice::{can_be_read, check, check_meaning, echoes, guesses_who, names_a_price, speaks_about_them, starts_too_early, tells_the_day, tells_the_job, with_price, Refused};
-use engine::{one_form, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Spoken, Tone, Tongue};
+use engine::voice::{can_be_read, check, check_meaning, echoes, guesses_who, names_a_price, speaks_about_them, only_their_words, starts_too_early, tells_the_day, tells_the_job, then_the_price, with_price, Refused};
+use engine::{one_form, FEW, HeardLanguage, HeardPhrase, Library, Move, Mood, Reading, Scene, Spoken, Tone, Tongue};
 use futures_util::future::join_all;
 use sarvam::wav::Wav;
 use sarvam::{Bill, Chat, Cost, Error, Heard, Limit, Listen, Product, Sarvam, Transport, TALK};
@@ -59,6 +59,15 @@ const PAUSE_IN_A_TALK: u32 = 300;
 /// A second try needs at least this much time.
 const LISTEN_TAKES_MS: u32 = 400;
 const MEANING: Limit = Limit::new(1_200, 1);
+/// What he heard, in the language of the app. It is only for the screen, and he speaks already.
+const HEARD: Limit = Limit::new(3_000, 1);
+pub const LONGEST_HEARD: usize = 200;
+/// How he answers a line about something else. They show the way, and not the words.
+const ASIDES: [(&str, &str); 3] = [
+    ("Can you swim?", "In this city? Every July, in this very auto."),
+    ("I am a famous film star.", "Then wave to the police, maybe they let us through!"),
+    ("How old is your auto?", "Older than the metro, younger than my jokes."),
+];
 /// In free speech only this many words of a line are heard again.
 const FREE_WORDS: usize = 2;
 /// One cut of a known word in free speech: the seconds added at both ends, and how the listen writes.
@@ -773,7 +782,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         let example = past.next(scene.lines.get(&spoken_as(mv, asked))?, scene.lang, 0)?;
         let praise = past.may_praise(scene.lang);
         let job = match mv {
-            Move::AskWant => "Greet them back, and ask where they want to go or what they want.",
+            Move::AskWant => "Did they only greet you? Greet them back. Did they say or ask something else? Answer exactly that, in half a sentence. Then ask where they want to go or what they want.",
             Move::WrongWant => "They named another place or thing. Say so, and ask again.",
             Move::Quote => "Name your price: {price} rupees.",
             Move::Counter => "Come down a little. Your new price is {price} rupees.",
@@ -781,8 +790,8 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::TooLow => "Their offer is far too low. Tease them, and stay at {price} rupees.",
             Move::CallBack => "They are walking away. Call them back with {price} rupees.",
             Move::Agree => "You have a deal at {price} rupees. Be warm.",
-            Move::Nudge if asked == 0 => "They talked about something else. Give it half a sentence. You do not know yet where they want to go or what they want, so end with that question.",
-            Move::Nudge => "They talked about something else. Give it half a sentence, then ask if your price is all right for them.",
+            Move::Nudge if asked == 0 => "They talk about something else. Take it at its word and answer exactly that in a few words. You do not know yet where they want to go or what they want, so end with that question.",
+            Move::Nudge => "They talk about something else. Take it at its word and answer exactly that thing. A question that has an answer gets the answer: your name is your name, and there is always traffic. Anything else gets one dry joke about that very thing. 4 to 10 words. Do not ask their question back, do not invite them to go, and do not speak of the price or the fare: your price is said for you after your line.",
             Move::NpcLeaves => "You have had enough. You end the talk and go.",
             Move::Bye => "They walked away. Say goodbye to them, without anger.",
             // He has one line for it, and nobody has to wait for that.
@@ -794,6 +803,8 @@ impl<'a, T: Transport> Desk<'a, T> {
             (_, Tone::Rude | Tone::Angry, _) => "They were rude to you again. You have had enough. You end the talk and go.",
             _ => job,
         };
+        // His answer to a line about something else, and then the price. The engine's price comes after his words: he does not write it.
+        let aside = mv == Move::Nudge && asked > 0 && mood != Mood::Angry && !tone.hurts();
         let price = if mv.has_price() {
             "Write {price} exactly once, in place of the number: \"{price} rupees\" in your language. Write no other number, not in digits and not in words."
         } else {
@@ -835,21 +846,33 @@ impl<'a, T: Transport> Desk<'a, T> {
         // And it does not see an insult, so that it cannot answer with one.
         let mut said = if tone.hurts() { "(rude words)".into() } else { clipped(transcript, 160) };
         for amount in numbers.find(&said).into_iter().rev() {
-            said.replace_range(amount.start..amount.end, "(a price)");
+            // "3 elephants" are some elephants, and no price.
+            let some = amount.value < FEW && matches!(mv, Move::Nudge | Move::AskWant | Move::WrongWant);
+            said.replace_range(amount.start..amount.end, if some { "" } else { "(a price)" });
         }
         let mut user = json!({
             "customer_said": said, "about_the_customer": feel, "your_mood": mood, "your_job_now": job,
-            "a_plain_example": {"line": example.text, "meaning": engine::pick(&example.meaning, ui)},
             "answer": format!("line: your line in {0}. meaning: the same line, as a friendly person who grew up with {1} says it at the roadside. {1} only. Say what it means and not each word: people say \"Have you eaten?\" and not \"Is the food done?\". Add nothing and leave nothing out. Speak to the customer as {2}, never about them, and as \"I\", never as \"he\". It is what you say, never what your job is.", name(scene.lang), ui_name(ui), if speaks(ui) == Some(Lang::Hi) { "\"आप\"" } else { "\"you\"" }),
         });
+        if aside {
+            // Our own line for this moment says "later", and that is what he must not say here.
+            let ways: Vec<_> = ASIDES.iter().map(|(they, you)| format!("They: {they} You: {you}")).collect();
+            user["their_language"] = json!(format!("{0}, or Hindi, Tamil, English or another language in the letters of {0}. You understand all of them, and you answer in {0}.", name(scene.lang)));
+            user["how_you_joke"] = json!({"examples": ways, "rule": "Learn the way, and never use these jokes."});
+            let hello = scene.lines.get(&Move::Greet)?.first()?;
+            user["the_form_of_an_answer"] = json!({"line": hello.text, "meaning": engine::pick(&hello.meaning, ui), "rule": "You said this already. Never say it again."});
+            user["they_want"] = json!(engine::pick(&scene.want.meaning, engine::EN));
+        } else {
+            user["a_plain_example"] = json!({"line": example.text, "meaning": engine::pick(&example.meaning, ui)});
+        }
         if !past.said.is_empty() {
             let from = past.said.len().saturating_sub(3);
             user["you_said_before"] = json!({"lines": past.said[from..], "rule": "Say something new. Use none of these sentences again."});
         }
-        let text = json!({"type": "string"});
+        let text = |lang: &str| json!({"type": "string", "description": format!("in {lang} only")});
         let schema = json!({
             "type": "object", "additionalProperties": false, "required": ["line", "meaning"],
-            "properties": {"line": text, "meaning": text},
+            "properties": {"line": text(name(scene.lang)), "meaning": text(ui_name(ui))},
         });
         #[derive(Deserialize)]
         struct Raw {
@@ -866,7 +889,7 @@ impl<'a, T: Transport> Desk<'a, T> {
         } else {
             raw
         };
-        let echo = echoes(&raw.line, &said.replace("(a price)", " "));
+        let echo = echoes(&raw.line, &said.replace("(a price)", " ")) || (aside && only_their_words(&raw.line, &said));
         let (text, meaning) = with_price(raw.line.trim(), raw.meaning.trim(), mv, scene.lang, numbers);
         let own_price = |text: &str, lang: Lang| if names_a_price(text, lang) { Err(Refused::Number) } else { Ok(()) };
         let clean = |text: &str, lang: Lang| if self.library.insults(text, lang) { Err(Refused::Insult) } else { Ok(()) };
@@ -880,12 +903,37 @@ impl<'a, T: Transport> Desk<'a, T> {
             .and_then(|_| if can_be_read(&meaning, shown_in) { Ok(()) } else { Err(Refused::Script) })
             .and_then(|_| if speaks_about_them(&meaning, shown_in) { Err(Refused::About) } else { Ok(()) });
         match line().map_err(|why| ("line", why)).and_then(|_| shown().map_err(|why| ("meaning", why))) {
+            Ok(()) if aside => {
+                let (text, meaning) = then_the_price(&text, &meaning, scene.lang);
+                Some(Worded { text, meaning })
+            }
             Ok(()) => Some(Worded { text, meaning }),
             Err((part, why)) => {
                 self.note(format!("{mv:?}: the {part} of the model was refused, {why:?}"));
                 None
             }
         }
+    }
+
+    /// What a line of the player's own says, in the language of the app. `None` when there is nothing to tell or nobody could say it.
+    pub async fn means(&self, transcript: &str, lang: Lang, ui: &str) -> Option<String> {
+        let shown_in = speaks(ui)?;
+        if shown_in == lang || !transcript.chars().any(char::is_alphabetic) {
+            return None;
+        }
+        let said = clipped(transcript.trim(), LONGEST_HEARD);
+        // Saaras writes some English in its own letters.
+        let latin = !said.chars().any(|c| c.is_alphabetic() && !c.is_ascii());
+        if latin && shown_in == Lang::En {
+            return Some(said);
+        }
+        let from = code(if latin { Lang::En } else { lang });
+        let call = self.call(Product::Mayura, Cost::translate(&said), HEARD.tries);
+        let answer = call.sarvam.say_plainly(&said, from, code(shown_in), HEARD).await;
+        let means = call.settle(answer).map_err(|e| self.note(format!("what they said, for the screen: {e}"))).ok()?;
+        let means = no_title(means.trim());
+        let good = (2..=300).contains(&means.chars().count()) && !means.contains(['{', '}', '<', '>', '\n']);
+        (good && can_be_read(&means, shown_in) && !self.library.insults(&means, shown_in)).then_some(means)
     }
 
     /// The meanings of the meant and the heard word. `None` when the heard form is not a real word.
@@ -968,6 +1016,14 @@ pub fn spoken_as(mv: Move, asked: u32) -> Move {
 fn full<'d, D: serde::Deserializer<'d>>(d: D) -> Result<String, D::Error> {
     let text = String::deserialize(d)?;
     if text.trim().is_empty() { Err(serde::de::Error::custom("a blank text")) } else { Ok(text) }
+}
+
+/// Mayura writes a line of English like a title: "Can You Dance On The Roof?".
+fn no_title(text: &str) -> String {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let title = words.len() > 2 && words.iter().all(|w| !w.starts_with(|c: char| c.is_ascii_lowercase()));
+    let small = |(i, w): (usize, &&str)| if i == 0 || w.starts_with("I'") || w.trim_end_matches(|c: char| c.is_ascii_punctuation()) == "I" { w.to_string() } else { w.to_lowercase() };
+    if title { words.iter().enumerate().map(small).collect::<Vec<_>>().join(" ") } else { text.into() }
 }
 
 fn clipped(text: &str, most: usize) -> String {

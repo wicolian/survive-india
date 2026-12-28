@@ -9,7 +9,7 @@ import REACH from "./reach.json";
 /** The last instruction of a made-up talk. */
 const COME = "Don’t call. Come here this evening.";
 
-type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "split" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | Failure;
+type Outcome = "ok" | "slip" | "both" | "ask" | "unsure" | "split" | "missing" | "win" | "lose" | "polite" | "rude" | "angry" | "sorry" | "odd" | Failure;
 
 interface Trap {
   word: number;
@@ -329,6 +329,13 @@ const NEEVU: Manner = {
 
 const FAILS = new Set<Outcome>(["busy", "budget", "audio", "input", "gone", "server", "offline", "late"]);
 
+/** A line about something else: his answer, and what he heard. Speech-to-text gives no meaning, so the page asks for it. */
+const ODD = {
+  npc: ["ಆನೆಗಳಾ? ನನ್ನ ಆಟೋದಲ್ಲಾ? ಅವು ನಡ್ಕೊಂಡು ಬರ್ಲಿ. ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ.", "aanegaLaa? nanna aaTodallaa? avu naDkonDu barli. innuura ippattu ruupaayi.", "Elephants? In my auto? Let them walk. ₹220."] as [string, string, string],
+  heard: { text: "ನನಗೆ 3 ಆನೆ ಬೇಕು, ಹಾಡು ಹೇಳು", roman: "nanage 3 aane beeku, haaDu heeLu" },
+  meaning: "I want 3 elephants, sing a song",
+};
+
 export function mockTransport(query: URLSearchParams = new URLSearchParams()): Transport {
   const plan = (query.get("say") ?? "slip,ok,unsure,ok,win").split(",") as Outcome[];
   const ms = Number(query.get("ms") ?? 700);
@@ -438,6 +445,10 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
         if (outcome === "angry") off -= 10;
         return aside(out(RUDE, { mood: "angry", tone: outcome }));
       }
+      if (outcome === "odd") {
+        turn++;
+        return out(ODD.npc, { mood: "idle", heard: ODD.heard });
+      }
       if (outcome === "sorry") {
         if (owes && !manners[0]?.said) off += 10;
         owes = false;
@@ -520,6 +531,10 @@ export function mockTransport(query: URLSearchParams = new URLSearchParams()): T
     async review() {
       await wait(ms);
       return REACH.review as ReviewOut;
+    },
+    async means({ text }) {
+      await wait();
+      return text === ODD.heard.text ? { meaning: ODD.meaning } : {};
     },
     async receipt() {
       return {

@@ -136,6 +136,7 @@ export function createDeck(tape: Tape, real: Transport, speaker: Speaker, answer
         return step.out;
       },
       carryOn: none,
+      means: async () => ({}),
       receipt: none,
       say: none,
       call: none,

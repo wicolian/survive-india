@@ -138,3 +138,14 @@ async fn a_line_said_well_is_answered_as_that_line_also_when_two_words_were_join
     let told = told.borrow();
     assert!(told.iter().any(|m| m.contains("ನಿಮ್ಮ ಮನೆ ಎಲ್ಲಿ")) && !told.iter().any(|m| m.contains("ಮನೆಯಲ್ಲಿ")), "{told:?}");
 }
+
+/// "vil yu kam faar 120" under "Manju heard" reads like a mistake of the player. The app shows what it says instead.
+#[tokio::test]
+async fn english_in_the_letters_of_the_street_is_marked_and_kannada_is_not() {
+    let town = Town::new(|_| "not json".into());
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, _) = town.at_a_price(scene).await;
+    let mut heard = async |said: &str| town.say(&mut session, said).await.heard.map(|h| (h.english, h.meaning));
+    assert_eq!(heard("ಕ್ಯಾನ್ ಯು ಗಿವ್ ಮಿ ದಿಸ್").await, Some((true, None)));
+    assert_eq!(heard("ಇವತ್ತು ತುಂಬಾ ಮಳೆ").await, Some((false, None)));
+}
