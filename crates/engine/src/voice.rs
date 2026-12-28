@@ -173,7 +173,7 @@ pub fn starts_too_early(text: &str, mv: Move, lang: Lang) -> bool {
 /// for the first time was greeted with "amma" (ma'am), and another one with "thambi" (little brother). Nobody had said who they are. A line that is refused by mistake costs nothing: the scene has its own.
 pub fn guesses_who(text: &str, lang: Lang) -> bool {
     let list: &[&str] = match lang {
-        Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್", "ಕಣೋ", "ಕಣೇ"],
+        Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್", "ಕಣೋ", "ಕಣೇ", "ಮಗಾ"],
         Lang::Hi | Lang::Mr => &["मैडम", "मॅडम", "सर", "साहब", "साहेब", "भैया", "बेटा", "भाऊ"],
         Lang::Ta => &["அம்மா", "மேடம்", "சார்", "தம்பி", "அண்ணா", "அண்ணே", "அக்கா"],
         Lang::Te => &["అమ్మా", "అమ్మ", "మేడమ్", "మేడం", "సార్", "తమ్ముడు", "బాబు"],
@@ -211,7 +211,7 @@ fn belt(lang: Lang) -> &'static [&'static str] {
 /// "Let us go", "let us start", "sit down".
 fn go(lang: Lang) -> &'static [&'static str] {
     match lang {
-        Lang::Kn => &["ಹೋಗೋಣ", "ಹೊರಡೋಣ", "ಕೂತ್ಕೊ", "ಕೂತುಕೊ", "ಕುಳಿತುಕೊ"],
+        Lang::Kn => &["ಹೋಗೋಣ", "ಹೊರಡೋಣ", "ಕೂತ್ಕೊ", "ಕೂತ್ಕೋ", "ಕೂತುಕೊ", "ಕೂತುಕೋ", "ಕುಳಿತುಕೊ", "ಕುಳಿತುಕೋ"],
         Lang::Hi => &["चलते", "चलें", "निकलते", "बैठिए", "बैठो", "बैठ"],
         Lang::Ta => &["போகலாம்", "போலாம்", "கிளம்பலாம்", "உட்கார", "ஏறுங்க"],
         Lang::Te => &["వెళ్దాం", "పోదాం", "బయలుదేరుదాం", "కూర్చో", "ఎక్కండి"],
