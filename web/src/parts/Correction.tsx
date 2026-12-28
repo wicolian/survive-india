@@ -27,6 +27,8 @@ interface CardProps {
   prompt?: ReactNode;
   /** The part of `roman` to change now. */
   mark?: Marked | null | undefined;
+  /** A tap on the marked part: the same as the button of the right sound. */
+  onMark?: (() => void) | undefined;
   /** What the last try was. It takes the place of the meaning. */
   tried?: ReactNode;
   /** The last try in letters, right under the word. `columns`: part under part, when it is clear which belong together. */
@@ -55,18 +57,23 @@ export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => 
   </div>
 );
 
+/** The sound to fix. A finger goes there first, so it plays. The button with the same sound is the one with a name, for a keyboard and a screen reader. */
+const Mark = ({ onTap, children }: { onTap?: (() => void) | undefined; children: ReactNode }) => {
+  const mark = <mark>{children}</mark>;
+  return onTap ? <span className="mark-tap" onClick={onTap}>{mark}</span> : mark;
+};
 /** A word with one part marked. */
-export const MarkedWord = ({ parts: [before, part, after] }: { parts: Marked }) => <>{before}<mark>{part}</mark>{after}</>;
+export const MarkedWord = ({ parts: [before, part, after], onTap }: { parts: Marked; onTap?: (() => void) | undefined }) => <>{before}<Mark onTap={onTap}>{part}</Mark>{after}</>;
 
 const LONG_WORD = 11;
 /** The word to say and what came out, in one size, part under part. */
-function Pair({ mark, came: { roman, columns }, children }: { mark: ReactNode; came: NonNullable<CardProps["came"]>; children: ReactNode }) {
+function Pair({ mark, onMark, came: { roman, columns }, children }: Pick<CardProps, "onMark"> & { mark: ReactNode; came: NonNullable<CardProps["came"]>; children: ReactNode }) {
   const n = columns?.length ?? 1;
   const letters = Math.max(roman.length, columns?.map((c) => c.need.join("")).join("").length ?? 0);
   const cell = (i: number, row: 1 | 2) => ({ gridColumn: i + 2, gridRow: `r${row}` });
   return (
     <p className="say line-up" data-long={letters > LONG_WORD || undefined} style={{ "--letters": letters, gridTemplateColumns: `minmax(0, 1fr) repeat(${n}, auto) minmax(0, 1fr)` } as CSSProperties}>
-      {columns ? columns.map(({ need: [part, end], off }, i) => <span key={i} style={cell(i, 1)}>{off === "aim" || off === "doubt" ? <mark>{part}</mark> : part}{end}</span>) : <span style={cell(0, 1)}>{mark}</span>}
+      {columns ? columns.map(({ need: [part, end], off }, i) => <span key={i} style={cell(i, 1)}>{off === "aim" || off === "doubt" ? <Mark onTap={onMark}>{part}</Mark> : part}{end}</span>) : <span style={cell(0, 1)}>{mark}</span>}
       {children}
       <span className="line-up-when">{t("ear.thisTime", { heard: "" })}</span>
       {columns ? columns.map(({ came: [part, end], off }, i) => (
@@ -77,13 +84,13 @@ function Pair({ mark, came: { roman, columns }, children }: { mark: ReactNode; c
 }
 
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, mark, tried, came, meaning, sounds, busy, ...rest }: CardProps) {
-  const shown = mark ? <MarkedWord parts={mark} /> : roman;
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, mark, onMark, tried, came, meaning, sounds, busy, ...rest }: CardProps) {
+  const shown = mark ? <MarkedWord parts={mark} onTap={onMark} /> : roman;
   const own = script && <span className="say-own" lang={htmlLang(lang)}>{text}</span>;
   return (
     <CorrectionFrame text={text} {...rest}>
       {prompt ?? <div className="hint">
-        {came ? <Pair mark={shown} came={came}>{own}</Pair> : <p className="say">{shown}{own && <> {own}</>}</p>}
+        {came ? <Pair mark={shown} onMark={onMark} came={came}>{own}</Pair> : <p className="say">{shown}{own && <> {own}</>}</p>}
         {tried ? <div className="this-try">{tried}</div> : !came && meaning && <p className="say-means">{meaning}</p>}
         {capital && <CapitalHint text={roman} />}
       </div>}

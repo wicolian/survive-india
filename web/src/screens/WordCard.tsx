@@ -47,6 +47,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   // The part to change, the same one over all tries until it is right.
   const aim = fixed || other || word.verdict === "ok" ? undefined : ear.aims?.[ear.open] ?? nextAim(undefined, word);
   const mark = aim && markMeant(word, aim);
+  const onMark = sounds.find((s) => s.tone === "right")?.onTap;
   const label = state.mic === "off" ? t("ear.whole")
     : t(state.mic === "opening" ? "talk.opening" : state.mic === "listening" ? "talk.listening" : "talk.sending");
   const sayWhole = !whole ? null
@@ -61,7 +62,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   const line = whole && (attempt || !aim);
   const phrase = line ? (
     <p className="phrase-line">
-      {report.words.map((w, i) => <span key={i}>{i ? " " : ""}{i !== ear.open ? w.meantRoman : mark ? <b><MarkedWord parts={mark} /></b> : <mark>{w.meantRoman}</mark>}</span>)}
+      {report.words.map((w, i) => <span key={i}>{i ? " " : ""}{i !== ear.open ? w.meantRoman : mark ? <b><MarkedWord parts={mark} onTap={onMark} /></b> : <mark>{w.meantRoman}</mark>}</span>)}
     </p>
   ) : null;
 
@@ -99,7 +100,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   return (
     <div className="word-card" role="status">
       <CorrectionCard
-        prompt={phrase} mark={mark} tried={thisTry} came={came} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!aim?.tip} meaning={word.slip?.meantMeaning}
+        prompt={phrase} mark={mark} onMark={onMark} tried={thisTry} came={came} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!aim?.tip} meaning={word.slip?.meantMeaning}
         sounds={sounds} busy={state.mic !== "off"} tip={tip} fold={t("start.more")} onOpen={onHow}
         proof={(slip || listens || several) && (() => (
           <>
