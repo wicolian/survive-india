@@ -39,8 +39,11 @@ There is one layout: `index.html`. `hi/index.html` only says "the front page in 
 - **`language.ts`** opens the same keyboard accessible list for both tools. The lesson list includes two different Kannada phrases.
 - **A recording is always named as one.** "Hear it" plays the right line in a computer voice and leaves the mic ready. Then "Hear the mistake"
   stands beside it: the same line with one wrong word, and its stored result from `lines.json`. Neither sends a voice request.
+- **The contrast.** After the first right line of a visit (once for each line) the recorded slip plays by itself, at most 2.5 s after
+  the driver's answer began, and its thing lands. Both words and a label (`how` in `lines.json`) stay on the picture. A tap on any button
+  ends it. Without sound the words and the picture still come. `cry` is the end of the driver's first word in his recorded reply, in seconds.
 - **A check that did not work is never a result.** No answer, no network or no money left: the hero says "I could not check your voice."
-  No thing falls and nothing is red. "Try again" sends the same recording once more. The example plays only after a tap on it. We wait 20 s:
+  No thing falls and nothing is red. "Try again" sends the same recording once more. The example never plays by itself then. We wait 20 s:
   an answer took 1.6 to 4.6 s in three live calls, and a clip of 4 s needs 10 s to go up at 100 kbit/s. After 4 s a line says that we still listen.
 - **Another line, or another language:** "That was not this line", and no word gets the blame. The rule and its limit are the ride's
   (`ear/other-line.ts`; its test replays 240 lines of real people).

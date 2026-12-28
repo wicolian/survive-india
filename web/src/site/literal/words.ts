@@ -55,6 +55,8 @@ const en = {
   dareEvidence: (word: string, driver: string, heard: string) => `Speech to text wrote “${word}”.\n${driver} heard “${heard}”.`,
   dared: (proof: string, heard: string) => `You did it.\n${proof} “${heard}”.`,
   drove: (driver: string) => `${driver} heard`,
+  /** Under the two words on the street. `how` is what the recorded voice did with the sound. */
+  sameLine: (how: string) => [`The same line ${how}.`, "Recorded, computer voice."],
   /** On the way to the ride. `below`: a clear first ride gets there, and the first price does not (crates/engine/tests/dare.rs). */
   rideDare: (driver: string, below: number) => `Can you get ${driver} below ₹${below}?`,
   held: (driver: string, word: string) => `${driver} still heard “${word}”.`,
@@ -213,6 +215,7 @@ const hi: typeof en = {
   dareEvidence: (word, driver, heard) => `मशीन ने लिखा “${word}”।\n${driver} ने सुना “${heard}”।`,
   dared: (proof, heard) => `कर दिखाया!\n${proof} “${heard}”।`,
   drove: (driver) => `${driver} ने सुना`,
+  sameLine: (how) => [`यही लाइन, ${how}।`, "रिकॉर्ड की हुई, कंप्यूटर की आवाज़।"],
   rideDare: (driver, below) => `${driver} को ₹${below} से नीचे ला सकते हैं?`,
   held: (driver, word) => `${driver} ने फिर भी “${word}” ही सुना।`,
   dareListens: (hits, all, word) => `${all} में से ${hits} बार “${word}” लिखा गया।`,
@@ -337,7 +340,7 @@ type HindiPair = (typeof hindi.pairs)["ox"];
 export const lines: readonly Line[] = PAGE === "en" ? (allLines as Line[]) : (allLines as Line[]).map((l) => {
   const h = (hindi.lines as Record<string, HindiLine>)[l.id]!;
   return {
-    ...l, ask: h.ask, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound }, dare: h.dare,
+    ...l, ask: h.ask, driver: h.driver, ride: { ...l.ride, to: h.to }, en: h.en, sound: { ...l.sound, tip: h.sound }, dare: h.dare, how: h.how,
     meant: { ...l.meant, en: h.meant }, heard: { ...l.heard, en: h.heard },
     reply: l.reply && { ...l.reply, en: h.reply }, yes: { ...l.yes, en: h.yes },
   };
