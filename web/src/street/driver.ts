@@ -580,6 +580,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     const life = calm ? 0 : 1; // reduced motion: poses, no movement
 
     // voice: fast up, slower down, so the mouth reads as speech and not as a flicker
+    if (state === "listening") level = voice = slow = 0;
     voice += (level - voice) * (1 - Math.exp(-dt * (level > voice ? 38 : 17)));
     slow += (level - slow) * (1 - Math.exp(-dt * 3));
 
@@ -765,7 +766,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     // ---- mouth. A few shapes per second, not only up and down.
     const shape = 0.5 + 0.5 * Math.sin(t * 11.3 + Math.sin(t * 4.1) * 2);
     const grin = move ? 0.25 : state === "happy" ? 0.4 : 0;
-    uOpen.value = Math.min(1, Math.max(voice * (0.82 + shape * 0.3), shock * 0.62, sink * 0.3, grin * Math.min(1, since * 4) * (1 - voice)));
+    uOpen.value = state === "listening" ? 0 : Math.min(1, Math.max(voice * (0.82 + shape * 0.3), shock * 0.62, sink * 0.3, grin * Math.min(1, since * 4) * (1 - voice)));
     uRound.value = Math.max(shock * 1.15, sink * 1.2, Math.max(0, now[at.round]! * (1 - voice)) + voice * (1 - shape) * 0.55);
     const smile = now[at.smile]! + (1 - now[at.smile]!) * kind;
     uSmile.value = smile * (1 - voice * 0.45);

@@ -20,7 +20,11 @@ Photos of real signs, from Wikimedia Commons: [`web/public/signs/CREDITS.md`](we
 
 ## Street sounds
 
-Made for this project with the ElevenLabs sound effects API, each from the prompt in [`web/public/street/sfx/CREDITS.md`](web/public/street/sfx/CREDITS.md). ElevenLabs makes no voice in the product.
+Made for this project with the ElevenLabs sound effects API, each from the prompt in [`web/public/street/sfx/CREDITS.md`](web/public/street/sfx/CREDITS.md). The street clips include no live recordings.
+
+## Street Stories
+
+The 12 illustrated scenes use original game characters. Portraits, motion and the recorded Manju performance used image, video and lip-sync models through ElevenLabs. The recorded player in the Bengaluru film and the two market examples use synthetic ElevenLabs voices. The driver's recorded answers and the existing ten-language contrast recordings come from the game. Each celebration uses the original Survive India song for that scene. The recorded clips do not contain player microphone submissions.
 
 ## Fonts
 

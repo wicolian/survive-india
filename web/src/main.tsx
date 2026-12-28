@@ -42,11 +42,15 @@ if (!watching) void takes.tidy();
 if (!watching && import.meta.env.VITE_TRANSPORT !== "mock") void import("./game/account").then((a) => a.writeDiary(game));
 // The dare on the front page ("below ₹200?"): straight to the street of that city. The link counts once, and "back" is the front page.
 const comes = !watching && query.has("ride") && import.meta.env.VITE_TRANSPORT !== "mock";
+const story = !watching && query.has("ride") ? query.get("story") : null;
 if (comes) {
   query.delete("ride");
   history.replaceState({ ride: true }, "", location.pathname + (query.size ? `?${query}` : ""));
 }
 const scenes = game.loadScenes().then(() => {
+  // Street Stories hands off to the normal voice engine with the same local character.
+  const requested = story && game.get().scenes?.find((s) => s.id === story);
+  if (requested && !game.get().left && !game.get().trouble) game.pick(requested);
   if (comes) game.comeIn();
   // The account link holds only the word key. The server checks that it is still open for this player.
   if (!watching && location.hash.startsWith("#practise/") && game.get().screen === "start" && !game.get().trouble) {

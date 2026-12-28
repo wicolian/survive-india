@@ -325,3 +325,238 @@ main.walk:has(#talk:not([hidden])) p {
 #scene.warming {
   opacity: 0;
 }
+#portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#menu {
+  width: auto;
+  min-height: 44px;
+  border-radius: 22px;
+  padding: 5px 15px 1px;
+  font:
+    650 16px "Anek Kannada Variable",
+    sans-serif;
+  background: #fff3d9;
+  color: #302013;
+}
+#skipClip,
+#subtitle,
+#notice {
+  position: absolute;
+  z-index: 1;
+  background: #17110ee6;
+  color: #fff7df;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+#skipClip {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 16px;
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 9px 15px 5px;
+}
+#subtitle,
+#notice {
+  padding: 8px 17px 5px;
+  border-radius: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 95%;
+  width: max-content;
+}
+#notice {
+  top: 16%;
+}
+#notice:empty {
+  display: none;
+}
+#subtitle {
+  bottom: 15%;
+  font-size: 21px;
+}
+main.passport aside {
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 90px 17px 14px;
+  background: linear-gradient(#1a120dbc, #1c1411 30%);
+  overflow: auto;
+}
+main.passport header {
+  z-index: 2;
+  background: linear-gradient(#140f0ffa 45%, transparent);
+}
+.stops {
+  display: grid;
+  gap: 6px;
+}
+.stop {
+  display: flex;
+  text-align: left;
+  padding: 6px 10px 6px 6px;
+  gap: 13px;
+  text-decoration: none;
+  border-radius: 13px;
+  background: #332621;
+  font-size: 17px;
+}
+.stop img {
+  object-fit: cover;
+  width: 60px;
+  height: 65px;
+  object-position: 50% 28%;
+  border-radius: 9px;
+}
+.stop div {
+  flex: 1;
+}
+.stop strong,
+.stop small {
+  display: block;
+}
+.stop strong {
+  font-size: 19px;
+  line-height: 1.08;
+}
+.stop > span {
+  color: #ffde93;
+  font-size: 14px;
+  text-align: right;
+}
+.advance {
+  background: #ffbe3c;
+  color: #221408;
+  font-size: 18px;
+  font-weight: 670;
+  text-decoration: none;
+  min-height: 54px;
+  border-radius: 15px;
+  padding: 13px 12px 9px;
+}
+aside {
+  max-height: calc(100% - 75px);
+  overflow: auto;
+}
+.pieces {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pieces button {
+  padding: 10px 12px 6px;
+  min-height: 46px;
+}
+.pieces button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+#built {
+  font-size: 22px;
+  color: #ffd063;
+  font-weight: 650;
+}
+.privacy {
+  display: inline;
+  text-decoration: underline;
+}
+.sound strong {
+  font-family: inherit;
+}
+.choice h2,
+.mic h2 {
+  font-size: clamp(24px, 3.65dvh, 33px);
+}
+.choice .row button {
+  overflow-wrap: anywhere;
+}
+.choice .sound {
+  gap: 4px;
+}
+@media (max-height: 800px) {
+  .choice aside,
+  .challenge aside {
+    gap: 8px;
+    padding-top: 90px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .choice p {
+    margin: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #portrait {
+    object-fit: contain;
+    object-position: left;
+  }
+  main.passport aside {
+    padding: 18px 15px;
+  }
+  main.passport header {
+    left: 0;
+    width: 40%;
+  }
+  #menu {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+main.passport aside {
+  max-height: 100%;
+  padding-top: max(92px, env(safe-area-inset-top));
+}
+main.passport header {
+  padding-bottom: 23px;
+}
+.voice-action {
+  background: #ffbe3c;
+  color: #291403;
+}
+.choice .voice-action ~ .row:last-of-type button {
+  background: #ffebc5;
+  color: #2c1705;
+}
+#subtitle {
+  font-size: clamp(16px, 2.6dvh, 22px);
+  text-wrap: balance;
+  line-height: 1.18;
+}
+@media (max-height: 760px) {
+  main.choice aside {
+    padding-top: 65px;
+    gap: 6px;
+  }
+  .choice p {
+    font-size: 16px;
+  }
+  .choice button {
+    min-height: 44px;
+    padding-block: 10px 7px;
+  }
+  .choice .sound strong {
+    font-size: 22px;
+  }
+}
+#level {
+  display: block;
+  width: 62%;
+  height: 13px;
+  margin: 14px auto 0;
+  accent-color: #ffbd37;
+}
+.choice .advance + .minor ~ button,
+.choice .advance + .advance {
+  background: #fff0d8;
+  color: #241609;
+}
+.choice .row .link {
+  background: none !important;
+  color: #fff0d8 !important;
+}

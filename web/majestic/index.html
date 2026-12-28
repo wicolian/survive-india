@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   />
-  <title>One seat to Majestic · Survive India</title>
+  <title>Street Stories · Survive India</title>
   <meta name="theme-color" content="#17130f" />
   <link rel="stylesheet" href="./street.css" />
   <main>
@@ -15,17 +15,8 @@
       height="768"
       aria-label="Manju waiting with his auto"
     ></canvas>
+    <img id="portrait" alt="" hidden />
     <canvas id="world" hidden></canvas>
-    <video
-      id="idle"
-      src="./idle.mp4"
-      muted
-      loop
-      playsinline
-      preload="metadata"
-      poster="./poster.jpg"
-      hidden
-    ></video>
     <video
       id="scene"
       poster="./poster.jpg"
@@ -36,8 +27,12 @@
     <header>
       <button id="home" aria-label="Return to the start" hidden>←</button>
       <div id="city">Bengaluru <span>ಕನ್ನಡ</span></div>
+      <button id="menu" hidden>Passport</button>
       <button id="audio" aria-label="Mute" hidden></button>
     </header>
+    <output id="notice" aria-live="polite"></output
+    ><span id="subtitle" hidden></span
+    ><button id="skipClip" hidden>Skip clip</button>
     <aside id="panel" aria-live="polite"></aside>
     <button id="pause" aria-label="Pause scene" hidden>Ⅱ</button>
     <div id="resume" hidden><button>Continue</button></div>

@@ -20,6 +20,12 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 
 Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
+## Street Stories
+
+Play a short lesson in [Street Stories](web/majestic/README.md). Choose one of 12 stops in the passport. Hear two sounds, say the line, see what the character understood and try the word again from memory. In Chennai, confusing rain with a mountain brings snow to Marina Beach. In Bengaluru, a lizard can outbid you for an auto.
+
+Use **Talk live** after a confirmed line or a completed stop to carry the same character into the full voice game. A player without a microphone or a browser agent can finish with the recorded choices. The passport distinguishes recall and speaking.
+
 ## One ride
 
 | He asks too much | You say a word wrong | You say it right and settle |
