@@ -1,3 +1,4 @@
+import { filmedWalk } from "./walk.js";
 const byId = (id) => document.getElementById(id);
 const main = document.querySelector("main");
 const [road, world, scene, idle, panel, home, audio, pause, resume] = [
@@ -11,6 +12,8 @@ const [road, world, scene, idle, panel, home, audio, pause, resume] = [
   "pause",
   "resume",
 ].map(byId);
+const walkFrames = filmedWalk(road);
+const streetPhoto = byId("streetPhoto");
 const media = (name) => new URL(name, document.baseURI).href;
 const street = new Audio(media("street/sfx/street.mp3")),
   steps = new Audio(media("street/sfx/steps.mp3"));
@@ -63,6 +66,8 @@ function screen(state, layer, html = "") {
   home.hidden = audio.hidden = state === "start";
   panel.hidden = !html;
   panel.innerHTML = html;
+  if (layer === road || layer === world) streetPhoto.src = media("street.jpg");
+  streetPhoto.hidden = layer !== road && layer !== world;
   for (const el of [road, world, scene, idle]) {
     el.hidden = el !== layer;
     if (el.hidden && el.pause) el.pause();
@@ -103,7 +108,7 @@ const film = '<a href="./ride.mp4">Watch the film</a>';
 function start() {
   usedLizard = false;
   fare = 0;
-  road.currentTime = 0;
+  walkFrames.show(0);
   screen(
     "start",
     road,
@@ -248,6 +253,10 @@ function lose() {
 }
 function play(name, then) {
   screen("playing", scene);
+  // Keep a real image in place while Safari starts the next clip.
+  streetPhoto.src = media("poster.jpg");
+  streetPhoto.hidden = false;
+  scene.classList.add("warming");
   const id = epoch;
   scene.src = media(name + ".mp4");
   const run = () =>
@@ -293,6 +302,8 @@ scene.onpause = () => {
     resume.hidden = false;
 };
 scene.onplaying = () => {
+  scene.classList.remove("warming");
+  streetPhoto.hidden = true;
   resume.hidden = true;
 };
 document.addEventListener("visibilitychange", () => {
@@ -336,18 +347,12 @@ function move(delta) {
   const d = pavement.distance;
   pavement.distance = Math.max(0, Math.min(7, d + delta));
   pavement.step += Math.abs(d - pavement.distance) * 5.6;
-  if (
-    !road.hidden &&
-    road.readyState >= 1 &&
-    !road.seeking &&
-    Math.abs(road.currentTime - (7 - pavement.distance) * 0.846) > 0.018
-  )
-    road.currentTime = (7 - pavement.distance) * 0.846;
+  if (!road.hidden) walkFrames.show((7 - pavement.distance) / 7);
   if (byId("progress")) {
     byId("progress").style.width = (100 * (7 - pavement.distance)) / 7 + "%";
     const near = pavement.distance < 0.72;
     byId("talk").hidden = !near;
-    byId("skip").hidden = near;
+    if (byId("skip")) byId("skip").hidden = near;
     if (near && autoWalk) {
       direction = 0;
       autoWalk = false;
@@ -355,8 +360,8 @@ function move(delta) {
     byId("tip").textContent = near ? "There’s Manju." : "Walk up to the auto.";
   }
 }
-function frame(t) {
-  if (mode !== "walk") return;
+function frame(t, id) {
+  if (mode !== "walk" || id !== epoch) return;
   const dt = Math.min(0.28, (t - last) / 1000);
   last = t;
   const d = pavement.distance;
@@ -364,12 +369,13 @@ function frame(t) {
   if (d !== pavement.distance) {
     if (steps.paused) steps.play().catch(() => {});
   } else steps.pause();
-  requestAnimationFrame(frame);
+  requestAnimationFrame((next) => frame(next, id));
 }
 async function walk(real) {
   pavement.distance = 7;
   pavement.turn = 0;
-  road.currentTime = 0;
+  walkFrames.show(0);
+  if (!real) walkFrames.prepare();
   if (real) {
     screen(
       "loading",
@@ -385,6 +391,7 @@ async function walk(real) {
       if (!ride) {
         const { createStreet } = await import("../src/street/index.ts");
         if (id !== epoch) return;
+        world.classList.add("warming");
         world.hidden = false;
         ride = createStreet(world, { backend: "webgl", pavement });
         ride.setScene("bengaluru-auto");
@@ -396,6 +403,7 @@ async function walk(real) {
       await ride.ready;
       if (epoch !== id) return;
       if (ride.quality === "off") throw Error();
+      world.classList.remove("warming");
       ride.resume();
     } catch {
       if (id === epoch)
@@ -417,14 +425,17 @@ async function walk(real) {
     '<h2 id="tip">Walk up to the auto.</h2><p>Hold the arrows' +
       (real ? " or drag to look around" : " or swipe up") +
       '.</p><div id="rail"><i id="progress"></i></div><nav><button class="minor" data-dir="1">↓ Back</button><button data-dir="-1">↑ Forward</button></nav><button id="talk" data-action="hello" hidden>Namaskara, Manju!</button>' +
-      '<button id="skip" data-action="hello" class="link">Skip to Manju</button>',
+      (real
+        ? button("Use the filmed walk", "walk", "link")
+        : '<button id="skip" data-action="hello" class="link">Skip to Manju</button>'),
   );
   last = performance.now();
   if (!real && !calm) {
     autoWalk = true;
     direction = -1;
   }
-  requestAnimationFrame(frame);
+  const walkId = epoch;
+  requestAnimationFrame((next) => frame(next, walkId));
 }
 main.onpointerdown = (e) => {
   if (mode !== "walk") return;

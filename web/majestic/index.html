@@ -8,15 +8,14 @@
   <meta name="theme-color" content="#17130f" />
   <link rel="stylesheet" href="./street.css" />
   <main>
-    <canvas id="world" hidden></canvas>
-    <video
+    <img id="streetPhoto" alt="" src="./street.jpg" fetchpriority="high" />
+    <canvas
       id="road"
-      src="./approach.mp4"
-      muted
-      playsinline
-      preload="auto"
-      poster="./street.jpg"
-    ></video>
+      width="432"
+      height="768"
+      aria-label="Manju waiting with his auto"
+    ></canvas>
+    <canvas id="world" hidden></canvas>
     <video
       id="idle"
       src="./idle.mp4"
@@ -27,7 +26,13 @@
       poster="./poster.jpg"
       hidden
     ></video>
-    <video id="scene" preload="auto" playsinline hidden></video>
+    <video
+      id="scene"
+      poster="./poster.jpg"
+      preload="auto"
+      playsinline
+      hidden
+    ></video>
     <header>
       <button id="home" aria-label="Return to the start" hidden>←</button>
       <div id="city">Bengaluru <span>ಕನ್ನಡ</span></div>

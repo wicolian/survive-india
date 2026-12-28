@@ -23,6 +23,7 @@ main {
   background: #261d19;
   touch-action: manipulation;
 }
+#streetPhoto,
 video,
 canvas {
   position: absolute;
@@ -261,10 +262,12 @@ main.walk aside button {
     max-height: 100%;
     overflow: auto;
   }
+  #streetPhoto,
+  #road,
   video {
     object-fit: contain;
   }
-  main:not(.playing) video {
+  main:not(.playing) :is(video, #streetPhoto, #road) {
     object-position: left;
   }
   header {
@@ -302,9 +305,6 @@ main.walk nav button {
 main.walk #talk {
   background: #ffbe3c;
 }
-main.walk #talk:not([hidden]) ~ button {
-  display: none;
-}
 main.walk:has(#talk:not([hidden])) nav button {
   background: #fff0d8;
 }
@@ -319,4 +319,9 @@ main.walk:has(#talk:not([hidden])) p {
   .sound strong {
     font-size: 24px;
   }
+}
+
+#world.warming,
+#scene.warming {
+  opacity: 0;
 }
