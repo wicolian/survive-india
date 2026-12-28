@@ -793,6 +793,7 @@ describe("a first ride that asks for its own words", () => {
     game.talk();
     const end = await until((s) => s.screen === "receipt");
     expect(back(end)).toEqual([["koDteeni", true]]);
+    expect(wordsBack(end).some((w) => w.missed)).toBe(false);
   });
 
   it.each([
@@ -819,6 +820,7 @@ describe("a first ride that asks for its own words", () => {
       await until((s) => s.turn?.turn === n && s.mode === "yours");
     }
     expect(back(game.get())).toEqual([["haLLi", true]]);
+    expect(wordsBack(game.get())[0]!.missed).toBe(true);
     game.talk();
     await until((s) => s.mode === "review" || (s.turn?.turn === 4 && s.mode === "yours"));
     if (game.get().mode === "review") game.carryOn();

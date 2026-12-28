@@ -142,13 +142,15 @@ export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh" | "doubt
   return s.slips.find((w) => !w.fixed && has(w)) ?? s.slips.findLast(has) ?? doubt ?? s.cleared.findLast(has) ?? null;
 }
 
-/** A word that did not land the first time, or that the player had to find alone. `right`: the last time it was said, it was. */
-export interface Back { word: string; roman: string; right: boolean }
+/** A word that did not land the first time, or that the player had to find alone. `right`: the last time it was said, it was.
+ *  `missed`: it did not land once, so there was something to win back. */
+export interface Back { word: string; roman: string; right: boolean; missed?: boolean }
 /** The words of this ride to win back: slips, words that nobody could tell, and words that had a gap. */
 export function wordsBack(s: Pick<State, "back" | "slips" | "cleared" | "unsure" | "turn">): Back[] {
-  const slip = ({ word, fixed }: RideSlip): Back => ({ word: word.meant, roman: word.meantRoman, right: fixed });
-  const all = [...s.back, ...s.slips.map(slip), ...s.cleared.map(slip), ...notSure(s).map((w) => ({ ...w, right: false }))];
-  return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
+  const slip = ({ word, fixed }: RideSlip): Back => ({ word: word.meant, roman: word.meantRoman, right: fixed, missed: true });
+  const all = [...s.back, ...s.slips.map(slip), ...s.cleared.map(slip), ...notSure(s).map((w) => ({ ...w, right: false, missed: true }))];
+  return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i)
+    .map((w) => ({ ...w, missed: all.some((o) => o.word === w.word && o.missed) }));
 }
 
 export interface FixedSound {
@@ -897,7 +899,10 @@ export function createGame(d: Deps, ui: Lang) {
     }
     set({ slips, unsure, doubts });
   }
-  const setBack = (now: Back) => set({ back: [...state.back.filter((w) => w.word !== now.word), now] });
+  const setBack = (now: Back) => {
+    const missed = !now.right || state.back.some((w) => w.word === now.word && w.missed);
+    set({ back: [...state.back.filter((w) => w.word !== now.word), { ...now, missed }] });
+  };
   /** The word was said once more, alone or in another sentence, and it was right. */
   const wonBack = (meant: string) => set({ back: state.back.map((w) => (w.word === meant ? { ...w, right: true } : w)) });
   const mend = (meant: string, clip: Clip) => {

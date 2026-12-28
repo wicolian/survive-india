@@ -11,6 +11,9 @@ export function WonBack() {
   const { state } = useGame();
   const words = wordsBack(state).toSorted((a, b) => Number(b.right) - Number(a.right));
   const n = words.filter((w) => w.right).length;
+  // Nothing was lost in this ride: the words from memory were right at once.
+  const remembered = words.every((w) => w.right && !w.missed);
+  if (remembered) return <p className="won-back">{t("back.right", { word: words.map((w) => w.roman).join(", ") })}</p>;
   return (
     <details className="won-back">
       <summary>{words.length === 1 ? t("won.back1") : t("won.back", { n, of: words.length })}<Icon name="down" size={16} /></summary>
