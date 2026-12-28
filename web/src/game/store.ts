@@ -4,6 +4,7 @@ import type { RideDay, DrillOut, EarReport, EarWord, Lang, Line, Money, SceneInf
 import { MicError, type Clip, type MicProblem, type Recorder, type RecordOptions } from "../audio/recorder";
 import type { Speaker } from "../audio/speaker";
 import { LINE, WORD } from "../audio/endpoint";
+import { nextAim, type Aim } from "../ear/aim";
 import { askOnly, decide, doubtful, firstOpen, inDoubt, canMishear, leftOpen } from "../ear/doubt";
 import { judgeFresh, type FreshEnd } from "../ear/fresh";
 import { NetError, type Failure, type Transport } from "../net/transport";
@@ -53,6 +54,8 @@ export interface Ear {
   takes: Record<number, Clip>;
   /** Where each word sits in `clip`, in seconds. */
   spans: [start: number, end: number][];
+  /** For each word that had a slip: the one part to change now, and how. */
+  aims?: Record<number, Aim | undefined>;
   /** Words that were red and are now green. */
   fixed: number[];
   /** Tries on the open word. */
@@ -923,6 +926,8 @@ export function createGame(d: Deps, ui: Lang) {
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
   };
 
+  /** The first slip gives the aim, and each try after it can move it. */
+  const aimed = (ear: Ear, at: number, heard: EarWord) => ({ ...ear.aims, [at]: nextAim(ear.aims?.[at] ?? nextAim(undefined, ear.report.words[at]!), heard) });
   const patchEar = (next: Partial<Ear>) => state.ear && set({ ear: { ...state.ear, ...next } });
 
   async function sendWord(clip: Clip, at: number): Promise<void> {
@@ -950,6 +955,7 @@ export function createGame(d: Deps, ui: Lang) {
       patchEar({
         report: { ...ear.report, words },
         takes: { ...ear.takes, [at]: clip },
+        aims: aimed(ear, at, next),
         fixed,
         tries: ear.tries + 1,
         phrase: undefined,
@@ -1022,7 +1028,7 @@ export function createGame(d: Deps, ui: Lang) {
     const report = { ...ear.report, words: ear.report.words.map((w, i) => (i === at ? word : w)) };
     // The character waited for this word: the tiles show what it was, and then comes the answer.
     set({ mic: "off", ...(turn ? { mode: "settling", saying: null } : {}) });
-    patchEar({ report, ...(clip ? { takes: { ...ear.takes, [at]: clip } } : {}), dropped: end === "open" });
+    patchEar({ report, ...(clip ? { takes: { ...ear.takes, [at]: clip }, aims: aimed(ear, at, word) } : {}), dropped: end === "open" });
     if (end === "slip") {
       const slip = { word, report, lang: report.lang, before: { clip: clip! }, fixed: false };
       set({ slips: [...state.slips.filter((s) => s.word.meant !== word.meant), slip] });

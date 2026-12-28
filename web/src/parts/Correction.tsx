@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PAD } from "../audio/wav";
 import { useGame } from "../game/live";
 import type { Lang, OwnTalk, OwnTurn, OwnWord } from "../contract";
+import type { Marked } from "../ear/aim";
 import { inDoubt } from "../ear/doubt";
 import { htmlLang, t } from "../i18n";
 import { CapitalHint } from "./CapitalHint";
@@ -24,6 +25,10 @@ interface CardProps {
   /** The word in its own letters stands next to it. Without it, it is in the fold only. */
   script?: boolean;
   prompt?: ReactNode;
+  /** The part of `roman` to change now. */
+  mark?: Marked | null | undefined;
+  /** What the last try was. It takes the place of the meaning. */
+  tried?: ReactNode;
   /** The hint about capital letters. A tip about the same sound says it better. */
   capital?: boolean;
   meaning?: string | undefined;
@@ -48,13 +53,16 @@ export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => 
   </div>
 );
 
+/** A word with one part marked. */
+export const MarkedWord = ({ parts: [before, part, after] }: { parts: Marked }) => <>{before}<mark>{part}</mark>{after}</>;
+
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, meaning, sounds, busy, ...rest }: CardProps) {
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, mark, tried, meaning, sounds, busy, ...rest }: CardProps) {
   return (
     <CorrectionFrame text={text} {...rest}>
       {prompt ?? <div className="hint">
-        <p className="say">{roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
-        {meaning && <p className="say-means">{meaning}</p>}
+        <p className="say">{mark ? <MarkedWord parts={mark} /> : roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
+        {tried ? <div className="this-try">{tried}</div> : meaning && <p className="say-means">{meaning}</p>}
         {capital && <CapitalHint text={roman} />}
       </div>}
       <Sounds sounds={sounds} busy={busy} />
