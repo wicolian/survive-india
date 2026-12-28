@@ -571,7 +571,8 @@ impl Sounds {
         let once = sound.cost().micros;
         let purse = Purse::open(&self.env, payer, once * sound.most_calls() as u64, 0).await?;
         let start = now_ms();
-        let latest = shop.latest.as_deref().filter(|_| start >= self.rest.get());
+        // Nobody knows its price yet, so a player with a key of their own does not pay for it.
+        let latest = shop.latest.as_deref().filter(|_| !payer.is_own() && start >= self.rest.get());
         let made = sound::make(&shop.sarvam(&self.env, payer), &sound, latest).await;
         let spent = once * made.calls;
         self.state.wait_until(purse.close(spent, 0));
