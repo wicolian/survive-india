@@ -41,14 +41,16 @@ const voiced = (pcm: Uint8Array) => {
 };
 
 /** A live call. The voice goes from the browser straight to Sarvam Voice Agents. */
-export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void): Promise<HangUp> {
+export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array) => void, signal: AbortSignal): Promise<HangUp> {
   if (import.meta.env.VITE_TRANSPORT === "mock") {
     const { mockCall } = await import("./mock");
     return mockCall(tongue, hears, input);
   }
   // The SDK opens the line first and asks for the microphone second. A "no" would then cost a call.
   await askMic();
+  signal.throwIfAborted();
   const { ConversationAgent, BrowserAudioInterface, InteractionType, AgentState } = await import("@sarvam/voice-agents-sdk/browser");
+  signal.throwIfAborted();
   const loud = { manju: 0.2, you: 0.12 };
   let greeted = false;
   let ended = false;
@@ -146,16 +148,19 @@ export async function dial(tongue: Tongue, hears: Hears, input: (pcm: Uint8Array
     endCallback: async () => over(),
   });
   const stop = () => void agent.stop().catch(() => {}).finally(over);
+  signal.addEventListener("abort", stop, { once: true });
   try {
     await agent.start();
+    signal.throwIfAborted();
     if (!(await agent.waitForConnect(PATIENCE_S))) throw new NetError("late");
   } catch (e) {
+    signal.removeEventListener("abort", stop);
     ended = true;
     clearTimeout(due);
     audioRole("playback");
     void agent.stop().catch(() => {});
     const status = (e as { statusCode?: number }).statusCode;
-    throw e instanceof NetError ? e : new NetError(status === 429 ? "budget" : navigator.onLine ? "server" : "offline");
+    throw e instanceof NetError ? e : new NetError(status === 429 ? "budget" : e instanceof TypeError || !navigator.onLine ? "offline" : "server");
   }
   return stop;
 }

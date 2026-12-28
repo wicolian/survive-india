@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { chime } from "../audio/chime";
 import { MicError } from "../audio/recorder";
 import { keep } from "../game/first";
@@ -29,7 +29,11 @@ export function Manju() {
   return <Phone key={tongue.lang} tongue={tongue} />;
 }
 
-function Phone({ tongue }: { tongue: Tongue }) {
+export function Phone({ tongue, pickUp, close = closePage }: {
+  tongue: Tongue;
+  pickUp?: Ref<() => void>;
+  close?: () => void;
+}) {
   const { game, state } = useGame();
   const [turns] = useState(() => new CallTurns());
   const [take, setTake] = useState<Take | null>(null);
@@ -83,7 +87,9 @@ function Phone({ tongue }: { tongue: Tongue }) {
     return () => clearInterval(timer);
   }, [stage, asks]);
 
-  const answer = async (live: boolean, recall = false) => {
+  useImperativeHandle(pickUp, () => () => void answer(true));
+
+  const answer = async (live: boolean, recall = false, reason: string | null = null): Promise<void> => {
     const mine = ++calls.current;
     const here = () => mine === calls.current;
     hangUp.current?.();
@@ -92,7 +98,7 @@ function Phone({ tongue }: { tongue: Tongue }) {
     game.speaker.unlock();
     turns.clear();
     setTake(null);
-    setWrong(null);
+    setWrong(reason);
     setLines([]);
     setSpot("gate");
     setTurn(null);
@@ -103,9 +109,18 @@ function Phone({ tongue }: { tongue: Tongue }) {
     setRecorded(!live);
     setStage(live ? "opening" : "talk");
     let answered = false;
+    let greeted = false;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    const fallback = (why = t("trouble.server.title")) => {
+      if (here()) void answer(false, false, why);
+    };
     const hears: Hears = {
       said: (line) => {
         if (!here()) return;
+        if (line.who === "manju") {
+          greeted = true;
+          clearTimeout(waiting);
+        }
         setStage("talk");
         setLines((all) => [...all, line]);
         if (line.who === "you") {
@@ -131,8 +146,11 @@ function Phone({ tongue }: { tongue: Tongue }) {
       },
       over: () => {
         if (!here()) return;
+        clearTimeout(waiting);
+        if (live && !greeted) return fallback();
         calls.current++;
         hangUp.current = null;
+        game.speaker.stop();
         setTake(turns.best());
         turns.clear();
         chime("hang");
@@ -146,18 +164,23 @@ function Phone({ tongue }: { tongue: Tongue }) {
       return hears.asks();
     }
     if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
+    const controller = new AbortController();
+    waiting = setTimeout(() => fallback(t("trouble.late.title")), 12_000);
+    hangUp.current = () => {
+      clearTimeout(waiting);
+      controller.abort();
+    };
     try {
-      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm));
+      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm), controller.signal);
       if (!here()) return stop();
-      hangUp.current = stop;
+      hangUp.current = () => {
+        clearTimeout(waiting);
+        stop();
+      };
     } catch (e) {
-      if (!here()) return;
-      calls.current++;
-      turns.clear();
-      setStage("rings");
-      if (e instanceof MicError) setWrong(`${t(`trouble.${e.problem}.title`)}. ${t(`trouble.${e.problem}.body`)}`);
-      else if (e instanceof NetError && e.failure === "budget") setWrong(t("manju.off"));
-      else setWrong(t(e instanceof NetError && e.failure === "offline" ? "trouble.offline.title" : "trouble.server.title"));
+      if (e instanceof MicError) fallback(t(`trouble.${e.problem}.title`));
+      else if (e instanceof NetError && e.failure === "budget") fallback(t("trouble.budget.title"));
+      else fallback(t(e instanceof NetError && e.failure === "offline" ? "trouble.offline.title" : "trouble.server.title"));
     }
   };
 
@@ -170,6 +193,9 @@ function Phone({ tongue }: { tongue: Tongue }) {
   const leave = () => {
     if (stage === "opening") {
       calls.current++;
+      hangUp.current?.();
+      hangUp.current = null;
+      if (pickUp) return close();
       return setStage("rings");
     }
     hangUp.current?.();
@@ -177,11 +203,11 @@ function Phone({ tongue }: { tongue: Tongue }) {
 
   const header = (
     <header className="top on-street">
-      <button type="button" className="round" aria-label={t("back")} onClick={closePage}>
+      <button type="button" className="round" aria-label={t("back")} onClick={close}>
         <Icon name="close" />
       </button>
       {recorded && stage === "talk" && <span className="chip">{t("manju.recorded")}</span>}
-      {stage === "talk" && (
+      {(stage === "talk" || stage === "after") && (
         <span className="chip line-clock" role="timer">
           {clock(seconds)}
         </span>
@@ -203,6 +229,19 @@ function Phone({ tongue }: { tongue: Tongue }) {
       </main>
     );
 
+  if (stage === "opening") return (
+    <main className="play line" data-stage={stage}>
+      <Map at={map} spot="gate" talks={null} tongue={tongue} />
+      {header}
+      <section className="sheet">
+        <div className="sheet-body centre">
+          <h1 className="small" role="status">{t("manju.opening")}</h1>
+          <p className="lead">{t("manju.job")}</p>
+        </div>
+        <div className="dock stack"><button type="button" className="link" onClick={leave}>{t("street.cancel")}</button></div>
+      </section>
+    </main>
+  );
   if (stage !== "talk")
     return (
       <main className="play line" data-stage={stage}>
@@ -213,7 +252,7 @@ function Phone({ tongue }: { tongue: Tongue }) {
             <h1 className="small">{t("manju.title")}</h1>
             <div className="seg line-tongues" role="group" aria-label={t("manju.tongue")}>
               {TONGUES.map((x) => (
-                <button type="button" key={x.lang} aria-pressed={x === tongue} disabled={stage === "opening"} onClick={() => swapPage("manju", x.lang)}>
+                <button type="button" key={x.lang} aria-pressed={x === tongue} onClick={() => swapPage("manju", x.lang)}>
                   {languageName(x.lang, state.ui)}
                 </button>
               ))}
@@ -234,30 +273,14 @@ function Phone({ tongue }: { tongue: Tongue }) {
             </ul>
           </div>
           <div className="dock stack two">
-            {wrong && (
-              <p className="note" role="alert">
-                {wrong}
-              </p>
-            )}
-            {stage === "opening" ? (
-              <>
-                <span className="progress" role="status" aria-label={t("manju.opening")} />
-                <button type="button" className="link" onClick={leave}>
-                  {t("street.cancel")}
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="line-terms">{t("manju.terms")}</p>
-                <button type="button" className="btn main wide line-answer" onClick={() => void answer(true)}>
-                  <Icon name="phone" />
-                  {t("manju.answer")}
-                </button>
-                <button type="button" className="btn wide" onClick={() => void answer(false)}>
-                  {t("manju.listen")}
-                </button>
-              </>
-            )}
+            <p className="line-terms">{t("manju.terms")}</p>
+            <button type="button" className="btn main wide line-answer" onClick={() => void answer(true)}>
+              <Icon name="phone" />
+              {t("manju.answer")}
+            </button>
+            <button type="button" className="btn wide" onClick={() => void answer(false)}>
+              {t("manju.listen")}
+            </button>
           </div>
         </section>
       </main>
@@ -284,6 +307,7 @@ function Phone({ tongue }: { tongue: Tongue }) {
       </div>
       <section className="sheet street">
         <div className="sheet-body">
+          {wrong && !asks && lines.length <= 1 && <p className="note" role="status">{wrong}</p>}
           <p className="line-turn" data-who={asks ? "you" : (turn ?? undefined)} role="status">
             {t(asks ? (blind ? "manju.sendLeft" : "manju.which") : turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
           </p>

@@ -72,7 +72,26 @@ function face(name: "say" | "out" | "miss" | "clip") {
   }
 }
 
+// Load only the call for a street Manju knows. No microphone or sound until pickup.
+let pickUp: (() => void) | null = null;
+let offerRide = false;
+function offerCall() {
+  const early = $("[data-early-call]");
+  early.hidden = !pickUp;
+  $("[data-incoming]").hidden = !offerRide || !pickUp;
+  $("[data-face-of=out] > [data-ride]").className = offerRide && pickUp ? "link" : "btn main";
+}
+
 function write() {
+  const street = line;
+  const phone = tongueOf(street.lang);
+  pickUp = null;
+  offerCall();
+  if (phone) void import("./incoming").then((m) => m.prepare()).then((open) => {
+    if (line !== street) return;
+    pickUp = () => open(phone);
+    offerCall();
+  }).catch(() => { /* The mic and the ride still work without the call. */ });
   words.lang = tongue(line);
   words.replaceChildren(...line.words.map((w, i) => {
     const li = document.createElement("li");
@@ -294,9 +313,8 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   const ride = $("[data-face-of=out] > [data-ride]"), wrong = $("[data-dare]");
   ride.hidden = !on;
   wrong.hidden = dare || !!heard;
-  const call = $<HTMLAnchorElement>("[data-call]");
-  call.hidden = !on || !tongueOf(line.lang);
-  call.hash = `manju/${line.lang}`;
+  offerRide = on;
+  offerCall();
   $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
   $("[data-retry-dare]").hidden = !afterDare;
   // The example is ready before somebody asks for it.
@@ -581,6 +599,11 @@ whenResting(() => {
 });
 const touch = () => { take(leave); openSound(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood); };
+$("[data-early-call]").onclick = $("[data-call]").onclick = () => {
+  take(leave);
+  leave();
+  pickUp?.();
+};
 mic.onclick = () => { touch(); void listen(false); };
 $("[data-retry-dare]").onclick = $("[data-dare]").onclick = () => { touch(); dare = true; void listen(false); };
 $("[data-try]").onclick = () => { touch(); void listen(asked !== null); };

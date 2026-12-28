@@ -51,11 +51,13 @@
               <button type="button" class="mic" data-mic aria-label="Say the line with your own voice"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></button>
               <p data-note role="status" aria-live="polite"></p>
               <script>document.querySelector("[data-mic]").addEventListener("click", function () { if (!this.onclick) this.dataset.early = "" })</script>
+              <button type="button" class="link early-call" data-early-call hidden aria-describedby="early-terms"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg>Or pick up: Manju is calling</button>
+              <p id="early-terms">Computer voice. Sarvam records the call.</p>
               <div class="listens">
                 <button type="button" class="listen" data-play="right"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear it</button>
                 <button type="button" class="listen" data-play="slip"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6" /></svg>Hear a mistake</button>
+                <details class="doubt" data-privacy><summary>Privacy</summary><p class="small-print">Sarvam gets your voice under its own policy. We save progress and missed words as text, never audio. <a href="/privacy/">Full privacy policy</a></p></details>
               </div>
-              <details class="doubt" data-privacy><summary>Privacy</summary><p class="small-print">Sarvam gets your voice under its own policy. We save progress and missed words as text, never audio. <a href="/privacy/">Full privacy policy</a></p></details>
               <details class="doubt" data-doubt hidden><summary>Why not sure?</summary><p class="small-print"></p></details>
               <a class="link" href="/play/?key" data-key>Use your own key</a>
             </div>
@@ -71,9 +73,13 @@
               </div>
               <p class="small-print" data-stock>Recorded computer voice</p>
             </div>
-            <button type="button" class="btn dare" data-dare hidden><b>Now say it wrong</b><span data-dare-how></span></button>
+            <div data-incoming hidden>
+              <p class="cue" id="why-call">He cannot find you.</p>
+              <button type="button" class="btn main pick-up" data-call aria-describedby="why-call call-terms"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg>Pick up. Manju is calling</button>
+              <p class="small-print" id="call-terms">Manju is a computer voice. Sarvam records the call. We delete it after one day.</p>
+            </div>
             <a class="btn main" data-ride href="/play/?ride">Now bargain for the fare</a>
-            <a class="pick-up" data-call href="/play/#manju/kn-IN"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg>Or pick up: Manju is calling</a>
+            <button type="button" class="btn dare" data-dare hidden><b>Now say it wrong</b><span data-dare-how></span></button>
             <button type="button" class="link" data-retry-dare hidden>Try the dare again</button>
             <button type="button" class="btn main" data-try hidden></button>
             <details>
