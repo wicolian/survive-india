@@ -75,3 +75,14 @@ fn ordinary_sentences_are_not_called_another_language() {
     }
     assert!(all > 1000 && wrong.len() <= 1, "{} of {all}: {wrong:?}", wrong.len());
 }
+
+/// Hindi questions written in Kannada letters still need the invitation to try Kannada.
+#[test]
+fn a_hindi_question_is_recognised_even_when_the_topic_is_new() {
+    let library = Library::built_in();
+    let scene = library.scene("bengaluru-auto").unwrap();
+    for said in ["ಆಪ್ ಕಾ ನಾಮ್ ಕ್ಯಾ ಹೈ?", "ಕ್ಯಾ ಆಪ್ ಸಮೋಸಾ ಖಾತೇ ಹೈ?"] {
+        assert_eq!(library.tongue(scene, said), Other, "{said}");
+        assert!(!library.in_english(scene, said));
+    }
+}

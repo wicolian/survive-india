@@ -797,13 +797,13 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::AskWant => "Did they only greet you? Greet them back. Did they say or ask something else? Answer exactly that, in half a sentence. Then ask where they want to go or what they want.",
             Move::WrongWant => "They named another place or thing. Say so, and ask again.",
             Move::Quote => "One quick quip about what they want or the scene around you. No explanation.",
-            Move::Counter => "You have come down a little. Just a warm word.",
+            Move::Counter => "You have lowered the price a little. Say that warmly. No other topic or question.",
             Move::Hold => "Stand firm. No more discounts.",
             Move::TooLow => "Their offer is far too low. Joke about what it buys.",
             Move::CallBack => "They are walking away. Call them back!",
             Move::Agree => "Deal! Welcome them.",
             Move::Nudge if asked == 0 => "They talk about something else. Take it at its word and answer exactly that in a few words. You do not know yet where they want to go or what they want, so end with that question.",
-            Move::Nudge => "Answer their exact question. For a strange offer, turn it down with a dry joke about that very thing. Name the thing. Do not ask a question back. The fare comes later: say nothing about prices, discounts or going anywhere.",
+            Move::Nudge => "Answer their exact question. Give your name if asked. For a strange offer, turn it down with a dry joke about that very thing. Name the thing. Never guess who the customer is or their relationships. Do not ask a question back. The fare comes later: say nothing about prices, discounts or going anywhere.",
             Move::NpcLeaves => "You have had enough. You end the talk and go.",
             Move::Bye => "They walked away. Say goodbye to them, without anger.",
             // He has one line for it, and nobody has to wait for that.
@@ -870,6 +870,10 @@ impl<'a, T: Transport> Desk<'a, T> {
             // Our own line for this moment says "later", and that is what he must not say here.
             let ways: Vec<_> = ASIDES.iter().map(|(they, you)| format!("They: {they} You: {you}")).collect();
             user["their_language"] = json!(format!("{0}, or Hindi, Tamil, English or another language in the letters of {0}. You understand all of them, and you answer in {0}.", name(scene.lang)));
+            if past.tongue == Tongue::Other && !said.is_ascii() {
+                // In Kannada letters the Hindi word "aap" looked like "app".
+                user["sounds_like"] = json!(strict_ear::roman(&said, scene.lang));
+            }
             user["how_you_joke"] = json!({"examples": ways, "rule": "Learn the way, and never use these jokes."});
         }
         if short {
