@@ -280,14 +280,16 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   const missed = !afterDare && !showEvidence && keptWord ? copy.transcript(line.meant.en) : "";
   $("[data-from]").textContent = afterDare ? copy.recordedSlip : !liveCheck ? copy.resultOfRecording : "";
   $("[data-how]").textContent = [asked && copy.toBeSure(proof === "alone", heard!, line.meant), missed, liveCheck && liveCheck + driver].filter(Boolean).join(" ");
-  // A right line leads to the ride, and to the dare. So does the dare. A slip leads to another try. After a recording it is the first one.
-  const on = dare || !heard;
+  // A completed live line can go straight to the fare or call. A pending word check still needs the mic.
+  const on = dare || (!!liveCheck && !asked);
   // The next line of the same language stands under "More", when there is one.
   const sister = on ? lines.findIndex((l, i) => l.lang === line.lang && i !== at) : -1;
   next = sister < 0 ? at : sister;
   $("[data-face-of=out] [data-again]").textContent = sister < 0 ? copy.back : copy.another;
   $("[data-try]").textContent = asked ? copy.say(line.meant) : liveCheck ? copy.tryAgain : copy.nowYou;
-  $("[data-try]").hidden = on;
+  const retry = $("[data-try]");
+  retry.hidden = dare || !heard;
+  retry.classList.toggle("main", !on);
   // The call opens the same language as the street, only where Manju speaks it.
   const ride = $("[data-face-of=out] > [data-ride]"), wrong = $("[data-dare]");
   ride.hidden = !on;

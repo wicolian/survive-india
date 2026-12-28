@@ -308,6 +308,7 @@ function Offer({ secondary = false }: { secondary?: boolean }) {
 function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
   const { state } = useGame();
   const rude = wasRude(state.turn);
+  const callFirst = !!tongueOf(scene.lang) && !hasAnsweredCall();
   return (
     <section className="sheet lost">
       <div className="sheet-body">
@@ -321,11 +322,12 @@ function Lost({ scene, again }: { scene: SceneInfo; again: () => void }) {
         <More><SoundsLink /></More>
       </div>
       <div className="dock stack">
-        <Offer />
-        <button type="button" className={freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
+        {callFirst && <CallLink lang={scene.lang} main />}
+        <Offer secondary={callFirst} />
+        <button type="button" className={callFirst || freshOffer(state) ? "link" : "btn main wide"} onClick={again}>
           {t("lost.again")}
         </button>
-        <CallLink lang={scene.lang} />
+        {!callFirst && <CallLink lang={scene.lang} />}
       </div>
     </section>
   );
