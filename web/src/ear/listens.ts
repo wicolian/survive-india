@@ -97,3 +97,14 @@ function saidAll(l: Listen, words: EarWord[]): Said {
   const each = l.words.map((i, k) => said(l, k, { meant: words[i]!.meant, heard: "" }));
   return each.find((s) => s.says !== "meant") ?? { says: "meant" };
 }
+
+/** Only for a deliberate dare. Count all listens that include the target, but require at least one
+ * short match at its aligned position. The final verdict may have picked the intended word. */
+export function dareCount(report: Pick<EarReport, "words" | "listens">, target: EarWord, near: string) {
+  const found = evidence(report, target);
+  if (!found || found.at < 0) return null;
+  const matches = found.shown.filter((l) =>
+    !l.failed && l.text.trim() && l.wrote?.[l.words.indexOf(found.at)] === near
+  );
+  return matches.some((l) => l.words.length <= 2) ? { hits: matches.length, all: found.shown.length } : null;
+}

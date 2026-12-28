@@ -2,7 +2,7 @@
 import type { EarReport, EarWord } from "../../contract";
 import { decide, inDoubt } from "../../ear/doubt";
 import { tongueOf } from "../../phone/tongues";
-import { evidence } from "../../ear/listens";
+import { dareCount, evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
 import { openWay } from "../../net/near";
 import { ask, EarError, openNow } from "../ear";
@@ -262,7 +262,7 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   $("[data-title]").textContent = afterDare ?? (!heard ? copy.clear(line.driver, line.meant.en)
     : !liveCheck ? copy.example(proof === "fact" ? line.driver : "", heard.en)
     : showEvidence ? copy.dareEvidence(line.meant.en, line.driver, heard.en)
-    : dare ? copy.dared(proof === "fact" ? copy.drove(line.driver) : HEARD.sounded, heard.en)
+    : dare && proof === "fact" ? copy.dared(copy.drove(line.driver), heard.en)
     : proof !== "fact" ? copy.tentative(heard.en)
     : copy.contrast(line.meant.en, line.driver, heard.en));
   const other = $<HTMLButtonElement>("[data-word=heard]");
@@ -449,11 +449,19 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
   const question = only ? asked : null;
   asked = null;
   note.textContent = copy.checkedNow;
-  if (!only && !isThisLine(report)) return again(report.heard ? copy.otherLine(copy.languages[line.lang]) : copy.noWords);
-  const w = report.words[only ? 0 : line.at]!, other = report.words.find((x) => x !== w && x.verdict === "slip");
+  if (!dare && !only && !isThisLine(report)) return again(report.heard ? copy.otherLine(copy.languages[line.lang]) : copy.noWords);
+  const w = report.words[only ? 0 : line.at];
+  if (!w) return dare ? void recorded("slip", copy.dareUnsure) : again(copy.noWords);
+  const other = report.words.find((x) => x !== w && x.verdict === "slip");
   const text = w.plain ?? "";
   const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w.plainRoman ?? "", en: "" };
   if (dare && (w.verdict !== "slip" || inDoubt(w) || w.heard !== line.heard.own)) {
+    const count = dareCount(report, w, line.heard.own);
+    if (count) {
+      proof = "sounded";
+      const how = copy.dareListens(count.hits, count.all, line.heard.roman);
+      return result(mine, { mood: "slip", heard: line.heard, thing: line.wrong, plain, proof, own }, `${how} ${checked(report)}`);
+    }
     kept = null;
     return void recorded("slip", w.verdict === "ok" ? copy.held(line.driver, line.meant.en) : copy.dareUnsure);
   }

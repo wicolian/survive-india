@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { EarReport, EarWord, Listen } from "../contract";
-import { checkLike, checkOf, evidence } from "./listens";
+import { checkLike, checkOf, dareCount, evidence } from "./listens";
 
 /** Saaras wrote these for the clip. The evidence loses its worth when a listen that disagrees is dropped or corrected. */
 it("keeps the listen that disagrees next to the ones that agree", async () => {
@@ -60,4 +60,16 @@ it("takes the listens of the new clip for a word that was said once more, and ne
 
 it("has nothing to show for an older answer", () => {
   expect(evidence({ words: line.words }, line.words[1])).toBeNull();
+});
+
+it("counts the requested near word only at the dare word's position, with at least one short listen", () => {
+  const target = word("ಹಳ್ಳಿ", "ಹಳ್ಳಿ", 0.5);
+  const report = { ...line, words: line.words.with(1, target) };
+  const whole = listen([0, 1, 2], 0, 1.6, ["our", "ಹಲ್ಲಿ", "far"]);
+  const other = listen([0, 1], 0, 1, ["ಹಲ್ಲಿ", target.meant]);
+  const pair = listen([0, 1], 0, 1, ["our", "ಹಲ್ಲಿ"]);
+  const single = listen([1], 0.4, 1, ["ಹಲ್ಲಿ"]);
+  expect(dareCount({ ...report, listens: [whole, other] }, target, "ಹಲ್ಲಿ")).toBeNull();
+  expect(dareCount({ ...report, listens: [whole, other, pair] }, target, "ಹಲ್ಲಿ")).toEqual({ hits: 2, all: 3 });
+  expect(dareCount({ ...report, listens: [other, single] }, target, "ಹಲ್ಲಿ")).toEqual({ hits: 1, all: 2 });
 });
