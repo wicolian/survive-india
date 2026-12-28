@@ -248,6 +248,7 @@
   "won.saving": "₹{amount} saved",
   "won.line": "{who} understood 1 line",
   "won.lines": "{who} understood {n} lines",
+  "won.linesOf": "{who} understood {n} of {of} lines",
   "won.back": "You won back {n} of {of} words",
   "won.back1": "You won back 1 word",
   "choice.more": "more",

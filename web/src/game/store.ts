@@ -142,7 +142,7 @@ export const freshOver = (f: Fresh) => f.end === "right" || f.tries >= freshMost
 /** The word to offer a new sentence for: one that is not fixed yet, then the last one. With no slip, a word that nobody could
  *  tell. A word that only sounded wrong alone was never a slip, and it can be practised too. Null: no word, no sentence for it,
  *  or the offer was used. */
-export function freshOffer(s: Pick<State, "slips" | "cleared" | "fresh" | "doubts" | "unsure" | "turn">): RideSlip | null {
+export function freshOffer(s: Tries & Pick<State, "fresh" | "doubts" | "unsure" | "turn">): RideSlip | null {
   if (s.fresh) return freshOver(s.fresh) || !("before" in s.fresh.slip) ? null : s.fresh.slip;
   const has = (w: RideSlip) => !!w.word.again;
   const open = s.slips.length ? [] : notSure(s).map((w) => w.word);
@@ -179,6 +179,34 @@ export function heUnderstood(report: EarReport, { heard, mood, misheard, askPric
 /** The lines on the receipt: the ones that he understood in this ride, the last one first, and then the clear ones of earlier rides. */
 export const understoodLines = ({ got, understood }: Pick<State, "got" | "understood">): Line[] =>
   [...got, ...understood.filter((l) => !got.some((g) => sameLine(g.text, l.text)))];
+
+/** One line that the player said into the microphone in this ride. Words only: no recording. */
+export interface Spoken {
+  /** The offered line, or the player's own words when he understood them. */
+  line: Line;
+  /** By the rule of `heUnderstood`. */
+  understood: boolean;
+  /** What he heard in its place. Empty: nothing. */
+  heard?: string;
+  /** The words that were not clear, when nothing else was wrong. */
+  unclear?: string[];
+}
+/** The list on the receipt: the lines of this ride in the order in which they were said. When he understood all of them, the clear
+ *  ones of earlier rides come after them. */
+export function spokenLines({ spoken, understood }: Pick<State, "spoken" | "understood">): Spoken[] {
+  if (spoken.some((s) => !s.understood)) return spoken;
+  return [...spoken, ...understood.filter((l) => !spoken.some((s) => sameLine(s.line.text, l.text))).map((line) => ({ line, understood: true }))];
+}
+/** Why he did not understand it, for the list. */
+function whyNot(line: Line, report: EarReport | undefined, { heard }: TurnOut): Pick<Spoken, "heard" | "unclear"> {
+  const words = report?.words ?? [];
+  const certain = !report || words.some((w) => w.verdict === "missing" || (w.verdict === "slip" && !inDoubt(w)) || choice(report, w, { more: "more", less: "less" }));
+  const unclear = words.filter((w) => doubtful(w) || inDoubt(w)).map((w) => w.meantRoman);
+  if (!certain && unclear.length) return { unclear };
+  const said = heard ? (heard.english && heard.meaning) || heard.roman : words.filter((w) => w.verdict !== "missing").map((w) => w.heardRoman).join(" ");
+  // The same words again would explain nothing.
+  return heard && sameLine(heard.text, line.text) ? {} : { heard: said };
+}
 
 export interface FixedSound {
   kind: SlipKind;
@@ -219,6 +247,8 @@ export interface State {
   understood: Line[];
   /** Lines of this ride that he understood, said into the microphone. The last one first. See `heUnderstood`. */
   got: Line[];
+  /** Every line of this ride that was said into the microphone, in order, without the rude ones: they have a card. See `spokenLines`. */
+  spoken: Spoken[];
   /** The price in the words that he said last. A fixed word can make the meter lower than that. */
   quoted: number;
   /** The number of the dare of this city: "below ₹200". Null: it has none. See `goalOf`. */
@@ -285,6 +315,7 @@ export interface LeftRide extends Pick<State, "turn" | "firstQuote" | "byFile" |
   bestDrop?: number;
   understood?: Line[];
   got?: Line[];
+  spoken?: Spoken[];
   seen?: string[];
   quoted?: number;
   reached?: number | null;
@@ -375,9 +406,17 @@ const lettersOf = (lang: Lang) => LETTERS[lang] ?? lang;
 /** The letters of the street are for who can read them: the player asked for them, or the app is in the same letters. */
 export const showsScript = ({ script, ui }: Pick<State, "script" | "ui">, lang: Lang) => script ?? lettersOf(ui) === lettersOf(lang);
 
+type Tries = Pick<State, "back" | "slips" | "cleared">;
+/** Was the word lost or hidden in this ride, and right the last time that anybody could tell? A later "not sure" is about our ear, so
+ *  it takes nothing back. Only another slip does. */
+const isWon = ({ back, slips, cleared }: Tries, word: string) => {
+  const found = back.find((w) => w.word === word), slip = slips.find((w) => w.word.meant === word);
+  return found?.right !== false && slip?.fixed !== false && !!(found || slip || cleared.some((w) => w.word.meant === word));
+};
+
 /** For the end card: what the server could not tell, and what the ear of the app was told. */
-export const notSure = (s: Pick<State, "unsure" | "turn">) => {
-  const all = [...(s.turn?.notSure ?? []), ...s.unsure];
+export const notSure = (s: Tries & Pick<State, "unsure" | "turn">) => {
+  const all = [...(s.turn?.notSure ?? []), ...s.unsure].filter((w) => !isWon(s, w.word));
   return all.filter((w, i) => all.findIndex((o) => o.word === w.word) === i);
 };
 
@@ -397,11 +436,12 @@ export function takeOrBid(say: Line[]): number[] {
 }
 
 /** The words of this ride that are not right yet, in the order in which they come back in the next one. */
-export const openWords = (s: Pick<State, "slips" | "unsure" | "turn">) =>
-  [...s.slips.filter((w) => !w.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) })), ...notSure(s)].slice(0, 12);
+export const openWords = (s: Tries & Pick<State, "unsure" | "turn">) =>
+  [...s.slips.filter((w) => !w.fixed).map(({ word }) => ({ word: word.meant, roman: word.meantRoman, ...(word.slip?.meantMeaning && { meaning: word.slip.meantMeaning }) })), ...notSure(s)]
+    .filter((w, i, all) => all.findIndex((o) => o.word === w.word) === i).slice(0, 12);
 /** The word that the next ride brings back first. Only a word of an offered line comes back, and nothing that a computer voice said
  *  is the player's. */
-export function nextBack(s: Pick<State, "slips" | "doubts" | "unsure" | "turn" | "computer">): string | null {
+export function nextBack(s: Tries & Pick<State, "doubts" | "unsure" | "turn" | "computer">): string | null {
   const [first] = openWords(s);
   return !s.computer && first && [...s.slips, ...s.doubts].some((w) => w.word.meant === first.word && w.line) ? first.roman : null;
 }
@@ -458,7 +498,7 @@ export function createGame(d: Deps, ui: Lang) {
     ear: null,
     said: null,
     seen: [], cue: NO_CUE, back: [],
-    best: null, bestDrop: 0, bestVoice: null, understood: [], got: [],
+    best: null, bestDrop: 0, bestVoice: null, understood: [], got: [], spoken: [],
     quoted: 0,
     goal: null, reached: null,
     prop: null,
@@ -496,8 +536,8 @@ export function createGame(d: Deps, ui: Lang) {
     return ride?.turn?.stage === "talk" && ride.scene === scene?.id && ride.turn.turn > 0 && Date.now() - ride.began < LEFT_MS && ride.ui === state.ui ? ride : null;
   };
   const keepRide = () => {
-    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, understood, got, seen, quoted, reached } = state;
-    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, understood, got: got.filter((l) => l.audio || l.slow), seen, back: wordsBack(state), quoted, reached, slipLost: slipLost || slips.length + cleared.length > 0 });
+    const { turn, scene, firstQuote, byFile, computer, unsure, ui, slips, cleared, slipLost, best, bestDrop, understood, got, spoken, seen, quoted, reached } = state;
+    if (scene && turn?.stage === "talk") d.ride?.save({ turn, scene: scene.id, firstQuote, byFile, computer, unsure, ui, began, best, bestDrop, understood, got: got.filter((l) => l.audio || l.slow), spoken, seen, back: wordsBack(state), quoted, reached, slipLost: slipLost || slips.length + cleared.length > 0 });
   };
   const watchers = new Set<() => void>();
   const set = (next: Partial<State>) => {
@@ -630,12 +670,13 @@ export function createGame(d: Deps, ui: Lang) {
   /** Puts the line on the receipt. After a word was said once more only "unsure" does it: then the line stands there with the tick,
    *  and a line that needed a second try for its word is on the receipt as that word. */
   function credit() {
-    const { ear, turn, got } = state;
+    const { ear, turn, got, spoken } = state;
     if (!ear?.clip.live || ear.clip.computer || !turn) return;
     const own = turn.heard;
     // In the player's own words there is no line of ours, and nobody says it again.
     const line = ear.line ?? (own && { id: "own", text: own.text, roman: own.roman, meaning: own.meaning ?? "" });
-    if (line) set({ got: [line, ...got.filter((l) => !sameLine(l.text, line.text))] });
+    // The last one that was spoken is this one.
+    if (line) set({ got: [line, ...got.filter((l) => !sameLine(l.text, line.text))], spoken: [...spoken.slice(0, -1), { line, understood: true }] });
   }
   const creditTick = () => {
     if (state.ear && state.turn && heUnderstood(state.ear.report, state.turn) === "unsure") credit();
@@ -711,7 +752,7 @@ export function createGame(d: Deps, ui: Lang) {
       ear: null,
       said: null,
       seen: [], cue: NO_CUE, back: [],
-      best: null, bestDrop: 0, bestVoice: null, understood: [], got: [],
+      best: null, bestDrop: 0, bestVoice: null, understood: [], got: [], spoken: [],
       quoted: 0,
       goal: d.goals?.[scene.id] ?? null, reached: null,
       prop: null,
@@ -800,7 +841,7 @@ export function createGame(d: Deps, ui: Lang) {
       if (whole.spoke) void hum(id, work);
       const turn = await patient(id, work);
       if (id !== flow) return;
-      await answer(id, before, turn, clip);
+      await answer(id, before, turn, clip, line);
     } catch (e) {
       if (id !== flow) return;
       act("idle");
@@ -817,7 +858,7 @@ export function createGame(d: Deps, ui: Lang) {
     if (meaning && state.turn?.heard?.text === text) set({ means: { text, meaning } });
   }
 
-  async function answer(id: number, before: TurnOut, turn: TurnOut, clip: Clip): Promise<void> {
+  async function answer(id: number, before: TurnOut, turn: TurnOut, clip: Clip, said?: string): Promise<void> {
     void tellMeaning(turn);
     const report = turn.ear && { ...turn.ear, words: askOnly(turn.ear.words, turn.ask?.word) };
     const offered = report && before.say.find((l) => sameLine(l.text, report.meant));
@@ -840,10 +881,15 @@ export function createGame(d: Deps, ui: Lang) {
         ? { report, clip, line: offered, open: red, takes: {}, spans: report.words.map((w) => [w.start, w.end]), fixed: [], tries: 0 }
         : null,
     });
+    const own = turn.heard && { id: "own", text: turn.heard.text, roman: turn.heard.roman, meaning: turn.heard.meaning ?? "" };
+    const line = offered ?? before.say.find((l) => l.id === said) ?? own;
+    if (clip.live && !clip.computer && line && !wasRude(turn)) {
+      set({ spoken: [...state.spoken, { line, understood: false, ...whyNot(line, report, turn) }] });
+    }
     if (report) {
       const line = offered;
       remember(report, clip, line);
-      if (alone) setBack({ word: alone.meant, roman: alone.meantRoman, right: !!found });
+      if (alone && !(doubtful(alone) && isWon(state, alone.meant))) setBack({ word: alone.meant, roman: alone.meantRoman, right: !!found });
       // He understood it. That is all we know, and it is enough for the receipt.
       const how = heUnderstood(report, turn);
       const right = line && !clip.computer && how === "clear";
@@ -995,8 +1041,9 @@ export function createGame(d: Deps, ui: Lang) {
       });
     }
     const slips = [...state.slips];
-    let { unsure, doubts } = state;
+    let { unsure, doubts, cleared } = state;
     for (const word of report.words) {
+      if (doubtful(word) && isWon(state, word.meant)) continue;
       const was = state.back.some((w) => w.word === word.meant);
       if (doubtful(word) || (was && word.verdict !== "missing")) setBack({ word: word.meant, roman: word.meantRoman, right: word.verdict === "ok" && !word.disputed });
       if (word.verdict !== "missing") unsure = unsure.filter((w) => w.word !== word.meant);
@@ -1005,19 +1052,32 @@ export function createGame(d: Deps, ui: Lang) {
       if (word.verdict !== "missing") doubts = doubts.filter((s) => s.word.meant !== word.meant);
       if (word.verdict === "unsure" || inDoubt(word)) doubts = [...doubts, { word, report, lang: report.lang, before: piece, fixed: false, open: true, line }];
       const i = slips.findIndex((s) => s.word.meant === word.meant);
-      if (word.verdict === "slip" && !inDoubt(word) && i < 0) slips.push({ word, report, lang: report.lang, before: piece, fixed: false, line });
+      if (word.verdict === "slip" && !inDoubt(word)) {
+        cleared = cleared.filter((s) => s.word.meant !== word.meant);
+        const slip = { word, report, lang: report.lang, before: piece, fixed: false, line };
+        if (i < 0) slips.push(slip);
+        // It was right, and now it slipped again: the last try counts.
+        else if (slips[i]!.fixed) slips[i] = slip;
+      }
       // A whole line that has it right says more than the word alone, so it takes that place. A computer voice wins nothing back.
       else if (word.verdict === "ok" && !word.disputed && slips[i] && !clip.computer && (!slips[i].fixed || (clip.live && !slips[i].now?.line)))
         slips[i] = { ...slips[i], now: { ...piece, ...lineIn(report) }, fixed: true };
     }
-    set({ slips, unsure, doubts });
+    set({ slips, unsure, doubts, cleared });
   }
   const setBack = (now: Back) => {
     const missed = !now.right || state.back.some((w) => w.word === now.word && w.missed);
     set({ back: [...state.back.filter((w) => w.word !== now.word), { ...now, missed }] });
   };
   /** The word was said once more, alone or in another sentence, and it was right. */
-  const wonBack = (meant: string) => set({ back: state.back.map((w) => (w.word === meant ? { ...w, right: true } : w)) });
+  const wonBack = (meant: string) => {
+    const { back, unsure, turn } = state, lost = notSure(state).find((w) => w.word === meant);
+    const others = <T extends { word: string }>(all: T[]) => all.filter((w) => w.word !== meant);
+    set({
+      back: back.some((w) => w.word === meant) ? back.map((w) => (w.word === meant ? { ...w, right: true } : w)) : lost ? [...back, { ...lost, right: true, missed: true }] : back,
+      unsure: others(unsure), ...(turn?.notSure && { turn: { ...turn, notSure: others(turn.notSure) } }),
+    });
+  };
   const mend = (meant: string, clip: Clip) => {
     wonBack(meant);
     set({ slips: state.slips.map((s) => (s.word.meant === meant ? { ...s, now: { clip }, fixed: true } : s)) });
@@ -1330,10 +1390,8 @@ export function createGame(d: Deps, ui: Lang) {
       wonBack(slip.word.meant);
       if (!doubt) keep("before" in slip ? slip.word : word, slip.lang);
       if (doubt) {
-        // It is clear now, so the end does not say any more that nobody could tell.
-        const { meant } = doubt.word;
-        const others = <T extends { word: string }>(all: T[]) => all.filter((w) => w.word !== meant);
-        set({ mic: "off", unsure: others(state.unsure), ...(state.turn?.notSure && { turn: { ...state.turn, notSure: others(state.turn.notSure) } }) });
+        // It is clear now, so the end does not say any more that nobody could tell: see `wonBack`.
+        set({ mic: "off" });
       } else if ("before" in slip) {
         set({ mic: "off", slips: state.slips.map((s) => (s.word.meant === slip.word.meant && !s.fixed ? { ...s, now: { ...now, ...lineIn(report) }, fixed: true } : s)) });
       } else set({ mic: "off" });
@@ -1570,7 +1628,7 @@ export function createGame(d: Deps, ui: Lang) {
     const { scene } = state;
     if (!ride?.turn || !scene) return set({ left: null });
     d.speaker.unlock();
-    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, understood: ride.understood ?? understoodIn(scene.id), got: ride.got ?? [], seen: ride.seen ?? [], back: ride.back ?? [], quoted: ride.quoted ?? ride.turn.money.asked, goal: d.goals?.[scene.id] ?? null, reached: ride.reached ?? null });
+    leave("street", { ...ride, scene, mode: "npc", left: null, slips: [], doubts: [], cleared: [], hint: 0, saved: 0, lesson: lessonFor(scene.id), best: ride.best ?? null, bestDrop: ride.bestDrop ?? 0, bestVoice: null, understood: ride.understood ?? understoodIn(scene.id), got: ride.got ?? [], spoken: ride.spoken ?? (ride.got ?? []).map((line) => ({ line, understood: true })).reverse(), seen: ride.seen ?? [], back: ride.back ?? [], quoted: ride.quoted ?? ride.turn.money.asked, goal: d.goals?.[scene.id] ?? null, reached: ride.reached ?? null });
     began = ride.began;
     const id = flow;
     d.recorder.warm?.();
@@ -1664,7 +1722,7 @@ export function createGame(d: Deps, ui: Lang) {
     },
     playSlip,
     async playUnderstood(index: number) {
-      const line = understoodLines(state)[index];
+      const line = spokenLines(state)[index]?.line;
       const src = line?.audio ?? line?.slow;
       if (!src || state.mic !== "off") return;
       const name = `understood ${index}`;

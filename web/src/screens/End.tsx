@@ -3,7 +3,7 @@ import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { hasAnsweredCall } from "../game/first";
 import { useGame } from "../game/live";
-import { freshOffer, LONG_LINE, nextBack, notSure, understoodLines, type State } from "../game/store";
+import { freshOffer, LONG_LINE, nextBack, notSure, spokenLines, understoodLines, type Spoken, type State } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -217,13 +217,14 @@ function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
   );
 }
 
-/** The list uses the street's examples. The player's best take stays on the receipt. */
+/** Every line of this ride. The list uses the street's examples. The player's best take stays on the receipt. */
 function Understood({ scene }: { scene: SceneInfo }) {
   const { game, state } = useGame();
   const dialog = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
-  const lines = understoodLines(state), n = lines.length;
-  const title = t(n === 1 ? "won.line" : "won.lines", { n, who: scene.npc.name });
+  const lines = spokenLines(state), of = lines.length, n = lines.filter((l) => l.understood).length;
+  const who = scene.npc.name;
+  const title = t(n < of ? "won.linesOf" : n === 1 ? "won.line" : "won.lines", { n, of, who });
   return (
     <>
       <button type="button" className="understood" aria-haspopup="dialog" onClick={() => {
@@ -241,13 +242,14 @@ function Understood({ scene }: { scene: SceneInfo }) {
           </button>
         </div>
         {failed && <p role="alert">{t("listen.failed")}</p>}
-        {lines.map((line, index) => {
+        {lines.map((said, index) => {
+          const { line, understood } = said, why = !understood && whyNot(said, who);
           const on = state.playing === `understood ${index}`;
-          const words = <span><b>{line.roman}</b><span lang={htmlLang(scene.lang)}>{line.text}</span>{state.ui !== scene.lang && line.meaning}</span>;
+          const words = <span><b>{line.roman}</b><span lang={htmlLang(scene.lang)}>{line.text}</span>{state.ui !== scene.lang && line.meaning}{why && <span className="heard-as">{why}</span>}</span>;
           // The player's own words: nobody recorded them, so there is nothing to play.
-          if (!line.audio && !line.slow) return <p key={line.text} className="heard-line">{words}</p>;
+          if (!line.audio && !line.slow) return <p key={index} className="heard-line">{words}</p>;
           return (
-            <button type="button" key={line.text} className="heard-line" aria-pressed={on} onClick={async () => {
+            <button type="button" key={index} className="heard-line" data-missed={!understood || undefined} aria-pressed={on} onClick={async () => {
               setFailed(false);
               const result = await game.playUnderstood(index);
               if (result === "failed" || result === "blocked") setFailed(true);
@@ -262,6 +264,12 @@ function Understood({ scene }: { scene: SceneInfo }) {
     </>
   );
 }
+
+/** One quiet line under a line that he did not understand. A word that was not clear is about our ear, and it is not called wrong. */
+const whyNot = ({ heard, unclear }: Spoken, who: string) =>
+  unclear ? t("ear.notHeard", { word: unclear.join(", ") })
+    : heard === undefined ? null
+    : heard ? `${t("call.heard", { who })}: ${heard}` : t("strip.gone");
 
 /** What the driver answers to the pick of the viewer: the same words as in the ride. */
 const Again = ({ line, lang }: { line: Line; lang: string }) => (

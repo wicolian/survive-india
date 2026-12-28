@@ -248,6 +248,7 @@
   "won.saving": "₹{amount} बचे",
   "won.line": "{who} ने 1 लाइन समझी",
   "won.lines": "{who} ने {n} लाइनें समझीं",
+  "won.linesOf": "{who} ने {of} में से {n} लाइनें समझीं",
   "won.back": "आपने {of} में से {n} शब्द वापस पाए",
   "won.back1": "आपने 1 शब्द वापस पाया",
   "choice.more": "ज़्यादा",
