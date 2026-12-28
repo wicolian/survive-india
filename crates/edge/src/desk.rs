@@ -791,7 +791,7 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::CallBack => "They are walking away. Call them back with {price} rupees.",
             Move::Agree => "You have a deal at {price} rupees. Be warm.",
             Move::Nudge if asked == 0 => "They talk about something else. Take it at its word and answer exactly that in a few words. You do not know yet where they want to go or what they want, so end with that question.",
-            Move::Nudge => "They talk about something else. Take it at its word and answer exactly that thing. A question that has an answer gets the answer: your name is your name, and there is always traffic. Anything else gets one dry joke about that very thing. 4 to 10 words. Do not ask their question back. Nobody gets in, sits down or sets off yet, so say nothing of that, and nothing of the price or the fare: your price is said for you after your line.",
+            Move::Nudge => "They talk about something else. Take it at its word and answer exactly that thing. A question that has an answer gets the answer: your name is your name, and there is always traffic. Anything else gets one dry joke about that very thing. One sentence of 3 to 6 words, never more. Do not ask their question back. Nobody gets in, sits down or sets off yet, so say nothing of that, and nothing of the price or the fare: your price is said for you after your line.",
             Move::NpcLeaves => "You have had enough. You end the talk and go.",
             Move::Bye => "They walked away. Say goodbye to them, without anger.",
             // He has one line for it, and nobody has to wait for that.
