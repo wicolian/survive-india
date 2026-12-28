@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { chime } from "../audio/chime";
 import { MicError } from "../audio/recorder";
+import { keep } from "../game/first";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
 import { NetError } from "../net/transport";
@@ -101,12 +102,17 @@ function Phone({ tongue }: { tongue: Tongue }) {
     setFirst(null);
     setRecorded(!live);
     setStage(live ? "opening" : "talk");
+    let answered = false;
     const hears: Hears = {
       said: (line) => {
         if (!here()) return;
         setStage("talk");
         setLines((all) => [...all, line]);
         if (line.who === "you") {
+          if (live && !answered && line.text.trim()) {
+            keep("answeredCall", true);
+            answered = true;
+          }
           if (live) turns.said(line.text, tongue);
           return;
         }

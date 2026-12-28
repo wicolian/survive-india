@@ -11,7 +11,11 @@ export function asksFirst(at: { search: string; hash: string } = location): bool
   }
 }
 
-export function keep(key: "ui" | "scene" | "first", value: unknown): void {
+export function hasAnsweredCall(): boolean {
+  try { return kept("answeredCall") === true; } catch { return false; }
+}
+
+export function keep(key: "ui" | "scene" | "first" | "answeredCall", value: unknown): void {
   try {
     localStorage.setItem(`street.${key}`, JSON.stringify(value));
   } catch { /* Private mode: it is asked again next time. */ }

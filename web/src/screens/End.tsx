@@ -1,6 +1,7 @@
 import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
+import { hasAnsweredCall } from "../game/first";
 import { useGame } from "../game/live";
 import { freshOffer, LONG_LINE, notSure } from "../game/store";
 import { wasRude } from "../game/tone";
@@ -56,6 +57,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   const { firstQuote } = state;
   const kept = firstQuote - receipt.paid;
   const offer = freshOffer(state) !== null;
+  const callFirst = !!tongueOf(scene.lang) && !hasAnsweredCall();
   // One big button at a time. The village of `Village` is for a ride that had no new sentence to offer.
   const listens = !offer && !state.fresh && scene.lang === "kn-IN";
 
@@ -91,6 +93,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
       {t(saved ? "won.saved" : "won.share")}
     </button>
   );
+
+  const next = (secondary = false) => offer ? <Offer secondary={secondary} />
+    : listens ? <Village main={!secondary} onOpen={game.speaker.stop} />
+    : share(secondary ? "link" : "btn main wide");
 
   return (
     <>
@@ -163,14 +169,13 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           )
         ) : (
           <div className="dock stack">
-            <Offer />
-            {listens && <Village onOpen={game.speaker.stop} />}
-            {!offer && !listens && share("btn main wide")}
+            {callFirst ? <CallLink lang={scene.lang} main /> : next()}
             <div className="pair">
+              {callFirst && next(true)}
               <button type="button" className="link" onClick={game.board}>
                 {t("won.again")}
               </button>
-              <CallLink lang={scene.lang} />
+              {!callFirst && <CallLink lang={scene.lang} />}
             </div>
           </div>
         )}
@@ -236,20 +241,20 @@ const SoundsLink = () => (
 );
 
 /** Somewhere new to go: the live phone call, where Manju speaks the language of this ride. */
-const CallLink = ({ lang }: { lang: string }) => tongueOf(lang) && (
-  <button type="button" className="link" onClick={() => openPage("manju", lang)}>
+const CallLink = ({ lang, main = false }: { lang: string; main?: boolean }) => tongueOf(lang) && (
+  <button type="button" className={main ? "btn main wide" : "btn"} onClick={() => openPage("manju", lang)}>
     <Icon name="phone" size={20} />
     {t("won.manju")}
   </button>
 );
 
 /** The word that slipped, in a sentence that was not in the ride. */
-function Offer() {
+function Offer({ secondary = false }: { secondary?: boolean }) {
   const { game, state } = useGame();
   const slip = freshOffer(state);
   if (!slip) return null;
   return (
-    <button type="button" className="btn main wide" disabled={state.mic !== "off"} onClick={game.openFresh}>
+    <button type="button" className={secondary ? "link" : "btn main wide"} disabled={state.mic !== "off"} onClick={game.openFresh}>
       {t(slip.open ? "fresh.again" : "fresh.offer", { word: slip.word.meantRoman })}
     </button>
   );

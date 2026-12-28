@@ -1,6 +1,7 @@
 // The first ten seconds: one line, one street. Say it, and the word that the street heard becomes real.
 import type { EarReport, EarWord } from "../../contract";
 import { decide, inDoubt } from "../../ear/doubt";
+import { tongueOf } from "../../phone/tongues";
 import { evidence } from "../../ear/listens";
 import { isThisLine } from "../../ear/other-line";
 import { openWay } from "../../net/near";
@@ -287,12 +288,13 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   $("[data-face-of=out] [data-again]").textContent = sister < 0 ? copy.back : copy.another;
   $("[data-try]").textContent = asked ? copy.say(line.meant) : liveCheck ? copy.tryAgain : copy.nowYou;
   $("[data-try]").hidden = on;
-  // The other word is the best moment of the page, so the yellow button leads there first. After it, the ride has the yellow.
+  // The call opens the same language as the street, only where Manju speaks it.
   const ride = $("[data-face-of=out] > [data-ride]"), wrong = $("[data-dare]");
   ride.hidden = !on;
   wrong.hidden = dare || !!heard;
-  ride.classList.toggle("main", dare);
-  wrong.classList.toggle("main", !dare);
+  const call = $<HTMLAnchorElement>("[data-call]");
+  call.hidden = !on || !tongueOf(line.lang);
+  call.hash = `manju/${line.lang}`;
   $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
   $("[data-retry-dare]").hidden = !afterDare;
   // The example is ready before somebody asks for it.
