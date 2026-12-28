@@ -13,9 +13,11 @@ const cuts: Record<Lang, [place: number[], direction: number[]]> = {
 };
 
 export function helpWord(lang: Lang, line: Help, word: string) {
-  const i = line.own.normalize().split(" ").indexOf(word.normalize());
+  const words = line.own.normalize().split(" ");
+  const few = word.normalize().split(" ");
+  const i = words.findIndex((_, at) => few.every((w, j) => words[at + j] === w));
   const times = cuts[lang][line.means === "manju.line1" ? 0 : 1];
-  return i < 0 ? null : { from: times[i]!, to: times[i + 1]! };
+  return i < 0 ? null : { from: times[i]!, to: times[i + few.length]! };
 }
 
 /** The agent's transcript chooses a line, never a verdict. A doubtful cut,

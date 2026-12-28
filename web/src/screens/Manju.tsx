@@ -1,15 +1,16 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { chime } from "../audio/chime";
 import { MicError } from "../audio/recorder";
 import { keep } from "../game/first";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
 import { NetError } from "../net/transport";
-import { closePage, openPage, swapPage, usePart } from "../pages";
+import { closePage, swapPage, usePart } from "../pages";
 import { Icon } from "../parts/Icon";
 import { dial, replay, type HangUp, type Hears, type Said } from "../phone/line";
 import { Map } from "../phone/Map";
-import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
+import { answerTo, clock, found, gist } from "../phone/read";
+import { trip, type Trip } from "../phone/trip";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
 import { Check } from "../phone/Check";
@@ -44,13 +45,14 @@ export function Phone({ tongue, pickUp, close = closePage }: {
   const [stage, setStage] = useState<Stage>("rings");
   const [recorded, setRecorded] = useState(false);
   const [lines, setLines] = useState<Said[]>([]);
-  const [spot, setSpot] = useState<Spot>("gate");
   const [turn, setTurn] = useState<Said["who"] | null>(null);
   const [seconds, setSeconds] = useState(0);
   /** The recorded call waits at the temple or at the pump until the player says which way. */
   const [asks, setAsks] = useState(false);
   /** After a wrong turn in the recorded call the same corner comes once more, with his words only. `first` is the way the player went. */
   const [blind, setBlind] = useState(false);
+  const route = useMemo(() => trip(lines, tongue, blind ? "temple" : "gate"), [lines, tongue, blind]);
+  const spot = route.path.at(-1)!;
   const [first, setFirst] = useState<Way | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
   const map = useRef<HTMLDivElement>(null);
@@ -100,7 +102,6 @@ export function Phone({ tongue, pickUp, close = closePage }: {
     setTake(null);
     setWrong(reason);
     setLines([]);
-    setSpot("gate");
     setTurn(null);
     setSeconds(0);
     setAsks(false);
@@ -131,7 +132,6 @@ export function Phone({ tongue, pickUp, close = closePage }: {
           if (live) turns.said(line.text, tongue);
           return;
         }
-        setSpot((from) => moves(line.text, from, tongue));
         if (!found(line.text, tongue)) return;
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
@@ -159,7 +159,6 @@ export function Phone({ tongue, pickUp, close = closePage }: {
     };
     ears.current = hears;
     if (recall) {
-      setSpot("temple");
       hangUp.current = hears.over;
       return hears.asks();
     }
@@ -206,7 +205,7 @@ export function Phone({ tongue, pickUp, close = closePage }: {
       <button type="button" className="round" aria-label={t("back")} onClick={close}>
         <Icon name="close" />
       </button>
-      {recorded && stage === "talk" && <span className="chip">{t("manju.recorded")}</span>}
+      {recorded && (stage === "talk" || stage === "after") && <span className="chip">{t("manju.recorded")}</span>}
       {(stage === "talk" || stage === "after") && (
         <span className="chip line-clock" role="timer">
           {clock(seconds)}
@@ -223,9 +222,9 @@ export function Phone({ tongue, pickUp, close = closePage }: {
   if (stage === "after")
     return (
       <main className="play line" data-stage="after">
-        <Map at={map} spot={spot} talks={null} tongue={tongue} />
+        <Map at={map} spot={spot} talks={null} tongue={tongue} path={route.path} />
         {header}
-        <After lines={lines} won={lines.some((l) => l.who === "manju" && found(l.text, tongue))} tongue={tongue} take={take} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
+        <After lines={lines} route={route} tongue={tongue} take={take} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
       </main>
     );
 
@@ -371,31 +370,32 @@ interface Recall {
   go: () => void;
 }
 
-function After({ lines, won, tongue, take, seconds, recorded, roman, again, recall }: {
+function After({ lines, route, tongue, take, recorded, roman, again, recall }: {
   lines: Said[];
-  won: boolean;
+  route: Trip;
   tongue: Tongue;
   take: Take | null;
-  seconds: number;
   recorded: boolean;
   roman: (text: string) => string;
   again: () => void;
   recall: Recall | null;
 }) {
   const lang = tongue.lang.slice(0, 2);
-  const understood = won && !recorded;
+  const won = route.path.at(-1) === "bakery";
   const tries = recall && !recall.right;
   const title = recall?.right != null
     ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word })
-    : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) });
-  const summary = (stage: "call" | "practice" | "clear") => (
+    : t(won ? "manju.saysFound" : "manju.lost");
+  const summary = (stage: "call" | "practice" | "clear", examples?: ReactNode) => (
     <>
       <h1 className="small" aria-live="polite">{stage === "clear" ? t("manju.clear") : title}</h1>
-      {!understood && stage === "call" && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
+      {stage === "call" && route.path.includes("pump") && <p className="line-sub">{t(won ? "manju.detour" : "manju.saysPump")}</p>}
+      {stage === "call" && recall?.right === null && <p className="line-sub">{t("manju.recallWhy")}</p>}
+      {stage === "call" && !won && !recorded && <p className="line-sub">{t("manju.lostHow")}</p>}
+      {examples}
       {lines.length > 0 && (
         <details className="why" key={stage}>
           <summary>{t("manju.transcript")}</summary>
-          {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
           <ol className="line-said-all">
             {lines.map(({ who, text }, i) => (
               <li key={i} data-who={who}>
@@ -410,7 +410,7 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
   );
   if (!recorded) return (
     <section className="sheet won line-check">
-      <Check take={take} tongue={tongue} roman={roman} again={again} summary={summary} />
+      <Check route={route} take={take} tongue={tongue} roman={roman} again={again} summary={summary} />
     </section>
   );
   return (
@@ -426,11 +426,7 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
           <Icon name="phone" />
           {t("manju.nowYou")}
         </button>
-        {!tries && (
-          <button type="button" className="link" onClick={() => openPage("ear")}>
-            {t("manju.checkSounds")}
-          </button>
-        )}
+        {!tries && <a className="link" href="/play/#ear">{t("manju.checkSounds")}</a>}
       </div>
     </section>
   );
