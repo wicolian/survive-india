@@ -11,13 +11,13 @@ use crate::desk::{clip, turn_listens, worst_case, Desk, LONGEST_CLIP};
 use crate::kept::Kept;
 use crate::play::{answers, Session, Street, LIFE_MS};
 use crate::pots::{Pot, Pots, Share, Shares};
-use crate::sound::{Sound, PATH};
+use crate::sound::{self, Sound, MAKING_MS, PATH};
 use engine::Library;
-use sarvam::{Bill, Codec, Cost, Limit, Product, Speak, Transport};
+use sarvam::{Bill, Cost, Error as SarvamError, Product, Transport};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::cell::{Cell, RefCell};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
 use std::rc::Rc;
 use std::time::Duration;
@@ -201,8 +201,8 @@ impl Ride {
 /// the answer: with second tries it is more than one call.
 fn voiced(link_key: &str, env: &Env, rupees: &str) -> Option<Bill> {
     let sound = shop(env).ok()?.signer.open(link_key)?;
-    let once = Cost::speak(&sound.text, &sound.model);
-    let tries = (rupees.parse::<f64>().ok()? / once.rupees()).round().clamp(1.0, TRIES as f64) as u32;
+    let once = sound.cost();
+    let tries = (rupees.parse::<f64>().ok()? / once.rupees()).round().clamp(1.0, sound.most_calls() as f64) as u32;
     let mut bill = Bill::default();
     (0..tries).for_each(|_| bill.add(Product::Bulbul, once));
     Some(bill)
@@ -502,6 +502,11 @@ pub struct Sounds {
     env: Env,
     /// Lines that are being made now.
     making: RefCell<HashSet<String>>,
+    /// Lines that the usual voice said in place of the latest one, and until when they are good. Not stored: the ride goes on with
+    /// this sound, and after it the latest voice gets the line again.
+    spare: RefCell<HashMap<String, (u64, Vec<u8>)>>,
+    /// The latest voice was slow or broken. Until then nobody waits for it.
+    rest: Cell<u64>,
 }
 
 #[derive(Deserialize)]
@@ -513,7 +518,7 @@ struct SoundAsk {
 
 impl DurableObject for Sounds {
     fn new(state: State, env: Env) -> Self {
-        Sounds { state, env, making: RefCell::default() }
+        Sounds { state, env, making: RefCell::default(), spare: RefCell::default(), rest: Cell::default() }
     }
 
     async fn fetch(&self, req: Request) -> Result<Response> {
@@ -522,17 +527,22 @@ impl DurableObject for Sounds {
     }
 }
 
-/// How many times a sound may be asked for, and the milliseconds for all of them.
-const TRIES: u32 = 3;
-const MAKING_MS: u32 = 8_000;
-
 /// The same link always gives the same sound, so a browser may keep it.
 const KEEP: &str = "public, max-age=604800, immutable";
+/// But not when the usual voice said a line of the latest one: 10 minutes, here and in the browser. The app fetches it at once.
+const KEEP_SPARE: &str = "private, max-age=600";
+const SPARE_MS: u64 = 600_000;
+/// How long nobody waits for the latest voice, after it was slow or broken.
+const REST_MS: u64 = 60_000;
+/// On a sound that was made now, when the latest voice is on for it: `latest` or `fallback`.
+const VOICE: &str = "x-voice";
 
 impl Sounds {
-    async fn stored(&self, hash: &str) -> std::result::Result<Option<Vec<u8>>, Failure> {
+    /// A sound that is there, and how long a browser may keep it.
+    async fn stored(&self, hash: &str) -> std::result::Result<Option<(Vec<u8>, &'static str)>, Failure> {
         let found: Option<serde_bytes::ByteBuf> = self.state.storage().get(hash).await.map_err(broken)?;
-        Ok(found.map(|b| b.into_vec()))
+        let spare = || self.spare.borrow().get(hash).filter(|s| now_ms() < s.0).map(|s| (s.1.clone(), KEEP_SPARE));
+        Ok(found.map(|b| (b.into_vec(), KEEP)).or_else(spare))
     }
 
     async fn serve(&self, req: Request) -> Answer {
@@ -540,8 +550,8 @@ impl Sounds {
         let payer = Payer::passed_on(&f.address, &req);
         // A little longer than a sound can take to make.
         for _ in 0..MAKING_MS / 8 + 250 {
-            if let Some(bytes) = self.stored(&f.hash).await? {
-                return mp3(bytes, KEEP);
+            if let Some((bytes, keep)) = self.stored(&f.hash).await? {
+                return mp3(bytes, keep);
             }
             if self.making.borrow_mut().insert(f.hash.clone()) {
                 break;
@@ -551,31 +561,52 @@ impl Sounds {
         }
         let made = self.make(&f, &payer).await;
         self.making.borrow_mut().remove(&f.hash);
-        let (bytes, cost) = made?;
-        priced(mp3(bytes, KEEP)?, cost)
+        made
     }
 
-    async fn make(&self, f: &SoundAsk, payer: &Payer) -> std::result::Result<(Vec<u8>, u64), Failure> {
+    async fn make(&self, f: &SoundAsk, payer: &Payer) -> Answer {
         let shop = shop(&self.env)?;
         let sound: Sound = shop.signer.open(&f.key).ok_or(Fail::Input)?;
         // Nobody knows if Sarvam bills a try that failed, so each one counts.
-        let once = Cost::speak(&sound.text, &sound.model).micros;
-        let purse = Purse::open(&self.env, payer, once * TRIES as u64, 0).await?;
-        let speak = Speak {
-            text: &sound.text, lang: &sound.lang, model: &sound.model, speaker: &sound.speaker,
-            pace: sound.pace as f32 / 100.0,
-            codec: if sound.clear { Codec::ClearMp3 } else { Codec::Mp3 },
-        };
-        let sarvam = shop.sarvam(&self.env, payer);
-        let made = sarvam.act(speak, sound.acting(), Limit::new(MAKING_MS, TRIES)).await;
-        let spent = once * sarvam.charged(&made);
+        let once = sound.cost().micros;
+        let purse = Purse::open(&self.env, payer, once * sound.most_calls() as u64, 0).await?;
+        let start = now_ms();
+        // Nobody knows its price yet, so a player with a key of their own does not pay for it.
+        let latest = shop.latest.as_deref().filter(|_| !payer.is_own() && start >= self.rest.get());
+        let made = sound::make(&shop.sarvam(&self.env, payer), &sound, latest).await;
+        let spent = once * made.calls;
         self.state.wait_until(purse.close(spent, 0));
-        let bytes = made?.value;
-        let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
-        if let Err(e) = kept {
-            console_error!("a sound was not kept: {e}");
+        if matches!(made.missed, Some(SarvamError::Timeout | SarvamError::Network(_) | SarvamError::Server { .. })) {
+            self.rest.set(now_ms() + REST_MS);
         }
-        Ok((bytes, spent))
+        let bytes = made.bytes?;
+        if sound.latest.is_none() || made.latest {
+            let kept = self.state.storage().put_raw(&f.hash, Uint8Array::from(bytes.as_slice())).await;
+            if let Err(e) = kept {
+                console_error!("a sound was not kept: {e}");
+            }
+        } else {
+            let mut spare = self.spare.borrow_mut();
+            spare.retain(|_, s| now_ms() < s.0);
+            spare.insert(f.hash.clone(), (now_ms() + SPARE_MS, bytes.clone()));
+        }
+        if sound.latest.is_none() {
+            return priced(mp3(bytes, KEEP)?, spent);
+        }
+        let (voice, keep) = if made.latest { ("latest", KEEP) } else { ("fallback", KEEP_SPARE) };
+        // Sarvam's own words can name the model, so only the kind of the fault is in the log.
+        let why = match &made.missed {
+            Some(SarvamError::Busy { .. }) => ", busy",
+            Some(SarvamError::Timeout) => ", late",
+            Some(SarvamError::Refused { .. }) => ", refused",
+            Some(_) => ", broken",
+            None if made.latest => "",
+            None => ", resting",
+        };
+        console_log!("voice: {voice}{why}, {} ms", now_ms().saturating_sub(start));
+        let mut answer = priced(mp3(bytes, keep)?, spent)?;
+        answer.headers_mut().set(VOICE, voice).map_err(broken)?;
+        Ok(answer)
     }
 }
 

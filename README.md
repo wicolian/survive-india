@@ -90,7 +90,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Sarvam product | Its job here | Why it is needed |
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
-| Bulbul (text-to-speech) | The voice of each character, and of each line you must say | You learn a sound by hearing it |
+| Bulbul (text-to-speech) | The voice of each character, and of each line you must say. Some drivers can speak with Sarvam's latest TTS model; the game falls back to Bulbul v4 flash | You learn a sound by hearing it |
 | Sarvam 105B | What the driver, the seller and the landlord say next. In "Practise your own talk": the person, the goal and the three lines | A talk, not a script. It never sets a fare |
 | Token Factory | [Sarvam's model service](https://docs.sarvam.ai/api/token-factory). It serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs#L15-L16), and every Prism decision, on `/v2/systemone` | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |

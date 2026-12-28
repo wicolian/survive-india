@@ -52,6 +52,8 @@ pub(crate) struct Shop {
     base: String,
     pub library: Rc<Library>,
     pub signer: Signer,
+    /// The id of Sarvam's latest TTS model. `None`: it is off.
+    pub latest: Option<String>,
 }
 
 thread_local! {
@@ -83,7 +85,10 @@ pub(crate) fn shop(env: &Env) -> std::result::Result<Rc<Shop>, Failure> {
                 (key.to_string(), sarvam::SARVAM.to_string())
             }
         };
-        let shop = Rc::new(Shop { signer: Signer::new(&key), key, base, library });
+        let set = |name| env.var(name).ok().map(|v| v.to_string().trim().to_string()).filter(|v| !v.is_empty());
+        let latest = set("LATEST_VOICE");
+        let speakers = latest.as_ref().and_then(|_| set("LATEST_VOICE_SPEAKERS")).unwrap_or_default();
+        let shop = Rc::new(Shop { signer: Signer::new(&key).with_latest(&speakers), key, base, library, latest });
         Ok(cell.get_or_init(|| shop).clone())
     })
 }

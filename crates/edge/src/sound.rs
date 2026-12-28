@@ -4,12 +4,37 @@
 use crate::private::Private;
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use engine::{Moment, Voice};
-use sarvam::Acting;
+use sarvam::{Acting, Codec, Cost, Error, Limit, Sarvam, Speak, Transport};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub const PATH: &str = "/api/audio/";
 const SIGNATURE: usize = 16;
+
+/// How many times a sound may be asked for, and the milliseconds for all of them.
+pub const TRIES: u32 = 3;
+pub const MAKING_MS: u32 = 8_000;
+/// Sarvam's latest TTS model gets one try, and this long for the whole sound. Then the usual voice says the line.
+pub const LATEST_MS: u32 = 1_500;
+
+/// What a person does before they speak. Only the latest model understands it: the usual voice would read the mark aloud.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Feeling {
+    Plain,
+    Laugh,
+    Sigh,
+}
+
+impl Feeling {
+    fn marked(self, text: &str) -> String {
+        match self {
+            Feeling::Plain => text.into(),
+            Feeling::Laugh => format!("[laugh] {text}"),
+            Feeling::Sigh => format!("[sigh] {text}"),
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Sound {
@@ -31,13 +56,17 @@ pub struct Sound {
     /// a clear one, here or in a browser. A link from before does not have it, and still gives its old sound.
     #[serde(rename = "c", default, skip_serializing_if = "std::ops::Not::not")]
     pub clear: bool,
+    /// Sarvam's latest TTS model may say this line, and with this feeling. It is in the link, so a kept sound of the usual voice is
+    /// never mixed up with one of the latest.
+    #[serde(rename = "n", default, skip_serializing_if = "Option::is_none")]
+    pub latest: Option<Feeling>,
 }
 
 impl Sound {
     pub fn new(text: &str, lang: &str, voice: &Voice, slow: bool) -> Sound {
         let pace = if slow { voice.pace * 0.7 } else { voice.pace };
         let pace = (pace.clamp(0.5, 2.0) * 100.0).round() as u16;
-        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None, clear: true }
+        Sound { text: text.into(), lang: lang.into(), model: voice.model.clone(), speaker: voice.speaker.clone(), pace, acting: None, clear: true, latest: None }
     }
 
     /// The line as this person acts it in that moment.
@@ -54,12 +83,65 @@ impl Sound {
     pub fn acting(&self) -> Option<Acting> {
         self.acting.map(|a| a.map(|x| f32::from(x) / 100.0)).map(|[pitch, loudness, temperature]| Acting { pitch, loudness, temperature })
     }
+
+    /// The price of one try. A line for the latest model counts with its mark, whoever says it in the end: never too little.
+    pub fn cost(&self) -> Cost {
+        let marked = self.latest.map(|feeling| feeling.marked(&self.text));
+        Cost::speak(marked.as_deref().unwrap_or(&self.text), &self.model)
+    }
+
+    /// The most calls that this sound can take.
+    pub fn most_calls(&self) -> u32 {
+        TRIES + self.latest.is_some() as u32
+    }
+}
+
+/// A sound that was made now, or the reason why there is none.
+pub struct Made {
+    pub bytes: Result<Vec<u8>, Error>,
+    /// How many calls may be on the bill.
+    pub calls: u64,
+    /// The latest model said it.
+    pub latest: bool,
+    /// Why the latest model did not say it, when it was asked.
+    pub missed: Option<Error>,
+}
+
+/// Makes the sound. `latest` is the id of Sarvam's latest TTS model; without it the usual voice says every line.
+pub async fn make<T: Transport>(sarvam: &Sarvam<T>, sound: &Sound, latest: Option<&str>) -> Made {
+    let speak = |text, model, limit| {
+        let codec = if sound.clear { Codec::ClearMp3 } else { Codec::Mp3 };
+        let ask = Speak { text, lang: &sound.lang, model, speaker: &sound.speaker, pace: sound.pace as f32 / 100.0, codec };
+        sarvam.act(ask, sound.acting(), limit)
+    };
+    let start = sarvam.net.now_ms();
+    let (mut calls, mut missed) = (0, None);
+    let marked = sound.latest.map(|feeling| feeling.marked(&sound.text));
+    if let Some((model, marked)) = latest.zip(marked.as_ref()) {
+        let made = speak(marked, model, Limit::new(LATEST_MS, 1)).await;
+        calls = sarvam.charged(&made);
+        match made {
+            Ok(r) if is_mp3(&r.value) => return Made { bytes: Ok(r.value), calls, latest: true, missed },
+            Ok(_) => missed = Some(Error::Shape("a voice with no MP3".into())),
+            Err(e) => missed = Some(e),
+        }
+    }
+    let left = MAKING_MS.saturating_sub(sarvam.net.now_ms().saturating_sub(start) as u32);
+    let made = speak(&sound.text, &sound.model, Limit::new(left, TRIES)).await;
+    calls += sarvam.charged(&made);
+    Made { bytes: made.map(|r| r.value), calls, latest: false, missed }
+}
+
+fn is_mp3(bytes: &[u8]) -> bool {
+    bytes.starts_with(b"ID3") || matches!(bytes, [0xff, second, ..] if second & 0xe0 == 0xe0)
 }
 
 #[derive(Clone)]
 pub struct Signer {
     secret: [u8; 32],
     private: Private,
+    /// The speakers that the latest model has. Empty: it is off, and every link is as it always was.
+    latest: Vec<String>,
 }
 
 impl Signer {
@@ -68,7 +150,19 @@ impl Signer {
         Signer {
             secret: Sha256::new().chain_update(b"survive-india audio links").chain_update(secret).finalize().into(),
             private: Private::new(secret, b"survive-india listening clip"),
+            latest: vec![],
         }
+    }
+
+    /// Turns the latest model on for these speakers, with commas between them.
+    pub fn with_latest(self, speakers: &str) -> Signer {
+        Signer { latest: speakers.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect(), ..self }
+    }
+
+    /// The line for the latest model, when it is on and has this speaker. Never for a line that the player has to repeat.
+    pub fn latest(&self, sound: Sound, feeling: Feeling) -> Sound {
+        let latest = self.latest.contains(&sound.speaker).then_some(feeling);
+        Sound { latest, ..sound }
     }
 
     fn sign(&self, body: &[u8]) -> [u8; SIGNATURE] {

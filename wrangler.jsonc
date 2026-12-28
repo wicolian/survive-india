@@ -46,6 +46,8 @@
   // The secret SARVAM_API_KEY is set with `wrangler secret put`. On a laptop it is in .dev.vars.
   // ACCOUNT_SECRET (32 characters or more): the sign-in needs it, the game does not.
   // SARVAM_VOICE_KEY, PHONE_AGENT, PHONE_AGENT_HI and PHONE_AGENT_TA: the live call with Manju, see agents/phone/README.md. Without them only that page rests.
+  // LATEST_VOICE: the id of Sarvam's latest TTS model. LATEST_VOICE_SPEAKERS: its speakers, with commas between them. Without both,
+  // every line has the voice of its scene file.
   // JUDGE_CODE (16 characters or more, only letters and digits): the end of the judge link. Without it the link opens nothing.
   "vars": {
     // One wallet pays for the live site, staging and the lab. These five lines say how much of it may go, in rupees. Each is
