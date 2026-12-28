@@ -218,6 +218,8 @@ async fn a_counter_that_sounds_like_a_deal_uses_the_scene_fare_instead() {
         ("ಒಪ್ಪಿದೆ!", "My price is lower now"),
         ("ಆಯ್ತು, ಅಷ್ಟೇ", "My price is lower now"),
         ("ಸ್ವಲ್ಪ ಇಳಿಸಿದ್ದೀನಿ", "Certainly, that much is enough."),
+        ("ಇಲ್ಲ, ದರ ಕಡಿಮೆ ಮಾಡಲ್ಲ", "My price is lower now"),
+        ("ಸ್ವಲ್ಪ ಇಳಿಸಿದ್ದೀನಿ", "No, I won't lower the rate."),
     ] {
         let town = Town::new(move |b| {
             if !b["messages"][1]["content"].as_str().unwrap().contains("ಕೊಡ್ತೀನಿ")

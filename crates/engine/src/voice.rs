@@ -46,8 +46,8 @@ pub enum Refused {
     Guess,
     /// A plain command to a customer the character does not know.
     Informal,
-    /// The model accepted the bid while the engine was still bargaining.
-    Deal,
+    /// The model accepted the bid, or denied a reduction that the engine just made.
+    WrongMove,
     /// "You speak Kannada nicely", when they did not, or for the second time.
     Praise,
     /// He said this very line before.
@@ -224,11 +224,18 @@ pub fn check_reply(text: &str, lang: Lang, mv: Move) -> Result<(), Refused> {
         Lang::En => &["is enough", "that's enough", "done"],
         _ => &[],
     };
-    if accepts.iter().any(|p| {
+    // In a Bengaluru counter the voice said "I won't lower the rate" as it fell from 260 to 230.
+    // That reply is fine when he really does hold the fare.
+    let denies_cut: &[&str] = match (lang, mv) {
+        (Lang::Kn, Move::Counter) => &["ಕಡಿಮೆ ಮಾಡಲ್ಲ"],
+        (Lang::En, Move::Counter) => &["won't lower", "will not lower"],
+        _ => &[],
+    };
+    if accepts.iter().chain(denies_cut).any(|p| {
         let phrase = words_of(p);
         words.windows(phrase.len()).any(|w| w == phrase)
     }) {
-        return Err(Refused::Deal);
+        return Err(Refused::WrongMove);
     }
     Ok(())
 }

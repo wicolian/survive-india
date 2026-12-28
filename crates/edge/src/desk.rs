@@ -798,7 +798,7 @@ impl<'a, T: Transport> Desk<'a, T> {
             Move::AskWant => "Did they only greet you? Greet them back. Did they say or ask something else? Answer exactly that, in half a sentence. Then ask where they want to go or what they want.",
             Move::WrongWant => "They named another place or thing. Say so, and ask again.",
             Move::Quote => "One quick quip about what they want or the scene around you. No explanation.",
-            Move::Counter => "You lower YOUR asking price a little. Their offer is still too low. Ask for more, warmly. Never agree or say their amount is enough.",
+            Move::Counter => "You just lowered YOUR asking price a little. Their bid is still too low. Say you came down a bit, or ask them for a little more. No agreement, no refusal to come down.",
             Move::Hold => "Stand firm. No more discounts.",
             Move::TooLow => "Their offer is far too low. Joke about what it buys.",
             Move::CallBack => "They are walking away. Call them back!",
