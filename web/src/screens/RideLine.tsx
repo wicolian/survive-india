@@ -3,8 +3,9 @@ import type { Lang, Line } from "../contract";
 import { cuesOf, gapAt } from "../game/store";
 import { htmlLang, t } from "../i18n";
 
-const gap = (inGap: string, onTap?: () => void) => (
-  <mark key="gap" className="gap">
+/** `word`: a gap with sounds in it is as wide as the word, so that one more sound does not move the line. */
+const gap = (inGap: string, word = "", onTap?: () => void) => (
+  <mark key="gap" className="gap" style={inGap === "?" ? undefined : { minWidth: `${word.length * 0.56 + 1}em` }}>
     {onTap ? <button type="button" onClick={onTap} aria-label={`${inGap} ${t("back.more")}`}>{inGap}</button> : inGap}
   </mark>
 );
@@ -12,7 +13,7 @@ const gap = (inGap: string, onTap?: () => void) => (
 /** Words of a line, with a gap where the player finds the word alone. */
 export function withGap(line: Line, text: string, inGap = "?", onTap?: () => void): ReactNode[] {
   const at = gapAt(line);
-  return text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? gap(inGap, onTap) : w]);
+  return text.split(" ").flatMap((w, i) => [i ? " " : "", i === at ? gap(inGap, w, onTap) : w]);
 }
 
 /** The first sound of the word in the gap, and one more for each tap: a cue for who has no meaning to go by. */

@@ -17,7 +17,7 @@ export function WonBack() {
       <ul>
         {words.map((w) => (
           <li key={w.word} data-right={w.right || undefined}>
-            {w.right ? <Icon name="check" size={16} /> : <span className="sr">{t("slip.takeHome")}: </span>}
+            {w.right ? <Icon name="check" size={16} /> : <span className="sr">{t("slip.takeHome")}: </span>}{" "}
             {w.roman}
           </li>
         ))}
