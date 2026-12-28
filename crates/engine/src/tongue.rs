@@ -113,6 +113,11 @@ impl Library {
                 _ => new.push(sound),
             }
         }
+        // "Kya aap ... hai?" can contain a shared word like "samosa". The general match
+        // below ignores short words like "aap" (folded to "ap"). Require all three together.
+        if lang != Lang::Hi && street <= 1 && english == 0 && ["ap", "kya", "hai"].iter().all(|word| new.iter().any(|w| w == word)) {
+            return (Tongue::Other, false);
+        }
         // Words of the street with some English in between are how the city speaks.
         if street > 0 {
             return (Tongue::Street, false);

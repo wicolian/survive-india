@@ -710,8 +710,8 @@ impl<'a, T: Transport> Street<'a, T> {
     /// The character's answer: the model's words when they are good, else a line of the scene file.
     fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, asked: u32, ui: &str, salt: usize, past: Past<'_>) -> Offered {
         match words {
-            // A line about something else gets its answer, and then the price that stands.
-            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price.or_else(|| w.text.contains(PRICE).then_some(asked))),
+            // An aside may repeat the standing fare or lead back to the language of the street.
+            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, w.text.contains(PRICE).then_some(turn.price.unwrap_or(asked))),
             None => self.fixed_line(scene, turn, asked, ui, salt, past),
         }
     }
@@ -735,7 +735,8 @@ impl<'a, T: Transport> Street<'a, T> {
         }
         // The checks of a scene file make sure that every move has lines.
         let lines = &scene.lines[&spoken_as(turn.mv, asked)];
-        let spoken = past.next(lines, scene.lang, salt).unwrap_or(&lines[0]);
+        let fare = turn.price.and_then(|p| self.desk.library.numbers(scene.lang)?.say(p));
+        let spoken = past.next(lines, scene.lang, salt, fare).unwrap_or(&lines[0]);
         let meaning = pick(&spoken.meaning, ui);
         let scold = self.desk.library.manners.get(&scene.lang).filter(|_| turn.mood == Mood::Angry).map_or(&[][..], |m| &m.scold);
         match scold.get(salt % scold.len().max(1)) {

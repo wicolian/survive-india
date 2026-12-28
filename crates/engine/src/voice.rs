@@ -44,6 +44,10 @@ pub enum Refused {
     TooEarly,
     /// "Hello ma'am". Nobody told the character who is there.
     Guess,
+    /// A plain command to a customer the character does not know.
+    Informal,
+    /// The model accepted the bid, or denied a reduction that the engine just made.
+    WrongMove,
     /// "You speak Kannada nicely", when they did not, or for the second time.
     Praise,
     /// He said this very line before.
@@ -186,6 +190,54 @@ pub fn guesses_who(text: &str, lang: Lang) -> bool {
         _ => &[],
     };
     text.to_lowercase().replace('\u{2019}', "'").split(|c: char| c.is_whitespace() || ",.!?;:।\"".contains(c)).any(|w| list.contains(&w))
+}
+
+/// The spoken words and their translation both address the customer and must tell the same deal.
+pub fn check_reply(text: &str, lang: Lang, mv: Move) -> Result<(), Refused> {
+    if guesses_who(text, lang) {
+        return Err(Refused::Guess);
+    }
+    let words = words_of(&text.replace('’', "'"));
+    // Whole forms only. "ಕೊಡಿ" and "ಬನ್ನಿ" are respectful, and "ಕೊಡುತ್ತೇನೆ" is about the speaker.
+    if lang == Lang::Kn && words.iter().any(|w| matches!(w.as_str(),
+        "ಕೊಡು" | "ಬಾ" | "ಹೋಗು" | "ಮಾಡು" | "ನೋಡು" | "ಹೇಳು" | "ಕೇಳು" | "ಇಡು" |
+        "ನಿಲ್ಲು" | "ತಗೋ" | "ಕೂತ್ಕೋ" | "ಕುಳಿತುಕೋ" | "ನೀನು" | "ನಿನ್ನ" | "ನಿನಗೆ"
+    )) {
+        return Err(Refused::Informal);
+    }
+    if !matches!(mv, Move::Counter | Move::Hold | Move::TooLow) {
+        return Ok(());
+    }
+    // The scene's second call_back line says "enough", as does offer-5 in Kochi. Those words
+    // belong there, but in a counter they can sound like a yes to the customer's lower bid.
+    let accepts: &[&str] = match lang {
+        Lang::Kn => &["ಸಾಕು", "ಒಪ್ಪಿದೆ", "ಆಯ್ತು ಅಷ್ಟೇ"],
+        Lang::Ta => &["போதும்"],
+        Lang::Te => &["చాలు", "సరిపోతాయి"],
+        Lang::Ml => &["മതി"],
+        Lang::Hi => &["काफी हैं", "बहुत हैं"],
+        Lang::Mr => &["पुरे", "ठरलं"],
+        Lang::Bn => &["দিলেই হবে", "যথেষ্ট"],
+        Lang::Gu => &["ચાલશે", "થઈ જશે", "થઈ ગયું"],
+        Lang::Pa => &["ਬਹੁਤ ਨੇ", "ਕਾਫ਼ੀ ਹਨ"],
+        Lang::Od => &["ଦେଲେ ହେବ", "ହେଲେ ଚଳିବ", "ହୋଇଗଲା"],
+        Lang::En => &["is enough", "that's enough", "done"],
+        _ => &[],
+    };
+    // In a Bengaluru counter the voice said "I won't lower the rate" as it fell from 260 to 230.
+    // That reply is fine when he really does hold the fare.
+    let denies_cut: &[&str] = match (lang, mv) {
+        (Lang::Kn, Move::Counter) => &["ಕಡಿಮೆ ಮಾಡಲ್ಲ"],
+        (Lang::En, Move::Counter) => &["won't lower", "will not lower"],
+        _ => &[],
+    };
+    if accepts.iter().chain(denies_cut).any(|p| {
+        let phrase = words_of(p);
+        words.windows(phrase.len()).any(|w| w == phrase)
+    }) {
+        return Err(Refused::WrongMove);
+    }
+    Ok(())
 }
 
 fn words_of(text: &str) -> Vec<String> {

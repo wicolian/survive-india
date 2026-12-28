@@ -149,3 +149,138 @@ async fn english_in_the_letters_of_the_street_is_marked_and_kannada_is_not() {
     assert_eq!(heard("ಕ್ಯಾನ್ ಯು ಗಿವ್ ಮಿ ದಿಸ್").await, Some((true, None)));
     assert_eq!(heard("ಇವತ್ತು ತುಂಬಾ ಮಳೆ").await, Some((false, None)));
 }
+
+/// A question can be read as a discount request or as small talk. Either way he answers it first, and invites only once.
+#[tokio::test]
+async fn an_odd_offer_gets_an_answer_before_the_invitation() {
+    for act in ["other", "less"] {
+        let town = Town::new(move |b| {
+            let said = b["messages"][1]["content"].as_str().unwrap();
+            if !said.contains("song") {
+                return "not json".into();
+            }
+            if b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+                return json!({"act": act, "place": "none", "offer": null, "off": null}).to_string();
+            }
+            json!({"line": "ಹಾಡಿಗೆ ಹಾರ್ನ್ ಉಚಿತ!", "meaning": "Free horn accompaniment!"}).to_string()
+        });
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let (mut session, quote) = town.at_a_price(scene).await;
+        let out = town.say(&mut session, "Can I sing you a song for a discount?").await;
+        assert_eq!(out.money.asked, quote.money.asked);
+        assert_eq!(out.npc.text, "ಹಾಡಿಗೆ ಹಾರ್ನ್ ಉಚಿತ! ಕನ್ನಡದಲ್ಲಿ ಕೇಳಿದ್ರೆ ಕಡಿಮೆ ಆಗುತ್ತೆ!");
+        assert_eq!(out.npc.meaning, "Free horn accompaniment! Ask me in Kannada and it costs less!");
+        let next = town.say(&mut session, "Will you come for 120 rupees?").await;
+        assert_eq!(next.money.asked, quote.money.asked);
+        assert!(!next.npc.meaning.contains("Kannada"));
+    }
+}
+
+/// The voice says the number in full. A model line that only fits with a placeholder would keep the player waiting.
+#[tokio::test]
+async fn a_long_quote_gives_way_to_a_short_one_with_the_same_fare() {
+    let town = Town::new(|b| {
+        if b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+            return "not json".into();
+        }
+        json!({"line": "ಮೆಜೆಸ್ಟಿಕ್ ಕಡೆ ಟ್ರಾಫಿಕ್ ತುಂಬಾ ಇದೆ {price} ರೂಪಾಯಿ", "meaning": "So much traffic to Majestic, {price} rupees"}).to_string()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (_, quote) = town.at_a_price(scene).await;
+    let fare = town.library.numbers(scene.lang).unwrap().say(quote.money.asked).unwrap();
+    assert!(quote.npc.text.contains(fare) && quote.npc.meaning.contains(&quote.money.asked.to_string()));
+    assert!(quote.npc.text.split_whitespace().count() <= 7, "{}", quote.npc.text);
+}
+
+/// When a whole answer leaves no room to repeat the fare, the player should still hear the answer.
+#[tokio::test]
+async fn a_question_keeps_its_answer_when_the_fare_would_make_it_too_long() {
+    let town = Town::new(|b| {
+        if !b["messages"][1]["content"].as_str().unwrap().contains("ಟ್ರಾಫಿಕ್") ||
+            b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some() {
+            return "not json".into();
+        }
+        json!({"line": "ಇಲ್ಲಿ ಯಾವಾಗಲೂ ರಸ್ತೆಯಲ್ಲಿ ತುಂಬಾ ವಾಹನಗಳಿರುತ್ತವೆ!", "meaning": "The road is always busy here!"}).to_string()
+    });
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, quote) = town.at_a_price(scene).await;
+    let out = town.say(&mut session, "ದಾರಿಯಲ್ಲಿ ಟ್ರಾಫಿಕ್ ಇದೆಯಾ?").await;
+    assert_eq!(out.money.asked, quote.money.asked);
+    assert_eq!(out.npc.meaning, "The road is always busy here!");
+    assert_eq!(out.npc.text, "ಇಲ್ಲಿ ಯಾವಾಗಲೂ ರಸ್ತೆಯಲ್ಲಿ ತುಂಬಾ ವಾಹನಗಳಿರುತ್ತವೆ!");
+}
+
+/// A lower request is still a counter. Agreement in either the spoken words or the caption would contradict it.
+#[tokio::test]
+async fn a_counter_that_sounds_like_a_deal_uses_the_scene_fare_instead() {
+    for (line, meaning) in [
+        ("ಅಷ್ಟು ಸಾಕು ಬಿಡಿ", "My price is lower now"),
+        ("ಒಪ್ಪಿದೆ!", "My price is lower now"),
+        ("ಆಯ್ತು, ಅಷ್ಟೇ", "My price is lower now"),
+        ("ಸ್ವಲ್ಪ ಇಳಿಸಿದ್ದೀನಿ", "Certainly, that much is enough."),
+        ("ಇಲ್ಲ, ದರ ಕಡಿಮೆ ಮಾಡಲ್ಲ", "My price is lower now"),
+        ("ಸ್ವಲ್ಪ ಇಳಿಸಿದ್ದೀನಿ", "No, I won't lower the rate."),
+    ] {
+        let town = Town::new(move |b| {
+            if !b["messages"][1]["content"].as_str().unwrap().contains("ಕೊಡ್ತೀನಿ")
+                || b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some()
+            {
+                return "not json".into();
+            }
+            json!({"line": line, "meaning": meaning}).to_string()
+        });
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let (mut session, quote) = town.at_a_price(scene).await;
+        let out = town.say(&mut session, "ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ").await;
+        assert!(out.receipt.is_none() && 120 < out.money.asked && out.money.asked < quote.money.asked);
+        let price = town.library.numbers(scene.lang).unwrap().say(out.money.asked).unwrap();
+        assert!(scene.lines[&engine::Move::Counter].iter().any(|l| {
+            out.npc.text == l.text.replace(engine::PRICE, price)
+                && out.npc.meaning == engine::pick(&l.meaning, engine::EN).replace(engine::PRICE, &out.money.asked.to_string())
+        }), "{line}: {} ({})", out.npc.text, out.npc.meaning);
+    }
+}
+
+/// The price can stand, or the offer can be far too low. Neither means yes. A real deal still allows agreement.
+#[tokio::test]
+async fn a_held_price_keeps_its_meaning_in_every_street_language() {
+    use edge::desk::{Feel, Past};
+    use engine::{Mood, Move, Tone};
+    let answer = Rc::new(RefCell::new(String::new()));
+    let reply = answer.clone();
+    let town = Town::new(move |_| reply.borrow().clone());
+    let desk = Desk::new(&town.sarvam, &town.library);
+    for (id, line) in [
+        ("bengaluru-auto", "ಅಷ್ಟು ಸಾಕು"),
+        ("chennai-auto", "போதும்"),
+        ("hyderabad-auto", "చాలు"),
+        ("kochi-auto", "മതി"),
+        ("mumbai-auto", "पुरे"),
+        ("kolkata-taxi", "দিলেই হবে"),
+        ("ahmedabad-auto", "ચાલશે"),
+        ("delhi-auto", "काफी हैं"),
+        ("amritsar-auto", "ਬਹੁਤ ਨੇ"),
+        ("bhubaneswar-auto", "ଦେଲେ ହେବ"),
+    ] {
+        let scene = town.library.scene(id).unwrap();
+        *answer.borrow_mut() = json!({"line": line, "meaning": "Fine"}).to_string();
+        for mv in [Move::Hold, Move::TooLow, Move::Agree] {
+            let words = desk.word(scene, mv, Mood::Idle, Feel::Visitor, Tone::Plain, "120", engine::EN, 200, None, Past::default()).await;
+            assert_eq!(words.is_some(), mv == Move::Agree, "{id} {mv:?}: {words:?}");
+        }
+    }
+}
+
+/// A plain command to a stranger slipped into the answer to the song offer.
+#[tokio::test]
+async fn a_customer_gets_the_respectful_imperative_even_in_a_joke() {
+    use edge::desk::{Feel, Past};
+    use engine::{Mood, Move, Tone};
+    for (line, allowed) in [("ಮೊದಲು ದುಡ್ಡು ಕೊಡು!", false), ("ಇಲ್ಲಿ ಬಾ", false), ("ಮೊದಲು ದುಡ್ಡು ಕೊಡಿ!", true), ("ಇಲ್ಲಿ ಬನ್ನಿ", true)] {
+        let town = Town::new(move |_| json!({"line": line, "meaning": "Please!"}).to_string());
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let desk = Desk::new(&town.sarvam, &town.library);
+        let reply = desk.word(scene, Move::Nudge, Mood::Happy, Feel::Visitor, Tone::Plain, "Can I sing?", engine::EN, 200, None, Past::default()).await;
+        assert_eq!(reply.is_some(), allowed, "{line}");
+    }
+}
