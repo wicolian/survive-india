@@ -276,8 +276,10 @@ export interface Manner {
 export interface HeardLine {
   text: string;
   roman: string;
-  /** Only when the player said a line of ours, and all of it. In the player's language. */
+  /** What the line says, in the player's language, when it was a line of ours and all of it. For another line ask POST /api/means. */
   meaning?: string;
+  /** English, which speech-to-text writes in the letters of the street: "vil yu". Show only what it means. */
+  english?: true;
   /** The other word in it, when one word sounded like another one. */
   wrong?: { text: string; roman: string; meaning?: string };
 }

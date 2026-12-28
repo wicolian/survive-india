@@ -12,6 +12,8 @@ export interface Transport {
   drill(a: { session: string; word: string; audio: Blob }, signal?: AbortSignal): Promise<DrillOut>;
   /** The player does not say the word of `ask` again. */
   carryOn(a: { session: string }, signal?: AbortSignal): Promise<TurnOut>;
+  /** What a line of the player says that the character heard. It comes after the turn, so his answer never waits for it. */
+  means(a: { session: string; text: string }): Promise<{ meaning?: string | null }>;
   /** What the whole ride used at Sarvam. */
   receipt(session: string): Promise<SarvamReceipt>;
   /** The player's own voice says a line or a word. */

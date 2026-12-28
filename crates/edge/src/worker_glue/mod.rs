@@ -13,7 +13,7 @@ mod telegram;
 
 use crate::budget::{NETWORK, SIGN_INS, WRITES};
 use crate::contract::{Fail, Failure};
-use crate::desk::{clip, judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
+use crate::desk::{clip, judged, phrase_of, speaks, worst_case, worst_listen, LONGEST_CLIP, LONGEST_HEARD, LONGEST_LISTEN, LONGEST_PASSAGE, MOST_WORDS};
 use crate::{judge, near};
 use crate::play::scene_info;
 use crate::pots::JUDGE;
@@ -365,6 +365,7 @@ async fn route(req: Request, path: &str, env: &Env, ui: String) -> (String, Answ
         (Method::Post, "/api/turn") => (ui, turn(req, env, &payer, "turn").await),
         (Method::Post, "/api/drill") => (ui, turn(req, env, &payer, "drill").await),
         (Method::Post, "/api/carry-on") => (ui, carry_on(req, env, &payer).await),
+        (Method::Post, "/api/means") => (ui, means(req, env, &payer).await),
         (Method::Post, "/api/voice") => (ui, turn(req, env, &payer, "voice").await),
         _ => (ui, Err(Failure::with(Fail::Input, "no such path"))),
     }
@@ -409,6 +410,22 @@ async fn carry_on(mut req: Request, env: &Env, payer: &Payer) -> Answer {
     let ask = req.json::<Ride>().await.map_err(|_| Failure::with(Fail::Input, "send { session }"))?;
     let session = Some(ask.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
     objects::ask_session(env, &session, "carry-on", &[], vec![], Some(payer)).await
+}
+
+#[derive(Deserialize)]
+struct HeardAsk {
+    session: String,
+    text: String,
+}
+
+/// POST /api/means: what does this line say that he heard? For the screen, while he speaks.
+async fn means(mut req: Request, env: &Env, payer: &Payer) -> Answer {
+    let ask = req.json::<HeardAsk>().await.map_err(|_| Failure::with(Fail::Input, "send { session, text }"))?;
+    let session = Some(ask.session).filter(|s| is_session(s)).ok_or(Fail::Gone)?;
+    if !(1..=LONGEST_HEARD).contains(&ask.text.trim().chars().count()) {
+        return Err(Failure::with(Fail::Input, "text is the line that he heard, up to 200 characters"));
+    }
+    objects::ask_session(env, &session, "means", &[], ask.text.into_bytes(), Some(payer)).await
 }
 
 #[derive(Deserialize)]

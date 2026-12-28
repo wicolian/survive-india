@@ -27,8 +27,10 @@ import { WordCard } from "./WordCard";
 const inTiles = (heard: HeardLine, report: EarReport | undefined) => !!report && report.words.length >= heard.text.trim().split(/\s+/).length;
 
 /** One quiet line: the words that he acted on, so nobody has to guess who was wrong. */
-function HeHeard({ heard, who, short, quiet }: { heard: HeardLine; who: string; short: boolean; quiet: boolean }) {
-  const { roman, wrong, meaning } = heard;
+function HeHeard({ heard, meaning, who, short, quiet }: { heard: HeardLine; meaning?: string; who: string; short: boolean; quiet: boolean }) {
+  const { wrong } = heard;
+  // English in the letters of the street reads like a mistake ("vil yu"), so there only what it says stands.
+  const roman = (heard.english && meaning) || heard.roman;
   if (short && wrong && !quiet)
     return (
       <span className="caption-heard">
@@ -48,7 +50,7 @@ function HeHeard({ heard, who, short, quiet }: { heard: HeardLine; who: string; 
           {after.join(wrong.roman)}
         </>
       )}
-      {!wrong && meaning && ` (${meaning})`}
+      {!wrong && !heard.english && meaning && ` (${meaning})`}
     </span>
   );
 }
@@ -177,7 +179,8 @@ export function Street() {
   // What he heard is about the last line. It stands there until he answers, the tiles show it too, and in the player's turn it is gone. A tap on his words brings it back.
   const again = !!saying && opened === saying.id;
   const quiet = !!heard && !again && !puzzled && (mode === "yours" || (mode === "npc" && inTiles(heard, ear?.report)) || (reviewing && !heard.wrong && !ear.fixed.includes(ear.open)));
-  const heHeard = heard && <HeHeard heard={heard} who={who} short={!again} quiet={quiet} />;
+  const meaning = heard ? (heard.meaning ?? (state.means?.text === heard.text ? state.means.meaning : undefined)) : undefined;
+  const heHeard = heard && (!heard.english || !!meaning) && <HeHeard heard={heard} meaning={meaning} who={who} short={!again} quiet={quiet} />;
 
   // The last line of a ride wants no answer.
   const talking = mode === "yours" || (mode === "npc" && !ear && turn?.stage === "talk");

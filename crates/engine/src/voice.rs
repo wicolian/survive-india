@@ -73,11 +73,14 @@ pub(crate) fn rupees(lang: Lang) -> &'static str {
 /// The model often talks well and forgets the price. Then the price is said after its line, and shown after its meaning.
 /// A line with a number of its own stays as it is, and [`check`] refuses it.
 pub fn with_price(text: &str, meaning: &str, mv: Move, lang: Lang, numbers: &Numbers) -> (String, String) {
+    let forgot = |words: &str| mv.has_price() && !words.is_empty() && !words.contains(PRICE) && numbers.find(words).is_empty() && !words.chars().any(char::is_numeric);
+    let (line, shown) = then_the_price(text, meaning, lang);
+    (if forgot(text) { line } else { text.into() }, if forgot(meaning) { shown } else { meaning.into() })
+}
+
+/// A line and its meaning, and then the price in each of them: "One of you must walk. {price} rupees."
+pub fn then_the_price(text: &str, meaning: &str, lang: Lang) -> (String, String) {
     let add = |words: &str, end: &str, price: String| {
-        let forgot = mv.has_price() && !words.contains(PRICE) && numbers.find(words).is_empty() && !words.chars().any(char::is_numeric);
-        if !forgot || words.is_empty() {
-            return words.to_string();
-        }
         let stop = if words.ends_with(['.', '।', '?', '!']) { "" } else { end };
         format!("{words}{stop} {price}{end}")
     };
@@ -125,15 +128,18 @@ pub fn names_a_price(text: &str, lang: Lang) -> bool {
 /// Is this the customer's own line, given back? "Our village bus is at Majestic, let us go quickly" is no answer of a driver.
 /// To repeat a few words, or to ask back ("You want to go to Majestic?"), is how people talk, and stays allowed.
 pub fn echoes(line: &str, said: &str) -> bool {
-    let words = |text: &str| -> Vec<String> {
-        let text = text.replace(['\u{200c}', '\u{200d}'], "");
-        text.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || c == '।').filter(|w| !w.is_empty()).map(str::to_lowercase).collect()
-    };
+    let words = |text: &str| words_of(&text.replace(['\u{200c}', '\u{200d}'], ""));
     let told: String = line.split_inclusive(['?', '!', '.', '।']).filter(|part| !part.ends_with('?')).collect();
     let (line, said) = (words(&told), words(said));
     let same = said.iter().filter(|w| line.contains(w)).count();
     // Three words can be a greeting, and a greeting comes back.
     (same >= 4 && same * 5 >= said.len() * 3) || (same >= 3 && line.iter().all(|w| said.contains(w) || w.contains("price")))
+}
+
+/// "Is there traffic?" "Is there traffic?" is no answer.
+pub fn only_their_words(line: &str, said: &str) -> bool {
+    let said = words_of(said);
+    words_of(line).iter().all(|w| said.contains(w))
 }
 
 /// Did the model give our order back, in place of what the character says? On the live site on 27 Dec 2026 the driver asked in
@@ -167,7 +173,7 @@ pub fn starts_too_early(text: &str, mv: Move, lang: Lang) -> bool {
 /// for the first time was greeted with "amma" (ma'am), and another one with "thambi" (little brother). Nobody had said who they are. A line that is refused by mistake costs nothing: the scene has its own.
 pub fn guesses_who(text: &str, lang: Lang) -> bool {
     let list: &[&str] = match lang {
-        Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್"],
+        Lang::Kn => &["ಅಮ್ಮ", "ಅಮ್ಮಾ", "ಮೇಡಂ", "ಮೇಡಮ್", "ಸಾರ್", "ಸರ್", "ಕಣೋ", "ಕಣೇ", "ಮಗಾ"],
         Lang::Hi | Lang::Mr => &["मैडम", "मॅडम", "सर", "साहब", "साहेब", "भैया", "बेटा", "भाऊ"],
         Lang::Ta => &["அம்மா", "மேடம்", "சார்", "தம்பி", "அண்ணா", "அண்ணே", "அக்கா"],
         Lang::Te => &["అమ్మా", "అమ్మ", "మేడమ్", "మేడం", "సార్", "తమ్ముడు", "బాబు"],
@@ -205,7 +211,7 @@ fn belt(lang: Lang) -> &'static [&'static str] {
 /// "Let us go", "let us start", "sit down".
 fn go(lang: Lang) -> &'static [&'static str] {
     match lang {
-        Lang::Kn => &["ಹೋಗೋಣ", "ಹೊರಡೋಣ", "ಕೂತ್ಕೊ", "ಕೂತುಕೊ", "ಕುಳಿತುಕೊ"],
+        Lang::Kn => &["ಹೋಗೋಣ", "ಹೊರಡೋಣ", "ಕೂತ್ಕೊ", "ಕೂತ್ಕೋ", "ಕೂತುಕೊ", "ಕೂತುಕೋ", "ಕುಳಿತುಕೊ", "ಕುಳಿತುಕೋ"],
         Lang::Hi => &["चलते", "चलें", "निकलते", "बैठिए", "बैठो", "बैठ"],
         Lang::Ta => &["போகலாம்", "போலாம்", "கிளம்பலாம்", "உட்கார", "ஏறுங்க"],
         Lang::Te => &["వెళ్దాం", "పోదాం", "బయలుదేరుదాం", "కూర్చో", "ఎక్కండి"],

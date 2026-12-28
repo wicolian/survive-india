@@ -272,8 +272,7 @@ impl<'a, T: Transport> Street<'a, T> {
             }
         })
         .await;
-        // English in the letters of the street reads like a mistake ("vil yu"). His answer says what he noticed.
-        let heard = (!manner.tone.hurts() && tongue != Tongue::Other).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref())).flatten();
+        let heard = (!manner.tone.hurts()).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref(), tongue, &session.ui)).flatten();
         if let Some(report) = &report {
             session.practice.retain(|word| !report.words.iter().any(|w| &w.meant == word && w.verdict != Verdict::Missing));
         }
@@ -301,14 +300,16 @@ impl<'a, T: Transport> Street<'a, T> {
 
     /// Keeps the line that the character says now. The same line with another number is the same line.
     fn remember(&self, scene: &Scene, session: &mut Session, price: Option<u32>) {
-        let words = price.and_then(|p| self.desk.library.numbers(scene.lang)?.say(p));
+        // His answer to a line about something else has a price too, and the turn has none.
+        let words = price.or(session.npc.offer).and_then(|p| self.desk.library.numbers(scene.lang)?.say(p));
         session.said.push(words.map_or(session.npc.text.clone(), |w| session.npc.text.replace(w, PRICE)));
     }
 
     /// The words that the character acted on: what speech-to-text wrote, with the word that the ear heard in its place. One
     /// other word at most: the one that puzzles him or that he asks about, else the first slip that counts. No insult is
     /// shown again.
-    fn he_heard(&self, scene: &Scene, turn: &Turn, game: &Game, line: Option<&Offered>, transcript: &str, ear: Option<&EarReport>) -> Option<HeardLine> {
+    #[allow(clippy::too_many_arguments)]
+    fn he_heard(&self, scene: &Scene, turn: &Turn, game: &Game, line: Option<&Offered>, transcript: &str, ear: Option<&EarReport>, tongue: Tongue, ui: &str) -> Option<HeardLine> {
         let transcript = transcript.trim();
         if !transcript.chars().any(char::is_alphanumeric) || self.desk.library.insults(transcript, scene.lang) {
             return None;
@@ -323,12 +324,16 @@ impl<'a, T: Transport> Street<'a, T> {
             Some(w) => transcript.split_whitespace().map(|t| if bare(t) == w.meant { t.replace(&w.meant, &w.heard) } else { t.into() }).collect::<Vec<_>>().join(" "),
             None => transcript.into(),
         };
+        let english = named.is_none() && tongue == Tongue::Other && self.desk.library.in_english(scene, transcript);
+        // Saaras writes some English in its own letters. Then the line says it all.
+        let as_it_is = (english && ui == engine::EN && !transcript.chars().any(|c| c.is_alphabetic() && !c.is_ascii())).then(|| transcript.to_string());
         // The meaning of our own line is true for these words only when each of them was there, and nothing more.
         let whole = named.is_none() && ear.is_some_and(|e| e.reading.added.is_empty() && e.words.iter().all(|w| matches!(w.verdict, Verdict::Ok | Verdict::Unsure) && !w.disputed));
         Some(HeardLine {
             roman: roman(&text, scene.lang),
             text,
-            meaning: line.filter(|_| whole).map(|l| l.meaning.clone()),
+            meaning: line.filter(|_| whole).map(|l| l.meaning.clone()).or(as_it_is),
+            english,
             wrong: named.map(|w| HeardWrong {
                 text: w.heard.clone(),
                 roman: w.heard_roman.clone(),
@@ -626,7 +631,7 @@ impl<'a, T: Transport> Street<'a, T> {
             let (text, roman) = (word.heard.clone(), word.heard_roman.clone());
             let slip = word.slip.as_ref();
             let wrong = slip.map(|s| HeardWrong { text: text.clone(), roman: roman.clone(), meaning: s.heard_meaning.clone() });
-            turn.heard = Some(HeardLine { text, roman, meaning: None, wrong });
+            turn.heard = Some(HeardLine { text, roman, meaning: None, english: false, wrong });
         }
         Ok(EarWord { listens, money, local: Some(session.game.local), asked: settled.map(|s| s.0), turn, ..word })
     }
@@ -678,6 +683,12 @@ impl<'a, T: Transport> Street<'a, T> {
         self.out(scene, session, turn, None)
     }
 
+    /// What a line of the player says, for the screen. The app asks after the turn, so nobody waits for it. `heard` is the text of
+    /// [`HeardLine`]: the ride itself keeps no words of the player.
+    pub async fn means(&self, session: &Session, heard: &str, now_ms: u64) -> Result<Option<String>, Failure> {
+        Ok(self.desk.means(heard, self.lived(session, now_ms)?.lang, &session.ui).await)
+    }
+
     /// Says a line of the play, or a word of it, in the player's own voice. The sample lives as long as this call.
     pub async fn own_voice(&self, session: &Session, line: Option<&str>, word: Option<&str>, sample: Vec<u8>, now_ms: u64) -> Result<Vec<u8>, Failure> {
         if now_ms.saturating_sub(session.started_ms) > LIFE_MS {
@@ -699,7 +710,8 @@ impl<'a, T: Transport> Street<'a, T> {
     /// The character's answer: the model's words when they are good, else a line of the scene file.
     fn answer(&self, scene: &Scene, turn: &Turn, words: Option<&Worded>, asked: u32, ui: &str, salt: usize, past: Past<'_>) -> Offered {
         match words {
-            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price),
+            // A line about something else gets its answer, and then the price that stands.
+            Some(w) => self.filled(scene, "npc", &w.text, &w.meaning, PRICE, turn.price.or_else(|| w.text.contains(PRICE).then_some(asked))),
             None => self.fixed_line(scene, turn, asked, ui, salt, past),
         }
     }

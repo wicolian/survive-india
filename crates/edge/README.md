@@ -13,6 +13,7 @@ One Cloudflare Worker, in Rust. It serves the app, the game and the strict ear.
 | `POST /api/start`, `/api/turn`, `/api/drill`, `/api/voice` | The game. |
 | `POST /api/telegram` | [Private voice notes](../../docs/telegram.md). 404 on a copy without a bot of its own. |
 | `POST /api/carry-on` | The player does not say the asked word again. No listen, no cost. |
+| `POST /api/means` | What the driver heard, in the language of the page: `{ session, text }` gives `{ meaning }`, or nothing when nobody could say it. The page asks after his answer is there, so it never delays him. One Mayura call. |
 | `POST /v1/near`, `GET /v1/way` | The straight way in for a voice, next to the front door: see below. |
 | `GET /v1/open` | Is there room for one more ride today? The app asks this before it asks for the microphone. |
 | `/v1/account/*`, `/v1/keys`, `/v1/usage` | Sign-in with a passkey, saved progress and developer keys: [`crates/account`](../account). |
@@ -66,6 +67,7 @@ python3 crates/edge/eval/ways.py                                          # does
 python3 crates/edge/eval/own_key.py                                       # does an own key pay, and only for its visitor? (mock, free, 1 minute)
 python3 crates/edge/eval/people.py                                        # 1, 3, 5 and 10 people who ride at the same time (6 minutes)
 python3 crates/edge/eval/crowd.py                                         # can one person close the street for others? (mock, free, 4 minutes)
+cargo run -p edge --example odd_lines                                     # his answers to 12 lines about something else, with the times (about 0.5 rupees a round)
 cargo run -p edge --example sentences                                     # 50 things a player says, read by the real model
 ```
 

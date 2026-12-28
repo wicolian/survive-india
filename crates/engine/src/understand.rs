@@ -61,6 +61,9 @@ impl Said {
     }
 }
 
+/// Nobody bids less than this for a ride. So a smaller number without "rupees" counts things: elephants, people, minutes.
+pub const FEW: u32 = 10;
+
 /// Joins the model's reading with the words. `asked` is the price on the table, 0 when there is none.
 pub fn understand(reading: Option<&Reading>, transcript: &str, scene: &Scene, numbers: &Numbers, asked: u32) -> Said {
     let text = Line::new(transcript, scene, numbers);
@@ -80,6 +83,10 @@ pub fn understand(reading: Option<&Reading>, transcript: &str, scene: &Scene, nu
     };
     let heard = |n: Option<u32>| n.filter(|n| text.amounts.iter().any(|a| a.value == *n));
     let (mut act, mut offer, mut off) = (r.act, heard(r.offer), heard(r.off));
+    // "Give me 3 elephants" is no bid of 3 rupees.
+    if act == Act::Offer && offer.is_some_and(|o| o < FEW) && !text.words.iter().any(|w| is_rupees(w, scene.lang) || is_rupees(w, Lang::En)) {
+        (act, offer) = (Act::Other, None);
+    }
 
     // A discount needs a word for "less". Without one, an amount is a price: refused, or offered.
     if let Some(d) = off.filter(|_| !has_less(&text)) {

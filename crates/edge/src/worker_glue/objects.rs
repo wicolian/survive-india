@@ -227,6 +227,9 @@ impl DurableObject for Play {
             let _lock = self.notes.lock().await;
             return super::telegram::receive(&self.env, self.state.storage(), req).await;
         }
+        if req.path() == "/means" {
+            return self.means(req).await.or_else(|f| refuse(&f, engine::EN));
+        }
         if matches!(req.path().as_str(), "/heard" | "/receipt") {
             return self.count(&req).await.or_else(|f| refuse(&f, engine::EN));
         }
@@ -297,6 +300,27 @@ impl Play {
         }
         let sum = self.ride.sum(&storage).await.map_err(broken)?;
         Response::from_json(&SarvamReceipt::new(&sum.bill, sum.ms)).map_err(broken)
+    }
+
+    /// What the line that he heard says, in the language of the app. The app asks while he speaks. It changes nothing in the play, so it
+    /// never waits for a turn and no turn waits for it.
+    async fn means(&self, mut req: Request) -> Answer {
+        let f: Fields = req.query().map_err(broken)?;
+        let payer = Payer::passed_on(&f.address, &req);
+        let storage = self.state.storage();
+        let session: Session = storage.get(SESSION).await.map_err(broken)?.ok_or(Fail::Gone)?;
+        let heard = req.text().await.map_err(broken)?;
+        let shop = shop(&self.env)?;
+        let sarvam = shop.sarvam(&self.env, &payer);
+        let street = Street { desk: Desk::new(&sarvam, &shop.library), signer: &shop.signer };
+        let purse = Purse::open(&self.env, &payer, Cost::translate(&heard).micros, 0).await?;
+        let means = street.means(&session, &heard, now_ms()).await;
+        purse.close(street.desk.spent().micros, 0).await;
+        self.ride.add(&storage, &street.desk.bill(), 0).await;
+        for note in street.desk.notes() {
+            console_warn!("{note}");
+        }
+        Response::from_json(&serde_json::json!({ "meaning": means? })).map_err(broken)
     }
 
     /// The first half of a turn: the ride and the money for it. The guard is in the same part of the world as this object, so the

@@ -94,6 +94,7 @@ export function httpTransport(base = ""): Transport {
         { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) },
         signal,
       ),
+    means: (a) => json("/api/means", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a) }),
     receipt: (session) => json<SarvamReceipt>(`/api/receipt?session=${session}`),
     voice: async (a) => (await call("/api/voice", form({ ...a, consent: "yes" }))).blob(),
     async street({ photo, lang, player }, signal, onPart) {
