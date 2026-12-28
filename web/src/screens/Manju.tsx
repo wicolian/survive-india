@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { chime } from "../audio/chime";
 import { MicError } from "../audio/recorder";
 import { keep } from "../game/first";
 import { useGame } from "../game/live";
 import { languageName, t } from "../i18n";
 import { NetError } from "../net/transport";
-import { closePage, openPage, swapPage, usePart } from "../pages";
+import { closePage, swapPage, usePart } from "../pages";
 import { Icon } from "../parts/Icon";
 import { dial, replay, type HangUp, type Hears, type Said } from "../phone/line";
+import { OneTurn, Prompts, remember } from "../phone/Prompts";
+import { helpWord } from "../phone/verdict";
 import { Map } from "../phone/Map";
-import { answerTo, clock, found, gist, moves, type Spot } from "../phone/read";
+import { clock, found, gist } from "../phone/read";
+import { trip, type Trip } from "../phone/trip";
 import { CALLS } from "../phone/recorded";
 import { useRoman } from "../phone/roman";
 import { Check } from "../phone/Check";
@@ -29,7 +32,11 @@ export function Manju() {
   return <Phone key={tongue.lang} tongue={tongue} />;
 }
 
-function Phone({ tongue }: { tongue: Tongue }) {
+export function Phone({ tongue, pickUp, close = closePage }: {
+  tongue: Tongue;
+  pickUp?: Ref<() => void>;
+  close?: () => void;
+}) {
   const { game, state } = useGame();
   const [turns] = useState(() => new CallTurns());
   const [take, setTake] = useState<Take | null>(null);
@@ -40,13 +47,14 @@ function Phone({ tongue }: { tongue: Tongue }) {
   const [stage, setStage] = useState<Stage>("rings");
   const [recorded, setRecorded] = useState(false);
   const [lines, setLines] = useState<Said[]>([]);
-  const [spot, setSpot] = useState<Spot>("gate");
   const [turn, setTurn] = useState<Said["who"] | null>(null);
   const [seconds, setSeconds] = useState(0);
   /** The recorded call waits at the temple or at the pump until the player says which way. */
   const [asks, setAsks] = useState(false);
   /** After a wrong turn in the recorded call the same corner comes once more, with his words only. `first` is the way the player went. */
   const [blind, setBlind] = useState(false);
+  const route = useMemo(() => trip(lines, tongue, blind ? "temple" : "gate"), [lines, tongue, blind]);
+  const spot = route.path.at(-1)!;
   const [first, setFirst] = useState<Way | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
   const map = useRef<HTMLDivElement>(null);
@@ -54,6 +62,34 @@ function Phone({ tongue }: { tongue: Tongue }) {
   const ears = useRef<Hears | null>(null);
   /** A call that is over, or that we left, must not touch the next one. */
   const calls = useRef(0);
+  const mutedUntil = useRef(0);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (stage === "after" && !recorded) remember(tongue, route);
+  }, [stage, recorded, tongue, route]);
+
+  // Silence the stream before playing, including the last buffered mic chunk and room echo.
+  const slow = async () => {
+    if (playing) return game.speaker.stop();
+    const mine = calls.current;
+    const line = help[1]!;
+    const part = helpWord(lang, line, tongue.ways.left);
+    if (!part) return;
+    mutedUntil.current = Infinity;
+    setPlaying(true);
+    setFailed(false);
+    const timeout = setTimeout(() => {
+      if (mine === calls.current) game.speaker.stop();
+    }, 5000);
+    const result = await game.speaker.play(line.sound, { ...part, rate: 0.7 });
+    clearTimeout(timeout);
+    if (mine !== calls.current) return;
+    mutedUntil.current = performance.now() + 350;
+    setFailed(result === "failed" || result === "blocked");
+    setPlaying(false);
+  };
 
   useEffect(() => {
     const release = () => {
@@ -83,18 +119,22 @@ function Phone({ tongue }: { tongue: Tongue }) {
     return () => clearInterval(timer);
   }, [stage, asks]);
 
-  const answer = async (live: boolean, recall = false) => {
+  useImperativeHandle(pickUp, () => () => void answer(true));
+
+  const answer = async (live: boolean, recall = false, reason: string | null = null): Promise<void> => {
     const mine = ++calls.current;
     const here = () => mine === calls.current;
     hangUp.current?.();
     hangUp.current = null;
     game.speaker.stop();
     game.speaker.unlock();
+    mutedUntil.current = 0;
+    setPlaying(false);
+    setFailed(false);
     turns.clear();
     setTake(null);
-    setWrong(null);
+    setWrong(reason);
     setLines([]);
-    setSpot("gate");
     setTurn(null);
     setSeconds(0);
     setAsks(false);
@@ -103,9 +143,18 @@ function Phone({ tongue }: { tongue: Tongue }) {
     setRecorded(!live);
     setStage(live ? "opening" : "talk");
     let answered = false;
+    let greeted = false;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
+    const fallback = (why = t("trouble.server.title")) => {
+      if (here()) void answer(false, false, why);
+    };
     const hears: Hears = {
       said: (line) => {
         if (!here()) return;
+        if (line.who === "manju") {
+          greeted = true;
+          clearTimeout(waiting);
+        }
         setStage("talk");
         setLines((all) => [...all, line]);
         if (line.who === "you") {
@@ -116,12 +165,12 @@ function Phone({ tongue }: { tongue: Tongue }) {
           if (live) turns.said(line.text, tongue);
           return;
         }
-        setSpot((from) => moves(line.text, from, tongue));
         if (!found(line.text, tongue)) return;
         chime("good");
         if (live) setTimeout(() => here() && hangUp.current?.(), LAST_WORDS_MS);
       },
       turn: (who) => here() && setTurn(who),
+      muted: () => performance.now() < mutedUntil.current,
       hearing: (who) => here() && turns.turn(who),
       level: (who, level) => here() && map.current?.style.setProperty(who === "you" ? "--you" : "--manju", level.toFixed(2)),
       asks: () => {
@@ -131,8 +180,11 @@ function Phone({ tongue }: { tongue: Tongue }) {
       },
       over: () => {
         if (!here()) return;
+        clearTimeout(waiting);
+        if (live && !greeted) return fallback();
         calls.current++;
         hangUp.current = null;
+        game.speaker.stop();
         setTake(turns.best());
         turns.clear();
         chime("hang");
@@ -141,23 +193,27 @@ function Phone({ tongue }: { tongue: Tongue }) {
     };
     ears.current = hears;
     if (recall) {
-      setSpot("temple");
       hangUp.current = hears.over;
       return hears.asks();
     }
     if (!live) return void (hangUp.current = replay(CALLS[lang], hears, game.speaker));
+    const controller = new AbortController();
+    waiting = setTimeout(() => fallback(t("trouble.late.title")), 12_000);
+    hangUp.current = () => {
+      clearTimeout(waiting);
+      controller.abort();
+    };
     try {
-      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm));
+      const stop = await dial(tongue, hears, (pcm) => here() && turns.input(pcm), controller.signal);
       if (!here()) return stop();
-      hangUp.current = stop;
+      hangUp.current = () => {
+        clearTimeout(waiting);
+        stop();
+      };
     } catch (e) {
-      if (!here()) return;
-      calls.current++;
-      turns.clear();
-      setStage("rings");
-      if (e instanceof MicError) setWrong(`${t(`trouble.${e.problem}.title`)}. ${t(`trouble.${e.problem}.body`)}`);
-      else if (e instanceof NetError && e.failure === "budget") setWrong(t("manju.off"));
-      else setWrong(t(e instanceof NetError && e.failure === "offline" ? "trouble.offline.title" : "trouble.server.title"));
+      if (e instanceof MicError) fallback(t(`trouble.${e.problem}.title`));
+      else if (e instanceof NetError && e.failure === "budget") fallback(t("trouble.budget.title"));
+      else fallback(t(e instanceof NetError && e.failure === "offline" ? "trouble.offline.title" : "trouble.server.title"));
     }
   };
 
@@ -170,6 +226,9 @@ function Phone({ tongue }: { tongue: Tongue }) {
   const leave = () => {
     if (stage === "opening") {
       calls.current++;
+      hangUp.current?.();
+      hangUp.current = null;
+      if (pickUp) return close();
       return setStage("rings");
     }
     hangUp.current?.();
@@ -177,11 +236,11 @@ function Phone({ tongue }: { tongue: Tongue }) {
 
   const header = (
     <header className="top on-street">
-      <button type="button" className="round" aria-label={t("back")} onClick={closePage}>
+      <button type="button" className="round" aria-label={t("back")} onClick={close}>
         <Icon name="close" />
       </button>
-      {recorded && stage === "talk" && <span className="chip">{t("manju.recorded")}</span>}
-      {stage === "talk" && (
+      {recorded && (stage === "talk" || stage === "after") && <span className="chip">{t("manju.recorded")}</span>}
+      {(stage === "talk" || stage === "after") && (
         <span className="chip line-clock" role="timer">
           {clock(seconds)}
         </span>
@@ -197,12 +256,25 @@ function Phone({ tongue }: { tongue: Tongue }) {
   if (stage === "after")
     return (
       <main className="play line" data-stage="after">
-        <Map at={map} spot={spot} talks={null} tongue={tongue} />
+        <Map at={map} spot={spot} talks={null} tongue={tongue} path={route.path} />
         {header}
-        <After lines={lines} won={lines.some((l) => l.who === "manju" && found(l.text, tongue))} tongue={tongue} take={take} seconds={seconds} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
+        <After lines={lines} route={route} tongue={tongue} take={take} recorded={recorded} roman={roman} again={() => void answer(true)} recall={recall} />
       </main>
     );
 
+  if (stage === "opening") return (
+    <main className="play line" data-stage={stage}>
+      <Map at={map} spot="gate" talks={null} tongue={tongue} />
+      {header}
+      <section className="sheet">
+        <div className="sheet-body centre">
+          <h1 className="small" role="status">{t("manju.opening")}</h1>
+          <p className="lead">{t("manju.title")}</p>
+        </div>
+        <div className="dock stack"><button type="button" className="link" onClick={leave}>{t("street.cancel")}</button></div>
+      </section>
+    </main>
+  );
   if (stage !== "talk")
     return (
       <main className="play line" data-stage={stage}>
@@ -213,7 +285,7 @@ function Phone({ tongue }: { tongue: Tongue }) {
             <h1 className="small">{t("manju.title")}</h1>
             <div className="seg line-tongues" role="group" aria-label={t("manju.tongue")}>
               {TONGUES.map((x) => (
-                <button type="button" key={x.lang} aria-pressed={x === tongue} disabled={stage === "opening"} onClick={() => swapPage("manju", x.lang)}>
+                <button type="button" key={x.lang} aria-pressed={x === tongue} onClick={() => swapPage("manju", x.lang)}>
                   {languageName(x.lang, state.ui)}
                 </button>
               ))}
@@ -234,30 +306,14 @@ function Phone({ tongue }: { tongue: Tongue }) {
             </ul>
           </div>
           <div className="dock stack two">
-            {wrong && (
-              <p className="note" role="alert">
-                {wrong}
-              </p>
-            )}
-            {stage === "opening" ? (
-              <>
-                <span className="progress" role="status" aria-label={t("manju.opening")} />
-                <button type="button" className="link" onClick={leave}>
-                  {t("street.cancel")}
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="line-terms">{t("manju.terms")}</p>
-                <button type="button" className="btn main wide line-answer" onClick={() => void answer(true)}>
-                  <Icon name="phone" />
-                  {t("manju.answer")}
-                </button>
-                <button type="button" className="btn wide" onClick={() => void answer(false)}>
-                  {t("manju.listen")}
-                </button>
-              </>
-            )}
+            <p className="line-terms">{t("manju.terms")}</p>
+            <button type="button" className="btn main wide line-answer" onClick={() => void answer(true)}>
+              <Icon name="phone" />
+              {t("manju.answer")}
+            </button>
+            <button type="button" className="btn wide" onClick={() => void answer(false)}>
+              {t("manju.listen")}
+            </button>
           </div>
         </section>
       </main>
@@ -267,6 +323,14 @@ function Phone({ tongue }: { tongue: Tongue }) {
   const yours = lines.findLast((l) => l.who === "you");
   const about = his && gist(his.text, tongue);
   const over = about === "manju.saysFound";
+  const isolate = !recorded && route.asking && route.attempts.length >= 2;
+  const status = () => {
+    if (asks) return t(blind ? "manju.sendLeft" : "manju.which");
+    if (playing) return t("say.slow");
+    if (turn !== "you") return t("manju.hisTurn");
+    if (isolate) return t("manju.just", { word: roman(tongue.ways.left) || tongue.ways.left });
+    return t(recorded ? "manju.theirTurn" : "manju.yourTurn");
+  };
   return (
     <main className="play line" data-stage="talk">
       <Map at={map} spot={spot} talks={turn} tongue={tongue} />
@@ -284,8 +348,9 @@ function Phone({ tongue }: { tongue: Tongue }) {
       </div>
       <section className="sheet street">
         <div className="sheet-body">
-          <p className="line-turn" data-who={asks ? "you" : (turn ?? undefined)} role="status">
-            {t(asks ? (blind ? "manju.sendLeft" : "manju.which") : turn === "you" ? (recorded ? "manju.theirTurn" : "manju.yourTurn") : "manju.hisTurn")}
+          {wrong && !asks && lines.length <= 1 && <p className="note" role="status">{wrong}</p>}
+          <p className="line-turn" data-who={playing ? undefined : asks ? "you" : (turn ?? undefined)} role="status">
+            {status()}
           </p>
           {asks ? (
             <div className="ab line-ways">
@@ -296,37 +361,28 @@ function Phone({ tongue }: { tongue: Tongue }) {
                 </button>
               ))}
             </div>
-          ) : yours && !recorded ? (
-            <>
-              <p className="line-heard" key={lines.indexOf(yours)}>
-                {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
-              </p>
-              {!over && (
-                <ul className="line-crib" data-next aria-label={t("street.youCanSay")}>
-                  {[help[answerTo(his?.text ?? "", spot, tongue)]!, help[2]!].map(({ own, means }) => (
-                    <li key={own}>
-                      <b>{roman(own) || own}</b> <span>{t(means)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          ) : yours ? (
+          ) : yours && recorded ? (
             <div className="hint" key={lines.indexOf(yours)}>
               <p className="cue">{t("manju.heard")}</p>
               <p className="say heard">{roman(yours.text) || yours.text}</p>
-              <p className="say-own" lang={own}>
-                {yours.text}
-              </p>
+              <p className="say-own" lang={own}>{yours.text}</p>
             </div>
           ) : (
-            <ul className="line-crib">
-              {help.map(({ own, means }) => (
-                <li key={own}>
-                  <b>{roman(own) || own}</b> <span>{t(means)}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              {yours && (
+                <p className="line-heard" key={lines.indexOf(yours)}>
+                  {t("manju.heard")} <b>{roman(yours.text) || yours.text}</b>
+                </p>
+              )}
+              {isolate ? (
+                <>
+                  <OneTurn tongue={tongue} roman={roman} playing={playing} play={() => void slow()} />
+                  {failed && <p className="note" role="alert">{t("listen.failed")}</p>}
+                </>
+              ) : !over && (
+                <Prompts tongue={tongue} recorded={recorded} roman={roman} next={!yours ? null : route.asking ? 1 : 0} />
+              )}
+            </>
           )}
         </div>
         <div className="dock">
@@ -347,31 +403,32 @@ interface Recall {
   go: () => void;
 }
 
-function After({ lines, won, tongue, take, seconds, recorded, roman, again, recall }: {
+function After({ lines, route, tongue, take, recorded, roman, again, recall }: {
   lines: Said[];
-  won: boolean;
+  route: Trip;
   tongue: Tongue;
   take: Take | null;
-  seconds: number;
   recorded: boolean;
   roman: (text: string) => string;
   again: () => void;
   recall: Recall | null;
 }) {
   const lang = tongue.lang.slice(0, 2);
-  const understood = won && !recorded;
+  const won = route.path.at(-1) === "bakery";
   const tries = recall && !recall.right;
   const title = recall?.right != null
     ? t(recall.right ? "manju.recalled" : "manju.notYet", { word: recall.word })
-    : t(understood ? "manju.wonHow" : won ? "manju.won" : "manju.lost", { time: clock(seconds) });
-  const summary = (stage: "call" | "practice" | "clear") => (
+    : t(won ? "manju.saysFound" : "manju.lost");
+  const summary = (stage: "call" | "practice" | "clear", examples?: ReactNode) => (
     <>
       <h1 className="small" aria-live="polite">{stage === "clear" ? t("manju.clear") : title}</h1>
-      {!understood && stage === "call" && <p className="lead">{t(recall?.right === null ? "manju.recallWhy" : recorded ? "manju.wasRecorded" : "manju.lostHow")}</p>}
+      {stage === "call" && route.path.includes("pump") && <p className="line-sub">{t(won ? "manju.detour" : "manju.saysPump")}</p>}
+      {stage === "call" && recall?.right === null && <p className="line-sub">{t("manju.recallWhy")}</p>}
+      {stage === "call" && !won && !recorded && <p className="line-sub">{t("manju.lostHow")}</p>}
+      {examples}
       {lines.length > 0 && (
         <details className="why" key={stage}>
           <summary>{t("manju.transcript")}</summary>
-          {understood && <p>{t("manju.won", { time: clock(seconds) })}</p>}
           <ol className="line-said-all">
             {lines.map(({ who, text }, i) => (
               <li key={i} data-who={who}>
@@ -386,7 +443,7 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
   );
   if (!recorded) return (
     <section className="sheet won line-check">
-      <Check take={take} tongue={tongue} roman={roman} again={again} summary={summary} />
+      <Check route={route} take={take} tongue={tongue} roman={roman} again={again} summary={summary} />
     </section>
   );
   return (
@@ -402,11 +459,7 @@ function After({ lines, won, tongue, take, seconds, recorded, roman, again, reca
           <Icon name="phone" />
           {t("manju.nowYou")}
         </button>
-        {!tries && (
-          <button type="button" className="link" onClick={() => openPage("ear")}>
-            {t("manju.checkSounds")}
-          </button>
-        )}
+        {!tries && <a className="link" href="/play/#ear">{t("manju.checkSounds")}</a>}
       </div>
     </section>
   );

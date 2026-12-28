@@ -15,7 +15,7 @@ const clean = (s: string) => s.normalize("NFC").replace(/[\p{P}\s]+/gu, " ").tri
 
 /** Only known phrases. A right turn, a question about the temple or a request to repeat
  *  must never be compared against the instruction to turn left. */
-function match(text: string, tongue: Tongue) {
+export function match(text: string, tongue: Tongue) {
   // Common spellings of the same instruction. Do not guess from a single keyword.
   const said = clean(text).replace("बाएं", "बाएँ").replace("मन्दिर", "मंदिर").replace("मुड़िये", "मुड़िए")
     .replace("हूं", "हूँ").replace("கோவில்", "கோயில்");

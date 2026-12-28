@@ -40,8 +40,26 @@ function Board({ x, y, own, said, lang }: { x: number; y: number; own: string; s
   );
 }
 
+/** Keep the detour visible even when the return trip retraces the same street. */
+function Trail({ path }: { path: Spot[] }) {
+  const points = path.flatMap((spot, i) => i ? route(AT[path[i - 1]!], AT[spot]).slice(1) : [AT[spot]]);
+  const [x, y] = points[0]!;
+  return (
+    <g className="line-trail">
+      <polyline points={points.map((p) => p.join(",")).join(" ")} />
+      <circle cx={x} cy={y} r="5" />
+      {path.includes("pump") && (
+        <>
+          <path d="M180 146H288" className="line-detour" />
+          <path d="M282 140l12 12m0-12-12 12" />
+        </>
+      )}
+    </g>
+  );
+}
+
 /** What Manju sees: four places, two streets, and his auto. It moves only when he has understood something. */
-export function Map({ at, spot, talks, tongue }: { at: Ref<HTMLDivElement>; spot: Spot; talks: "manju" | "you" | null; tongue: Tongue }) {
+export function Map({ at, spot, talks, tongue, path }: { path?: Spot[]; at: Ref<HTMLDivElement>; spot: Spot; talks: "manju" | "you" | null; tongue: Tongue }) {
   const lang = tongue.lang.slice(0, 2);
   const auto = useRef<SVGGElement>(null);
   const last = useRef<{ spot: Spot; turn: number }>({ spot: "gate", turn: 0 });
@@ -83,6 +101,8 @@ export function Map({ at, spot, talks, tongue }: { at: Ref<HTMLDivElement>; spot
         ))}
         <path d="M-640 146H1080M180 146V600" className="line-road" />
         <path d="M-640 146H156M204 146H1080M180 176V600" className="line-dash" />
+
+        {path && <Trail path={path} />}
 
         {/* Temple, straight ahead: the tower, tier on tier */}
         <g transform="translate(180 70)">

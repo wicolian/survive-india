@@ -17,9 +17,9 @@ export const uiLangs = (Object.keys(UI_LANGS) as Lang[]).filter((l) => l === "en
 
 let strings: Strings = en;
 
-export async function loadUi(lang: Lang): Promise<void> {
+export async function loadUi(lang: Lang, root = document.documentElement): Promise<void> {
   strings = lang === "en-IN" ? en : ((await fileOf(lang)?.())?.default ?? en);
-  document.documentElement.lang = lang === "od-IN" ? "or-IN" : lang;
+  root.lang = lang === "od-IN" ? "or-IN" : lang;
 }
 
 /** The language of this phone, when we have it. */
