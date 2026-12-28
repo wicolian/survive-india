@@ -235,6 +235,7 @@
   "back.right": "നിങ്ങൾ {word} ഓർത്തു.",
   "said.right": "എല്ലാ വാക്കും വ്യക്തമായിരുന്നു.",
   "said.unsure": "{meant}: ഉറപ്പില്ല. {heard} പോലെ തോന്നി.",
+  "won.saving": "₹{amount} ലാഭം",
   "won.best": "{who} ഇത് മനസ്സിലാക്കി",
   "won.quote": "ആദ്യം പറഞ്ഞ വില",
   "won.paid": "നിങ്ങൾ പണം നൽകി",

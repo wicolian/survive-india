@@ -235,6 +235,7 @@
   "back.right": "आपको {word} याद था।",
   "said.right": "हर शब्द साफ़ था।",
   "said.unsure": "{meant}: पक्का नहीं। {heard} जैसा सुनाई दिया।",
+  "won.saving": "₹{amount} बचे",
   "won.best": "{who} यह समझ गए",
   "won.quote": "पहला दाम",
   "won.paid": "आपने भुगतान किया",

@@ -235,6 +235,7 @@
   "back.right": "तुम्हाला {word} आठवलं.",
   "said.right": "प्रत्येक शब्द स्पष्ट होता.",
   "said.unsure": "{meant}: खात्री नाही. {heard} सारखं ऐकू आलं.",
+  "won.saving": "₹{amount} वाचले",
   "won.best": "{who} यांना हे समजलं",
   "won.quote": "पहिली किंमत",
   "won.paid": "तुम्ही पैसे दिले",

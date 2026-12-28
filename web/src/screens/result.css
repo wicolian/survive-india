@@ -59,3 +59,4 @@
 /* The call and the next exercise share the two existing rows. */
 .won .pair .listen-open.btn { padding: 0.25rem; font-size: 0.9375rem; }
 .won .pair .listen-open svg { display: none; }
+.receipt .kept { color: var(--right); font-size: 1rem; }

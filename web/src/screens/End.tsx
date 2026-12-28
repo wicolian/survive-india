@@ -108,14 +108,14 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           <div className="receipt">
             <dl>
               <div className="total">
-                <dt>{t("won.paid")}</dt>
+                <dt>{kept > 0 ? <span className="kept">{t("won.saving", { amount: kept })}</span> : t("won.paid")}</dt>
                 <dd>
                   {kept > 0 && <s><span className="sr">{t("won.quote")} </span>₹{firstQuote}</s>}
-                  ₹{receipt.paid}
+                  {kept > 0 && <span className="sr">{t("won.paid")} </span>}₹{receipt.paid}
                 </dd>
               </div>
             </dl>
-            {turn?.day && <p className="receipt-cue">{t(`day.${turn.day}Result`)} {kept > 0 && t("day.saved", { amount: kept })}</p>}
+            {turn?.day && <p className="receipt-cue">{t(`day.${turn.day}Result`)}</p>}
             <PickLine />
             {state.computer && <p className="receipt-cue">{t("file.notCounted")}</p>}
             {(state.best || watching) && !state.computer && !state.slipLost && !slips.length && !cleared.length && !notSure(state).length && <p className="receipt-cue">{t("won.noSlips")}</p>}
@@ -184,10 +184,10 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   );
 }
 
-/** The longest line that he understood with every word right. It says what happened, and not what the player learned. */
+/** The line he understood that brought the price down most, or the longest clear line. */
 function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
   const { game, state } = useGame();
-  const src = line.audio ?? line.slow, on = state.playing === "best";
+  const src = state.bestVoice ?? line.audio ?? line.slow, on = state.playing === "best";
   return (
     <div className="best">
       <h2>{t("won.best", { who: scene.npc.name })}</h2>

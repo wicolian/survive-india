@@ -235,6 +235,7 @@
   "back.right": "ਤੁਹਾਨੂੰ {word} ਯਾਦ ਸੀ।",
   "said.right": "ਹਰ ਸ਼ਬਦ ਸਾਫ਼ ਸੀ।",
   "said.unsure": "{meant}: ਪੱਕਾ ਨਹੀਂ। ਇਹ {heard} ਵਰਗਾ ਲੱਗਿਆ।",
+  "won.saving": "₹{amount} ਬਚੇ",
   "won.best": "{who} ਇਹ ਸਮਝ ਗਏ",
   "won.quote": "ਪਹਿਲੀ ਕੀਮਤ",
   "won.paid": "ਤੁਸੀਂ ਦਿੱਤਾ",

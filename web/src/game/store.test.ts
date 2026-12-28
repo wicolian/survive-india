@@ -782,3 +782,30 @@ describe("the best line of a ride", () => {
     expect(game.get().best).toBeNull();
   });
 });
+
+describe("what the player can replay on the receipt", () => {
+  it("plays the shorter line that cut the fare most, even after later offers", async () => {
+    const net = mockTransport(new URLSearchParams("ms=0&say=ok,ok,ok,win"));
+    const heard = vi.fn<Deps["speaker"]["play"]>(async () => "played");
+    const winning = { ...clip(), live: true as const };
+    const { game, until } = await ride("", {
+      net: { async turn(...args) {
+        const turn = await net.turn(...args);
+        if (turn.turn === 1) turn.money.asked = 410;
+        return turn;
+      } },
+      clips: [clip(), winning, clip(), clip()],
+      play: heard,
+    });
+    for (const n of [1, 2, 3]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    game.pickHint(1);
+    game.talk();
+    const result = await until((s) => s.screen === "receipt");
+    expect(result.best?.meaning).toBe("I need to go to Majestic from here");
+    await game.playBest();
+    expect(heard.mock.calls.at(-1)?.[0]).toBe(winning.wav);
+  });
+});
