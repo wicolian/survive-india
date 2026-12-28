@@ -60,6 +60,11 @@ describe("What earns a spoken stamp on the street", () => {
       expect(pronunciation(line, report)).toBe("retry");
     expect(pronunciation({ ...line, gentle: true }, slip)).toBe("retry");
   });
+  // The ear's real answer at the flower stall, 29 Dec: haavu for huuvu, sure, and kooDi for koDi.
+  it("still hears the snake when another word of the line was unclear", () => {
+    const report: EarReport = { ...slip, words: [{ ...slip.words[0]!, heard: "ನಮ", verdict: "slip", proof: "together" }, slip.words[1]!] };
+    expect(pronunciation(line, report)).toBe("other");
+  });
   it("keeps recall and speaking independent through replays", () => {
     const assisted = finish(undefined, false, false);
     expect(assisted).toEqual({ recalled: false, spoken: false });

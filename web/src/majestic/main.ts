@@ -310,8 +310,11 @@ async function turn(id: number, task: Task): Promise<How> {
         note = report.tone === "rude" ? "Say it with respect" : task.tip(report);
       }
       if (misses >= TRIES) break;
-      // From memory, the first miss gives the word back. Then the step is one with help.
-      if (task.help === "asked") peeked = true;
+      if (task.help === "asked") {
+        // An unclear word alone can be a right one, so he asks once more. The second miss gives the word back, and then the step is one with help.
+        if (misses < 2) continue;
+        peeked = true;
+      }
       shown = sample = slow = true;
     } catch (e) {
       if (id !== flow || e instanceof Gone) throw new Gone();
@@ -424,7 +427,6 @@ async function rage(id: number, key: string) {
 /** An insult: ten rupees more, until the player says sorry. A second one ends the ride. */
 async function temper(id: number, key: string) {
   const s = stop, before = Number(meter.querySelector("b")!.dataset.now) || null, more = (before ?? s.asked) + 10;
-  if (s.calm) void fetchFilm(s.calm.file).catch(() => {});
   if (before === null) fare(s.asked);
   fare(more);
   await rage(id, key);
@@ -520,7 +522,7 @@ async function lesson(voice: boolean) {
   step(0);
   $("where").textContent = `${s.city}, ${s.language}: ${s.kind.toLowerCase()}`;
   history[history.state?.lesson === s.id ? "replaceState" : "pushState"]({ lesson: s.id }, "", `?scene=${s.scene}`);
-  void drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, files.win, ...Object.values(s.rage?.openings ?? {}).map((o) => o.file)], () => id === flow));
+  void drawn().then(() => fetchFilms([files.twist, files.clips.listen, files.clips.nod, files.clips.ask, files.clips.hint, files.clips.less, files.clips.deal, s.rage?.openings.beep?.file, s.rage?.ending.file, s.calm?.file, files.win, ...Object.values(s.rage?.openings ?? {}).map((o) => o.file)], () => id === flow));
   for (const src of [files.good, files.other, files.line, files.clips.say1, files.clips.say2, files.clips.sorry]) if (src) speaker.fetch?.(src);
   void songs[`../../public/songs/${s.scene}.json`]?.();
   try {

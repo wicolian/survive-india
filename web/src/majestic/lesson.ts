@@ -20,8 +20,8 @@ export function pronunciation(line: Target, report: EarReport): "match" | "other
   if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing"))) return "retry";
   const focus = report.words[line.at]!;
   if (focus.verdict === "ok" && focus.heard === focus.meant) return "match";
-  const restIsRight = report.words.every((w, i) => i === line.at || w.verdict === "ok");
-  if (focus.verdict === "slip" && focus.heard === line.heard.own && focus.proof === "together" && restIsRight && report.state === "strict" && !line.gentle) return "other";
+  // The line was there (see above). Another word of it may be unclear: it changes nothing about this one.
+  if (focus.verdict === "slip" && focus.heard === line.heard.own && focus.proof === "together" && report.state === "strict" && !line.gentle) return "other";
   return "retry";
 }
 
