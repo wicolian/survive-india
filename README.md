@@ -16,7 +16,7 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 
 1. Open [the street](https://survive.kelashik.in) on a phone or a laptop. Tap the mic and read the Kannada line aloud. English letters are under it. Say it right and the village lands on the road.
 2. Then a recorded computer voice says the same line with a flat tongue, and a lizard lands on the auto. Tap **Try it yourself** and say *halli* to do it with your own voice. If speech to text wrote “village” and Manju clearly heard “lizard”, you see both answers together.
-3. Tap **Now bargain for the fare** and get into the auto.
+3. Take the dare: **Can you get Manju below ₹200?** The goal stands under his price until you reach it. Then you choose: take it, or try for less.
 
 Cannot talk now? Tap **Hear it** or **Hear a mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
@@ -25,7 +25,7 @@ Cannot talk now? Tap **Hear it** or **Hear a mistake**, or [watch a ride](https:
 | He asks too much | You say a word wrong | You say it right and settle |
 |---|---|---|
 | ![An auto driver at Majestic in the evening. His meter shows 300 rupees](web/public/site/ride-ask.webp) | ![A low red stool stands next to the auto, because the word for house was said like the word for low stool](web/public/site/ride-stool.webp) | ![The driver smiles. His meter shows 170 rupees](web/public/site/ride-fair.webp) |
-| You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again | The receipt compares his first price with what you paid |
+| You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again. The card shows what you need and what he heard, sound under sound, and marks the one sound to fix | The receipt compares his first price with what you paid |
 
 He answers about 1.4 seconds after you stop talking ([how we measured](crates/edge/README.md)). Bargain in English and he says "Ask me in Kannada and it costs less!" Be rude and he gets angry. Say sorry and he calms down.
 
