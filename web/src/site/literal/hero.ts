@@ -77,7 +77,8 @@ let pickUp: (() => void) | null = null;
 let offerRide = false;
 function offerCall() {
   const early = $("[data-early-call]");
-  early.hidden = !pickUp;
+  // No live call while the voice rests, and the row is for the recordings.
+  early.hidden = !pickUp || resting();
   $("[data-incoming]").hidden = !offerRide || !pickUp;
   $("[data-face-of=out] > [data-ride]").className = offerRide && pickUp ? "link" : "btn main";
 }
@@ -594,6 +595,7 @@ function leave() {
 take(leave);
 whenResting(() => {
   hero.dataset.rest = "";
+  offerCall();
   document.querySelector(".fool [data-now]")!.textContent = copy.seeIt;
   if (hero.dataset.state === "idle") note.textContent = restLine();
 });
