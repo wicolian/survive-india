@@ -216,8 +216,8 @@ pub struct Line {
     pub audio: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub slow: Option<String>,
-    /// Only on a line to say, on a second ride: a word that they missed before, exactly as it stands in `text`. The page can
-    /// leave a gap there.
+    /// Only on a line to say: a word that they missed in an earlier ride, or in a first ride a word that they said in it, exactly
+    /// as it stands in `text`. The page can leave a gap there.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recall: Option<String>,
 }

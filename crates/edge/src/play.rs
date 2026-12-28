@@ -18,6 +18,10 @@ pub const LIFE_MS: u64 = 15 * 60 * 1000;
 const MEANINGS: usize = 2;
 /// A bid with more words than this is a long line. The price counts as one of them.
 const LONG_BID: usize = 5;
+/// So many lines of a first ride are read as they stand, before one has a gap.
+const READ_FIRST: u32 = 2;
+/// So many lines of a first ride have a gap at most.
+const GAPS: usize = 2;
 
 /// One line the player was offered.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -26,7 +30,7 @@ pub struct Offered {
     pub text: String,
     pub meaning: String,
     pub offer: Option<u32>,
-    /// A word of an earlier ride that comes back in this line, as it stands in `text`.
+    /// A word of an earlier ride, or of this first one, that comes back in this line, as it stands in `text`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recall: Option<String>,
 }
@@ -56,6 +60,32 @@ pub struct Session {
     /// What the character said, with `{price}` in the place of each number, so that he says nothing twice. Never the player's words.
     #[serde(default)]
     pub said: Vec<String>,
+    /// Only in a first ride: what can come back in it.
+    #[serde(default)]
+    pub memory: Memory,
+}
+
+/// The words of our own lines that the player said in a first ride. One of them comes back later in the ride with a gap in its
+/// place: see [`Street::from_memory`].
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Memory {
+    /// Words that slipped, or that the ear was not sure of.
+    missed: Vec<String>,
+    /// Words that were right.
+    right: Vec<String>,
+    /// Words that had their gap.
+    asked: Vec<String>,
+}
+
+impl Memory {
+    fn hear(&mut self, ear: &EarReport) {
+        for w in ear.words.iter().filter(|w| w.verdict != Verdict::Missing) {
+            let list = if w.verdict == Verdict::Ok && !w.disputed { &mut self.right } else { &mut self.missed };
+            if !list.contains(&w.meant) {
+                list.push(w.meant.clone());
+            }
+        }
+    }
 }
 
 impl Session {
@@ -161,7 +191,7 @@ impl<'a, T: Transport> Street<'a, T> {
             self.desk.library.replay_words(scene, lang, words)
         } else { vec![] };
         let mut session = Session {
-            id, ui: ui.into(), started_ms: now_ms, game, practice, npc, say: vec![], words: vec![], held: String::new(), manners: vec![], said: vec![],
+            id, ui: ui.into(), started_ms: now_ms, game, practice, npc, say: vec![], words: vec![], held: String::new(), manners: vec![], said: vec![], memory: Memory::default(),
         };
         self.remember(scene, &mut session, turn.price);
         session.say = self.offers(scene, &session);
@@ -188,6 +218,7 @@ impl<'a, T: Transport> Street<'a, T> {
             Some(id) => Some(session.say.iter().find(|l| l.id == id).cloned().ok_or_else(|| Failure::with(Fail::Input, "no such line in this turn"))?),
             None => None,
         };
+        session.game.by_heart(line.as_ref().and_then(|l| l.recall.clone()));
         let told = RefCell::new(String::new());
         let voice = |turn: &Turn, npc: &Offered| {
             let link = self.link(scene, npc, moment(turn), false);
@@ -205,6 +236,7 @@ impl<'a, T: Transport> Street<'a, T> {
             None => self.free_line(scene, session, clip, None, ready).await?,
         };
         let line = line.filter(|_| read);
+        let gap = line.as_ref().and_then(|l| l.recall.clone());
         let ear_ms = self.desk.now().saturating_sub(start) as u32;
 
         let mut game = session.game.clone();
@@ -244,6 +276,12 @@ impl<'a, T: Transport> Street<'a, T> {
         let heard = (!manner.tone.hurts() && tongue != Tongue::Other).then(|| self.he_heard(scene, &turn, &game, line.as_ref(), &transcript, ear.as_ref())).flatten();
         if let Some(report) = &report {
             session.practice.retain(|word| !report.words.iter().any(|w| &w.meant == word && w.verdict != Verdict::Missing));
+        }
+        if game.day.is_none() {
+            session.memory.asked.extend(gap);
+            if let Some(ear) = &ear {
+                session.memory.hear(ear);
+            }
         }
         session.game = game;
         session.npc = npc;
@@ -759,6 +797,11 @@ impl<'a, T: Transport> Street<'a, T> {
         if session.game.asks_price().is_none() && !say.iter().any(|l| l.offer.is_some() && l.recall.is_some()) {
             say.extend(last);
         }
+        // The long bid at the end keeps all its words: it is there for who looks for it.
+        let first = say.len().min(3);
+        if session.game.asks_price().is_none() {
+            self.from_memory(scene, session, &mut say[..first]);
+        }
         // Who hurt the character can say sorry: it takes the place of the last line.
         let sorry = self.desk.library.manners.get(&scene.lang).and_then(|m| m.sorry.first()).filter(|_| session.game.hurt());
         if let Some(w) = sorry {
@@ -825,6 +868,50 @@ impl<'a, T: Transport> Street<'a, T> {
             let words = words.join(", ");
             let (text, meaning) = engine::replay_question(code(scene.lang), &session.ui, &words, &roman(&words, scene.lang));
             say.insert(0, Offered { id: REPLAY.into(), text, meaning, offer: None, recall: None });
+        }
+    }
+
+    /// In a first ride there is no earlier one to remember. So a word that the player said in this ride comes back with a gap in its
+    /// place: first one that slipped or that was not sure, then the last word of the bid that they said well, which is mostly the
+    /// verb ("will you come?"). A line that takes the deal or walks away never has a gap, and neither has the number of a price.
+    fn from_memory(&self, scene: &Scene, session: &Session, say: &mut [Offered]) {
+        let (game, memory) = (&session.game, &session.memory);
+        if game.day.is_some() || game.turn < READ_FIRST || memory.asked.len() >= GAPS || game.hurt() || game.over() {
+            return;
+        }
+        let says = |line: &Offered| scene.hints.iter().find(|h| h.id == line.id).map(|h| h.says);
+        let numbers = self.desk.library.numbers(scene.lang);
+        // The gap must be the only place of the word, and the app finds it by counting the words of both scripts.
+        let fits = |line: &Offered, word: &str| {
+            let price = |n: u32| numbers.into_iter().flat_map(move |all| [all.say(n), all.english(n)]).flatten().any(|p| spoken_words(p).any(|w| w == word));
+            says(line).is_some_and(|s| !matches!(s, Says::Yes | Says::Leave))
+                && spoken_words(&line.text).filter(|w| *w == word).count() == 1
+                && line.text.split(' ').count() == roman(&line.text, scene.lang).split(' ').count()
+                && strict_ear::aksharas(word, scene.lang).len() > 1
+                && !line.offer.is_some_and(price)
+                && !memory.asked.iter().any(|w| w == word)
+        };
+        let bid = say.iter().position(|l| l.offer.is_some());
+        let order = || bid.into_iter().chain((0..say.len()).filter(|i| Some(*i) != bid));
+        let missed = memory.missed.iter().find_map(|w| order().find(|i| fits(&say[*i], w)).map(|i| (i, w.clone())));
+        // He named his second price: a missed word that the usual bid does not have can bring its own short one.
+        let other = || {
+            let (at, line) = bid.map(|i| (i, &say[i])).filter(|_| game.turn > READ_FIRST)?;
+            let bids = scene.hints.iter().filter(|h| h.says == Says::Offer && h.level <= 2 && h.text.split_whitespace().count() <= LONG_BID);
+            let bids: Vec<Offered> = bids.map(|h| self.filled(scene, &h.id, &h.text, pick(&h.meaning, &session.ui), OFFER, line.offer)).collect();
+            memory.missed.iter().find_map(|w| bids.iter().find(|l| fits(l, w)).map(|l| (at, Offered { recall: Some(w.clone()), ..l.clone() })))
+        };
+        let useful = || {
+            let at = bid?;
+            let words: Vec<&str> = spoken_words(&say[at].text).collect();
+            words.into_iter().rev().find(|w| memory.right.iter().any(|r| r == w) && fits(&say[at], w)).map(|w| (at, w.to_string()))
+        };
+        if let Some((at, word)) = missed {
+            say[at].recall = Some(word);
+        } else if let Some((at, line)) = other() {
+            say[at] = line;
+        } else if let Some((at, word)) = useful() {
+            say[at].recall = Some(word);
         }
     }
 

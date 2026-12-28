@@ -280,6 +280,10 @@ On a second ride a word that was missed before stands in a line of the moment th
 offer after his price. That line has `recall`, the word as it stands in `text`. A word in a line that takes the deal or walks away stays in its place
 in the list, because as the first line it would end the ride. Only a word in no line of the scene comes back as a question.
 
+A first ride has no earlier one, so its own words come back, from the third line on, in two lines at most: a word that slipped or that the ear was
+not sure of, else the last word of his usual bid that was right before. The number is never the gap, and a line that takes the deal or walks away has
+none. A slip in the hidden word does not lower the meter (`Game::by_heart`), and the bid counts without it.
+
 ### The language of the street
 
 `Library::tongue` reads from the words if a line was in the language of the street, also when English came in its letters. He understands a bid in

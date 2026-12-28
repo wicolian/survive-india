@@ -29,6 +29,15 @@ impl Town {
         self.street().start_again(scene, "ride".into(), "en-IN", NOW, Some(&[]), words.iter().map(|w| w.to_string()).collect())
     }
 
+    /// The first ride in this city.
+    fn first(&self, scene: &Scene) -> (Session, TurnOut) {
+        self.street().start(scene, "ride".into(), "en-IN", NOW)
+    }
+
+    async fn says(&self, session: &mut Session, line: &Line, said: &str) -> TurnOut {
+        self.street().turn(session, &speech(said), Some(&line.id), NOW + 1).await.unwrap()
+    }
+
     async fn say(&self, session: &mut Session, line: &Line) -> TurnOut {
         self.street().turn(session, &speech(&line.text), Some(&line.id), NOW + 1).await.unwrap()
     }
@@ -77,4 +86,83 @@ async fn a_missed_word_never_takes_the_deal_or_ends_the_ride_first() {
     assert!(price.say[0].id.starts_with("offer"));
     let line = price.say.iter().find(|l| l.recall.is_some()).unwrap();
     assert_eq!((line.id.as_str(), line.recall.as_deref()), ("yes-3", Some("ಸೇರ್ಬೇಕು")));
+}
+
+fn gap(out: &TurnOut) -> Option<&Line> {
+    out.say.iter().find(|l| l.recall.is_some())
+}
+
+/// The first two lines are read as they stand. Later a word that the player said comes back as a gap: one in a line, two in a
+/// ride at most, never the number of the price, and never in a line that takes his price or walks away.
+#[tokio::test]
+async fn a_first_ride_asks_for_a_word_that_was_said_in_it() {
+    let town = Town::new();
+    for scene in &town.library.scenes {
+        let (mut session, mut out) = town.first(scene);
+        let (mut said, mut gaps) = (vec![], vec![]);
+        while out.receipt.is_none() {
+            for line in out.say.iter().filter(|l| l.recall.is_some()) {
+                let word = line.recall.as_deref().unwrap();
+                let hint = scene.hints.iter().find(|h| h.id == line.id).unwrap();
+                assert!(out.turn >= 2 && matches!(hint.says, Says::Offer | Says::No), "{}: {line:?}", scene.id);
+                assert!(said.iter().any(|w| w == word) && spoken_words(&hint.text).any(|w| w == word), "{}: {line:?}", scene.id);
+            }
+            let line = gap(&out).unwrap_or(&out.say[0]).clone();
+            gaps.extend(line.recall.clone());
+            said.extend(spoken_words(&line.text).map(String::from));
+            out = town.say(&mut session, &line).await;
+        }
+        assert!((1..=2).contains(&gaps.len()) && gaps.first() != gaps.get(1), "{}: {gaps:?}", scene.id);
+    }
+}
+
+#[tokio::test]
+async fn a_word_that_slipped_in_a_first_ride_comes_back_before_one_that_was_right() {
+    let town = Town::new();
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, start) = town.first(scene);
+    // "Hello, rice": he is puzzled, and the ride goes on.
+    let puzzled = town.says(&mut session, &start.say[0], "ನಮಸ್ಕಾರ ಅನ್ನ").await;
+    let mut out = town.say(&mut session, &puzzled.say[0]).await;
+    while gap(&out).is_none() {
+        out = town.say(&mut session, &out.say[0].clone()).await;
+    }
+    assert_eq!(gap(&out).unwrap().recall.as_deref(), Some("ಅಣ್ಣ"));
+}
+
+/// The number is on the screen, so the bid is the same bid with the hidden word and without it.
+#[tokio::test]
+async fn a_hidden_word_that_is_wrong_or_missing_never_costs_the_fare() {
+    let town = Town::new();
+    for scene in &town.library.scenes {
+        let (mut session, mut out) = town.first(scene);
+        while gap(&out).is_none() {
+            out = town.say(&mut session, &out.say[0].clone()).await;
+        }
+        let line = gap(&out).unwrap().clone();
+        let word = line.recall.as_deref().unwrap();
+        let without = line.text.replace(word, "").split_whitespace().collect::<Vec<_>>().join(" ");
+        let right = town.say(&mut session.clone(), &line).await;
+        let missing = town.says(&mut session, &line, &without).await;
+        assert_eq!((missing.money.asked, missing.money.paid, missing.stage), (right.money.asked, right.money.paid, right.stage), "{}: {without}", scene.id);
+    }
+}
+
+/// Two slips in one line lower the meter, and the price hangs on it. A slip in the hidden word is not one of them.
+#[tokio::test]
+async fn a_slip_in_the_hidden_word_does_not_lower_the_meter() {
+    let town = Town::new();
+    let scene = town.library.scene("bengaluru-auto").unwrap();
+    let (mut session, mut out) = town.first(scene);
+    while gap(&out).is_none() {
+        out = town.say(&mut session, &out.say[0].clone()).await;
+    }
+    let line = gap(&out).unwrap().clone();
+    assert_eq!(line.recall.as_deref(), Some("ಬರ್ತೀರಾ"));
+    let slips = line.text.replace("ಅಣ್ಣ", "ಅನ್ನ").replace("ಬರ್ತೀರಾ", "ಬರ್ತಿರಾ");
+    let mut read = session.clone();
+    read.say.iter_mut().for_each(|l| l.recall = None);
+    let (hidden, read) = (town.says(&mut session, &line, &slips).await, town.says(&mut read, &line, &slips).await);
+    assert_eq!(hidden.ear.unwrap().words.iter().filter(|w| w.verdict == strict_ear::Verdict::Slip).count(), 2);
+    assert!(hidden.local > out.local && read.local < hidden.local, "{} {} {}", out.local, read.local, hidden.local);
 }

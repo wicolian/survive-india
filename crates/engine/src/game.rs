@@ -117,6 +117,9 @@ pub struct Game {
     /// The last thing that he heard was only a breath, and he asked what it was.
     #[serde(default)]
     breath: bool,
+    /// See [`Game::by_heart`].
+    #[serde(skip)]
+    by_heart: Option<String>,
 }
 
 /// What the character remembers of how the player spoke.
@@ -207,7 +210,7 @@ impl Game {
             day, home_discount: false,
             scene: scene.id.clone(), stage: Stage::Greet, turn: 0, local: START, asked: 0, paid: None,
             fixed: vec![], counters: 0, patience, called_back: false, last_offer: None, named: None, sprung: vec![],
-            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None, teased: false, breath: false,
+            slipped: vec![], asking: None, cleared: vec![], respect: Respect::default(), gentle: false, questions: 0, not_sure: vec![], unheard_bid: None, teased: false, breath: false, by_heart: None,
         };
         (game, act(Move::Greet, None, Mood::Idle))
     }
@@ -216,6 +219,12 @@ impl Game {
     /// first hearing: see [`gentle`]. Here the number of questions has a limit, and what stays open is on the end card.
     pub fn gently(self, gentle: bool) -> Game {
         Game { gentle, ..self }
+    }
+
+    /// The word that the player finds alone in the line that comes now. A try from memory never makes the ride dearer: a slip in it
+    /// does not lower the meter.
+    pub fn by_heart(&mut self, word: Option<String>) {
+        self.by_heart = word;
     }
 
     /// The player does not answer the question about a word, or nobody could tell. It is never asked again.
@@ -621,7 +630,7 @@ impl Game {
     fn listen(&mut self, report: &Report) {
         let of = |v| report.words.iter().filter(|w| w.verdict == v).count() as i32;
         let ok = of(Verdict::Ok);
-        let slips = Some(report.words.iter().filter(|w| counts(w)).count() as i32).filter(|n| *n > 1).unwrap_or(0);
+        let slips = Some(report.words.iter().filter(|w| counts(w) && self.by_heart.as_ref() != Some(&w.meant)).count() as i32).filter(|n| *n > 1).unwrap_or(0);
         if ok + slips > 0 {
             let gain = 14 * ok / (ok + slips) - (5 * slips).min(14);
             self.local = (self.local + gain).clamp(0, 100);
