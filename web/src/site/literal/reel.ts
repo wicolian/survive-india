@@ -39,25 +39,41 @@ export function brush(g: CanvasRenderingContext2D, board: string) {
   };
 }
 
-/** WebKit gives the last picture of a film a length below zero, which every player reads as 82 days. This writes 1 there.
- *  Only the lengths of pictures in `moof > traf > trun` are looked at, and a film without that mistake stays as it is. */
-export function mendFilm(film: ArrayBuffer): ArrayBuffer {
+/** Every box of an mp4, and what is inside the ones that hold others. */
+function eachBox(v: DataView, visit: (name: string, at: number, end: number) => void, from = 0, to = v.byteLength): void {
+  for (let at = from; at + 8 <= to;) {
+    const end = at + v.getUint32(at), name = String.fromCharCode(v.getUint8(at + 4), v.getUint8(at + 5), v.getUint8(at + 6), v.getUint8(at + 7));
+    if (end < at + 8 || end > to) return;
+    visit(name, at + 8, end);
+    if (/moov|trak|mdia|moof|traf/.test(name)) eachBox(v, visit, at + 8, end);
+    at = end;
+  }
+}
+
+/** Looks at how long each picture of an mp4 stays, and gives the longest in seconds.
+ *  WebKit gives the last picture a length below zero, which every player reads as 82 days. This writes 1 there. */
+export function mendFilm(film: ArrayBuffer): number {
   const v = new DataView(film);
-  const walk = (from: number, to: number): void => {
-    for (let at = from; at + 8 <= to;) {
-      const size = v.getUint32(at), end = at + size, name = String.fromCharCode(v.getUint8(at + 4), v.getUint8(at + 5), v.getUint8(at + 6), v.getUint8(at + 7));
-      if (size < 8 || end > to) return;
-      if (name === "moof" || name === "traf") walk(at + 8, end);
-      if (name === "trun" && size >= 16) {
-        const flags = v.getUint32(at + 8) & 0xffffff, count = v.getUint32(at + 12);
-        const first = at + 16 + (flags & 1 ? 4 : 0) + (flags & 4 ? 4 : 0), step = [0x100, 0x200, 0x400, 0x800].filter((f) => flags & f).length * 4;
-        if (flags & 0x100) for (let i = 0, o = first; i < count && o + 4 <= end; i++, o += step) if (v.getUint32(o) > 0x7fffffff) v.setUint32(o, 1);
-      }
-      at = end;
+  let clock = 0, track = 0, pictures = 0, scale = 0, usual = 0, now = 0, longest = 0;
+  eachBox(v, (name, at, end) => {
+    if (name === "tkhd") track = v.getUint32(at + (v.getUint8(at) ? 20 : 12));
+    if (name === "mdhd") clock = v.getUint32(at + (v.getUint8(at) ? 20 : 12));
+    if (name === "hdlr" && v.getUint32(at + 8) === 0x76696465) [pictures, scale] = [track, clock]; // "vide"
+    if (name === "tfhd") {
+      const flags = v.getUint32(at) & 0xffffff;
+      now = v.getUint32(at + 4);
+      usual = flags & 8 ? v.getUint32(at + 8 + (flags & 1 ? 8 : 0) + (flags & 2 ? 4 : 0)) : 0;
     }
-  };
-  walk(0, film.byteLength);
-  return film;
+    if (name !== "trun") return;
+    const flags = v.getUint32(at) & 0xffffff, step = [0x100, 0x200, 0x400, 0x800].filter((f) => flags & f).length * 4;
+    let o = at + 8 + (flags & 1 ? 4 : 0) + (flags & 4 ? 4 : 0);
+    if (!(flags & 0x100)) { if (now === pictures) longest = Math.max(longest, usual); return; }
+    for (let n = v.getUint32(at + 4); n > 0 && o + 4 <= end; n--, o += step) {
+      if (v.getUint32(o) > 0x7fffffff) v.setUint32(o, 1);
+      if (now === pictures) longest = Math.max(longest, v.getUint32(o));
+    }
+  });
+  return scale ? longest / scale : 0;
 }
 
 export interface Tape {
@@ -66,8 +82,9 @@ export interface Tape {
   drop(): void;
 }
 
-/** `connect` leads the sound into the film and gives back how to undo that. */
-export function tape(canvas: HTMLCanvasElement, ctx: () => AudioContext, connect: (into: MediaStreamAudioDestinationNode) => () => void): Tape | null {
+/** `connect` leads the sound into the film and gives back how to undo that. `still`: a film with a picture that stays longer than
+ *  these seconds is no film. */
+export function tape(canvas: HTMLCanvasElement, ctx: () => AudioContext, connect: (into: MediaStreamAudioDestinationNode) => () => void, still = Infinity): Tape | null {
   const type = filmType();
   if (!type) return null;
   let undo = () => {};
@@ -83,7 +100,13 @@ export function tape(canvas: HTMLCanvasElement, ctx: () => AudioContext, connect
         if (rec.state !== "inactive") await new Promise<void>((done) => { rec.onstop = () => done(); rec.onerror = () => done(); rec.stop(); });
         undo();
         const kind = rec.mimeType.split(";")[0] ?? "", raw = new Blob(parts, { type: kind });
-        const film = kind.includes("mp4") ? new Blob([mendFilm(await raw.arrayBuffer())], { type: kind }) : raw;
+        let film = raw;
+        if (kind.includes("mp4")) {
+          const bytes = await raw.arrayBuffer();
+          // A busy phone can stop to film for seconds. Nobody wants to share that.
+          if (mendFilm(bytes) > still) return null;
+          film = new Blob([bytes], { type: kind });
+        }
         return film.size > 20_000 ? new File([film], `survive-india.${kind.includes("mp4") ? "mp4" : "webm"}`, { type: kind }) : null;
       },
       drop() { if (rec.state !== "inactive") rec.stop(); undo(); },

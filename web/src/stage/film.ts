@@ -128,6 +128,6 @@ export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ct
       src.start(0, song.at());
     }).catch(() => {});
     return () => { over = true; try { src.stop(); } catch { /* it never started */ } src.disconnect(); };
-  });
+  }, 1);
   return made && { tape: made, paint };
 }

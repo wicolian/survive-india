@@ -15,7 +15,7 @@ export function loadShow(scene: string): void {
 export const songWords = (sheet: SongSheet, state: Pick<State, "script" | "ui">, lang: string) =>
   sheet.lines.map((l) => {
     const own = showsScript(state, lang as State["ui"]);
-    return { words: (own ? l.text : l.roman).split(" "), means: state.ui === lang ? "" : (l.meaning[state.ui] ?? ""), lang: own ? htmlLang(lang as State["ui"]) : "" };
+    return { words: (own ? l.text : l.roman).split(" "), means: state.ui === lang ? "" : (l.meaning[state.ui] ?? "").replace(/^./u, (c) => c.toUpperCase()), lang: own ? htmlLang(lang as State["ui"]) : "" };
   });
 
 export const savedText = (kept: number) => (kept > 0 ? t("won.saving", { amount: kept }) : t("won.there"));

@@ -66,7 +66,7 @@ export function Stage() {
     const watch = new ResizeObserver(look);
     watch.observe(sheet);
     return () => watch.disconnect();
-  }, [state.screen, step, singing]);
+  }, [state.screen, step, singing, tall]);
 
   // The still picture ends its road where the words begin, on every phone and in every language.
   const picture = useRef<HTMLDivElement>(null);
