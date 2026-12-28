@@ -115,7 +115,8 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
   if (song) return <SongWords song={song} scene={scene} paid={receipt.paid} was={firstQuote} />;
 
   // A film of this ride is there only now, so sharing it takes the first place, and what stood there moves to the list below.
-  const filmed = film instanceof File;
+  // The button keeps that place while the film gets ready, so that nothing moves under a finger.
+  const filmed = film !== null;
   const next = (secondary = false) => filmed ? share(secondary ? "btn" : "btn main wide")
     : offer ? <Offer secondary={secondary} />
     : listens ? <Village main={!secondary} onOpen={game.speaker.stop} />

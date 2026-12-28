@@ -4,10 +4,11 @@ import type { Lang } from "../contract";
 
 /** One line of the hook: words that the character already has in content/. `at`: when each word starts, `end`: when the last one ends. */
 export interface SongLine { text: string; roman: string; at: number[]; end: number; meaning: Partial<Record<Lang, string>> }
-/** What is sung in one scene, made once by web/scripts/songs. `level`: how loud the voice is, 0 to 9, 25 times a second. */
-export interface SongSheet { long: number; level: string; lines: SongLine[] }
-/** The beat is the same in every city: the last word ends on the last hit. */
-export const BPM = 125, INTRO = 2, HIT_AT = ((INTRO + 16) * 60) / BPM;
+/** What is sung in one scene, made once by web/scripts/songs. `first`: the second of the first beat, `hit`: the beat of the last hit.
+ *  `level`: how loud the voice is, 0 to 9, 25 times a second. */
+export interface SongSheet { long: number; bpm: number; first: number; hit: number; level: string; lines: SongLine[] }
+/** The second of the last hit. After it nobody sings, and the price stands there. */
+export const hitAt = ({ first, hit, bpm }: SongSheet): number => first + (hit * 60) / bpm;
 
 export interface Song { sheet: SongSheet; sound: Blob; /** Seconds that have been heard. */ at(): number }
 /** The film of the song: null when there is none, and "wait" while it is recorded. */
@@ -18,7 +19,7 @@ let now: Now = { song: null, film: null };
 const watchers = new Set<() => void>();
 const set = (next: Partial<Now>) => { now = { ...now, ...next }; for (const w of watchers) w(); };
 const watch = (f: () => void) => { watchers.add(f); return () => void watchers.delete(f); };
-export const useSong = (): Now => useSyncExternalStore(watch, () => now);
+export const useSong = (): Now => useSyncExternalStore(watch, () => now, () => now);
 
 const base = (scene: string) => `${import.meta.env.BASE_URL}songs/${scene}`;
 type Ready = Pick<Song, "sheet" | "sound">;
@@ -40,7 +41,7 @@ export const voiceAt = (level: string, at: number): number => Number(level[Math.
 /** What a phone does around the song: the dance and the film. */
 export interface Show {
   mouth(level: number): void;
-  dance(song: { bpm: number; intro: number; at(): number } | null): void;
+  dance(song: { bpm: number; first: number; hit: number; at(): number } | null): void;
   /** Starts to record. Null: this phone cannot. */
   film(song: Song): { stop(): Promise<File | null>; drop(): void } | null;
 }
@@ -55,7 +56,8 @@ export async function sing(speaker: Speaker, ready: Ready, show: Show): Promise<
   document.addEventListener("visibilitychange", hidden);
   const reel: { on: ReturnType<Show["film"]> } = { on: null };
   set({ song, film: null });
-  show.dance({ bpm: BPM, intro: INTRO, at });
+  const { bpm, first, hit } = ready.sheet;
+  show.dance({ bpm, first, hit, at });
   const how = await speaker.play(ready.sound, {
     onStart() { base = 0; from = performance.now(); reel.on = show.film(song); if (reel.on) set({ film: "wait" }); },
     onTime(seconds) {

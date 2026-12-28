@@ -1,6 +1,6 @@
 // The song of a good deal as a film to share: the street, the words in time, and what the player saved.
 import { ADDRESS, brush, CREAM, INK, tape, TALL, WIDE, YELLOW, type Tape } from "../site/literal/reel";
-import { HIT_AT, type Song } from "../game/song";
+import { hitAt, type Song } from "../game/song";
 
 export interface FilmText {
   /** The words as the player sees them on the screen, line by line. */
@@ -15,7 +15,7 @@ export interface Film { tape: Tape; paint(): void }
 /** Null: this browser records nothing. `ctx` must run already. */
 export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ctx: AudioContext): Film | null {
   const canvas = Object.assign(document.createElement("canvas"), { width: WIDE, height: TALL }), g = canvas.getContext("2d", { alpha: false })!;
-  const family = getComputedStyle(document.body).fontFamily, { font, fit, cover } = brush(g, family), mid = WIDE / 2;
+  const family = getComputedStyle(document.body).fontFamily, { font, fit, cover } = brush(g, family), mid = WIDE / 2, HIT_AT = hitAt(song.sheet);
   g.lineJoin = "round";
   const shade = g.createLinearGradient(0, TALL * 0.6, 0, TALL);
   shade.addColorStop(0, "rgb(21 16 26 / 0)");
@@ -42,7 +42,7 @@ export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ct
     // one row, or two rows of about the same length
     let rows: number[][] = [own.words.map((_, i) => i)], gap = 0;
     const long = (row: number[]) => row.reduce((s, i) => s + width(own.words[i]!) + gap, -gap);
-    const measure = () => { font(size, 800); gap = size * 0.26; };
+    const measure = () => { font(size, 800); gap = size * 0.36; };
     measure();
     if (long(rows[0]!) > wide && own.words.length > 1) {
       const cuts = own.words.slice(1).map((_, i) => [rows[0]!.slice(0, i + 1), rows[0]!.slice(i + 1)]);
@@ -55,9 +55,11 @@ export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ct
     rows.forEach((row, r) => {
       let x = (WIDE - long(row)) / 2;
       for (const i of row) {
-        const w = own.words[i]!, since = at - line.at[i]!, sung = since >= -0.04, pop = sung ? 1 + 0.16 * Math.exp(-Math.max(0, since) * 9) : 1, wide = width(w);
+        const w = own.words[i]!, since = at - line.at[i]!, sung = since >= -0.04, wide = width(w);
+        // It jumps and grows, a long word less, so that it never touches the next one.
+        const jump = sung ? Math.exp(-Math.max(0, since) * 9) : 0, pop = 1 + Math.min(0.16, (gap * 0.5) / wide) * jump;
         g.save();
-        g.translate(x + wide / 2, top + r * step);
+        g.translate(x + wide / 2, top + r * step - size * 0.1 * jump);
         g.scale(pop, pop);
         write(w, -wide / 2, 0, sung ? YELLOW : CREAM, 14);
         g.restore();
@@ -74,14 +76,19 @@ export function filmOf(street: HTMLCanvasElement, song: Song, text: FilmText, ct
     const big = at >= HIT_AT, k = big ? 1 + 0.35 * Math.exp(-(at - HIT_AT) * 10) : 1;
     g.textAlign = "center";
     g.save();
-    g.translate(mid, big ? 1050 : 118);
+    g.translate(mid, big ? 1050 : 76);
     g.scale(k, k);
     const now = `₹${text.paid}`, was = text.was > text.paid ? `₹${text.was}` : "";
-    const a = big ? 76 : 48, b = big ? 168 : 92;
+    const a = big ? 76 : 38, b = big ? 168 : 68;
     font(a, 600);
     const wa = was ? g.measureText(was).width : 0;
     font(b, 800);
     const wb = g.measureText(now).width, gap = was ? b * 0.24 : 0, x = -(wa + gap + wb) / 2;
+    if (!big) {
+      // A quiet plate, so that no shop sign stands behind the price.
+      g.fillStyle = "rgb(21 16 26 / 0.78)";
+      g.beginPath(); g.roundRect(x - 30, -48, wa + gap + wb + 60, 96, 48); g.fill();
+    }
     g.textAlign = "left";
     write(now, x + wa + gap, b * 0.36, YELLOW, 14);
     if (was) {

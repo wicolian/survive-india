@@ -2,10 +2,10 @@
 // carry him there, so a move may jump from one beat to the next. His own frame: +Z is where his chest points, +X is his left.
 import type { V3 } from "./kit";
 
-/** The song: `at` gives the seconds that have been heard. It starts with `intro` beats in which he gets out, then there are four
- *  lines of four beats, and one last hit. */
-export interface Song { bpm: number; intro: number; at(): number }
-export const LINES = 4, BAR = 4, HIT = LINES * BAR;
+/** The song: `at` gives the seconds that have been heard. Before `first` he gets out. Then there are four lines of four beats, and
+ *  one last hit on the beat `hit`. */
+export interface Song { bpm: number; first: number; hit: number; at(): number }
+export const LINES = 4, BAR = 4;
 
 /** Where a hand is, where its fingers point and where its palm looks. */
 type Hand = [at: V3, fingers: V3, palm: V3];
@@ -125,22 +125,32 @@ const sit: Line = (b) => {
   };
 };
 
+/** Up a mountain: one hand after the other takes hold above his head, and his knees climb after them. */
+const climb: Line = (b, style) => {
+  const n = Math.floor(b), left = n % 2 === 0, grab: Hand = [[0.17, 0.8, 0.22], [0, 0.8, 0.6], [0, -0.6, 0.8]], low: Hand = [[0.2, 0.34, 0.26], [0, 0.7, 0.7], [0, -0.7, 0.7]];
+  return { ...big(Math.min(b, 1.99) % 2, style), spin: 0, point: false, l: left ? grab : low, r: flip(left ? low : grab), headPitch: -0.22, shrug: left ? [0.06, 0] : [0, 0.06] };
+};
+
 /** The last hit, and he holds it: up on one foot, a finger in the sky, and a wink. */
 const hold: Line = (b) => {
   const jump = b < 0.55 ? Math.sin((b / 0.55) * Math.PI) : 0;
   return {
     l: SKY, r: flip(HIP), point: true, hip: [-0.085, -0.03 + jump * 0.12, 0], feet: [[0.12, jump * 0.16, 0.05], [-0.02, jump * 0.12, 0]], shrug: [0.05, 0.01],
-    lean: -0.06, side: 0.17, twist: -0.14, headRoll: -0.24, headPitch: -0.06, headYaw: 0.05, browL: 1.1, browR: -0.5, smile: 1, squint: 0.5, wink: ease(0.5, 0.7, b) * (1 - ease(1.25, 1.5, b)),
+    lean: -0.06, side: 0.17, twist: -0.14, headRoll: -0.24, headPitch: -0.06, headYaw: 0.05, browL: 1.1, browR: -0.5, smile: 1, squint: 0.5, wink: ease(1, 1.2, b) * (1 - ease(2.1, 2.4, b)),
   };
 };
 
 const STILL: Move = { l: CHEST, r: flip(CHEST), hip: [0, 0, 0], feet: [[0, 0, 0], [0, 0, 0]], shrug: [0, 0], spin: 0, yaw: 0, lean: 0.05, side: 0, twist: 0, headYaw: 0, headPitch: 0, headRoll: 0, browL: 0.5, browR: 0.5, smile: 1, squint: 0.4, point: false, wink: 0 };
 
-/** `b`: beats since his first word. Below zero he is still on his way. */
-export function moveAt(b: number, style: Style, sells: boolean): Move {
+/** Which move belongs to which line. A word about the road gets the road, and the bull of the Tamil song is ridden like an auto. */
+export type Steps = "ride" | "wares" | "bull";
+const STEPS: Record<Steps, Line[]> = { ride: [come, go, big, sit], wares: [come, wares, big, sit], bull: [go, climb, go, big] };
+
+/** `b`: beats since the first beat of the first line. Below zero he is still on his way. */
+export function moveAt(b: number, hit: number, style: Style, steps: Steps): Move {
   if (b < 0) return { ...STILL, hip: [0, -0.03 * down(b), 0], browL: 0.8, browR: 0.8 };
-  if (b >= HIT) return { ...STILL, ...hold(b - HIT, style) };
-  const line = [come, sells ? wares : go, big, sit][Math.floor(b / BAR)]!;
+  if (b >= hit) return { ...STILL, ...hold(b - hit, style) };
+  const line = STEPS[steps][Math.min(LINES - 1, Math.floor(b / BAR))]!;
   return { ...STILL, ...line(b % BAR, style) };
 }
 
@@ -154,8 +164,8 @@ const SHOTS: Shot[] = [
   { high: 2.2, aim: 1.14, az: 0.24, up: 0.95 },
 ];
 /** The camera cuts on the first beat of each line, creeps in while it lasts, and gets a small push on every beat. */
-export function shotAt(b: number, calm = false): Shot {
-  const n = b >= HIT ? LINES : Math.max(0, Math.floor(b / BAR)), s = SHOTS[n]!, u = n === LINES ? Math.min(2, b - HIT) : Math.max(0, b % BAR);
-  const push = calm ? 0 : pulse(b, 4) * 0.028 + u * 0.014;
+export function shotAt(b: number, hit: number): Shot {
+  const n = b >= hit ? LINES : Math.min(LINES - 1, Math.max(0, Math.floor(b / BAR))), s = SHOTS[n]!, u = n === LINES ? Math.min(3, b - hit) : Math.max(0, b % BAR);
+  const push = pulse(b, 4) * 0.028 + u * 0.014;
   return { ...s, high: s.high * (1 - push), az: s.az + u * (n % 2 ? -0.03 : 0.03) };
 }

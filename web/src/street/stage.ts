@@ -6,7 +6,7 @@ import { makeCart } from "./cart";
 import { cityOf, heardIn, type City } from "./cities";
 import { LAMPS, lampHead, makeCorner, STALL } from "./corner";
 import { makeCrowd } from "./crowd";
-import { BAR, HIT, pulse, shotAt, styleOf, type Song } from "./dance";
+import { BAR, pulse, shotAt, styleOf, type Song } from "./dance";
 import { makeDriver } from "./driver";
 import { makeGround } from "./ground";
 import { makeLiteral, type BigMood } from "./literal";
@@ -143,7 +143,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
   // `near` runs from 0 to 1 while he walks from there to the player. Only an angry driver does that.
   let cross = false, near = 0, sigh = 0, steps = 0, close = 0;
   // The song of a good deal: he comes out and dances. `beat` counts from his first word, `film` is how much of the camera it has.
-  let song: Song | null = null, beat = -9, film = 0;
+  let song: Song | null = null, beat = -9, lastHit = 16, film = 0;
   const walks = Object.fromEntries(Object.entries(WALK).map(([k, p]) => [k, new THREE.CatmullRomCurve3([...p.map(([x, z]) => new THREE.Vector3(x, 0, z)), new THREE.Vector3(CLOSE.x, 0, CLOSE.z)])])) as Record<City["vehicle"]["kind"], THREE.CatmullRomCurve3>;
   const ground2 = (x: number) => 0.69 + PAVE * Math.max(0, Math.min(1, (x - 0.86) / 0.16)); // the hip of a person who stands on the road, or on the pavement
   const foot = new THREE.Vector3(), ahead = new THREE.Vector3();
@@ -189,7 +189,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     shared.shade.value.set(...ride.shade);
     near = close = sigh = film = 0;
     song = null;
-    driver.dance(null, "kuthu", false);
+    driver.dance(null);
     crowd.clear();
     traffic.carryOn();
     if (state !== "angry") { cross = false; driver.cross(false); }
@@ -299,7 +299,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     }
     eye.set(aim.x + Math.sin(az) * dist, up, aim.z + Math.cos(az) * dist);
     if (film > 0) { // the music video: the camera belongs to the song
-      const shot = shotAt(beat), k = film * film * (3 - 2 * film), at = driver.root.position, far = Math.max(shot.high / (2 * tan * freeH), 0.96 / (2 * tan * freeW));
+      const shot = shotAt(beat, song?.hit ?? lastHit), k = film * film * (3 - 2 * film), at = driver.root.position, far = Math.max(shot.high / (2 * tan * freeH), 0.96 / (2 * tan * freeW));
       v.set(at.x + Math.cos(shot.az) * 0.02, shot.aim + PAVE, at.z - Math.sin(shot.az) * 0.02);
       aim.lerp(v, k);
       eye.lerp(v.set(v.x + Math.sin(shot.az) * far, shot.up + PAVE, v.z + Math.cos(shot.az) * far), k);
@@ -417,13 +417,13 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     ride.body.rotation.set(-nod, 0, -roll);
     ride.body.position.y = ride.walks ? Math.abs(speed) * 0.002 * Math.sin(z * 21) : Math.sin(t * 47) * hum;
     if (song && trip === "here" && beat > -2) { // and his auto dances behind him
-      const most = ride.walks ? 0.4 : ride.stand ? 0.6 : 1, side = Math.floor(beat) % 2 ? 1 : -1, b = beat - Math.floor(beat), hop = beat < 0 || beat >= HIT + 1 ? 0 : Math.sin(Math.min(1, b / 0.7) * Math.PI);
+      const most = ride.walks ? 0.4 : ride.stand ? 0.6 : 1, side = Math.floor(beat) % 2 ? 1 : -1, b = beat - Math.floor(beat), hop = beat < 0 || beat >= song.hit + 1 ? 0 : Math.sin(Math.min(1, b / 0.7) * Math.PI);
       ride.body.position.y += hop * 0.085 * most;
       ride.body.rotation.z += side * hop * 0.055 * most;
       if (Math.floor(beat) !== struck) {
         struck = Math.floor(beat);
         if (beat >= 0) { nodSpeed += (struck % BAR === 0 ? 0.6 : 0.28) * most * (struck % 2 ? -1 : 1); tossSpeed = 0.55; if (struck % BAR === 0) jumpSpeed = 1.3; }
-        if (struck === HIT) { petals.throwAt(driver.root.position.x + 0.1, 1.55, driver.root.position.z + 0.25); traffic.startle(); }
+        if (struck === song.hit) { petals.throwAt(driver.root.position.x + 0.1, 1.55, driver.root.position.z + 0.25); traffic.startle(); }
       }
     }
     if (ride.walks && aboard === 1) driver.root.position.y = ride.seat.y + Math.abs(Math.sin(z * 2.6)) * 0.035 * Math.min(1, Math.abs(speed));
@@ -518,7 +518,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     song = next;
     struck = -9;
     if (next) { winAge = -1; won?.(); won = null; crowd.call(true); }
-    else driver.dance(null, "kuthu", false);
+    else driver.dance(null);
   };
   const aim2 = new THREE.Vector3(), gripL = new THREE.Vector3(), gripR = new THREE.Vector3();
 
@@ -555,8 +555,9 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
       if (u === 1) { winAge = -1; won?.(); won = null; }
     }
     if (song) {
-      beat = (song.at() * song.bpm) / 60 - song.intro;
-      driver.dance(beat, styleOf(city.id), !!ride.walks);
+      beat = ((song.at() - song.first) * song.bpm) / 60;
+      lastHit = song.hit;
+      driver.dance(beat, song.hit, styleOf(city.id), ride.walks ? "wares" : city.id === "chennai" ? "bull" : "ride");
       shared.glow.value = mood.glow * (1 + (beat < 0 ? 0 : 0.75 * pulse(beat, 4)));
     } else if (film > 0 && winAge < 0) shared.glow.value = mood.glow;
     film = song ? Math.min(1, film + dt / 0.75) : Math.max(0, film - dt / 0.9);

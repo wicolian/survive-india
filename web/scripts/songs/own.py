@@ -1,0 +1,4 @@
+"""The one song with words of its own: Chennai sings the pallavi of our Tamil tiger song. The game shows what it means."""
+A = {"text": "காலையில காளை மேல", "meaning": {"en-IN": "In the morning, on a bull", "hi-IN": "सुबह सुबह, बैल पर", "kn-IN": "ಬೆಳಿಗ್ಗೆ, ಎತ್ತಿನ ಮೇಲೆ", "ta-IN": "காலையில காளை மேல", "te-IN": "ఉదయాన్నే, ఎద్దు మీద", "ml-IN": "രാവിലെ, കാളപ്പുറത്ത്", "mr-IN": "सकाळी, बैलावर बसून", "bn-IN": "সকালবেলা, ষাঁড়ের পিঠে", "gu-IN": "સવારે, બળદ પર", "pa-IN": "ਸਵੇਰੇ, ਬਲਦ ਉੱਤੇ", "od-IN": "ସକାଳେ, ବଳଦ ଉପରେ"}}
+B = {"text": "மழையில மலை ஏறி", "meaning": {"en-IN": "In the rain, up a mountain", "hi-IN": "बारिश में, पहाड़ चढ़कर", "kn-IN": "ಮಳೆಯಲ್ಲಿ, ಬೆಟ್ಟ ಹತ್ತಿ", "ta-IN": "மழையில மலை ஏறி", "te-IN": "వానలో, కొండ ఎక్కి", "ml-IN": "മഴയത്ത്, മല കയറി", "mr-IN": "पावसात, डोंगर चढून", "bn-IN": "বৃষ্টিতে, পাহাড়ে চড়ে", "gu-IN": "વરસાદમાં, પહાડ ચડીને", "pa-IN": "ਮੀਂਹ ਵਿੱਚ, ਪਹਾੜ ਚੜ੍ਹ ਕੇ", "od-IN": "ବର୍ଷାରେ, ପାହାଡ଼ ଚଢ଼ି"}}
+OWN = {"chennai-auto": [A, B, A, B]}
