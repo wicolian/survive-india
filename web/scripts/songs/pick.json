@@ -1,0 +1,14 @@
+{
+  "bengaluru-auto": "bengaluru-auto~5a",
+  "chennai-auto": "chennai-auto",
+  "hyderabad-auto": "hyderabad-auto~4a",
+  "delhi-auto": "delhi-auto~4a",
+  "kolkata-taxi": "kolkata-taxi~3a",
+  "mumbai-auto": "mumbai-auto~0a",
+  "kochi-auto": "kochi-auto~4a",
+  "ahmedabad-auto": "ahmedabad-auto~1a",
+  "amritsar-auto": "amritsar-auto~2b",
+  "bhubaneswar-auto": "bhubaneswar-auto~4b",
+  "bengaluru-fruit": "bengaluru-fruit~3b",
+  "bengaluru-flowers": "bengaluru-flowers~5a"
+}

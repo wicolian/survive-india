@@ -49,3 +49,7 @@ Nothing loads until the player turns the sound on.
 | `paper.mp3` | 0.8 |  | One quick flip of book pages, close, short |
 | `fall.mp3` | 0.6 |  | Cartoon falling whistle, one long slide down, fast, clean, no impact at the end, no music |
 | `thud.mp3` | 1.4 |  | One huge heavy cartoon landing on a tin roof, deep boom with a metal bounce and a spring wobble, funny, one hit, no voices |
+
+# The song after a good deal
+
+The files in `web/public/songs`: song made with ElevenLabs (Music API, model `music_v2_5`), sung voice and band, on 28 Dec 2026. The spoken shout is Sarvam Bulbul, in the voice that the character has in the ride. The words come from `content/scenes`, and in Chennai from our own Tamil song. How they are made: `web/scripts/songs`.

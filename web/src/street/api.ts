@@ -9,6 +9,7 @@
 // 25 Dec: the state "angry", calmed(), warm().
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
 // 28 Dec: nod().
+// 28 Dec: dance().
 // 26 Dec: big(), prepareBig(), after(): the literal street of the home page (literal.ts).
 
 /** "angry": the driver gets out (a seller comes round the cart), walks close to the player and tells the player off. People
@@ -66,6 +67,9 @@ export interface StreetHandle {
   look(name: StreetLook): void;
   /** The deal is done: a short camera move and marigold petals. Resolves when it ends (about 3 s). */
   win(): Promise<void>;
+  /** He gets out, comes close and dances to a song that the app plays: the camera cuts on its lines, and the auto and the people
+   *  hop to it. `null` ends it, and he goes back to his seat. With reduced motion nothing happens. */
+  dance(song: import("./dance").Song | null): void;
   /** The part of the canvas that the app covers, as fractions. Default: `bottom` 0.4 in portrait, 0 in landscape. */
   frame(cover: { bottom?: number; right?: number; top?: number } | null): void;
 }

@@ -99,7 +99,8 @@ export type Shared = "shared" | "saved" | "closed";
 
 /** The share sheet of the phone. Where there is none, the picture is saved. */
 export async function shareCard(card: Blob): Promise<Shared> {
-  const file = new File([card], "survive-india.png", { type: "image/png" });
+  // The film of the song has its own name already.
+  const file = card instanceof File ? card : new File([card], "survive-india.png", { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text: t("start.title"), url: `${location.origin}/play/` });

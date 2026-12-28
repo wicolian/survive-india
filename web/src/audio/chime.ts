@@ -27,6 +27,8 @@ const TUNES: Record<"start" | "stop" | "good" | "slip" | "ring" | "hang", Note[]
 };
 
 let ctx: AudioContext | null = null;
+/** The sound context that a tap has opened, for a film with sound. Null while the browser holds it back. */
+export const openContext = (): AudioContext | null => (ctx?.state === "running" ? ctx : null);
 
 export function chime(kind: keyof typeof TUNES) {
   const notes = TUNES[kind];

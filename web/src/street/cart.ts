@@ -275,6 +275,7 @@ export function makeCart(goods: Goods, mats: Materials, meter: Meter, signs: Sig
     stand: new THREE.Vector3(-0.3, 0.69, -0.36),
     lean: new THREE.Vector3(-0.07, 0.83, -0.06),
     walks: 3.4,
+    sells: goods,
     bulb: [0.42, 1.68, 0.34, 2.6],
     lamps: [[0.3, 1.8, goods === "fruit" ? 0.12 : 0.2]],
     shade: [MX, MZ, 0.36, 0.76],

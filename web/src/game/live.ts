@@ -8,6 +8,8 @@ import { guessUi, loadUi, uiLangs } from "../i18n";
 import { httpTransport } from "../net/http";
 import { openWay } from "../net/near";
 import { micWorks } from "./first";
+import { loadShow, startShow } from "./show";
+import { forgetFilm, songOf } from "./song";
 import type { Transport } from "../net/transport";
 import { pushLevel } from "../stage/level";
 import { street } from "../stage/street";
@@ -107,8 +109,14 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
     street.fare(s.turn?.money.asked || null);
     street.sound((s.screen === "street" || s.screen === "receipt") && s.mic === "off" && !document.hidden);
     const won = s.screen === "receipt" && s.turn?.stage === "won";
-    if (won && !celebrated) street.win();
-    celebrated = won;
+    // The song is for the ride of a player. It loads while he says his last line, and a ride never waits for it.
+    if (s.scene && s.turn?.stage === "won" && !other.recorder && street.dances(s.scene.city)) loadShow(s.scene.id);
+    if (won && !celebrated) {
+      celebrated = true;
+      // The player taps his last words to hear them again: then that is what they hear, and the bill comes without a song.
+      const song = !other.recorder && s.scene && !s.playing && !document.hidden && street.dances(s.scene.city) ? songOf(s.scene.id) : null;
+      if (song) startShow(game, song); else street.win();
+    } else if (!won && celebrated) { celebrated = false; forgetFilm(); }
   });
   // A locked phone or another tab: let go of the microphone.
   if (!other.recorder) document.addEventListener("visibilitychange", () => {
