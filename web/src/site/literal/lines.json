@@ -8,7 +8,8 @@
   "ride": {
    "to": "Majestic",
    "newcomer": 300,
-   "fair": 170
+   "fair": 170,
+   "below": 200
   },
   "gentle": false,
   "words": [
@@ -94,7 +95,8 @@
   "ride": {
    "to": "Marina beach",
    "newcomer": 200,
-   "fair": 100
+   "fair": 100,
+   "below": 120
   },
   "gentle": true,
   "words": [
@@ -170,7 +172,8 @@
   "ride": {
    "to": "Karol Bagh",
    "newcomer": 200,
-   "fair": 80
+   "fair": 80,
+   "below": 110
   },
   "gentle": true,
   "words": [
@@ -251,7 +254,8 @@
   "ride": {
    "to": "Fort Kochi",
    "newcomer": 400,
-   "fair": 250
+   "fair": 250,
+   "below": 280
   },
   "gentle": true,
   "words": [
@@ -328,7 +332,8 @@
   "ride": {
    "to": "Majestic",
    "newcomer": 300,
-   "fair": 170
+   "fair": 170,
+   "below": 200
   },
   "gentle": false,
   "words": [
@@ -409,7 +414,8 @@
   "ride": {
    "to": "Hall Bazaar",
    "newcomer": 150,
-   "fair": 60
+   "fair": 60,
+   "below": 80
   },
   "gentle": true,
   "words": [
@@ -489,7 +495,8 @@
   "ride": {
    "to": "Gariahat",
    "newcomer": 400,
-   "fair": 220
+   "fair": 220,
+   "below": 250
   },
   "gentle": false,
   "words": [
@@ -569,7 +576,8 @@
   "ride": {
    "to": "Juhu",
    "newcomer": 200,
-   "fair": 90
+   "fair": 90,
+   "below": 120
   },
   "gentle": true,
   "words": [
@@ -645,7 +653,8 @@
   "ride": {
    "to": "Law Garden",
    "newcomer": 200,
-   "fair": 90
+   "fair": 90,
+   "below": 120
   },
   "gentle": true,
   "words": [
@@ -725,7 +734,8 @@
   "ride": {
    "to": "Charminar",
    "newcomer": 350,
-   "fair": 200
+   "fair": 200,
+   "below": 220
   },
   "gentle": true,
   "words": [
@@ -801,7 +811,8 @@
   "ride": {
    "to": "Nandankanan",
    "newcomer": 500,
-   "fair": 300
+   "fair": 300,
+   "below": 350
   },
   "gentle": true,
   "words": [

@@ -80,7 +80,6 @@ function offerCall() {
   // No live call while the voice rests, and the row is for the recordings.
   early.hidden = !pickUp || resting();
   $("[data-incoming]").hidden = !offerRide || !pickUp;
-  $("[data-face-of=out] > [data-ride]").className = offerRide && pickUp ? "link" : "btn main";
 }
 
 function write() {
@@ -114,6 +113,7 @@ function write() {
   $("[data-privacy]").hidden = micWorks.load(); // it is there before the first voice is sent
   const own = meansFor(line);
   means.textContent = own?.text ?? line.en.join("");
+  $("[data-face-of=out] > [data-ride]").textContent = copy.rideDare(line.driver, line.ride.below);
   means.lang = own?.lang ?? "";
 }
 

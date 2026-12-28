@@ -3,7 +3,7 @@ import type { Line, Receipt, SceneInfo } from "../contract";
 import { offersSave, saveAnswered, SaveOffer } from "../game/account";
 import { hasAnsweredCall } from "../game/first";
 import { useGame } from "../game/live";
-import { freshOffer, LONG_LINE, notSure } from "../game/store";
+import { freshOffer, LONG_LINE, notSure, understoodLines } from "../game/store";
 import { wasRude } from "../game/tone";
 import { htmlLang, t } from "../i18n";
 import { openPage } from "../pages";
@@ -125,7 +125,7 @@ function Won({ receipt, scene }: { receipt: Receipt; scene: SceneInfo }) {
           </div>
           {!watching && !state.computer && (state.best
             ? <Best line={state.best} scene={scene} />
-            : state.understood.length > 0 && <Understood scene={scene} />)}
+            : understoodLines(state).length > 0 && <Understood scene={scene} />)}
           <SlipCard watching={watching} />
           {watching && <Unsure />}
           <Manners />
@@ -196,7 +196,7 @@ function Best({ line, scene }: { line: Line; scene: SceneInfo }) {
   const src = state.bestVoice ?? line.audio ?? line.slow, on = state.playing === "best";
   return (
     <div className="best">
-      {state.understood.length ? <Understood scene={scene} /> : <h2>{t("won.best", { who: scene.npc.name })}</h2>}
+      {understoodLines(state).length ? <Understood scene={scene} /> : <h2>{t("won.best", { who: scene.npc.name })}</h2>}
       <p>
         <b>{line.roman}</b>
         <span lang={htmlLang(scene.lang)}>{line.text}</span>
@@ -216,7 +216,7 @@ function Understood({ scene }: { scene: SceneInfo }) {
   const { game, state } = useGame();
   const dialog = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
-  const n = state.understood.length;
+  const lines = understoodLines(state), n = lines.length;
   const title = t(n === 1 ? "won.line" : "won.lines", { n, who: scene.npc.name });
   return (
     <>
@@ -235,15 +235,18 @@ function Understood({ scene }: { scene: SceneInfo }) {
           </button>
         </div>
         {failed && <p role="alert">{t("listen.failed")}</p>}
-        {state.understood.map((line, index) => {
+        {lines.map((line, index) => {
           const on = state.playing === `understood ${index}`;
+          const words = <span><b>{line.roman}</b><span lang={htmlLang(scene.lang)}>{line.text}</span>{state.ui !== scene.lang && line.meaning}</span>;
+          // The player's own words: nobody recorded them, so there is nothing to play.
+          if (!line.audio && !line.slow) return <p key={line.text} className="heard-line">{words}</p>;
           return (
             <button type="button" key={line.text} className="heard-line" aria-pressed={on} onClick={async () => {
               setFailed(false);
               const result = await game.playUnderstood(index);
               if (result === "failed" || result === "blocked") setFailed(true);
             }}>
-              <span><b>{line.roman}</b><span lang={htmlLang(scene.lang)}>{line.text}</span>{state.ui !== scene.lang && line.meaning}</span>
+              {words}
               <Icon name={on ? "stop" : "sound"} />
             </button>
           );

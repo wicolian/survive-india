@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { MicError, type Clip, type Recorder } from "../audio/recorder";
 import { encodeWav } from "../audio/wav";
-import type { EarWord } from "../contract";
+import type { EarReport, EarWord } from "../contract";
 import { canMishear } from "../ear/doubt";
 import { mockTransport } from "../net/mock";
 import { NetError, type Transport } from "../net/transport";
-import { createGame, cuesOf, freshOffer, gapAt, hidden, notSure, recalls, wordsBack, type Deps, type State } from "./store";
+import { createGame, cuesOf, freshOffer, gapAt, hidden, heUnderstood, notSure, recalls, understoodLines, wordsBack, type Deps, type State } from "./store";
 import type { Feel } from "./tone";
 
 const clip = (spoke = true): Clip => ({ wav: new Blob(["line"]), seconds: 2, spoke });
@@ -973,4 +973,56 @@ it("offers the whole line after an unsure retry without bargaining again, then l
   expect(turn).toHaveBeenCalledTimes(1);
   game.carryOn();
   expect(game.get().mode).toBe("yours");
+});
+
+describe("what the receipt says of the lines and of the word that changed", () => {
+  const live = () => ({ ...clip(), live: true as const });
+
+  it("lists every line that got \"he understood you\", the one that closed the deal first, and no file", async () => {
+    const { game, until } = await ride("ok,unsure,ok,win", { clips: [live(), live(), clip(), live()] });
+    for (const n of [1, 2, 3]) {
+      game.talk();
+      await until((s) => s.turn?.turn === n && s.mode === "yours");
+    }
+    game.pickHint(1);
+    game.talk();
+    const end = await until((s) => s.screen === "receipt");
+    // The third line is a file: it can be anybody.
+    expect(understoodLines(end).map((l) => l.meaning)).toEqual(["Okay, let us go", "I need to go to Majestic from here", "My village is very far"]);
+  });
+
+  it("gives no tick and no line when he still asks for the price", () => {
+    const words = [{ meant: "ನೂರ", heard: "ನೂರ", verdict: "ok" }, { meant: "ಕೊಡ್ತೀನಿ", heard: "ಕೊಡ್ತೀನಿ", verdict: "unsure" }] as EarWord[];
+    const report = { lang: "kn-IN", words } as EarReport, turn = { heard: { text: "", roman: "" }, mood: "idle" } as const;
+    expect(heUnderstood(report, turn)).toBe("unsure");
+    expect(heUnderstood(report, { ...turn, askPrice: true })).toBeNull();
+  });
+
+  it("puts the word that slipped next to the later line that had it right, also after it was fixed alone", async () => {
+    const { game, until } = await ride("slip,ok,ok", { clips: [live(), live(), live(), live()] });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.talk();
+    const alone = await until((s) => s.ear?.fixed.length === 1 && s.mic === "off");
+    expect(alone.slips[0]?.now?.line).toBeUndefined();
+    game.carryOn();
+    game.talk();
+    await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+    game.pickHint(1); // The village line again.
+    game.talk();
+    const { slips } = await until((s) => s.turn?.turn === 3 && s.mode === "yours");
+    expect(slips).toMatchObject([{ word: { heardRoman: "halli" }, fixed: true, now: { line: "nanna haLLi tumbaa doora" } }]);
+  });
+
+  it("wins no word back with a computer voice", async () => {
+    const { game, until } = await ride("slip,ok,ok", { clips: [live(), live()] });
+    game.talk();
+    await until((s) => s.mode === "review");
+    game.carryOn();
+    game.talk();
+    await until((s) => s.turn?.turn === 2 && s.mode === "yours");
+    game.pickHint(1);
+    void game.voiceLine();
+    expect((await until((s) => s.turn?.turn === 3 && s.mode === "yours")).slips[0]).toMatchObject({ fixed: false });
+  });
 });

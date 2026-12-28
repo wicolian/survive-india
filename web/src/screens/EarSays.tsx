@@ -1,5 +1,6 @@
 import type { EarReport, TurnOut } from "../contract";
 import { doubtful, firstOpen } from "../ear/doubt";
+import { heUnderstood } from "../game/store";
 import type { useEar } from "../ear/useEar";
 import { evidence } from "../ear/listens";
 import { useGame } from "../game/live";
@@ -20,10 +21,8 @@ export function notHeard({ words }: EarReport): string | null {
 export const gotThrough = ({ words }: EarReport, { heard, mood, misheard }: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
   !!heard && !heard.wrong && !misheard && mood !== "confused" && firstOpen(words) < 0;
 
-/** He understood the line, and it has a word that we are not sure of. Not when that word was another one with a clear meaning, as "more" for
- *  "less": the page says so. */
-export const gotUnsure = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>
-  gotThrough(report, turn) && report.words.some(doubtful) && !report.words.some((w) => wordChoice(report, w));
+/** He understood the line, and it has a word that we are not sure of. The receipt counts lines by the same rule: see `heUnderstood`. */
+export const gotUnsure = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard" | "askPrice">): boolean => heUnderstood(report, turn) === "unsure";
 
 /** He understood, and no listen wrote another word: "not sure" is about our ear, and nothing on the page looks like a mistake. */
 export const noDoubtLeft = (report: EarReport, turn: Pick<TurnOut, "heard" | "mood" | "misheard">): boolean =>

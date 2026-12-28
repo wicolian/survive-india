@@ -55,6 +55,8 @@ const en = {
   dareEvidence: (word: string, driver: string, heard: string) => `Speech to text wrote “${word}”.\n${driver} heard “${heard}”.`,
   dared: (proof: string, heard: string) => `You did it.\n${proof} “${heard}”.`,
   drove: (driver: string) => `${driver} heard`,
+  /** On the way to the ride. `below`: a clear first ride gets there, and the first price does not (crates/engine/tests/dare.rs). */
+  rideDare: (driver: string, below: number) => `Can you get ${driver} below ₹${below}?`,
   held: (driver: string, word: string) => `${driver} still heard “${word}”.`,
   dareListens: (hits: number, all: number, word: string) => `${hits} of ${all} listens wrote “${word}”.`,
   dareUnsure: "I could not tell that time.",
@@ -211,6 +213,7 @@ const hi: typeof en = {
   dareEvidence: (word, driver, heard) => `मशीन ने लिखा “${word}”।\n${driver} ने सुना “${heard}”।`,
   dared: (proof, heard) => `कर दिखाया!\n${proof} “${heard}”।`,
   drove: (driver) => `${driver} ने सुना`,
+  rideDare: (driver, below) => `${driver} को ₹${below} से नीचे ला सकते हैं?`,
   held: (driver, word) => `${driver} ने फिर भी “${word}” ही सुना।`,
   dareListens: (hits, all, word) => `${all} में से ${hits} बार “${word}” लिखा गया।`,
   dareUnsure: "इस बार पता नहीं चला।",

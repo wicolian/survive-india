@@ -163,6 +163,7 @@
   "slip.heard": "{who} ಕೇಳಿದ್ದು “{meaning}”.",
   "slip.takeHome": "ಮತ್ತೆ ಹೇಳಲು ಒಂದು ಪದ",
   "slip.fixed": "ನೀವು ಸರಿಪಡಿಸಿದ ತಪ್ಪು",
+  "slip.nowIn": "ಈ ಸಲ {meant} ಸರಿಯಾಗಿತ್ತು: “{line}”",
   "slip.right": "ಸರಿಯಾಗಿ ಹೇಳಿದ್ದು",
   "slip.again": "ಇದನ್ನು ಮತ್ತೆ ಹೇಳಿ",
   "slip.notYet": "ಇನ್ನೂ ಇಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಕೇಳಿ, ನಂತರ ಹೇಳಿ.",
