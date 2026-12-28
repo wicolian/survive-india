@@ -113,7 +113,8 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
     if (s.scene && s.turn?.stage === "won" && !other.recorder && street.dances(s.scene.city)) loadShow(s.scene.id);
     if (won && !celebrated) {
       celebrated = true;
-      const song = !other.recorder && s.scene && !document.hidden && street.dances(s.scene.city) ? songOf(s.scene.id) : null;
+      // The player taps his last words to hear them again: then that is what they hear, and the bill comes without a song.
+      const song = !other.recorder && s.scene && !s.playing && !document.hidden && street.dances(s.scene.city) ? songOf(s.scene.id) : null;
       if (song) startShow(game, song); else street.win();
     } else if (!won && celebrated) { celebrated = false; forgetFilm(); }
   });

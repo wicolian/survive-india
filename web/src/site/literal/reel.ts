@@ -76,6 +76,9 @@ export function mendFilm(film: ArrayBuffer): number {
   return scale ? longest / scale : 0;
 }
 
+/** Milliseconds that a recorder has to finish its film. */
+const LATE = 3000;
+
 export interface Tape {
   /** The film, or null when this browser made none. */
   stop(): Promise<File | null>;
@@ -97,8 +100,15 @@ export function tape(canvas: HTMLCanvasElement, ctx: () => AudioContext, connect
     rec.start(500);
     return {
       async stop() {
-        if (rec.state !== "inactive") await new Promise<void>((done) => { rec.onstop = () => done(); rec.onerror = () => done(); rec.stop(); });
+        // Some recorders never say that they stopped. Then there is no film, and the picture is shared.
+        const whole = rec.state === "inactive" || await new Promise<boolean>((done) => {
+          setTimeout(() => done(false), LATE);
+          rec.onstop = () => done(true);
+          rec.onerror = () => done(false);
+          rec.stop();
+        });
         undo();
+        if (!whole) return null;
         const kind = rec.mimeType.split(";")[0] ?? "", raw = new Blob(parts, { type: kind });
         let film = raw;
         if (kind.includes("mp4")) {

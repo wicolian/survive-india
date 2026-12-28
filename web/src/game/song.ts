@@ -46,37 +46,72 @@ export interface Show {
   film(song: Song): { stop(): Promise<File | null>; drop(): void } | null;
 }
 
-/** Plays the song once. It ends by itself, by a tap (`speaker.stop`), or when the page goes away. */
+/** The song of this ride, or the film of it that is still in the making. */
+let run: { reel: ReturnType<Show["film"]>; end(): void } | null = null;
+/** Milliseconds. A sound that has not begun by then never will, and one that stands still for so long was paused from outside: a
+ *  phone call, headphones out, the lock screen. */
+const BEGINS = 2000, STILL = 700, LOOK = 100;
+
+/** Plays the song once. It ends by itself, by a tap (`speaker.stop`), when the page goes away, when the sound stops for any other
+ *  reason, and in every case one second after its own length. The bill waits for this. */
 export async function sing(speaker: Speaker, ready: Ready, show: Show): Promise<void> {
   // The clock of a sound element moves in steps. This one moves evenly and follows it.
   let from = 0, base = -1;
   const at = () => (base < 0 ? 0 : Math.min(ready.sheet.long, base + (performance.now() - from) / 1000));
   const song: Song = { ...ready, at };
-  const hidden = () => document.hidden && speaker.stop();
+  let end = () => {}, over = false, heard = -1, still = 0;
+  const ended = new Promise<"stopped">((r) => { end = () => r("stopped"); });
+  const mine: NonNullable<typeof run> = (run = { reel: null, end });
+  const hidden = () => document.hidden && end();
   document.addEventListener("visibilitychange", hidden);
-  const reel: { on: ReturnType<Show["film"]> } = { on: null };
+  const last = setTimeout(end, (ready.sheet.long + 1) * 1000);
+  const pulse = setInterval(() => { if ((still += LOOK) >= (base < 0 ? BEGINS : STILL)) end(); }, LOOK);
   set({ song, film: null });
   const { bpm, first, hit } = ready.sheet;
   show.dance({ bpm, first, hit, at });
-  const how = await speaker.play(ready.sound, {
-    onStart() { base = 0; from = performance.now(); reel.on = show.film(song); if (reel.on) set({ film: "wait" }); },
+  const sound = speaker.play(ready.sound, {
+    onStart() {
+      if (over) return;
+      base = still = 0;
+      from = performance.now();
+      mine.reel = show.film(song);
+      if (mine.reel) set({ film: "wait" });
+    },
     onTime(seconds) {
+      if (over) return;
+      if (seconds !== heard) still = 0;
+      heard = seconds;
       if (Math.abs(at() - seconds) > 0.06) { base = seconds; from = performance.now(); }
       show.mouth(voiceAt(ready.sheet.level, at()));
     },
-  });
+  }).then((how) => { over = true; return how; });
+  const how = await Promise.race([sound, ended]);
+  // When another sound took its place, that one goes on.
+  if (!over) { over = true; speaker.stop(); }
+  clearTimeout(last);
+  clearInterval(pulse);
   document.removeEventListener("visibilitychange", hidden);
   show.mouth(0);
   set({ song: null });
-  if (how !== "played") {
+  if (how !== "played" || run !== mine) {
     show.dance(null);
-    reel.on?.drop();
-    return set({ film: null });
+    mine.reel?.drop();
+    if (run === mine) set({ film: null });
+    return;
   }
   // He holds his last pose while the bill comes up.
   setTimeout(() => { if (now.song === null) show.dance(null); }, 600);
-  if (reel.on) set({ film: await reel.on.stop().catch(() => null) });
+  if (!mine.reel) return;
+  const film = await mine.reel.stop().catch(() => null);
+  // A film that is ready late belongs to its own ride. The next one does not get it.
+  if (run === mine) set({ film });
 }
 
-/** The next ride has no film yet. */
-export const forgetFilm = () => { if (now.film) set({ film: null }); };
+/** The next ride has no film yet, and what is still in the making is thrown away. */
+export function forgetFilm(): void {
+  const old = run;
+  run = null;
+  old?.end();
+  old?.reel?.drop();
+  if (now.film) set({ film: null });
+}

@@ -36,7 +36,10 @@ export function startShow(game: Game, song: Parameters<typeof sing>[1]): void {
       let last = 0;
       street.after(() => { const ms = performance.now(); if (ms - last < 30) return; last = ms; film.paint(); });
       return {
-        async stop() { await new Promise((r) => setTimeout(r, 350)); const file = await film.tape.stop(); street.after(null); return file; },
+        async stop() {
+          await new Promise((r) => setTimeout(r, 350));
+          try { return await film.tape.stop(); } finally { street.after(null); }
+        },
         drop() { street.after(null); film.tape.drop(); },
       };
     },
