@@ -31,6 +31,7 @@
           <canvas aria-hidden="true"></canvas>
           <img class="thing" data-thing alt="" hidden />
           <p class="says" data-caption aria-live="polite" hidden></p>
+          <div class="contrast" data-contrast aria-live="polite" hidden><p data-one></p><p data-other></p><small></small></div>
         </div>
         <!-- Captions read by the clip compositor only. -->
         <div hidden>
@@ -74,11 +75,11 @@
               <p class="small-print" data-stock>Recorded computer voice</p>
             </div>
             <a class="btn main" data-ride href="/play/?ride">Can you get Manju below ₹200?</a>
-            <div data-incoming hidden>
-              <button type="button" class="link" data-call aria-describedby="call-terms"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg>Or pick up: Manju is calling</button>
-              <p class="small-print" id="call-terms">Computer voice. Sarvam records the call.</p>
+            <div class="quiet">
+              <button type="button" class="link" data-dare hidden>Try it yourself</button>
+              <button type="button" class="link" data-call hidden aria-describedby="call-terms"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg>Or pick up: Manju is calling</button>
             </div>
-            <button type="button" class="btn dare" data-dare hidden><b>Now say it wrong</b><span data-dare-how></span></button>
+            <p class="small-print" id="call-terms" hidden>Computer voice. Sarvam records the call.</p>
             <button type="button" class="link" data-retry-dare hidden>Try the dare again</button>
             <button type="button" class="btn main" data-try hidden></button>
             <details>

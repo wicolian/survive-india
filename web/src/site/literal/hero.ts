@@ -19,7 +19,7 @@ const tongue = (l: Line) => (l.lang === "od-IN" ? "or" : l.lang.slice(0, 2));
 
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const $ = <T extends HTMLElement = HTMLElement>(what: string) => hero.querySelector<T>(what)!;
-const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]"), caption = $("[data-caption]");
+const words = $("[data-words]"), means = $("[data-means]"), note = $("[data-note]"), bubble = $("[data-bubble]"), caption = $("[data-caption]"), stage = $("[data-contrast]");
 const mic = $<HTMLButtonElement>("[data-mic]");
 const scene = makeScene($(".hero-street"));
 const doubt = $<HTMLDetailsElement>("[data-doubt]");
@@ -79,7 +79,7 @@ function offerCall() {
   const early = $("[data-early-call]");
   // No live call while the voice rests, and the row is for the recordings.
   early.hidden = !pickUp || resting();
-  $("[data-incoming]").hidden = !offerRide || !pickUp;
+  $("[data-call]").hidden = $("#call-terms").hidden = !offerRide || !pickUp;
 }
 
 function write() {
@@ -200,6 +200,7 @@ export const onLanguage = (then: () => void) => hero.addEventListener("street", 
 /** What the driver says, in the language of the page: a film subtitle on the picture. It stays until the next try. The bubble is for the clip. */
 function speak(reply: { own: string; en: string } | null) {
   bubble.hidden = caption.hidden = reply === null;
+  stage.hidden = true;
   if (reply) caption.textContent = tongue(line) === PAGE ? reply.own : reply.en;
   // A Hindi driver on the Hindi page: his own words need no second line.
   if (reply) bubble.replaceChildren(...(tongue(line) === PAGE ? [el("span", reply.own)] : [el("b", reply.own, tongue(line)), el("span", reply.en)]));
@@ -207,8 +208,8 @@ function speak(reply: { own: string; en: string } | null) {
 
 // ---- what happens on the street
 
-/** The word becomes a thing. `heard` is null when the line was right. */
-async function happen(mine: number, shot: Shot) {
+/** The word becomes a thing. `heard` is null when the line was right. `after` gets his answer when it begins, and the promise of its end. */
+async function happen(mine: number, shot: Shot, after?: (said: Promise<unknown>) => void) {
   const { mood, heard, thing, plain } = shot;
   if (reel) {
     showWrote(plain);
@@ -231,14 +232,83 @@ async function happen(mine: number, shot: Shot) {
   const reply = known ?? { own: `${heard!.own}?`, en: `${heard!.en.charAt(0).toUpperCase()}${heard!.en.slice(1)}?` };
   speak(reply);
   scene.npc("talking");
-  if ("audio" in reply && reply.audio) await play(reply.audio, { each: (_, l) => scene.mouth(l) }).catch(() => false);
-  else {
+  const said = say();
+  after?.(said);
+  await said;
+  if (mine === turn) scene.npc(!heard ? "happy" : puzzled);
+
+  async function say() {
+    if ("audio" in reply && reply.audio) return void await play(reply.audio, { each: (_, l) => scene.mouth(l) }).catch(() => false);
     const until = performance.now() + Math.min(2600, 700 + reply.en.length * 34);
     while (mine === turn && performance.now() < until) { scene.mouth(Math.max(0, Math.sin(performance.now() / 62) * 0.55 + Math.sin(performance.now() / 107) * 0.4)); await wait(33); }
     scene.mouth(0);
   }
-  if (mine === turn) scene.npc(!heard ? "happy" : puzzled);
 }
+
+/** Lines whose slip this visit has seen next to the right word. */
+const contrasted = new Set<string>();
+/** The turn in which the contrast runs. -1: none. */
+let contrasting = -1;
+/** His answer stands this long at least (without sound, time to read it) and at most before the two words come.
+ *  A longer voice ends in peace, and then the recording speaks. */
+const ANSWER = [1700, 2500] as const;
+
+/** After the first right line, by itself: a recorded voice says the same line with the one sound wrong, and that lands too.
+ *  Without sound the words and the picture still come, at the same time. It takes less than 5 seconds. */
+async function contrast(mine: number, said: Promise<unknown>) {
+  await Promise.race([Promise.all([said, wait(ANSWER[0])]), wait(ANSWER[1])]);
+  if (mine !== turn) return;
+  contrasting = mine;
+  twoWords(false);
+  await Promise.all([Promise.race([said, wait(700)]), wait(500)]);
+  if (mine !== turn) return;
+  const { seconds, word } = line.clips.slip;
+  scene.npc("listening");
+  const spoken = Promise.race([play(clip(line, "slip")).catch(() => false), wait(seconds * 1000 + 300)]);
+  await wait(word[1]! * 1000);
+  if (mine !== turn) return;
+  landed();
+  await spoken;
+  if (mine !== turn) return;
+  // His first word about it. The rest of the joke is for a slip of the player.
+  const cry = line.reply && "cry" in line.reply ? line.reply : null;
+  if (cry) {
+    scene.npc("talking");
+    await Promise.race([play(cry.audio!, { to: cry.cry, each: (_, l) => scene.mouth(l) }).catch(() => false), wait(cry.cry! * 1000 + 300)]);
+    if (mine !== turn) return;
+  }
+  endContrast();
+}
+/** The two words on the street, or only the right one. The label says whose voice it is before it speaks. */
+function twoWords(both: boolean) {
+  const [one, other, label] = [...stage.children] as HTMLElement[];
+  const say = (p: HTMLElement, w: { roman: string; en: string }) => p.replaceChildren(el("b", w.roman, "en"), `, ${w.en}`);
+  speak(null);
+  say(one!, line.meant);
+  say(other!, line.heard);
+  other!.classList.toggle("yet", !both);
+  const [what, whose] = copy.sameLine(line.how);
+  label!.replaceChildren(el("span", what!), " ", el("span", whose!));
+  stage.hidden = false;
+}
+function landed() {
+  scene.drop(line.wrong, "slip");
+  twoWords(true);
+  scene.npc(ofRecording(line) === "fact" ? "annoyed" : "confused");
+}
+/** It is over, or a tap ended it: no voice any more, and both words stay on the street. */
+function endContrast() {
+  if (contrasting !== turn) return;
+  const early = !!stage.querySelector(".yet");
+  contrasting = -1;
+  turn++;
+  hush();
+  scene.mouth(0);
+  if (early) landed();
+  else scene.npc(ofRecording(line) === "fact" ? "annoyed" : "confused");
+}
+// Before the button does its own work.
+hero.addEventListener("click", (e) => { if ((e.target as Element).closest("button, a, summary")) endContrast(); }, true);
 
 /** A recorded voice says the line, and the street runs from the answer that the ear gave for this same clip. No request is sent. */
 async function recorded(mood: Mood, afterDare?: string) {
@@ -316,7 +386,6 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   wrong.hidden = dare || !!heard;
   offerRide = on;
   offerCall();
-  $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
   $("[data-retry-dare]").hidden = !afterDare;
   // The example is ready before somebody asks for it.
   if (!heard) void warmUp(clip(line, "slip")).catch(() => {});
@@ -324,7 +393,9 @@ function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: stri
   // Who scrolled down to the button would miss the title, and with it whose voice this was.
   const street = $(".hero-street");
   if (street.getBoundingClientRect().top < 0) street.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-  void happen(mine, answer);
+  const first = !!liveCheck && !heard && !contrasted.has(line.id);
+  if (first) contrasted.add(line.id);
+  void happen(mine, answer, first ? (said) => void contrast(mine, said) : undefined);
 }
 function tile(b: HTMLButtonElement, w: { own: string; roman: string; en: string }) {
   b.querySelector("b")!.textContent = w.own;
@@ -588,6 +659,7 @@ function shareText() {
 
 /** Another part of the page starts to talk or to listen. A result stays where it is, and anything that still runs starts again from its line. */
 function leave() {
+  endContrast();
   if (hero.dataset.face === "out") { turn++; hush(); scene.mouth(0); scene.npc("idle"); }
   else if (hero.dataset.state !== "idle") choose(at);
   scene.sound(false);
