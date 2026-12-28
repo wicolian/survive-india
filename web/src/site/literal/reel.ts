@@ -39,6 +39,27 @@ export function brush(g: CanvasRenderingContext2D, board: string) {
   };
 }
 
+/** WebKit gives the last picture of a film a length below zero, which every player reads as 82 days. This writes 1 there.
+ *  Only the lengths of pictures in `moof > traf > trun` are looked at, and a film without that mistake stays as it is. */
+export function mendFilm(film: ArrayBuffer): ArrayBuffer {
+  const v = new DataView(film);
+  const walk = (from: number, to: number): void => {
+    for (let at = from; at + 8 <= to;) {
+      const size = v.getUint32(at), end = at + size, name = String.fromCharCode(v.getUint8(at + 4), v.getUint8(at + 5), v.getUint8(at + 6), v.getUint8(at + 7));
+      if (size < 8 || end > to) return;
+      if (name === "moof" || name === "traf") walk(at + 8, end);
+      if (name === "trun" && size >= 16) {
+        const flags = v.getUint32(at + 8) & 0xffffff, count = v.getUint32(at + 12);
+        const first = at + 16 + (flags & 1 ? 4 : 0) + (flags & 4 ? 4 : 0), step = [0x100, 0x200, 0x400, 0x800].filter((f) => flags & f).length * 4;
+        if (flags & 0x100) for (let i = 0, o = first; i < count && o + 4 <= end; i++, o += step) if (v.getUint32(o) > 0x7fffffff) v.setUint32(o, 1);
+      }
+      at = end;
+    }
+  };
+  walk(0, film.byteLength);
+  return film;
+}
+
 export interface Tape {
   /** The film, or null when this browser made none. */
   stop(): Promise<File | null>;
@@ -61,7 +82,8 @@ export function tape(canvas: HTMLCanvasElement, ctx: () => AudioContext, connect
       async stop() {
         if (rec.state !== "inactive") await new Promise<void>((done) => { rec.onstop = () => done(); rec.onerror = () => done(); rec.stop(); });
         undo();
-        const kind = rec.mimeType.split(";")[0] ?? "", film = new Blob(parts, { type: kind });
+        const kind = rec.mimeType.split(";")[0] ?? "", raw = new Blob(parts, { type: kind });
+        const film = kind.includes("mp4") ? new Blob([mendFilm(await raw.arrayBuffer())], { type: kind }) : raw;
         return film.size > 20_000 ? new File([film], `survive-india.${kind.includes("mp4") ? "mp4" : "webm"}`, { type: kind }) : null;
       },
       drop() { if (rec.state !== "inactive") rec.stop(); undo(); },

@@ -1,5 +1,7 @@
 /* The song after a good deal: the street has the whole screen, and the words stand at the bottom. A tap anywhere brings the bill. */
 .game .stage[data-song], .game .stage[data-song] canvas { height: 100lvh; }
+/* A short phone makes the street dark under the words of a ride. Here the street is what there is to see. */
+.game .stage.stage[data-song] { opacity: 1; }
 .game .stage[data-song]::after { height: 36%; }
 .play .song { position: fixed; inset: 0; z-index: 3; display: grid; align-content: space-between; justify-items: center; width: 100%; padding: calc(1rem + var(--safe-t)) 1.25rem calc(2.25rem + var(--safe-b)); color: var(--jasmine); text-align: center; -webkit-tap-highlight-color: transparent; }
 .play .song:focus-visible { outline-offset: -6px; }

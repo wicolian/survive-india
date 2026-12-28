@@ -87,14 +87,55 @@ const go: Line = (b) => {
   };
 };
 
-/** The seller has no auto: she shows what lies on the cart, on this side and on that side. */
-const wares: Line = (b) => {
+/** The fruit seller weighs: her two hands are the pans of a balance, one goes up when the other goes down. */
+const weigh: Line = (b) => {
   const n = Math.floor(b), left = n % 2 === 0, d = down(b), s = left ? 1 : -1, beat = pulse(b, 4);
+  const pan = (up: boolean): Hand => [[0.25, up ? 0.62 : 0.22, 0.3], [0.35, 0.1, 0.93], [0, 1, -0.1]];
   return {
-    l: left ? SHOW : HIP, r: flip(left ? HIP : SHOW), hip: [-s * 0.07, -0.03 - d * 0.06, 0],
-    feet: left ? [[0.03, 0.07 * (1 - d), 0.03], [-0.04, 0, 0]] : [[0.04, 0, 0], [-0.03, 0.07 * (1 - d), 0.03]],
-    shrug: [left ? beat * 0.03 : 0, left ? 0 : beat * 0.03], yaw: s * 0.12, lean: 0.08, side: s * 0.14, twist: s * 0.22, headRoll: -s * 0.24, headYaw: s * 0.2, headPitch: -0.04,
-    browL: 0.7, browR: 0.7, smile: 1, squint: 0.4,
+    l: pan(left), r: flip(pan(!left)), hip: [-s * 0.08, -0.03 - d * 0.07, 0],
+    feet: left ? [[0.03, 0.08 * (1 - d), 0.03], [-0.04, 0, 0]] : [[0.04, 0, 0], [-0.03, 0.08 * (1 - d), 0.03]],
+    shrug: [left ? 0.05 : -0.01, left ? -0.01 : 0.05], lean: 0.08, side: -s * 0.17, twist: s * 0.06, headRoll: s * 0.24, headYaw: s * 0.26, headPitch: 0.02 - beat * 0.06,
+    browL: left ? 1 : 0.2, browR: left ? 0.2 : 1, smile: 0.8, squint: 0.3,
+  };
+};
+
+/** Then she carries the basket: both hands hold it on her head, her hips swing far out, and she turns once under it. */
+const basket: Line = (b) => {
+  const n = Math.floor(b), left = n % 2 === 0, d = down(b), s = left ? 1 : -1, hold: Hand = [[0.17, 0.86, 0.06], [-0.35, 0.93, 0.05], [-0.93, -0.35, 0.1]];
+  return {
+    l: hold, r: flip(hold), hip: [s * 0.12, -0.04 - d * 0.07, 0], feet: left ? [[0.06, 0, 0.03], [-0.03, 0.1 * (1 - d), 0.06]] : [[0.03, 0.1 * (1 - d), 0.06], [-0.06, 0, 0.03]],
+    shrug: [0.03, 0.03], spin: ease(2, 3.05, b), lean: 0, side: -s * 0.2, twist: s * 0.1, headRoll: -s * 0.08, headPitch: -0.05, headYaw: s * 0.16, browL: 0.8, browR: 0.8, smile: 1, squint: 0.5,
+  };
+};
+
+/** The flower seller measures the garland by the arm, as they do in the market: far out to one side, then to the other. */
+const measure: Line = (b) => {
+  const n = Math.floor(b), left = n % 2 === 0, d = down(b), s = left ? 1 : -1, out = ease(0, 0.4, b % 1), near: Hand = [[0.1, 0.44, 0.26], [-0.6, 0.5, 0.6], [-0.2, 0.2, -0.95]];
+  const far: Hand = [[0.12 + 0.2 * out, 0.44 + 0.2 * out, 0.26 - 0.04 * out], [0.8, 0.5, 0.3], [0, -0.35, 0.93]];
+  return {
+    l: left ? far : near, r: flip(left ? near : far), hip: [s * 0.07, -0.04 - d * 0.07, 0], feet: left ? [[0.07, 0, 0.02], [-0.03, 0.12 * (1 - d), 0]] : [[0.03, 0.12 * (1 - d), 0], [-0.07, 0, 0.02]],
+    shrug: [left ? 0.03 : 0, left ? 0 : 0.03], yaw: s * 0.1, lean: 0.06, side: s * 0.12, twist: s * 0.2, headRoll: s * 0.16, headYaw: s * 0.32, headPitch: 0.04, browL: 0.8, browR: 0.8, smile: 1, squint: 0.35,
+  };
+};
+
+/** Then he throws flowers: both hands scoop them up from below and let them fly, and he turns once in the rain. */
+const petals: Line = (b) => {
+  const n = Math.floor(b), left = n % 2 === 0, d = down(b), s = left ? 1 : -1, up = b % 1 > 0.4, scoop: Hand = [[0.13, 0.22, 0.32], [-0.2, 0.2, 0.95], [-0.1, 1, 0]];
+  const fly: Hand = [[0.34, 0.76, 0.12], [0.5, 0.85, 0.1], [-0.1, 0.1, 1]];
+  return {
+    l: up ? fly : scoop, r: flip(up ? fly : scoop), hip: [s * 0.05, up ? 0 : -0.14, 0], feet: left ? [[0.05, 0, 0.02], [-0.05, 0.16 * (1 - d), 0.06]] : [[0.05, 0.16 * (1 - d), 0.06], [-0.05, 0, 0.02]],
+    shrug: up ? [0.05, 0.05] : [0, 0], spin: ease(2, 3.05, b), lean: up ? -0.05 : 0.26, side: -s * 0.1, twist: 0, headRoll: s * 0.16, headPitch: up ? -0.2 : 0.12, browL: up ? 1 : 0.4, browR: up ? 1 : 0.4, smile: 1, squint: 0.5,
+  };
+};
+
+/** "One more for you": it comes up from the cart and goes to you, from the left hand and from the right, with the other hand on the heart. */
+const gift: Line = (b) => {
+  const n = Math.floor(b / 2), left = n % 2 === 0, d = down(b), s = left ? 1 : -1, take = b % 2 < 0.7, beat = pulse(b, 4);
+  const give: Hand = take ? [[0.3, 0.06, 0.2], [0.2, -0.6, 0.75], [-0.3, 0.6, 0.5]] : [[0.1, 0.44 + beat * 0.03, 0.42], [-0.05, 0.3, 0.95], [0, 0.95, -0.3]];
+  return {
+    l: left ? give : CHEST, r: flip(left ? CHEST : give), hip: [s * 0.05, (take ? -0.2 : -0.06) - d * 0.05, take ? -0.04 : 0.04], feet: left ? [[0.05, 0, 0.1], [-0.05, 0, 0]] : [[0.05, 0, 0], [-0.05, 0, 0.1]],
+    shrug: [left ? beat * 0.03 : 0, left ? 0 : beat * 0.03], lean: take ? 0.3 : 0.2, side: s * (take ? 0.16 : -0.06), twist: s * (take ? 0.2 : -0.16), headRoll: s * (take ? 0.1 : -0.22), headPitch: take ? 0.12 : -0.08, headYaw: 0,
+    browL: take ? 0.3 : 1, browR: take ? 0.3 : 1, smile: 1, squint: take ? 0.1 : 0.5,
   };
 };
 
@@ -142,9 +183,9 @@ const hold: Line = (b) => {
 
 const STILL: Move = { l: CHEST, r: flip(CHEST), hip: [0, 0, 0], feet: [[0, 0, 0], [0, 0, 0]], shrug: [0, 0], spin: 0, yaw: 0, lean: 0.05, side: 0, twist: 0, headYaw: 0, headPitch: 0, headRoll: 0, browL: 0.5, browR: 0.5, smile: 1, squint: 0.4, point: false, wink: 0 };
 
-/** Which move belongs to which line. A word about the road gets the road, and the bull of the Tamil song is ridden like an auto. */
-export type Steps = "ride" | "wares" | "bull";
-const STEPS: Record<Steps, Line[]> = { ride: [come, go, big, sit], wares: [come, wares, big, sit], bull: [go, climb, go, big] };
+/** Which move belongs to which line. A seller has no auto, so nobody drives and nobody pats a seat at a cart. A word about the road gets the road, and the bull of the Tamil song is ridden like an auto. */
+export type Steps = "ride" | "fruit" | "flowers" | "bull";
+const STEPS: Record<Steps, Line[]> = { ride: [come, go, big, sit], fruit: [come, weigh, basket, gift], flowers: [come, measure, petals, gift], bull: [go, climb, go, big] };
 
 /** `b`: beats since the first beat of the first line. Below zero he is still on his way. */
 export function moveAt(b: number, hit: number, style: Style, steps: Steps): Move {

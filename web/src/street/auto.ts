@@ -28,6 +28,8 @@ export interface Ride {
   lean: THREE.Vector3 | null;
   /** A cart: the seller walks behind it at this speed (metres in a second). There is no engine. */
   walks?: number;
+  /** What lies on the cart. */
+  sells?: "fruit" | "flowers";
   /** Its own lamp near the face: x, y, z, power. */
   bulb?: [number, number, number, number];
   lamps: V3[];

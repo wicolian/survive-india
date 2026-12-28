@@ -557,7 +557,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     if (song) {
       beat = ((song.at() - song.first) * song.bpm) / 60;
       lastHit = song.hit;
-      driver.dance(beat, song.hit, styleOf(city.id), ride.walks ? "wares" : city.id === "chennai" ? "bull" : "ride");
+      driver.dance(beat, song.hit, styleOf(city.id), ride.sells ?? (city.id === "chennai" ? "bull" : "ride"));
       shared.glow.value = mood.glow * (1 + (beat < 0 ? 0 : 0.75 * pulse(beat, 4)));
     } else if (film > 0 && winAge < 0) shared.glow.value = mood.glow;
     film = song ? Math.min(1, film + dt / 0.75) : Math.max(0, film - dt / 0.9);
