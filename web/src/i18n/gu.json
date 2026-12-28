@@ -141,6 +141,8 @@
   "ear.takesTime": "આ અવાજ માટે સમય લાગે છે. આગળ વધો, અને પછીથી ફરી આવો.",
   "ear.thisTime": "આ વખતે: {heard}",
   "ear.oneMore": "{done} હવે બરાબર છે. હજી એક: {right}, {wrong} નહીં.",
+  "ear.twoSounds": "આ વખતે બે અવાજ. પહેલાં: {part}.",
+  "ear.unsureOf": "{sound} વિશે મને ખાતરી નથી.",
   "ear.orLater": "અથવા આગળ વધો, અને પછીથી આના પર પાછા આવો.",
   "ear.missing": "{meant} નો અવાજ બરાબર સંભળાયો નહીં.",
   "ear.missingTip": "તેને ફરી એકવાર કહો, થોડા ધીમેથી.",

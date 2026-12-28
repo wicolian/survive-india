@@ -141,6 +141,8 @@
   "ear.takesTime": "This sound takes time. Carry on, and come back to it later.",
   "ear.thisTime": "This time: {heard}",
   "ear.oneMore": "{done} is right now. One more: {right}, not {wrong}.",
+  "ear.twoSounds": "Two sounds this time. First: {part}.",
+  "ear.unsureOf": "I am not sure about the {sound}.",
   "ear.orLater": "Or carry on, and come back to it later.",
   "ear.missing": "{meant} did not come through.",
   "ear.missingTip": "Say it once more, a little slower.",

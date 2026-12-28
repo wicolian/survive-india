@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EarWord, SlipKind } from "../contract";
-import { change, markHeard, markMeant, nextAim, type Aim } from "./aim";
+import { change, columns, markHeard, markMeant, newsOf, nextAim, type Aim } from "./aim";
 
 type Try = [heard: string, roman: string, kind: SlipKind, at: number[]];
 const slip = (meant: string, meantRoman: string, [heard, heardRoman, kind, at]: Try, tip = kind): EarWord =>
@@ -40,5 +40,38 @@ describe("the part of a word to change", () => {
     const next = show(say("ಪರ್ತೀರಾ", "partiiraa", "voicing", [0]), unclear);
     expect(next).toMatchObject({ aim: { done: "tii", tip: "voicing" }, meant: "|ba|rtiiraa", change: { right: "b", wrong: "p" } });
     expect(nextAim(next.aim, say("ಪರ್ತೀರಾ", "partiiraa", "voicing", [0]))).not.toHaveProperty("done");
+  });
+});
+
+/** Each try of "bartiiraa": what crates/ear gives for it. */
+const TRIES = {
+  bartiraa: ["ಬರ್ತಿರಾ", "bartiraa", "length", [1]],
+  partiraa: ["ಪರ್ತಿರಾ", "partiraa", "voicing", [0, 1]],
+  partiiraa: ["ಪರ್ತೀರಾ", "partiiraa", "voicing", [0]],
+} satisfies Record<string, Try>;
+
+describe("the last try next to the one before", () => {
+  const after = (...tries: (keyof typeof TRIES)[]) => {
+    let aim: Aim | undefined, w!: EarWord;
+    for (const t of tries) aim = nextAim(aim, (w = slip("ಬರ್ತೀರಾ", "bartiiraa", TRIES[t])));
+    return { news: newsOf(aim!), rows: columns(w, aim!)!.map((c) => `${c.need.join("")}/${c.came.join("")}${c.off ? ` ${c.off}` : ""}`) };
+  };
+  const unsure = { what: "unsure", sound: "b" } as const;
+  it.each<[string, (keyof typeof TRIES)[], ReturnType<typeof after>["news"], string[]]>([
+    ["says nothing new about the first one", ["bartiraa"], null, ["bar/bar", "tii/ti aim", "raa/raa"]],
+    ["tells a second sound, and does not blame it yet", ["bartiraa", "partiraa"], { what: "two" }, ["bar/par once", "tii/ti aim", "raa/raa"]],
+    ["blames it when two tries agree", ["bartiraa", "partiraa", "partiraa"], null, ["bar/par wrong", "tii/ti aim", "raa/raa"]],
+    ["is not sure of a sound that is right again", ["bartiraa", "partiraa", "bartiraa"], unsure, ["bar/bar", "tii/ti aim", "raa/raa"]],
+    ["is not sure when it comes and goes", ["bartiraa", "partiraa", "bartiraa", "partiraa"], unsure, ["bar/par once", "tii/ti aim", "raa/raa"]],
+    ["lets a doubt go when two tries agree that it is right", ["bartiraa", "partiraa", "bartiraa", "bartiraa"], null, ["bar/bar", "tii/ti aim", "raa/raa"]],
+    ["does not blame a sound that comes and goes when it is next", ["bartiraa", "partiraa", "bartiraa", "partiiraa"], unsure, ["bar/par doubt", "tii/tii", "raa/raa"]],
+    ["goes to the next sound when the first is right", ["bartiraa", "partiiraa"], { what: "next" }, ["bar/par aim", "tii/tii", "raa/raa"]],
+  ])("%s", (_, tries, news, rows) => {
+    expect(after(...tries)).toEqual({ news, rows });
+  });
+
+  it("lines nothing up when it is not clear which letters belong together", () => {
+    const w = slip("ಅರವತ್ತು", "aravattu", ["ನೂರಐವತ್ತು", "nuuraaivattu", "other", [0]]);
+    expect(columns(w, nextAim(undefined, w)!)).toBeNull();
   });
 });

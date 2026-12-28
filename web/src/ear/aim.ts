@@ -10,7 +10,12 @@ export interface Aim {
   tip: string;
   /** The part before this one, that came out right in the last try. */
   done?: string | undefined;
+  /** The parts that were off, for each time that the ear could tell. The last one is the last try. */
+  offs: number[][];
+  /** The sound of each part that was off once: "b". */
+  sounds: Record<number, string>;
 }
+type Place = Pick<Aim, "part" | "lead">;
 
 /** A word around one part of it. */
 export type Marked = [before: string, part: string, after: string];
@@ -40,13 +45,13 @@ function leadOf(at: number, meant: string, heard: string): number {
 const moved = ([before, part, after]: Marked, lead: string): Marked =>
   lead && part.startsWith(lead) ? [before + lead, part.slice(lead.length), after] : [before, part, after];
 
-export function markMeant(w: Both, { part, lead }: Aim): Marked | null {
+export function markMeant(w: Both, { part, lead }: Place): Marked | null {
   const parts = cut(w.meant, w.meantRoman);
   return parts?.[part] === undefined ? null : moved(around(parts, part), parts[part].slice(0, lead));
 }
 
 /** The same part in what the ear heard. Null: it is not clear which letters that is. */
-export function markHeard(w: Both, { part, lead }: Aim): Marked | null {
+export function markHeard(w: Both, { part, lead }: Place): Marked | null {
   const meant = cut(w.meant, w.meantRoman)?.[part], heard = heardAround(w, part);
   return meant !== undefined && heard ? moved(heard, meant.slice(0, lead)) : null;
 }
@@ -54,7 +59,7 @@ export function markHeard(w: Both, { part, lead }: Aim): Marked | null {
 const onset = (s: string) => /^[^aeiou]*/.exec(s)![0];
 
 /** What to say and what came out, as short as it can be: "b" and "p", or "tii" and "ti". */
-export function change(w: Both, aim: Aim): { right: string; wrong: string } | null {
+export function change(w: Both, aim: Place): { right: string; wrong: string } | null {
   const right = markMeant(w, aim)?.[1], wrong = markHeard(w, aim)?.[1];
   if (!right || !wrong || right === wrong) return null;
   const a = onset(right), b = onset(wrong);
@@ -65,21 +70,73 @@ export function change(w: Both, aim: Aim): { right: string; wrong: string } | nu
 function partOf(w: Both, { kind, at }: EarSlip): number {
   const vowel = kind === "length" || kind === "vowel";
   const fits = at.length > 1 && at.find((part) => {
-    const meant = markMeant(w, { part, lead: 0, tip: "" })?.[1], heard = markHeard(w, { part, lead: 0, tip: "" })?.[1];
+    const meant = markMeant(w, { part, lead: 0 })?.[1], heard = markHeard(w, { part, lead: 0 })?.[1];
     return meant && heard && meant !== heard && (onset(meant) === onset(heard)) === vowel;
   });
   return typeof fits === "number" ? fits : (at[0] ?? 0);
 }
 
-function aimAt(w: EarWord, slip: EarSlip): Aim {
-  const part = partOf(w, slip), whole = { part, lead: 0, tip: slip.tip };
-  return { ...whole, lead: leadOf(part, markMeant(w, whole)?.[1] ?? "", markHeard(w, whole)?.[1] ?? "") };
-}
+const placeOf = (w: Both, part: number): Place =>
+  ({ part, lead: leadOf(part, markMeant(w, { part, lead: 0 })?.[1] ?? "", markHeard(w, { part, lead: 0 })?.[1] ?? "") });
 
 /** What to work on after this try. A try that tells nothing changes nothing. */
 export function nextAim(was: Aim | undefined, w: EarWord): Aim | undefined {
   const slip = w.verdict === "slip" ? w.slip : undefined;
-  const stays = was && { part: was.part, lead: was.lead, tip: was.tip };
-  if (!slip || (stays && slip.at.includes(stays.part))) return stays;
-  return { ...aimAt(w, slip), ...(stays && { done: markMeant(w, stays)?.[1] }) };
+  if (!slip) {
+    const { done: _, ...stays } = was ?? {};
+    return was && (stays as Aim);
+  }
+  const sounds = { ...was?.sounds };
+  for (const part of slip.at) {
+    const place = placeOf(w, part), sound = change(w, place)?.right ?? markMeant(w, place)?.[1];
+    if (sound) sounds[part] = sound;
+  }
+  const heard = { offs: [...(was?.offs ?? []), slip.at], sounds };
+  if (was && slip.at.includes(was.part)) return { part: was.part, lead: was.lead, tip: was.tip, ...heard };
+  return { ...placeOf(w, partOf(w, slip)), tip: slip.tip, ...heard, ...(was && { done: markMeant(w, was)?.[1] }) };
+}
+
+/** What the last try says next to the one before it.
+ *  two: one more sound is off now. next: the sound to work on is right, and here is another one.
+ *  unsure: the ear heard this sound right in one try and wrong in the other, so nobody is told that it is wrong. */
+export type News = { what: "two" } | { what: "next" } | { what: "unsure"; sound: string };
+export function newsOf({ part, done, offs, sounds }: Aim): News | null {
+  const last = offs.at(-1) ?? [], before = offs.at(-2);
+  if (!before) return null;
+  // Off for the first time is news. Off and right again, or off once more after that, is a doubt.
+  const flips = (i: number) => last.includes(i) !== before.includes(i) && offs.slice(0, -1).some((off) => off.includes(i));
+  const doubt = done ? (flips(part) ? part : undefined) : [...before, ...last].find((i) => i !== part && flips(i));
+  if (doubt !== undefined) return sounds[doubt] ? { what: "unsure", sound: sounds[doubt] } : null;
+  if (done) return { what: "next" };
+  return last.length === 2 && last.some((i) => !before.includes(i)) ? { what: "two" } : null;
+}
+
+/** One part of the word to say, over the same part of what came out. The end of a part closes it: the r of "bar". */
+export interface Column {
+  need: [part: string, end: string];
+  came: [part: string, end: string];
+  /** aim: the part to work on. doubt: that one too, and the ear is not sure of it. wrong: off in both of the last two tries. once: only in the last one, so it gets no blame. */
+  off?: "aim" | "doubt" | "wrong" | "once" | undefined;
+}
+
+/** Null: it is not clear which letters stand for which. */
+export function columns(w: EarWord, aim: Aim): Column[] | null {
+  const need = cut(w.meant, w.meantRoman), came = cut(w.heard, w.heardRoman);
+  if (!need || !came) return null;
+  if (need.length !== came.length) {
+    const a = markMeant(w, aim), b = markHeard(w, aim);
+    return a && b && a.map((text, i) => ({ need: [text, ""], came: [b[i]!, ""], off: i === 1 ? "aim" as const : undefined }));
+  }
+  const last = aim.offs.at(-1) ?? [], before = aim.offs.at(-2) ?? [];
+  const mine = aim.done && newsOf(aim)?.what === "unsure" ? "doubt" : "aim";
+  const leads = need.map((text, i) => text.slice(0, i === aim.part ? aim.lead : leadOf(i, text, came[i]!)));
+  const split = (parts: string[], i: number): [string, string] => {
+    const own = (j: number) => (parts[j]?.startsWith(leads[j]!) ? leads[j]!.length : 0);
+    return [parts[i]!.slice(own(i)), (parts[i + 1] ?? "").slice(0, own(i + 1))];
+  };
+  return need.map((_, i) => ({
+    need: split(need, i),
+    came: split(came, i),
+    off: !last.includes(i) ? undefined : i === aim.part ? mine : before.includes(i) ? "wrong" : "once",
+  }));
 }

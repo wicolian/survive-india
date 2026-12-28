@@ -56,3 +56,13 @@ it("says that it is not sure when a try tells nothing, and keeps the tip", async
   expect(unclear).toMatch(/ha\[LLi\].*Not sure\. Say the whole line.*Curl the tongue back for LL\./);
   expect(unclear).not.toContain("This time");
 });
+
+it("tells a second sound, blames it only when two tries agree, and says when the ear is not sure", async () => {
+  const [line, one, agrees, back] = await cards("ok,ok,slip", "two,two,slip");
+  expect(line).toContain("You need");
+  expect(one).toMatch(/This time: goD\[ti\]ni.*Slowly.*Two sounds this time\. First: tee\. Make the ee long/);
+  expect(one).not.toContain("You need");
+  expect(agrees).toContain("This time: [go]D[ti]ni");
+  expect(agrees).not.toContain("Two sounds");
+  expect(back).toMatch(/This time: koD\[ti\]ni.*I am not sure about the k\. Make the ee long/);
+});

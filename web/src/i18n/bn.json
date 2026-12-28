@@ -141,6 +141,8 @@
   "ear.takesTime": "এই শব্দটির উচ্চারণে একটু সময় লাগছে। এগিয়ে যান, পরে আবার চেষ্টা করুন।",
   "ear.thisTime": "এইবার: {heard}",
   "ear.oneMore": "{done} এখন ঠিক আছে। আর একটা: {right}, {wrong} নয়।",
+  "ear.twoSounds": "এইবার দুটি ধ্বনি। আগে: {part}।",
+  "ear.unsureOf": "{sound} নিয়ে আমি নিশ্চিত নই।",
   "ear.orLater": "অথবা এগিয়ে যান, পরে এটায় ফিরে আসুন।",
   "ear.missing": "{meant} ঠিকমতো শোনা যায়নি।",
   "ear.missingTip": "আরেকবার বলুন, একটু ধীরে।",

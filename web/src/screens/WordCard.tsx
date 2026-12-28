@@ -1,5 +1,5 @@
 import { useGame } from "../game/live";
-import { change, markHeard, markMeant, nextAim } from "../ear/aim";
+import { change, columns, markMeant, newsOf, nextAim } from "../ear/aim";
 import { inDoubt, canMishear } from "../ear/doubt";
 import { evidence } from "../ear/listens";
 import { canRetryPhrase, LATER_TRIES, showsScript, type Ear, type Heard as Sound } from "../game/store";
@@ -30,11 +30,13 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
     onTap: () => (onCompare ? onCompare(what === "right") : void game.listenTo(what)),
   });
   const yours = word.verdict === "ok" ? "right" : other || asks || word.verdict === "unsure" ? "unsure" : "wrong";
+  // A try of this one word did not pass.
+  const missed = !fixed && !!ear.takes[ear.open] && !asks;
   const sounds = fixed
     ? [sound("before", t("ear.playBefore"), "wrong"), sound("yours", t("ear.playNow"), "right")]
     : [
         sound("yours", t(onCompare ? "sound.learner" : "ear.playYours"), yours),
-        ...(own ? [sound("own", t("ear.playOwn"), "right")] : word.audio ? [sound("right", t("sound.need"), "right")] : []),
+        ...(own ? [sound("own", t("ear.playOwn"), "right")] : word.audio ? [sound("right", t(missed && !onCompare ? "say.slow" : "sound.need"), "right")] : []),
       ];
   // First how it is right, then the own try.
   if (tried) sounds.reverse();
@@ -63,23 +65,27 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
     </p>
   ) : null;
 
-  // What the last try was. Only what the ear reported: a part that is right now, or the letters that came out.
-  const missed = !!ear.takes[ear.open] && !asks;
-  const now = missed && slip && aim ? { off: change(word, aim), heard: markHeard(word, aim) } : null;
-  const thisTry = !aim || !missed ? null
+  // What the last try was. Only what the ear reported.
+  const came = aim && missed && slip ? { roman: word.heardRoman, columns: columns(word, aim) } : null;
+  const thisTry = !aim || !missed || came ? null
     : sayWhole ? sayWhole
-    : now ? (aim.done && now.off ? rich("ear.oneMore", { done: <b>{aim.done}</b>, right: <b>{now.off.right}</b>, wrong: now.off.wrong })
-      : rich("ear.thisTime", { heard: <b>{now.heard ? <MarkedWord parts={now.heard} /> : word.heardRoman}</b> }))
     : word.verdict === "missing" ? t("ear.missing", { meant })
     : t("ear.unsure");
-  const wayOut = ear.tries > 1 && ear.tries < LATER_TRIES && !ear.dropped && <> <span className="or-later">{t("ear.orLater")}</span></>;
+  // Before the tip: what is new next to the try before.
+  const said = came && aim ? newsOf(aim) : null;
+  const next = said?.what === "next" && aim ? change(word, aim) : null;
+  const news = !said || !mark ? null
+    : said.what === "two" ? rich("ear.twoSounds", { part: <b>{mark[1]}</b> })
+    : said.what === "unsure" ? rich("ear.unsureOf", { sound: <b>{said.sound}</b> })
+    : next && rich("ear.oneMore", { done: <b>{aim!.done}</b>, right: <b>{next.right}</b>, wrong: next.wrong });
+  const wayOut = ear.tries > 1 && ear.tries < LATER_TRIES && !ear.dropped && <> <span className="tip-line">{t("ear.orLater")}</span></>;
 
   const tip = fixed ? t("ear.fixed", { meant })
     : whole && attempt?.end ? t(attempt.end === "right" ? "ear.clear" : "fresh.open", { meant })
     : line ? sayWhole
     : other ? other
     : tried && ear.dropped && !whole ? t("try.open", { language: languageName(report.lang, state.ui) })
-    : aim?.tip && (slip || missed) ? <>{aim.tip}{wayOut}</>
+    : aim?.tip && (slip || missed) ? <>{news && <><span className="tip-line">{news}</span> </>}{aim.tip}{wayOut}</>
     : tried ? t("try.compare")
     : ear.dropped ? t("ask.dropped")
     : slip ? t("ask.line", { meant })
@@ -93,7 +99,7 @@ export function WordCard({ ear, onCompare, onHow }: { ear: Ear; onCompare?: ((ri
   return (
     <div className="word-card" role="status">
       <CorrectionCard
-        prompt={phrase} mark={mark} tried={thisTry} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!aim?.tip} meaning={word.slip?.meantMeaning}
+        prompt={phrase} mark={mark} tried={thisTry} came={came} lang={report.lang} roman={meant} text={word.meant} script={showsScript(state, report.lang)} capital={!aim?.tip} meaning={word.slip?.meantMeaning}
         sounds={sounds} busy={state.mic !== "off"} tip={tip} fold={t("start.more")} onOpen={onHow}
         proof={(slip || listens || several) && (() => (
           <>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAD } from "../audio/wav";
 import { useGame } from "../game/live";
 import type { Lang, OwnTalk, OwnTurn, OwnWord } from "../contract";
-import type { Marked } from "../ear/aim";
+import type { Column, Marked } from "../ear/aim";
 import { inDoubt } from "../ear/doubt";
 import { htmlLang, t } from "../i18n";
 import { CapitalHint } from "./CapitalHint";
@@ -29,6 +29,8 @@ interface CardProps {
   mark?: Marked | null | undefined;
   /** What the last try was. It takes the place of the meaning. */
   tried?: ReactNode;
+  /** The last try in letters, right under the word. `columns`: part under part, when it is clear which belong together. */
+  came?: { roman: string; columns: Column[] | null } | null | undefined;
   /** The hint about capital letters. A tip about the same sound says it better. */
   capital?: boolean;
   meaning?: string | undefined;
@@ -56,13 +58,33 @@ export const Sounds = ({ sounds, busy }: Pick<CardProps, "sounds" | "busy">) => 
 /** A word with one part marked. */
 export const MarkedWord = ({ parts: [before, part, after] }: { parts: Marked }) => <>{before}<mark>{part}</mark>{after}</>;
 
+const LONG_WORD = 11;
+/** The word to say and what came out, in one size, part under part. */
+function Pair({ mark, came: { roman, columns }, children }: { mark: ReactNode; came: NonNullable<CardProps["came"]>; children: ReactNode }) {
+  const n = columns?.length ?? 1;
+  const letters = Math.max(roman.length, columns?.map((c) => c.need.join("")).join("").length ?? 0);
+  const cell = (i: number, row: 1 | 2) => ({ gridColumn: i + 2, gridRow: `r${row}` });
+  return (
+    <p className="say line-up" data-long={letters > LONG_WORD || undefined} style={{ "--letters": letters, gridTemplateColumns: `minmax(0, 1fr) repeat(${n}, auto) minmax(0, 1fr)` } as CSSProperties}>
+      {columns ? columns.map(({ need: [part, end], off }, i) => <span key={i} style={cell(i, 1)}>{off === "aim" || off === "doubt" ? <mark>{part}</mark> : part}{end}</span>) : <span style={cell(0, 1)}>{mark}</span>}
+      {children}
+      <span className="line-up-when">{t("ear.thisTime", { heard: "" })}</span>
+      {columns ? columns.map(({ came: [part, end], off }, i) => (
+        <span key={i} className="line-up-came" style={cell(i, 2)}>{off === "once" || off === "doubt" ? <span className="once">{part}</span> : off ? <mark>{part}</mark> : part}{end}</span>
+      )) : <span className="line-up-came" style={cell(0, 2)}>{roman}</span>}
+    </p>
+  );
+}
+
 /** The one look of a correction, in the ride and in the own talk: the word, both sounds, one tip, and one fold. */
-export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, mark, tried, meaning, sounds, busy, ...rest }: CardProps) {
+export function CorrectionCard({ lang, roman, text, script = true, capital = true, prompt, mark, tried, came, meaning, sounds, busy, ...rest }: CardProps) {
+  const shown = mark ? <MarkedWord parts={mark} /> : roman;
+  const own = script && <span className="say-own" lang={htmlLang(lang)}>{text}</span>;
   return (
     <CorrectionFrame text={text} {...rest}>
       {prompt ?? <div className="hint">
-        <p className="say">{mark ? <MarkedWord parts={mark} /> : roman}{script && <> <span className="say-own" lang={htmlLang(lang)}>{text}</span></>}</p>
-        {tried ? <div className="this-try">{tried}</div> : meaning && <p className="say-means">{meaning}</p>}
+        {came ? <Pair mark={shown} came={came}>{own}</Pair> : <p className="say">{shown}{own && <> {own}</>}</p>}
+        {tried ? <div className="this-try">{tried}</div> : !came && meaning && <p className="say-means">{meaning}</p>}
         {capital && <CapitalHint text={roman} />}
       </div>}
       <Sounds sounds={sounds} busy={busy} />
