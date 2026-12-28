@@ -209,3 +209,76 @@ async fn a_question_keeps_its_answer_when_the_fare_would_make_it_too_long() {
     assert_eq!(out.npc.meaning, "The road is always busy here!");
     assert_eq!(out.npc.text, "ಇಲ್ಲಿ ಯಾವಾಗಲೂ ರಸ್ತೆಯಲ್ಲಿ ತುಂಬಾ ವಾಹನಗಳಿರುತ್ತವೆ!");
 }
+
+/// A lower request is still a counter. Agreement in either the spoken words or the caption would contradict it.
+#[tokio::test]
+async fn a_counter_that_sounds_like_a_deal_uses_the_scene_fare_instead() {
+    for (line, meaning) in [
+        ("ಅಷ್ಟು ಸಾಕು ಬಿಡಿ", "My price is lower now"),
+        ("ಒಪ್ಪಿದೆ!", "My price is lower now"),
+        ("ಆಯ್ತು, ಅಷ್ಟೇ", "My price is lower now"),
+        ("ಸ್ವಲ್ಪ ಇಳಿಸಿದ್ದೀನಿ", "Certainly, that much is enough."),
+    ] {
+        let town = Town::new(move |b| {
+            if !b["messages"][1]["content"].as_str().unwrap().contains("ಕೊಡ್ತೀನಿ")
+                || b["response_format"]["json_schema"]["schema"]["properties"].get("act").is_some()
+            {
+                return "not json".into();
+            }
+            json!({"line": line, "meaning": meaning}).to_string()
+        });
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let (mut session, quote) = town.at_a_price(scene).await;
+        let out = town.say(&mut session, "ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ ಕೊಡ್ತೀನಿ").await;
+        assert!(out.receipt.is_none() && 120 < out.money.asked && out.money.asked < quote.money.asked);
+        let price = town.library.numbers(scene.lang).unwrap().say(out.money.asked).unwrap();
+        assert!(scene.lines[&engine::Move::Counter].iter().any(|l| {
+            out.npc.text == l.text.replace(engine::PRICE, price)
+                && out.npc.meaning == engine::pick(&l.meaning, engine::EN).replace(engine::PRICE, &out.money.asked.to_string())
+        }), "{line}: {} ({})", out.npc.text, out.npc.meaning);
+    }
+}
+
+/// The price can stand, or the offer can be far too low. Neither means yes. A real deal still allows agreement.
+#[tokio::test]
+async fn a_held_price_keeps_its_meaning_in_every_street_language() {
+    use edge::desk::{Feel, Past};
+    use engine::{Mood, Move, Tone};
+    let answer = Rc::new(RefCell::new(String::new()));
+    let reply = answer.clone();
+    let town = Town::new(move |_| reply.borrow().clone());
+    let desk = Desk::new(&town.sarvam, &town.library);
+    for (id, line) in [
+        ("bengaluru-auto", "ಅಷ್ಟು ಸಾಕು"),
+        ("chennai-auto", "போதும்"),
+        ("hyderabad-auto", "చాలు"),
+        ("kochi-auto", "മതി"),
+        ("mumbai-auto", "पुरे"),
+        ("kolkata-taxi", "দিলেই হবে"),
+        ("ahmedabad-auto", "ચાલશે"),
+        ("delhi-auto", "काफी हैं"),
+        ("amritsar-auto", "ਬਹੁਤ ਨੇ"),
+        ("bhubaneswar-auto", "ଦେଲେ ହେବ"),
+    ] {
+        let scene = town.library.scene(id).unwrap();
+        *answer.borrow_mut() = json!({"line": line, "meaning": "Fine"}).to_string();
+        for mv in [Move::Hold, Move::TooLow, Move::Agree] {
+            let words = desk.word(scene, mv, Mood::Idle, Feel::Visitor, Tone::Plain, "120", engine::EN, 200, None, Past::default()).await;
+            assert_eq!(words.is_some(), mv == Move::Agree, "{id} {mv:?}: {words:?}");
+        }
+    }
+}
+
+/// A plain command to a stranger slipped into the answer to the song offer.
+#[tokio::test]
+async fn a_customer_gets_the_respectful_imperative_even_in_a_joke() {
+    use edge::desk::{Feel, Past};
+    use engine::{Mood, Move, Tone};
+    for (line, allowed) in [("ಮೊದಲು ದುಡ್ಡು ಕೊಡು!", false), ("ಇಲ್ಲಿ ಬಾ", false), ("ಮೊದಲು ದುಡ್ಡು ಕೊಡಿ!", true), ("ಇಲ್ಲಿ ಬನ್ನಿ", true)] {
+        let town = Town::new(move |_| json!({"line": line, "meaning": "Please!"}).to_string());
+        let scene = town.library.scene("bengaluru-auto").unwrap();
+        let desk = Desk::new(&town.sarvam, &town.library);
+        let reply = desk.word(scene, Move::Nudge, Mood::Happy, Feel::Visitor, Tone::Plain, "Can I sing?", engine::EN, 200, None, Past::default()).await;
+        assert_eq!(reply.is_some(), allowed, "{line}");
+    }
+}
