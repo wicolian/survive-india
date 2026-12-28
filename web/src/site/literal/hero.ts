@@ -220,7 +220,7 @@ async function happen(mine: number, shot: Shot) {
 }
 
 /** A recorded voice says the line, and the street runs from the answer that the ear gave for this same clip. No request is sent. */
-async function recorded(mood: Mood) {
+async function recorded(mood: Mood, afterDare?: string) {
   const mine = ++turn;
   if (mood === "right") dare = false;
   hush();
@@ -235,32 +235,35 @@ async function recorded(mood: Mood) {
   delete hero.dataset.told;
   scene.npc("listening");
   mic.focus({ preventScroll: true });
-  note.textContent = mood === "slip" ? copy.exampleSlip : copy.computerSays;
-  const played = await play(clip(line, mood), { each: (t) => light(words, wordAt(mood, t)) }).catch(() => false);
+  note.textContent = afterDare ? `${afterDare} ${copy.recordedSlip}` : mood === "slip" ? copy.exampleSlip : copy.computerSays;
+  const playing = play(clip(line, mood), { each: (t) => light(words, wordAt(mood, t)) }).catch(() => false);
+  // Even a stalled download must not hold the scene. Cancel late audio before the driver's reply.
+  const played = await (afterDare ? Promise.race([playing, wait(line.clips[mood].seconds * 1000 + 1200).then(() => false)]) : playing);
   if (mine !== turn) return;
   light(words, -1);
-  if (!played) return idle(copy.own.noSound);
+  if (!played && !afterDare) return idle(copy.own.noSound);
+  if (!played) hush();
   // The right line leaves the phrase ready to repeat. It is not a score for the visitor.
   if (mood === "right") {
     void warmUp(clip(line, "slip")).catch(() => {});
     return choose(at);
   }
-  result(mine, { mood, heard: line.heard, thing: line.wrong, plain: keptPlain(mood), proof, own: null });
+  result(mine, { mood, heard: line.heard, thing: line.wrong, plain: keptPlain(mood), proof, own: null }, undefined, afterDare);
 }
 
-function result(mine: number, answer: Shot, liveCheck?: string) {
+function result(mine: number, answer: Shot, liveCheck?: string, afterDare?: string) {
   shot = answer;
   const { heard, plain } = answer;
   hero.dataset.state = answer.mood;
   // Only the word aligned to this clip counts. A whole transcript or a tentative hearing is not evidence.
   const keptWord = heard === line.heard && plain === line.meant && proof === "fact";
   const showEvidence = liveCheck && dare && keptWord;
-  $("[data-title]").textContent = !heard ? (dare ? copy.held : copy.clear)(line.driver, line.meant.en)
+  $("[data-title]").textContent = afterDare ?? (!heard ? copy.clear(line.driver, line.meant.en)
     : !liveCheck ? copy.example(proof === "fact" ? line.driver : "", heard.en)
     : showEvidence ? copy.dareEvidence(line.meant.en, line.driver, heard.en)
     : dare ? copy.dared(proof === "fact" ? copy.drove(line.driver) : HEARD.sounded, heard.en)
     : proof !== "fact" ? copy.tentative(heard.en)
-    : copy.contrast(line.meant.en, line.driver, heard.en);
+    : copy.contrast(line.meant.en, line.driver, heard.en));
   const other = $<HTMLButtonElement>("[data-word=heard]");
   tile($<HTMLButtonElement>("[data-word=meant]"), line.meant);
   // A different slip has no matching audio. Never play the stock recording under its label.
@@ -273,8 +276,8 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   const reply = heard ? (heard === line.heard ? line.reply : null) : line.yes;
   const driver = reply && "audio" in reply && reply.audio ? ` ${copy.replyVoice}` : "";
   // The transcript is named only when it really did keep the intended word.
-  const missed = !showEvidence && keptWord ? copy.transcript(line.meant.en) : "";
-  $("[data-from]").textContent = !liveCheck ? copy.resultOfRecording : dare && !heard ? copy.heldWhy : "";
+  const missed = !afterDare && !showEvidence && keptWord ? copy.transcript(line.meant.en) : "";
+  $("[data-from]").textContent = afterDare ? copy.recordedSlip : !liveCheck ? copy.resultOfRecording : "";
   $("[data-how]").textContent = [asked && copy.toBeSure(proof === "alone", heard!, line.meant), missed, liveCheck && liveCheck + driver].filter(Boolean).join(" ");
   // A right line leads to the ride, and to the dare. So does the dare. A slip leads to another try. After a recording it is the first one.
   const on = dare || !heard;
@@ -291,7 +294,7 @@ function result(mine: number, answer: Shot, liveCheck?: string) {
   ride.classList.toggle("main", dare);
   wrong.classList.toggle("main", !dare);
   $("[data-dare-how]").textContent = copy.dareHow(line.dare, line.heard.roman);
-  $("[data-wrong]").hidden = !dare || !!heard;
+  $("[data-retry-dare]").hidden = !afterDare;
   // The example is ready before somebody asks for it.
   if (!heard) void warmUp(clip(line, "slip")).catch(() => {});
   face("out");
@@ -448,18 +451,18 @@ function answer(mine: number, report: EarReport, only: boolean, own: AudioBuffer
   const w = report.words[only ? 0 : line.at]!, other = report.words.find((x) => x !== w && x.verdict === "slip");
   const text = w.plain ?? "";
   const plain: Word = text === line.meant.own ? line.meant : text === line.heard.own ? line.heard : { own: text || report.heard, roman: w.plainRoman ?? "", en: "" };
+  if (dare && (w.verdict !== "slip" || inDoubt(w) || w.heard !== line.heard.own)) {
+    kept = null;
+    return void recorded("slip", w.verdict === "ok" ? copy.held(line.driver, line.meant.en) : copy.dareUnsure);
+  }
   if (w.verdict === "ok" && !other) {
     return result(mine, { mood: "right", heard: null, thing: line.right, plain, proof, own }, checked(report));
   }
   // The second listen decides, as in the ride: a slip after all, or a word that nobody can tell. There is no third question.
-  // It was on purpose, so there is no second question. The visitor tried to say the near word: when that is what the listens wrote
-  // most, it "sounded like" it, also when they are too few to blame somebody for a slip. Else nobody can tell.
-  const meantIt = dare && !other && w.verdict === "unsure" && w.heard === line.heard.own;
-  if (dare && !other && w.verdict !== "slip" && !meantIt) return again(copy.notSure);
-  if (meantIt || (w.verdict === "slip" && (!only || decide(w).end === "slip"))) {
+  if (w.verdict === "slip" && (!only || decide(w).end === "slip")) {
     const known = w.heard === line.heard.own;
     const heard = known ? line.heard : { own: w.heard, roman: w.heardRoman, en: w.slip?.heardMeaning ?? copy.somethingElse };
-    proof = meantIt ? "sounded" : !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
+    proof = !inDoubt(w) ? "fact" : report.state === "gentle" ? "sounded" : "alone";
     asked = dare || proof === "fact" ? null : w.heard;
     return result(mine, { mood: "slip", heard, thing: known ? line.wrong : "?", plain, proof, own }, checked(report, question === w.heard));
   }
@@ -567,7 +570,7 @@ whenResting(() => {
 const touch = () => { take(leave); openSound(); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-play]")) b.onclick = () => { touch(); void recorded(b.dataset.play as Mood); };
 mic.onclick = () => { touch(); void listen(false); };
-$("[data-dare]").onclick = () => { touch(); dare = true; void listen(false); };
+$("[data-retry-dare]").onclick = $("[data-dare]").onclick = () => { touch(); dare = true; void listen(false); };
 $("[data-try]").onclick = () => { touch(); void listen(asked !== null); };
 for (const b of hero.querySelectorAll<HTMLButtonElement>("[data-again]")) b.onclick = () => { touch(); choose(hero.dataset.face === "out" ? next : at); };
 // The words under the mic are a part of it.
