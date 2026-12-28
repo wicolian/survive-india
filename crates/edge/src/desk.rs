@@ -932,6 +932,11 @@ impl<'a, T: Transport> Desk<'a, T> {
         let means = call.settle(answer).map_err(|e| self.note(format!("what they said, for the screen: {e}"))).ok()?;
         let means = no_title(means.trim());
         let good = (2..=300).contains(&means.chars().count()) && !means.contains(['{', '}', '<', '>', '\n']);
+        // On the live site on 28 Dec 2026 "170 rupees" became "Seventeen hundred rupees". A price must be the same price, or nothing is told.
+        let amounts = |text: &str| -> std::collections::BTreeSet<u32> {
+            self.library.numbers(lang).map(|n| n.find(text).iter().map(|a| a.value).filter(|a| *a >= FEW).collect()).unwrap_or_default()
+        };
+        let good = good && amounts(&said) == amounts(&means);
         (good && can_be_read(&means, shown_in) && !self.library.insults(&means, shown_in)).then_some(means)
     }
 

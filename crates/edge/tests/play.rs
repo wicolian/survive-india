@@ -1373,3 +1373,13 @@ async fn what_he_heard_is_told_in_the_language_of_the_app_or_not_at_all() {
     assert!(receipt["used"].as_array().unwrap().iter().any(|u| u["product"] == "Mayura" && u["calls"] == 3), "{receipt}");
     assert!(street.means(&p.session, "ಮಳೆ ಬಂತು", NOW + edge::play::LIFE_MS + 1).await.is_err(), "the ride is over");
 }
+
+/// On the live site "170 ರೂಪಾಯಿ" was told as "Seventeen hundred rupees". In a talk about a price that is worse than nothing.
+#[tokio::test]
+async fn a_price_that_he_heard_is_told_as_the_same_price_or_not_at_all() {
+    for (told, shown) in [("Seventeen hundred rupees.", false), ("1700 rupees.", false), ("Rupees only.", false), ("170 rupees.", true)] {
+        let p = Player::new(Mock::default().translation("170 ರೂಪಾಯಿ.", told));
+        let means = p.street().means(&p.session, "170 ರೂಪಾಯಿ.", NOW).await.unwrap();
+        assert_eq!(means.is_some(), shown, "{told}: {means:?}");
+    }
+}
