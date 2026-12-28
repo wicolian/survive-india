@@ -18,7 +18,7 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 2. Then a recorded computer voice says the same line with a flat tongue, and a lizard lands on the auto. Tap **Try it yourself** and say *halli* to do it with your own voice. If speech to text wrote “village” and Manju clearly heard “lizard”, you see both answers together.
 3. Take the dare: **Can you get Manju below ₹200?** The goal stands under his price until you reach it. Then you choose: take it, or try for less.
 
-Cannot talk now? Tap **Hear it** or **Hear a mistake**, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
+Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
 ## One ride
 
