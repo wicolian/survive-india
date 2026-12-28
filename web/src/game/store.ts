@@ -702,7 +702,7 @@ export function createGame(d: Deps, ui: Lang) {
       const line = before.say.find((l) => sameLine(l.text, report.meant));
       remember(report, clip, line);
       // He understood it. That is all we know, and it is enough for the receipt.
-      const right = line && !clip.computer && !turn.misheard && !turn.heard?.wrong && !turn.askPrice && turn.mood !== "confused" && report.words.length > 0 && report.words.every((w) => w.verdict === "ok");
+      const right = line && !clip.computer && !turn.misheard && !turn.heard?.wrong && !turn.askPrice && turn.mood !== "confused" && report.words.length > 0 && report.words.every((w) => w.verdict === "ok" && !w.disputed);
       const long = (l: Line | null | undefined) => (l ? wordsOf(l.text).length : 0);
       const price = turn.money.paid ?? turn.money.asked;
       const drop = price > 0 ? Math.max(0, before.money.asked - price) : 0;

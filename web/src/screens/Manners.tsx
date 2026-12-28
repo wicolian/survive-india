@@ -45,5 +45,5 @@ export function Unsure() {
   const open = state.again === "open" ? all.filter((w) => w.word !== state.unsure.at(-1)?.word) : all;
   if (!open.length) return null;
   const words = open.slice(-3).map((w) => w.roman).join(", ");
-  return <p className="note not-sure">{rich("end.unsure", { word: <b>{words}</b> })}</p>;
+  return <p className="note not-sure">{rich("ear.notHeard", { word: <b>{words}</b> })}</p>;
 }
