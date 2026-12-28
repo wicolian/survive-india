@@ -68,6 +68,9 @@ export function firstUi(): Lang {
   return uiLangs.find((l) => l === kept) ?? uiLangs.find((l) => l === asked) ?? guessUi();
 }
 
+/** "Hmm" and "haa" in the voice of the character, made once by web/scripts/hums.py. */
+export const humsOf = (scene: string): string[] => [0, 1, 2].map((n) => `${import.meta.env.BASE_URL}hums/${scene}/${n}.mp3`);
+
 /** `other` puts something else in the place of a part: a recorded voice for the microphone, for example. */
 export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): Game {
   const game: Game = createGame(
@@ -90,7 +93,7 @@ export function openGame(net: Transport, ui: Lang, other: Partial<Deps> = {}): G
       loadUi,
       ...storage,
       // A ride that plays by itself brings its own microphone, and it must not be offered as the ride of the player.
-      ...(other.recorder ? {} : { ride: rideInTab, micWorks }),
+      ...(other.recorder ? {} : { ride: rideInTab, micWorks, react: { nod: street.nod, hums: humsOf } }),
       ...other,
     },
     ui,

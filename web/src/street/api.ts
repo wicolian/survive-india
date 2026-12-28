@@ -8,6 +8,7 @@
 // 25 Dec: the canvas sends a DOM event "street:quality" when `quality` changes while it runs.
 // 25 Dec: the state "angry", calmed(), warm().
 // 25 Dec: sound(), look(), win(), frame(), and the option `backend`.
+// 28 Dec: nod().
 // 26 Dec: big(), prepareBig(), after(): the literal street of the home page (literal.ts).
 
 /** "angry": the driver gets out (a seller comes round the cart), walks close to the player and tells the player off. People
@@ -38,6 +39,8 @@ export interface StreetHandle {
   calmed(): void;
   /** The player said a kind word: a nod and a hand on the chest, 1.6 s, on top of any state. Call it once for each time. */
   warm(): void;
+  /** He heard something and thinks about it: two small nods, or the head to one side. About 1 s, on top of any state. */
+  nod(kind: "nod" | "tilt"): void;
   /** Show a thing the street heard ("lizard", "tooth", "rat"). `null` takes it away. */
   prop(kind: string | null): void;
   /** The big moment: the thing falls out of the sky next to the driver, lands and grows. "slip" makes it as big as the auto and

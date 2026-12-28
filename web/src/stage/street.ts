@@ -36,6 +36,7 @@ export const street = {
     if (feel !== now.npc) handle?.npc(feel);
     now.npc = feel;
   },
+  nod: (kind: "nod" | "tilt") => void handle?.nod(kind),
   mouth(level: number) {
     handle?.mouth(level);
     if (!handle) document.querySelector<HTMLElement>(".stage")?.style.setProperty("--mouth", level.toFixed(2));

@@ -256,6 +256,8 @@ export interface Driver {
   sigh(): void;
   /** A nod, and a hand on the chest. */
   warm(): void;
+  /** He heard you: two small nods, or the head to one side. */
+  nod(kind: "nod" | "tilt"): void;
 }
 
 export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean): Driver {
@@ -509,7 +511,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
   let boredAt = 2, bored = 0, habit = HABITS.length - 1;
   let interest: THREE.Vector3 | null = null, interestFrom = -99, clock = 0;
   let cross = false, free = 0, way: number | null = null, gait = 0, pace = 0;
-  let tell = 0, tellAt = 0, waits = false, sighAge = 99, warmAge = 99, heat = 0;
+  let tell = 0, tellAt = 0, waits = false, sighAge = 99, warmAge = 99, heat = 0, nodAge = 99, tilts = false;
 
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), pole = new THREE.Vector3();
   const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(0, 0, 0, "YXZ"), m1 = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), browSize = new THREE.Vector3(1, 1, 1);
@@ -658,6 +660,10 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     // the long breath out after "sorry": up, then everything sinks
     sighAge += dt;
     warmAge += dt;
+    nodAge += dt;
+    const half = (from: number, long: number) => (nodAge > from && nodAge < from + long ? Math.sin(((nodAge - from) / long) * Math.PI) : 0) * life;
+    if (tilts) addRoll += half(0, 1.1) * 0.17;
+    else addPitch += half(0, 0.4) * 0.17 + half(0.4, 0.36) * 0.1;
     const fill = calm ? 0 : smooth(0, 0.3, sighAge) * (1 - smooth(0.32, 0.85, sighAge)), sink = calm ? 0 : smooth(0.35, 0.85, sighAge) * (1 - smooth(1.1, 1.7, sighAge));
     const kind = smooth(0, 0.2, warmAge) * (1 - smooth(1.25, 1.65, warmAge));
     const bow = calm ? kind * 0.5 : (Math.sin(Math.min(1, warmAge / 0.62) * Math.PI) * 0.75 + (warmAge > 0.62 ? Math.sin(Math.min(1, (warmAge - 0.62) / 0.5) * Math.PI) * 0.4 : 0)) * (warmAge < 1.2 ? 1 : 0);
@@ -858,6 +864,7 @@ export function makeDriver(mats: Materials, noise: THREE.Texture, calm: boolean)
     walk(f, to, st, pa) { free = f; way = to; gait = st; pace = pa; },
     sigh() { sighAge = 0; },
     warm() { warmAge = 0; },
+    nod(kind) { nodAge = 0; tilts = kind === "tilt"; },
     dress(p) {
       const shade = (c: number, by: number) => new THREE.Color(c).multiplyScalar(by).getHex();
       uSkin.value.set(p.skin);

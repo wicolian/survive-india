@@ -28,6 +28,7 @@ export interface Stage {
   mouth(l: number): void;
   calmed(): void;
   warm(): void;
+  nod(kind: "nod" | "tilt"): void;
   prop(kind: string | null): void;
   big(kind: string | null, mood?: BigMood): void;
   prepareBig(kinds: readonly string[]): Promise<void>;
@@ -617,6 +618,7 @@ export async function openStage(canvas: HTMLCanvasElement, opts: StreetOptions, 
     mouth: driver.mouth,
     calmed,
     warm: driver.warm,
+    nod: driver.nod,
     prop(kind) {
       const old = shown;
       shown = props.show(kind);

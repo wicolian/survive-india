@@ -101,6 +101,11 @@ export interface EarWord {
   plain?: string;
   plainRoman?: string;
   /**
+   * Only in the game: the word is "ok" by the close listens, but the whole line was written with `plain`, another word. It counts as
+   * before, and it is no slip. The page gives it no tick, because the line that he heard has the other word.
+   */
+  disputed?: true;
+  /**
    * Only for a slip in the game: this word in a new sentence, for the end of the ride (content/again). No native speaker has
    * checked it. Missing: we have no sentence for the word, so do not make the offer.
    */

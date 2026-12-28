@@ -268,6 +268,12 @@ export interface Deps {
   micWorks?: { save(): void; load(): boolean };
   /** The recordings that the player kept on this device. */
   takes?: Pick<Takes, "find" | "right" | "slipped">;
+  /** What he does while his answer is on its way. Not in a ride that plays by itself: that one is a recording. */
+  react?: {
+    nod(kind: "nod" | "tilt"): void;
+    /** Short sounds in his voice that say nothing: "hmm", "haa". */
+    hums(scene: string): string[];
+  };
   /** Where the words that come back are kept: the account, or a demo that brings its own. */
   practice?: Pick<typeof account, "practise" | "practiseResult">;
 }
@@ -289,6 +295,9 @@ const THEN_NOW_MS = 350;
 const WARM_MS = 200;
 /** His words wait for his voice, but not longer than this. */
 const VOICE_MS = 2500;
+/** His "hmm" waits so long for the answer. With the answer in hand it is sure that the line was not rude. */
+const HUM_MS = 250;
+const VOICE_IN_HAND_MS = 60;
 /** One line is sent before its end so many times at most: each time costs money. */
 const AHEAD = 2;
 /** Time to see that the street heard the hello, before the driver comes. */
@@ -413,6 +422,25 @@ export function createGame(d: Deps, ui: Lang) {
     d.speaker.stop();
     return ++flow;
   };
+
+  let nods = 0, lines = 0, hums = 0;
+  /** He heard that the player is done: a small sign, and no word yet. */
+  const nod = () => {
+    if (!isAngry(state.turn)) d.react?.nod(nods++ % 3 === 2 ? "tilt" : "nod");
+  };
+  /** "Hmm", while his answer or his voice is still on its way. The voice takes over when it is there: `Speaker.hum`. Not after each
+   *  line, never the same one twice in a row, and nothing for a rude line. `answer` resolves when we know how he took the line. */
+  async function hum(id: number, answer: Promise<TurnOut | null>): Promise<void> {
+    const sounds = d.react?.hums(state.scene?.id ?? "") ?? [];
+    if (!sounds.length || isAngry(state.turn) || lines++ % 3 === 2) return;
+    const known = answer.catch(() => null);
+    const turn = await Promise.race([known, d.wait(HUM_MS).then(() => null)]);
+    // When his voice is here too, it speaks now, and there is no wait to fill.
+    if (turn) await d.wait(VOICE_IN_HAND_MS);
+    if (id !== flow || isAngry(turn)) return;
+    void d.speaker.hum?.(sounds[hums++ % sounds.length]!, d.onMouth);
+    if (isAngry(await known) && id === flow) d.speaker.hush?.();
+  }
 
   const trouble = (e: unknown, again: () => void) => {
     if (e instanceof NetError && e.failure === "gone") d.ride?.save(null);
@@ -575,6 +603,7 @@ export function createGame(d: Deps, ui: Lang) {
     });
     voice = 0;
     began = Date.now();
+    for (const src of d.react?.hums(scene.id) ?? []) d.speaker.fetch?.(src);
     d.ride?.save(null);
     try {
       if (replay) return await answer(id, replay.turn, replay.turn, replay.clip);
@@ -608,6 +637,7 @@ export function createGame(d: Deps, ui: Lang) {
   function sendAhead(said: Promise<Clip>, line: string | undefined): Ahead {
     const before = state.turn!;
     const stop = new AbortController();
+    nod();
     const answer = (async () => {
       const clip = await said;
       const loud = await louder(clip);
@@ -629,13 +659,16 @@ export function createGame(d: Deps, ui: Lang) {
     try {
       const { signal } = abort!;
       signal.addEventListener("abort", () => sent?.stop());
-      const turn = await patient(id, (async () => {
+      if (!sent) nod();
+      const work = (async () => {
         const early = await sent?.answer;
         if (!early) return turnFor(before, whole, line, loud, signal);
         // The ear gave the places of the words in this clip.
         clip = { ...early.clip, ...(whole.early ? { early: true as const } : {}) };
         return early.turn;
-      })());
+      })();
+      if (whole.spoke) void hum(id, work);
+      const turn = await patient(id, work);
       if (id !== flow) return;
       await answer(id, before, turn, clip);
     } catch (e) {
@@ -651,7 +684,7 @@ export function createGame(d: Deps, ui: Lang) {
     const red = report ? firstRed(report.words) : -1;
     const asks = !!report && red >= 0 && inDoubt(report.words[red]!);
     const asked = before.say.find((l) => l.recall && recalls(l, state.seen) && sameLine(l.text, report?.meant ?? ""));
-    const found = asked && !clip.computer && report?.words.find((w) => w.meant === asked.recall && w.verdict === "ok");
+    const found = asked && !clip.computer && report?.words.find((w) => w.meant === asked.recall && w.verdict === "ok" && !w.disputed);
     set({
       turn,
       // The next lines can be fewer, and the old place would show none.
@@ -700,7 +733,7 @@ export function createGame(d: Deps, ui: Lang) {
       await d.wait(settleMs(report) - SETTLE.flip);
       if (id !== flow) return;
       if (!asks) d.buzz("slip");
-    } else if (report?.words.every((w) => w.verdict === "ok")) {
+    } else if (report?.words.every((w) => w.verdict === "ok" && !w.disputed)) {
       // Nothing to look at first, so he answers while the tiles are painted. "Good" is for a line where every word was clear.
       // A line with a word in the dark says nothing.
       void d.wait(settleMs(report)).then(() => id === flow && d.buzz("good"));
@@ -785,14 +818,15 @@ export function createGame(d: Deps, ui: Lang) {
 
   /** Where the line with the word of the front page is. A sorry that is owed comes first. */
   const lessonAt = (turn: TurnOut | null) => (owesSorry(turn) ? 0 : Math.max(0, turn?.say.findIndex((l) => holds(l.text, state.lesson)) ?? 0));
-  /** After the hello comes a short line. A long one with the word waits, and "Another" shows it first. */
+  /** After the hello comes a short line. A long one with the word waits under "Choose a reply". */
   const hintAt = (turn: TurnOut | null) => {
     // He asks for the price and for nothing else, and that line is the first one.
     if (turn?.askPrice && !owesSorry(turn)) return 0;
     const back = owesSorry(turn) ? -1 : (turn?.say.findIndex((l) => recalls(l, state.seen)) ?? -1);
     if (back >= 0) return back;
     const at = lessonAt(turn), words = (i: number) => wordsOf(turn?.say[i]?.text ?? "").length;
-    return !state.lesson?.returning && turn?.turn === 1 && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
+    // The server puts a long bid at the end, after the three short answers.
+    return !state.lesson?.returning && (turn?.turn === 1 || at > 2) && words(at) > SHORT_LINE && words(0) <= SHORT_LINE ? 0 : at;
   };
   const lessonFor = (scene: string) => {
     const lesson = d.load<Lesson>("lesson");

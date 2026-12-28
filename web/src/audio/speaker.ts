@@ -23,6 +23,11 @@ export interface Speaker {
   play(src: string | Blob, o?: PlayOptions): Promise<Played>;
   /** Gets a sound of the server now, for a `play` that comes soon. */
   fetch?(src: string): void;
+  /** A short sound under the wait for the next `play`. It is there until that sound is ready, and it never holds it up. Nothing
+   *  happens while another sound plays. */
+  hum?(src: string, onLevel?: (level: number) => void): Promise<void>;
+  /** Ends a hum, and nothing else. */
+  hush?(): void;
   stop(): void;
 }
 
@@ -58,6 +63,10 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
   el.preload = "auto";
   el.setAttribute("playsinline", "");
   let stop: (() => void) | null = null;
+  /** Ends the hum. The element is not stopped: the next sound takes it. */
+  let hush: (() => void) | null = null;
+  /** A sound of `play` has the element. */
+  let busy = false;
   let unlocked = false;
   const kept = new Map<string, Promise<{ url: string; levels: Promise<Float32Array | null> }>>();
 
@@ -82,6 +91,11 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
     return hit;
   };
 
+  const quiet = () => {
+    if (hush && !busy) el.pause();
+    hush?.();
+  };
+
   return {
     fetch: (src) => void load(src).catch(() => {}),
     unlock() {
@@ -95,7 +109,43 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
         () => (unlocked = false),
       );
     },
-    stop: () => stop?.(),
+    hush: quiet,
+    stop() {
+      quiet();
+      stop?.();
+    },
+    async hum(src, onLevel) {
+      if (busy) return;
+      hush?.();
+      let over = false;
+      const end = () => {
+        if (over) return;
+        over = true;
+        if (hush === end) hush = null;
+        onLevel?.(0);
+      };
+      hush = end;
+      const clip = await load(src).catch(() => null);
+      if (over) return;
+      if (!clip) return end();
+      let levels: Float32Array | null = null;
+      void clip.levels.then((l) => (levels = l));
+      el.src = clip.url;
+      el.playbackRate = 1;
+      el.onended = end;
+      el.onerror = null;
+      try {
+        await el.play();
+      } catch {
+        return end();
+      }
+      const tick = () => {
+        if (over || el.paused) return;
+        onLevel?.(levels?.[Math.floor(el.currentTime / STEP)] ?? 0);
+        requestAnimationFrame(tick);
+      };
+      tick();
+    },
     async play(src, o = {}) {
       stop?.();
       let dead = false;
@@ -125,6 +175,8 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
         let levels: Float32Array | null = null;
         if (o.onLevel) void clip.levels.then((l) => (levels = l));
 
+        hush?.();
+        busy = true;
         el.src = clip.url;
         el.preservesPitch = true;
         el.playbackRate = o.rate ?? 1;
@@ -153,6 +205,8 @@ export function createSpeaker(ride: () => string | undefined = () => undefined, 
       if (stop === halt) {
         el.onplaying = null;
         stop = null;
+        busy = false;
+        hush?.();
         el.pause();
         if (temporary) el.removeAttribute("src");
       }
