@@ -117,7 +117,16 @@ node bin/strict-ear.js check examples/clips/lizard.wav "ನಮ್ಮ ಹಳ್�
 
 Python and MCP start the same way: [`packages/strict-ear-py`](packages/strict-ear-py), [`packages/strict-ear-mcp`](packages/strict-ear-mcp). The HTTP contract is [`docs/ear/openapi.yaml`](docs/ear/openapi.yaml).
 
-**The whole game on your machine.** Steps, with a mock Sarvam that costs nothing: [`crates/edge/README.md`](crates/edge/README.md).
+**The whole game on your machine.** No key, no cost: a stand-in plays Sarvam. You need Rust, Node 22 or newer and Python 3.
+
+```bash
+rustup target add wasm32-unknown-unknown && cargo install worker-build
+git clone --depth 1 https://github.com/wicolian/survive-india && cd survive-india
+(cd web && npm ci && npm run build)
+crates/edge/dev.sh mock      # then open http://localhost:8820
+```
+
+With the real Sarvam, and every check that we run: [`crates/edge/README.md`](crates/edge/README.md).
 
 ## Limits
 

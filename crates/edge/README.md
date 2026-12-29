@@ -40,17 +40,16 @@ other hint than the language. It is the first listen of the ear, so it costs not
 
 ## Run it on your machine
 
-You need Rust with the `wasm32-unknown-unknown` target, `worker-build` (`cargo install worker-build`), Node and Python 3.
+You need Rust with the `wasm32-unknown-unknown` target, `worker-build` (`cargo install worker-build`), Node 22 or newer and Python 3.
 
 ```sh
+(cd web && npm ci && npm run build)   # the page itself, once, and again after a change in web/
 crates/edge/dev.sh mock          # http://localhost:8820, with a stand-in for Sarvam on port 8821. No key, no cost.
 crates/edge/dev.sh real          # the same with the real Sarvam. It costs money. Put SARVAM_API_KEY=... in .dev.vars first.
 ```
 
 The stand-in can hear: it writes text into sound and reads it back. Like the real one, it hides a slip in a whole line.
 Save a file in `crates/edge/src` to build again. Changes in other folders are not watched.
-
-The page itself comes from `web/dist`: run `npm run build` in `web/` first.
 
 ## Check it
 
@@ -76,7 +75,8 @@ is full. Since then a key counts at its address too, so that five keys at one ad
 In that run the key gets no answer, and the three checks after it never reach the limit of the day. No limit was passed. The
 owner of the project decides which of the two is right; until then the check stays as it is.
 
-Add `--voices http://127.0.0.1:8821` to the two Python scripts when the edge runs with the mock. With the real Sarvam they
+With the mock: `languages.py --mock`, `gentle.py --mock --edge http://127.0.0.1:8820`, and `check.py --voices http://127.0.0.1:8821`. In
+`check.py`, 10 of the 50 checks need the real Sarvam: dictation and the two recorded lizard clips. The mock does not have them. With the real Sarvam the scripts
 need `SARVAM_API_KEY` in the environment, for the voice of the player.
 
 `play.py` counts the two mistakes that matter: a word that was right and was called a slip, and a slip that nobody heard.
