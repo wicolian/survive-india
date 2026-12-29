@@ -67,7 +67,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #panel > * { pointer-events: auto; }
 #panel:has(.picture) { padding-top: 92px; }
 [data-view="end"] #panel { max-height: 100dvh; padding-top: 58px; }
-[data-view="win"] #panel, [data-view="start"] #panel { overflow: visible; }
+[data-view="win"] #panel { overflow: visible; }
+/* The button to the streets stays above it. */
+[data-view="start"] #panel { max-height: calc(100dvh - 54px - max(12px, env(safe-area-inset-top))); }
 .card { position: relative; padding: 17px 20px 13px; border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px #0007; animation: rise 0.34s var(--out); }
 .card > small { display: block; color: var(--soft); font-weight: 620; padding-right: 60px; }
 .big { margin: 3px 0 1px; font-size: 34px; line-height: 1.08; font-weight: 640; letter-spacing: -0.4px; text-wrap: balance; }
@@ -221,6 +223,7 @@ button:active { transform: scale(0.97); }
   #panel, #sub { left: 46%; }
   #panel { max-height: 100%; padding-top: 46px; }
   [data-view="end"] #panel { padding-top: 54px; }
+  [data-view="start"] #panel { max-height: calc(100dvh - 66px); padding-top: 0; }
   /* Small, so that it stays under the price on the meter. */
   .picture { width: 60px; height: 60px; }
   #panel:has(.picture) { padding-top: 56px; }

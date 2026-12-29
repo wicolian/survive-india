@@ -60,37 +60,51 @@ const problemOf = (e: unknown): MicProblem => {
   return "micbusy";
 };
 
-/** The first time, a person reads the question of the browser. After that a start is quick, or it is broken. */
+/** A person reads the question of the browser, and an iPhone can ask it again before any line. */
 const ASK_MS = 60_000;
+/** The microphone was given. From here a start is quick, or it is broken. */
 const START_MS = 10_000;
 /** The samples stopped in the middle of a line: this much after its hard stop the line ends without them. */
 const STALL_MS = 2500;
-let allowed = false;
-const askLimit = () => (allowed ? START_MS : ASK_MS);
 const free = (stream: MediaStream | null) => stream?.getTracks().forEach((t) => t.stop());
 
+/** The question that the browser has no answer for yet. It stays open when the one who asked has left. */
+let question: Promise<void> | null = null;
+export const micAsked = () => question !== null;
+const getMic = (audio: MediaStreamConstraints["audio"]) => {
+  const asked = navigator.mediaDevices.getUserMedia({ audio });
+  const mine = asked.then(() => {});
+  const answered = () => {
+    if (question === mine) question = null;
+  };
+  question = mine;
+  mine.then(answered, answered);
+  return asked;
+};
+let asks = 0;
+
 /** Asks for the microphone and closes it again, before a line that costs money or counts.
- *  iOS refuses the microphone to a page that only plays sound, so the role comes first. It stays: the caller speaks next, or changes it. */
-export async function askMic(): Promise<void> {
+ *  iOS refuses the microphone to a page that only plays sound, so the role comes first. It stays: the caller speaks next, or changes it.
+ *  `join`: an open question is not asked a second time. Its answer counts here too. */
+export async function askMic(join = false): Promise<void> {
   if (!navigator.mediaDevices?.getUserMedia) throw new MicError("unsupported");
   audioRole("play-and-record");
+  const mine = ++asks;
   let clock: ReturnType<typeof setTimeout> | undefined;
   try {
     // Also a stream that comes too late is closed.
-    const asked = navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-      allowed = true;
-      free(stream);
-    });
-    await Promise.race([asked, new Promise((_, no) => (clock = setTimeout(() => no(new Error("late")), askLimit())))]);
+    const asked = (join && question) || getMic(true).then(free);
+    await Promise.race([asked, new Promise((_, no) => (clock = setTimeout(() => no(new Error("late")), ASK_MS)))]);
   } catch (e) {
-    audioRole("playback");
+    if (mine === asks) audioRole("playback");
     throw new MicError(problemOf(e));
   } finally {
     clearTimeout(clock);
   }
 }
 
-export function createRecorder(): Recorder {
+/** `join`: a line waits for an open question, and the browser never has two of them. */
+export function createRecorder({ join = false } = {}): Recorder {
   let end: ((how: "finish" | "cancel") => void) | null = null;
 
   async function record(o: RecordOptions = {}): Promise<Clip> {
@@ -116,7 +130,7 @@ export function createRecorder(): Recorder {
       stuck = true;
       mine("cancel");
     };
-    let clock = setTimeout(late, askLimit());
+    let clock = setTimeout(late, ASK_MS);
     const within = (ms: number, then: () => void) => {
       clearTimeout(clock);
       clock = setTimeout(then, ms);
@@ -190,18 +204,20 @@ export function createRecorder(): Recorder {
 
     try {
       audioRole("play-and-record");
-      const asked = navigator.mediaDevices
-        .getUserMedia({
-          // Noise removal and echo removal are made for calls. They smear the short bursts that tell L from LL.
-          audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
-        })
-        .then((got) => {
-          allowed = true;
-          stream = got;
-          // It came after the end: nobody else would close it.
-          if (ended) free(got);
-          return got;
-        });
+      // Noise removal and echo removal are made for calls. They smear the short bursts that tell L from LL.
+      const ask = () => getMic({ channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true });
+      const next = () => {
+        if (ended) throw new DOMException("cancelled", "AbortError");
+        within(ASK_MS, late);
+        audioRole("play-and-record");
+        return ask();
+      };
+      const asked = (join && question ? question.then(next) : ask()).then((got) => {
+        stream = got;
+        // It came after the end: nobody else would close it.
+        if (ended) free(got);
+        return got;
+      });
       const got = await Promise.race([asked, over]).catch((e: unknown) => {
         throw ended ? e : new MicError(problemOf(e));
       });

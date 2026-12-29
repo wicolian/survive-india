@@ -72,3 +72,79 @@ describe("a microphone that does not start", () => {
     expect(await after(90_000, createRecorder().record())).toBe("micbusy");
   });
 });
+
+/** A microphone that works. Every question of the browser is answered by the test. */
+function goodPhone() {
+  phone();
+  const asked: { give(): void; refuse(): void }[] = [];
+  const tracks: { live: boolean }[] = [];
+  const mics: { connect(): unknown; onaudioprocess(e: unknown): void }[] = [];
+  const node = { connect: () => node, disconnect() {}, gain: { value: 1 } };
+  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: () => new Promise((yes, no) => asked.push({
+    give() {
+      const track = { live: true, stop() { this.live = false; }, addEventListener() {} };
+      tracks.push(track);
+      yes({ getTracks: () => [track], getAudioTracks: () => [track] });
+    },
+    refuse: () => no(new DOMException("no", "NotAllowedError")),
+  })) } });
+  vi.stubGlobal("AudioContext", class {
+    sampleRate = 16_000;
+    destination = node;
+    resume = async () => {};
+    createMediaStreamSource = () => node;
+    createGain = () => node;
+    createScriptProcessor = () => mics[mics.push({ connect: () => node, onaudioprocess() {} }) - 1];
+    close = async () => {};
+  });
+  /** One second of a voice. */
+  const talk = async () => {
+    await vi.advanceTimersByTimeAsync(1);
+    for (let i = 0; i < 8; i++) mics.at(-1)?.onaudioprocess({ inputBuffer: { getChannelData: () => new Float32Array(2048).map((_, n) => (n % 40 < 20 ? 0.3 : -0.3)) } });
+  };
+  return { asked, talk, live: () => tracks.filter((t) => t.live).length };
+}
+
+describe("the question of the browser", () => {
+  it("can come again, and a slow second answer still gives the line", async () => {
+    const { asked, talk, live } = goodPhone(), mic = createRecorder();
+    for (const slow of [1700, 11_500]) {
+      const line = mic.record();
+      expect(await after(slow, line)).toBe("still waiting");
+      asked.at(-1)!.give();
+      await talk();
+      mic.finish();
+      expect((await line).seconds).toBeGreaterThan(0.9);
+      expect(live()).toBe(0);
+    }
+  });
+
+  it("is never open twice for a page that joins it", async () => {
+    const { askMic } = await import("./recorder");
+    const { asked, talk, live } = goodPhone(), mic = createRecorder({ join: true });
+    // The player leaves while it is open, and comes back.
+    void askMic(true);
+    const back = askMic(true);
+    expect(asked.length).toBe(1);
+    asked[0]!.give();
+    await back;
+    expect(live()).toBe(0);
+    // The same in the middle of a line. The new line has its own microphone, and the old one is closed.
+    const left = mic.record(), line = mic.record();
+    expect(await after(1, left)).toBe("AbortError");
+    expect(asked.length).toBe(2);
+    asked[1]!.give();
+    await vi.advanceTimersByTimeAsync(1);
+    expect([asked.length, live()]).toEqual([3, 0]);
+    asked[2]!.give();
+    await talk();
+    mic.finish();
+    expect((await line).spoke).toBe(true);
+    // A no counts for everybody who waits.
+    void mic.record().catch(() => {});
+    const again = askMic(true);
+    asked[3]!.refuse();
+    expect(await after(1, again)).toBe("denied");
+    expect(asked.length).toBe(4);
+  });
+});

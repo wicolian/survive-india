@@ -2,7 +2,7 @@
 import type { EarReport, StreetOpen } from "../contract";
 import { chime } from "../audio/chime";
 import { LINE, WORD, type EndpointOptions } from "../audio/endpoint";
-import { askMic, createRecorder, MicError } from "../audio/recorder";
+import { askMic, createRecorder, micAsked, MicError } from "../audio/recorder";
 import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
@@ -23,7 +23,7 @@ const SOUND_MS = 4000, LONGEST_SOUND_MS = 12_000;
 /** The line of the second offer comes after this, so the wait for a voice is longer there. */
 const SHOW_MS = 4000;
 
-const mic = createRecorder();
+const mic = createRecorder({ join: true });
 const speaker = createSpeaker();
 const ear = createListener(mic, (line, wav, signal) => ask({ lang: line.lang, text: line.text, lesson: true }, wav, signal), (e) => broke(e));
 const film = createFilm($<HTMLVideoElement>("film"), $<HTMLVideoElement>("loop"));
@@ -38,7 +38,7 @@ let shut: StreetOpen | null = null;
 let why: "tap" | "again" | null = null;
 /** The lesson that is open. It is kept when the player leaves for a moment, and "Go on" takes it up at the same step. */
 let run: Run | null = null;
-/** An angry driver starts his street again by himself once. After that he waits for a tap: nobody may be there. */
+/** An angry driver starts his street again by himself once. After that he waits until the player starts a street: nobody may be there. */
 let alone = false;
 /** "Hear it again" while the line still plays: from its start. */
 let replay = false;
@@ -382,7 +382,7 @@ async function tapTurn(id: number, task: Task, line: Line): Promise<How> {
     here(id);
     if (what === "voice") {
       try {
-        await askMic();
+        await askMic(true);
         here(id);
         audioRole("playback");
         tapping = false;
@@ -566,11 +566,11 @@ async function go(r: Run) {
   void songs[`../../public/songs/${s.scene}.json`]?.().catch(() => {});
   try {
     if (r.anger?.out) throw new Enough();
-    if (!tapping && !r.asked) {
+    if (!tapping && (!r.asked || micAsked())) {
       card({ label: "First", big: "Let the page use your microphone", mean: `Then ${s.driver} can hear you.` });
       mike("wait", "Waiting for your OK");
       try {
-        await askMic();
+        await askMic(true);
         mic.warm?.();
       } catch (e) {
         if (!(e instanceof MicError)) throw e;
@@ -761,10 +761,14 @@ function path() {
 
 // ---- taps
 
+const byHand = (voice: boolean) => {
+  alone = false;
+  void lesson(voice);
+};
 const acts: Record<string, () => void> = {
-  start: () => void lesson(HAS_EAR && !shut),
-  quiet: () => void lesson(false),
-  restart: () => { alone = false; void lesson(!tapping); },
+  start: () => byHand(HAS_EAR && !shut),
+  quiet: () => byHand(false),
+  restart: () => byHand(!tapping),
   goon: () => run && void go(run),
   path: () => { if (stage.dataset.view !== "path") history.pushState({ path: true }, "", "?streets"); path(); },
   close: () => { history.pushState(null, "", `?scene=${stop.scene}`); start(); },
