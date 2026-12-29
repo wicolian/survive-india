@@ -58,6 +58,8 @@ SUMMARY = """## The fault, ready to send
 - The same price in words is always right (24 of 24). So the listener is not the cause.
 - Hear it: [digits-150-kn.mp3](digits-150-kn.mp3), made on 28 December 2026. First `150 ರೂಪಾಯಿ`, then `ನೂರ ಐವತ್ತು ರೂಪಾಯಿ`.
 - The nine other languages said all of their digit prices right (24 of 24 each).
+- Sarvam's latest TTS model has the same fault (29 December 2026, the same two voices and 12 prices): 120, 150, 220, 250 and 350 were wrong with both
+  voices, 10 of 24. In words 24 of 24 were right. Hear it: [digits-150-kn-latest.mp3](digits-150-kn-latest.mp3), first in digits, then in words.
 - Why it matters: a voice agent tells a Kannada customer 100 rupees when the bill is 150.
 - What we do until it is fixed: we write every price in words before we send it to the voice.
 """
