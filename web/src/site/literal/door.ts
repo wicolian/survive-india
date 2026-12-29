@@ -14,6 +14,7 @@ function show() {
   door.querySelector("[data-door-title]")!.textContent = copy.doorTitle(copy.languages[line.lang]);
   go.textContent = copy.talkTo(line.driver);
   go.href = `/majestic/?scene=${line.scene}`;
+  door.querySelector<HTMLAnchorElement>("[data-full]")!.href = `/play/?ride&story=${line.scene}`;
   still.alt = line.driver;
   if (!still.src.endsWith(`${from}/actor.webp`)) still.src = `${from}/actor.webp`;
   delete film.dataset.on;
