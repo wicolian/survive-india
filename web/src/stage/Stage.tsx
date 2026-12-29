@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../game/live";
 import { useSong } from "../game/song";
+import { pictureOf } from "../street/filmed";
 import { closeStreet, openStreet, street } from "./street";
 import { Still } from "./Still";
 
 export function Stage() {
   const { state } = useGame();
   const canvas = useRef<HTMLCanvasElement>(null);
-  // While 3D is starting, keep the loading picture. Only a confirmed fallback needs a day frame.
+  // While the films load, his picture stands here. Only a confirmed fallback gets the drawn street.
   const [live, setLive] = useState<boolean | null>(null);
 
   useEffect(() => {
     let gone = false;
-    // The words come first. The 3D street loads when the page is quiet.
+    // The words come first. The street loads when the page is quiet.
     const open = () => {
       if (!gone && canvas.current) void openStreet(canvas.current).then((ok) => !gone && setLive(ok));
     };
@@ -20,7 +21,7 @@ export function Stage() {
     const timer = idle ? idle(open, { timeout: 2500 }) : window.setTimeout(open, 600);
     const seen = () => (document.hidden ? street.pause() : street.resume());
     document.addEventListener("visibilitychange", seen);
-    // A phone that cannot keep up gives the 3D street back, and the still picture returns.
+    // A phone that cannot paint the films gives the street back, and the drawn one returns.
     const el = canvas.current;
     const given = () => street.off() && setLive(false);
     el?.addEventListener("street:quality", given);
@@ -97,7 +98,9 @@ export function Stage() {
       data-win={(state.screen === "receipt" && state.turn?.stage === "won") || undefined}
       aria-hidden="true"
     >
-      <Still city={scene?.city} scene={scene?.id} day={live === false ? day : undefined} thing={shown ? null : state.prop} />
+      {live === false || !scene
+        ? <Still city={scene?.city} scene={scene?.id} day={live === false ? day : undefined} thing={shown ? null : state.prop} />
+        : <img src={pictureOf(scene.id)} width={540} height={960} alt="" />}
       <canvas ref={canvas} />
       {!shown && day === "rain" && <div className="rain" />}
     </div>

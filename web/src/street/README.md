@@ -1,4 +1,8 @@
-# The 3D street
+# The street
+
+[filmed.ts](filmed.ts) is the street that players see: the films of [Street Stories](../../majestic/README.md), painted on one canvas. Add `?street=3d` to the address to see the one below, which we built first. Both follow [api.ts](api.ts).
+
+## The 3D street
 
 One street corner, 12 scenes, one person who listens to you. Say a word wrong and the wrong thing appears: a lizard, a tooth, a tiger. Say it right and the thing leaves.
 

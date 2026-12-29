@@ -24,7 +24,7 @@ Made for this project with the ElevenLabs sound effects API, each from the promp
 
 ## Street Stories
 
-The 12 people and their streets are characters of this game. Their pictures and films were made with image, video and lip-sync models through ElevenLabs, and so were the street sounds in the films, also the murmur of a crowd.
+The 12 people and their streets are characters of this game. Their pictures and films were made with image, video and lip-sync models through ElevenLabs, and so were the street sounds in the films, also the murmur of a crowd. The ride and the front page show the same films. There his voice is live and the films play without sound, so his lips do not match each word.
 
 Every spoken line in the lessons is a computer voice of Sarvam: the drivers and sellers in their films, the two words, and the lines for the player to repeat. The film at the end of a street plays the song of that street from the game. The lessons hold no recording of a player.
 
@@ -35,7 +35,7 @@ All under the [SIL Open Font License 1.1](https://openfontlicense.org/). Some fi
 | Font | Used for | Copyright |
 |---|---|---|
 | [Anek](https://github.com/EkType/Anek) | The ten languages with a driver | 2021 The Anek Project Authors |
-| [Baloo 2](https://github.com/EkType/Baloo2) | Painted signs on the 3D street | 2019 The Baloo 2 Project Authors, licence text in [`OFL.txt`](web/public/street/fonts/OFL.txt) |
+| [Baloo 2](https://github.com/EkType/Baloo2) | Painted signs on the earlier 3D street | 2019 The Baloo 2 Project Authors, licence text in [`OFL.txt`](web/public/street/fonts/OFL.txt) |
 | [Noto Nastaliq Urdu](https://github.com/notofonts/nastaliq) | Urdu, Kashmiri | 2022 The Noto Project Authors |
 | [Noto Sans Meetei Mayek](https://github.com/notofonts/meetei-mayek) | Manipuri | 2022 The Noto Project Authors |
 | [Noto Sans Ol Chiki](https://github.com/notofonts/ol-chiki) | Santali | 2022 The Noto Project Authors |

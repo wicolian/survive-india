@@ -40,8 +40,7 @@ html[lang="hi"] .intro .lead { max-width: none; font-size: clamp(1.3125rem, 6.4v
 .hero:not([data-rest])[data-state="idle"] [data-note] { cursor: pointer; font-weight: 600; }
 .hero-street { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--well); }
 .hero-street :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-street picture[hidden] { display: none; }
-.hero-street picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.hero-street picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
 .hero-street canvas { opacity: 0; transition: opacity 480ms linear; }
 .hero-street[data-live] canvas { opacity: 1; }
 .hero-street .thing { position: absolute; left: 40%; top: 1%; width: 40%; height: 35%; object-fit: contain; object-position: 50% 100%; translate: -50%; animation: arrive 520ms var(--settle); }
@@ -214,8 +213,6 @@ dialog.incoming-call { width: 100%; height: 100dvh; max-width: none; max-height:
     padding-block: clamp(2rem, 8svh, 5rem);
   }
   .hero-street { grid-area: 1 / 1 / -1; min-height: 34rem; }
-  .hero-street picture img { object-position: 50% 28%; }
-  @media (aspect-ratio > 2/1) { .hero-street picture img { object-position: 12% 50%; } }
   .intro { grid-area: 2 / 2; align-self: end; padding-bottom: 3rem; }
   .intro p { margin-top: 1rem; }
   .hero-sheet { grid-area: 3 / 2; }

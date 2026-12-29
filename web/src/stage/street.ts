@@ -1,14 +1,14 @@
 import type { CreateStreet, NpcState, StreetHandle, StreetLook } from "../street/api";
 import type { Feel } from "../game/tone";
 
-/** The 3D street, when it is built. The glob is empty until then, and the still picture stays. */
-const built = import.meta.glob<Record<string, unknown>>("../street/index.ts");
+/** The filmed street. `?street=3d` shows the one that we built before it. */
+const old3d = () => new URLSearchParams(location.search).get("street") === "3d";
 
 let handle: StreetHandle | null = null;
 let broken = false, painted = false;
 let picture: HTMLCanvasElement | null = null;
 let unguard = () => {};
-/** The cities that the 3D street has. A city that is not here keeps its still picture. */
+/** The cities that the street has. A city that is not here keeps its still picture. */
 const cities: readonly string[] = ["bengaluru", "chennai", "hyderabad", "delhi", "kolkata", "mumbai", "kochi", "ahmedabad", "amritsar", "bhubaneswar"];
 const now = { look: "dusk" as StreetLook, scene: "", npc: "idle" as NpcState, out: false, prop: null as string | null, fare: null as number | null, sound: false, cover: null as { bottom?: number; right?: number } | null };
 
@@ -56,7 +56,7 @@ export const street = {
     now.sound = on;
   },
   win: () => void handle?.win(),
-  /** Can he dance here? Only on a 3D street that shows this city, and not for a person who asked for less motion. */
+  /** Can he dance here? Only on a street that shows this city, and not for a person who asked for less motion. */
   dances: (city: string | undefined) => painted && !street.off() && street.has(city) && !matchMedia("(prefers-reduced-motion: reduce)").matches,
   dance: (song: Parameters<StreetHandle["dance"]>[0]) => void handle?.dance(song),
   /** The canvas for a film, when the phone keeps up with the street. `paint` is called after each picture. */
@@ -72,6 +72,9 @@ export const street = {
   pause: () => handle?.pause(),
   resume: () => handle?.resume(),
 };
+
+/** `?street=still` keeps the picture. */
+export const isStill = () => new URLSearchParams(location.search).get("street") === "still";
 
 /** A browser that draws 3D on the processor would freeze the talk button. It keeps the still picture.
  *  `?street=3d` and `?street=still` choose by hand. */
@@ -99,14 +102,12 @@ function guard(canvas: HTMLCanvasElement) {
   return () => window.removeEventListener("error", seen);
 }
 
-/** Resolves to true when the first 3D frame is on the canvas. False: keep the still picture. */
+/** Resolves to true when the first frame is on the canvas. False: keep the still picture. */
 export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
-  const load = Object.values(built)[0];
-  if (!load || handle || !canDraw()) return false;
+  if (handle || (old3d() ? !canDraw() : isStill())) return false;
   try {
-    const mod = await load();
-    const create = (mod.createStreet ?? mod.default) as CreateStreet;
-    const made = create(canvas, {
+    const { createStreet }: { createStreet: CreateStreet } = old3d() ? await import("../street/index") : await import("../street/filmed");
+    const made = createStreet(canvas, {
       quality: "auto",
       reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
@@ -130,7 +131,7 @@ export async function openStreet(canvas: HTMLCanvasElement): Promise<boolean> {
     painted = handle === made;
     return !street.off();
   } catch (e) {
-    console.warn("The 3D street did not start. The still picture stays.", e);
+    console.warn("The street did not start. The still picture stays.", e);
     closeStreet();
     return false;
   }

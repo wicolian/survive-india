@@ -2,6 +2,7 @@
 /* On a phone the street owns the part above the sheet, so the character is never behind it. */
 .stage { position: fixed; inset: 0 0 auto; height: 64vh; height: 64lvh; background: var(--night); }
 .stage > :is(svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage > img { position: absolute; inset: 0; width: 100%; height: 64lvh; object-fit: cover; object-position: 50% 8%; }
 .stage canvas { height: 64lvh; opacity: 0; transition: opacity 900ms ease-out; }
 .stage[data-live="true"] canvas { opacity: 1; }
 
@@ -712,7 +713,7 @@ button.talk { border-radius: var(--r-card); }
 
 /* A wide window: the sheet stands beside the street like a car door, the street keeps the middle */
 @media (min-width: 60rem) {
-  .stage, .stage:not([data-live="true"]), .stage canvas { height: 100%; }
+  .stage, .stage:not([data-live="true"]), .stage :is(canvas, img) { height: 100%; }
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 27rem; padding: 0 1.5rem 1.5rem; column-gap: 1.5rem; }
   .top { grid-column: 1 / -1; padding: 1.25rem 0; }
   .watch-tag, .tomorrow-tag { top: 1.25rem; left: 5.25rem; }
@@ -729,7 +730,7 @@ button.talk { border-radius: var(--r-card); }
 
 /* A phone on its side, or a very short window */
 @media (max-height: 30rem) and (min-width: 40rem) {
-  .stage, .stage:not([data-live="true"]), .stage canvas { height: 100%; }
+  .stage, .stage:not([data-live="true"]), .stage :is(canvas, img) { height: 100%; }
   .play { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 24rem; }
   /* The sheet covers the right side. The still picture moves over, so the driver is not behind it. */
   .stage:not([data-live="true"], [data-out], [data-npc="leaving"]) .still-cam:has(.street-frame) { translate: -190px 0; }
