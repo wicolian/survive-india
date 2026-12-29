@@ -8,11 +8,10 @@
 
 One tap on "Talk to Selvam" asks for the microphone and starts everything. No other tap is needed.
 
-1. **Two words.** You hear the word and the one that sounds almost like it. You do not speak yet.
-2. **The line.** You say the word in its line. After three misses the lesson goes on and marks this step "With help".
-3. **The first offer.** The driver names a price that is too high. You say a low offer.
-4. **The second offer.** Only the meaning is on the card. The line comes after four seconds or one miss. Then he agrees.
-5. **From memory.** You say the word again, and only its meaning is there.
+1. **The line.** You hear it once and say it. The card names what one slip makes of it: "lizard" for "village". The joke film plays only after you made that slip. After three misses the lesson goes on and marks this step "With help".
+2. **The first offer.** The driver names a price that is too high. You say a low offer.
+3. **The second offer.** Only the meaning is on the card. The line comes after four seconds or one miss. Then he agrees.
+4. **From memory.** You say the word again, and only its meaning is there.
 
 The driver never talks while the microphone is open. After two silent turns he waits for you, and the microphone is closed. A tap on a film skips it.
 
@@ -28,11 +27,12 @@ The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts
 - The stamp counts what you said. A line that you saw before you said it from memory is "With help".
 - In the last step one word is said alone. There the listen to the whole clip is enough, also in an everyday spelling (`remembered` in [`lesson.ts`](../src/majestic/lesson.ts)). It is a test of memory and not of the sound.
 - Kochi teaches "oraaL", one person, because people run "oru aaL" together.
+- Who taps hears both words first, to have something to choose from.
 - Tapping works without a microphone, in a quiet room, and when the voice budget of the day is used up. A tapped step says "You tapped it" and is never counted as spoken.
 
 ## Respect
 
-An insult makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A second insult before a sorry ends the ride, also one inside the sorry. The street then starts again by itself, once.
+An insult, in his language or in English, makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A second insult before a sorry ends the ride, also one inside the sorry. The street then starts again by itself, once.
 
 The page sends `lesson=1` to [`/v1/ear`](../../docs/ear/api.md). Without that field the ear hides nothing and says nothing about respect, so other users of the API see no change.
 

@@ -79,6 +79,20 @@ async fn an_insult_in_a_lesson_is_angry_and_a_wrong_word_never_is() {
     }
 }
 
+/// A visitor swears in English, and the ear writes it in the letters of the street. The first line is a real answer of the ear.
+#[tokio::test]
+async fn an_english_insult_in_the_letters_of_the_street_is_angry() {
+    let line = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    for said in ["ಹೇ, ಯು ಸಕ್.", "ಯು ಆರ್ ಸ್ಟುಪಿಡ್", "you suck"] {
+        let out = answer(said, line, Lang::Kn, Some("1")).await;
+        assert_eq!((&out["tone"], &out["insult"]), (&json!("angry"), &json!("beep")), "{said:?}");
+    }
+    // Talk in English is not an insult.
+    for said in ["ಹೇ, ಯು ಕ್ಯಾನ್ ಗೋ", "ಯು ಆರ್ ಗುಡ್", "how are you"] {
+        assert_eq!(answer(said, line, Lang::Kn, Some("1")).await["tone"], Value::Null, "{said:?}");
+    }
+}
+
 /// POST /v1/ear is for everybody. Who does not ask for a lesson gets every word that was heard, and every listen.
 #[tokio::test]
 async fn without_the_field_the_ear_hides_nothing_and_judges_nobody() {

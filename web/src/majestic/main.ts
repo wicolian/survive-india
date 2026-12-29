@@ -209,6 +209,8 @@ interface Task {
   judge(report: EarReport): "yes" | "other" | "no";
   tip(report: EarReport): string;
   good: string;
+  /** What to do with the tongue, while the line plays for the first time. */
+  how?: string;
   options: { said: Said; right: boolean; sound: string | undefined; no?: string }[];
   question: string;
   /** The line that calms an angry driver. He waits for it as long as it takes, and holds the price. */
@@ -251,7 +253,7 @@ async function turn(id: number, task: Task, line: Line): Promise<How> {
   while (!tapping && line.misses < TRIES && ear.may(line)) {
     card({ ...task.card(line.shown), ...(note ? { label: note } : {}) }, LINKS(line.shown));
     if (sample && task.sample) {
-      mike("him", slow ? "Listen, a bit slower" : "Listen first");
+      mike("him", slow ? "Listen, a bit slower" : task.how ?? "Listen first");
       do {
         replay = false;
         await sound(id, task.sample, slow ? 0.8 : 1);
@@ -280,7 +282,10 @@ async function turn(id: number, task: Task, line: Line): Promise<How> {
           await pause(id, task, line.shown, "The microphone is off");
           line.quiet = 0;
           note = "";
-        } else note = report === "early" ? "A bit too early. Say it once more" : "Nothing heard. Say it out loud";
+        } else if (report === "early") {
+          await he(id, "hint", "That was a bit too early");
+          note = "Say it once more";
+        } else note = "Nothing heard. Say it out loud";
         sample = line.shown;
         continue;
       }
@@ -494,7 +499,7 @@ async function sent(id: number) {
 /** A new screen: the keyboard and a screen reader start at its title. */
 const toTitle = () => panel.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
 
-// ---- the five steps
+// ---- the four steps
 
 const dots = (n: number) => `<span class="gap">${"<i></i>".repeat(n)}</span>`;
 function tasks(s: Stop): [word: Task, first: Task, second: Task, memory: Task] {
@@ -523,7 +528,8 @@ function tasks(s: Stop): [word: Task, first: Task, second: Task, memory: Task] {
   };
   return [
     {
-      card: () => ({ label: "Now you say it", big: lineOf(s), own: s.line.own, mean: s.line.en }),
+      how: `Listen: ${s.sound.tip}`,
+      card: () => ({ label: `Tell ${s.driver}. One slip says “${heard.en}”`, big: lineOf(s), own: s.line.own, mean: s.line.en }),
       text: s.line.own, endpoint: LINE, sample: files.line, help: "now",
       judge: (r) => { const how = pronunciation(s, r); return how === "match" ? "yes" : how === "other" ? "other" : "no"; },
       tip: (r) => tip(r, s), good: `Yes, ${meant.roman}`, question: `Which one is “${meant.en}”?`, options: words,
@@ -558,7 +564,7 @@ async function go(r: Run) {
   meter.querySelector("b")!.dataset.now = "";
   fare(r.fare);
   $("top").hidden = false;
-  const at = (n: number) => step((r.at = n));
+  const at = (n: number) => step(Math.max(0, (r.at = n) - 1));
   at(r.at);
   $("where").textContent = `${s.city}, ${s.language}: ${s.kind.toLowerCase()}`;
   const alive = () => id === flow;
@@ -585,24 +591,16 @@ async function go(r: Run) {
     r.asked = true;
     void film.idle(files.clips.listen);
 
-    // 1. Both words, and nobody has to speak.
+    // The player talks first. His joke film waits for a real slip. Only who taps hears both words before, to have something to choose from.
     if (r.at === 0) {
-      card({ label: "One word", big: `<b>${s.heard.roman}</b>`, own: s.heard.own, mean: s.heard.en, tone: "him" });
-      talks();
-      await Promise.all([sound(id, files.other), wait(1000)]);
-      here(id);
-      if ((await scene(id, files.twist)) === "failed") await wait(600);
-      here(id);
-      card({ label: "One small change", big: `<b>${marked(s.meant.roman)}</b>`, own: s.meant.own, mean: s.meant.en, tone: "him", picture: s.picture });
-      talks();
-      await Promise.all([sound(id, files.good), wait(1000)]);
-      here(id);
-      mike("him", upper(s.sound.tip));
-      await wait(500);
-      here(id);
-      await sound(id, files.good, 0.8);
-      await wait(700);
-      here(id);
+      if (tapping) {
+        for (const [label, word, file] of [["One word", s.heard, files.other], ["One small change", s.meant, files.good]] as const) {
+          card({ label, big: `<b>${word === s.meant ? marked(word.roman) : word.roman}</b>`, own: word.own, mean: word.en, tone: "him" });
+          talks();
+          await Promise.all([sound(id, file), wait(1000)]);
+          here(id);
+        }
+      }
       at(1);
     }
 
@@ -641,7 +639,7 @@ function hold() {
   }
   if (!r || (view !== "lesson" && view !== "win")) return speaker.stop();
   halt();
-  card({ label: `${r.stop.driver} waits for you`, big: "Go on with the lesson?", mean: r.at > 0 && r.at < 5 ? `You are at step ${r.at + 1} of 5.` : undefined }, link("goon", "Go on"));
+  card({ label: `${r.stop.driver} waits for you`, big: "Go on with the lesson?", mean: r.at > 0 && r.at < 5 ? `You are at step ${r.at} of 4.` : undefined }, link("goon", "Go on"));
   panel.querySelector(".links")!.classList.add("asks");
   mike("wait", "The microphone is off");
 }
