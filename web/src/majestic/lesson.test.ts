@@ -123,9 +123,10 @@ describe("What a natural voice says", () => {
   it("takes the right price in the whole line although one sound of the number is unclear, and not the price alone", () => {
     const own = "ਸੱਠ ਰੁਪਏ ਲੈ ਲਓ", offer = { own, number: 1 }, words = own.split(" ");
     const report = (wrote: (string | null)[], prices: number[]) => ({
-      ...heard, lang: "pa-IN", prices, words: words.map((w, i) => word(w, i ? "ok" : "unsure", i ? w : "ਸਾਠ")), listens: [listen("60 ਰੁਪਏ ਲੈ ਲਓ।", wrote as string[])],
+      ...heard, lang: "pa-IN", prices, words: words.map((w, i) => (i === 1 ? word(w, "ok", w) : i ? word(w, "missing") : word(w, "unsure", "ਸਾਠ"))), listens: [listen("60 ਰੁਪਏ ਲੈ ਲਓ।", wrote as string[])],
     }) as EarReport;
     expect(offered("pa-IN", offer, 60, report(words, [60]))).toBe(true);
+    expect(offered("pa-IN", offer, 60, report([words[0]!, null, words[2]!, words[3]!], [60]))).toBe(true);
     expect(offered("pa-IN", offer, 60, report(words, [70]))).toBe(false);
     expect(offered("pa-IN", offer, 60, report([words[0]!, words[1]!, null, null], [60]))).toBe(false);
   });

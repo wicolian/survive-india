@@ -54,10 +54,11 @@ export function understood(lang: string, line: { own: string; number: number }, 
   return report.lang === lang && sameWords(line.own.split(" "), report) && isThisLine(report)
     && report.words.slice(0, line.number).every((w) => w.verdict === "ok" && !w.disputed);
 }
-/** Is every word of the line there, clear or not? "two hundred rupees" in English has the price and not the verb of the line. */
+/** Is every word of the line there, clear or not? "two hundred rupees" in English has the price and not the verb of the line.
+ *  The whole listen can write "₹60", and then only a close listen has the word for rupees. */
 const allThere = (report: EarReport): boolean => {
   const whole = report.listens?.[0]?.wrote;
-  return report.words.every((w, i) => !w.disputed && w.slip?.kind !== "other" && !!whole?.[i]);
+  return report.words.every((w, i) => !w.disputed && w.slip?.kind !== "other" && (w.verdict === "ok" || !!whole?.[i]));
 };
 /** Did he understand this price? "220" has all the words of "200" in it, so the whole amount counts, and it is the only one.
  *  With the right amount and the whole line, one unclear sound in the number changes nothing: a driver takes the offer. */
