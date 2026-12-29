@@ -12,7 +12,7 @@ The code of this repo is under the [MIT licence](LICENSE). These parts are the w
 
 The drivers and shopkeepers speak with Sarvam Bulbul. They are computer voices, and so are the other test clips in this repo.
 
-The narrator of the [film](https://survive.kelashik.in/demo/) is the maker's own voice, cloned with ElevenLabs. The driver in the film speaks with Bulbul. In [the 15-second live turn](https://survive.kelashik.in/site/live-turn.mp4) a Bulbul voice speaks into the microphone, and the driver answers with a Bulbul voice too.
+The narrator at the end of the [film](https://survive.kelashik.in/demo/) is the maker's own voice, cloned with ElevenLabs. ElevenLabs also made the win song and the player's word "donkey". The drivers in the film and the player's other lines are computer voices of Sarvam. In [the 15-second live turn](https://survive.kelashik.in/site/live-turn.mp4) a Bulbul voice speaks into the microphone, and the driver answers with a Bulbul voice too.
 
 ## Photos
 

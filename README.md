@@ -2,9 +2,9 @@
 
 **Say it wrong and a lizard lands on the auto. Practise a spoken Indian language with an auto driver who acts on the word he really heard.**
 
-### [Play it now](https://survive.kelashik.in), no sign-up &nbsp; | &nbsp; [Watch the film](https://survive.kelashik.in/demo/), 2 minutes 15 seconds &nbsp; | &nbsp; [See three friends try it](https://survive.kelashik.in/site/three-friends.mp4)
+### [Play it now](https://survive.kelashik.in), no sign-up &nbsp; | &nbsp; [Watch the film](https://survive.kelashik.in/demo/), 58 seconds &nbsp; | &nbsp; [See three friends try it](https://survive.kelashik.in/site/three-friends.mp4)
 
-<img src="docs/media/lizard.gif" width="300" alt="Someone says: our village is very far away. Speech to text wrote village. The street heard lizard, so a big lizard lands on the auto. The driver says: there is no seat for a lizard in my auto.">
+<img src="docs/media/lizard.gif" width="600" alt="The player means village and says it with a flat tongue. Manju hears lizard, and a lizard with sunglasses sits in his auto. The player says the same line again with the tongue curled, and the card turns green: Yes, haLLi.">
 
 You want to say *haLLi*, village. With the tongue flat it comes out as *halli*, lizard. Speech to text writes "village" for both, so nobody tells you. This driver does: "There is no seat for a lizard in my auto."
 
