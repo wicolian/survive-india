@@ -92,11 +92,11 @@ describe("What a natural voice says", () => {
   const listen = (text: string, wrote: string[]) => ({ words: wrote.map((_, i) => i), from: 0, to: 1, mode: "transcribe", text, wrote }) as unknown as NonNullable<EarReport["listens"]>[number];
   const word = (meant: string, verdict: string, said = "") => ({ ...heard.words[0]!, meant, heard: said, verdict }) as EarReport["words"][number];
 
-  it("takes a line whose last word is run together, when the listen to the whole line has it", () => {
+  it("takes a line whose last word is said the everyday way, and not a line without it", () => {
     const own = ["ഒരാൾ", "കൂടി", "കയറാം"];
     const kochi = { lang: "ml-IN", words: own.map((o) => ({ own: o })), at: 0, heard: { own: "ഒരാൽ" }, gentle: true };
     const report = { ...heard, lang: "ml-IN", state: "gentle", words: [word(own[0]!, "ok", own[0]), word(own[1]!, "ok", own[1]), word(own[2]!, "missing")] } as EarReport;
-    expect(pronunciation(kochi, { ...report, listens: [listen("ഒരാൾ കൂടി കയറാം.", own)] })).toBe("match");
+    expect(pronunciation(kochi, { ...report, listens: [listen("ഒരാൾ കൂടി കേറാം.", [own[0]!, own[1]!, "കേറാം"])] })).toBe("match");
     expect(pronunciation(kochi, { ...report, listens: [listen("ഒരാൾ കൂടി.", [own[0]!, own[1]!, ""])] })).toBe("retry");
   });
 

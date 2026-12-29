@@ -17,9 +17,10 @@ const sameWords = (own: readonly string[], report: EarReport) =>
  *  starts the joke. "retry": all the rest, and then nobody says that the player was wrong. */
 export function pronunciation(line: Target, report: EarReport): "match" | "other" | "retry" {
   if (report.lang !== line.lang || report.lost || !sameWords(line.words.map((w) => w.own), report) || !isThisLine(report)) return "retry";
-  // A close listen can lose a word that is run together with the next one. The listen to the whole line still has it.
+  // A close listen can lose a word that is run together with the next one, or said the everyday way: "keerraam" for "kayarraam".
+  // The listen to the whole line then still has a word in its place, and only the word of the lesson must be exact.
   const whole = report.listens?.[0]?.wrote;
-  if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing" && whole?.[i] !== w.meant))) return "retry";
+  if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing" && !whole?.[i]))) return "retry";
   const focus = report.words[line.at]!;
   if (focus.verdict === "ok" && focus.heard === focus.meant) return "match";
   // The line was there (see above). Another word of it may be unclear: it changes nothing about this one.
