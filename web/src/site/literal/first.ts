@@ -34,8 +34,8 @@ const cityOf = (scene: string) => scene.split("-")[0] as keyof typeof words.citi
 const cities = (Object.keys(words.cities) as (keyof typeof words.cities)[]).map((city) => lines.find((l) => cityOf(l.scene) === city)!);
 
 /** `now`: the line on the page. `changed`: write the line again. `go`: show this line on its street. */
-export function topMenus(hero: HTMLElement, on: { now: () => Line; changed: () => void; go: (line: Line) => void }) {
-  const speak = hero.querySelector<HTMLButtonElement>("[data-speaks]")!, city = hero.querySelector<HTMLButtonElement>("[data-city]")!;
+export function topMenus(on: { now: () => Line; changed: () => void; go: (line: Line) => void }) {
+  const speak = document.querySelector<HTMLButtonElement>("[data-speaks]")!, city = document.querySelector<HTMLButtonElement>("[data-city]")!;
   const show = () => {
     const l: Lang = PAGE === "hi" ? "hi-IN" : speaks, name = words.cities[cityOf(on.now().scene)][PAGE];
     speak.textContent = UI_LANGS[l];

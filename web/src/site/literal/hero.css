@@ -9,8 +9,8 @@
 @media (max-width: 23.99rem) {
   .hero { grid-template-rows: auto clamp(8rem, 27svh, 15rem) auto; }
   /* The menus stay beside the name also before the font is there. */
-  .hero .mast { column-gap: 0; }
-  .hero .mast .language { padding-inline: 0.25rem; }
+  .mast { column-gap: 0; }
+  .mast .language { padding-inline: 0.25rem; }
 }
 .mast h1 { white-space: nowrap; font: 700 1.1875rem/1.2 var(--board-type); }
 .mast div { display: flex; margin-inline: -0.5rem; }

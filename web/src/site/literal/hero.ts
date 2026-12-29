@@ -53,7 +53,7 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const clip = (l: Line, mood: Mood) => `/literal/${l.id}-${mood}.mp3`;
 const el = (tag: string, text: string, lang?: string) => Object.assign(document.createElement(tag), { textContent: text, ...(lang ? { lang } : {}) });
 
-const showMenus = topMenus(hero, { now: () => line, changed: () => write(), go: (l) => { take(leave); choose(lines.indexOf(l)); } });
+const showMenus = topMenus({ now: () => line, changed: () => write(), go: (l) => { take(leave); choose(lines.indexOf(l)); } });
 
 // ---- what the sheet shows
 

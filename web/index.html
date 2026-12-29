@@ -4,6 +4,7 @@
     <!--site:head title="Survive India" description="Speak an Indian language out loud. The driver hears what you really said, and shows you the sound that slipped." path="/"-->
     <link rel="stylesheet" href="/src/site/landing.css" />
     <link rel="stylesheet" href="/src/site/literal/hero.css" />
+    <link rel="stylesheet" href="/src/site/literal/door.css" />
     <link rel="stylesheet" href="/src/site/literal/game.css" />
     <link rel="stylesheet" href="/src/site/literal/own.css" />
     <!-- Old links to parts of the game. -->
@@ -12,13 +13,26 @@
   <body>
     <a class="skip" href="#main">Go to the text</a>
     <main id="main">
+      <section class="door">
+        <div class="mast">
+          <h1>Survive India</h1>
+          <div><button class="language" data-speaks type="button" aria-haspopup="dialog">English</button><button class="language" data-city type="button" aria-haspopup="dialog">Bengaluru</button></div>
+        </div>
+        <div class="door-street">
+          <img src="/majestic/village/actor.webp" width="540" height="960" fetchpriority="high" alt="Manju" />
+          <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+        </div>
+        <div class="door-say">
+          <h2 data-door-title>Bargain in Kannada, out loud.</h2>
+          <p>One minute. You only talk.</p>
+          <a class="btn main" data-door href="/majestic/?scene=bengaluru-auto">Talk to Manju</a>
+          <a class="link" href="/majestic/?streets">See all 12 streets</a>
+        </div>
+      </section>
+
       <section class="hero" data-state="idle" data-face="say">
         <div class="intro">
-          <div class="mast">
-            <h1>Survive India</h1>
-            <div><button class="language" data-speaks type="button" aria-haspopup="dialog">English</button><button class="language" data-city type="button" aria-haspopup="dialog">Bengaluru</button></div>
-          </div>
-          <p class="lead">Speak <span data-tongue>Kannada</span> and be understood.</p>
+          <h2 class="lead">Speak <span data-tongue>Kannada</span> and be understood.</h2>
           <p>A voice game for your first weeks in a new city.</p>
         </div>
         <div class="hero-street">
@@ -26,7 +40,7 @@
             <source media="(max-width: 63.99rem), (max-aspect-ratio: 2/1)" srcset="/site/street-phone.avif" type="image/avif" />
             <source media="(max-width: 63.99rem), (max-aspect-ratio: 2/1)" srcset="/site/street-phone.webp" type="image/webp" />
             <source srcset="/site/street.avif" type="image/avif" />
-            <img src="/site/street.webp" width="2000" height="1125" fetchpriority="high" alt="An auto driver waits in his yellow and green auto on a Bengaluru street at dusk." />
+            <img src="/site/street.webp" width="2000" height="1125" alt="An auto driver waits in his yellow and green auto on a Bengaluru street at dusk." />
           </picture>
           <canvas aria-hidden="true"></canvas>
           <img class="thing" data-thing alt="" hidden />
@@ -174,7 +188,7 @@
         <div>
           <h2>Bargain with the driver</h2>
           <p>Try to get a lower fare.</p>
-          <div class="call-go"><a class="btn main" data-ride href="/play/?ride">Play a ride</a><a class="btn" href="/majestic/">Street Stories</a><a class="btn" href="/site/three-friends.mp4" data-watch>Watch 3 friends try</a></div>
+          <div class="call-go"><a class="btn main" data-ride href="/play/?ride">Play a ride</a><a class="btn" href="/site/three-friends.mp4" data-watch>Watch 3 friends try</a></div>
         </div>
         <figure>
           <video controls playsinline preload="none" poster="/site/three-friends.webp" width="720" height="1280" aria-label="Three friends of the maker play a ride on their own phone or tablet, 32 seconds. The driver hears rice when one says brother, and another says hello five times before the microphone hears it. Two of them get a lower price: 220 to 160 rupees and 140 to 100 rupees." src="/site/three-friends.mp4"></video>

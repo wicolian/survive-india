@@ -1,0 +1,42 @@
+/* The first screen. On a phone the driver fills it, and the words stand at his feet. */
+.door {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0.75rem;
+  height: 100svh;
+  min-height: 30rem;
+  max-height: 60rem;
+  padding: calc(0.75rem + var(--safe-t)) var(--side) calc(1rem + var(--safe-b));
+}
+.door > :not(.mast) { grid-area: 2 / 1; }
+.door-street { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--night); }
+.door-street :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.door-street video { opacity: 0; transition: opacity 240ms linear; }
+.door-street video[data-on] { opacity: 1; }
+.door-street::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, rgb(21 14 24 / 0.94) 35%, rgb(21 14 24 / 0.6) 65%, transparent); }
+.door-say { position: relative; align-self: end; display: grid; justify-items: center; padding: 0 1rem 0.5rem; color: var(--jasmine); text-align: center; }
+.door-say h2 { font: 700 clamp(1.875rem, 9vw, 2.75rem)/1.1 var(--board-type); text-wrap: balance; }
+.door-say p { margin-top: 0.5rem; font-size: 1.0625rem; }
+.door-say .btn { width: 100%; max-width: 24rem; min-height: 3.75rem; margin-top: 1.125rem; display: grid; place-items: center; font-size: 1.1875rem; font-weight: 650; }
+.door-say .link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.25rem; color: inherit; }
+@media (max-height: 36rem) {
+  .door-say p { display: none; }
+  .door-say .btn { min-height: 3rem; margin-top: 0.75rem; }
+}
+@media (min-width: 46rem) {
+  .door { grid-template-columns: minmax(0, 1fr) auto; column-gap: 4vw; max-width: calc(var(--page) + 2 * var(--side)); margin-inline: auto; max-height: 56rem; }
+  .door .mast { grid-column: 1 / -1; }
+  .door .door-street { grid-area: 2 / 2; justify-self: end; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; }
+  .door-street::after { content: none; }
+  .door .door-say { grid-area: 2 / 1; align-self: center; justify-items: start; padding: 0; color: var(--ink); text-align: start; }
+  .door-say h2 { font-size: clamp(2.75rem, 7vw, 6.5rem); line-height: 1.02; }
+  .door-say p { margin-top: 1rem; color: var(--ink-2); font-size: 1.25rem; }
+  .door-say .btn { width: auto; min-width: 16rem; margin-top: 2rem; }
+  .door-say .link { padding-inline: 0; }
+}
+/* A tablet held upright: the film takes its half and no more. */
+@media (min-width: 46rem) and (max-width: 63.99rem) {
+  .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-height: 48rem; }
+  .door .door-street { width: 100%; aspect-ratio: auto; }
+  .door-say h2 { font-size: clamp(2.5rem, 6vw, 4rem); }
+}

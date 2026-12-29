@@ -17,6 +17,10 @@ const en = {
   speaks: "What do you speak?",
   whichCity: "Which city?",
 
+  // The first screen: the new street of the city.
+  doorTitle: (language: string) => `Bargain in ${language}, out loud.`,
+  talkTo: (driver: string) => `Talk to ${driver}`,
+
   // The lines of an own talk that wait today, as "lines.one" and "lines.due" of the app.
   due: (n: number) => (n === 1 ? "1 line to say again" : `${n} lines to say again`),
 
@@ -178,6 +182,8 @@ const hi: typeof en = {
 
   speaks: "आपकी भाषा?",
   whichCity: "कौन सा शहर?",
+  doorTitle: (language) => `${language} में बोलकर मोलभाव कीजिए।`,
+  talkTo: (driver) => `${driver} से बात कीजिए`,
 
   due: (n) => (n === 1 ? "1 लाइन फिर से बोलनी है" : `${n} लाइनें फिर से बोलनी हैं`),
 
