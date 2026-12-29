@@ -27,6 +27,12 @@ const ROOM_MS = 200;
 /** This much of a far voice, looked for once more at the end of the wait: somebody who talked at once left no quiet moment before it. */
 const FAR_MS = 250;
 const OPEN_MS = 90; // a click or a knock is shorter than this
+/** Far below the voice of this line is the room, also when the browser turns the microphone up in the silence after it. */
+const BELOW_VOICE = 0.2;
+/** After a word, a sound shorter than this is a click or a breath. The player does not talk again. */
+const AGAIN_MS = 90;
+const VOICE_UP_MS = 60;
+const VOICE_DOWN_MS = 4000;
 /** A voice in the first moment of the microphone began before it. */
 const HEAD_MS = 200;
 const TAIL_MS = 400;
@@ -45,6 +51,10 @@ export function createEndpoint(o: EndpointOptions = LINE) {
   let room = 0.006;
   /** So long the voice was there, without the pauses. */
   let voiced = 0;
+  /** How loud this voice is: up in a moment, down slowly. */
+  let voice = 0;
+  /** So long it has been loud again after a quiet moment. */
+  let again = 0;
   const heard: [rms: number, ms: number][] = [];
   const farGate = () => Math.min(MIN_LEVEL, Math.max(FAR_LEVEL, room * ABOVE_ROOM));
 
@@ -87,13 +97,16 @@ export function createEndpoint(o: EndpointOptions = LINE) {
         heard.push([rms, ms]);
       }
       const gate = Math.max(farGate(), floor * 2.6);
-      const speech = rms > (state === "talking" ? gate * 0.7 : gate);
+      const speech = rms > (state === "talking" ? Math.max(gate * 0.7, voice * BELOW_VOICE) : gate);
+      if (speech || state === "talking") voice += (rms - voice) * Math.min(1, ms / (rms > voice ? VOICE_UP_MS : VOICE_DOWN_MS));
 
       if (speech) {
         loud += ms;
         voiced += ms;
-        quiet = 0;
+        again += ms;
+        quiet = state === "talking" && quiet > 0 && again < AGAIN_MS ? quiet + ms : 0;
       } else {
+        again = 0;
         quiet += ms;
         if (quiet > 60) loud = 0;
       }

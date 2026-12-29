@@ -59,6 +59,14 @@ describe("when the microphone stops by itself", () => {
     expect(clock).toBeLessThan(4200);
   });
 
+  it("ends when the browser turns the microphone up after the last word, and a click is not a new word", () => {
+    // Seen on a Mac on 29 Dec 2026: the room came up to a tenth of the voice, and the page listened for ten seconds after a right line.
+    const room: [number, number][] = Array.from({ length: 80 }, (_, i) => [i % 5 ? 0.02 : 0.05, i % 5 ? 80 : 40]);
+    const { state, clock } = run([[0.004, 300], [0.3, 1500], ...room]);
+    expect(state).toBe("done");
+    expect(clock).toBeLessThan(3800);
+  });
+
   it("gives up on silence, and one knock on the phone is not a word", () => {
     expect(run([[0.004, 1000], [0.3, 60], [0.004, 9000]]).state).toBe("nothing");
   });

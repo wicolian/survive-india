@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LINE } from "../audio/endpoint";
 import type { Clip, RecordOptions } from "../audio/recorder";
 import type { EarReport } from "../contract";
-import { createListener, type Used } from "./listen";
+import { createListener, type Hooks, type Used } from "./listen";
 
 const line = { lang: "ta-IN", text: "நூறு ரூபாய் தரேன்", endpoint: LINE };
 const clip = (more: Partial<Clip> = {}): Clip => ({ wav: new Blob(["x"]), seconds: 2, spoke: true, voiced: 900, ...more });
@@ -26,8 +26,8 @@ function street() {
   const posts: { yes: (r: EarReport) => void; no: (e: unknown) => void }[] = [];
   const ear = createListener({ record: (o) => mic.record(o), finish: () => mic.finish(), cancel: () => mic.cancel() },
     () => new Promise((yes, no) => posts.push({ yes, no })), (e) => e === budget);
-  const listen = (used: Used = { sent: 0 }) => {
-    const out = ear.listen(line, used, { onOpen() {}, onLevel() {}, onChecking() {}, enough: () => true });
+  const listen = (used: Used = { sent: 0 }, more: Partial<Hooks> = {}) => {
+    const out = ear.listen(line, used, { onOpen() {}, onLevel() {}, onChecking() {}, enough: () => true, ...more });
     out.catch(() => {});
     return out;
   };
@@ -106,6 +106,18 @@ describe("What the ear may cost", () => {
       await end(more);
       expect(await out).toBe(says);
       expect(posts).toHaveLength(0);
+    }
+  });
+
+  it("lets a line that began too early count when the ear hears it whole, and never holds it against the player", async () => {
+    for (const [good, says] of [[true, answer], [false, "early"]] as const) {
+      const { posts, listen, end } = street();
+      const out = listen({ sent: 0 }, { tryEarly: true, enough: () => good });
+      await end({ early: true });
+      await soon();
+      expect(posts).toHaveLength(1);
+      posts[0]!.yes(answer);
+      expect(await out).toBe(says);
     }
   });
 

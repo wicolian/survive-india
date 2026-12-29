@@ -26,6 +26,9 @@ export interface Hooks {
   onChecking(): void;
   /** This answer is enough: the microphone does not have to wait for the end of the line. */
   enough(report: EarReport): boolean;
+  /** The line began before the microphone, and mostly only a breath of it is lost. With this the ear hears it too, and an answer
+   *  that is enough counts. A bad answer proves nothing about the player, so it is only "early". */
+  tryEarly?: true;
 }
 /** "silent": nothing to check. "early": the player talked before the microphone was open. */
 export type Heard = EarReport | "silent" | "early";
@@ -112,7 +115,14 @@ export function createListener(mic: Pick<Recorder, "record" | "finish" | "cancel
     }
     check();
     if (!clip.spoke || noise(clip)) return "silent";
-    if (clip.early) return "early";
+    if (clip.early) {
+      // The next try must still have its own listen after this one.
+      if (!on.tryEarly || !may(used, 2)) return "early";
+      on.onChecking();
+      const report = await send(clip.wav).catch(() => null);
+      check();
+      return report && on.enough(report) ? report : "early";
+    }
     on.onChecking();
     const first = early as { report: Promise<EarReport> } | null;
     const again = (e?: unknown) => {

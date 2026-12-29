@@ -227,6 +227,7 @@ const listen = (id: number, task: Task, line: Line) => {
       level(0);
       mike("checking", "Checking");
     },
+    tryEarly: true,
     enough: (r) => id === flow && (r.tone === "angry" || task.judge(r) === "yes"),
   });
 };
