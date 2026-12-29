@@ -98,8 +98,8 @@
         "DAILY_RUPEES_PER_ADDRESS": "12",
         // Over all days. When staging says "used up", raise the first of these.
         "TOTAL_RUPEES": "40",
-        "JUDGE_TOTAL_RUPEES": "5",
-        "JUDGE_DAILY_RUPEES_PER_ADDRESS": "5",
+        "JUDGE_TOTAL_RUPEES": "15",
+        "JUDGE_DAILY_RUPEES_PER_ADDRESS": "10",
         "RP_ID": "survive-next.kelashik.in",
         "ORIGIN": "https://survive-next.kelashik.in",
         "HOME": "https://survive-next.kelashik.in",
