@@ -119,4 +119,14 @@ describe("What a natural voice says", () => {
     expect(pronunciation(taxi, report("চাই"))).toBe("match");
     expect(pronunciation(taxi, report("ছাই"))).toBe("retry");
   });
+
+  it("takes the right price in the whole line although one sound of the number is unclear, and not the price alone", () => {
+    const own = "ਸੱਠ ਰੁਪਏ ਲੈ ਲਓ", offer = { own, number: 1 }, words = own.split(" ");
+    const report = (wrote: (string | null)[], prices: number[]) => ({
+      ...heard, lang: "pa-IN", prices, words: words.map((w, i) => word(w, i ? "ok" : "unsure", i ? w : "ਸਾਠ")), listens: [listen("60 ਰੁਪਏ ਲੈ ਲਓ।", wrote as string[])],
+    }) as EarReport;
+    expect(offered("pa-IN", offer, 60, report(words, [60]))).toBe(true);
+    expect(offered("pa-IN", offer, 60, report(words, [70]))).toBe(false);
+    expect(offered("pa-IN", offer, 60, report([words[0]!, words[1]!, null, null], [60]))).toBe(false);
+  });
 });

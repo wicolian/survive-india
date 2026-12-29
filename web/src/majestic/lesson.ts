@@ -54,9 +54,16 @@ export function understood(lang: string, line: { own: string; number: number }, 
   return report.lang === lang && sameWords(line.own.split(" "), report) && isThisLine(report)
     && report.words.slice(0, line.number).every((w) => w.verdict === "ok" && !w.disputed);
 }
-/** Did he understand this price? "220" has all the words of "200" in it, so the whole amount counts, and it is the only one. */
+/** Is every word of the line there, clear or not? "two hundred rupees" in English has the price and not the verb of the line. */
+const allThere = (report: EarReport): boolean => {
+  const whole = report.listens?.[0]?.wrote;
+  return report.words.every((w, i) => !w.disputed && w.slip?.kind !== "other" && !!whole?.[i]);
+};
+/** Did he understand this price? "220" has all the words of "200" in it, so the whole amount counts, and it is the only one.
+ *  With the right amount and the whole line, one unclear sound in the number changes nothing: a driver takes the offer. */
 export const offered = (lang: string, offer: { own: string; number: number }, rupees: number, report: EarReport): boolean =>
-  understood(lang, offer, report) && !!report.prices?.length && report.prices.every((n) => n === rupees);
+  !!report.prices?.length && report.prices.every((n) => n === rupees)
+  && (understood(lang, offer, report) || (report.lang === lang && sameWords(offer.own.split(" "), report) && isThisLine(report) && allThere(report)));
 
 export type Stamp = { recalled: boolean; spoken: boolean; steps?: How[] };
 /** How a step was done. "voice": the ear confirmed it. "tap": a card. "helped": the lesson went on without it. */
