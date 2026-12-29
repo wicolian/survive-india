@@ -32,6 +32,8 @@ export interface Stop {
   /** True: the ear only asks in this language, and nobody hears that the other word was said. */
   gentle: boolean;
   sound: { letters: string; tip: string };
+  /** Other spellings of the word that the ear writes when it is said alone. */
+  also: readonly string[];
   asked: number;
   low: number;
   less: number;
@@ -77,8 +79,19 @@ const base = "./";
 /** The program that writes a language in Latin letters is hard to read for one word that everybody knows. */
 const EASY: Record<string, string> = { Tjakshi: "Taxi" };
 
+/** People run "oru aaL" together, and so does the sample. The street teaches the word as it is said. */
+const AS_SAID: Record<string, Partial<Raw>> = {
+  person: {
+    words: [{ own: "ഒരാൾ", roman: "oraaL" }, { own: "കൂടി", roman: "kuuTi" }, { own: "കയറാം", roman: "kayarraam" }],
+    at: 0, en: ["", "One more person", " can get in"],
+    meant: { own: "ഒരാൾ", roman: "oraaL", en: "one person" }, heard: { own: "ഒരാൽ", roman: "oraal", en: "one banyan tree" },
+  },
+};
+/** What the ear also writes for the word of a lesson when it is said alone: "chay" for "chai", and the short everyday "huu" for "huuvu". */
+const ALSO: Record<string, readonly string[]> = { taxi: ["চায়"], flowers: ["ಹೂ"] };
+
 export const tour: readonly Stop[] = ORDER.map(([id, language, thing, picture]) => {
-  const raw = all.find((l) => l.id === id)!;
+  const raw = { ...all.find((l) => l.id === id)!, ...AS_SAID[id] };
   const { asked, low, less, deal, says, offers } = bargains[id as keyof typeof bargains];
   const city = raw.scene.split("-")[0]!;
   const words = raw.words.map((w) => ({ ...w, roman: EASY[w.roman] ?? w.roman }));
@@ -94,7 +107,7 @@ export const tour: readonly Stop[] = ORDER.map(([id, language, thing, picture]) 
     rage: rage ? { openings: Object.fromEntries(Object.entries(rage.openings).map(([key, shot]) => [key, at(shot)])), ending: at(rage.ending) } : null,
     calm: calm ? at(calm) : null,
     ...sorry[id as keyof typeof sorry],
-    scene: raw.scene, driver: raw.driver, gentle: raw.gentle, words, at: raw.at, meant: raw.meant, heard: raw.heard, sound: raw.sound,
+    scene: raw.scene, driver: raw.driver, gentle: raw.gentle, words, at: raw.at, meant: raw.meant, heard: raw.heard, sound: raw.sound, also: ALSO[id] ?? [],
     lang: raw.lang as Lang,
     tag: raw.lang === "od-IN" ? "or" : raw.lang.slice(0, 2),
     city: city[0]!.toUpperCase() + city.slice(1),

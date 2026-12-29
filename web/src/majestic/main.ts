@@ -7,7 +7,7 @@ import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
 import { createFilm, dearData, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
-import { better, finish, maybeOther, offered, pronunciation, stampOf, understood, type How, type Stamp } from "./lesson";
+import { better, finish, maybeOther, offered, pronunciation, remembered, stampOf, understood, type How, type Stamp } from "./lesson";
 import { createListener, type Used } from "./listen";
 import { progress, save } from "./passport";
 import { tour, type Said, type Shot, type Stop } from "./tour";
@@ -532,7 +532,7 @@ function tasks(s: Stop): [word: Task, first: Task, second: Task, memory: Task] {
     {
       card: (shown) => ({ label: "From memory", big: shown ? `<b>${marked(meant.roman)}</b>` : `How do you say “${meant.en}”?`, own: shown ? meant.own : undefined, mean: shown ? meant.en : undefined, picture: s.picture }),
       text: meant.own, endpoint: { ...WORD, patienceMs: 7000, maxMs: 9000 }, sample: files.good, help: "asked",
-      judge: (r) => (pronunciation(alone, r) === "match" ? "yes" : "no"),
+      judge: (r) => (remembered(alone, r) ? "yes" : "no"),
       tip: (r) => tip(r, alone), good: `Yes, ${meant.roman}`, question: `One last time. Which one is “${meant.en}”?`, options: words,
     },
   ];

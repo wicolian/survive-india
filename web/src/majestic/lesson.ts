@@ -17,12 +17,25 @@ const sameWords = (own: readonly string[], report: EarReport) =>
  *  starts the joke. "retry": all the rest, and then nobody says that the player was wrong. */
 export function pronunciation(line: Target, report: EarReport): "match" | "other" | "retry" {
   if (report.lang !== line.lang || report.lost || !sameWords(line.words.map((w) => w.own), report) || !isThisLine(report)) return "retry";
-  if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing"))) return "retry";
+  // A close listen can lose a word that is run together with the next one. The listen to the whole line still has it.
+  const whole = report.listens?.[0]?.wrote;
+  if (report.words.some((w, i) => w.disputed || (i !== line.at && w.verdict === "missing" && whole?.[i] !== w.meant))) return "retry";
   const focus = report.words[line.at]!;
   if (focus.verdict === "ok" && focus.heard === focus.meant) return "match";
   // The line was there (see above). Another word of it may be unclear: it changes nothing about this one.
   if (focus.verdict === "slip" && focus.heard === line.heard.own && focus.proof === "together" && report.state === "strict" && !line.gentle) return "other";
   return "retry";
+}
+
+/** Did the player remember the word? One word alone gives the ear little to go on, and here the question is the word and not its sound.
+ *  So the listen to the whole clip is enough, also in an everyday spelling. A sure slip is never enough. */
+export function remembered(word: Target & { also: readonly string[] }, report: EarReport): boolean {
+  if (pronunciation(word, report) === "match") return true;
+  if (report.lang !== word.lang || report.lost || !sameWords(word.words.map((w) => w.own), report)) return false;
+  if (report.words.some((w) => w.disputed || w.verdict === "slip")) return false;
+  const bare = (t: string) => t.normalize("NFC").replace(/[\s.,!?।]+/gu, "");
+  const said = bare(report.listens?.[0]?.text ?? "");
+  return [...word.words.map((w) => w.own), ...word.also].some((w) => bare(w) === said);
 }
 
 /** The ear is not sure, but it may have been the other word. It is good for a tip, and never for a verdict. */

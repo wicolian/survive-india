@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EarReport } from "../contract";
-import { finish, offered, pronunciation } from "./lesson";
+import { finish, offered, pronunciation, remembered } from "./lesson";
 
 const line = {
   lang: "kn-IN",
@@ -84,5 +84,28 @@ describe("What earns a spoken stamp on the street", () => {
     expect(offered("bn-IN", offer, 200, report("দাদা দুশো টাকা দেব", [200]))).toBe(true);
     for (const prices of [[220], [200, 220], [2000], []]) expect(offered("bn-IN", offer, 200, report("দুশো কুড়ি টাকা দেব", prices))).toBe(false);
     expect(offered("bn-IN", offer, 200, report("দুশো কুড়ি টাকা দেব"))).toBe(false);
+  });
+});
+
+/** What the live ear answered on 29 December for a right "oraaL kuuTi kayarraam" and for the words alone. */
+describe("What a natural voice says", () => {
+  const listen = (text: string, wrote: string[]) => ({ words: wrote.map((_, i) => i), from: 0, to: 1, mode: "transcribe", text, wrote }) as unknown as NonNullable<EarReport["listens"]>[number];
+  const word = (meant: string, verdict: string, said = "") => ({ ...heard.words[0]!, meant, heard: said, verdict }) as EarReport["words"][number];
+
+  it("takes a line whose last word is run together, when the listen to the whole line has it", () => {
+    const own = ["ഒരാൾ", "കൂടി", "കയറാം"];
+    const kochi = { lang: "ml-IN", words: own.map((o) => ({ own: o })), at: 0, heard: { own: "ഒരാൽ" }, gentle: true };
+    const report = { ...heard, lang: "ml-IN", state: "gentle", words: [word(own[0]!, "ok", own[0]), word(own[1]!, "ok", own[1]), word(own[2]!, "missing")] } as EarReport;
+    expect(pronunciation(kochi, { ...report, listens: [listen("ഒരാൾ കൂടി കയറാം.", own)] })).toBe("match");
+    expect(pronunciation(kochi, { ...report, listens: [listen("ഒരാൾ കൂടി.", [own[0]!, own[1]!, ""])] })).toBe("retry");
+  });
+
+  it("knows a remembered word in its everyday spelling, and never takes another word or a sure slip", () => {
+    const chai = { lang: "bn-IN", words: [{ own: "চাই" }], at: 0, heard: { own: "ছাই" }, gentle: false, also: ["চায়"] };
+    const report = (text: string, verdict = "unsure") => ({ ...heard, lang: "bn-IN", words: [word("চাই", verdict, text)], listens: [listen(text, [text])] }) as EarReport;
+    expect(remembered(chai, report("চায়।"))).toBe(true);
+    expect(remembered(chai, report("ভাত।"))).toBe(false);
+    expect(remembered(chai, report("চায়।", "slip"))).toBe(false);
+    expect(remembered({ ...chai, also: [] }, report("চায়।"))).toBe(false);
   });
 });

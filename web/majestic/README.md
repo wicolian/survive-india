@@ -26,6 +26,8 @@ The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts
 - A street pays for at most 14 listens, and one line for 3. Then the driver helps, or you tap. Silence, a knock and a line that began before the microphone are not sent. When the budget is used up, the microphone closes at once.
 - Leave for a moment, lock the phone or close the lesson, and everything stops: the recording, what was on its way, and the sound. When you come back, he waits for a tap on "Go on" and takes up the same step.
 - The stamp counts what you said. A line that you saw before you said it from memory is "With help".
+- In the last step one word is said alone. There the listen to the whole clip is enough, also in an everyday spelling (`remembered` in [`lesson.ts`](../src/majestic/lesson.ts)). It is a test of memory and not of the sound.
+- Kochi teaches "oraaL", one person, because people run "oru aaL" together.
 - Tapping works without a microphone, in a quiet room, and when the voice budget of the day is used up. A tapped step says "You tapped it" and is never counted as spoken.
 
 ## Respect
