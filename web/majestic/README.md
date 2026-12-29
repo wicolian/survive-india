@@ -32,7 +32,7 @@ The game's own ear listens to each line ([`lesson.ts`](../src/majestic/lesson.ts
 
 ## Respect
 
-An insult, in his language or in English, makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A second insult before a sorry ends the ride, also one inside the sorry. The street then starts again by itself, once.
+An insult, in his language or in English, makes the driver angry on any speaking step ([`lesson.rs`](../../crates/engine/src/lesson.rs), test in [`respect.rs`](../../crates/edge/tests/respect.rs)). The fare goes up by 10 rupees, and he waits. "Sorry, brother" in his language brings it back, and the lesson goes on at the same step. A rough try is enough here, and so is the English word. A second insult before a sorry ends the ride, also one inside the sorry. The street then starts again by itself, once.
 
 The page sends `lesson=1` to [`/v1/ear`](../../docs/ear/api.md). Without that field the ear hides nothing and says nothing about respect, so other users of the API see no change.
 

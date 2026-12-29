@@ -7,7 +7,7 @@ import { audioRole } from "../audio/session";
 import { createSpeaker } from "../audio/speaker";
 import { ask, EarError, openNow } from "../site/ear";
 import { createFilm, dearData, dropFilms, fetchFilm, fetchFilms, isHere } from "./film";
-import { better, finish, maybeOther, offered, pronunciation, remembered, stampOf, understood, type How, type Stamp } from "./lesson";
+import { apology, better, finish, maybeOther, offered, pronunciation, remembered, stampOf, type How, type Stamp } from "./lesson";
 import { createListener, type Used } from "./listen";
 import { progress, save } from "./passport";
 import { tour, type Said, type Shot, type Stop } from "./tour";
@@ -459,7 +459,7 @@ async function temper(id: number, key: string | null) {
   const task: Task = {
     card: () => ({ label: `Say sorry. It is ${rupees(more)} now`, big: s.sorry.roman, own: s.sorry.own, mean: s.sorry.en }),
     text: s.sorry.own, endpoint: LINE, sample: s.files.clips.sorry, help: "now", sorry: true,
-    judge: (r) => (r.tone === "sorry" || understood(s.lang, s.sorry, r) ? "yes" : "no"),
+    judge: (r) => (apology(s.lang, r) ? "yes" : "no"),
     tip: () => `${s.driver} waits for a sorry. It stays ${rupees(more)}`,
     good: "", question: `${s.driver} waits for a sorry.`, options: [{ said: s.sorry, right: true, sound: s.files.clips.sorry }],
   };

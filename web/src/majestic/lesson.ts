@@ -50,7 +50,7 @@ export const maybeOther = (line: Target, report: EarReport): boolean =>
   report.lang === line.lang && report.words[line.at]?.verdict === "slip" && report.words[line.at]?.heard === line.heard.own;
 
 /** Did the driver understand the line? Its first `number` words count: of an offer they are the price. The sounds of the other words do not matter. */
-export function understood(lang: string, line: { own: string; number: number }, report: EarReport): boolean {
+function understood(lang: string, line: { own: string; number: number }, report: EarReport): boolean {
   return report.lang === lang && sameWords(line.own.split(" "), report) && isThisLine(report)
     && report.words.slice(0, line.number).every((w) => w.verdict === "ok" && !w.disputed);
 }
@@ -65,6 +65,13 @@ const allThere = (report: EarReport): boolean => {
 export const offered = (lang: string, offer: { own: string; number: number }, rupees: number, report: EarReport): boolean =>
   !!report.prices?.length && report.prices.every((n) => n === rupees)
   && (understood(lang, offer, report) || (report.lang === lang && sameWords(offer.own.split(" "), report) && isThisLine(report) && allThere(report)));
+
+const SORRY = ["sorry", "ಸಾರಿ", "ಸಾರೀ", "सॉरी", "सारी", "सोरी", "சாரி", "ஸாரி", "சோரி", "సారీ", "సారి", "സോറി", "സോറീ", "সরি", "সরী", "સોરી", "સૉરી", "ਸੌਰੀ", "ਸੋਰੀ", "ਸਾਰੀ", "ସରି", "ସୋରି"];
+/** An angry driver wants to hear that you are sorry, and not a perfect sound. So a rough try at his words is enough, and so is
+ *  the English word that every street knows. The caller has already looked for an insult in it. */
+export const apology = (lang: string, report: EarReport): boolean =>
+  report.lang === lang && (report.tone === "sorry" || (!!report.words[0]?.heard && report.score >= 40)
+    || report.heard.toLowerCase().split(/[\s,.!?।]+/).some((w) => SORRY.includes(w)));
 
 export type Stamp = { recalled: boolean; spoken: boolean; steps?: How[] };
 /** How a step was done. "voice": the ear confirmed it. "tap": a card. "helped": the lesson went on without it. */

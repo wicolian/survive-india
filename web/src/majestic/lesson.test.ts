@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EarReport } from "../contract";
-import { finish, offered, pronunciation, remembered } from "./lesson";
+import { apology, finish, offered, pronunciation, remembered } from "./lesson";
 
 const line = {
   lang: "kn-IN",
@@ -129,5 +129,16 @@ describe("What a natural voice says", () => {
     expect(offered("pa-IN", offer, 60, report([words[0]!, null, words[2]!, words[3]!], [60]))).toBe(true);
     expect(offered("pa-IN", offer, 60, report(words, [70]))).toBe(false);
     expect(offered("pa-IN", offer, 60, report([words[0]!, words[1]!, null, null], [60]))).toBe(false);
+  });
+
+  it("takes a rough sorry and an English one, and no other line", () => {
+    const report = (text: string, score: number, first = text.split(" ")[0]!) => ({
+      ...heard, heard: text, score, words: [word("ಕ್ಷಮಿಸಿ", first ? "unsure" : "missing", first), word("ಅಣ್ಣ", "unsure", "ಅನ್ನ")],
+    }) as EarReport;
+    // The ear's real answers to one learner, 29 Dec: his sorry, and the line of the first step in place of it.
+    expect(apology("kn-IN", report("ಶಮಶಿ ಅನ್ನ.", 50))).toBe(true);
+    expect(apology("kn-IN", report("ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ.", 0))).toBe(false);
+    expect(apology("kn-IN", report("ಸಾರಿ, ಮಂಜು.", 0))).toBe(true);
+    expect(apology("kn-IN", report("ಅಣ್ಣ", 50, ""))).toBe(false);
   });
 });
