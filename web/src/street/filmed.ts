@@ -136,6 +136,17 @@ export const createStreet: CreateStreet = (canvas, opts = {}) => {
     g.rotate(tilt * 0.035);
     g.drawImage(d, -dw / 2, y - h * 0.9, dw, dh);
     g.restore();
+    if (dances && y + dh < h - 1) {
+      // The words of the song stand under his feet, on the dark.
+      const end = y + dh, soft = g.createLinearGradient(0, end - dh * 0.13, 0, end);
+      soft.addColorStop(0, "rgb(21 16 26 / 0)");
+      soft.addColorStop(1, "rgb(21 16 26)");
+      g.save();
+      g.globalAlpha = light;
+      g.fillStyle = soft;
+      g.fillRect(0, end - dh * 0.13, w, h - end + dh * 0.13);
+      g.restore();
+    }
     if (!wide) return;
     const edge = dw * (dances ? 0.12 : 0.2), steps = 28, step = edge / steps;
     for (const side of [-1, 1]) for (let i = 0; i < steps; i++) {
