@@ -1,0 +1,902 @@
+{
+ "bridge": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "दोनशे रुपये होतील. चला!",
+    "roman": "donshe rupye hotil. chalaa!",
+    "en": "It’ll be 200 rupees. Let’s go!"
+   },
+   "less": {
+    "own": "बरं, तुमच्यासाठी एकशे चाळीस रुपये",
+    "roman": "baran, tumachyaasaaThi ekshe chaaLis rupye",
+    "en": "Fine, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ठीक आहे, नव्वद रुपये. बसा, निघूया",
+    "roman": "Thik aahe, navvad rupye. basaa, nighuyaa",
+    "en": "Okay, 90 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "पुन्हा एकदा हळू सांगा.",
+    "roman": "punhaa ekdaa haLu saangaa.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "चोर? कुणाला चोर म्हणालात?",
+     "roman": "chor? kuNaalaa chor mhaNaalaat?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "गाढव? कुणाला गाढव म्हणालात?",
+     "roman": "gaaDhav? kuNaalaa gaaDhav mhaNaalaat?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "मूर्ख? कुणाला मूर्ख म्हणालात?",
+     "roman": "murkh? kuNaalaa murkh mhaNaalaat?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? कुणाला **** म्हणालात?",
+     "roman": "****? kuNaalaa **** mhaNaalaat?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "रिक्षा हवी तर बसा, नाहीतर जा!",
+    "roman": "rikshaa havi tar basaa, naahitar jaa!",
+    "en": "Want a rickshaw? Get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "बरं, जाऊ द्या. आता सांगा.",
+   "roman": "baran, jaau dyaa. aataa saangaa.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "empty": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ନନ୍ଦନକାନନ? ପାଞ୍ଚଶହ ଟଙ୍କା ହେବ",
+    "roman": "nandanakaanana? paanchasaha Tankaa heba",
+    "en": "Nandankanan? 500 rupees."
+   },
+   "less": {
+    "own": "ହଉ, ଆପଣଙ୍କ ପାଇଁ ଚାରିଶହ ଟଙ୍କା",
+    "roman": "hau, aapaNanka paain chaarisaha Tankaa",
+    "en": "Fine, for you, 400 rupees"
+   },
+   "deal": {
+    "own": "ଠିକ ଅଛି, ତିନିଶହ ଟଙ୍କା। ବସନ୍ତୁ, ଯିବା",
+    "roman": "Thika achhi, tinisaha Tankaa. basantu, jibaa",
+    "en": "Okay, 300 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ଆଉ ଥରେ ଧୀରେ କୁହନ୍ତୁ।",
+    "roman": "aau thare dhire kuhantu.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ଚୋର? କାହାକୁ ଚୋର କହିଲେ?",
+     "roman": "chora? kaahaaku chora kahile?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ଗଧ? କାହାକୁ ଗଧ କହିଲେ?",
+     "roman": "gadha? kaahaaku gadha kahile?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ମୂର୍ଖ? କାହାକୁ ମୂର୍ଖ କହିଲେ?",
+     "roman": "murkha? kaahaaku murkha kahile?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? କାହାକୁ **** କହିଲେ?",
+     "roman": "****? kaahaaku **** kahile?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ଅଟୋ ଦରକାର ତ ବସନ୍ତୁ, ନହେଲେ ଯାଆନ୍ତୁ!",
+    "roman": "aTo darakaara ta basantu, nahele jaaaantu!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ହଉ, ଛାଡ଼ନ୍ତୁ। ଏବେ କୁହନ୍ତୁ।",
+   "roman": "hau, chhaaRantu. ebe kuhantu.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "flowers": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಮಲ್ಲಿಗೆ ಹಾರನಾ? ಮದುವೆ ಸೀಸನ್, ನಾನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "roman": "mallige haaranaa? maduve siisan, naanuuru ruupaayi aagutte",
+    "en": "A jasmine garland? It is wedding season, it will be 400 rupees"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಮುನ್ನೂರ ಹತ್ತು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara munnuura hattu ruupaayi",
+    "en": "Fine, for you, 310 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಇನ್ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ.",
+    "roman": "sari, innuura ippattu ruupaayi.",
+    "en": "Okay, 220 rupees."
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ಕಳ್ಳ?! ಯಾರನ್ನ ಕಳ್ಳ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "kaLLa?! yaaranna kaLLa anta kariitiddiiraa?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ಕತ್ತೆ?! ಯಾರನ್ನ ಕತ್ತೆ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "katte?! yaaranna katte anta kariitiddiiraa?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ಮೂರ್ಖ?! ಯಾರನ್ನ ಮೂರ್ಖ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "muurkha?! yaaranna muurkha anta kariitiddiiraa?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****?! ಯಾರನ್ನ **** ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "****?! yaaranna **** anta kariitiddiiraa?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ಹೂವು ಬೇಕಿದ್ರೆ ತಗೊಳ್ಳಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೋಗಿ!",
+    "roman": "huuvu beekidre tagoLLi, illaandre hoogi!",
+    "en": "If you want flowers, buy some. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ಸರಿ ಬಿಡಿ. ಎಷ್ಟು ಹೂವು ಬೇಕು?",
+   "roman": "sari biDi. eShTu huuvu beeku?",
+   "en": "All right, forget it. How many flowers do you want?"
+  }
+ },
+ "fruit": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಬಾಳೆಹಣ್ಣಾ? ಒಂದು ಕೆಜಿ ನೂರ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ",
+    "roman": "baaLehaNNaa? ondu keji nuura ippattu ruupaayi",
+    "en": "Bananas? One kilo is 120 rupees"
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ನೂರು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara nuuru ruupaayi",
+    "en": "Fine, for you, 100 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ಎಂಬತ್ತು ರೂಪಾಯಿ.",
+    "roman": "sari, embattu ruupaayi.",
+    "en": "Okay, 80 rupees."
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ಕಳ್ಳ?! ಯಾರನ್ನ ಕಳ್ಳ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "kaLLa?! yaaranna kaLLa anta kariitiddiiraa?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ಕತ್ತೆ?! ಯಾರನ್ನ ಕತ್ತೆ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "katte?! yaaranna katte anta kariitiddiiraa?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ಮೂರ್ಖ?! ಯಾರನ್ನ ಮೂರ್ಖ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "muurkha?! yaaranna muurkha anta kariitiddiiraa?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****?! ಯಾರನ್ನ **** ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "****?! yaaranna **** anta kariitiddiiraa?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ಹಣ್ಣು ಬೇಕಿದ್ರೆ ತಗೊಳ್ಳಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೋಗಿ!",
+    "roman": "haNNu beekidre tagoLLi, illaandre hoogi!",
+    "en": "If you want fruit, buy some. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ಸರಿ ಬಿಡಿ, ಎಷ್ಟು ಹಣ್ಣು ಬೇಕು?",
+   "roman": "sari biDi, eShTu haNNu beeku?",
+   "en": "All right, forget it. How much fruit do you want?"
+  }
+ },
+ "old": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "చార్మినారా? మూడు వందల యాభై రూపాయలు అవుతుంది",
+    "roman": "chaarminaaraa? muuDu vandala yaabhai ruupaayalu avutundi",
+    "en": "Charminar? 350 rupees."
+   },
+   "less": {
+    "own": "సరే, మీ కోసం రెండు వందల ఎనభై రూపాయలు",
+    "roman": "saree, mii koosam reNDu vandala enabhai ruupaayalu",
+    "en": "Fine, for you, 280 rupees"
+   },
+   "deal": {
+    "own": "సరే, రెండు వందల రూపాయలు. కూర్చోండి, వెళ్దాం",
+    "roman": "saree, reNDu vandala ruupaayalu. kuurchooNDi, veLdaam",
+    "en": "Okay, 200 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ఇంకోసారి నెమ్మదిగా చెప్పండి.",
+    "roman": "inkoosaari nemmadigaa cheppaNDi.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "దొంగా? ఎవరిని దొంగ అన్నారు?",
+     "roman": "dongaa? evarini donga annaaru?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "గాడిదా? ఎవరిని గాడిద అన్నారు?",
+     "roman": "gaaDidaa? evarini gaaDida annaaru?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "మూర్ఖుడా? ఎవరిని మూర్ఖుడన్నారు?",
+     "roman": "muurkhuDaa? evarini muurkhuDannaaru?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? ఎవరిని **** అన్నారు?",
+     "roman": "****? evarini **** annaaru?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ఆటో కావాలంటే ఎక్కండి, లేకపోతే వెళ్ళండి!",
+    "roman": "aaToo kaavaalaNTee ekkaNDi, leekapootee veLLaNDi!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "సరే, వదిలేయండి. ఇప్పుడు చెప్పండి.",
+   "roman": "saree, vadileeyaNDi. ippuDu cheppaNDi.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "ox": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "करोल बाग? दो सौ रुपये लगेंगे",
+    "roman": "karol baag? do sau rupye lagenge",
+    "en": "Karol Bagh? 200 rupees."
+   },
+   "less": {
+    "own": "चलो ठीक है, आपके लिए एक सौ चालीस रुपये",
+    "roman": "chalo Thiik hai, aapke lie ek sau chaaliis rupye",
+    "en": "All right, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ठीक है, अस्सी रुपये। बैठो, चलते हैं",
+    "roman": "Thiik hai, assii rupye. baiTho, chalte hain",
+    "en": "Okay, 80 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "एक बार फिर धीरे से बोलिए।",
+    "roman": "ek baar phir dhiire se bolie.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "चोर?! किसको चोर बोला आपने?",
+     "roman": "chor?! kisko chor bolaa aapne?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "गधा?! किसको गधा बोला आपने?",
+     "roman": "gadhaa?! kisko gadhaa bolaa aapne?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "बेवकूफ़?! किसको बेवकूफ़ बोला आपने?",
+     "roman": "bevkuuf?! kisko bevkuuf bolaa aapne?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****?! किसको **** बोला आपने?",
+     "roman": "****?! kisko **** bolaa aapne?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ऑटो चाहिए तो बैठिए, वरना जाइए!",
+    "roman": "oTo chaahie to baiThie, varnaa jaaie!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ठीक है, छोड़िए। अब बताइए।",
+   "roman": "Thiik hai, chhoRie. ab bataaie.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "person": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ഫോർട്ട് കൊച്ചിയോ? നാനൂറ് രൂപയാകും",
+    "roman": "phoorTTu kocchiyoo? naanuurru ruupayaakum",
+    "en": "Fort Kochi? 400 rupees."
+   },
+   "less": {
+    "own": "ശരി, നിങ്ങൾക്കായി മുന്നൂറ്റി ഇരുപത് രൂപ",
+    "roman": "shari, ninngaLkkaayi munnuutti irupatu ruupa",
+    "en": "Fine, for you, 320 rupees"
+   },
+   "deal": {
+    "own": "ശരി, ഇരുനൂറ്റി അമ്പത് രൂപ. കയറൂ, പോകാം",
+    "roman": "shari, irunuutti ampatu ruupa. kayarruu, pookaam",
+    "en": "Okay, 250 rupees. Get in, let us go"
+   },
+   "hint": {
+    "own": "ഒന്നുകൂടി പതുക്കെ പറയൂ.",
+    "roman": "onnukuuTi patukke parrayuu.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "കള്ളനെന്നോ? ആരെയാ കള്ളന്ന് വിളിച്ചത്?",
+     "roman": "kaLLanennoo? aareyaa kaLLannu viLicchatu?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "കഴുതയെന്നോ? ആരെയാ കഴുതയെന്ന് വിളിച്ചത്?",
+     "roman": "kazhutayennoo? aareyaa kazhutayennu viLicchatu?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "മണ്ടനെന്നോ? ആരെയാ മണ്ടന്ന് വിളിച്ചത്?",
+     "roman": "maNTanennoo? aareyaa maNTannu viLicchatu?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "**** എന്നോ? ആരെയാ **** എന്ന് വിളിച്ചത്?",
+     "roman": "**** ennoo? aareyaa **** ennu viLiccatu?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ഓട്ടോ വേണേൽ കയറൂ, അല്ലെങ്കിൽ പൊയ്ക്കോളൂ!",
+    "roman": "ooTToo veeNeel kayarruu, allenkil poykkooLuu!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ശരി, വിട്ടേക്കൂ. ഇനി പറയൂ.",
+   "roman": "shari, viTTeekkuu. ini parrayuu.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "promise": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ਹਾਲ ਬਾਜ਼ਾਰ? ਡੇਢ ਸੌ ਰੁਪਏ ਲੱਗਣਗੇ",
+    "roman": "haal baajaar? DeDh sau rupae laggaNge",
+    "en": "Hall Bazaar? 150 rupees."
+   },
+   "less": {
+    "own": "ਚਲੋ ਜੀ, ਤੁਹਾਡੇ ਲਈ ਸੌ ਰੁਪਏ",
+    "roman": "chalo jii, tuhaaDe laii sau rupae",
+    "en": "All right ji, for you, 100 rupees"
+   },
+   "deal": {
+    "own": "ਠੀਕ ਹੈ ਜੀ, ਸੱਠ ਰੁਪਏ। ਬੈਠੋ, ਚੱਲਦੇ ਹਾਂ",
+    "roman": "Thiik hai jii, saTTh rupae. baiTho, challade haan",
+    "en": "Okay ji, 60 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ਇੱਕ ਵਾਰ ਫਿਰ ਹੌਲੀ ਦੱਸੋ ਜੀ।",
+    "roman": "ikk vaar phir haulii dasso jii.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ਚੋਰ? ਕੀਹਨੂੰ ਚੋਰ ਆਖਿਆ ਤੁਸੀਂ?",
+     "roman": "chor? kiihnuun chor aakhiaa tusiin?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ਗਧਾ? ਕੀਹਨੂੰ ਗਧਾ ਆਖਿਆ ਤੁਸੀਂ?",
+     "roman": "gadhaa? kiihnuun gadhaa aakhiaa tusiin?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ਬੇਵਕੂਫ਼? ਕੀਹਨੂੰ ਬੇਵਕੂਫ਼ ਆਖਿਆ ਤੁਸੀਂ?",
+     "roman": "bevkuuf? kiihnuun bevkuuf aakhiaa tusiin?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? ਕੀਹਨੂੰ **** ਆਖਿਆ ਤੁਸੀਂ?",
+     "roman": "****? kiihnuun **** aakhiaa tusiin?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ਆਟੋ ਚਾਹੀਦਾ ਤਾਂ ਬੈਠੋ, ਨਹੀਂ ਤਾਂ ਜਾਓ!",
+    "roman": "aaTo chaahiidaa taan baiTho, nahiin taan jaao!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ਚਲੋ, ਛੱਡੋ ਜੀ। ਹੁਣ ਦੱਸੋ।",
+   "roman": "chalo, chhaDDo jii. huN dasso.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "rain": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "மெரினாவா? இருநூறு ரூபாய் ஆகும்",
+    "roman": "merinaavaa? irunuuru ruubaay aagum",
+    "en": "Marina beach? 200 rupees."
+   },
+   "less": {
+    "own": "சரி, உங்களுக்காக நூத்தி ஐம்பது ரூபாய்",
+    "roman": "sari, ungaLukkaaga nuutti aimbadu ruubaay",
+    "en": "Fine, for you, 150 rupees"
+   },
+   "deal": {
+    "own": "சரி, நூறு ரூபாய். உக்காருங்க, போலாம்",
+    "roman": "sari, nuuru ruubaay. ukkaarunga, poolaam",
+    "en": "Okay, 100 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "இன்னொரு தடவை மெதுவா சொல்லுங்க.",
+    "roman": "innoru taDavai meduvaa sollunga.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "திருடனா? யாரைத் திருடன்னு சொன்னீங்க?",
+     "roman": "tiruDanaa? yaarait tiruDannu sonniinga?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "கழுதையா? யாரைக் கழுதைன்னு சொன்னீங்க?",
+     "roman": "kazhudaiyaa? yaaraik kazhudainnu sonniinga?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "முட்டாளா? யாரை முட்டாள்னு சொன்னீங்க?",
+     "roman": "muTTaaLaa? yaarai muTTaaLnu sonniinga?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? யாரை ****ன்னு சொன்னீங்க?",
+     "roman": "****? yaarai ****nnu sonniinga?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ஆட்டோ வேணும்னா ஏறுங்க, இல்லன்னா போங்க!",
+    "roman": "aaTToo veeNumnaa eerunga, illannaa poonga!",
+    "en": "If you want a ride, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "சரி விடுங்க. இப்ப சொல்லுங்க.",
+   "roman": "sari viDunga. ippa sollunga.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "taxi": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "চারশো টাকা লাগবে। চলুন!",
+    "roman": "charsho Taka lagbe. cholun!",
+    "en": "It’ll be 400 rupees. Let’s go!"
+   },
+   "less": {
+    "own": "আচ্ছা, আপনার জন্য তিনশো দশ টাকা",
+    "roman": "acchha, apnar jonj tinsho dosh Taka",
+    "en": "Fine, for you, 310 rupees"
+   },
+   "deal": {
+    "own": "ঠিক আছে, দুশো কুড়ি টাকা। বসুন, যাওয়া যাক",
+    "roman": "Thik achhe, dusho kuRi Taka. boshun, jaoya jak",
+    "en": "Okay, 220 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "কী বললেন? আর একবার ধীরে বলুন।",
+    "roman": "ki bollen? ar ekbar dhire bolun.",
+    "en": "What did you say? Say it again slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "চোর? কাকে চোর বললেন?",
+     "roman": "chor? kake chor bollen?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "গাধা? কাকে গাধা বললেন?",
+     "roman": "gadha? kake gadha bollen?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "বোকা? কাকে বোকা বললেন?",
+     "roman": "boka? kake boka bollen?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? কাকে **** বললেন?",
+     "roman": "****? kaake **** bollen?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ট্যাক্সি চাইলে উঠুন, নইলে যান!",
+    "roman": "Tjakshi chaile uThun, noile jan!",
+    "en": "Want a taxi? Get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "আচ্ছা, ছেড়ে দিন। এবার বলুন।",
+   "roman": "acchha, chheRe din. ebar bolun.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "vehicle": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "બસો રૂપિયા થશે. ચાલો?",
+    "roman": "baso rupiyaa thashe. chaalo?",
+    "en": "That’s 200 rupees. Shall we go?"
+   },
+   "less": {
+    "own": "ચાલો, તમારા માટે એકસો ચાલીસ રૂપિયા",
+    "roman": "chaalo, tamaaraa maaTe ekso chaalis rupiyaa",
+    "en": "Fine, for you, 140 rupees"
+   },
+   "deal": {
+    "own": "ઠીક છે, નેવું રૂપિયા. બેસો, જઈએ",
+    "roman": "Thik chhe, nevun rupiyaa. beso, jaie",
+    "en": "Okay, 90 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ફરી એક વાર ધીમે બોલો.",
+    "roman": "phari ek vaar dhime bolo.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ચોર? કોને ચોર કહ્યો?",
+     "roman": "chor? kone chor kahyo?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ગધેડો? કોને ગધેડો કહ્યો?",
+     "roman": "gadheDo? kone gadheDo kahyo?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "મૂરખ? કોને મૂરખ કહ્યો?",
+     "roman": "murakh? kone murakh kahyo?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****? કોને **** કહ્યો?",
+     "roman": "****? kone **** kahyo?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "રિક્ષા જોઈતી હોય તો બેસો, નહીં તો જાઓ!",
+    "roman": "rikshaa joiti hoy to beso, nahin to jaao!",
+    "en": "Want a rickshaw? Get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "સારું, જવા દો. હવે બોલો.",
+   "roman": "saarun, javaa do. have bolo.",
+   "en": "All right, forget it. Now tell me."
+  }
+ },
+ "village": {
+  "files": [
+   "ask.mp4",
+   "less.mp4",
+   "deal.mp4",
+   "hint.mp4",
+   "listen.mp4",
+   "nod.mp4",
+   "say1.mp3",
+   "say2.mp3",
+   "sorry.mp3"
+  ],
+  "says": {
+   "ask": {
+    "own": "ಮೆಜೆಸ್ಟಿಕ್ಕಾ? ಮುನ್ನೂರು ರೂಪಾಯಿ ಆಗುತ್ತೆ",
+    "roman": "mejesTikkaa? munnuuru ruupaayi aagutte",
+    "en": "Majestic? 300 rupees."
+   },
+   "less": {
+    "own": "ಸರಿ, ನಿಮಗೋಸ್ಕರ ಇನ್ನೂರ ನಲವತ್ತು ರೂಪಾಯಿ",
+    "roman": "sari, nimagooskara innuura nalavattu ruupaayi",
+    "en": "Fine, for you, 240 rupees"
+   },
+   "deal": {
+    "own": "ಸರಿ, ನೂರ ಎಪ್ಪತ್ತು ರೂಪಾಯಿ. ಕೂತ್ಕೊಳ್ಳಿ, ಹೋಗೋಣ",
+    "roman": "sari, nuura eppattu ruupaayi. kuutkoLLi, hoogooNa",
+    "en": "Okay, 170 rupees. Sit down, let us go"
+   },
+   "hint": {
+    "own": "ಇನ್ನೊಂದ್ಸಲ ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "roman": "innondsala nidhaanavaagi heeLi.",
+    "en": "Say it again, slowly."
+   }
+  },
+  "rage": {
+   "openings": {
+    "thief": {
+     "file": "rage-thief.mp4",
+     "own": "ಕಳ್ಳ?! ಯಾರನ್ನ ಕಳ್ಳ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "kaLLa?! yaaranna kaLLa anta kariitiddiiraa?",
+     "en": "Thief?! Who are you calling a thief?"
+    },
+    "donkey": {
+     "file": "rage-donkey.mp4",
+     "own": "ಕತ್ತೆ?! ಯಾರನ್ನ ಕತ್ತೆ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "katte?! yaaranna katte anta kariitiddiiraa?",
+     "en": "Donkey?! Who are you calling a donkey?"
+    },
+    "fool": {
+     "file": "rage-fool.mp4",
+     "own": "ಮೂರ್ಖ?! ಯಾರನ್ನ ಮೂರ್ಖ ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "muurkha?! yaaranna muurkha anta kariitiddiiraa?",
+     "en": "Fool?! Who are you calling a fool?"
+    },
+    "beep": {
+     "file": "rage-beep.mp4",
+     "own": "****?! ಯಾರನ್ನ **** ಅಂತ ಕರೀತಿದ್ದೀರಾ?",
+     "roman": "****?! yaaranna **** anta kariitiddiiraa?",
+     "en": "****?! Who are you calling ****?"
+    }
+   },
+   "ending": {
+    "file": "rage.mp4",
+    "own": "ಆಟೋ ಬೇಕಿದ್ರೆ ಹತ್ತಿ, ಇಲ್ಲಾಂದ್ರೆ ಹೋಗಿ!",
+    "roman": "aaToo beekidre hatti, illaandre hoogi!",
+    "en": "If you want an auto, get in. Otherwise, go!"
+   }
+  },
+  "calm": {
+   "file": "calm.mp4",
+   "own": "ಸರಿ ಬಿಡಿ, ಈಗ ಹೇಳಿ.",
+   "roman": "sari biDi, iiga heeLi.",
+   "en": "All right, forget it. Now tell me."
+  }
+ }
+}

@@ -20,7 +20,13 @@ Photos of real signs, from Wikimedia Commons: [`web/public/signs/CREDITS.md`](we
 
 ## Street sounds
 
-Made for this project with the ElevenLabs sound effects API, each from the prompt in [`web/public/street/sfx/CREDITS.md`](web/public/street/sfx/CREDITS.md). ElevenLabs makes no voice in the product.
+Made for this project with the ElevenLabs sound effects API, each from the prompt in [`web/public/street/sfx/CREDITS.md`](web/public/street/sfx/CREDITS.md). ElevenLabs makes no spoken voice in the product.
+
+## Street Stories
+
+The 12 people and their streets are characters of this game. Their pictures and films were made with image, video and lip-sync models through ElevenLabs, and so were the street sounds in the films, also the murmur of a crowd.
+
+Every spoken line in the lessons is a computer voice of Sarvam: the drivers and sellers in their films, the two words, and the lines for the player to repeat. The film at the end of a street plays the song of that street from the game. The lessons hold no recording of a player.
 
 ## Fonts
 

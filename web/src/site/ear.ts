@@ -43,8 +43,9 @@ export async function wavOf(url: string): Promise<Blob> {
 /** The language of the meanings and of the advice in an answer. */
 const ui = () => (document.documentElement.lang === "hi" ? "hi-IN" : "en-IN");
 
-export async function ask(line: { lang: string; text: string }, wav: Blob, signal?: AbortSignal): Promise<EarReport> {
-  const report = await post<EarReport>("/v1/ear", wav, { text: line.text, lang: line.lang }, signal);
+/** `lesson`: the answer also says that the player was rude or said sorry, and hides an insult. */
+export async function ask(line: { lang: string; text: string; lesson?: true }, wav: Blob, signal?: AbortSignal): Promise<EarReport> {
+  const report = await post<EarReport>("/v1/ear", wav, { text: line.text, lang: line.lang, ...(line.lesson && { lesson: "1" }) }, signal);
   if (!Array.isArray(report.words) || !report.words.length) throw new Error("ear: no words");
   return report;
 }

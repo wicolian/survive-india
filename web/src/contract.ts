@@ -49,6 +49,8 @@
 // v27 28 Dec  StartRide can carry recent days and practice words. A replay returns TurnOut.day.
 // v28 28 Dec  Line.recall on a line of TurnOut.say: the player finds this word alone.
 // v29 28 Dec  A first ride has Line.recall too, for a word that was said in it. Nothing new in the shape.
+// v30 29 Dec  /v1/ear takes `lesson=1`. Only then EarReport has .tone, .insult and .prices: the player was rude, insulted the
+//             listener or said sorry, and the prices that they said. Without the field the answer is as before.
 
 export type Lang =
   | "kn-IN" | "hi-IN" | "ta-IN" | "te-IN" | "ml-IN" | "mr-IN" | "bn-IN" | "gu-IN" | "pa-IN" | "od-IN" | "en-IN";
@@ -116,10 +118,12 @@ export interface EarWord {
 }
 
 /**
- * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional), fixed ("yes", optional)  ->  EarReport
+ * POST /v1/ear  multipart: audio (wav, 16 kHz mono), text, lang, ui (optional), fixed ("yes", optional),
+ *               lesson ("1", optional)  ->  EarReport
  * One line or a passage: up to 60 words, 600 characters, 30 s and 1 MB. Any site may call it (CORS is open).
  * `fixed=yes`: the clip is a sample file of the page and not a person. The answer is kept for a week, or until the next
  * version of the Worker, with a hash of the clip. See SarvamReceipt.cached.
+ * `lesson=1`: the player talks to a driver in a lesson. See EarReport.tone, .insult and .prices. This answer is never kept.
  * No key is needed. With a developer's key (Authorization: Bearer si_ear_...) the limits of the key hold next to the limit
  * of the address, and GET /v1/usage shows what it cost. A key that is wrong gives 401 and { error: "key" }.
  */
@@ -168,6 +172,16 @@ export interface EarReport {
   listens?: Listen[];
   /** Only there when it is false: nobody scored the ear on real people in this language. Treat every slip as a question. */
   measured?: false;
+  /** Only for a clip that was sent with `lesson=1`, by the word lists of the street: no respect, an insult, or sorry. One listen stands behind it. */
+  tone?: "rude" | "angry" | "sorry";
+  /**
+   * With "angry": the English meaning of a mild word ("donkey"), or "beep" for a strong one. The word itself is "****" in every
+   * text of this answer, and `listens` is empty.
+   */
+  insult?: string;
+  /** Only for a clip that was sent with `lesson=1`: every number of 10 or more that was said, each as a whole. "Two hundred twenty"
+   *  is 220, also when the line was "two hundred". Missing when there was none. */
+  prices?: number[];
 }
 
 /** The numbers in the lists are indexes of `words`. */

@@ -30,14 +30,15 @@ fn told(answer: Answer, payer: &Payer, ui: &str) -> Answer {
     answer.or_else(|f| refuse(&f.for_payer(payer.is_own()), ui).map_err(broken))
 }
 
-/// `sample`: the clip is a file of a page, so the answer may be a kept one.
-pub async fn hear(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, payer: &Payer) -> Answer {
-    told(heard(env, ask, audio, sample, payer).await, payer, ask.ui)
+/// `sample`: the clip is a file of a page, so the answer may be a kept one. `lesson`: see `Street::line_out`.
+pub async fn hear(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, lesson: Option<&str>, payer: &Payer) -> Answer {
+    told(heard(env, ask, audio, sample, lesson, payer).await, payer, ask.ui)
 }
 
-async fn heard(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, payer: &Payer) -> Answer {
+async fn heard(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, lesson: Option<&str>, payer: &Payer) -> Answer {
     let from = now_ms();
-    let key = sample.then(|| kept::key(ask.text, ask.lang, ask.ui, audio));
+    // The kept answers are the plain ones.
+    let key = (sample && lesson.is_none()).then(|| kept::key(ask.text, ask.lang, ask.ui, audio));
     if let Some(key) = &key {
         if let Some(kept) = objects::kept(env, key).await {
             return Response::from_json(&kept.again(now_ms().saturating_sub(from))).map_err(broken);
@@ -58,7 +59,7 @@ async fn heard(env: &Env, ask: Ask<'_>, audio: &[u8], sample: bool, payer: &Paye
         Ok(ear) => {
             let report = street.desk.first_hearing(ear.report);
             let from = street.desk.now();
-            let out = street.ear_out(&report, ask.ui, ear.ms, None).await;
+            let out = street.line_out(&report, ask.ui, ear.ms, lesson).await;
             street.desk.mark("meanings", from);
             Ok(EarReport { other: ear.other, sarvam: Some(street.desk.receipt(since)), ..out })
         }

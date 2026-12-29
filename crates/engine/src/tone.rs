@@ -156,7 +156,7 @@ impl Manners {
 }
 
 /// The words of a line, without marks and without the invisible joiners that speech-to-text writes or leaves out.
-fn words(line: &str) -> Vec<String> {
+pub(crate) fn words(line: &str) -> Vec<String> {
     let clean = crate::one_form(line).to_lowercase().replace(['\u{200c}', '\u{200d}'], "");
     let cut = clean.split(|c: char| c.is_whitespace() || c.is_ascii_punctuation() || "\u{0964}\u{0965}\u{2018}\u{2019}\u{201c}\u{201d}\u{2026}".contains(c));
     cut.filter(|w| !w.is_empty()).map(String::from).collect()
@@ -167,6 +167,6 @@ fn first<'a>(line: &str, mut list: impl Iterator<Item = (Tone, &'a Word)>) -> Op
     list.find(|(_, w)| holds(&line, &words(&w.native))).map(|(tone, word)| Found { tone, word })
 }
 
-fn holds(line: &[String], word: &[String]) -> bool {
+pub(crate) fn holds(line: &[String], word: &[String]) -> bool {
     !word.is_empty() && line.windows(word.len()).any(|w| w == word)
 }

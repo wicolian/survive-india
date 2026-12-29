@@ -15,7 +15,8 @@ const SIGNATURE: usize = 16;
 pub const TRIES: u32 = 3;
 pub const MAKING_MS: u32 = 8_000;
 /// Sarvam's latest TTS model gets one try, and this long for the whole sound. Then the usual voice says the line.
-pub const LATEST_MS: u32 = 1_500;
+/// Measured live on 29 Dec 2026: five good answers took 372 to 767 ms, and two of seven came too late to be worth the wait.
+pub const LATEST_MS: u32 = 1_000;
 
 /// What a person does before they speak. Only the latest model understands it: the usual voice would read the mark aloud.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

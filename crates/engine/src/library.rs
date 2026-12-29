@@ -73,6 +73,8 @@ pub struct Library {
     pub numbers: HashMap<Lang, Numbers>,
     /// The words of respect, and of no respect.
     pub manners: HashMap<Lang, Manners>,
+    /// `content/stories/strong.json`: strong swear words, for the lessons only. The ride never asks for them.
+    pub(crate) strong: HashMap<Lang, Vec<String>>,
     /// `content/tone/meanings.json`: the English meaning of a word of respect, and the same in the player's languages.
     word_meanings: HashMap<String, Words>,
     /// `state` of each language in lab/human/languages.json. `None` without the file.
@@ -93,7 +95,7 @@ pub struct Library {
 impl Library {
     /// The content of this repo. A bad file is left out and named in `problems`: one bad scene must not stop the street.
     pub fn built_in() -> Library {
-        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT).with_again(files::AGAIN)
+        Library::read(files::SCENES, files::NUMBERS, files::TIPS, files::PAIRS).with_manners(files::TONE).with_proof(files::PROOF).with_heard(files::GENTLE, files::REPORT).with_again(files::AGAIN).with_strong(files::STORIES)
     }
 
     /// `content/again`. The word must be in its sentence, and the sentence must not be a line of a ride. Else it is left out,
@@ -154,6 +156,25 @@ impl Library {
     pub fn heard_with_an_ending(&self, lang: Lang, meant: &str, heard: &str) -> Option<&Words> {
         let traps = self.scenes.iter().filter(|s| s.lang == lang).flat_map(|s| &s.traps);
         traps.filter(|t| meant.strip_prefix(t.meant.as_str()).is_some_and(|end| heard.strip_prefix(t.heard.as_str()) == Some(end))).map(|t| &t.meaning).next()
+    }
+
+    /// `content/stories/strong.json`. Each language has its own words and the ones of every street.
+    pub fn with_strong(mut self, files: Files) -> Library {
+        #[derive(Deserialize)]
+        struct Strong {
+            every: Vec<String>,
+            words: HashMap<Lang, Vec<String>>,
+        }
+        for (name, s) in parse::<Strong>("stories", files, &mut self.problems) {
+            for (lang, own) in s.words {
+                // A price that is heard a little wrong must never start a fight.
+                let price = |w: &String| self.numbers.get(&lang).is_some_and(|n| n.near(w)) || w.starts_with(crate::voice::rupees(lang));
+                let (bad, good): (Vec<_>, Vec<_>) = own.into_iter().chain(s.every.clone()).partition(price);
+                self.problems.extend(bad.iter().map(|w| format!("stories/{name}: a word of {lang:?} is too close to a price ({} letters)", w.chars().count())));
+                self.strong.insert(lang, good);
+            }
+        }
+        self
     }
 
     /// `content/tone`. A language without a good file has no list: then only the model labels the tone.

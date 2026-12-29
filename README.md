@@ -20,6 +20,23 @@ Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: 
 
 Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
 
+## Street Stories
+
+[Street Stories](https://survive.kelashik.in/majestic/) is the first lesson before a ride. One tap opens the microphone. After that you only talk, for about a minute, and the page moves on by itself.
+
+| He asks, you offer | He heard the other word | The bill at the end |
+|---|---|---|
+| ![Selvam in Chennai listens. The card shows the offer of 90 rupees in Tamil](docs/media/streets-offer.webp) | ![Manju in Bengaluru heard halli, lizard, and a lizard sits in his auto](docs/media/streets-heard.webp) | ![The bill at the end: paid 100, asked 200, and three lines that were said](docs/media/streets-bill.webp) |
+
+Each of the 12 streets has one word that is easy to say wrong, and one bargain. You hear both words, say the line, offer a low price, offer again with less help, and say the word from memory. The last street you finish leads to the next one.
+
+- The page says "Yes" only when the ear heard the word. In Kannada and Bengali it can also say which other word it heard. In the other languages it only asks again.
+- Cannot talk now, or no microphone? The same five steps work by tapping, and the stamp says so.
+- Insult the driver and he snaps back, and the ride costs 10 rupees more until you say sorry in his language. A second insult, and he sends you away.
+- Then "Now without help" opens the full ride with the same person.
+
+How it is made: [web/majestic/README.md](web/majestic/README.md).
+
 ## One ride
 
 | He asks too much | You say a word wrong | You say it right and settle |

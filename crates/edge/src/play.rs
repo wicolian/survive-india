@@ -1083,8 +1083,46 @@ impl<'a, T: Transport> Street<'a, T> {
             ms,
             measured: report.measured,
             other: false,
+            tone: None,
+            insult: None,
+            prices: vec![],
             sarvam: None,
         }
+    }
+
+    /// The answer of POST /v1/ear. `lesson` is that field of the request. With "1" the answer also says how the player spoke and
+    /// which prices they said, and never repeats an insult. Without it the ear only writes what it heard.
+    pub async fn line_out(&self, report: &Report, ui: &str, ms: u32, lesson: Option<&str>) -> EarReport {
+        let out = self.ear_out(report, ui, ms, None).await;
+        if lesson != Some("1") {
+            return out;
+        }
+        // A number under ten is a word like "one minute", and never a price here.
+        let numbers = self.desk.library.numbers(report.lang);
+        let prices = numbers.map(|n| n.said(&report.heard.to_lowercase())).unwrap_or_default().into_iter().map(|a| a.value).filter(|n| *n >= 10).collect();
+        let out = EarReport { prices, ..out };
+        let Some(found) = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang) else { return out };
+        let mut out = EarReport { tone: Some(found.tone), insult: found.insult.as_ref().map(|i| i.key().into()), ..out };
+        if found.insult.is_some() {
+            let clean = |text: &mut String, letters: &mut String| {
+                *text = found.hide(text);
+                *letters = roman(text, report.lang);
+            };
+            out.heard = found.hide(&out.heard);
+            if let (Some(text), Some(letters)) = (&mut out.plain, &mut out.plain_roman) {
+                clean(text, letters);
+            }
+            for w in &mut out.words {
+                if found.hide(&w.heard) != w.heard {
+                    clean(&mut w.heard, &mut w.heard_roman);
+                }
+                w.plain = w.plain.take().filter(|p| found.hide(p) == *p);
+                w.plain_roman = w.plain_roman.take().filter(|_| w.plain.is_some());
+            }
+            out.reading.added.clear();
+            out.listens.clear();
+        }
+        out
     }
 }
 

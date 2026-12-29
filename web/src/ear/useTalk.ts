@@ -39,6 +39,20 @@ export function useTalk() {
     [game],
   );
 
+  // A locked phone or another tab: let go of the microphone. Nothing is sent, and the talk button waits.
+  useEffect(() => {
+    if (mic !== "opening" && mic !== "listening") return;
+    const away = (e: Event) => {
+      if (e.type === "pagehide" || document.hidden) clear();
+    };
+    document.addEventListener("visibilitychange", away);
+    addEventListener("pagehide", away);
+    return () => {
+      document.removeEventListener("visibilitychange", away);
+      removeEventListener("pagehide", away);
+    };
+  }, [mic]);
+
   const fail = (e: unknown) => {
     if (e instanceof MicError) {
       setNoMic(true);
