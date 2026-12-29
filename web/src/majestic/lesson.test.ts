@@ -104,8 +104,19 @@ describe("What a natural voice says", () => {
     const chai = { lang: "bn-IN", words: [{ own: "চাই" }], at: 0, heard: { own: "ছাই" }, gentle: false, also: ["চায়"] };
     const report = (text: string, verdict = "unsure") => ({ ...heard, lang: "bn-IN", words: [word("চাই", verdict, text)], listens: [listen(text, [text])] }) as EarReport;
     expect(remembered(chai, report("চায়।"))).toBe(true);
+    expect(remembered(chai, report("আমার একটা ট্যাক্সি চাই।"))).toBe(true);
     expect(remembered(chai, report("ভাত।"))).toBe(false);
     expect(remembered(chai, report("চায়।", "slip"))).toBe(false);
     expect(remembered({ ...chai, also: [] }, report("চায়।"))).toBe(false);
+  });
+
+  it("takes chai when only the word cut out alone is unclear, and not when it changes beside its neighbour", () => {
+    const taxi = { lang: "bn-IN", words: [{ own: "ট্যাক্সি" }, { own: "চাই" }], at: 1, heard: { own: "ছাই" }, gentle: false, also: ["চায়"] };
+    const report = (pair: string) => ({
+      ...heard, lang: "bn-IN", words: [word("ট্যাক্সি", "ok", "ট্যাক্সি"), word("চাই", "unsure", "চায়")],
+      listens: [listen("ট্যাক্সি চাই।", ["ট্যাক্সি", "চাই"]), listen(`ট্যাক্সি ${pair}`, ["ট্যাক্সি", pair]), { ...listen("চায়", ["চায়"]), words: [1] }],
+    }) as EarReport;
+    expect(pronunciation(taxi, report("চাই"))).toBe("match");
+    expect(pronunciation(taxi, report("ছাই"))).toBe("retry");
   });
 });
