@@ -240,7 +240,8 @@ function Understood({ scene }: { scene: SceneInfo }) {
   const [failed, setFailed] = useState(false);
   const lines = spokenLines(state), of = lines.length, n = lines.filter((l) => l.understood).length;
   const who = scene.npc.name;
-  const title = t(n < of ? "won.linesOf" : n === 1 ? "won.line" : "won.lines", { n, of, who });
+  // A low count is no title for somebody who just got the price. The list itself says what he understood, line by line.
+  const title = n * 2 < of ? t("sign.more", { n: of }) : t(n < of ? "won.linesOf" : n === 1 ? "won.line" : "won.lines", { n, of, who });
   return (
     <>
       <button type="button" className="understood" aria-haspopup="dialog" onClick={() => {
