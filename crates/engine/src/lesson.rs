@@ -33,6 +33,11 @@ pub struct LessonTone {
 }
 
 impl LessonTone {
+    /// The model found an insult that is on no list. Nobody knows which word it is, so none of them is shown.
+    pub fn insulted(said: &str) -> LessonTone {
+        LessonTone { tone: Tone::Angry, insult: Some(Insult::Strong), hidden: words(said) }
+    }
+
     /// The text without the insult: "ನೀನು ****".
     pub fn hide(&self, text: &str) -> String {
         // The ear can write two words as one.

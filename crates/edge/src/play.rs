@@ -3,7 +3,7 @@
 use crate::contract::*;
 use crate::desk::{code, spoken_as, Desk, Ear, Feel, Label, Past, Worded};
 use crate::sound::{Feeling, Signer, Sound};
-use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Tongue, Turn, Word, OFFER, PRICE};
+use engine::{from_hint, pick, spoken_words, understand, Asked, Day, Fixed, Game, LessonTone, Library, Manners, Moment, Mood, Move, Hint, Said, Says, Scene, Stage, Tone, Tongue, Turn, Word, OFFER, PRICE};
 use futures_util::future::{join, join_all, select, Either, FutureExt};
 use sarvam::wav::Wav;
 use sarvam::{CopyVoice, Cost, Limit, Product, Transport};
@@ -18,6 +18,8 @@ pub const LIFE_MS: u64 = 15 * 60 * 1000;
 const MEANINGS: usize = 2;
 /// A bid with more words than this is a long line. The price counts as one of them.
 const LONG_BID: usize = 5;
+/// Under this score of a hundred the player did not try the line of the lesson. A learner's real sorry, badly said, had 50.
+const NO_TRY: u8 = 40;
 /// So many lines of a first ride are read as they stand, before one has a gap.
 const READ_FIRST: u32 = 2;
 /// So many lines of a first ride have a gap at most.
@@ -1101,7 +1103,13 @@ impl<'a, T: Transport> Street<'a, T> {
         let numbers = self.desk.library.numbers(report.lang);
         let prices = numbers.map(|n| n.said(&report.heard.to_lowercase())).unwrap_or_default().into_iter().map(|a| a.value).filter(|n| *n >= 10).collect();
         let out = EarReport { prices, ..out };
-        let Some(found) = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang) else { return out };
+        let mut found = self.desk.library.tone_in_lesson(&report.heard, &report.meant, report.lang);
+        // Nobody can list every insult. Who says something else than the line may have said one, so the model reads it. A try at the
+        // line never gets here: the player waits for that answer, and a wrong sound is no insult.
+        if found.is_none() && report.score < NO_TRY && !report.heard.trim().is_empty() && self.desk.insulted(report.lang, &report.heard).await == Some(true) {
+            found = Some(LessonTone::insulted(&report.heard));
+        }
+        let Some(found) = found else { return out };
         let mut out = EarReport { tone: Some(found.tone), insult: found.insult.as_ref().map(|i| i.key().into()), ..out };
         if found.insult.is_some() {
             let clean = |text: &mut String, letters: &mut String| {

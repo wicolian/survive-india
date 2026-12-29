@@ -93,6 +93,24 @@ async fn an_english_insult_in_the_letters_of_the_street_is_angry() {
     }
 }
 
+/// Nobody can list every insult. The model reads a line that is not the line of the step, and never a try at that line.
+#[tokio::test]
+async fn the_model_finds_an_insult_that_no_list_has_and_never_judges_a_try() {
+    let line = "ನಮ್ಮ ಹಳ್ಳಿ ತುಂಬಾ ದೂರ ಇದೆ";
+    for (said, says, tone) in [
+        ("ಯು ಆರ್ ಎ ಕ್ರುಕ್", "true", json!("angry")),
+        ("ಹಲೋ ಗೈಸ್", "false", Value::Null),
+        ("ನಮ್ಮ ಹಲ್ಲಿ ತುಂಬಾ ದೂರ ಇದೆ", "true", Value::Null),
+    ] {
+        let (sarvam, signer) = (Sarvam::new(Mock::default().chat(move |_| format!("{{\"insult\": {says}}}")), "k"), Signer::new("k"));
+        let street = Street { desk: Desk::new(&sarvam, &LIBRARY), signer: &signer };
+        let ear = street.desk.hear(&speech(said), line, Lang::Kn).await.unwrap();
+        let out = serde_json::to_value(street.line_out(&ear.report, "en-IN", ear.ms, Some("1")).await).unwrap();
+        assert_eq!(out["tone"], tone, "{said:?}");
+        assert!(tone.is_null() || !out.to_string().contains("ಕ್ರುಕ್"), "{out}");
+    }
+}
+
 /// POST /v1/ear is for everybody. Who does not ask for a lesson gets every word that was heard, and every listen.
 #[tokio::test]
 async fn without_the_field_the_ear_hides_nothing_and_judges_nobody() {
