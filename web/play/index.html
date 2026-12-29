@@ -42,7 +42,7 @@
           const street = document.createElement("img");
           street.alt = "";
           street.onerror = () => street.remove();
-          street.src = `/street/stills/${/^[a-z-]+$/.test(scene) ? scene : "bengaluru-auto"}.webp`;
+          street.src = `/street/stills/${scene && /^[a-z-]+$/.test(scene) ? scene : "bengaluru-auto"}.webp`;
           document.currentScript.before(street);
         }
       </script>

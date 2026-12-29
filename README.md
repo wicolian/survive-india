@@ -2,7 +2,7 @@
 
 **Say it wrong and a lizard lands on the auto. Practise a spoken Indian language with an auto driver who acts on the word he really heard.**
 
-### [Play it now](https://survive.kelashik.in), no sign-up &nbsp; | &nbsp; [Watch the film](https://survive.kelashik.in/demo/), 58 seconds &nbsp; | &nbsp; [See three friends try it](https://survive.kelashik.in/site/three-friends.mp4)
+### [Play it now](https://survive.kelashik.in), no sign-up &nbsp; | &nbsp; [Watch the film](https://survive.kelashik.in/demo/), 2 minutes &nbsp; | &nbsp; [See three friends try it](https://survive.kelashik.in/site/three-friends.mp4)
 
 <img src="docs/media/lizard.gif" width="600" alt="The player means village and says it with a flat tongue. Manju hears lizard, and a lizard with sunglasses sits in his auto. The player says the same line again with the tongue curled, and the card turns green: Yes, haLLi.">
 
