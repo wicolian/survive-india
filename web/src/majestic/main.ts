@@ -680,7 +680,7 @@ function end(how: readonly How[]) {
     <h1 tabindex="-1">You paid ${rupees(s.deal)}.</h1><p>${s.driver} asked for ${rupees(s.asked)}.</p>
     <ul>${rows.map(([line, h, i]) => `<li><button data-act="say${i}" aria-label="Hear ${line.roman}"><b>${line.roman}</b><span>${line.en}</span></button><small class="${h}">${DONE[h]}</small></li>`).join("")}</ul>
     ${next ? `<button class="main" data-act="next">Next: ${next.city === s.city ? next.place : next.city}, ${next.language}</button>` : `<button class="main" data-act="path">See all 12 streets</button>`}
-    ${HAS_EAR ? `<a class="second" href="/play/?ride&amp;story=${s.scene}">Now without help</a>` : ""}
+    ${HAS_EAR ? `<a class="second" href="/play/?ride&amp;story=${s.scene}">Now the full ride</a>` : ""}
   </section>`);
   toTitle();
   // Only the beginning of the next stop comes early: a phone pays for its data.

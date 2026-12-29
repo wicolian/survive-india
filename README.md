@@ -12,13 +12,14 @@ You want to say *haLLi*, village. With the tongue flat it comes out as *halli*, 
 
 Built from scratch for the Sarvam Year-End Hackathon, 25 to 29 Dec 2026. Track: Learn a New Skill.
 
-## Try it in 30 seconds
+## Try it in one minute
 
-1. Open [the street](https://survive.kelashik.in) on a phone or a laptop. Tap the mic and read the Kannada line aloud. English letters are under it. Say it right and the village lands on the road.
-2. Then a recorded computer voice says the same line with a flat tongue, and a lizard lands on the auto. Tap **Try it yourself** and say *halli* to do it with your own voice. If speech to text wrote “village” and Manju clearly heard “lizard”, you see both answers together.
-3. Take the dare: **Can you get Manju below ₹200?** The goal stands under his price until you reach it. Then you choose: take it, or try for less.
+1. Open [Street Stories](https://survive.kelashik.in/majestic/) on a phone or a laptop and pick Bengaluru.
+2. Tap once and allow the microphone. After that you only talk.
+3. Say the line on the card, then offer the price on the card. Say it wrong and a lizard sits in the auto. Win, and Manju sings.
+4. Then ride for real: [the full ride](https://survive.kelashik.in/play/?ride&story=bengaluru-auto), where you can say anything.
 
-Cannot talk now? Tap **haLLi, village** or **halli, lizard** under the mic, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in 45 seconds. The moving picture above uses a computer voice, and the answers that our ear gave for it.
+Cannot talk now? Tap **I can't talk now** in the street, or [watch a ride](https://survive.kelashik.in/play/?watch=1) in about a minute. The player in the moving picture above is a computer voice. The answers are the ones that the live site gave.
 
 ## Street Stories
 
@@ -33,7 +34,7 @@ Each of the 12 streets has one word that is easy to say wrong, and one bargain. 
 - The page says "Yes" only when the ear heard the word. In Kannada and Bengali it can also say which other word it heard. In the other languages it only asks again.
 - Cannot talk now, or no microphone? The same five steps work by tapping, and the stamp says so.
 - Insult the driver and he snaps back, and the ride costs 10 rupees more until you say sorry in his language. A second insult, and he sends you away.
-- Then "Now without help" opens the full ride with the same person.
+- Then "Now the full ride" opens a longer talk with the same person, where you can say anything.
 
 How it is made: [web/majestic/README.md](web/majestic/README.md).
 
@@ -44,7 +45,7 @@ How it is made: [web/majestic/README.md](web/majestic/README.md).
 | ![An auto driver at Majestic in the evening. His meter shows 300 rupees](web/public/site/ride-ask.webp) | ![A low red stool stands next to the auto, because the word for house was said like the word for low stool](web/public/site/ride-stool.webp) | ![The driver smiles. His meter shows 170 rupees](web/public/site/ride-fair.webp) |
 | You bargain out loud, in Kannada | *mane* is a house, *maNe* is a low stool. The wrong one appears on the street, and you say that one word again. The card shows what you need and what he heard, sound under sound, and marks the one sound to fix | The receipt compares his first price with what you paid |
 
-He answers about 1.4 seconds after you stop talking ([how we measured](crates/edge/README.md)). Bargain in English and he says "Ask me in Kannada and it costs less!" Be rude and he gets angry. Say sorry and he calms down.
+He answers about 2 to 3 seconds after you stop talking: on the live site half of 25 turns came back within 2.0 seconds, and his voice starts about half a second later ([how we measured](docs/results.md)). Bargain in English and he says "Ask me in Kannada and it costs less!" Be rude and he gets angry. Say sorry and he calms down.
 
 **Ride again and it is another day.** It rains, or India won the match, or there is a long petrol queue. His mood and his first price change with it, and the word you missed is now a gap in a line that you need. Say it from memory, or tap **Show me**. It comes back the next day too, until you get it right three times in a row.
 
@@ -60,7 +61,7 @@ You moved to a new city in India. You can read a phrase list, but the auto drive
 - **[Let the driver phone you](https://survive.kelashik.in/play/#manju).** Manju is at the metro and cannot find you. Talk him in, live, in Kannada, Hindi or Tamil. Or [watch a recorded call](https://survive.kelashik.in/site/manju-call.mp4), 37 seconds.
 - **[Ask "How do I say this?"](https://survive.kelashik.in/play/#say)** or [read a sign from a photo](https://survive.kelashik.in/play/#sign).
 
-**Real people played it.** [Three friends of the maker](https://survive.kelashik.in/site/three-friends.mp4) played on camera, on their own phones and a tablet. A first-time player bargained in Kannada from 220 to 160 rupees with no help.
+**Real people played it.** [Three friends of the maker](https://survive.kelashik.in/site/three-friends.mp4) played on camera, on their own phones and a tablet. A first-time player bargained in Kannada from 220 to 160 rupees, alone, on a first try. The line to say stood on the screen, as it does for everybody.
 
 What they ran into, and what we changed the same day:
 
@@ -82,7 +83,9 @@ A teacher who blames you for a right word is worse than no teacher. So we tested
 
 It works like this. Sarvam Saaras listens again to many shorter pieces of the same recording, where it has less context to repair your mistake with. Rust compares the answers. A word is a slip only when three listens agree. If they do not agree, the ear says "not sure" and blames nobody.
 
-The price of being careful: it lets some slips pass. We put 28 slips into real voices. It caught all 12 with a wrong sound, and none of the 16 where only the length of the last vowel is wrong: it forgives those by rule. No native speaker has checked our lines yet. [All numbers, the method and the limits](docs/how-it-works.md) | [Check the claim yourself](packages/strict-ear/examples/clips/README.md) with two clips
+What it catches. In 24 recordings with one planted slip, in computer voices, plain speech to text wrote the right word for 17, so the learner would never know. The ear named 10 at once and asked for the word again on 4. We knew these 24 while we built it.
+
+The price of being careful: it lets some slips pass. We also put 28 slips into real voices. It caught all 12 with a wrong sound, and a plain transcript also showed 10 of those 12. It caught none of the 16 where only the length of the last vowel is wrong: it forgives those by rule. And of 150 whole lines that people said right, 17 (11.3%) got at least one wrong blame. No native speaker has checked our lines yet. [All numbers, the method and the limits](docs/how-it-works.md) | [Check the claim yourself](packages/strict-ear/examples/clips/README.md) with two clips
 
 ## Sarvam at the heart
 
@@ -91,7 +94,7 @@ The ear cannot exist without Saaras, and the street cannot talk without Bulbul. 
 | Sarvam product | Its job here | Why it is needed |
 |---|---|---|
 | Saaras (speech-to-text) | The ear: many narrow listens for each line. Also: which language did you speak? | The whole method stands on it |
-| Bulbul (text-to-speech) | The voice of each character, and of each line you must say. Some drivers can speak with Sarvam's latest TTS model; the game falls back to Bulbul v4 flash | You learn a sound by hearing it |
+| Bulbul (text-to-speech) | The voice of each character, and of each line you must say. Seven of the 12 characters speak with Sarvam's latest TTS model on the live site ([who](docs/sarvam-products.md#bulbul-text-to-speech)). If it is late, Bulbul v4 flash says the line | You learn a sound by hearing it |
 | Sarvam 105B | What the driver, the seller and the landlord say next. In "Practise your own talk": the person, the goal and the three lines | A talk, not a script. It never sets a fare |
 | Token Factory | [Sarvam's model service](https://docs.sarvam.ai/api/token-factory). It serves every one of those chats, on [`/v2/chat/completions`](crates/sarvam/src/client.rs#L15-L16), and every Prism decision, on `/v2/systemone` | The talk, and an answer in a fixed JSON shape when Rust needs one |
 | Sarvam Prism | Decisions with no free text: what a photo shows, what a caller wants, how a talk went | A choice with a probability, not a paragraph |
